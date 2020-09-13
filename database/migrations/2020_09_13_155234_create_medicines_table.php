@@ -20,10 +20,7 @@ class CreateMedicinesTable extends Migration
             $table->string('effects');
             $table->text('image')->nullable();
             $table->tinyInteger('prescription')->default(0);
-            $table->unsignedBigInteger('category_id');
             $table->timestamps();
-
-            $table->foreign('category_id')->references('id')->on('categories')->onDelete('cascade');
         });
     }
 
