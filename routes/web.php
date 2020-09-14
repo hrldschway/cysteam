@@ -24,4 +24,6 @@ Route::middleware(['auth:sanctum', 'verified'])->get('/dashboard', function () {
 
 
 // Route::post('/municipalities', [MunicipalityController::class, 'store']);
-Route::get('municipalities', [MunicipalityController::class, 'create']);
+Route::get('municipalities/create', [MunicipalityController::class, 'create']);
+Route::get('municipalities', [MunicipalityController::class, 'index']);
+// Route::post('/municipalities', 'App\Http\Controllers\MunicipalityController@store');
