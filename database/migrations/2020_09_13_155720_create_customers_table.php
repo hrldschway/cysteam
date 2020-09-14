@@ -14,7 +14,7 @@ class CreateCustomersTable extends Migration
     public function up()
     {
         Schema::create('customers', function (Blueprint $table) {
-            $table->id();
+            $table->bigIncrements('id');
             $table->string('authorized_personnel');
             $table->text('company_details')->nullable();
             $table->string('contact_no', 13)->nullable();

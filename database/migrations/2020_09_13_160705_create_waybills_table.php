@@ -14,7 +14,7 @@ class CreateWaybillsTable extends Migration
     public function up()
     {
         Schema::create('waybills', function (Blueprint $table) {
-            $table->id();
+            $table->bigIncrements('id');
             $table->string('transaction_number');
             $table->string('voy_no')->nullable();
             $table->string('carrier');

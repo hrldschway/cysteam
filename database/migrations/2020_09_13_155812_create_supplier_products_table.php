@@ -14,7 +14,7 @@ class CreateSupplierProductsTable extends Migration
     public function up()
     {
         Schema::create('supplier_products', function (Blueprint $table) {
-            $table->id();
+            $table->bigIncrements('id');
             $table->string('name');
             $table->decimal('price');
             $table->text('remarks');

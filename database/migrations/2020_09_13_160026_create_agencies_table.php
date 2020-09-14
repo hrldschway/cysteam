@@ -14,7 +14,7 @@ class CreateAgenciesTable extends Migration
     public function up()
     {
         Schema::create('agencies', function (Blueprint $table) {
-            $table->id();
+            $table->bigIncrements('id');
             $table->string('name');
             $table->unsignedBigInteger('municipality_id');
             $table->timestamps();

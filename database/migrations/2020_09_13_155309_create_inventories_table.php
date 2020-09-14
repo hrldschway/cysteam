@@ -14,9 +14,8 @@ class CreateInventoriesTable extends Migration
     public function up()
     {
         Schema::create('inventories', function (Blueprint $table) {
-            $table->id();
+            $table->bigIncrements('id');
             $table->unsignedBigInteger('medicine_id');
-            $table->unsignedBigInteger('storage_location_id');
             $table->unsignedBigInteger('waybill_id')->default(0);
             $table->decimal('purchase_price');
             $table->decimal('item_price');
@@ -29,7 +28,6 @@ class CreateInventoriesTable extends Migration
             $table->timestamps();
 
             $table->foreign('medicine_id')->references('id')->on('medicines')->onDelete('cascade');
-            $table->foreign('storage_location_id')->references('id')->on('storage_locations')->onDelete('cascade');
             $table->foreign('warehouse_id')->references('id')->on('warehouses')->onDelete('cascade');
             $table->foreign('waybill_id')->references('id')->on('waybills');
         });
