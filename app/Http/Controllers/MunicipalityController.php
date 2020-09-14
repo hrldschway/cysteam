@@ -24,7 +24,7 @@ class MunicipalityController extends Controller
      */
     public function create()
     {
-        dd('Hello');
+        return view('municipalities.create');
     }
 
     /**
@@ -35,7 +35,7 @@ class MunicipalityController extends Controller
      */
     public function store(Request $request)
     {
-        return $request;
+        //
     }
 
     /**
