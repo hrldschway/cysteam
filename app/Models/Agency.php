@@ -9,13 +9,17 @@ class Agency extends Model
 {
     use HasFactory;
 
+    protected $fillable = [
+        'name', 'address'
+    ];
+
     public function municipality() 
     {
-        return $this->belongsTo('App\Models\Municipality');
+        return $this->belongsTo(Municipality::class);
     }
 
     public function agencyProjects()
     {
-        return $this->hasMany('App\Models\AgencyProject');
+        return $this->hasMany(AgencyProject::class);
     }
 }
