@@ -15,10 +15,10 @@ class CreateLabelMedicineTable extends Migration
     {
         Schema::create('label_medicine', function (Blueprint $table) {
             $table->unsignedBigInteger('label_id');
-            $table->unsignedBigInteger('medicine');
+            $table->unsignedBigInteger('medicine_id');
             $table->timestamps();
 
-            $table->primary(['label_id', 'shelve_id'], 'label_id_shelve_id_primary');
+            $table->primary(['label_id', 'medicine_id'], 'label_id_medicine_id_primary');
             $table->foreign('label_id')->references('id')->on('labels')->onDelete('cascade');
             $table->foreign('medicine_id')->references('id')->on('medicines')->onDelete('cascade');
         });

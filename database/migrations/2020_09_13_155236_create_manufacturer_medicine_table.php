@@ -18,7 +18,7 @@ class CreateManufacturerMedicineTable extends Migration
             $table->unsignedBigInteger('medicine_id');
             $table->timestamps();
 
-            $table->primary(['manufacturer_id', 'shelve_id'], 'manufacturer_id_medicine_id_primary');
+            $table->primary(['manufacturer_id', 'medicine_id'], 'manufacturer_id_medicine_id_primary');
             $table->foreign('manufacturer_id')->references('id')->on('manufacturers')->onDelete('cascade');
             $table->foreign('medicine_id')->references('id')->on('medicines')->onDelete('cascade');
         });
