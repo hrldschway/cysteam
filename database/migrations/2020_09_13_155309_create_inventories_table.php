@@ -16,20 +16,18 @@ class CreateInventoriesTable extends Migration
         Schema::create('inventories', function (Blueprint $table) {
             $table->bigIncrements('id');
             $table->unsignedBigInteger('medicine_id');
-            $table->unsignedBigInteger('waybill_id')->default(0);
             $table->decimal('purchase_price');
+            $table->decimal('cost_price');
             $table->decimal('item_price');
             $table->unsignedInteger('quantity');
             $table->string('lot_number');
-            $table->date('expiration_date');
-            $table->date('purchase_date');
             $table->string('trade_type');
             $table->string('warehouse');
+            $table->date('expiration_date');
+            $table->date('purchase_date');
             $table->timestamps();
 
             $table->foreign('medicine_id')->references('id')->on('medicines')->onDelete('cascade');
-            $table->foreign('warehouse_id')->references('id')->on('warehouses')->onDelete('cascade');
-            $table->foreign('waybill_id')->references('id')->on('waybills');
         });
     }
 
