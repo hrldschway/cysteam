@@ -9,8 +9,12 @@ class Municipality extends Model
 {
     use HasFactory;
 
+    protected $fillable = [
+        'name', 'address'
+    ];
+
     public function agencies() 
     {
-        return $this->hasMany('App\Models\Municipality');
+        return $this->hasMany(Agency::class);
     }
 }

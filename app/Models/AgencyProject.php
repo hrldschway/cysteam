@@ -9,8 +9,18 @@ class AgencyProject extends Model
 {
     use HasFactory;
 
+    protected $fillable = [
+        'name',
+        'contact_person',
+        'contact_number',
+        'estimated_budget',
+        'mode_of_payment',
+        'state',
+        'due_date'
+    ];
+
     public function agency() 
     {
-        return $this->belongsTo('App\Models\Agency');
+        return $this->belongsTo(Agency::class);
     }
 }
