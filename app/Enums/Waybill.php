@@ -5,12 +5,13 @@ namespace App\Enums;
 use BenSampo\Enum\Enum;
 
 /**
- * @method static static PuertoPrincesa()
- * @method static static Manila()
- * @method static static OptionThree()
+ * @method static static PUERTO_PRINCESA()
+ * @method static static MANILA()
+ * @method static static CEBU()
  */
 final class Waybill extends Enum
 {
-    const PuertoPrincesa =   "Puerto Princesa";
-    const Manila =   "Manila";
+    const PUERTO_PRINCESA =   "Puerto Princesa";
+    const MANILA =   "Manila";
+    const CEBU =   "Cebu";
 }
