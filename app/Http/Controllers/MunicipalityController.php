@@ -24,7 +24,7 @@ class MunicipalityController extends Controller
      */
     public function create()
     {
-        
+        dd('Hello');
     }
 
     /**
