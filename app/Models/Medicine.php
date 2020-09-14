@@ -22,6 +22,16 @@ class Medicine extends Model
     ];
 
     /**
+     * Get the inventories for the medicine.
+     *
+     * @return void
+     */
+    public function inventories()
+    {
+        return $this->hasMany(Inventory::class);
+    }
+
+    /**
      * The manufacturers that belong to the medicine.
      *
      * @return void

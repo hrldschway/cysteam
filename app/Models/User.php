@@ -57,4 +57,14 @@ class User extends Authenticatable
     protected $appends = [
         'profile_photo_url',
     ];
+
+    /**
+     * Get the inventories for the user.
+     *
+     * @return void
+     */
+    public function inventories()
+    {
+        return $this->hasMany(Inventory::class);
+    }
 }
