@@ -18,8 +18,7 @@ class CreateMedicinesTable extends Migration
             $table->string('name');
             $table->string('generic_name');
             $table->string('effects');
-            $table->text('image')->nullable();
-            $table->tinyInteger('prescription')->default(0);
+            $table->tinyInteger('is_prescribed')->default(0);
             $table->timestamps();
         });
     }
