@@ -10,7 +10,8 @@ class Municipality extends Model
     use HasFactory;
 
     protected $fillable = [
-        'name', 'address'
+        'name',
+        'address'
     ];
 
     public function agencies() 
