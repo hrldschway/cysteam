@@ -11,6 +11,6 @@ class Municipality extends Model
 
     public function agencies() 
     {
-        return $this ->hasMany('App\Models\Municipality');
+        return $this->hasMany('App\Models\Municipality');
     }
 }
