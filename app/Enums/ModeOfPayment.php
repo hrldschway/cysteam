@@ -12,8 +12,8 @@ use BenSampo\Enum\Enum;
  */
 final class ModeOfPayment extends Enum
 {
-    const CASH =   "Cash";
-    const ONLINE =   "Online";
-    const CREDIT = "Credit";
-    const POST_DATEST_CHEQUE =   "Post-Dated Cheque";
+    const CASH =                "Cash";
+    const ONLINE =              "Online";
+    const CREDIT =              "Credit";
+    const POST_DATEST_CHEQUE =  "Post-Dated Cheque";
 }

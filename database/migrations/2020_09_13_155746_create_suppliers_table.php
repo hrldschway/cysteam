@@ -19,7 +19,7 @@ class CreateSuppliersTable extends Migration
             $table->string('email')->nullable();
             $table->string('address')->nullable();
             $table->string('contacts');
-            $table->string('terms');
+            $table->string('mode_of_payment'); // use enum. to remove
             $table->timestamps();
         });
     }

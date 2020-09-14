@@ -5,13 +5,12 @@ namespace App\Enums;
 use BenSampo\Enum\Enum;
 
 /**
- * @method static static OptionOne()
- * @method static static OptionTwo()
+ * @method static static WHOLESALE()
+ * @method static static RETAIL()
  * @method static static OptionThree()
  */
 final class TradeType extends Enum
 {
-    const OptionOne =   0;
-    const OptionTwo =   1;
-    const OptionThree = 2;
+    const WHOLESALE =   "Wholesale";
+    const RETAIL =   "Retail";
 }

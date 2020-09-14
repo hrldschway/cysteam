@@ -15,13 +15,13 @@ class CreateCustomersTable extends Migration
     {
         Schema::create('customers', function (Blueprint $table) {
             $table->bigIncrements('id');
-            $table->string('name');
+            $table->string('personnel_name');
             $table->text('company');
             $table->text('details')->nullable();
             $table->string('address')->nullable();
             $table->string('contact_number');
             $table->string('email')->nullable();
-            $table->string('payment_term');
+            $table->string('mode_of_payment');
             $table->decimal('credit_limit');
             $table->timestamps();
         });
