@@ -8,6 +8,7 @@ use Illuminate\Notifications\Notifiable;
 use Laravel\Fortify\TwoFactorAuthenticatable;
 use Laravel\Jetstream\HasProfilePhoto;
 use Laravel\Sanctum\HasApiTokens;
+use App\Enums\UserRole;
 
 class User extends Authenticatable
 {
@@ -57,4 +58,47 @@ class User extends Authenticatable
     protected $appends = [
         'profile_photo_url',
     ];
+
+    /**
+     * Get the inventories for the user.
+     *
+     * @return void
+     */
+    public function inventories()
+    {
+        return $this->hasMany(Inventory::class);
+    }
+
+    /**
+     * The roles that belong to the user.
+     */
+    public function roles()
+    {
+        return $this->belongsToMany(Role::class);
+    }
+
+    public function isSuperAdmin()
+    {
+        return $this->isRole(UserRole::SUPER_ADMIN());
+    }
+
+    public function isAdmin()
+    {
+        return $this->isRole(UserRole::ADMIN());
+    }
+
+    public function isManager()
+    {
+        return $this->isRole(UserRole::MANAGER());
+    }
+
+    public function isAccountant()
+    {
+        return $this->isRole(UserRole::ACCOUNTANT());
+    }
+
+    public function isCashier()
+    {
+        return $this->isRole(UserRole::CASHIER());
+    }
 }
