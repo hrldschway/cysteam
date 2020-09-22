@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\ManufacturerRequest;
 use App\Models\Manufacturer;
 use Illuminate\Http\Request;
 
@@ -34,9 +35,12 @@ class ManufacturerController extends Controller
      * @param  \Illuminate\Http\Request  $request
      * @return \Illuminate\Http\Response
      */
-    public function store(Request $request)
+    public function store(ManufacturerRequest $request)
     {
-        //
+        $manufacturer = new Manufacturer($request->validated());
+        $manufacturer->save();
+
+        return redirect()->route('manufacturers.index')->withStatus('Manufacturer was added!');
     }
 
     /**
@@ -68,9 +72,11 @@ class ManufacturerController extends Controller
      * @param  \App\Models\Manufacturer  $manufacturer
      * @return \Illuminate\Http\Response
      */
-    public function update(Request $request, Manufacturer $manufacturer)
+    public function update(ManufacturerRequest $request, Manufacturer $manufacturer)
     {
-        //
+        $manufacturer->fill($request->validated())->save();
+
+        return redirect()->route('manufacturers.index')->withStatus('Manufacturer was updated');
     }
 
     /**
@@ -81,6 +87,8 @@ class ManufacturerController extends Controller
      */
     public function destroy(Manufacturer $manufacturer)
     {
-        //
+        $manufacturer->delete();
+
+        return redirect()->route('manufacturers.index')->withStatus('Manufacturer was deleted');
     }
 }
