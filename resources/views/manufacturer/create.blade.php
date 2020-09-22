@@ -10,7 +10,7 @@
                 <div class="card-header">Add Manufacturer</div>
 
                 <div class="card-body">
-                    <form method="POST">
+                    <form method="POST" action="{{ route('manufacturers.store') }}">
                         @csrf
                         @include('manufacturer._form')
 
