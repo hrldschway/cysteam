@@ -11,7 +11,7 @@
             <span class="card-label font-weight-bolder text-dark">Municipalities</span>
         </h3>
         <div class="card-toolbar">
-            <a href="{{ route('municipalities.create') }}" class="btn btn-success font-weight-bolder font-size-sm">
+            <a href="{{ route('municipality.create') }}" class="btn btn-success font-weight-bolder font-size-sm">
                 <i class="icon-xl la la-plus" text-success mr-5></i>
                 Create Municipality
             </a>

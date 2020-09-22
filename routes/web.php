@@ -23,6 +23,6 @@ Route::middleware(['auth:sanctum', 'verified'])->get('/dashboard', function () {
 })->name('dashboard');
 
 
-Route::get('municipalities/create', [MunicipalityController::class, 'create'])->name('municipalities.create');
-Route::get('municipalities', [MunicipalityController::class, 'index'])->name('municipalities.index');
-Route::post('/municipalities', [MunicipalityController::class, 'store'])->name('municipalities.store');
+Route::get('/municipalities/create', [MunicipalityController::class, 'create'])->name('municipality.create');
+Route::get('/municipalities', [MunicipalityController::class, 'index'])->name('municipality.index');
+Route::post('/municipalities', [MunicipalityController::class, 'store'])->name('municipality.store');
