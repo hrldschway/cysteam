@@ -53,4 +53,4 @@ Route::get('suppliers/{supplier}', [SupplierController::class, 'show'])->middlew
 
 Route::post('suppliers', [SupplierController::class, 'store'])->middleware('auth')->name('suppliers.store');
 Route::put('suppliers/{supplier}', [SupplierController::class, 'update'])->middleware('auth')->name('suppliers.update');
-Route::delete('suppliers/{supplier}', [SupplierController::class, 'destroy'])->middleware('auth')->name('suppliers.desroy');
+Route::delete('suppliers/{supplier}', [SupplierController::class, 'destroy'])->middleware('auth')->name('suppliers.destroy');
