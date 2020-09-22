@@ -3,6 +3,7 @@
 use App\Http\Controllers\InventoryController;
 use App\Http\Controllers\ManufacturerController;
 use App\Http\Controllers\MedicineController;
+use App\Http\Controllers\SupplierController;
 use App\Models\Medicine;
 use Illuminate\Support\Facades\Route;
 
@@ -54,3 +55,14 @@ Route::get('inventories/{inventory}', [InventoryController::class, 'show'])->mid
 Route::post('inventories', [InventoryController::class, 'store'])->middleware('auth')->name('inventories.store');
 Route::put('inventories/{inventory}', [InventoryController::class, 'update'])->middleware('auth')->name('inventories.update');
 Route::delete('inventories/{inventory}', [InventoryController::class, 'destroy'])->middleware('auth')->name('inventories.desroy');
+Route::delete('manufacturers/{manufacturer}', [ManufacturerController::class, 'destroy'])->middleware('auth')->name('manufacturers.desroy');
+
+// Supplier Routes
+Route::get('suppliers/create', [SupplierController::class, 'create'])->middleware('auth')->name('suppliers.create');
+Route::get('suppliers', [SupplierController::class, 'index'])->middleware('auth')->name('suppliers.index');
+Route::get('suppliers/edit/{supplier}', [SupplierController::class, 'edit'])->middleware('auth')->name('suppliers.edit');
+Route::get('suppliers/{supplier}', [SupplierController::class, 'show'])->middleware('auth')->name('suppliers.show');
+
+Route::post('suppliers', [SupplierController::class, 'store'])->middleware('auth')->name('suppliers.store');
+Route::put('suppliers/{supplier}', [SupplierController::class, 'update'])->middleware('auth')->name('suppliers.update');
+Route::delete('suppliers/{supplier}', [SupplierController::class, 'destroy'])->middleware('auth')->name('suppliers.desroy');
