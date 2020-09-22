@@ -14,7 +14,7 @@ class MunicipalityController extends Controller
      */
     public function index()
     {
-        return view('municipalities.index');
+        return view('municipality.index');
     }
 
     /**
@@ -24,7 +24,7 @@ class MunicipalityController extends Controller
      */
     public function create()
     {
-        return view('municipalities.create');
+        return view('municipality.create');
     }
 
     /**
