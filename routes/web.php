@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\MedicineController;
+use App\Http\Controllers\ShelveController;
 use App\Models\Medicine;
 use Illuminate\Support\Facades\Route;
 
@@ -32,3 +33,13 @@ Route::get('medicines/{medicine}', [MedicineController::class, 'show'])->middlew
 Route::post('medicines', [MedicineController::class, 'store'])->middleware('auth')->name('medicines.store');
 Route::put('medicines/{medicine}', [MedicineController::class, 'update'])->middleware('auth')->name('medicines.update');
 Route::delete('medicines/{medicine}', [MedicineController::class, 'destroy'])->middleware('auth')->name('medicines.destroy');
+
+// Shelve Routes
+Route::get('shelves/create', [ShelveController::class, 'create'])->middleware('auth')->name('shelves.create');
+Route::get('shelves', [ShelveController::class, 'index'])->middleware('auth')->name('shelves.index');
+Route::get('shelves/edit/{shelve}', [ShelveController::class, 'edit'])->middleware('auth')->name('shelves.edit');
+Route::get('shelves/{shelve}', [ShelveController::class, 'show'])->middleware('auth')->name('shelves.show');
+
+Route::post('shelves', [ShelveController::class, 'store'])->middleware('auth')->name('medicines.store');
+Route::put('shelves/{shelve}', [ShelveController::class, 'update'])->middleware('auth')->name('shelves.update');
+Route::delete('shelves/{shelve}', [ShelveController::class, 'destroy'])->middleware('auth')->name('shelves.destroy');
