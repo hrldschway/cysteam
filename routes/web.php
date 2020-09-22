@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\ManufacturerController;
 use App\Http\Controllers\MedicineController;
+use App\Http\Controllers\SupplierController;
 use App\Models\Medicine;
 use Illuminate\Support\Facades\Route;
 
@@ -37,9 +38,19 @@ Route::delete('medicines/{medicine}', [MedicineController::class, 'destroy'])->m
 // Manufacturer Routes
 Route::get('manufacturers/create', [ManufacturerController::class, 'create'])->middleware('auth')->name('manufacturers.create');
 Route::get('manufacturers', [ManufacturerController::class, 'index'])->middleware('auth')->name('manufacturers.index');
-Route::get('manufacturers/edit/{manufacturer}', [ManufacturerController::class, 'edit'])->middleware('auth')->name('manufacturers.index');
+Route::get('manufacturers/edit/{manufacturer}', [ManufacturerController::class, 'edit'])->middleware('auth')->name('manufacturers.edit');
 Route::get('manufacturers/{manufacturer}', [ManufacturerController::class, 'show'])->middleware('auth')->name('manufacturers.show');
 
 Route::post('manufacturers', [ManufacturerController::class, 'store'])->middleware('auth')->name('manufacturers.store');
-Route::put('manufacturers/{manufacturers}', [ManufacturerController::class, 'update'])->middleware('auth')->name('manufacturers.update');
+Route::put('manufacturers/{manufacturer}', [ManufacturerController::class, 'update'])->middleware('auth')->name('manufacturers.update');
 Route::delete('manufacturers/{manufacturer}', [ManufacturerController::class, 'destroy'])->middleware('auth')->name('manufacturers.desroy');
+
+// Supplier Routes
+Route::get('suppliers/create', [SupplierController::class, 'create'])->middleware('auth')->name('suppliers.create');
+Route::get('suppliers', [SupplierController::class, 'index'])->middleware('auth')->name('suppliers.index');
+Route::get('suppliers/edit/{supplier}', [SupplierController::class, 'edit'])->middleware('auth')->name('suppliers.edit');
+Route::get('suppliers/{supplier}', [SupplierController::class, 'show'])->middleware('auth')->name('suppliers.show');
+
+Route::post('suppliers', [SupplierController::class, 'store'])->middleware('auth')->name('suppliers.store');
+Route::put('suppliers/{supplier}', [SupplierController::class, 'update'])->middleware('auth')->name('suppliers.update');
+Route::delete('suppliers/{supplier}', [SupplierController::class, 'destroy'])->middleware('auth')->name('suppliers.desroy');
