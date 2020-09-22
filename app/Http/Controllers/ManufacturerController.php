@@ -15,7 +15,7 @@ class ManufacturerController extends Controller
      */
     public function index()
     {
-        $manufacturers = Manufacturer::all();
+        $manufacturers = Manufacturer::all()->sortByDesc('created_at');
         return view('manufacturer.index', compact('manufacturers'));
     }
 
