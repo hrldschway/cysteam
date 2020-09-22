@@ -31,32 +31,38 @@
                                 <h5>Name</h5>
                             </thead>
                             <tbody>
-                                <tr>
-                                    <td class="pl-0 py-8">
-                                        <div class="d-flex align-items-center">
-                                            <div class="symbol symbol-50 flex-shrink-0 mr-4">
-                                                <div class="symbol-label" style="background-image: url('assets/media/stock-600x400/img-26.jpg')"></div>
-                                            </div>
+                                @foreach ($shelves as $shelve)
+                                    <tr>
+                                        <td class="pl-0 py-8">
+                                            <div class="d-flex align-items-center">
+                                                <div class="symbol symbol-50 flex-shrink-0 mr-4">
+                                                    <div class="symbol-label" style="background-image: url('assets/media/stock-600x400/img-26.jpg')"></div>
+                                                </div>
 
-                                            <div>
-                                                <a href="#" class="text-dark-75 font-weight-bolder text-hover-primary mb-1 font-size-lg">Gamot</a>
-                                                <span class="text-muted font-weight-bold d-block">Gamot</span>
+                                                <div>
+                                                    <a href="{{ route('shelves.show', $shelve->id) }}" class="text-dark-75 font-weight-bolder text-hover-primary mb-1 font-size-lg">{{ $shelve->name }}</a>
+                                                </div>
                                             </div>
-                                        </div>
-                                    </td>
-                                
-                                    <td class="text-right pr-0">
-                                        <a href="#" class="btn btn-icon btn-light btn-hover-primary btn-sm mr-3">
-                                            <i class="icon-xl la la-edit" mr-5></i>
-                                        </a>
-                                        <a href="#" class="btn btn-icon btn-light btn-hover-primary btn-sm mr-3">
-                                            <i class="icon-xl la la-eye" mr-5></i>
-                                        </a>
-                                        <a href="#" class="btn btn-icon btn-light btn-hover-danger btn-sm">
-                                            <i class="icon-xl la la-trash" mr-5></i>
-                                        </a>
-                                    </td>
-                                </tr>
+                                        </td>
+                                    
+                                        <td class="text-right pr-0">
+                                            <a href="{{ route('shelves.edit', $shelve->id) }}" class="btn btn-icon btn-light btn-hover-primary btn-sm mr-3">
+                                                <i class="icon-xl la la-edit" mr-5></i>
+                                            </a>
+                                            <a href="{{ route('shelves.show', $shelve->id) }}" class="btn btn-icon btn-light btn-hover-primary btn-sm mr-3">
+                                                <i class="icon-xl la la-eye" mr-5></i>
+                                            </a>
+                                            <form class="d-inline" action="{{ route('shelves.destroy', $shelve->id)}}" method="post">
+                                                @csrf
+                                                @method('DELETE')
+                                                <button class="btn btn-icon btn-light btn-hover-danger btn-sm" type="submit">
+                                                    <i class="icon-xl la la-trash" mr-5></i>
+                                                </button>
+                                            </form>
+    
+                                        </td>
+                                    </tr>
+                                @endforeach
                             </tbody>
                         </table>
                     </div>
