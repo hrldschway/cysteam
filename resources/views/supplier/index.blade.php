@@ -59,45 +59,50 @@
                             </theader>
                             <tbody>
                                 <tr>
-                                    <td class="pl-0 py-8">
-                                        <div class="d-flex align-items-center">
-                                            <div class="symbol symbol-50 flex-shrink-0 mr-4">
-                                                <div class="symbol-label" style="background-image: url('assets/media/stock-600x400/img-26.jpg')"></div>
+                                    @foreach ($suppliers as $supplier)
+                                        <td class="pl-0 py-8">
+                                            <div class="d-flex align-items-center">
+                                                <div class="symbol symbol-50 flex-shrink-0 mr-4">
+                                                    <div class="symbol-label" style="background-image: url('assets/media/stock-600x400/img-26.jpg')"></div>
+                                                </div>
+
+                                                <div>
+                                                    <a href="{{ route('suppliers.show', $supplier->id) }}" class="text-dark-75 font-weight-bolder text-hover-primary mb-1 font-size-lg">{{ $supplier->name }}</a>
+                                                </div>
                                             </div>
+                                        </td>
+                                        <td>
+                                            <span class="text-muted font-weight-bold d-block">{{ $supplier->email }}</span>
+                                        </td>
 
-                                            <div>
-                                                <a href="#" class="text-dark-75 font-weight-bolder text-hover-primary mb-1 font-size-lg">Gamot</a>
-                                                <span class="text-muted font-weight-bold d-block">Gamot</span>
-                                            </div>
-                                        </div>
-                                    </td>
-                                    <td>
-                                         <span class="text-muted font-weight-bold d-block">Gamot</span>
-                                    </td>
+                                        <td>
+                                            <span class="text-muted font-weight-bold d-block">{{ $supplier->address }}</span>
+                                        </td>
 
-                                    <td>
-                                         <span class="text-muted font-weight-bold d-block">asdasdasdasdasdadadasdat</span>
-                                    </td>
+                                        <td>
+                                            <span class="text-muted font-weight-bold d-block">{{ $supplier->contacts }}</span>
+                                        </td>
 
-                                    <td>
-                                         <span class="text-muted font-weight-bold d-block">Gamot</span>
-                                    </td>
-
-                                    <td>
-                                         <span class="text-muted font-weight-bold d-block">Gamot</span>
-                                    </td>
-                                    <td class="text-right pr-0">
-                                        <a href="#" class="btn btn-icon btn-light btn-hover-primary btn-sm mr-3">
-                                            <i class="icon-xl la la-edit" mr-5></i>
-                                        </a>
-                                        <a href="#" class="btn btn-icon btn-light btn-hover-primary btn-sm mr-3">
-                                            <i class="icon-xl la la-eye" mr-5></i>
-                                        </a>
-                                        <a href="#" class="btn btn-icon btn-light btn-hover-danger btn-sm">
-                                            <i class="icon-xl la la-trash" mr-5></i>
-                                        </a>
-                                    </td>
-                                </tr>
+                                        <td>
+                                            <span class="text-muted font-weight-bold d-block">{{ $supplier->mode_of_payment }}</span>
+                                        </td>
+                                        <td class="text-right pr-0">
+                                            <a href="{{ route('suppliers.edit', $supplier->id) }}" class="btn btn-icon btn-light btn-hover-primary btn-sm mr-3">
+                                                <i class="icon-xl la la-edit" mr-5></i>
+                                            </a>
+                                            <a href="{{ route('suppliers.show', $supplier->id) }}" class="btn btn-icon btn-light btn-hover-primary btn-sm mr-3">
+                                                <i class="icon-xl la la-eye" mr-5></i>
+                                            </a>
+                                            <form class="d-inline" action="{{ route('suppliers.destroy', $supplier->id)}}" method="post">
+                                                @csrf
+                                                @method('DELETE')
+                                                <button class="btn btn-icon btn-light btn-hover-danger btn-sm" type="submit">
+                                                    <i class="icon-xl la la-trash" mr-5></i>
+                                                </button>
+                                            </form>
+                                        </td>
+                                    </tr>
+                                @endforeach
                             </tbody>
                         </table>
                     </div>
