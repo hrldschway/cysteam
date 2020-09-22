@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\ShelveRequest;
 use App\Models\Shelve;
 use Illuminate\Http\Request;
 
@@ -14,7 +15,7 @@ class ShelveController extends Controller
      */
     public function index()
     {
-        $shelves = Shelve::all();
+        $shelves = Shelve::all()->sortByDesc('id');
         return view('shelve.index', compact('shelves'));
     }
 
@@ -34,9 +35,12 @@ class ShelveController extends Controller
      * @param  \Illuminate\Http\Request  $request
      * @return \Illuminate\Http\Response
      */
-    public function store(Request $request)
+    public function store(ShelveRequest $request)
     {
-        //
+        $shelve = new Shelve($request->validated());
+        $shelve->save();
+
+        return redirect()->route('shelves.index')->withStatus('Supplier was added!');
     }
 
     /**
@@ -68,9 +72,11 @@ class ShelveController extends Controller
      * @param  \App\Models\Shelve  $shelve
      * @return \Illuminate\Http\Response
      */
-    public function update(Request $request, Shelve $shelve)
+    public function update(ShelveRequest $request, Shelve $shelve)
     {
-        //
+        $shelve->fill($request->validated())->save();
+
+        return redirect()->route('shelves.index')->withStatus('Shelve was updated!');
     }
 
     /**
@@ -81,6 +87,8 @@ class ShelveController extends Controller
      */
     public function destroy(Shelve $shelve)
     {
-        //
+        $shelve->delete();
+
+        return redirect()->route('shelves.index')->withStatus('Shelve was deleted!');
     }
 }
