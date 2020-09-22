@@ -27,6 +27,9 @@
                     <!--begin::Table-->
                     <div class="table-responsive">
                         <table class="table table-head-custom table-head-bg table-borderless table-vertical-center">
+                            <thead>
+                                <h5>Name</h5>
+                            </thead>
                             <tbody>
                             @foreach($manufacturers as $manufacturer)
                                 <tr>
@@ -46,6 +49,9 @@
                                     <td class="text-right pr-0">
                                         <a href="{{ route('manufacturers.edit', $manufacturer->id) }}" class="btn btn-icon btn-light btn-hover-primary btn-sm mr-3">
                                             <i class="icon-xl la la-edit" mr-5></i>
+                                        </a>
+                                        <a href="{{ route('manufacturers.edit', $manufacturer->id) }}" class="btn btn-icon btn-light btn-hover-primary btn-sm mr-3">
+                                            <i class="icon-xl la la-eye" mr-5></i>
                                         </a>
                                         {{-- <a href="{{ route('manufacturers.destroy', $manufacturer->id) }}" class="btn btn-icon btn-light btn-hover-danger btn-sm">
                                             <i class="icon-xl la la-trash" mr-5></i>
