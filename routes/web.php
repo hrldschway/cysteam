@@ -41,5 +41,5 @@ Route::get('manufacturers/edit/{manufacturer}', [ManufacturerController::class, 
 Route::get('manufacturers/{manufacturer}', [ManufacturerController::class, 'show'])->middleware('auth')->name('manufacturers.show');
 
 Route::post('manufacturers', [ManufacturerController::class, 'store'])->middleware('auth')->name('manufacturers.store');
-Route::put('manufacturers/{manufacturers}', [ManufacturerController::class, 'update'])->middleware('auth')->name('manufacturers.update');
-Route::delete('manufacturers/{manufacturer}', [ManufacturerController::class, 'destroy'])->middleware('auth')->name('manufacturers.desroy');
+Route::put('manufacturers/{manufacturer}', [ManufacturerController::class, 'update'])->middleware('auth')->name('manufacturers.update');
+Route::delete('manufacturers/{manufacturer}', [ManufacturerController::class, 'destroy'])->middleware('auth')->name('manufacturers.destroy');
