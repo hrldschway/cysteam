@@ -7,7 +7,9 @@
     <div class="row">
         <div class="col-md-8">
             <div class="card">
-                <div class="card-header">Add Manufacturer</div>
+                <div class="card-header">
+                    <h3>Add Manufacturer</h3>
+                </div>
 
                 <div class="card-body">
                     <form method="POST" action="{{ route('manufacturers.store') }}">
