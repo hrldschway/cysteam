@@ -37,19 +37,27 @@
                                             </div>
 
                                             <div>
-                                                <a href="#" class="text-dark-75 font-weight-bolder text-hover-primary mb-1 font-size-lg">Gamot</a>
-                                                <span class="text-muted font-weight-bold d-block">Gamot</span>
+                                                <a href="{{ route('manufacturers.show', $manufacturer->id) }}" class="text-dark-75 font-weight-bolder text-hover-primary mb-1 font-size-lg">{{ $manufacturer->name }}</a>
+                                                <span class="text-muted font-weight-bold d-block">Manufacturer</span>
                                             </div>
                                         </div>
                                     </td>
                                 
                                     <td class="text-right pr-0">
-                                        <a href="#" class="btn btn-icon btn-light btn-hover-primary btn-sm mr-3">
+                                        <a href="{{ route('manufacturers.edit', $manufacturer->id) }}" class="btn btn-icon btn-light btn-hover-primary btn-sm mr-3">
                                             <i class="icon-xl la la-edit" mr-5></i>
                                         </a>
-                                        <a href="#" class="btn btn-icon btn-light btn-hover-danger btn-sm">
+                                        {{-- <a href="{{ route('manufacturers.destroy', $manufacturer->id) }}" class="btn btn-icon btn-light btn-hover-danger btn-sm">
                                             <i class="icon-xl la la-trash" mr-5></i>
-                                        </a>
+                                        </a> --}}
+
+                                        <form class="d-inline" action="{{ route('manufacturers.destroy', $manufacturer->id)}}" method="post">
+                                            @csrf
+                                            @method('DELETE')
+                                            <button class="btn btn-icon btn-light btn-hover-danger btn-sm" type="submit">
+                                                <i class="icon-xl la la-trash" mr-5></i>
+                                            </button>
+                                        </form>
                                     </td>
                                 </tr>
                                 @endforeach
