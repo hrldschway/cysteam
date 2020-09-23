@@ -45,6 +45,7 @@ Route::get('customers/{customer}', [CustomerController::class, 'show'])->middlew
 Route::post('customers', [CustomerController::class, 'store'])->middleware('auth')->name('customers.store');
 Route::put('customers/{customer}', [CustomerController::class, 'update'])->middleware('auth')->name('customers.update');
 Route::delete('customers/{customer}', [CustomerController::class, 'destroy'])->middleware('auth')->name('customers.destroy');
+
 // Manufacturer Routes
 Route::get('manufacturers/create', [ManufacturerController::class, 'create'])->middleware('auth')->name('manufacturers.create');
 Route::get('manufacturers', [ManufacturerController::class, 'index'])->middleware('auth')->name('manufacturers.index');
@@ -53,7 +54,7 @@ Route::get('manufacturers/{manufacturer}', [ManufacturerController::class, 'show
 
 Route::post('manufacturers', [ManufacturerController::class, 'store'])->middleware('auth')->name('manufacturers.store');
 Route::put('manufacturers/{manufacturer}', [ManufacturerController::class, 'update'])->middleware('auth')->name('manufacturers.update');
-Route::delete('manufacturers/{manufacturer}', [ManufacturerController::class, 'destroy'])->middleware('auth')->name('manufacturers.desroy');
+Route::delete('manufacturers/{manufacturer}', [ManufacturerController::class, 'destroy'])->middleware('auth')->name('manufacturers.destroy');
 
 // Supplier Routes
 Route::get('suppliers/create', [SupplierController::class, 'create'])->middleware('auth')->name('suppliers.create');
