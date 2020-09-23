@@ -77,55 +77,60 @@
                             </theader>
                             <tbody>
                                 <tr>
-                                    <td class="pl-0 py-8">
-                                        <div class="d-flex align-items-center">
-                                            <div class="symbol symbol-50 flex-shrink-0 mr-4">
-                                                <div class="symbol-label" style="background-image: url('assets/media/stock-600x400/img-26.jpg')"></div>
+                                    @foreach ($customers as $customer)
+                                        <td class="pl-0 py-8">
+                                            <div class="d-flex align-items-center">
+                                                <div class="symbol symbol-50 flex-shrink-0 mr-4">
+                                                    <div class="symbol-label" style="background-image: url('assets/media/stock-600x400/img-26.jpg')"></div>
+                                                </div>
+
+                                                <div>
+                                                    <a href="{{ route('customers.show', $customer->id) }}" class="text-dark-75 font-weight-bolder text-hover-primary mb-1 font-size-lg">{{ $customer->personnel_name }}</a>
+                                                </div>
                                             </div>
+                                        </td>
+                                        <td>
+                                            <span class="text-muted font-weight-bold d-block">{{ $customer->company }}</span>
+                                        </td>
 
-                                            <div>
-                                                <a href="#" class="text-dark-75 font-weight-bolder text-hover-primary mb-1 font-size-lg">Gamot</a>
-                                                <span class="text-muted font-weight-bold d-block">Gamot</span>
-                                            </div>
-                                        </div>
-                                    </td>
-                                    <td>
-                                         <span class="text-muted font-weight-bold d-block">Gamot</span>
-                                    </td>
+                                        <td>
+                                            <span class="text-muted font-weight-bold d-block">{{ $customer->details }}</span>
+                                        </td>
 
-                                    <td>
-                                         <span class="text-muted font-weight-bold d-block">asda</span>
-                                    </td>
+                                        <td>
+                                            <span class="text-muted font-weight-bold d-block">{{ $customer->address }}</span>
+                                        </td>
+                                        <td>
+                                            <span class="text-muted font-weight-bold d-block">{{ $customer->contact_number }}</span>
+                                        </td>
 
-                                    <td>
-                                         <span class="text-muted font-weight-bold d-block">Gamot</span>
-                                    </td>
+                                        <td>
+                                            <span class="text-muted font-weight-bold d-block">{{ $customer->email }}</span>
+                                        </td>
 
-                                    <td>
-                                         <span class="text-muted font-weight-bold d-block">Gamot</span>
+                                        <td>
+                                            <span class="text-muted font-weight-bold d-block">{{ $customer->mode_of_payment }}</span>
+                                        </td>
+                                        <td>
+                                            <span class="text-muted font-weight-bold d-block">{{ $customer->credit_limit }}</span>
                                     </td>
-                                    <td>
-                                         <span class="text-muted font-weight-bold d-block">asda</span>
-                                    </td>
+                                        <td class="text-right pr-0">
+                                            <a href="{{ route('customers.edit', $customer->id) }}" class="btn btn-icon btn-light btn-hover-primary btn-sm mr-3">
+                                                <i class="icon-xl la la-edit" mr-5></i>
+                                            </a>
+                                            <a href="{{ route('customers.show', $customer->id) }}" class="btn btn-icon btn-light btn-hover-primary btn-sm mr-3">
+                                                <i class="icon-xl la la-eye" mr-5></i>
+                                            </a>
+                                            <form class="d-inline" action="{{ route('customers.destroy', $customer->id)}}" method="post">
+                                                @csrf
+                                                @method('DELETE')
+                                                <button class="btn btn-icon btn-light btn-hover-danger btn-sm" type="submit">
+                                                    <i class="icon-xl la la-trash" mr-5></i>
+                                                </button>
+                                            </form>
 
-                                    <td>
-                                         <span class="text-muted font-weight-bold d-block">Gamot</span>
-                                    </td>
-
-                                    <td>
-                                         <span class="text-muted font-weight-bold d-block">Gamot</span>
-                                    </td>
-                                    <td class="text-right pr-0">
-                                        <a href="#" class="btn btn-icon btn-light btn-hover-primary btn-sm mr-3">
-                                            <i class="icon-xl la la-edit" mr-5></i>
-                                        </a>
-                                        <a href="#" class="btn btn-icon btn-light btn-hover-primary btn-sm mr-3">
-                                            <i class="icon-xl la la-eye" mr-5></i>
-                                        </a>
-                                        <a href="#" class="btn btn-icon btn-light btn-hover-danger btn-sm">
-                                            <i class="icon-xl la la-trash" mr-5></i>
-                                        </a>
-                                    </td>
+                                        </td>
+                                    @endforeach
                                 </tr>
                             </tbody>
                         </table>
