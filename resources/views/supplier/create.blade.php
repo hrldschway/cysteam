@@ -1,6 +1,6 @@
 @extends('layouts.admin')
 
-@section('title', 'Add Manufacturer')
+@section('title', 'Add Supplier')
 
 @section('content')
 <div class="container">
