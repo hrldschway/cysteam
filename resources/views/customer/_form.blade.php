@@ -2,7 +2,7 @@
     <label for="personnel_name" class="col-md-4 col-form-label text-md-right">Personnel Name:</label>
 
     <div class="col-md-6">
-        <input id="personnel_name" type="text" class="form-control" name="personnel_name"  placeholder="Personnel Name" required autofocus>
+        <input id="personnel_name" type="text" class="form-control @error('personnel_name') is-invalid @enderror" name="personnel_name" value="{{ old('personnel_name', $customer->personnel_name ?? null) }}"  placeholder="Personnel Name" required autofocus>
     </div>
 </div>
 
@@ -10,7 +10,7 @@
     <label for="company" class="col-md-4 col-form-label text-md-right">Company:</label>
 
     <div class="col-md-6">
-        <input id="company" type="text" class="form-control" name="company"  placeholder="Company" required autofocus>
+        <input id="company" type="text" class="form-control @error('company') is-invalid @enderror" name="company" value="{{ old('company', $customer->company ?? null) }}" placeholder="Company" required autofocus>
     </div>
 </div>
 
@@ -18,7 +18,7 @@
     <label for="details" class="col-md-4 col-form-label text-md-right">Company Details:</label>
 
     <div class="col-md-6">
-        <input id="details" type="text" class="form-control" name="details"  placeholder="Company Details" required autofocus>
+        <input id="details" type="text" class="form-control @error('details') is-invalid @enderror" name="details" value="{{ old('details', $customer->details ?? null) }}"  placeholder="Company Details" required autofocus>
     </div>
 </div>
 
@@ -26,15 +26,15 @@
     <label for="address" class="col-md-4 col-form-label text-md-right">Address:</label>
 
     <div class="col-md-6">
-        <input id="address" type="text" class="form-control" name="details"  placeholder="Company Address" required autofocus>
+        <input id="address" type="text" class="form-control @error('address') is-invalid @enderror" name="address" value="{{ old('address', $customer->address ?? null) }}"  placeholder="Company Address" required autofocus>
     </div>
 </div>
 
 <div class="form-group row">
-    <label for="contacts" class="col-md-4 col-form-label text-md-right">Contact No:</label>
+    <label for="contact_number" class="col-md-4 col-form-label text-md-right">Contact No:</label>
 
     <div class="col-md-6">
-        <input id="contacts" type="tel" class="form-control" name="contacts"  placeholder="Contact Number" required autofocus>
+        <input id="contact_number" type="text" class="form-control @error('contact_number') is-invalid @enderror" name="contact_number" value="{{ old('contact_number', $customer->contact_number ?? null) }}"  placeholder="Contact Number" required autofocus>
     </div>
 </div>
 
@@ -42,7 +42,7 @@
     <label for="email" class="col-md-4 col-form-label text-md-right">Email:</label>
 
     <div class="col-md-6">
-        <input id="email" type="tel" class="form-control" name="email"  placeholder="Email" required autofocus>
+        <input id="email" type="text" class="form-control @error('email') is-invalid @enderror" name="email" value="{{ old('email', $customer->email ?? null) }}"  placeholder="Email" required autofocus>
     </div>
 </div>
 
@@ -50,10 +50,10 @@
     <label for="mode_of_payment" class="col-md-4 col-form-label text-md-right">Mode of payment:</label>
 
     <div class="col-md-6">
-        <select name="mode of payment" class="form-control" id="mode of payment">
-            <option value="Cash">Cash</option>
-            <option value="Online">Cheque</option>
-            <option value="Online">PDC (Post Dated Cheque)</option>
+        <select name="mode_of_payment" class="form-control" id="mode_of_payment">
+            @foreach ($modes as $mode)
+                <option value="{{ $mode }}" {{ (isset($customer) && $customer->mode_of_payment == $mode ? 'selected' : null) }}>{{ ucwords($mode) }}</option>
+            @endforeach
         </select>
     </div>
 </div>
@@ -62,6 +62,6 @@
     <label for="credit_limit" class="col-md-4 col-form-label text-md-right">Credit Limit:</label>
 
     <div class="col-md-6">
-        <input id="credit_limit" type="tel" class="form-control" name="credit_limit"  placeholder="Credit Limit" required autofocus>
+        <input id="credit_limit" type="text" class="form-control @error('credit_limit') is-invalid @enderror" name="credit_limit" value="{{ old('credit_limit', $customer->credit_limit ?? null) }}"  placeholder="Credit Limit" required autofocus>
     </div>
 </div>
