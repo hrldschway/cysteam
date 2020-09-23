@@ -1,17 +1,21 @@
-
 @extends('layouts.admin')
 
 @section('title', 'Edit Customer')
 
 @section('content')
 <div class="container">
-    <div class="row justify-content-center">
+    <div class="row">
         <div class="col-md-8">
             <div class="card">
-                <div class="card-header">Edit Customer</div>
+                <div class="card-header">
+                    <h3>Edit Customer</h3>
+                </div>
 
                 <div class="card-body">
-                    <form method="POST">
+                    <form method="POST" action="{{ route('customers.update', $customer->id) }}">
+                        @csrf
+                        @method('PUT')
+                        @include('customer._form')
 
                         <div class="form-group row mb-0">
                             <div class="col-md-6 offset-md-4 d-flex justify-content-end">
