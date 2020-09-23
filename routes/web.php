@@ -54,7 +54,7 @@ Route::get('inventories/{inventory}', [InventoryController::class, 'show'])->mid
 
 Route::post('inventories', [InventoryController::class, 'store'])->middleware('auth')->name('inventories.store');
 Route::put('inventories/{inventory}', [InventoryController::class, 'update'])->middleware('auth')->name('inventories.update');
-Route::delete('inventories/{inventory}', [InventoryController::class, 'destroy'])->middleware('auth')->name('inventories.desroy');
+Route::delete('inventories/{inventory}', [InventoryController::class, 'destroy'])->middleware('auth')->name('inventories.destroy');
 
 // Supplier Routes
 Route::get('suppliers/create', [SupplierController::class, 'create'])->middleware('auth')->name('suppliers.create');
@@ -64,4 +64,4 @@ Route::get('suppliers/{supplier}', [SupplierController::class, 'show'])->middlew
 
 Route::post('suppliers', [SupplierController::class, 'store'])->middleware('auth')->name('suppliers.store');
 Route::put('suppliers/{supplier}', [SupplierController::class, 'update'])->middleware('auth')->name('suppliers.update');
-Route::delete('suppliers/{supplier}', [SupplierController::class, 'destroy'])->middleware('auth')->name('suppliers.desroy');
+Route::delete('suppliers/{supplier}', [SupplierController::class, 'destroy'])->middleware('auth')->name('suppliers.destroy');
