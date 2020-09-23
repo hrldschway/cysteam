@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers;
 
+use App\Enums\ModeOfPayment;
+use App\Http\Requests\CustomerRequest;
 use App\Models\Customer;
 use Illuminate\Http\Request;
 
@@ -14,7 +16,7 @@ class CustomerController extends Controller
      */
     public function index()
     {
-        $customers = Customer::all();
+        $customers = Customer::all()->sortByDesc('id');
         return view('customer.index', compact('customers'));
     }
 
@@ -25,7 +27,8 @@ class CustomerController extends Controller
      */
     public function create()
     {
-        return view('customer.create');
+        $modes = array_values(ModeOfPayment::asArray());
+        return view('customer.create', compact('modes'));
     }
 
     /**
@@ -34,9 +37,12 @@ class CustomerController extends Controller
      * @param  \Illuminate\Http\Request  $request
      * @return \Illuminate\Http\Response
      */
-    public function store(Request $request)
+    public function store(CustomerRequest $request)
     {
-        //
+        $customer = new Customer($request->validated());
+        $customer->save();
+
+        return redirect()->route('customers.index')->withStatus('Customer was added!');
     }
 
     /**
@@ -58,7 +64,8 @@ class CustomerController extends Controller
      */
     public function edit(Customer $customer)
     {
-        return view('customer.edit', compact('customer'));
+        $modes = array_values(ModeOfPayment::asArray());
+        return view('customer.edit', compact('customer', 'modes'));
     }
 
     /**
@@ -68,9 +75,11 @@ class CustomerController extends Controller
      * @param  \App\Models\Customer  $customer
      * @return \Illuminate\Http\Response
      */
-    public function update(Request $request, Customer $customer)
+    public function update(CustomerRequest $request, Customer $customer)
     {
-        //
+        $customer->fill($request->validated())->save();
+
+        return redirect()->route('customers.index')->withStatus('Customer was updated!');
     }
 
     /**
@@ -81,6 +90,8 @@ class CustomerController extends Controller
      */
     public function destroy(Customer $customer)
     {
-        //
+        $customer->delete();
+
+        return redirect()->route('customers.index')->withStatus('Customer was deleted!');
     }
 }
