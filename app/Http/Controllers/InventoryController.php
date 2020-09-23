@@ -3,8 +3,14 @@
 namespace App\Http\Controllers;
 
 use App\Enums\InventoryState;
+use App\Enums\TradeType;
+use App\Enums\Warehouse;
+use App\Http\Requests\InventoryRequest;
 use App\Models\Inventory;
+use App\Models\Medicine;
+use App\Models\User;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 
 class InventoryController extends Controller
 {
@@ -15,9 +21,9 @@ class InventoryController extends Controller
      */
     public function index()
     {
-        $inventory = Inventory::all();
+        $inventories = Inventory::with('medicine')->get();
 
-        return view('inventory.index', compact('inventory'));
+        return view('inventory.index', compact('inventories'));
     }
 
     /**
@@ -27,9 +33,12 @@ class InventoryController extends Controller
      */
     public function create()
     {
+        $medicines = Medicine::all('id', 'name');
         $inventoryStates = array_values(InventoryState::asArray());
+        $tradeTypes = array_values(TradeType::asArray());
+        $wareHouses = array_values(Warehouse::asArray());
 
-        return view('inventory.create', compact('inventoryStates'));
+        return view('inventory.create', compact('medicines', 'inventoryStates', 'tradeTypes', 'wareHouses'));
     }
 
     /**
@@ -38,9 +47,14 @@ class InventoryController extends Controller
      * @param  \Illuminate\Http\Request  $request
      * @return \Illuminate\Http\Response
      */
-    public function store(Request $request)
+    public function store(InventoryRequest $request)
     {
-        //
+        $inventory = new Inventory($request->validated());
+        $medicine = Medicine::find($request->validated()['medicine_id']);
+
+        $inventory->user()->associate($request->user())->medicine()->associate($medicine)->save();
+
+        return redirect()->route('inventories.index')->withStatus('Inventory was created!');
     }
 
     /**
@@ -51,7 +65,7 @@ class InventoryController extends Controller
      */
     public function show(Inventory $inventory)
     {
-        //
+        return view('inventory.show', compact('inventory'));
     }
 
     /**
@@ -62,9 +76,12 @@ class InventoryController extends Controller
      */
     public function edit(Inventory $inventory)
     {
+        $medicines = Medicine::all('id', 'name');
         $inventoryStates = array_values(InventoryState::asArray());
+        $tradeTypes = array_values(TradeType::asArray());
+        $wareHouses = array_values(Warehouse::asArray());
 
-        return view('inventory.edit', compact('inventoryStates', 'inventory'));
+        return view('inventory.edit', compact('inventory', 'medicines', 'inventoryStates', 'tradeTypes', 'wareHouses'));
     }
 
     /**
@@ -74,9 +91,11 @@ class InventoryController extends Controller
      * @param  \App\Models\Inventory  $inventory
      * @return \Illuminate\Http\Response
      */
-    public function update(Request $request, Inventory $inventory)
+    public function update(InventoryRequest $request, Inventory $inventory)
     {
-        //
+        $inventory->fill($request->validated())->save();
+
+        return redirect()->route('inventories.index')->withStatus('Inventory was updated!');
     }
 
     /**
@@ -87,6 +106,8 @@ class InventoryController extends Controller
      */
     public function destroy(Inventory $inventory)
     {
-        //
+        $inventory->delete();
+
+        return redirect()->route('inventories.index')->withStatus('Inventory was deleted!');
     }
 }
