@@ -1,13 +1,13 @@
 @extends('layouts.admin')
 
-@section('title', 'Show Supplier')
+@section('title', 'Show Customer')
 
 @section('content')
 <div class="container">
     <div class="row justify-content-center">
         <div class="col-md-8">
             <div class="card">
-                <div class="card-header">Supplier Info</div>
+                <div class="card-header">Customer Info</div>
 
                 <div class="card-body">
                     {{--Personnel Name --}}
@@ -15,7 +15,7 @@
                         <label for="personnel_name" class="col-md-3 col-form-label text-md-right">Personnel Name:</label>
 
                         <div class="col-md-6">
-                            <label for="personnel_name" class="col-md-9 col-form-label text-md-left"></label>
+                            <label for="personnel_name" class="col-md-9 col-form-label text-md-left">{{ $customer->personnel_name }}</label>
                         </div>
                     </div>
                     {{--Personnel Name --}}
@@ -25,7 +25,7 @@
                         <label for="company" class="col-md-3 col-form-label text-md-right">Company:</label>
 
                         <div class="col-md-6">
-                            <label for="company" class="col-md-9 col-form-label text-md-left"></label>
+                            <label for="company" class="col-md-9 col-form-label text-md-left">{{ $customer->company }}</label>
                         </div>
                     </div>
                     {{-- Company--}}
@@ -35,7 +35,7 @@
                         <label for="details" class="col-md-3 col-form-label text-md-right">Details:</label>
 
                         <div class="col-md-6">
-                            <label for="details" class="col-md-9 col-form-label text-md-left"></label>
+                            <label for="details" class="col-md-9 col-form-label text-md-left">{{ $customer->details }}</label>
                         </div>
                     </div>
                     {{-- Details--}}
@@ -45,17 +45,17 @@
                         <label for="address" class="col-md-3 col-form-label text-md-right">Address:</label>
 
                         <div class="col-md-6">
-                            <label for="address" class="col-md-9 col-form-label text-md-left"></label>
+                            <label for="address" class="col-md-9 col-form-label text-md-left">{{ $customer->address }}</label>
                         </div>
                     </div>
                     {{-- Address --}}
 
                     {{-- Contact no --}}
                     <div class="form-group row">
-                        <label for="contacts" class="col-md-3 col-form-label text-md-right">Contact No:</label>
+                        <label for="contact_number" class="col-md-3 col-form-label text-md-right">Contact No:</label>
 
                         <div class="col-md-6">
-                            <label for="contacts" class="col-md-9 col-form-label text-md-left"></label>
+                            <label for="contact_number" class="col-md-9 col-form-label text-md-left">{{ $customer->contact_number }}</label>
                         </div>
                     </div>
                     {{-- Contact no --}}
@@ -65,7 +65,7 @@
                         <label for="email" class="col-md-3 col-form-label text-md-right">Email:</label>
 
                         <div class="col-md-6">
-                            <label for="email" class="col-md-9 col-form-label text-md-left"></label>
+                            <label for="email" class="col-md-9 col-form-label text-md-left">{{ $customer->email }}</label>
                         </div>
                     </div>
                     {{-- Email--}}
@@ -75,7 +75,7 @@
                         <label for="mode_of_payment" class="col-md-3 col-form-label text-md-right">Mode of Payment:</label>
 
                         <div class="col-md-6">
-                            <label for="mode_of_payment" class="col-md-9 col-form-label text-md-left"></label>
+                            <label for="mode_of_payment" class="col-md-9 col-form-label text-md-left">{{ $customer->mode_of_payment }}</label>
                         </div>
                     </div>
                     {{-- Mode of payment --}}
@@ -85,7 +85,7 @@
                         <label for="credit_limit" class="col-md-3 col-form-label text-md-right">Credit Limit:</label>
 
                         <div class="col-md-6">
-                            <label for="credit_limit" class="col-md-9 col-form-label text-md-left"></label>
+                            <label for="credit_limit" class="col-md-9 col-form-label text-md-left">{{ $customer->credit_limit }}</label>
                         </div>
                     </div>
                     {{-- Credit Limit--}}
