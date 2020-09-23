@@ -26,56 +26,40 @@
                 <div class="card-body pt-0 pb-3">
                     <!--begin::Table-->
                     <div class="table-responsive">
-                        <table class="table table-head-custom table-head-bg table-borderless table-vertical-center">
-                            <theader>
-                            <tr>
+                        <table class="table table-head-custom table-borderless table-vertical-center text-center table-striped">
+                            <thead class="bg-white">
+                                <tr>
                                     <th>
-                                        <div>
-                                            <h5>Medicine</h5>
-                                        </div>
+                                        <span class="h7">Medicine</span>
                                     </th>
                                     <th>
-                                        <div>
-                                            <h5>Purchase Price</h5>
-                                        </div>
+                                        <span class="h7">Purchase Price</span>
                                     </th>
                                     <th>
-                                        <div>
-                                            <h5>Cost Price</h5>
-                                        </div>
+                                        <span class="h7">Cost Price</span>
                                     </th>
                                     <th>
-                                        <div>
-                                            <h5>Item Price</h5>
-                                        </div>
+                                        <span class="h7">Item Price</span>
                                     </th>
                                     <th>
-                                        <div>
-                                            <h5>Quantity</h5>
-                                        </div>
+                                        <span class="h7">Quantity</span>
                                     </th>
                                     <th>
-                                        <div>
-                                            <h5>Warehouse</h5>
-                                        </div>
+                                        <span class="h7">Warehouse</span>
                                     </th>
                                     <th>
-                                        <div>
-                                            <h5>Purchase Date</h5>
-                                        </div>
+                                        <span class="h7">Purchase Date</span>
                                     </th>
                                     <th>
-                                        <div>
-                                            <h5>Expiration Date</h5>
-                                        </div>
+                                        <span class="h7">Expiration Date</span>
                                     </th>
                                     <th style="width: 150px"></th>
                                 </tr>
-                            </theader>
+                            </thead>
                             <tbody>
                                 <tr>
                                     <td class="pl-0 py-8">
-                                        <div class="d-flex align-items-center">
+                                        <div class="d-flex align-items-center pl-3">
                                             <div class="symbol symbol-50 flex-shrink-0 mr-4">
                                                 <div class="symbol-label" style="background-image: url('assets/media/stock-600x400/img-26.jpg')"></div>
                                             </div>
@@ -113,7 +97,7 @@
                                     <td>
                                          <span class="text-muted font-weight-bold d-block">Gamot</span>
                                     </td>
-                                    <td class="text-right pr-0">
+                                    <td class="text-right pr-3">
                                         <a href="#" class="btn btn-icon btn-light btn-hover-primary btn-sm mr-3">
                                             <i class="icon-xl la la-edit" mr-5></i>
                                         </a>
