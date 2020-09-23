@@ -15,7 +15,7 @@
                         <label for="name" class="col-md-3 col-form-label text-md-right">Name:</label>
 
                         <div class="col-md-6">
-                            <label for="name" class="col-md-9 col-form-label text-md-left"></label>
+                            <label for="name" class="col-md-9 col-form-label text-md-left">{{ $supplier->name }}</label>
                         </div>
                     </div>
                     {{-- Name --}}
@@ -25,7 +25,7 @@
                         <label for="email" class="col-md-3 col-form-label text-md-right">Email:</label>
 
                         <div class="col-md-6">
-                            <label for="email" class="col-md-9 col-form-label text-md-left"></label>
+                            <label for="email" class="col-md-9 col-form-label text-md-left">{{ $supplier->email }}</label>
                         </div>
                     </div>
                     {{-- Email--}}
@@ -35,7 +35,7 @@
                         <label for="address" class="col-md-3 col-form-label text-md-right">Address:</label>
 
                         <div class="col-md-6">
-                            <label for="address" class="col-md-9 col-form-label text-md-left"></label>
+                            <label for="address" class="col-md-9 col-form-label text-md-left">{{ $supplier->address }}</label>
                         </div>
                     </div>
                     {{-- Address --}}
@@ -45,7 +45,7 @@
                         <label for="contacts" class="col-md-3 col-form-label text-md-right">Contact No:</label>
 
                         <div class="col-md-6">
-                            <label for="contacts" class="col-md-9 col-form-label text-md-left"></label>
+                            <label for="contacts" class="col-md-9 col-form-label text-md-left">{{ $supplier->contacts }}</label>
                         </div>
                     </div>
                     {{-- Contact no --}}
@@ -55,7 +55,7 @@
                         <label for="mode_of_payment" class="col-md-3 col-form-label text-md-right">Mode of Payment:</label>
 
                         <div class="col-md-6">
-                            <label for="mode_of_payment" class="col-md-9 col-form-label text-md-left"></label>
+                            <label for="mode_of_payment" class="col-md-9 col-form-label text-md-left">{{ $supplier->mode_of_payment }}</label>
                         </div>
                     </div>
                     {{-- Mode of payment --}}
