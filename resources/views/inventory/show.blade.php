@@ -15,7 +15,7 @@
                         <label for="medicine_id" class="col-md-3 col-form-label text-md-right">Medicine:</label>
 
                         <div class="col-md-6">
-                            <label for="medicine_id" class="col-md-9 col-form-label text-md-left"></label>
+                            <label for="medicine_id" class="col-md-9 col-form-label text-md-left">{{ $inventory->medicine->name }}</label>
                         </div>
                     </div>
                     {{-- Medicine --}}
@@ -25,7 +25,7 @@
                         <label for="user_id" class="col-md-3 col-form-label text-md-right">User:</label>
 
                         <div class="col-md-6">
-                            <label for="user_id" class="col-md-9 col-form-label text-md-left"></label>
+                            <label for="user_id" class="col-md-9 col-form-label text-md-left">{{ $inventory->user->name }}</label>
                         </div>
                     </div>
                     {{-- User--}}
@@ -35,87 +35,77 @@
                         <label for="purchase_price" class="col-md-3 col-form-label text-md-right">Purchase Price:</label>
 
                         <div class="col-md-6">
-                            <label for="purchase_price" class="col-md-9 col-form-label text-md-left"></label>
+                            <label for="purchase_price" class="col-md-9 col-form-label text-md-left">{{ $inventory->purchase_price }}</label>
                         </div>
                     </div>
                     {{-- Purchase Price --}}
 
-                    {-- Cost Price --}}
+                    {{-- Cost Price --}}
                     <div class="form-group row">
                         <label for="cost_price" class="col-md-3 col-form-label text-md-right">Cost Price:</label>
 
                         <div class="col-md-6">
-                            <label for="cost_price" class="col-md-9 col-form-label text-md-left"></label>
+                            <label for="cost_price" class="col-md-9 col-form-label text-md-left">{{ $inventory->cost_price }}</label>
                         </div>
                     </div>
                     {{-- Cost Price --}}
 
-                    {-- Item Price --}}
+                    {{-- Item Price --}}
                     <div class="form-group row">
                         <label for="item_price" class="col-md-3 col-form-label text-md-right">Item Price:</label>
 
                         <div class="col-md-6">
-                            <label for="item_price" class="col-md-9 col-form-label text-md-left"></label>
+                            <label for="item_price" class="col-md-9 col-form-label text-md-left">{{ $inventory->item_price }}</label>
                         </div>
                     </div>
                     {{-- Item Price --}}
 
-                    {-- Quantity --}}
+                    {{-- Quantity --}}
                     <div class="form-group row">
                         <label for="quantity" class="col-md-3 col-form-label text-md-right">Quantity:</label>
 
                         <div class="col-md-6">
-                            <label for="quantity" class="col-md-9 col-form-label text-md-left"></label>
+                            <label for="quantity" class="col-md-9 col-form-label text-md-left">{{ $inventory->quantity }}</label>
                         </div>
                     </div>
                     {{-- Quantity --}}
                     
-                    {-- Trade Type --}}
+                    {{-- Trade Type --}}
                     <div class="form-group row">
                         <label for="trade_type" class="col-md-3 col-form-label text-md-right">Trade Type:</label>
 
                         <div class="col-md-6">
-                            <label for="trade_type" class="col-md-9 col-form-label text-md-left"></label>
+                            <label for="trade_type" class="col-md-9 col-form-label text-md-left">{{ $inventory->trade_type }}</label>
                         </div>
                     </div>
                     {{-- Trade Type --}}
 
-                    {-- Warehouse --}}
+                    {{-- Trade Type --}}
                     <div class="form-group row">
                         <label for="warehouse" class="col-md-3 col-form-label text-md-right">Warehouse:</label>
 
                         <div class="col-md-6">
-                            <label for="warehouse" class="col-md-9 col-form-label text-md-left"></label>
+                            <label for="warehouse" class="col-md-9 col-form-label text-md-left">{{ $inventory->warehouse }}</label>
                         </div>
                     </div>
                     {{-- Trade Type --}}
 
-                    {-- Purchase Date --}}
+                    {{-- Purchase Date --}}
                     <div class="form-group row">
                         <label for="purchase_date" class="col-md-3 col-form-label text-md-right">Purchase Date:</label>
 
                         <div class="col-md-6">
-                            <label for="purchase_date" class="col-md-9 col-form-label text-md-left"></label>
+                            <label for="purchase_date" class="col-md-9 col-form-label text-md-left">{{ $inventory->purchase_date }}</label>
                         </div>
                     </div>
                     {{-- Purchase Date --}}
 
-                    {-- Expiration Date --}}
+                    {{-- Inventory State --}}
                     <div class="form-group row">
-                        <label for="expiration_date" class="col-md-3 col-form-label text-md-right">Expiration Date:</label>
+                        <label for="state" class="col-md-3 col-form-label text-md-right">Inventory State:</label>
 
                         <div class="col-md-6">
-                            <label for="expiration_date" class="col-md-9 col-form-label text-md-left"></label>
-                        </div>
-                    </div>
-                    {{-- Expiration Date --}}
-
-                    {-- Inventory State --}}
-                    <div class="form-group row">
-                        <label for="inventory_state" class="col-md-3 col-form-label text-md-right">Inventory State:</label>
-
-                        <div class="col-md-6">
-                            <label for="inventory_state" class="col-md-9 col-form-label text-md-left"></label>
+                            <label for="state" class="col-md-9 col-form-label text-md-left">{{ $inventory->state }}</label>
                         </div>
                     </div>
                     {{-- Inventory State --}}
