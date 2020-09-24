@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\MunicipalityRequest;
 use App\Models\Municipality;
 use Illuminate\Http\Request;
 
@@ -14,7 +15,8 @@ class MunicipalityController extends Controller
      */
     public function index()
     {
-        return view('municipalities.index');
+        $municipalities = Municipality::all()->sortByDesc('id');
+        return view('municipalities.index', compact('municipalities'));
     }
 
     /**
@@ -33,9 +35,12 @@ class MunicipalityController extends Controller
      * @param  \Illuminate\Http\Request  $request
      * @return \Illuminate\Http\Response
      */
-    public function store(Request $request)
+    public function store(MunicipalityRequest $request)
     {
-        //
+        $municipality = new Municipality($request->validated());
+        $municipality->save();
+
+        return redirect()->route('municipalities.index')->withStatus('Municipality was added!');
     }
 
     /**
@@ -46,7 +51,7 @@ class MunicipalityController extends Controller
      */
     public function show(Municipality $municipality)
     {
-        //
+        return view('municipalities.show', compact('municipality'));
     }
 
     /**
@@ -57,7 +62,7 @@ class MunicipalityController extends Controller
      */
     public function edit(Municipality $municipality)
     {
-        //
+        return view('municipalities.edit', compact('municipality'));
     }
 
     /**
@@ -67,9 +72,11 @@ class MunicipalityController extends Controller
      * @param  \App\Models\Municipality  $municipality
      * @return \Illuminate\Http\Response
      */
-    public function update(Request $request, Municipality $municipality)
+    public function update(MunicipalityRequest $request, Municipality $municipality)
     {
-        //
+        $municipality->fill($request->validated())->save();
+
+        return redirect()->route('municipalities.index')->withStatus("Municipality was updated!");
     }
 
     /**
@@ -80,6 +87,8 @@ class MunicipalityController extends Controller
      */
     public function destroy(Municipality $municipality)
     {
-        //
+        $municipality->delete();
+
+        return redirect()->route('municipalities.index')->withStatus('Municipality was deleted!');
     }
 }
