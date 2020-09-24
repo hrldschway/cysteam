@@ -4,7 +4,7 @@ use App\Http\Controllers\InventoryController;
 use App\Http\Controllers\CustomerController;
 use App\Http\Controllers\ManufacturerController;
 use App\Http\Controllers\MedicineController;
-use App\Http\Controllers\SupplierController;
+use App\Http\Controllers\ShelveController;
 use App\Models\Medicine;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\MunicipalityController;
@@ -47,15 +47,15 @@ Route::post('medicines', [MedicineController::class, 'store'])->middleware('auth
 Route::put('medicines/{medicine}', [MedicineController::class, 'update'])->middleware('auth')->name('medicines.update');
 Route::delete('medicines/{medicine}', [MedicineController::class, 'destroy'])->middleware('auth')->name('medicines.destroy');
 
-// Customer Routes
-Route::get('customers/create', [CustomerController::class, 'create'])->middleware('auth')->name('customers.create');
-Route::get('customers', [CustomerController::class, 'index'])->middleware('auth')->name('customers.index');
-Route::get('customers/edit/{customer}', [CustomerController::class, 'edit'])->middleware('auth')->name('customers.edit');
-Route::get('customers/{customer}', [CustomerController::class, 'show'])->middleware('auth')->name('customers.show');
+// Shelve Routes
+Route::get('shelves/create', [ShelveController::class, 'create'])->middleware('auth')->name('shelves.create');
+Route::get('shelves', [ShelveController::class, 'index'])->middleware('auth')->name('shelves.index');
+Route::get('shelves/edit/{shelve}', [ShelveController::class, 'edit'])->middleware('auth')->name('shelves.edit');
+Route::get('shelves/{shelve}', [ShelveController::class, 'show'])->middleware('auth')->name('shelves.show');
 
-Route::post('customers', [CustomerController::class, 'store'])->middleware('auth')->name('customers.store');
-Route::put('customers/{customer}', [CustomerController::class, 'update'])->middleware('auth')->name('customers.update');
-Route::delete('customers/{customer}', [CustomerController::class, 'destroy'])->middleware('auth')->name('customers.destroy');
+Route::post('shelves', [ShelveController::class, 'store'])->middleware('auth')->name('shelves.store');
+Route::put('shelves/{shelve}', [ShelveController::class, 'update'])->middleware('auth')->name('shelves.update');
+Route::delete('shelves/{shelve}', [ShelveController::class, 'destroy'])->middleware('auth')->name('shelves.destroy');
 
 // Manufacturer Routes
 Route::get('manufacturers/create', [ManufacturerController::class, 'create'])->middleware('auth')->name('manufacturers.create');
@@ -66,24 +66,3 @@ Route::get('manufacturers/{manufacturer}', [ManufacturerController::class, 'show
 Route::post('manufacturers', [ManufacturerController::class, 'store'])->middleware('auth')->name('manufacturers.store');
 Route::put('manufacturers/{manufacturer}', [ManufacturerController::class, 'update'])->middleware('auth')->name('manufacturers.update');
 Route::delete('manufacturers/{manufacturer}', [ManufacturerController::class, 'destroy'])->middleware('auth')->name('manufacturers.destroy');
-
-// Inventory Routes
-Route::get('inventories/create', [InventoryController::class, 'create'])->middleware('auth')->name('inventories.create');
-Route::get('inventories', [InventoryController::class, 'index'])->middleware('auth')->name('inventories.index');
-Route::get('inventories/edit/{inventory}', [InventoryController::class, 'edit'])->middleware('auth')->name('inventories.edit');
-Route::get('inventories/{inventory}', [InventoryController::class, 'show'])->middleware('auth')->name('inventories.show');
-
-Route::post('inventories', [InventoryController::class, 'store'])->middleware('auth')->name('inventories.store');
-Route::put('inventories/{inventory}', [InventoryController::class, 'update'])->middleware('auth')->name('inventories.update');
-Route::delete('inventories/{inventory}', [InventoryController::class, 'destroy'])->middleware('auth')->name('inventories.destroy');
-
-// Supplier Routes
-Route::get('suppliers/create', [SupplierController::class, 'create'])->middleware('auth')->name('suppliers.create');
-Route::get('suppliers', [SupplierController::class, 'index'])->middleware('auth')->name('suppliers.index');
-Route::get('suppliers/edit/{supplier}', [SupplierController::class, 'edit'])->middleware('auth')->name('suppliers.edit');
-Route::get('suppliers/{supplier}', [SupplierController::class, 'show'])->middleware('auth')->name('suppliers.show');
-
-Route::post('suppliers', [SupplierController::class, 'store'])->middleware('auth')->name('suppliers.store');
-Route::put('suppliers/{supplier}', [SupplierController::class, 'update'])->middleware('auth')->name('suppliers.update');
-Route::delete('suppliers/{supplier}', [SupplierController::class, 'destroy'])->middleware('auth')->name('suppliers.destroy');
-Route::delete('suppliers/{supplier}', [SupplierController::class, 'destroy'])->middleware('auth')->name('suppliers.destroy');
