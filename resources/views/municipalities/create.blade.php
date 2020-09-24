@@ -1,6 +1,6 @@
 @extends('layouts.admin')
 
-@section('title', 'Create Municipality')
+@section('title', 'Add Municipality')
 
 @section('content')
     <div class="row">
@@ -8,7 +8,7 @@
             <!--begin::Card-->
             <div class="card card-custom gutter-b example example-compact">
                 <div class="card-header">
-                    <h3 class="card-title"> Create Municipality </h3>
+                    <h3 class="card-title"> Add Municipality </h3>
                 </div>
 
                 <!--begin::Form-->
@@ -17,8 +17,7 @@
                     @include('municipalities._form')
 
                     <div class="card-footer">
-                        <button type="submit" class="btn btn-primary mr-2">Submit</button>
-                        <button type="reset" class="btn btn-secondary">Cancel</button>
+                        <button type="submit" class="btn btn-primary mr-2">Add</button>
                     </div>
                 </form>
                 <!--end::Form-->
