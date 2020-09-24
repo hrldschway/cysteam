@@ -26,7 +26,7 @@ class MunicipalityController extends Controller
      */
     public function create()
     {
-        return view('municipalities.create');
+        return view('municipality.create');
     }
 
     /**

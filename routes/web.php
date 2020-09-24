@@ -34,6 +34,7 @@ Route::get('municipalities', [MunicipalityController::class, 'index'])->middlewa
 Route::get('municipalities/edit/{municipality}', [MunicipalityController::class, 'edit'])->middleware('auth')->name('municipalities.edit');
 Route::get('municipalities/{municipality}', [MunicipalityController::class, 'show'])->middleware('auth')->name('municipalities.show');
 
+<<<<<<< HEAD
 Route::post('municipalities', [MunicipalityController::class, 'store'])->middleware('auth')->name('municipalities.store');
 Route::put('municipalities/{municipality}', [MunicipalityController::class, 'update'])->middleware('auth')->name('municipalities.update');
 Route::delete('municipalities/{municipality}', [MunicipalityController::class, 'destroy'])->middleware('auth')->name('municipalities.destroy');
@@ -87,3 +88,8 @@ Route::post('suppliers', [SupplierController::class, 'store'])->middleware('auth
 Route::put('suppliers/{supplier}', [SupplierController::class, 'update'])->middleware('auth')->name('suppliers.update');
 Route::delete('suppliers/{supplier}', [SupplierController::class, 'destroy'])->middleware('auth')->name('suppliers.destroy');
 Route::delete('suppliers/{supplier}', [SupplierController::class, 'destroy'])->middleware('auth')->name('suppliers.destroy');
+=======
+Route::get('/municipalities/create', [MunicipalityController::class, 'create'])->name('municipality.create');
+Route::get('/municipalities', [MunicipalityController::class, 'index'])->name('municipality.index');
+Route::post('/municipalities', [MunicipalityController::class, 'store'])->name('municipality.store');
+>>>>>>> 4b942e894992cfede43f5404cde6624ca4a07813
