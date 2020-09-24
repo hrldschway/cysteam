@@ -25,30 +25,39 @@
         <div class="table-responsive">
             <table class="table table-head-custom table-head-bg table-borderless table-vertical-center">
                 <tbody>
-                    <tr>
-                        <td class="pl-0 py-8">
-                            <div class="d-flex align-items-center">
-                                <div class="symbol symbol-50 flex-shrink-0 mr-4">
-                                    <div class="symbol-label" style="background-image: url('assets/media/stock-600x400/img-26.jpg')"></div>
-                                </div>
+                    @foreach ($municipalities as $municipality)
+                        <tr>
+                            <td class="pl-0 py-8">
+                                <div class="d-flex align-items-center">
+                                    <div class="symbol symbol-50 flex-shrink-0 mr-4">
+                                        <div class="symbol-label" style="background-image: url('assets/media/stock-600x400/img-26.jpg')"></div>
+                                    </div>
 
-                                <div>
-                                    <a href="#" class="text-dark-75 font-weight-bolder text-hover-primary mb-1 font-size-lg">Narra</a>
-                                    <span class="text-muted font-weight-bold d-block">Narra Palawan, MIMAROPA</span>
+                                    <div>
+                                        <a href="{{ route('municipalities.show', $municipality->id) }}" class="text-dark-75 font-weight-bolder text-hover-primary mb-1 font-size-lg">{{ $municipality->name }}</a>
+                                        <span class="text-muted font-weight-bold d-block">{{ $municipality->address }}</span>
+                                    </div>
                                 </div>
-                            </div>
-                        </td>
-                       
-                        <td class="text-right pr-0">
-                            <a href="#" class="btn btn-icon btn-light btn-hover-primary btn-sm mr-3">
-                                <i class="icon-xl la la-edit" mr-5></i>
-                            </a>
-                            <a href="#" class="btn btn-icon btn-light btn-hover-danger btn-sm">
-                                <i class="icon-xl la la-trash" mr-5></i>
-                            </a>
-                        </td>
-                    </tr>
-                    
+                            </td>
+                        
+                            <td class="text-right pr-0">
+                                <a href="{{ route('municipalities.edit', $municipality->id) }}" class="btn btn-icon btn-light btn-hover-primary btn-sm mr-3">
+                                    <i class="icon-xl la la-edit" mr-5></i>
+                                </a>
+                                <a href="{{ route('municipalities.show', $municipality->id) }}" class="btn btn-icon btn-light btn-hover-primary btn-sm mr-3">
+                                    <i class="icon-xl la la-eye" mr-5></i>
+                                </a>
+                                <form class="d-inline" action="{{ route('municipalities.destroy', $municipality->id)}}" method="post">
+                                    @csrf
+                                    @method('DELETE')
+                                    <button class="btn btn-icon btn-light btn-hover-danger btn-sm" type="submit">
+                                        <i class="icon-xl la la-trash" mr-5></i>
+                                    </button>
+                                </form>
+
+                            </td>
+                        </tr>
+                    @endforeach
                 </tbody>
             </table>
         </div>
