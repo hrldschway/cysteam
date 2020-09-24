@@ -49,31 +49,35 @@
             <!--begin::Wrapper-->
             <div class="d-flex flex-column flex-row-fluid wrapper" id="kt_wrapper">
                 <!--begin::Content-->
-                <div class="content  d-flex flex-column flex-column-fluid" id="kt_content">
+                <div class="content d-flex flex-column flex-column-fluid" id="kt_content">
                     @include('layouts.base.top_header')
                     @yield('header')
-                    <!-- Display the status session message. -->
-                    @if(session()->has('status'))
-                        <!-- Status alert -->
-                        <div class="alert alert-success alert-styled-left alert-dismissible">
-                            <button type="button" class="close" data-dismiss="alert"><span>&times;</span></button>
-                            {{ session()->get('status') }}
-                        </div>
-                        <!-- Status alert -->
-                    @endif
-                    <!-- Display the status session message. -->
+                    
+                    <div class="container">
+                        <!-- Display the status session message. -->
+                        @if(session()->has('status'))
+                            <!-- Status alert -->
+                            <div class="alert alert-success alert-styled-left alert-dismissible">
+                                <button type="button" class="close" data-dismiss="alert"><span>&times;</span></button>
+                                {{ session()->get('status') }}
+                            </div>
+                            <!-- Status alert -->
+                        @endif
+                        <!-- Display the status session message. -->
 
-                    <!-- Display the info status message. -->
-                    @if(session()->has('info'))
-                        <!-- Info alert -->
-                        <div class="alert alert-info alert-styled-left alert-dismissible">
-                            <button type="button" class="close" data-dismiss="alert"><span>&times;</span></button>
-                            {{ session()->get('info') }}
-                        </div>
-                        <!-- Info alert -->
-                    @endif
-                    <!-- Display the info status message. -->
-                    @yield('content')
+                        <!-- Display the info status message. -->
+                        @if(session()->has('info'))
+                            <!-- Info alert -->
+                            <div class="alert alert-info alert-styled-left alert-dismissible">
+                                <button type="button" class="close" data-dismiss="alert"><span>&times;</span></button>
+                                {{ session()->get('info') }}
+                            </div>
+                            <!-- Info alert -->
+                        @endif
+                        
+                        <!-- Display the info status message. -->
+                        @yield('content')
+                    </div>
                 </div>
                 <!--end::Content-->
                 @include('layouts.base.footer')
