@@ -15,7 +15,7 @@
                         <label for="name" class="col-md-3 col-form-label text-md-right">Name:</label>
 
                         <div class="col-md-6">
-                            <label for="name" class="col-md-9 col-form-label text-md-left"></label>
+                            <label for="name" class="col-md-9 col-form-label text-md-left">{{ $manufacturer->name }}</label>
                         </div>
                     </div>
                     {{-- Name --}}
