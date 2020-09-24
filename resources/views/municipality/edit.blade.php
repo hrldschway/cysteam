@@ -15,7 +15,7 @@
                 <form method="POST" action="{{ route('municipalities.update', $municipality->id) }}">
                     @csrf
                     @method('PUT')
-                    @include('municipalities._form')
+                    @include('municipality._form')
 
                     <div class="card-footer">
                         <button type="submit" class="btn btn-primary mr-2">Update</button>

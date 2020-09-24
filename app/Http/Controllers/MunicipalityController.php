@@ -16,7 +16,7 @@ class MunicipalityController extends Controller
     public function index()
     {
         $municipalities = Municipality::all()->sortByDesc('id');
-        return view('municipalities.index', compact('municipalities'));
+        return view('municipality.index', compact('municipalities'));
     }
 
     /**
@@ -51,7 +51,7 @@ class MunicipalityController extends Controller
      */
     public function show(Municipality $municipality)
     {
-        return view('municipalities.show', compact('municipality'));
+        return view('municipality.show', compact('municipality'));
     }
 
     /**
@@ -62,7 +62,7 @@ class MunicipalityController extends Controller
      */
     public function edit(Municipality $municipality)
     {
-        return view('municipalities.edit', compact('municipality'));
+        return view('municipality.edit', compact('municipality'));
     }
 
     /**
