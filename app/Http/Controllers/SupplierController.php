@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers;
 
+use App\Enums\ModeOfPayment;
+use App\Http\Requests\SupplierRequest;
 use App\Models\Supplier;
 use Illuminate\Http\Request;
 
@@ -14,7 +16,7 @@ class SupplierController extends Controller
      */
     public function index()
     {
-        $suppliers = Supplier::all();
+        $suppliers = Supplier::all()->sortByDesc('created_at');
         return view('supplier.index', compact('suppliers'));
     }
 
@@ -25,7 +27,8 @@ class SupplierController extends Controller
      */
     public function create()
     {
-        return view('supplier.create');
+        $modes = array_values(ModeOfPayment::asArray());
+        return view('supplier.create', compact('modes'));
     }
 
     /**
@@ -34,9 +37,12 @@ class SupplierController extends Controller
      * @param  \Illuminate\Http\Request  $request
      * @return \Illuminate\Http\Response
      */
-    public function store(Request $request)
+    public function store(SupplierRequest $request)
     {
-        //
+        $supplier = new Supplier($request->validated());
+        $supplier->save();
+
+        return redirect()->route('suppliers.index')->withStatus('Supplier was created!');
     }
 
     /**
@@ -58,7 +64,8 @@ class SupplierController extends Controller
      */
     public function edit(Supplier $supplier)
     {
-        return view('supplier.edit', compact('supplier'));
+        $modes = array_values(ModeOfPayment::asArray());
+        return view('supplier.edit', compact('supplier', 'modes'));
     }
 
     /**
@@ -68,9 +75,11 @@ class SupplierController extends Controller
      * @param  \App\Models\Supplier  $supplier
      * @return \Illuminate\Http\Response
      */
-    public function update(Request $request, Supplier $supplier)
+    public function update(SupplierRequest $request, Supplier $supplier)
     {
-        //
+        $supplier->fill($request->validated())->save();
+
+        return redirect()->route('suppliers.index')->withStatus('Supplier was updated!');
     }
 
     /**
@@ -81,6 +90,8 @@ class SupplierController extends Controller
      */
     public function destroy(Supplier $supplier)
     {
-        //
+        $supplier->delete();
+
+        return redirect()->route('suppliers.index')->withStatus('Supplier was deleted!');
     }
 }
