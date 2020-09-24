@@ -153,14 +153,14 @@
 
                 <li class="menu-item  menu-item-submenu" aria-haspopup="true" data-menu-toggle="hover">
                     <a href="javascript:;" class="menu-link menu-toggle">
-                        <span class="menu-text">Customer</span>
+                        <span class="menu-text">Inventory</span>
                         <i class="menu-arrow"></i>
                     </a>
                     <div class="menu-submenu ">
                         <i class="menu-arrow"></i>
                         <ul class="menu-subnav">
                             <li class="menu-item  menu-item-submenu" aria-haspopup="true" data-menu-toggle="hover">
-                                <a href="{{ route('customers.index') }}" class="menu-link menu-toggle">
+                                <a href="{{ route('inventories.index') }}" class="menu-link menu-toggle">
                                     <i class="menu-bullet menu-bullet-line">
                                         <span></span>
                                     </i>
@@ -169,7 +169,7 @@
                             </li>
 
                             <li class="menu-item  menu-item-submenu" aria-haspopup="true" data-menu-toggle="hover">
-                                <a href="{{ route('customers.create') }}" class="menu-link menu-toggle">
+                                <a href="{{ route('inventories.create') }}" class="menu-link menu-toggle">
                                     <i class="menu-bullet menu-bullet-line">
                                         <span></span>
                                     </i>
@@ -179,8 +179,6 @@
                         </ul>
                     </div>
                 </li>
-
-                
             </ul>
             <!--end::Menu Nav-->
         </div>
