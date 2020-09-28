@@ -8,6 +8,7 @@ use App\Http\Controllers\MedicineController;
 use App\Http\Controllers\ShelveController;
 use App\Http\Controllers\MunicipalityController;
 use App\Http\Controllers\SupplierController;
+use App\Http\Controllers\SupplierProductController;
 use App\Http\Controllers\PurchaseOrderController;
 use App\Http\Controllers\PurchaseOrderItemController;
 
@@ -99,6 +100,16 @@ Route::get('inventories/{inventory}', [InventoryController::class, 'show'])->mid
 Route::post('inventories', [InventoryController::class, 'store'])->middleware('auth')->name('inventories.store');
 Route::put('inventories/{inventory}', [InventoryController::class, 'update'])->middleware('auth')->name('inventories.update');
 Route::delete('inventories/{inventory}', [InventoryController::class, 'destroy'])->middleware('auth')->name('inventories.destroy');
+
+// Supplier Product Routes
+Route::get('supplier_products/create', [SupplierProductController::class, 'create'])->middleware('auth')->name('supplier_products.create');
+Route::get('supplier_products', [SupplierProductController::class, 'index'])->middleware('auth')->name('supplier_products.index');
+Route::get('supplier_products/edit/{supplier_product}', [SupplierProductController::class, 'edit'])->middleware('auth')->name('supplier_products.edit');
+Route::get('supplier_products/{supplier_product}', [SupplierProductController::class, 'show'])->middleware('auth')->name('supplier_products.show');
+
+Route::post('supplier_products', [SupplierProductController::class, 'store'])->middleware('auth')->name('supplier_products.store');
+Route::put('supplier_products/{supplier_product}', [SupplierProductController::class, 'update'])->middleware('auth')->name('supplier_products.update');
+Route::delete('supplier_products/{supplier_product}', [SupplierProductController::class, 'destroy'])->middleware('auth')->name('supplier_products.destroy');
 
 // Purchase Order Routes
 Route::get('purchase-orders/create', [PurchaseOrderController::class, 'create'])->middleware('auth')->name('purchaseOrders.create');
