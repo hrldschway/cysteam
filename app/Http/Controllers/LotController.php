@@ -14,7 +14,7 @@ class LotController extends Controller
      */
     public function index()
     {
-        $lots = Lot::all('id', 'name');
+        $lots = Lot::all();
         return view('lot.index', compact('lots'));
     }
 
@@ -34,9 +34,12 @@ class LotController extends Controller
      * @param  \Illuminate\Http\Request  $request
      * @return \Illuminate\Http\Response
      */
-    public function store(Request $request)
+    public function store(LotRequest $request)
     {
-        //
+        $lot = new Lot($request->validated());
+        $lot->save();
+    
+        return redirect()->route('lots.index')->withStatus('Lot was added!');
     }
 
     /**
