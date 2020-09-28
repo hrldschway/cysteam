@@ -3,117 +3,125 @@
 @section('title', 'Create Supplier')
 
 @section('content')
-<div class="container">
-    <div class="row">
-        <div class="col-lg-12">
-            <!--begin::Advance Table Widget 3-->
-            <div class="card card-custom gutter-b">
-                <!--begin::Header-->
-                <div class="card-header border-0 py-5">
-                    <h3 class="card-title align-items-start flex-column">
-                        <span class="card-label font-weight-bolder text-dark">Supplier</span>
-                    </h3>
-                    <div class="card-toolbar">
-                        <a href="{{ route('suppliers.create') }}" class="btn btn-success font-weight-bolder font-size-sm">
-                            <i class="icon-xl la la-plus" text-success mr-5></i>
-                            Create Supplier
-                        </a>
+<!--begin::Card-->
+<div class="card card-custom mb-10">
+    <div class="card-header flex-wrap">
+        <div class="card-title">
+            <h3 class="card-label">
+                Supplier
+            </h3>
+        </div>
+        <div class="card-toolbar">
+            <!--begin::Button-->
+            <a href="{{ route('suppliers.create') }}" class="btn btn-primary font-weight-bolder">
+                <i class="icon-xl la la-plus" text-success mr-5></i> New Record
+            </a>
+            <!--end::Button-->
+        </div>
+    </div>
+    <div class="card-body">
+        <div class="row">
+            <div class="col-md-6">
+                <div class="form-group">
+                    <div class="input-group">
+                        <input type="text" class="form-control" placeholder="Search for..."/>
+                        <div class="input-group-append">
+                            <button class="btn btn-secondary" type="button">Search</button>
+                        </div>
                     </div>
                 </div>
-                <!--end::Header-->
-
-                <!--begin::Body-->
-                <div class="card-body pt-0 pb-3">
-                    <!--begin::Table-->
-                    <div class="table-responsive">
-                        <table class="table table-head-custom table-head-bg table-borderless table-vertical-center">
-                            <theader>
-                            <tr>
-                                    <th>
-                                        <div>
-                                            <h5>Name</h5>
-                                        </div>
-                                    </th>
-                                    <th>
-                                        <div>
-                                            <h5>Email</h5>
-                                        </div>
-                                    </th>
-                                    <th>
-                                        <div>
-                                            <h5>Address</h5>
-                                        </div>
-                                    </th>
-                                    <th>
-                                        <div>
-                                            <h5>Contact No</h5>
-                                        </div>
-                                    </th>
-                                    <th>
-                                        <div>
-                                            <h5>Mode of Payment</h5>
-                                        </div>
-                                    </th>
-                                    <th style="width: 150px"></th>
-                                </tr>
-                            </theader>
-                            <tbody>
-                                <tr>
-                                    @foreach ($suppliers as $supplier)
-                                        <td class="pl-0 py-8">
-                                            <div class="d-flex align-items-center">
-                                                <div class="symbol symbol-50 flex-shrink-0 mr-4">
-                                                    <div class="symbol-label" style="background-image: url('assets/media/stock-600x400/img-26.jpg')"></div>
-                                                </div>
-
-                                                <div>
-                                                    <a href="{{ route('suppliers.show', $supplier->id) }}" class="text-dark-75 font-weight-bolder text-hover-primary mb-1 font-size-lg">{{ $supplier->name }}</a>
-                                                </div>
-                                            </div>
-                                        </td>
-                                        <td>
-                                            <span class="text-muted font-weight-bold d-block">{{ $supplier->email }}</span>
-                                        </td>
-
-                                        <td>
-                                            <span class="text-muted font-weight-bold d-block">{{ $supplier->address }}</span>
-                                        </td>
-
-                                        <td>
-                                            <span class="text-muted font-weight-bold d-block">{{ $supplier->contacts }}</span>
-                                        </td>
-
-                                        <td>
-                                            <span class="text-muted font-weight-bold d-block">{{ $supplier->mode_of_payment }}</span>
-                                        </td>
-                                        <td class="text-right pr-0">
-                                            <a href="{{ route('suppliers.edit', $supplier->id) }}" class="btn btn-icon btn-light btn-hover-primary btn-sm mr-3">
-                                                <i class="icon-xl la la-edit" mr-5></i>
-                                            </a>
-                                            <a href="{{ route('suppliers.show', $supplier->id) }}" class="btn btn-icon btn-light btn-hover-primary btn-sm mr-3">
-                                                <i class="icon-xl la la-eye" mr-5></i>
-                                            </a>
-                                            <form class="d-inline" action="{{ route('suppliers.destroy', $supplier->id)}}" method="post">
-                                                @csrf
-                                                @method('DELETE')
-                                                <button class="btn btn-icon btn-light btn-hover-danger btn-sm" type="submit">
-                                                    <i class="icon-xl la la-trash" mr-5></i>
-                                                </button>
-                                            </form>
-                                        </td>
-                                    </tr>
-                                @endforeach
-                            </tbody>
-                        </table>
-                    </div>
-                    <!--end::Table-->
-                </div>
-                <!--end::Body-->
             </div>
-            <!--end::Advance Table Widget 3-->
+        </div>
+
+        <div class="dataTables_wrapper dt-bootstrap4 no-footer">
+            <div class="row">
+                <div class="col-sm-12">
+                    <!--begin: Datatable-->
+                    <table class="table table-separate table-head-custom table-checkable dataTable no-footer dtr-inline">
+                        <thead>
+                            <tr>
+                                <th>Name</th>
+                                <th>Email</th>
+                                <th>Address</th>
+                                <th>Contact No</th>
+                                <th>Mode of Payment</th>
+                                <th></th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            @foreach($suppliers as $supplier)
+                                <tr>
+                                    <td>
+                                        <div class="d-flex align-items-center">
+                                            <div class="symbol symbol-50 symbol-light-success">
+                                                <div class="symbol-label font-size-h5">{{ strToUpper(substr($supplier->name, 0, 3)) }}</div>
+                                            </div>
+                                            <div class="ml-3">
+                                                <span class="text-dark-75 font-weight-bold line-height-sm d-block pb-2">
+                                                    {{ $supplier->name }}
+                                                </span>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td>
+                                         <div class="ml-3">
+                                            <span class="text-dark-75 font-weight-bold line-height-sm d-block pb-2">
+                                                {{ $supplier->email }}
+                                            </span>
+                                        </div>
+                                    </td>
+                                    <td>
+                                         <div class="ml-3">
+                                            <span class="text-dark-75 font-weight-bold line-height-sm d-block pb-2">
+                                                {{ $supplier->address }}
+                                            </span>
+                                        </div>
+                                    </td>
+                                    <td>
+                                         <div class="ml-3">
+                                            <span class="text-dark-75 font-weight-bold line-height-sm d-block pb-2">
+                                                {{ $supplier->contacts }}
+                                            </span>
+                                        </div>
+                                    </td>
+                                    <td>
+                                         <div class="ml-3">
+                                            <span class="text-dark-75 font-weight-bold line-height-sm d-block pb-2">
+                                                {{ $supplier->mode_of_payment }}
+                                            </span>
+                                        </div>
+                                    </td>
+
+                                    <td class="text-right">
+                                        <a href="{{ route('suppliers.show', $supplier->id) }}" class="btn btn-sm btn-clean btn-icon"> 
+                                            <i class="la la-eye"></i>
+                                        </a>
+                                        <a href="{{ route('suppliers.edit', $supplier->id) }}" class="btn btn-sm btn-clean btn-icon" title="Edit details"> 
+                                            <i class="la la-edit"></i> 
+                                        </a>
+                                    
+                                        <form class="d-inline" action="{{ route('suppliers.destroy', $supplier->id)}}" method="post">
+                                            @csrf
+                                            @method('DELETE')
+                                            <button class="btn btn-sm btn-clean btn-icon"
+                                                type="submit">
+                                                <i class="la la-trash"></i>
+                                            </button>
+                                        </form>
+                                    </td>
+                                </tr>
+                            @endforeach
+                        </tbody>
+
+                    </table>
+                    <!--end: Datatable-->
+                </div>
+            </div>
         </div>
     </div>
 </div>
+<!--end::Card-->
 @endsection
 
 
