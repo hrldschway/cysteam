@@ -27,6 +27,6 @@ class SupplierProduct extends Model
      */
     public function supplier()
     {
-        return $this->belongTo(Supplier::class);
+        return $this->belongsTo(Supplier::class);
     }
 }
