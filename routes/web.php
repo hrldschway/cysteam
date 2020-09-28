@@ -119,3 +119,12 @@ Route::get('supplier_products/{supplier_product}', [SupplierProductController::c
 Route::post('supplier_products', [SupplierProductController::class, 'store'])->middleware('auth')->name('supplier_products.store');
 Route::put('supplier_products/{supplier_product}', [SupplierProductController::class, 'update'])->middleware('auth')->name('supplier_products.update');
 Route::delete('supplier_products/{supplier_product}', [SupplierProductController::class, 'destroy'])->middleware('auth')->name('supplier_products.destroy');
+
+// Agency Projects Routes
+Route::get('agency_projects/create', [InventoryController::class, 'create'])->middleware('auth')->name('agency_projects.create');
+Route::get('agency_projects', [InventoryController::class, 'index'])->middleware('auth')->name('agency_projects.edit');
+Route::get('agency_projects/{agency_project}', [InventoryController::class, 'show'])->middleware('auth')->name('agency_projects.show');
+
+Route::post('agency_projects', [InventoryController::class, 'store'])->middleware('auth')->name('agency_projects.store');
+Route::put('agency_projects/{agency_project}', [InventoryController::class, 'update'])->middleware('auth')->name('agency_projects.update');
+Route::delete('agency_projects/{agency_project}', [InventoryController::class, 'destroy'])->middleware('auth')->name('agency_projects.destroy');
