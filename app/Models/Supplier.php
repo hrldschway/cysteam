@@ -31,4 +31,14 @@ class Supplier extends Model
     {
         return $this->hasMany(SupplierProduct::class);
     }
+
+    /**
+     * Get the purchase orders for the supplier.
+     * 
+     * @return void
+     */
+    public function purchaseOrders()
+    {
+        return $this->hasMany(PurchaseOrder::class);
+    }
 }
