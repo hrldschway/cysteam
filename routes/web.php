@@ -8,6 +8,9 @@ use App\Http\Controllers\MedicineController;
 use App\Http\Controllers\ShelveController;
 use App\Http\Controllers\MunicipalityController;
 use App\Http\Controllers\SupplierController;
+use App\Http\Controllers\PurchaseOrderController;
+use App\Http\Controllers\PurchaseOrderItemController;
+
 
 /*
 |--------------------------------------------------------------------------
@@ -96,3 +99,19 @@ Route::get('inventories/{inventory}', [InventoryController::class, 'show'])->mid
 Route::post('inventories', [InventoryController::class, 'store'])->middleware('auth')->name('inventories.store');
 Route::put('inventories/{inventory}', [InventoryController::class, 'update'])->middleware('auth')->name('inventories.update');
 Route::delete('inventories/{inventory}', [InventoryController::class, 'destroy'])->middleware('auth')->name('inventories.destroy');
+
+// Purchase Order Routes
+Route::get('purchase-orders/create', [PurchaseOrderController::class, 'create'])->middleware('auth')->name('purchaseOrders.create');
+Route::post('purchase-orders', [PurchaseOrderController::class, 'store'])->middleware('auth')->name('purchaseOrders.store');
+Route::get('purchase-orders/edit/{purchaseOrder}', [PurchaseOrderController::class, 'edit'])->middleware('auth')->name('purchaseOrders.edit');
+Route::put('purchase-orders/{purchaseOrder}', [PurchaseOrderController::class, 'update'])->middleware('auth')->name('purchaseOrders.update');
+Route::get('purchase-orders', [PurchaseOrderController::class, 'index'])->middleware('auth')->name('purchaseOrders.index');
+Route::get('purchase-orders/{purchaseOrder}', [PurchaseOrderController::class, 'show'])->middleware('auth')->name('purchaseOrders.show');
+Route::delete('purchase-orders/{purchaseOrder}', [PurchaseOrderController::class, 'destroy'])->middleware('auth')->name('purchaseOrders.destroy');
+
+// Purchase Order Item Routes
+Route::get('purchase-orders/{purchaseOrder}/purchase-order-items/create', [PurchaseOrderItemController::class, 'create'])->middleware('auth')->name('purchaseOrderItems.create');
+Route::post('purchase-orders/{purchaseOrder}/purchase-order-items', [PurchaseOrderItemController::class, 'store'])->middleware('auth')->name('purchaseOrderItems.store');
+Route::get('purchase-orders/{purchaseOrder}/purchase-order-items/edit/{purchaseOrderItem}', [PurchaseOrderItemController::class, 'edit'])->middleware('auth')->name('purchaseOrderItems.edit');
+Route::put('purchase-orders/{purchaseOrder}/purchase-order-items/{purchaseOrderItem}', [PurchaseOrderItemController::class, 'update'])->middleware('auth')->name('purchaseOrderItems.update');
+Route::delete('purchase-orders/{purchaseOrder}/purchase-order-items/{purchaseOrderItem}', [PurchaseOrderItemController::class, 'destroy'])->middleware('auth')->name('purchaseOrderItems.destroy');
