@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\LotRequest;
 use App\Models\Lot;
 use Illuminate\Http\Request;
 
@@ -71,9 +72,11 @@ class LotController extends Controller
      * @param  \App\Models\Lot  $lot
      * @return \Illuminate\Http\Response
      */
-    public function update(Request $request, Lot $lot)
+    public function update(LotRequest $request, Lot $lot)
     {
-        //
+        $lot->fill($request->validated())->save();
+
+        return redirect()->route('lots.index')->withStatus('Lot was updated!');
     }
 
     /**
@@ -84,6 +87,8 @@ class LotController extends Controller
      */
     public function destroy(Lot $lot)
     {
-        //
+        $lot->delete();
+
+        return redirect()->route('lots.index')->withStatus('Lot was deleted!');
     }
 }
