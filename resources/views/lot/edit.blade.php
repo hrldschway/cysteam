@@ -15,7 +15,7 @@
                     <form method="POST" action="{{ route('lots.update', $lot->id) }}">
                         @csrf
                         @method('PUT')
-                        @include('lotr._form')
+                        @include('lot._form')
 
                         <div class="form-group row mb-0">
                             <div class="col-md-6 offset-md-4 d-flex justify-content-end">
