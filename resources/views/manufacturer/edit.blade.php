@@ -1,17 +1,21 @@
-
 @extends('layouts.admin')
 
-@section('title', 'Edit Medicine')
+@section('title', 'Edit Manufacturer')
 
 @section('content')
 <div class="container">
-    <div class="row justify-content-center">
+    <div class="row">
         <div class="col-md-8">
             <div class="card">
-                <div class="card-header">Edit Manufacturer</div>
+                <div class="card-header">
+                    <h3>Edit Manufacturer</h3>
+                </div>
 
                 <div class="card-body">
-                    <form method="POST">
+                    <form method="POST" action="{{ route('manufacturers.update', $manufacturer->id) }}">
+                        @csrf
+                        @method('PUT')
+                        @include('manufacturer._form')
 
                         <div class="form-group row mb-0">
                             <div class="col-md-6 offset-md-4 d-flex justify-content-end">
