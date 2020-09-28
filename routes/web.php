@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\AgencyController;
 use App\Http\Controllers\InventoryController;
 use App\Http\Controllers\CustomerController;
 use App\Http\Controllers\ManufacturerController;
@@ -77,3 +78,13 @@ Route::post('suppliers', [SupplierController::class, 'store'])->middleware('auth
 Route::put('suppliers/{supplier}', [SupplierController::class, 'update'])->middleware('auth')->name('suppliers.update');
 Route::delete('suppliers/{supplier}', [SupplierController::class, 'destroy'])->middleware('auth')->name('suppliers.destroy');
 Route::delete('suppliers/{supplier}', [SupplierController::class, 'destroy'])->middleware('auth')->name('suppliers.destroy');
+
+// Agency Routes
+Route::get('agencies/create', [AgencyController::class, 'create'])->middleware('auth')->name('agencies.create');
+Route::get('agencies', [AgencyController::class, 'index'])->middleware('auth')->name('agencies.index');
+Route::get('agencies/edit/{agency}', [AgencyController::class, 'edit'])->middleware('auth')->name('agencies.edit');
+Route::get('agencies/{agency}', [AgencyController::class, 'show'])->middleware('auth')->name('agencies.show');
+
+Route::post('agencies', [AgencyController::class, 'store'])->middleware('auth')->name('agencies.store');
+Route::put('agencies/{agency}', [AgencyController::class, 'update'])->middleware('auth')->name('agencies.update');
+Route::delete('agencies/{agency}', [AgencyController::class, 'destroy'])->middleware('auth')->name('agencies.destroy');
