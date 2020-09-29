@@ -2,26 +2,55 @@
 
 @section('title', 'Show Shelve')
 
-@section('content')
-<div class="container">
-    <div class="row justify-content-center">
-        <div class="col-md-8">
-            <div class="card">
-                <div class="card-header">Shelve Info</div>
+@section('content')<!--begin::Card-->
+<div class="card card-custom mb-10">
+    <div class="card-header flex-wrap">
+        <div class="card-title">
+            <h3 class="card-label">
+                Shelve Details
+            </h3>
+        </div>
+        <div class="card-toolbar">
+            <!--begin::Button-->
+            <a href="{{ route('shelves.edit', $shelve->id) }}" class="btn btn-primary font-weight-bolder m-2">
+                <i class="icon-xl la la-pencil" text-success mr-5></i> 
+            </a> 
 
-                <div class="card-body">
-                    {{-- Name --}}
-                    <div class="form-group row">
-                        <label for="name" class="col-md-3 col-form-label text-md-right">Name:</label>
+            <form class="d-inline" action="{{ route('shelves.destroy', $shelve->id)}}" method="post">
+                @csrf
+                @method('DELETE')
+                <button class="btn btn-danger font-weight-bolder m-2"
+                    type="submit">
+                    <i class="icon-xl la la-trash"></i>
+                </button>
+            </form>
+            <!--end::Button-->
+        </div>
+    </div>
+    <div class="card-body">
+        <div class="dataTables_wrapper dt-bootstrap4 no-footer">
+            <div class="row">
+                <div class="col-sm-12">
+                    <!--begin: Datatable-->
+                    <table class="table table-separate table-head-custom table-checkable dataTable no-footer dtr-inline text-left border-bottom">
+                        <tbody>
+                            <tr>
+                                <td style="width: 25%;">
+                                    <span class="text-muted"> Name</span>
+                                </td>
+                                <td>
+                                    {{ $shelve->name }} 
+                                </td>
+                            </tr>
+                        </tbody>
 
-                        <div class="col-md-6">
-                            <label for="name" class="col-md-9 col-form-label text-md-left">{{ $shelve->name }}</label>
-                        </div>
-                    </div>
-                    {{-- Name --}}
+                    </table>
+                    <!--end: Datatable-->
                 </div>
             </div>
         </div>
     </div>
 </div>
+<!--end::Card-->
 @endsection
+
