@@ -13,7 +13,7 @@
         </div>
         <div class="card-toolbar">
             <!--begin::Button-->
-            <a href="{{ route('manufacturers.create') }}" class="btn btn-primary font-weight-bolder">
+            <a href="{{ route('labels.create') }}" class="btn btn-primary font-weight-bolder">
                 <i class="icon-xl la la-plus" text-success mr-5></i> New Record
             </a>
             <!--end::Button-->
