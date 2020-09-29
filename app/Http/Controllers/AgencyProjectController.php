@@ -7,6 +7,7 @@ use App\Models\Agency;
 use Illuminate\Http\Request;
 use App\Enums\ProjectState;
 use App\Enums\ModeOfPayment;
+use App\Http\Requests\AgencyProjectRequest;
 
 class AgencyProjectController extends Controller
 {
@@ -17,7 +18,7 @@ class AgencyProjectController extends Controller
      */
     public function index()
     {
-        $agencyProjects = AgencyProject::with('agency');
+        $agencyProjects = AgencyProject::with('agency')->get();
         return view('agency_project.index', compact('agencyProjects'));
     }
 
@@ -29,8 +30,9 @@ class AgencyProjectController extends Controller
     public function create()
     {
         $agencies = Agency::all('id', 'name');
-        $projectStates = array_values(ProjectState::asArray());
         $modeOfPayments = array_values(ModeOfPayment::asArray());
+        $projectStates = array_values(ProjectState::asArray());
+
         return view('agency_project.create', compact('agencies', 'projectStates', 'modeOfPayments'));
     }
 
@@ -40,12 +42,13 @@ class AgencyProjectController extends Controller
      * @param  \Illuminate\Http\Request  $request
      * @return \Illuminate\Http\Response
      */
-    public function store(Request $request)
+    public function store(AgencyProjectRequest $request)
     {
         $agencyProjects = new AgencyProject($request->validated());
-        $agencyProjects->save();
+        $agency = Agency::find($request->validated()['agency_id']);
+        $agencyProjects->agency()->associate($agency)->save();
 
-        return redirect()->route('agency_project.index')->withStatus('Agency Project was added!');
+        return redirect()->route('agency_projects.index')->withStatus('Agency Project was added!');
     }
 
     /**
@@ -67,7 +70,11 @@ class AgencyProjectController extends Controller
      */
     public function edit(AgencyProject $agencyProject)
     {
-        return view('agency_project.edit', compact('agencyProject'));
+        $agencies = Agency::all('id', 'name');
+        $modeOfPayments = array_values(ModeOfPayment::asArray());
+        $projectStates = array_values(ProjectState::asArray());
+
+        return view('agency_project.edit', compact('agencyProject', 'agencies', 'modeOfPayments', 'projectStates'));
     }
 
     /**
@@ -77,9 +84,14 @@ class AgencyProjectController extends Controller
      * @param  \App\Models\AgencyProject  $agencyProject
      * @return \Illuminate\Http\Response
      */
-    public function update(Request $request, AgencyProject $agencyProject)
+    public function update(AgencyProjectRequest $request, AgencyProject $agencyProject)
     {
-        //
+        $agencyProject->fill($request->validated());
+        $agency = Agency::find($request->validated()['agency_id']);
+        
+        $agencyProject->agency()->associate($agency)->save();
+
+        return redirect()->route('agency_projects.index')->withStatus('Agency Project was updated!');
     }
 
     /**
@@ -90,6 +102,7 @@ class AgencyProjectController extends Controller
      */
     public function destroy(AgencyProject $agencyProject)
     {
-        //
+        $agencyProject->delete();
+        return redirect()->route('agency_projects.index')->withStatus('Agency Project was deleted!');
     }
 }
