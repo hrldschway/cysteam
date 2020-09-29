@@ -10,6 +10,7 @@ use App\Http\Controllers\ShelveController;
 use App\Http\Controllers\MunicipalityController;
 use App\Http\Controllers\SupplierController;
 use App\Http\Controllers\SupplierProductController;
+use App\Http\Controllers\WaybillController;
 
 /*
 |--------------------------------------------------------------------------
@@ -119,3 +120,13 @@ Route::get('supplier_products/{supplier_product}', [SupplierProductController::c
 Route::post('supplier_products', [SupplierProductController::class, 'store'])->middleware('auth')->name('supplier_products.store');
 Route::put('supplier_products/{supplier_product}', [SupplierProductController::class, 'update'])->middleware('auth')->name('supplier_products.update');
 Route::delete('supplier_products/{supplier_product}', [SupplierProductController::class, 'destroy'])->middleware('auth')->name('supplier_products.destroy');
+
+// Waybill Routes
+Route::get('waybills/create', [WaybillController::class, 'create'])->middleware('auth')->name('waybills.create');
+Route::get('waybills', [WaybillController::class, 'index'])->middleware('auth')->name('waybills.index');
+Route::get('waybills/edit/{waybill}', [WaybillController::class, 'edit'])->middleware('auth')->name('waybills.edit');
+Route::get('waybills/{waybill}', [WaybillController::class, 'show'])->middleware('auth')->name('waybills.show');
+
+Route::post('waybills', [WaybillController::class, 'store'])->middleware('auth')->name('waybills.store');
+Route::put('waybills/{waybill}', [WaybillController::class, 'update'])->middleware('auth')->name('waybills.update');
+Route::delete('waybills/{waybill}', [WaybillController::class, 'destroy'])->middleware('auth')->name('waybills.destroy');
