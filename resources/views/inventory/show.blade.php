@@ -2,117 +2,135 @@
 
 @section('title', 'Show Inventory')
 
-@section('content')
-<div class="container">
-    <div class="row justify-content-center">
-        <div class="col-md-8">
-            <div class="card">
-                <div class="card-header">Inventory Info</div>
+@section('content')<!--begin::Card-->
+<div class="card card-custom mb-10">
+    <div class="card-header flex-wrap">
+        <div class="card-title">
+            <h3 class="card-label">
+                Inventory Details
+            </h3>
+        </div>
+        <div class="card-toolbar">
+            <!--begin::Button-->
+            <a href="{{ route('inventories.edit', $inventory->id) }}" class="btn btn-primary font-weight-bolder m-2">
+                <i class="icon-xl la la-pencil" text-success mr-5></i> 
+            </a> 
 
-                <div class="card-body">
-                    {{-- Medicine --}}
-                    <div class="form-group row">
-                        <label for="medicine_id" class="col-md-3 col-form-label text-md-right">Medicine:</label>
+            <form class="d-inline" action="{{ route('inventories.destroy', $inventory->id)}}" method="post">
+                @csrf
+                @method('DELETE')
+                <button class="btn btn-danger font-weight-bolder m-2"
+                    type="submit">
+                    <i class="icon-xl la la-trash"></i>
+                </button>
+            </form>
+            <!--end::Button-->
+        </div>
+    </div>
+    <div class="card-body">
+        <div class="dataTables_wrapper dt-bootstrap4 no-footer">
+            <div class="row">
+                <div class="col-sm-12">
+                    <!--begin: Datatable-->
+                    <table class="table table-separate table-head-custom table-checkable dataTable no-footer dtr-inline text-left border-bottom">
+                        <tbody>
+                            <tr>
+                                <td style="width: 25%;">
+                                    <span class="text-muted"> Medicine Name:</span>
+                                </td>
+                                <td>
+                                    {{ $inventory->medicine->name }} 
+                                </td>
+                            </tr>
 
-                        <div class="col-md-6">
-                            <label for="medicine_id" class="col-md-9 col-form-label text-md-left">{{ $inventory->medicine->name }}</label>
-                        </div>
-                    </div>
-                    {{-- Medicine --}}
+                            <tr>
+                                <td style="width: 25%;">
+                                    <span class="text-muted"> User:</span>
+                                </td>
+                                <td>
+                                    {{ $inventory->user->name }} 
+                                </td>
+                            </tr>
 
-                    {{-- User --}}
-                    <div class="form-group row">
-                        <label for="user_id" class="col-md-3 col-form-label text-md-right">User:</label>
+                            <tr>
+                                <td style="width: 25%;">
+                                    <span class="text-muted"> Purchase Price:</span>
+                                </td>
+                                <td>
+                                    {{ $inventory->purchase_price }} 
+                                </td>
+                            </tr>   
 
-                        <div class="col-md-6">
-                            <label for="user_id" class="col-md-9 col-form-label text-md-left">{{ $inventory->user->name }}</label>
-                        </div>
-                    </div>
-                    {{-- User--}}
+                            <tr>
+                                <td style="width: 25%;">
+                                    <span class="text-muted"> Cost Price:</span>
+                                </td>
+                                <td>
+                                    {{ $inventory->cost_price }} 
+                                </td>
+                            </tr>
 
-                    {{-- Purchase Price --}}
-                    <div class="form-group row">
-                        <label for="purchase_price" class="col-md-3 col-form-label text-md-right">Purchase Price:</label>
+                            <tr>
+                                <td style="width: 25%;">
+                                    <span class="text-muted"> Item Price:</span>
+                                </td>
+                                <td>
+                                    {{ $inventory->item_price }} 
+                                </td>
+                            </tr>
 
-                        <div class="col-md-6">
-                            <label for="purchase_price" class="col-md-9 col-form-label text-md-left">{{ $inventory->purchase_price }}</label>
-                        </div>
-                    </div>
-                    {{-- Purchase Price --}}
+                            <tr>
+                                <td style="width: 25%;">
+                                    <span class="text-muted"> Quantity:</span>
+                                </td>
+                                <td>
+                                    {{ $inventory->quantity}} 
+                                </td>
+                            </tr>
 
-                    {{-- Cost Price --}}
-                    <div class="form-group row">
-                        <label for="cost_price" class="col-md-3 col-form-label text-md-right">Cost Price:</label>
+                            <tr>
+                                <td style="width: 25%;">
+                                    <span class="text-muted"> Trade Type:</span>
+                                </td>
+                                <td>
+                                    {{ $inventory->trade_type}} 
+                                </td>
+                            </tr>
 
-                        <div class="col-md-6">
-                            <label for="cost_price" class="col-md-9 col-form-label text-md-left">{{ $inventory->cost_price }}</label>
-                        </div>
-                    </div>
-                    {{-- Cost Price --}}
+                            <tr>
+                                <td style="width: 25%;">
+                                    <span class="text-muted"> Warehouse:</span>
+                                </td>
+                                <td>
+                                    {{ $inventory->warehouse}} 
+                                </td>
+                            </tr>
 
-                    {{-- Item Price --}}
-                    <div class="form-group row">
-                        <label for="item_price" class="col-md-3 col-form-label text-md-right">Item Price:</label>
+                            <tr>
+                                <td style="width: 25%;">
+                                    <span class="text-muted"> Purchase Date:</span>
+                                </td>
+                                <td>
+                                    {{ $inventory->purchase_date}} 
+                                </td>
+                            </tr>
 
-                        <div class="col-md-6">
-                            <label for="item_price" class="col-md-9 col-form-label text-md-left">{{ $inventory->item_price }}</label>
-                        </div>
-                    </div>
-                    {{-- Item Price --}}
+                            <tr>
+                                <td style="width: 25%;">
+                                    <span class="text-muted"> Inventory State:</span>
+                                </td>
+                                <td>
+                                    {{ $inventory->state}} 
+                                </td>
+                            </tr>
+                        </tbody>
 
-                    {{-- Quantity --}}
-                    <div class="form-group row">
-                        <label for="quantity" class="col-md-3 col-form-label text-md-right">Quantity:</label>
-
-                        <div class="col-md-6">
-                            <label for="quantity" class="col-md-9 col-form-label text-md-left">{{ $inventory->quantity }}</label>
-                        </div>
-                    </div>
-                    {{-- Quantity --}}
-                    
-                    {{-- Trade Type --}}
-                    <div class="form-group row">
-                        <label for="trade_type" class="col-md-3 col-form-label text-md-right">Trade Type:</label>
-
-                        <div class="col-md-6">
-                            <label for="trade_type" class="col-md-9 col-form-label text-md-left">{{ $inventory->trade_type }}</label>
-                        </div>
-                    </div>
-                    {{-- Trade Type --}}
-
-                    {{-- Trade Type --}}
-                    <div class="form-group row">
-                        <label for="warehouse" class="col-md-3 col-form-label text-md-right">Warehouse:</label>
-
-                        <div class="col-md-6">
-                            <label for="warehouse" class="col-md-9 col-form-label text-md-left">{{ $inventory->warehouse }}</label>
-                        </div>
-                    </div>
-                    {{-- Trade Type --}}
-
-                    {{-- Purchase Date --}}
-                    <div class="form-group row">
-                        <label for="purchase_date" class="col-md-3 col-form-label text-md-right">Purchase Date:</label>
-
-                        <div class="col-md-6">
-                            <label for="purchase_date" class="col-md-9 col-form-label text-md-left">{{ $inventory->purchase_date }}</label>
-                        </div>
-                    </div>
-                    {{-- Purchase Date --}}
-
-                    {{-- Inventory State --}}
-                    <div class="form-group row">
-                        <label for="state" class="col-md-3 col-form-label text-md-right">Inventory State:</label>
-
-                        <div class="col-md-6">
-                            <label for="state" class="col-md-9 col-form-label text-md-left">{{ $inventory->state }}</label>
-                        </div>
-                    </div>
-                    {{-- Inventory State --}}
-                    
+                    </table>
+                    <!--end: Datatable-->
                 </div>
             </div>
         </div>
     </div>
 </div>
+<!--end::Card-->
 @endsection
