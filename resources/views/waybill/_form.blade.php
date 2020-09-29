@@ -42,7 +42,11 @@
     <label for="origin" class="col-md-4 col-form-label text-md-right">Origin:</label>
 
     <div class="col-md-6">
-        <input id="origin" type="text" class="form-control @error('name') is-invalid @enderror" name="origin" value="{{ old('origin', $waybill->origin ?? null) }}" placeholder="Origin" required autofocus>
+        <select name="origin" class="form-control" id="origin">
+            @foreach ($locations as $location)
+                <option value="{{ $location }}" {{ (isset($waybill) && $waybill->origin == $location ? 'selected' : null) }}>{{ ucwords($location) }}</option>
+            @endforeach
+        </select>
     </div>
 </div>
 
@@ -50,7 +54,11 @@
     <label for="destination" class="col-md-4 col-form-label text-md-right">Destination:</label>
 
     <div class="col-md-6">
-        <input id="destination" type="text" class="form-control @error('name') is-invalid @enderror" name="destination" value="{{ old('destination', $waybill->destination ?? null) }}" placeholder="Destination" required autofocus>
+        <select name="destination" class="form-control" id="destination">
+            @foreach (array_reverse($locations) as $location)
+                <option value="{{ $location }}" {{ (isset($waybill) && $waybill->destination == $location ? 'selected' : null) }}>{{ ucwords($location) }}</option>
+            @endforeach
+        </select>
     </div>
 </div>
 
