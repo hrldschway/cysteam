@@ -53,16 +53,16 @@
                         </thead>
 
                         <tbody>
-                            @foreach($agencyProjects as $agency_project)
+                            @foreach($agencyProjects as $agencyProject)
                                 <tr>
                                     <td>
                                         <div class="d-flex align-items-center">
                                             <div class="symbol symbol-50 symbol-light-success">
-                                                <div class="symbol-label font-size-h5">{{ strToUpper(substr($agency_project->agency, 0, 3)) }}</div>
+                                                <div class="symbol-label font-size-h5">{{ strToUpper(substr($agencyProject->agency->name, 0, 3)) }}</div>
                                             </div>
                                             <div class="ml-3">
                                                 <span class="text-dark-75 font-weight-bold line-height-sm d-block pb-2">
-                                                    {{ $agency_project->agency }}
+                                                    {{ $agencyProject->agency->name }}
                                                 </span>
                                             </div>
                                         </div>
@@ -70,61 +70,61 @@
                                     <td>
                                         <div class="ml-3">
                                             <span class="text-dark-75 font-weight-bold line-height-sm d-block pb-2">
-                                                {{ $agency_project->name }}
+                                                {{ $agencyProject->name }}
                                             </span>
                                         </div>
                                     </td>
                                     <td>
                                         <div class="ml-3">
                                             <span class="text-dark-75 font-weight-bold line-height-sm d-block pb-2">
-                                                {{ $agency_project->contact_person }}
+                                                {{ $agencyProject->contact_person }}
                                             </span>
                                         </div>
                                     </td>
                                     <td>
                                         <div class="ml-3">
                                             <span class="text-dark-75 font-weight-bold line-height-sm d-block pb-2">
-                                                {{ $agency_project->contact_number }}
+                                                {{ $agencyProject->contact_number }}
                                             </span>
                                         </div>
                                     </td>
                                     <td>
                                         <div class="ml-3">
                                             <span class="text-dark-75 font-weight-bold line-height-sm d-block pb-2">
-                                                {{ $agency_project->estimated_budget }}
+                                                {{ $agencyProject->estimated_budget }}
                                             </span>
                                         </div>
                                     </td>
                                     <td>
                                         <div class="ml-3">
                                             <span class="text-dark-75 font-weight-bold line-height-sm d-block pb-2">
-                                                {{ $agency_project->mode_of_payment }}
+                                                {{ $agencyProject->mode_of_payment }}
                                             </span>
                                         </div>
                                     </td>
                                     <td>
                                         <div class="ml-3">
                                             <span class="text-dark-75 font-weight-bold line-height-sm d-block pb-2">
-                                                {{ $agency_project->project_state }}
+                                                {{ $agencyProject->state }}
                                             </span>
                                         </div>
                                     </td>
                                     <td>
                                         <div class="ml-3">
                                             <span class="text-dark-75 font-weight-bold line-height-sm d-block pb-2">
-                                                {{ $agency_project->due_date }}
+                                                {{ $agencyProject->due_date }}
                                             </span>
                                         </div>
                                     </td>
                                     <td class="text-right">
-                                        <a href="{{ route('agency_projects.show', $agency_project->id) }}" class="btn btn-sm btn-clean btn-icon"> 
+                                        <a href="{{ route('agency_projects.show', $agencyProject->id) }}" class="btn btn-sm btn-clean btn-icon"> 
                                             <i class="la la-eye"></i>
                                         </a>
-                                        <a href="{{ route('agency_projects.edit', $agency_project->id) }}" class="btn btn-sm btn-clean btn-icon" title="Edit details"> 
+                                        <a href="{{ route('agency_projects.edit', $agencyProject->id) }}" class="btn btn-sm btn-clean btn-icon" title="Edit details"> 
                                             <i class="la la-edit"></i> 
                                         </a>
                                     
-                                        <form class="d-inline" action="{{ route('agency_projects.destroy', $agency_project->id)}}" method="post">
+                                        <form class="d-inline" action="{{ route('agency_projects.destroy', $agencyProject->id)}}" method="post">
                                             @csrf
                                             @method('DELETE')
                                             <button class="btn btn-sm btn-clean btn-icon"
