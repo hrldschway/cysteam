@@ -42,7 +42,10 @@ class AgencyProjectController extends Controller
      */
     public function store(Request $request)
     {
-        //
+        $agencyProjects = new AgencyProject($request->validated());
+        $agencyProjects->save();
+
+        return redirect()->route('agency_project.index')->withStatus('Agency Project was added!');
     }
 
     /**
