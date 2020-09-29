@@ -15,7 +15,7 @@
                     <form method="POST" action="{{ route('waybills.update', $waybill->id) }}">
                         @csrf
                         @method('PUT')
-                        @include('mwaybill._form')
+                        @include('waybill._form')
 
                         <div class="form-group row mb-0">
                             <div class="col-md-6 offset-md-4 d-flex justify-content-end">
