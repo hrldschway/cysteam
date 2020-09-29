@@ -2,96 +2,117 @@
 
 @section('title', 'Show Customer')
 
-@section('content')
-<div class="container">
-    <div class="row justify-content-center">
-        <div class="col-md-8">
-            <div class="card">
-                <div class="card-header">Customer Info</div>
+@section('content')<!--begin::Card-->
+<div class="card card-custom mb-10">
+    <div class="card-header flex-wrap">
+        <div class="card-title">
+            <h3 class="card-label">
+                Customer Details
+            </h3>
+        </div>
+        <div class="card-toolbar">
+            <!--begin::Button-->
+            <a href="{{ route('customers.edit', $customer->id) }}" class="btn btn-primary font-weight-bolder m-2">
+                <i class="icon-xl la la-pencil" text-success mr-5></i> 
+            </a> 
 
-                <div class="card-body">
-                    {{--Personnel Name --}}
-                    <div class="form-group row">
-                        <label for="personnel_name" class="col-md-3 col-form-label text-md-right">Personnel Name:</label>
+            <form class="d-inline" action="{{ route('customers.destroy', $customer->id)}}" method="post">
+                @csrf
+                @method('DELETE')
+                <button class="btn btn-danger font-weight-bolder m-2"
+                    type="submit">
+                    <i class="icon-xl la la-trash"></i>
+                </button>
+            </form>
+            <!--end::Button-->
+        </div>
+    </div>
+    <div class="card-body">
+        <div class="dataTables_wrapper dt-bootstrap4 no-footer">
+            <div class="row">
+                <div class="col-sm-12">
+                    <!--begin: Datatable-->
+                    <table class="table table-separate table-head-custom table-checkable dataTable no-footer dtr-inline text-left border-bottom">
+                        <tbody>
+                            <tr>
+                                <td style="width: 25%;">
+                                    <span class="text-muted"> Personnel Name</span>
+                                </td>
+                                <td>
+                                    {{ $customer->personnel_name }} 
+                                </td>
+                            </tr>
 
-                        <div class="col-md-6">
-                            <label for="personnel_name" class="col-md-9 col-form-label text-md-left">{{ $customer->personnel_name }}</label>
-                        </div>
-                    </div>
-                    {{--Personnel Name --}}
+                            <tr>
+                                <td style="width: 25%;">
+                                    <span class="text-muted"> Company</span>
+                                </td>
+                                <td>
+                                    {{ $customer->company }} 
+                                </td>
+                            </tr>
 
-                    {{-- Company --}}
-                    <div class="form-group row">
-                        <label for="company" class="col-md-3 col-form-label text-md-right">Company:</label>
+                            <tr>
+                                <td style="width: 25%;">
+                                    <span class="text-muted"> Details</span>
+                                </td>
+                                <td>
+                                    {{ $customer->details }} 
+                                </td>
+                            </tr>
 
-                        <div class="col-md-6">
-                            <label for="company" class="col-md-9 col-form-label text-md-left">{{ $customer->company }}</label>
-                        </div>
-                    </div>
-                    {{-- Company--}}
+                            <tr>
+                                <td style="width: 25%;">
+                                    <span class="text-muted"> Address</span>
+                                </td>
+                                <td>
+                                    {{ $customer->address }} 
+                                </td>
+                            </tr>
 
-                    {{-- Details --}}
-                    <div class="form-group row">
-                        <label for="details" class="col-md-3 col-form-label text-md-right">Details:</label>
+                            <tr>
+                                <td style="width: 25%;">
+                                    <span class="text-muted"> Contact Number</span>
+                                </td>
+                                <td>
+                                    {{ $customer->contact_number }} 
+                                </td>
+                            </tr>
 
-                        <div class="col-md-6">
-                            <label for="details" class="col-md-9 col-form-label text-md-left">{{ $customer->details }}</label>
-                        </div>
-                    </div>
-                    {{-- Details--}}
+                            <tr>
+                                <td style="width: 25%;">
+                                    <span class="text-muted"> Email</span>
+                                </td>
+                                <td>
+                                    {{ $customer->email }} 
+                                </td>
+                            </tr>
 
-                    {{-- Address --}}
-                    <div class="form-group row">
-                        <label for="address" class="col-md-3 col-form-label text-md-right">Address:</label>
+                            <tr>
+                                <td style="width: 25%;">
+                                    <span class="text-muted"> Mode of Payment</span>
+                                </td>
+                                <td>
+                                    {{ $customer->mode_of_payment }} 
+                                </td>
+                            </tr>
 
-                        <div class="col-md-6">
-                            <label for="address" class="col-md-9 col-form-label text-md-left">{{ $customer->address }}</label>
-                        </div>
-                    </div>
-                    {{-- Address --}}
+                            <tr>
+                                <td style="width: 25%;">
+                                    <span class="text-muted"> Credit Limit</span>
+                                </td>
+                                <td>
+                                    {{ $customer->credit_limit }} 
+                                </td>
+                            </tr>
+                        </tbody>
 
-                    {{-- Contact no --}}
-                    <div class="form-group row">
-                        <label for="contact_number" class="col-md-3 col-form-label text-md-right">Contact No:</label>
-
-                        <div class="col-md-6">
-                            <label for="contact_number" class="col-md-9 col-form-label text-md-left">{{ $customer->contact_number }}</label>
-                        </div>
-                    </div>
-                    {{-- Contact no --}}
-
-                    {{-- Email --}}
-                    <div class="form-group row">
-                        <label for="email" class="col-md-3 col-form-label text-md-right">Email:</label>
-
-                        <div class="col-md-6">
-                            <label for="email" class="col-md-9 col-form-label text-md-left">{{ $customer->email }}</label>
-                        </div>
-                    </div>
-                    {{-- Email--}}
-
-                    {{-- Mode of payment--}}
-                    <div class="form-group row">
-                        <label for="mode_of_payment" class="col-md-3 col-form-label text-md-right">Mode of Payment:</label>
-
-                        <div class="col-md-6">
-                            <label for="mode_of_payment" class="col-md-9 col-form-label text-md-left">{{ $customer->mode_of_payment }}</label>
-                        </div>
-                    </div>
-                    {{-- Mode of payment --}}
-
-                    {{-- Credit Limit --}}
-                    <div class="form-group row">
-                        <label for="credit_limit" class="col-md-3 col-form-label text-md-right">Credit Limit:</label>
-
-                        <div class="col-md-6">
-                            <label for="credit_limit" class="col-md-9 col-form-label text-md-left">{{ $customer->credit_limit }}</label>
-                        </div>
-                    </div>
-                    {{-- Credit Limit--}}
+                    </table>
+                    <!--end: Datatable-->
                 </div>
             </div>
         </div>
     </div>
 </div>
+<!--end::Card-->
 @endsection

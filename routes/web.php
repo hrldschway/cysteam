@@ -5,6 +5,7 @@ use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\InventoryController;
 use App\Http\Controllers\CustomerController;
 use App\Http\Controllers\LabelController;
+use App\Http\Controllers\LotController;
 use App\Http\Controllers\ManufacturerController;
 use App\Http\Controllers\MedicineController;
 use App\Http\Controllers\ShelveController;
@@ -101,7 +102,7 @@ Route::post('agencies', [AgencyController::class, 'store'])->middleware('auth')-
 Route::put('agencies/{agency}', [AgencyController::class, 'update'])->middleware('auth')->name('agencies.update');
 Route::delete('agencies/{agency}', [AgencyController::class, 'destroy'])->middleware('auth')->name('agencies.destroy');
 
-// Suppliers Routes
+// Inventory Routes
 Route::get('inventories/create', [InventoryController::class, 'create'])->middleware('auth')->name('inventories.create');
 Route::get('inventories', [InventoryController::class, 'index'])->middleware('auth')->name('inventories.index');
 Route::get('inventories/edit/{inventory}', [InventoryController::class, 'edit'])->middleware('auth')->name('inventories.edit');
@@ -111,6 +112,15 @@ Route::post('inventories', [InventoryController::class, 'store'])->middleware('a
 Route::put('inventories/{inventory}', [InventoryController::class, 'update'])->middleware('auth')->name('inventories.update');
 Route::delete('inventories/{inventory}', [InventoryController::class, 'destroy'])->middleware('auth')->name('inventories.destroy');
 
+// Lot Routes
+Route::get('lots/create', [LotController::class, 'create'])->middleware('auth')->name('lots.create');
+Route::get('lots', [LotController::class, 'index'])->middleware('auth')->name('lots.index');
+Route::get('lots/edit/{lot}', [LotController::class, 'edit'])->middleware('auth')->name('lots.edit');
+Route::get('lots/{lot}', [LotController::class, 'show'])->middleware('auth')->name('lots.show');
+
+Route::post('lots', [LotController::class, 'store'])->middleware('auth')->name('lots.store');
+Route::put('lots/{lot}', [LotController::class, 'update'])->middleware('auth')->name('lots.update');
+Route::delete('lots/{lot}', [LotController::class, 'destroy'])->middleware('auth')->name('lots.destroy');
 // Supplier Product Routes
 Route::get('supplier_products/create', [SupplierProductController::class, 'create'])->middleware('auth')->name('supplier_products.create');
 Route::get('supplier_products', [SupplierProductController::class, 'index'])->middleware('auth')->name('supplier_products.index');
