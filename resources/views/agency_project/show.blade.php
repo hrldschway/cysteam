@@ -7,16 +7,16 @@
     <div class="card-header flex-wrap">
         <div class="card-title">
             <h3 class="card-label">
-                Manufacturer Details
+                Agency Project Details
             </h3>
         </div>
         <div class="card-toolbar">
             <!--begin::Button-->
-            <a href="{{ route('agency_projects.edit', $agency_project->id) }}" class="btn btn-primary font-weight-bolder m-2">
+            <a href="{{ route('agency_projects.edit', $agencyProject->id) }}" class="btn btn-primary font-weight-bolder m-2">
                 <i class="icon-xl la la-pencil" text-success mr-5></i> 
             </a> 
 
-            <form class="d-inline" action="{{ route('agency_projects.destroy', $agency_project->id)}}" method="post">
+            <form class="d-inline" action="{{ route('agency_projects.destroy', $agencyProject->id)}}" method="post">
                 @csrf
                 @method('DELETE')
                 <button class="btn btn-danger font-weight-bolder m-2"
@@ -39,7 +39,7 @@
                                     <span class="text-muted"> Agency</span>
                                 </td>
                                 <td>
-                                    {{ $agency_project->agency }} 
+                                    {{ $agencyProject->agency->name }} 
                                 </td>
                             </tr>
 
@@ -48,7 +48,7 @@
                                     <span class="text-muted"> Name</span>
                                 </td>
                                 <td>
-                                    {{ $agency_project->name }} 
+                                    {{ $agencyProject->name }} 
                                 </td>
                             </tr>
 
@@ -57,7 +57,7 @@
                                     <span class="text-muted"> Contact Person</span>
                                 </td>
                                 <td>
-                                    {{ $agency_project->contact_person }} 
+                                    {{ $agencyProject->contact_person }} 
                                 </td>
                             </tr>
 
@@ -66,7 +66,7 @@
                                     <span class="text-muted"> Contact Number</span>
                                 </td>
                                 <td>
-                                    {{ $agency_project->contact_number }} 
+                                    {{ $agencyProject->contact_number }} 
                                 </td>
                             </tr>
 
@@ -75,7 +75,7 @@
                                     <span class="text-muted"> Estimated Budget</span>
                                 </td>
                                 <td>
-                                    {{ $agency_project->eatimated_budget }} 
+                                    {{ $agencyProject->estimated_budget }} 
                                 </td>
                             </tr>
 
@@ -84,7 +84,7 @@
                                     <span class="text-muted"> Mode of Payment</span>
                                 </td>
                                 <td>
-                                    {{ $agency_project->mode_of_payment }} 
+                                    {{ $agencyProject->mode_of_payment }} 
                                 </td>
                             </tr>
 
@@ -93,7 +93,7 @@
                                     <span class="text-muted"> Project State</span>
                                 </td>
                                 <td>
-                                    {{ $agency_project->project_state }} 
+                                    {{ $agencyProject->state }} 
                                 </td>
                             </tr>
 
@@ -102,7 +102,7 @@
                                     <span class="text-muted"> Due Date</span>
                                 </td>
                                 <td>
-                                    {{ $agency_project->due_date}} 
+                                    {{ $agencyProject->due_date}} 
                                 </td>
                             </tr>
                         </tbody>
