@@ -17,6 +17,7 @@ class PurchaseOrderItemRequest extends FormRequest
             'quantity' => ['bail', 'required', 'numeric'],
             'price' => ['bail', 'required', 'numeric'],
             'medicine' => ['bail', 'required', 'exists:medicines,id'],
+            'supplier' => ['bail', 'required', 'exists:suppliers,id'],
         ];
     }
 }
