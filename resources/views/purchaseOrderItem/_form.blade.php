@@ -10,24 +10,53 @@
         </select>
     </div>
 
+    @include('purchaseOrderItem._suppliers')
+
     <div class="form-group">
         <label>Quantity <span class="text-danger">*</span></label>
+        <input type="text" placeholder="Enter purchase order item quantity." class="form-control @error('quantity') is-invalid @enderror" name="quantity" value="{{ old('quantity', $purchaseOrderItem->quantity ?? null) }}" required/>
         @error('quantity')
             <span class="invalid-feedback" role="alert">
                 <strong>{{ $message }}</strong>
             </span>
         @enderror
-        <input type="text" placeholder="Enter purchase order item quantity." class="form-control @error('quantity') is-invalid @enderror" name="quantity" value="{{ old('quantity', $purchaseOrderItem->quantity ?? null) }}" required/>
     </div>
 
     <div class="form-group">
         <label>Price <span class="text-danger">*</span></label>
+        <input type="text" placeholder="Enter purchase order item price." class="form-control @error('price') is-invalid @enderror" name="price" value="{{ old('price', $purchaseOrderItem->price ?? null) }}" required/>
         @error('price')
             <span class="invalid-feedback" role="alert">
                 <strong>{{ $message }}</strong>
             </span>
         @enderror
-        <input type="text" placeholder="Enter purchase order item price." class="form-control @error('price') is-invalid @enderror" name="price" value="{{ old('price', $purchaseOrderItem->price ?? null) }}" required/>
     </div>
 
 </div>
+
+<script src="https://code.jquery.com/jquery-3.5.1.min.js" integrity="sha256-9/aliU8dGd2tb6OSsuzixeV4y/faTqgFtohetphbbj0=" crossorigin="anonymous"></script>
+
+<script>
+
+    $("#medicine").change(function() {
+        let medicine = $("#medicine option:selected").val();
+
+        fetch_data(medicine);
+    })
+
+    fetch_data();
+
+    function fetch_data(medicine = 1) {
+
+        $.ajax({
+            url:"{{ route('supplierItems.filterSuppliers') }}",
+            method:"GET",
+            data:{
+                medicine, medicine
+            },
+            success:function(data) {
+                $('#suppliers').html(data);
+            }
+        })
+    }
+</script>
