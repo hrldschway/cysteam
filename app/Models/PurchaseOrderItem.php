@@ -21,7 +21,7 @@ class PurchaseOrderItem extends Model
 
     /**
      * Get the purchase order that owns the purchase order item.
-     * 
+     *
      * @return void
      */
     public function purchaseOrder()
@@ -31,7 +31,7 @@ class PurchaseOrderItem extends Model
 
     /**
      * Get the medicine that owns the purchase order item.
-     * 
+     *
      * @return void
      */
     public function medicine()
