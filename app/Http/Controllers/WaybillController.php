@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Enums\ModeOfPayment;
 use App\Enums\Waybill as EnumsWaybill;
+use App\Http\Requests\WaybillRequest;
 use App\Models\Waybill;
 use Illuminate\Http\Request;
 
@@ -39,9 +40,12 @@ class WaybillController extends Controller
      * @param  \Illuminate\Http\Request  $request
      * @return \Illuminate\Http\Response
      */
-    public function store(Request $request)
+    public function store(WaybillRequest $request)
     {
-        //
+        $waybill = new Waybill($request->validated());
+        $waybill->save();
+
+        return redirect()->route('waybills.index')->withStatus('Waybill was added!');
     }
 
     /**
@@ -52,7 +56,7 @@ class WaybillController extends Controller
      */
     public function show(Waybill $waybill)
     {
-        return view('waybill.store', compact('waybill'));
+        return view('waybill.show', compact('waybill'));
     }
 
     /**
@@ -66,7 +70,7 @@ class WaybillController extends Controller
         $locations = array_values(EnumsWaybill::asArray());
         $modeOfPayments = array_values(ModeOfPayment::asArray());
 
-        return view('waybill.edit', compact('waybill'));
+        return view('waybill.edit', compact('waybill', 'locations', 'modeOfPayments'));
     }
 
     /**
@@ -76,9 +80,11 @@ class WaybillController extends Controller
      * @param  \App\Models\Waybill  $waybill
      * @return \Illuminate\Http\Response
      */
-    public function update(Request $request, Waybill $waybill)
+    public function update(WaybillRequest $request, Waybill $waybill)
     {
-        //
+        $waybill->fill($request->validated())->save();
+
+        return redirect()->route('waybills.index')->withStatus('Waybill was updated!');
     }
 
     /**
@@ -89,6 +95,8 @@ class WaybillController extends Controller
      */
     public function destroy(Waybill $waybill)
     {
-        //
+        $waybill->delete();
+
+        return redirect()->route('waybills.index')->withStatus('Waybill was deleted!');
     }
 }
