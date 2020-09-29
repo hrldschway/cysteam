@@ -14,7 +14,7 @@ class AgencyProjectController extends Controller
      */
     public function index()
     {
-        $agencyProjects = AgencyProject::all('id', 'name');
+        $agencyProjects = AgencyProject::with('agency');
         return view('agency_project.index', compact('agencyProjects'));
     }
 
