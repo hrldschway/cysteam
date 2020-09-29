@@ -11,6 +11,7 @@ use App\Http\Controllers\ShelveController;
 use App\Http\Controllers\MunicipalityController;
 use App\Http\Controllers\SupplierController;
 use App\Http\Controllers\SupplierProductController;
+use App\Http\Controllers\AgencyProjectController;
 
 /*
 |--------------------------------------------------------------------------

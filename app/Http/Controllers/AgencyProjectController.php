@@ -3,7 +3,10 @@
 namespace App\Http\Controllers;
 
 use App\Models\AgencyProject;
+use App\Models\Agency;
 use Illuminate\Http\Request;
+use App\Enums\ProjectState;
+use App\Enums\ModeOfPayment;
 
 class AgencyProjectController extends Controller
 {
@@ -25,7 +28,10 @@ class AgencyProjectController extends Controller
      */
     public function create()
     {
-        return view('agency_project.create');
+        $agencies = Agency::all('id', 'name');
+        $projectStates = array_values(ProjectState::asArray());
+        $modeOfPayments = array_values(ModeOfPayment::asArray());
+        return view('agency_project.create', compact('agencies', 'projectStates', 'modeOfPayments'));
     }
 
     /**
@@ -36,7 +42,10 @@ class AgencyProjectController extends Controller
      */
     public function store(Request $request)
     {
-        //
+        $agencyProjects = new AgencyProject($request->validated());
+        $agencyProjects->save();
+
+        return redirect()->route('agency_project.index')->withStatus('Agency Project was added!');
     }
 
     /**
