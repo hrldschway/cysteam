@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\LabelRequest;
 use App\Models\Label;
 use Illuminate\Http\Request;
 
@@ -35,9 +36,12 @@ class LabelController extends Controller
      * @param  \Illuminate\Http\Request  $request
      * @return \Illuminate\Http\Response
      */
-    public function store(Request $request)
+    public function store(LabelRequest $request)
     {
-        //
+        $label = new Label($request->validated());
+        $label->save();
+
+        return redirect()->route('labels.index')->withStatus('Label was added!');
     }
 
     /**
@@ -69,9 +73,11 @@ class LabelController extends Controller
      * @param  \App\Models\Label  $label
      * @return \Illuminate\Http\Response
      */
-    public function update(Request $request, Label $label)
+    public function update(LabelRequest $request, Label $label)
     {
-        //
+        $label->fill($request->validated())->save();
+
+        return redirect()->route('labels.index')->withStatus('Label was updated!');
     }
 
     /**
@@ -82,6 +88,8 @@ class LabelController extends Controller
      */
     public function destroy(Label $label)
     {
-        //
+        $label->delete();
+
+        return redirect()->route('labels.index')->withStatus('Label was deleted!');
     }
 }
