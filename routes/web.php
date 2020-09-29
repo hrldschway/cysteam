@@ -4,6 +4,7 @@ use App\Http\Controllers\AgencyController;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\InventoryController;
 use App\Http\Controllers\CustomerController;
+use App\Http\Controllers\LabelController;
 use App\Http\Controllers\ManufacturerController;
 use App\Http\Controllers\MedicineController;
 use App\Http\Controllers\ShelveController;
@@ -119,3 +120,13 @@ Route::get('supplier_products/{supplier_product}', [SupplierProductController::c
 Route::post('supplier_products', [SupplierProductController::class, 'store'])->middleware('auth')->name('supplier_products.store');
 Route::put('supplier_products/{supplier_product}', [SupplierProductController::class, 'update'])->middleware('auth')->name('supplier_products.update');
 Route::delete('supplier_products/{supplier_product}', [SupplierProductController::class, 'destroy'])->middleware('auth')->name('supplier_products.destroy');
+
+// Labels Route
+Route::get('labels/create', [LabelController::class, 'create'])->middleware('auth')->name('labels.create');
+Route::get('labels', [LabelController::class, 'index'])->middleware('auth')->name('labels.index');
+Route::get('labels/edit/{label}', [LabelController::class, 'edit'])->middleware('auth')->name('labels.edit');
+Route::get('labels/{label}', [LabelController::class, 'show'])->middleware('auth')->name('labels.show');
+
+Route::post('labels', [LabelController::class, 'store'])->middleware('auth')->name('labels.store');
+Route::put('labels/{label}', [LabelController::class, 'update'])->middleware('auth')->name('labels.update');
+Route::delete('labels/{label}', [LabelController::class, 'destroy'])->middleware('auth')->name('labels.destroy');
