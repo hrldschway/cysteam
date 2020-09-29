@@ -28,13 +28,7 @@ class PurchaseOrderController extends Controller
      */
     public function create()
     {
-        $suppliers = Supplier::all('id', 'name');
-
-        if(!$suppliers->count()) {
-            return redirect()->route('suppliers.index')->withStatus('Create a supplier first!');
-        }
-
-        return view('purchaseOrder.create', compact('suppliers'));
+        return view('purchaseOrder.create');
     }
 
     /**
@@ -47,9 +41,7 @@ class PurchaseOrderController extends Controller
     {
         $purchaseOrder = new PurchaseOrder($request->validated());
 
-        $supplier = Supplier::find($request->validated()['supplier']);
-
-        $purchaseOrder->supplier()->associate($supplier)->save();
+        $purchaseOrder->save();
 
         return redirect()->route('purchaseOrders.index')->withStatus('Purchase order was added!');
     }
@@ -75,13 +67,7 @@ class PurchaseOrderController extends Controller
      */
     public function edit(purchaseOrder $purchaseOrder)
     {
-        $suppliers = Supplier::all('id', 'name');
-
-        if(!$suppliers->count()) {
-            return redirect()->route('suppliers.index')->withStatus('Create a supplier first!');
-        }
-
-        return view('purchaseOrder.edit', compact('suppliers', 'purchaseOrder'));
+        return view('purchaseOrder.edit', compact('purchaseOrder'));
     }
 
     /**
@@ -95,9 +81,7 @@ class PurchaseOrderController extends Controller
     {
         $purchaseOrder->fill($request->validated());
 
-        $supplier = Supplier::find($request->validated()['supplier']);
-
-        $purchaseOrder->supplier()->associate($supplier)->save();
+        $purchaseOrder->save();
 
         return redirect()->route('purchaseOrders.index')->withStatus("Purchase order was updated!");
     }
