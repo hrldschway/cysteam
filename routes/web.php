@@ -12,6 +12,8 @@ use App\Http\Controllers\ShelveController;
 use App\Http\Controllers\MunicipalityController;
 use App\Http\Controllers\SupplierController;
 use App\Http\Controllers\SupplierProductController;
+use App\Http\Controllers\WaybillController;
+use App\Http\Controllers\AgencyProjectController;
 
 /*
 |--------------------------------------------------------------------------
@@ -121,6 +123,7 @@ Route::get('lots/{lot}', [LotController::class, 'show'])->middleware('auth')->na
 Route::post('lots', [LotController::class, 'store'])->middleware('auth')->name('lots.store');
 Route::put('lots/{lot}', [LotController::class, 'update'])->middleware('auth')->name('lots.update');
 Route::delete('lots/{lot}', [LotController::class, 'destroy'])->middleware('auth')->name('lots.destroy');
+
 // Supplier Product Routes
 Route::get('supplier_products/create', [SupplierProductController::class, 'create'])->middleware('auth')->name('supplier_products.create');
 Route::get('supplier_products', [SupplierProductController::class, 'index'])->middleware('auth')->name('supplier_products.index');
@@ -140,3 +143,23 @@ Route::get('labels/{label}', [LabelController::class, 'show'])->middleware('auth
 Route::post('labels', [LabelController::class, 'store'])->middleware('auth')->name('labels.store');
 Route::put('labels/{label}', [LabelController::class, 'update'])->middleware('auth')->name('labels.update');
 Route::delete('labels/{label}', [LabelController::class, 'destroy'])->middleware('auth')->name('labels.destroy');
+
+// Waybill Routes
+Route::get('waybills/create', [WaybillController::class, 'create'])->middleware('auth')->name('waybills.create');
+Route::get('waybills', [WaybillController::class, 'index'])->middleware('auth')->name('waybills.index');
+Route::get('waybills/edit/{waybill}', [WaybillController::class, 'edit'])->middleware('auth')->name('waybills.edit');
+Route::get('waybills/{waybill}', [WaybillController::class, 'show'])->middleware('auth')->name('waybills.show');
+
+Route::post('waybills', [WaybillController::class, 'store'])->middleware('auth')->name('waybills.store');
+Route::put('waybills/{waybill}', [WaybillController::class, 'update'])->middleware('auth')->name('waybills.update');
+Route::delete('waybills/{waybill}', [WaybillController::class, 'destroy'])->middleware('auth')->name('waybills.destroy');
+
+// Agency Projects Routes
+Route::get('agency_projects/create', [AgencyProjectController::class, 'create'])->middleware('auth')->name('agency_projects.create');
+Route::get('agency_projects', [AgencyProjectController::class, 'index'])->middleware('auth')->name('agency_projects.index');
+Route::get('agency_projects/edit/{agency_project}', [AgencyProjectController::class, 'edit'])->middleware('auth')->name('agency_projects.edit');
+Route::get('agency_projects/{agency_project}', [AgencyProjectController::class, 'show'])->middleware('auth')->name('agency_projects.show');
+
+Route::post('agency_projects', [AgencyProjectController::class, 'store'])->middleware('auth')->name('agency_projects.store');
+Route::put('agency_projects/{agency_project}', [AgencyProjectController::class, 'update'])->middleware('auth')->name('agency_projects.update');
+Route::delete('agency_projects/{agency_project}', [AgencyProjectController::class, 'destroy'])->middleware('auth')->name('agency_projects.destroy');
