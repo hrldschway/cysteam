@@ -11,6 +11,7 @@ use App\Http\Controllers\ShelveController;
 use App\Http\Controllers\MunicipalityController;
 use App\Http\Controllers\SupplierController;
 use App\Http\Controllers\SupplierProductController;
+use App\Http\Controllers\AgencyProjectController;
 
 /*
 |--------------------------------------------------------------------------
@@ -129,3 +130,13 @@ Route::get('supplier_products/{supplier_product}', [SupplierProductController::c
 Route::post('supplier_products', [SupplierProductController::class, 'store'])->middleware('auth')->name('supplier_products.store');
 Route::put('supplier_products/{supplier_product}', [SupplierProductController::class, 'update'])->middleware('auth')->name('supplier_products.update');
 Route::delete('supplier_products/{supplier_product}', [SupplierProductController::class, 'destroy'])->middleware('auth')->name('supplier_products.destroy');
+
+// Agency Projects Routes
+Route::get('agency_projects/create', [AgencyProjectController::class, 'create'])->middleware('auth')->name('agency_projects.create');
+Route::get('agency_projects', [AgencyProjectController::class, 'index'])->middleware('auth')->name('agency_projects.index');
+Route::get('agency_projects/edit/{agency_project}', [AgencyProjectController::class, 'edit'])->middleware('auth')->name('agency_projects.edit');
+Route::get('agency_projects/{agency_project}', [AgencyProjectController::class, 'show'])->middleware('auth')->name('agency_projects.show');
+
+Route::post('agency_projects', [AgencyProjectController::class, 'store'])->middleware('auth')->name('agency_projects.store');
+Route::put('agency_projects/{agency_project}', [AgencyProjectController::class, 'update'])->middleware('auth')->name('agency_projects.update');
+Route::delete('agency_projects/{agency_project}', [AgencyProjectController::class, 'destroy'])->middleware('auth')->name('agency_projects.destroy');
