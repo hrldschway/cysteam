@@ -7,7 +7,6 @@
                 <option value="{{ $medicine->id }}" {{ (isset($supplierItem) && $supplierItem->medicine_id == $medicine->id ? 'selected' : null) }}>{{ ucwords($medicine->name) }}</option>
             @endforeach
         </select>
-
         @error('medicine')
             <span class="invalid-feedback ml-4" role="alert">
                 <strong>{{ $message }}</strong>
