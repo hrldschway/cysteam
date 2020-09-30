@@ -14,7 +14,8 @@ class Package extends Model
         'quantity',
         'measurement',
         'description',
-        'remarks'
+        'remarks',
+        'waybill_id'
     ];
 
     public function waybill()
