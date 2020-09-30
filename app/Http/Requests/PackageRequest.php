@@ -29,7 +29,7 @@ class PackageRequest extends FormRequest
             'measurement' => ['nullable'],
             'description' => ['nullable'],
             'remarks' => ['nullable'],
-            'waybill_id' => ['nullable' , 'exists:waybills,id']
+            'waybill_id' => ['required' , 'exists:waybills,id']
         ];
     }
 }
