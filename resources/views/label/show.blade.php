@@ -43,7 +43,6 @@
                                 </td>
                             </tr>
                         </tbody>
-
                     </table>
                     <!--end: Datatable-->
                 </div>
@@ -52,4 +51,7 @@
     </div>
 </div>
 <!--end::Card-->
+<div>
+    @include('label.related.medicine')
+</div>
 @endsection

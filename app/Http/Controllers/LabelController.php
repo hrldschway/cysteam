@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\LabelRequest;
 use App\Models\Label;
+use App\Models\Medicine;
 use Illuminate\Http\Request;
 
 class LabelController extends Controller
@@ -52,7 +53,8 @@ class LabelController extends Controller
      */
     public function show(Label $label)
     {
-        return view('label.show', compact('label'));
+        $medicines = Medicine::all();
+        return view('label.show', compact('label', 'medicines'));
     }
 
     /**
@@ -92,4 +94,10 @@ class LabelController extends Controller
 
         return redirect()->route('labels.index')->withStatus('Label was deleted!');
     }
+
+    public function addMedicine()
+    {
+        return view('label.add_Medicine');
+    }
+
 }
