@@ -38,4 +38,14 @@ class PurchaseOrderItem extends Model
     {
         return $this->belongsTo(Medicine::class);
     }
+
+    /**
+     * Get the supplier that owns the purchase order item.
+     *
+     * @return void
+     */
+    public function supplier()
+    {
+        return $this->belongsTo(Supplier::class);
+    }
 }
