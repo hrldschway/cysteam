@@ -17,12 +17,14 @@ class CreatePurchaseOrderItemsTable extends Migration
             $table->bigIncrements('id');
             $table->unsignedBigInteger('purchase_order_id');
             $table->unsignedBigInteger('medicine_id');
+            $table->unsignedBigInteger('supplier_id');
             $table->string('quantity');
             $table->string('price');
             $table->timestamps();
 
             $table->foreign('purchase_order_id')->references('id')->on('purchase_orders')->onDelete('cascade');
             $table->foreign('medicine_id')->references('id')->on('medicines')->onDelete('cascade');
+            $table->foreign('supplier_id')->references('id')->on('suppliers')->onDelete('cascade');
         });
     }
 
