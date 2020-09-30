@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Medicine;
+use App\Models\Supplier;
 use App\Models\PurchaseOrder;
 use App\Models\PurchaseOrderItem;
 use App\Http\Requests\PurchaseOrderItemRequest;
@@ -38,7 +39,9 @@ class PurchaseOrderItemController extends Controller
 
         $medicine = Medicine::find($request->validated()['medicine']);
 
-        $purchaseOrderItem->medicine()->associate($medicine)->purchaseOrder()->associate($purchaseOrder)->save();
+        $supplier = Supplier::find($request->validated()['supplier']);
+
+        $purchaseOrderItem->medicine()->associate($medicine)->supplier()->associate($supplier)->purchaseOrder()->associate($purchaseOrder)->save();
 
         return redirect()->route('purchaseOrders.show', compact('purchaseOrder'));
     }
@@ -73,7 +76,9 @@ class PurchaseOrderItemController extends Controller
 
         $medicine = Medicine::find($request->validated()['medicine']);
 
-        $purchaseOrderItem->medicine()->associate($medicine)->purchaseOrder()->associate($purchaseOrder)->save();
+        $supplier = Supplier::find($request->validated()['supplier']);
+
+        $purchaseOrderItem->medicine()->associate($medicine)->supplier()->associate($supplier)->purchaseOrder()->associate($purchaseOrder)->save();
 
         return redirect()->route('purchaseOrders.show', compact('purchaseOrder'));
     }
