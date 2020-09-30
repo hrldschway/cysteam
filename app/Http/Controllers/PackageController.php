@@ -40,9 +40,7 @@ class PackageController extends Controller
     public function store(PackageRequest $request)
     {
         $package = new Package($request->validated());
-        $waybill =  Waybill::find($request->validated()['waybill_id']);
-
-        $package->waybill()->associate($waybill)->save();
+        $package->save();
 
         return redirect()->route('packages.index')->withStatus('Package was added!');
     }
@@ -79,10 +77,7 @@ class PackageController extends Controller
      */
     public function update(PackageRequest $request, Package $package)
     {
-        $package->fill($request->validated());
-        $waybill = Waybill::find($request->validated()['waybill_id']);
-        
-        $package->waybill()->associate($waybill)->save();
+        $package->fill($request->validated())->save();
 
         return redirect()->route('packages.index')->withStatus('Package was updated!');
     }
