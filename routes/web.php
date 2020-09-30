@@ -14,6 +14,7 @@ use App\Http\Controllers\SupplierController;
 use App\Http\Controllers\SupplierProductController;
 use App\Http\Controllers\WaybillController;
 use App\Http\Controllers\AgencyProjectController;
+use App\Http\Controllers\AttachLabelControlller;
 
 /*
 |--------------------------------------------------------------------------
@@ -47,6 +48,10 @@ Route::delete('municipalities/{municipality}', [MunicipalityController::class, '
 Route::get('medicines/create', [MedicineController::class, 'create'])->middleware('auth')->name('medicines.create');
 Route::get('medicines', [MedicineController::class, 'index'])->middleware('auth')->name('medicines.index');
 Route::get('medicines/edit/{medicine}', [MedicineController::class, 'edit'])->middleware('auth')->name('medicines.edit');
+Route::get('medicines/attach-label', [MedicineController::class, 'attachLabel'])->middleware('auth')->name('medicines.attachLabel');
+Route::get('medicines/add-inventory', [MedicineController::class, 'addInventory'])->middleware('auth')->name('medicines.addInventory');
+Route::get('medicines/add-supplier', [MedicineController::class, 'addSupplier'])->middleware('auth')->name('medicines.addSupplier');
+Route::get('medicines/add-manufacturer', [MedicineController::class, 'addManufacturer'])->middleware('auth')->name('medicines.addManufacturer');
 Route::get('medicines/{medicine}', [MedicineController::class, 'show'])->middleware('auth')->name('medicines.show');
 
 Route::post('medicines', [MedicineController::class, 'store'])->middleware('auth')->name('medicines.store');
