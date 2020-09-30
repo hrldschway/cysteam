@@ -40,9 +40,7 @@ class SupplierProductController extends Controller
     public function store(SupplierProductRequest $request)
     {
         $supplierProduct = new SupplierProduct($request->validated());
-        $supplier = Supplier::find($request->validated()['supplier_id']);
-
-        $supplierProduct->supplier()->associate($supplier)->save();
+        $supplierProduct->save();
 
         return redirect()->route('supplier_products.index')->withStatus('Supplier Product was added!');
     }
