@@ -114,8 +114,9 @@ class SupplierItemController extends Controller
 
         $data = [];
 
-        foreach($items as $item) {
-            $data[] = $item->supplier;
+        foreach($items as $key => $item) {
+            $data[$key]['price'] = $item->price;
+            $data[$key]['supplier'] = $item->supplier;
         }
 
         $suppliers = collect($data);
