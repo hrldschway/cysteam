@@ -138,6 +138,7 @@ Route::delete('supplier_products/{supplier_product}', [SupplierProductController
 Route::get('labels/create', [LabelController::class, 'create'])->middleware('auth')->name('labels.create');
 Route::get('labels', [LabelController::class, 'index'])->middleware('auth')->name('labels.index');
 Route::get('labels/edit/{label}', [LabelController::class, 'edit'])->middleware('auth')->name('labels.edit');
+Route::get('labels/add-medicine', [MedicineController::class, 'addMedicine'])->middleware('auth')->name('labels.addMedicine');
 Route::get('labels/{label}', [LabelController::class, 'show'])->middleware('auth')->name('labels.show');
 
 Route::post('labels', [LabelController::class, 'store'])->middleware('auth')->name('labels.store');
