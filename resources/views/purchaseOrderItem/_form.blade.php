@@ -14,7 +14,7 @@
 
     <div class="form-group">
         <label>Quantity <span class="text-danger">*</span></label>
-        <input type="text" placeholder="Enter purchase order item quantity." class="form-control @error('quantity') is-invalid @enderror" name="quantity" value="{{ old('quantity', $purchaseOrderItem->quantity ?? null) }}" required/>
+        <input type="text" placeholder="Enter purchase order item quantity." class="form-control @error('quantity') is-invalid @enderror" name="quantity" id="quantity" value="{{ old('quantity', $purchaseOrderItem->quantity ?? null) }}" required/>
         @error('quantity')
             <span class="invalid-feedback" role="alert">
                 <strong>{{ $message }}</strong>
@@ -24,7 +24,7 @@
 
     <div class="form-group">
         <label>Price <span class="text-danger">*</span></label>
-        <input type="text" placeholder="Enter purchase order item price." class="form-control @error('price') is-invalid @enderror" name="price" value="{{ old('price', $purchaseOrderItem->price ?? null) }}" required/>
+        <input type="text" placeholder="Enter purchase order item price." class="form-control @error('price') is-invalid @enderror" name="price" id="price" value="{{ old('price', $purchaseOrderItem->price ?? null) }}" required/>
         @error('price')
             <span class="invalid-feedback" role="alert">
                 <strong>{{ $message }}</strong>
@@ -46,6 +46,12 @@
 
     fetch_data();
 
+    $('#supplier').change(function() {
+        setTimeout(function() {
+            $('#price').val(parseFloat($('#supplier option:selected').text().match(/[\d\.]+/)));
+        }, 250);
+    })
+
     function fetch_data(medicine = 1) {
 
         $.ajax({
@@ -56,6 +62,10 @@
             },
             success:function(data) {
                 $('#suppliers').html(data);
+
+                setTimeout(function() {
+                    $('#price').val(parseFloat($('#supplier option:selected').text().match(/[\d\.]+/)));
+                }, 250);
             }
         })
     }
