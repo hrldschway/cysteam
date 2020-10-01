@@ -3,163 +3,90 @@
 @section('title', 'Show Supplier')
 
 @section('content')
-<div class="container">
+<div class="card card-custom mb-10">
+    <div class="card-header flex-wrap">
+        <div class="card-title">
+            <h3 class="card-label">
+                Supplier Details
+            </h3>
+        </div>
+        <div class="card-toolbar">
+            <!--begin::Button-->
+            <a href="{{ route('suppliers.edit', $supplier->id) }}" class="btn btn-primary font-weight-bolder m-2">
+                <i class="icon-xl la la-pencil" text-success mr-5></i>
+            </a>
 
-    {{-- Supplier Info --}}
-    <div class="row justify-content-center">
-        <div class="col-md-8">
-            <div class="card card-custom mb-10">
-                <div class="card-header flex-wrap">
-                    <div class="card-title float-left">
-                        <h3 class="card-label">
-                            Supplier
-                        </h3>
-                    </div>
-                </div>
+            <form class="d-inline" action="{{ route('suppliers.destroy', $supplier->id)}}" method="post">
+                @csrf
+                @method('DELETE')
+                <button class="btn btn-danger font-weight-bolder m-2" type="submit">
+                    <i class="icon-xl la la-trash"></i>
+                </button>
+            </form>
+            <!--end::Button-->
+        </div>
+    </div>
+    <div class="card-body">
+        <div class="dataTables_wrapper dt-bootstrap4 no-footer">
+            <div class="row">
+                <div class="col-sm-12">
+                    <!--begin: Datatable-->
+                    <table
+                        class="table table-separate table-head-custom table-checkable dataTable no-footer dtr-inline text-left border-bottom">
+                        <tbody>
+                            <tr>
+                                <td style="width: 25%;">
+                                    <span class="text-muted"> Name</span>
+                                </td>
+                                <td>
+                                    {{ $supplier->name }}
+                                </td>
+                            </tr>
 
-                <div class="card-body">
-                    {{-- Name --}}
-                    <div class="form-group row">
-                        <label for="name" class="col-md-3 col-form-label text-md-right">Name:</label>
+                            <tr>
+                                <td style="width: 25%;">
+                                    <span class="text-muted"> Email</span>
+                                </td>
+                                <td>
+                                    {{ $supplier->email }}
+                                </td>
+                            </tr>
 
-                        <div class="col-md-6">
-                            <label for="name" class="col-md-9 col-form-label text-md-left">{{ $supplier->name }}</label>
-                        </div>
-                    </div>
-                    {{-- Name --}}
+                            <tr>
+                                <td style="width: 25%;">
+                                    <span class="text-muted"> Address</span>
+                                </td>
+                                <td>
+                                    {{ $supplier->address }}
+                                </td>
+                            </tr>
 
-                    {{-- Email --}}
-                    <div class="form-group row">
-                        <label for="email" class="col-md-3 col-form-label text-md-right">Email:</label>
+                            <tr>
+                                <td style="width: 25%;">
+                                    <span class="text-muted"> Contact Number</span>
+                                </td>
+                                <td>
+                                    {{ $supplier->contacts}}
+                                </td>
+                            </tr>
 
-                        <div class="col-md-6">
-                            <label for="email" class="col-md-9 col-form-label text-md-left">{{ $supplier->email }}</label>
-                        </div>
-                    </div>
-                    {{-- Email--}}
-
-                    {{-- Address --}}
-                    <div class="form-group row">
-                        <label for="address" class="col-md-3 col-form-label text-md-right">Address:</label>
-
-                        <div class="col-md-6">
-                            <label for="address" class="col-md-9 col-form-label text-md-left">{{ $supplier->address }}</label>
-                        </div>
-                    </div>
-                    {{-- Address --}}
-
-                    {{-- Contact no --}}
-                    <div class="form-group row">
-                        <label for="contacts" class="col-md-3 col-form-label text-md-right">Contact No:</label>
-
-                        <div class="col-md-6">
-                            <label for="contacts" class="col-md-9 col-form-label text-md-left">{{ $supplier->contacts }}</label>
-                        </div>
-                    </div>
-                    {{-- Contact no --}}
-
-                    {{-- Mode of payment--}}
-                    <div class="form-group row">
-                        <label for="mode_of_payment" class="col-md-3 col-form-label text-md-right">Mode of Payment:</label>
-
-                        <div class="col-md-6">
-                            <label for="mode_of_payment" class="col-md-9 col-form-label text-md-left">{{ $supplier->mode_of_payment }}</label>
-                        </div>
-                    </div>
-                    {{-- Mode of payment --}}
+                            <tr>
+                                <td style="width: 25%;">
+                                    <span class="text-muted"> Mode of Payment</span>
+                                </td>
+                                <td>
+                                    {{ $supplier->mode_of_payment}}
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                    <!--end: Datatable-->
                 </div>
             </div>
         </div>
     </div>
-    {{-- Supplier Info --}}
-
-    {{-- Supplier Items --}}
-    <div class="row justify-content-center">
-        <div class="col-md-12">
-            <div class="card card-custom mb-10">
-                <div class="card-header flex-wrap">
-                    <div class="card-title float-left">
-                        <h3 class="card-label">
-                            Supplier Items
-                        </h3>
-                    </div>
-                    <div class="card-toolbar float-right">
-                        <!--begin::Button-->
-                        <a href="{{ route('supplierItems.create', $supplier->id) }}" class="btn btn-primary font-weight-bolder">
-                            <i class="icon-md la la-plus" text-success mr-5></i> New Record
-                        </a>
-                        <!--end::Button-->
-                    </div>
-                </div>
-
-                <div class="card-body">
-                    @if($supplier->supplierItems->count())
-                        <!--begin::Table-->
-                        <div class="table-responsive">
-                            <table class="table table-head-custom table-head-bg table-borderless table-vertical-center text-center">
-                                <thead>
-                                    <tr>
-                                        <th>Medicine</th>
-                                        <th>Price</th>
-                                        <th colspan="2">Remarks</th>
-                                        <th>&nbsp;</th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                @foreach($supplier->supplierItems as $supplierItem)
-                                    <tr>
-                                        <td>
-                                            <div class="d-flex align-items-center">
-                                                <div class="symbol symbol-50 symbol-light-success">
-                                                    <div class="symbol-label font-size-h5">{{ strToUpper(substr($supplierItem->medicine->name, 0, 3)) }}</div>
-                                                </div>
-                                                <div class="ml-3">
-                                                    <span class="text-dark-75 font-weight-bold line-height-sm d-block pb-2">
-                                                        {{ $supplierItem->medicine->name }}
-                                                    </span>
-                                                </div>
-                                            </div>
-                                        </td>
-
-                                        <td class="pl-0 py-8">
-                                            PHP {{ number_format($supplierItem->price, 2) }}
-                                        </td>
-
-                                        <td class="pl-0 py-8" colspan="2">
-                                            {{ $supplierItem->remarks }}
-                                        </td>
-
-                                        <td class="text-right pr-0">
-                                            <a href="{{ route('supplierItems.edit', ['supplier' => $supplier->id, 'supplierItem' => $supplierItem->id]) }}" class="btn btn-icon btn-light btn-hover-primary btn-sm mr-3">
-                                                <i class="icon-xl la la-edit" mr-5></i>
-                                            </a>
-
-                                            <form class="d-inline" action="{{ route('supplierItems.destroy', ['supplier' => $supplier->id, 'supplierItem' => $supplierItem->id])}}" method="post">
-                                                @csrf
-
-                                                @method('DELETE')
-
-                                                <button class="btn btn-icon btn-light btn-hover-danger btn-sm" type="submit">
-                                                    <i class="icon-xl la la-trash" mr-5></i>
-                                                </button>
-                                            </form>
-                                        </td>
-                                    </tr>
-                                    @endforeach
-                                </tbody>
-                            </table>
-                        </div>
-                        <!--end::Table-->
-                    @else
-                        <div class="text-center">
-                            <span class="h1">No Supplier Item</span>
-                        </div>
-                    @endif
-                </div>
-            </div>
-        </div>
-    </div>
-    {{-- Supplier Items --}}
-
 </div>
+<!--end::Card-->
+@include ('supplier.related.supplierItems')
+
 @endsection
