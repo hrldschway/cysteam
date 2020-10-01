@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\ManufacturerRequest;
 use App\Models\Manufacturer;
+use App\Models\Medicine;
 use Illuminate\Http\Request;
 
 class ManufacturerController extends Controller
@@ -51,7 +52,8 @@ class ManufacturerController extends Controller
      */
     public function show(Manufacturer $manufacturer)
     {
-        return view('manufacturer.show', compact('manufacturer'));
+        $medicines = Medicine::all();
+        return view('manufacturer.show', compact('manufacturer', 'medicines'));
     }
 
     /**
@@ -90,5 +92,10 @@ class ManufacturerController extends Controller
         $manufacturer->delete();
 
         return redirect()->route('manufacturers.index')->withStatus('Manufacturer was deleted!');
+    }
+
+    public function attachMedicine()
+    {
+        return view('manufacturers.attach_Medicine');
     }
 }
