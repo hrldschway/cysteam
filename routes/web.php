@@ -17,6 +17,7 @@ use App\Http\Controllers\PurchaseOrderController;
 use App\Http\Controllers\PurchaseOrderItemController;
 use App\Http\Controllers\WaybillController;
 use App\Http\Controllers\AgencyProjectController;
+use App\Http\Controllers\PackageController;
 use App\Http\Controllers\AttachLabelControlller;
 
 /*
@@ -196,3 +197,13 @@ Route::get('agency_projects/{agency_project}', [AgencyProjectController::class, 
 Route::post('agency_projects', [AgencyProjectController::class, 'store'])->middleware('auth')->name('agency_projects.store');
 Route::put('agency_projects/{agency_project}', [AgencyProjectController::class, 'update'])->middleware('auth')->name('agency_projects.update');
 Route::delete('agency_projects/{agency_project}', [AgencyProjectController::class, 'destroy'])->middleware('auth')->name('agency_projects.destroy');
+
+// Package Routes
+Route::get('packages/create', [PackageController::class, 'create'])->middleware('auth')->name('packages.create');
+Route::get('packages', [PackageController::class, 'index'])->middleware('auth')->name('packages.index');
+Route::get('packages/edit/{package}', [PackageController::class, 'edit'])->middleware('auth')->name('packages.edit');
+Route::get('packages/{package}', [PackageController::class, 'show'])->middleware('auth')->name('packages.show');
+
+Route::post('packages', [PackageController::class, 'store'])->middleware('auth')->name('packages.store');
+Route::put('packages/{package}', [PackageController::class, 'update'])->middleware('auth')->name('packages.update');
+Route::delete('packages/{package}', [PackageController::class, 'destroy'])->middleware('auth')->name('packages.destroy');
