@@ -8,7 +8,12 @@ use Illuminate\Database\Eloquent\Model;
 class Waybill extends Model
 {
     use HasFactory;
-    
+
+    /**
+     * The attributes that are mass assignable.
+     *
+     * @var array
+     */
     protected $fillable = [
         'transaction_number',
         'voy_no',
@@ -22,8 +27,23 @@ class Waybill extends Model
         'received_date'
     ];
 
+    /**
+     * Get the packages of the waybill.
+     *
+     * @return void
+     */
     public function packages()
     {
         return $this->hasMany(Package::class);
+    }
+
+    /**
+     * The inventories that belongs to the waybill.
+     *
+     * @return void
+     */
+    public function inventories()
+    {
+        return $this->belongsToMany(Inventory::class)->withTimestamps();
     }
 }

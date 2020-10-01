@@ -56,8 +56,23 @@ class Inventory extends Model
         return $this->belongsToMany(Shelve::class)->withTimestamps();
     }
 
+    /**
+     * The lots that belongs to inventory.
+     *
+     * @return void
+     */
     public function lots()
     {
         return $this->belongsTo(Lot::class);
+    }
+
+    /**
+     * The waybills that belong to the inventory.
+     *
+     * @return void
+     */
+    public function waybills()
+    {
+        return $this->belongsToMany(Waybill::class)->withTimestamps();
     }
 }
