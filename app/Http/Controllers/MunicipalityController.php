@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\MunicipalityRequest;
 use App\Models\Municipality;
+use App\Models\AgencyProject;
 use Illuminate\Http\Request;
 
 class MunicipalityController extends Controller
@@ -51,7 +52,8 @@ class MunicipalityController extends Controller
      */
     public function show(Municipality $municipality)
     {
-        return view('municipality.show', compact('municipality'));
+        $agencyProjects = AgencyProject::all();
+        return view('municipality.show', compact('municipality', 'agencyProjects'));
     }
 
     /**
@@ -90,5 +92,10 @@ class MunicipalityController extends Controller
         $municipality->delete();
 
         return redirect()->route('municipalities.index')->withStatus('Municipality was deleted!');
+    }
+
+    public function addProject()
+    {
+        return view('municiplaity.add_project');
     }
 }
