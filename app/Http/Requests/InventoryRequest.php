@@ -11,16 +11,6 @@ use Illuminate\Foundation\Http\FormRequest;
 class InventoryRequest extends FormRequest
 {
     /**
-     * Determine if the user is authorized to make this request.
-     *
-     * @return bool
-     */
-    public function authorize()
-    {
-        return true;
-    }
-
-    /**
      * Get the validation rules that apply to the request.
      *
      * @return array
@@ -28,8 +18,8 @@ class InventoryRequest extends FormRequest
     public function rules()
     {
         return [
-            
-            'medicine_id' => ['required', 'exists:medicines,id'],
+            'waybill' => ['bail', 'required', 'exists:waybills,id'],
+            'medicine' => ['required', 'exists:medicines,id'],
             'purchase_price' => ['required', 'numeric'],
             'cost_price' => ['required', 'numeric'],
             'item_price' => ['required', 'numeric'],

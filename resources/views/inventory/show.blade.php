@@ -12,10 +12,16 @@
             </h3>
         </div>
         <div class="card-toolbar">
+            {{-- Attach Waybill button --}}
+            <a href="{{ route('inventories.attachWaybillForm', $inventory->id) }}" class="btn btn-primary font-weight-bolder m-2">
+                <i class="icon-xl la la-plus" text-success mr-5></i> Attach Waybill
+            </a>
+            {{-- Attach Waybill button --}}
+
             <!--begin::Button-->
             <a href="{{ route('inventories.edit', $inventory->id) }}" class="btn btn-primary font-weight-bolder m-2">
-                <i class="icon-xl la la-pencil" text-success mr-5></i> 
-            </a> 
+                <i class="icon-xl la la-pencil" text-success mr-5></i>
+            </a>
 
             <form class="d-inline" action="{{ route('inventories.destroy', $inventory->id)}}" method="post">
                 @csrf
@@ -40,7 +46,7 @@
                                     <span class="text-muted"> Medicine Name:</span>
                                 </td>
                                 <td>
-                                    {{ $inventory->medicine->name }} 
+                                    {{ $inventory->medicine->name }}
                                 </td>
                             </tr>
 
@@ -49,7 +55,7 @@
                                     <span class="text-muted"> User:</span>
                                 </td>
                                 <td>
-                                    {{ $inventory->user->name }} 
+                                    {{ $inventory->user->name }}
                                 </td>
                             </tr>
 
@@ -58,16 +64,16 @@
                                     <span class="text-muted"> Purchase Price:</span>
                                 </td>
                                 <td>
-                                    {{ $inventory->purchase_price }} 
+                                    {{ $inventory->purchase_price }}
                                 </td>
-                            </tr>   
+                            </tr>
 
                             <tr>
                                 <td style="width: 25%;">
                                     <span class="text-muted"> Cost Price:</span>
                                 </td>
                                 <td>
-                                    {{ $inventory->cost_price }} 
+                                    {{ $inventory->cost_price }}
                                 </td>
                             </tr>
 
@@ -76,7 +82,7 @@
                                     <span class="text-muted"> Item Price:</span>
                                 </td>
                                 <td>
-                                    {{ $inventory->item_price }} 
+                                    {{ $inventory->item_price }}
                                 </td>
                             </tr>
 
@@ -85,7 +91,7 @@
                                     <span class="text-muted"> Quantity:</span>
                                 </td>
                                 <td>
-                                    {{ $inventory->quantity}} 
+                                    {{ $inventory->quantity}}
                                 </td>
                             </tr>
 
@@ -94,7 +100,7 @@
                                     <span class="text-muted"> Trade Type:</span>
                                 </td>
                                 <td>
-                                    {{ $inventory->trade_type}} 
+                                    {{ $inventory->trade_type}}
                                 </td>
                             </tr>
 
@@ -103,7 +109,7 @@
                                     <span class="text-muted"> Warehouse:</span>
                                 </td>
                                 <td>
-                                    {{ $inventory->warehouse}} 
+                                    {{ $inventory->warehouse}}
                                 </td>
                             </tr>
 
@@ -112,7 +118,7 @@
                                     <span class="text-muted"> Purchase Date:</span>
                                 </td>
                                 <td>
-                                    {{ $inventory->purchase_date}} 
+                                    {{ $inventory->purchase_date}}
                                 </td>
                             </tr>
 
@@ -121,7 +127,7 @@
                                     <span class="text-muted"> Inventory State:</span>
                                 </td>
                                 <td>
-                                    {{ $inventory->state}} 
+                                    {{ $inventory->state}}
                                 </td>
                             </tr>
                         </tbody>

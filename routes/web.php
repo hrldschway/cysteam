@@ -124,6 +124,8 @@ Route::get('inventories/{inventory}', [InventoryController::class, 'show'])->mid
 Route::post('inventories', [InventoryController::class, 'store'])->middleware('auth')->name('inventories.store');
 Route::put('inventories/{inventory}', [InventoryController::class, 'update'])->middleware('auth')->name('inventories.update');
 Route::delete('inventories/{inventory}', [InventoryController::class, 'destroy'])->middleware('auth')->name('inventories.destroy');
+Route::get('inventories/{inventory}/waybills/attach', [InventoryController::class, 'attachWaybillForm'])->middleware('auth')->name('inventories.attachWaybillForm');
+Route::post('inventories/{inventory}/waybills', [InventoryController::class, 'attachWaybillStore'])->middleware('auth')->name('inventories.attachWaybillStore');
 
 // Lot Routes
 Route::get('lots/create', [LotController::class, 'create'])->middleware('auth')->name('lots.create');
