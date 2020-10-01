@@ -43,6 +43,7 @@ Route::middleware(['auth:sanctum', 'verified'])->get('/dashboard', function () {
 Route::get('municipalities/create', [MunicipalityController::class, 'create'])->middleware('auth')->name('municipalities.create');
 Route::get('municipalities', [MunicipalityController::class, 'index'])->middleware('auth')->name('municipalities.index');
 Route::get('municipalities/edit/{municipality}', [MunicipalityController::class, 'edit'])->middleware('auth')->name('municipalities.edit');
+Route::get('municipalities/addProject', [MedicineController::class, 'addProject'])->middleware('auth')->name('labels.addproject');
 Route::get('municipalities/{municipality}', [MunicipalityController::class, 'show'])->middleware('auth')->name('municipalities.show');
 
 Route::post('municipalities', [MunicipalityController::class, 'store'])->middleware('auth')->name('municipalities.store');
@@ -192,6 +193,7 @@ Route::delete('waybills/{waybill}', [WaybillController::class, 'destroy'])->midd
 Route::get('agency_projects/create', [AgencyProjectController::class, 'create'])->middleware('auth')->name('agency_projects.create');
 Route::get('agency_projects', [AgencyProjectController::class, 'index'])->middleware('auth')->name('agency_projects.index');
 Route::get('agency_projects/edit/{agency_project}', [AgencyProjectController::class, 'edit'])->middleware('auth')->name('agency_projects.edit');
+Route::get('agency_projects/addPurchaseOrder', [MedicineController::class, 'addPurchaseOrder'])->middleware('auth')->name('labels.addPurchaseOrder');
 Route::get('agency_projects/{agency_project}', [AgencyProjectController::class, 'show'])->middleware('auth')->name('agency_projects.show');
 
 Route::post('agency_projects', [AgencyProjectController::class, 'store'])->middleware('auth')->name('agency_projects.store');

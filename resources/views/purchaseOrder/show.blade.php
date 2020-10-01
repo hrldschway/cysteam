@@ -111,15 +111,6 @@
                             </table>
                         </div>
                         <!--end::Table-->
-                    @else
-                        <div class="text-center">
-                            <hr>
-                            <span class="h1">No purchase order item.</span>
-                            <a href="{{ route('purchaseOrderItems.create', $purchaseOrder->id) }}" class="d-block mt-4 btn btn-success font-weight-bolder font-size-sm">
-                                <i class="icon-xl la la-plus" text-success mr-5></i>
-                                Create Purchase Order
-                            </a>
-                        </div>
                     @endif
                 </div>
             </div>

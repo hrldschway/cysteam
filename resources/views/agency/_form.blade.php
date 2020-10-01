@@ -8,6 +8,9 @@
             @endforeach
         </select>
     </div>
+    <a href="{{ route('municipalities.create') }}" class="btn btn-light font-weight-bolder">
+        <i class="icon-xl la la-plus"></i>
+    </a>
 </div>
 
 <div class="form-group row">

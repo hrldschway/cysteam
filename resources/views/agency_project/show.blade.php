@@ -115,4 +115,5 @@
     </div>
 </div>
 <!--end::Card-->
+@include ('agency_project.related.purchase_order')
 @endsection

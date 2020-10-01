@@ -191,27 +191,27 @@
 
                 <li class="menu-item  menu-item-submenu" aria-haspopup="true" data-menu-toggle="hover">
                     <a href="javascript:;" class="menu-link menu-toggle">
-                        <span class="menu-text">Municipality</span>
+                        <span class="menu-text">Projects</span>
                         <i class="menu-arrow"></i>
                     </a>
                     <div class="menu-submenu ">
                         <i class="menu-arrow"></i>
                         <ul class="menu-subnav">
                             <li class="menu-item  menu-item-submenu" aria-haspopup="true" data-menu-toggle="hover">
-                                <a href="{{ route('municipalities.index') }}" class="menu-link menu-toggle">
+                                <a href="{{ route('agency_projects.index') }}" class="menu-link menu-toggle">
                                     <i class="menu-bullet menu-bullet-line">
                                         <span></span>
                                     </i>
-                                    <span class="menu-text">Index</span>
+                                    <span class="menu-text">List of Projects</span>
                                 </a>
                             </li>
 
                             <li class="menu-item  menu-item-submenu" aria-haspopup="true" data-menu-toggle="hover">
-                                <a href="{{ route('municipalities.create') }}" class="menu-link menu-toggle">
+                                <a href="{{ route('municipalities.index') }}" class="menu-link menu-toggle">
                                     <i class="menu-bullet menu-bullet-line">
                                         <span></span>
                                     </i>
-                                    <span class="menu-text">Create</span>
+                                    <span class="menu-text">Municipality</span>
                                 </a>
                             </li>
                         </ul>
