@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\AgencyProject;
 use App\Models\Agency;
+use App\Models\PurchaseOrder;
 use Illuminate\Http\Request;
 use App\Enums\ProjectState;
 use App\Enums\ModeOfPayment;
@@ -58,7 +59,8 @@ class AgencyProjectController extends Controller
      */
     public function show(AgencyProject $agencyProject)
     {
-        return view('agency_project.show', compact('agencyProject'));
+        $purchaseOrders = PurchaseOrder::all();
+        return view('agency_project.show', compact('agencyProject', 'purchaseOrders'));
     }
 
     /**
@@ -100,5 +102,10 @@ class AgencyProjectController extends Controller
     {
         $agencyProject->delete();
         return redirect()->route('agency_projects.index')->withStatus('Agency Project was deleted!');
+    }
+
+    public function addPurhaseOrder()
+    {
+        return view('agency_project.addPurchaseOrder');
     }
 }
