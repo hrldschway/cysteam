@@ -54,4 +54,9 @@ class Inventory extends Model
     {
         return $this->belongsToMany(Shelve::class)->withTimestamps();
     }
+
+    public function lots()
+    {
+        return $this->belongsTo(Lot::class);
+    }
 }

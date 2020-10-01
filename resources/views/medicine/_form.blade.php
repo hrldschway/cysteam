@@ -43,7 +43,7 @@
 <div class="form-group row">
     <label for="is_prescribed" class="col-md-4 col-form-label text-md-right">Prescribed:</label>
 
-    <div class="col-md-6">
+    <div class="col-md-1">
         @if(isset($medicine))
             <input id="is_prescribed" type="checkbox" class="form-control" name="is_prescribed" @if(old('is_prescribed', $medicine->is_prescribed)) checked @endif>
         @else

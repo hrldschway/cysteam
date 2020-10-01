@@ -4,6 +4,10 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\MedicineRequest;
 use App\Models\Medicine;
+use App\Models\Label;
+use App\Models\Inventory;
+use App\Models\Supplier;
+use App\Models\Manufacturer;
 use Illuminate\Http\Request;
 
 class MedicineController extends Controller
@@ -59,7 +63,11 @@ class MedicineController extends Controller
      */
     public function show(Medicine $medicine)
     {
-        return view('medicine.show', compact('medicine'));
+        $labels = Label::all();
+        $inventories = Inventory::all();
+        $suppliers = Supplier::all();
+        $manufacturers = Manufacturer::all();
+        return view('medicine.show', compact('medicine', 'labels', 'inventories', 'suppliers', 'manufacturers'));
     }
 
     /**
@@ -107,5 +115,25 @@ class MedicineController extends Controller
         $medicine->delete();
 
         return redirect()->route('medicines.index')->withStatus('Medicine was deleted');
+    }
+
+    public function attachLabel()
+    {
+        return view('medicine.attach_label');
+    }
+
+    public function addInventory()
+    {
+        return view('medicine.add_inventory');
+    }
+
+    public function addSupplier()
+    {
+        return view('medicine.add_supplier');
+    }
+
+    public function addManufacturer()
+    {
+        return view('medicine.add_Manufacturer');
     }
 }

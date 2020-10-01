@@ -3,59 +3,102 @@
 @section('title', 'Show Medicine')
 
 @section('content')
-<div class="container">
-    <div class="row justify-content-center">
-        <div class="col-md-8">
-            <div class="card">
-                <div class="card-header">Medicine Info</div>
+<!--begin::Card-->
+<div class="card card-custom mb-10">
+    <div class="card-header flex-wrap">
+        <div class="card-title">
+            <h3 class="card-label">
+                Medicine Details
+            </h3>
+        </div>
+        <div class="card-toolbar">
+            <!--begin::Button-->
+            <a href="{{ route('medicines.edit', $medicine->id) }}" class="btn btn-primary font-weight-bolder m-2">
+                <i class="icon-xl la la-pencil" text-success mr-5></i>
+            </a>
 
-                <div class="card-body">
-                    {{-- Name --}}
-                    <div class="form-group row">
-                        <label for="name" class="col-md-3 col-form-label text-md-right">Name:</label>
+            <form class="d-inline" action="{{ route('medicines.destroy', $medicine->id)}}" method="post">
+                @csrf
+                @method('DELETE')
+                <button class="btn btn-danger font-weight-bolder m-2" type="submit">
+                    <i class="icon-xl la la-trash"></i>
+                </button>
+            </form>
+            <!--end::Button-->
+        </div>
+    </div>
+    <div class="card-body">
+        <div class="dataTables_wrapper dt-bootstrap4 no-footer">
+            <div class="row">
+                <div class="col-sm-12">
+                    <!--begin: Datatable-->
+                    <table
+                        class="table table-separate table-head-custom table-checkable dataTable no-footer dtr-inline text-left border-bottom">
+                        <tbody>
+                            <tr>
+                                <td style="width: 25%;">
+                                    <span class="text-muted"> Name</span>
+                                </td>
+                                <td>
+                                    {{ $medicine->name }}
+                                </td>
+                            </tr>
 
-                        <div class="col-md-6">
-                            <label for="name" class="col-md-9 col-form-label text-md-left">{{ $medicine->name }}</label>
-                        </div>
-                    </div>
-                    {{-- Name --}}
+                            <tr>
+                                <td style="width: 25%;">
+                                    <span class="text-muted"> Generic Name</span>
+                                </td>
+                                <td>
+                                    {{ $medicine->generic_name }}
+                                </td>
+                            </tr>
 
-                    {{-- Generic Name --}}
-                    <div class="form-group row">
-                        <label for="generic_name" class="col-md-3 col-form-label text-md-right">Generic Name:</label>
+                            <tr>
+                                <td style="width: 25%;">
+                                    <span class="text-muted"> Effets</span>
+                                </td>
+                                <td>
+                                    {{ $medicine->effects}}
+                                </td>
+                            </tr>
 
-                        <div class="col-md-6">
-                            <label for="generic_name" class="col-md-9 col-form-label text-md-left">{{ $medicine->generic_name }}</label>
-                        </div>
-                    </div>
-                    {{-- Generic Name --}}
+                            <tr>
+                                <td style="width: 25%;">
+                                    <span class="text-muted"> Prescribed</span>
+                                </td>
+                                <td>
+                                    @if ($medicine->is_prescribed == 0)
+                                    <label for="effects">Not Prescribed</label>
+                                    @else
+                                    <label for="effects">Prescribed</label>
+                                    @endif
+                                </td>
+                            </tr>
+                            </tr>
+                        </tbody>
 
-                    {{-- Effects --}}
-                    <div class="form-group row">
-                        <label for="effects" class="col-md-3 col-form-label text-md-right">Effects:</label>
-
-                        <div class="col-md-6">
-                            <label for="effects" class="col-md-9 col-form-label text-md-left">{{ $medicine->effects }}</label>
-                        </div>
-                    </div>
-                    {{-- Effects --}}
-
-                    {{-- Prescribed --}}
-                    <div class="form-group row">
-                        <label for="is_prescribed" class="col-md-3 col-form-label text-md-right">Prescribed:</label>
-
-                        <div class="col-md-6">
-                            @if ($medicine->is_prescribed == 0)
-                                <label for="effects" class="col-md-9 col-form-label text-md-left">Not Prescribed</label>
-                            @else
-                            <label for="effects" class="col-md-9 col-form-label text-md-left">Prescribed</label>
-                            @endif
-                        </div>
-                    </div>
-                    {{-- Prescribed --}}
+                    </table>
+                    <!--end: Datatable-->
                 </div>
             </div>
         </div>
+    </div>
+</div>
+<!--end::Card-->
+<!-- Add Inventory -->
+<!--begin::Card-->
+    @include('medicine.related.inventory')
+<!--end::Card-->
+
+<div class="row">
+    <div class="col-4">
+        @include('medicine.related.label')
+    </div>
+    <div class="col-4">
+        @include('medicine.related.supplier')
+    </div>
+    <div class="col-4">
+        @include('medicine.related.manufacturer')
     </div>
 </div>
 @endsection
