@@ -148,4 +148,41 @@ class InventoryController extends Controller
 
         return redirect()->route('inventories.index')->withStatus('Inventory was deleted!');
     }
+
+    /**
+     * Show the form for attaching a waybill.
+     *
+     * @param Inventory $inventory
+     * @return void
+     */
+    public function attachWaybillForm(Inventory $inventory)
+    {
+        // Get all waybills.
+        $waybills = Waybill::all();
+
+        return view('inventory.waybill', compact('inventory', 'waybills'));
+    }
+
+    /**
+     * Attach the validated waybill to the database.
+     *
+     * @param Request $request
+     * @param Inventory $inventory
+     * @return void
+     */
+    public function attachWaybillStore(Request $request, Inventory $inventory)
+    {
+        $validatedData = $request->validate([
+            'waybill' => ['bail', 'required', 'exists:waybills,id']
+        ]);
+
+        // Check if related waybill does not exists, if not attach the validated waybill id.
+        if(!$inventory->waybills->where('id', $validatedData['waybill'])->count()) {
+            $inventory->waybills()->attach($validatedData['waybill']);
+
+            return redirect()->route('inventories.show', compact('inventory'))->withStatus('Waybill was attached!');
+        }
+
+        return redirect()->route('inventories.show', compact('inventory'))->withStatus('Waybill was already attached to the inventory!');
+    }
 }
