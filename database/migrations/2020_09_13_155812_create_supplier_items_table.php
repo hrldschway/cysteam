@@ -4,7 +4,7 @@ use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
-class CreateSupplierProductsTable extends Migration
+class CreateSupplierItemsTable extends Migration
 {
     /**
      * Run the migrations.
@@ -13,15 +13,16 @@ class CreateSupplierProductsTable extends Migration
      */
     public function up()
     {
-        Schema::create('supplier_products', function (Blueprint $table) {
+        Schema::create('supplier_items', function (Blueprint $table) {
             $table->bigIncrements('id');
-            $table->string('name');
             $table->decimal('price');
             $table->text('remarks');
             $table->unsignedBigInteger('supplier_id');
+            $table->unsignedBigInteger('medicine_id');
             $table->timestamps();
 
             $table->foreign('supplier_id')->references('id')->on('suppliers')->onDelete('cascade');
+            $table->foreign('medicine_id')->references('id')->on('medicines')->onDelete('cascade');
         });
     }
 

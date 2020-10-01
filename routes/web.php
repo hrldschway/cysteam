@@ -11,7 +11,10 @@ use App\Http\Controllers\MedicineController;
 use App\Http\Controllers\ShelveController;
 use App\Http\Controllers\MunicipalityController;
 use App\Http\Controllers\SupplierController;
+use App\Http\Controllers\SupplierItemController;
 use App\Http\Controllers\SupplierProductController;
+use App\Http\Controllers\PurchaseOrderController;
+use App\Http\Controllers\PurchaseOrderItemController;
 use App\Http\Controllers\WaybillController;
 use App\Http\Controllers\AgencyProjectController;
 use App\Http\Controllers\AttachLabelControlller;
@@ -138,6 +141,30 @@ Route::get('supplier_products/{supplier_product}', [SupplierProductController::c
 Route::post('supplier_products', [SupplierProductController::class, 'store'])->middleware('auth')->name('supplier_products.store');
 Route::put('supplier_products/{supplier_product}', [SupplierProductController::class, 'update'])->middleware('auth')->name('supplier_products.update');
 Route::delete('supplier_products/{supplier_product}', [SupplierProductController::class, 'destroy'])->middleware('auth')->name('supplier_products.destroy');
+
+// Supplier Item Routes
+Route::get('suppliers/{supplier}/supplier-items/create', [SupplierItemController::class, 'create'])->middleware('auth')->name('supplierItems.create');
+Route::post('suppliers/{supplier}/supplier-items', [SupplierItemController::class, 'store'])->middleware('auth')->name('supplierItems.store');
+Route::get('suppliers/{supplier}/supplier-items/edit/{supplierItem}', [SupplierItemController::class, 'edit'])->middleware('auth')->name('supplierItems.edit');
+Route::put('suppliers/{supplier}/supplier-items/{supplierItem}', [SupplierItemController::class, 'update'])->middleware('auth')->name('supplierItems.update');
+Route::delete('suppliers/{supplier}/supplier-items/{supplierItem}', [SupplierItemController::class, 'destroy'])->middleware('auth')->name('supplierItems.destroy');
+Route::get('suppliers-items/filterSupplier', [SupplierItemController::class, 'filterSupplier'])->middleware('auth')->name('supplierItems.filterSuppliers');
+
+// Purchase Order Routes
+Route::get('purchase-orders/create', [PurchaseOrderController::class, 'create'])->middleware('auth')->name('purchaseOrders.create');
+Route::post('purchase-orders', [PurchaseOrderController::class, 'store'])->middleware('auth')->name('purchaseOrders.store');
+Route::get('purchase-orders/edit/{purchaseOrder}', [PurchaseOrderController::class, 'edit'])->middleware('auth')->name('purchaseOrders.edit');
+Route::put('purchase-orders/{purchaseOrder}', [PurchaseOrderController::class, 'update'])->middleware('auth')->name('purchaseOrders.update');
+Route::get('purchase-orders', [PurchaseOrderController::class, 'index'])->middleware('auth')->name('purchaseOrders.index');
+Route::get('purchase-orders/{purchaseOrder}', [PurchaseOrderController::class, 'show'])->middleware('auth')->name('purchaseOrders.show');
+Route::delete('purchase-orders/{purchaseOrder}', [PurchaseOrderController::class, 'destroy'])->middleware('auth')->name('purchaseOrders.destroy');
+
+// Purchase Order Item Routes
+Route::get('purchase-orders/{purchaseOrder}/purchase-order-items/create', [PurchaseOrderItemController::class, 'create'])->middleware('auth')->name('purchaseOrderItems.create');
+Route::post('purchase-orders/{purchaseOrder}/purchase-order-items', [PurchaseOrderItemController::class, 'store'])->middleware('auth')->name('purchaseOrderItems.store');
+Route::get('purchase-orders/{purchaseOrder}/purchase-order-items/edit/{purchaseOrderItem}', [PurchaseOrderItemController::class, 'edit'])->middleware('auth')->name('purchaseOrderItems.edit');
+Route::put('purchase-orders/{purchaseOrder}/purchase-order-items/{purchaseOrderItem}', [PurchaseOrderItemController::class, 'update'])->middleware('auth')->name('purchaseOrderItems.update');
+Route::delete('purchase-orders/{purchaseOrder}/purchase-order-items/{purchaseOrderItem}', [PurchaseOrderItemController::class, 'destroy'])->middleware('auth')->name('purchaseOrderItems.destroy');
 
 // Labels Route
 Route::get('labels/create', [LabelController::class, 'create'])->middleware('auth')->name('labels.create');

@@ -53,6 +53,8 @@ class SupplierController extends Controller
      */
     public function show(Supplier $supplier)
     {
+        $supplier->supplierItems;
+
         return view('supplier.show', compact('supplier'));
     }
 

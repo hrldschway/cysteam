@@ -17,10 +17,7 @@ class CreatePurchaseOrdersTable extends Migration
             $table->bigIncrements('id');
             $table->string('name');
             $table->text('description');
-            $table->unsignedBigInteger('supplier_id');
             $table->timestamps();
-
-            $table->foreign('supplier_id')->references('id')->on('suppliers')->onDelete('cascade');
         });
     }
 
