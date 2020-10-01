@@ -193,7 +193,7 @@ Route::delete('waybills/{waybill}', [WaybillController::class, 'destroy'])->midd
 Route::get('agency_projects/create', [AgencyProjectController::class, 'create'])->middleware('auth')->name('agency_projects.create');
 Route::get('agency_projects', [AgencyProjectController::class, 'index'])->middleware('auth')->name('agency_projects.index');
 Route::get('agency_projects/edit/{agency_project}', [AgencyProjectController::class, 'edit'])->middleware('auth')->name('agency_projects.edit');
-Route::get('agency_projects/addPurchaseOrder', [MedicineController::class, 'addPurchaseOrder'])->middleware('auth')->name('labels.addPurchaseOrder');
+Route::get('agency_projects/addPurchaseOrder', [MedicineController::class, 'addPurchaseOrder'])->middleware('auth')->name('agency_projects.addPurchaseOrder');
 Route::get('agency_projects/{agency_project}', [AgencyProjectController::class, 'show'])->middleware('auth')->name('agency_projects.show');
 
 Route::post('agency_projects', [AgencyProjectController::class, 'store'])->middleware('auth')->name('agency_projects.store');
