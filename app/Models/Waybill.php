@@ -21,4 +21,9 @@ class Waybill extends Model
         'shipped_date',
         'received_date'
     ];
+
+    public function packages()
+    {
+        return $this->hasMany(Package::class);
+    }
 }

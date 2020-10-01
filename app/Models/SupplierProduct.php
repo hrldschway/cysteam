@@ -17,7 +17,8 @@ class SupplierProduct extends Model
     protected $fillable = [
         'name',
         'price',
-        'remarks'
+        'remarks',
+        'supplier_id'
     ];
 
     /**

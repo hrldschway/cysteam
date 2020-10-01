@@ -10,6 +10,7 @@ class AgencyProject extends Model
     use HasFactory;
 
     protected $fillable = [
+        'agency_id',
         'name',
         'contact_person',
         'contact_number',

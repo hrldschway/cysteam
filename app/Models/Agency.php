@@ -10,6 +10,7 @@ class Agency extends Model
     use HasFactory;
 
     protected $fillable = [
+        'municipality_id',
         'name',
         'address'
     ];

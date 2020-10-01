@@ -40,9 +40,7 @@ class AgencyController extends Controller
     public function store(AgencyRequest $request)
     {
         $agency = new Agency($request->validated());
-        $municipality = Municipality::find($request->validated()['municipality_id']);
-
-        $agency->municipality()->associate($municipality)->save();
+        $agency->save();
 
         return redirect()->route('agencies.index')->withStatus('Agency was added!');
     }
@@ -79,11 +77,7 @@ class AgencyController extends Controller
      */
     public function update(AgencyRequest $request, Agency $agency)
     {
-        $agency->fill($request->validated());
-        
-        $municipality = Municipality::find($request->validated()['municipality_id']);
-
-        $agency->municipality()->associate($municipality)->save();
+        $agency->fill($request->validated())->save();
 
         return redirect()->route('agencies.index')->withStatus('Agency was updated!');
     }

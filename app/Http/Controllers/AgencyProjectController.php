@@ -44,9 +44,8 @@ class AgencyProjectController extends Controller
      */
     public function store(AgencyProjectRequest $request)
     {
-        $agencyProjects = new AgencyProject($request->validated());
-        $agency = Agency::find($request->validated()['agency_id']);
-        $agencyProjects->agency()->associate($agency)->save();
+        $agencyProject = new AgencyProject($request->validated());
+        $agencyProject->save();
 
         return redirect()->route('agency_projects.index')->withStatus('Agency Project was added!');
     }
@@ -86,10 +85,7 @@ class AgencyProjectController extends Controller
      */
     public function update(AgencyProjectRequest $request, AgencyProject $agencyProject)
     {
-        $agencyProject->fill($request->validated());
-        $agency = Agency::find($request->validated()['agency_id']);
-        
-        $agencyProject->agency()->associate($agency)->save();
+        $agencyProject->fill($request->validated())->save();
 
         return redirect()->route('agency_projects.index')->withStatus('Agency Project was updated!');
     }
