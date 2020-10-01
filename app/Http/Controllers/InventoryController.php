@@ -50,9 +50,7 @@ class InventoryController extends Controller
     public function store(InventoryRequest $request)
     {
         $inventory = new Inventory($request->validated());
-        $medicine = Medicine::find($request->validated()['medicine_id']);
-
-        $inventory->user()->associate($request->user())->medicine()->associate($medicine)->save();
+        $inventory->user()->associate($request->user())->save();
 
         return redirect()->route('inventories.index')->withStatus('Inventory was created!');
     }

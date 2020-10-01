@@ -15,6 +15,7 @@ class Inventory extends Model
      * @var array
      */
     protected $fillable = [
+        'medicine_id',
         'purchase_price',
         'cost_price',
         'item_price',
