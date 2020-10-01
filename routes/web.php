@@ -43,7 +43,7 @@ Route::middleware(['auth:sanctum', 'verified'])->get('/dashboard', function () {
 Route::get('municipalities/create', [MunicipalityController::class, 'create'])->middleware('auth')->name('municipalities.create');
 Route::get('municipalities', [MunicipalityController::class, 'index'])->middleware('auth')->name('municipalities.index');
 Route::get('municipalities/edit/{municipality}', [MunicipalityController::class, 'edit'])->middleware('auth')->name('municipalities.edit');
-Route::get('municipalities/addProject', [MedicineController::class, 'addProject'])->middleware('auth')->name('labels.addproject');
+Route::get('municipalities/addProject', [MedicineController::class, 'addProject'])->middleware('auth')->name('municipalities.addproject');
 Route::get('municipalities/{municipality}', [MunicipalityController::class, 'show'])->middleware('auth')->name('municipalities.show');
 
 Route::post('municipalities', [MunicipalityController::class, 'store'])->middleware('auth')->name('municipalities.store');
@@ -77,13 +77,14 @@ Route::delete('shelves/{shelve}', [ShelveController::class, 'destroy'])->middlew
 Route::get('manufacturers/create', [ManufacturerController::class, 'create'])->middleware('auth')->name('manufacturers.create');
 Route::get('manufacturers', [ManufacturerController::class, 'index'])->middleware('auth')->name('manufacturers.index');
 Route::get('manufacturers/edit/{manufacturer}', [ManufacturerController::class, 'edit'])->middleware('auth')->name('manufacturers.edit');
+Route::get('manufacturers/attach-medicine', [MedicineController::class, 'attachMedicine'])->middleware('auth')->name('manufacturers.attachMedicine');
 Route::get('manufacturers/{manufacturer}', [ManufacturerController::class, 'show'])->middleware('auth')->name('manufacturers.show');
 
 Route::post('manufacturers', [ManufacturerController::class, 'store'])->middleware('auth')->name('manufacturers.store');
 Route::put('manufacturers/{manufacturer}', [ManufacturerController::class, 'update'])->middleware('auth')->name('manufacturers.update');
 Route::delete('manufacturers/{manufacturer}', [ManufacturerController::class, 'destroy'])->middleware('auth')->name('manufacturers.destroy');
 
-// Manufacturer Routes
+// Customer Routes
 Route::get('customers/create', [CustomerController::class, 'create'])->middleware('auth')->name('customers.create');
 Route::get('customers', [CustomerController::class, 'index'])->middleware('auth')->name('customers.index');
 Route::get('customers/edit/{customer}', [CustomerController::class, 'edit'])->middleware('auth')->name('customers.edit');
