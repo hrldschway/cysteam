@@ -1,0 +1,42 @@
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+
+class SupplierItem extends Model
+{
+    use HasFactory;
+
+    /**
+     * Set the fillable columns.
+     *
+     * @var array
+     */
+    protected $fillable = [
+        'name',
+        'price',
+        'remarks'
+    ];
+
+    /**
+     * Get the supplier that owns the supplier product.
+     *
+     * @return void
+     */
+    public function supplier()
+    {
+        return $this->belongsTo(Supplier::class);
+    }
+
+    /**
+     * Get the medicine that owns the supplier item.
+     *
+     * @return void
+     */
+    public function medicine()
+    {
+        return $this->belongsTo(Medicine::class);
+    }
+}

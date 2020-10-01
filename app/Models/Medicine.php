@@ -40,4 +40,14 @@ class Medicine extends Model
     {
         return $this->belongsToMany(Manufacturer::class)->withTimestamps();
     }
+
+    /**
+     * Get the supplier items for the medicine.
+     *
+     * @return void
+     */
+    public function supplierItems()
+    {
+        return $this->hasMany(SupplierItem::class);
+    }
 }

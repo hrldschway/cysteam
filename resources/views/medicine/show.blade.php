@@ -2,7 +2,8 @@
 
 @section('title', 'Show Medicine')
 
-@section('content')<!--begin::Card-->
+@section('content')
+<!--begin::Card-->
 <div class="card card-custom mb-10">
     <div class="card-header flex-wrap">
         <div class="card-title">
@@ -13,14 +14,13 @@
         <div class="card-toolbar">
             <!--begin::Button-->
             <a href="{{ route('medicines.edit', $medicine->id) }}" class="btn btn-primary font-weight-bolder m-2">
-                <i class="icon-xl la la-pencil" text-success mr-5></i> 
-            </a> 
+                <i class="icon-xl la la-pencil" text-success mr-5></i>
+            </a>
 
             <form class="d-inline" action="{{ route('medicines.destroy', $medicine->id)}}" method="post">
                 @csrf
                 @method('DELETE')
-                <button class="btn btn-danger font-weight-bolder m-2"
-                    type="submit">
+                <button class="btn btn-danger font-weight-bolder m-2" type="submit">
                     <i class="icon-xl la la-trash"></i>
                 </button>
             </form>
@@ -32,14 +32,15 @@
             <div class="row">
                 <div class="col-sm-12">
                     <!--begin: Datatable-->
-                    <table class="table table-separate table-head-custom table-checkable dataTable no-footer dtr-inline text-left border-bottom">
+                    <table
+                        class="table table-separate table-head-custom table-checkable dataTable no-footer dtr-inline text-left border-bottom">
                         <tbody>
                             <tr>
                                 <td style="width: 25%;">
                                     <span class="text-muted"> Name</span>
                                 </td>
                                 <td>
-                                    {{ $medicine->name }} 
+                                    {{ $medicine->name }}
                                 </td>
                             </tr>
 
@@ -48,7 +49,7 @@
                                     <span class="text-muted"> Generic Name</span>
                                 </td>
                                 <td>
-                                    {{ $medicine->generic_name }} 
+                                    {{ $medicine->generic_name }}
                                 </td>
                             </tr>
 
@@ -57,7 +58,7 @@
                                     <span class="text-muted"> Effets</span>
                                 </td>
                                 <td>
-                                    {{ $medicine->effects}} 
+                                    {{ $medicine->effects}}
                                 </td>
                             </tr>
 
@@ -65,9 +66,9 @@
                                 <td style="width: 25%;">
                                     <span class="text-muted"> Prescribed</span>
                                 </td>
-                                    <td>
+                                <td>
                                     @if ($medicine->is_prescribed == 0)
-                                        <label for="effects">Not Prescribed</label>
+                                    <label for="effects">Not Prescribed</label>
                                     @else
                                     <label for="effects">Prescribed</label>
                                     @endif
@@ -84,4 +85,20 @@
     </div>
 </div>
 <!--end::Card-->
+<!-- Add Inventory -->
+<!--begin::Card-->
+    @include('medicine.related.inventory')
+<!--end::Card-->
+
+<div class="row">
+    <div class="col-4">
+        @include('medicine.related.label')
+    </div>
+    <div class="col-4">
+        @include('medicine.related.supplier')
+    </div>
+    <div class="col-4">
+        @include('medicine.related.manufacturer')
+    </div>
+</div>
 @endsection
