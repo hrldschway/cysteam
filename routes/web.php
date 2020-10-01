@@ -39,6 +39,7 @@ Route::middleware(['auth:sanctum', 'verified'])->get('/dashboard', function () {
 Route::get('municipalities/create', [MunicipalityController::class, 'create'])->middleware('auth')->name('municipalities.create');
 Route::get('municipalities', [MunicipalityController::class, 'index'])->middleware('auth')->name('municipalities.index');
 Route::get('municipalities/edit/{municipality}', [MunicipalityController::class, 'edit'])->middleware('auth')->name('municipalities.edit');
+Route::get('municipalities/addProject', [MedicineController::class, 'addProject'])->middleware('auth')->name('labels.addproject');
 Route::get('municipalities/{municipality}', [MunicipalityController::class, 'show'])->middleware('auth')->name('municipalities.show');
 
 Route::post('municipalities', [MunicipalityController::class, 'store'])->middleware('auth')->name('municipalities.store');
