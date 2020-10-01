@@ -52,4 +52,5 @@
     </div>
 </div>
 <!--end::Card-->
+@include ('manufacturer.related.medicine')
 @endsection
