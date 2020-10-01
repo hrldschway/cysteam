@@ -96,6 +96,6 @@ class MunicipalityController extends Controller
 
     public function addProject()
     {
-        return view('municiplaity.add_project');
+        return view('municipality.add_project');
     }
 }
