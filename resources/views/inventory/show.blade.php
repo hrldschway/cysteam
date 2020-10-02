@@ -12,17 +12,14 @@
             </h3>
         </div>
         <div class="card-toolbar">
-            {{-- Attach Waybill button --}}
-            <a href="{{ route('inventories.attachWaybillForm', $inventory->id) }}" class="btn btn-primary font-weight-bolder m-2">
-                <i class="icon-xl la la-plus" text-success mr-5></i> Attach Waybill
-            </a>
-            {{-- Attach Waybill button --}}
 
-            <!--begin::Button-->
+            {{-- Edit Button --}}
             <a href="{{ route('inventories.edit', $inventory->id) }}" class="btn btn-primary font-weight-bolder m-2">
                 <i class="icon-xl la la-pencil" text-success mr-5></i>
             </a>
+            {{-- Edit Button --}}
 
+            {{-- Delete Button --}}
             <form class="d-inline" action="{{ route('inventories.destroy', $inventory->id)}}" method="post">
                 @csrf
                 @method('DELETE')
@@ -31,7 +28,8 @@
                     <i class="icon-xl la la-trash"></i>
                 </button>
             </form>
-            <!--end::Button-->
+            {{-- Delete Button --}}
+
         </div>
     </div>
     <div class="card-body">
@@ -64,7 +62,7 @@
                                     <span class="text-muted"> Purchase Price:</span>
                                 </td>
                                 <td>
-                                    {{ $inventory->purchase_price }}
+                                    PHP {{ number_format($inventory->purchase_price, 2) }}
                                 </td>
                             </tr>
 
@@ -73,7 +71,7 @@
                                     <span class="text-muted"> Cost Price:</span>
                                 </td>
                                 <td>
-                                    {{ $inventory->cost_price }}
+                                    PHP {{ number_format($inventory->cost_price, 2) }}
                                 </td>
                             </tr>
 
@@ -82,7 +80,7 @@
                                     <span class="text-muted"> Item Price:</span>
                                 </td>
                                 <td>
-                                    {{ $inventory->item_price }}
+                                    PHP {{ number_format($inventory->item_price, 2) }}
                                 </td>
                             </tr>
 
@@ -91,7 +89,7 @@
                                     <span class="text-muted"> Quantity:</span>
                                 </td>
                                 <td>
-                                    {{ $inventory->quantity}}
+                                    {{ $inventory->quantity }}
                                 </td>
                             </tr>
 
@@ -100,7 +98,7 @@
                                     <span class="text-muted"> Trade Type:</span>
                                 </td>
                                 <td>
-                                    {{ $inventory->trade_type}}
+                                    {{ $inventory->trade_type }}
                                 </td>
                             </tr>
 
@@ -109,7 +107,7 @@
                                     <span class="text-muted"> Warehouse:</span>
                                 </td>
                                 <td>
-                                    {{ $inventory->warehouse}}
+                                    {{ $inventory->warehouse }}
                                 </td>
                             </tr>
 
@@ -118,7 +116,7 @@
                                     <span class="text-muted"> Purchase Date:</span>
                                 </td>
                                 <td>
-                                    {{ $inventory->purchase_date}}
+                                    {{ date('F j, Y', strtotime($inventory->purchase_date)) }}
                                 </td>
                             </tr>
 
@@ -140,4 +138,7 @@
     </div>
 </div>
 <!--end::Card-->
+
+@include('inventory.related.waybill')
+
 @endsection
