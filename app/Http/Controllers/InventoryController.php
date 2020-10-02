@@ -4,7 +4,6 @@ namespace App\Http\Controllers;
 
 use App\Models\Inventory;
 use App\Models\Medicine;
-use App\Models\User;
 use App\Models\Waybill;
 use App\Enums\InventoryState;
 use App\Enums\TradeType;
@@ -12,7 +11,6 @@ use App\Enums\Warehouse;
 use App\Http\Requests\InventoryRequest;
 use App\Traits\AttachTrait;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Auth;
 
 class InventoryController extends Controller
 {
@@ -68,8 +66,6 @@ class InventoryController extends Controller
         $medicine = Medicine::find($request->validated()['medicine']);
 
         $inventory->user()->associate($request->user())->medicine()->associate($medicine)->save();
-
-        $inventory->waybills()->attach($request->validated()['waybill']);
 
         return redirect()->route('inventories.index')->withStatus('Inventory was created!');
     }
@@ -130,11 +126,6 @@ class InventoryController extends Controller
 
         // Associate the current user and medicine model then save to the database.
         $inventory->user()->associate($request->user())->medicine()->associate($medicine)->save();
-
-        // Check if related waybill does not exists, if not attach the validated waybill id.
-        if(!$inventory->waybills->where('id', $request->validated()['waybill'])->count()) {
-            $inventory->waybills()->attach($request->validated()['waybill']);
-        }
 
         return redirect()->route('inventories.index')->withStatus('Inventory was updated!');
     }
