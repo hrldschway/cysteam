@@ -13,7 +13,14 @@
             <!--end::Button-->
         </div>
     </div>
+
     <div class="card-body">
+        {{-- Items Table --}}
+        <x-items-table :items="$medicine->inventories" :exceptColumns="['inventory_id', 'medicine_id', 'user_id']" :relatedModels="['medicine']"/>
+        {{-- Items Table --}}
+    </div>
+
+    {{-- <div class="card-body">
         <div class="dataTables_wrapper dt-bootstrap4 no-footer">
             <div class="row">
                 <div class="col-sm-12">
@@ -135,5 +142,5 @@
                 </div>
             </div>
         </div>
-    </div>
+    </div> --}}
 </div>
