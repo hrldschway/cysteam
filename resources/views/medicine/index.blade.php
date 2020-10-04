@@ -33,87 +33,10 @@
             </div>
         </div>
 
-        <div class="dataTables_wrapper dt-bootstrap4 no-footer">
-            <div class="row">
-                <div class="col-sm-12">
-                    <!--begin: Datatable-->
-                    <table class="table table-separate table-head-custom table-checkable dataTable no-footer dtr-inline">
-                        <thead>
-                            <tr>
-                                <th>Name</th>
-                                <th>Generic Name</th>
-                                <th>Effects</th>
-                                <th>Prescribed</th>
-                                <th></th>
-                            </tr>
-                        </thead>
+        {{-- Items Table --}}
+        <x-items-table :items="$medicines"/>
+        {{-- Items Table --}}
 
-                        <tbody>
-                            @foreach($medicines as $medicine)
-                                <tr>
-                                    <td>
-                                        <div class="d-flex align-items-center">
-                                            <div class="symbol symbol-50 symbol-light-success">
-                                                <div class="symbol-label font-size-h5">{{ strToUpper(substr($medicine->name, 0, 3)) }}</div>
-                                            </div>
-                                            <div class="ml-3">
-                                                <span class="text-dark-75 font-weight-bold line-height-sm d-block pb-2">
-                                                    {{ $medicine->name }}
-                                                </span>
-                                            </div>
-                                        </div>
-                                    </td>
-                                    <td>
-                                        <div class="ml-3">
-                                             <span class="text-dark-75 font-weight-bold line-height-sm d-block pb-2">
-                                                {{ $medicine->generic_name }}
-                                            </span>
-                                        </div>
-                                    </td>
-                                    <td>
-                                        <div class="ml-3">
-                                             <span class="text-dark-75 font-weight-bold line-height-sm d-block pb-2">
-                                                {{ $medicine->effects  }}
-                                            </span>
-                                        </div>
-                                    </td>
-                                    <td>
-                                        <div class="ml-3">
-                                             <span class="text-dark-75 font-weight-bold line-height-sm d-block pb-2">
-                                             @if ($medicine->is_prescribed == 0)
-                                                 Not Prescribed
-                                             @else
-                                                  Prescribed
-                                             @endif
-                                            </span>
-                                        </div>
-                                    </td>
-                                    <td class="text-right">
-                                        <a href="{{ route('medicines.show', $medicine->id) }}" class="btn btn-sm btn-clean btn-icon"> 
-                                            <i class="la la-eye"></i>
-                                        </a>
-                                        <a href="{{ route('medicines.edit', $medicine->id) }}" class="btn btn-sm btn-clean btn-icon" title="Edit details"> 
-                                            <i class="la la-edit"></i> 
-                                        </a>
-                                    
-                                        <form class="d-inline" action="{{ route('medicines.destroy', $medicine->id)}}" method="post">
-                                            @csrf
-                                            @method('DELETE')
-                                            <button class="btn btn-sm btn-clean btn-icon"
-                                                type="submit">
-                                                <i class="la la-trash"></i>
-                                            </button>
-                                        </form>
-                                    </td>
-                                </tr>
-                            @endforeach
-                        </tbody>
-
-                    </table>
-                    <!--end: Datatable-->
-                </div>
-            </div>
-        </div>
     </div>
 </div>
 <!--end::Card-->
