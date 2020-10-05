@@ -92,13 +92,15 @@
 
 <div class="row">
     <div class="col-4">
-        @include('medicine.related.label')
+        <x-items-table :items="$medicine->labels()->paginate(15)" :onlyColumns="['name']" :header="['routeText' => 'Attach Label', 'routeName' => 'medicines.attachLabelForm', 'routeParameters' => $medicine->id]"/>
     </div>
     <div class="col-4">
-        @include('medicine.related.supplier')
+        {{-- <x-items-table :items="$medicine->suppliers()->paginate(15)" :onlyColumns="['name']" :header="['routeText' => 'Attach Supplier', 'routeName' => 'medicines.attachSupplierForm', 'routeParameters' => $medicine->id]"/> --}}
+
+        {{-- @include('medicine.related.supplier') --}}
     </div>
     <div class="col-4">
-        @include('medicine.related.manufacturer')
+        <x-items-table :items="$medicine->manufacturers()->paginate(15)" :onlyColumns="['name']" :header="['routeText' => 'Attach Manufacturer', 'routeName' => 'medicines.attachManufacturerForm', 'routeParameters' => $medicine->id]"/>
     </div>
 </div>
 @endsection
