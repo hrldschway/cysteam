@@ -9,5 +9,20 @@ class Label extends Model
 {
     use HasFactory;
 
+    /**
+     * Set the fillable columns.
+     *
+     * @var array
+     */
     protected $fillable = ['name'];
+
+    /**
+     * The medicines that belongs to label.
+     *
+     * @return void
+     */
+    public function medicines()
+    {
+        return $this->belongsToMany(Medicine::class)->withTimestamps();
+    }
 }
