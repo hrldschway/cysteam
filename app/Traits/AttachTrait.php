@@ -2,11 +2,12 @@
 
 namespace App\Traits;
 
-use App\Student;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
+use Validator;
 
-trait AttachTrait {
+trait AttachTrait
+{
 
     /**
      * Attach the related model to the current model.
@@ -16,21 +17,27 @@ trait AttachTrait {
      * @param string $relatedModelName
      * @return void
      */
-    public function attach(Request $request, $currentModel, $relatedModelName = '', $attachNumber = 'single')
+    public function attach(Request $request, $currentModel, $relatedModelName = '', $attachMode = 'single')
     {
+        $relationship = Str::plural($relatedModelName);
 
-        $validatedData = $request->validate([
+        $validatedData = Validator::make($request->all(), [
             $relatedModelName => [
                 'bail',
                 'required',
-                'exists:' . Str::plural($relatedModelName) .',id'
-            ]
-        ]);
+                'exists:' . Str::plural($relatedModelName) . ',id',
+                function ($attribute, $value, $fail) use($currentModel, $relationship) {
+                    if ($currentModel->$relationship->contains($value)) {
+                        $fail(ucwords($attribute) . ' is already attached. Select another.');
+                    }
+                },
+            ],
+        ])->validate();
 
-        if($attachNumber == 'single') {
-            $currentModel->{Str::plural($relatedModelName)}()->sync($validatedData["{$relatedModelName}"]);
-        } elseif($attachNumber == 'multiple') {
-            $currentModel->{Str::plural($relatedModelName)}()->attach($validatedData["{$relatedModelName}"]);
+        if ($attachMode == 'single') {
+            $currentModel->$relationship()->sync($validatedData["{$relatedModelName}"]);
+        } elseif ($attachMode == 'multiple') {
+            $currentModel->$relationship()->attach($validatedData["{$relatedModelName}"]);
         }
     }
 }
