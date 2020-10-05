@@ -152,7 +152,7 @@ class InventoryController extends Controller
     public function attachWaybillForm(Inventory $inventory)
     {
         // Get all waybills.
-        $waybills = Waybill::all();
+        $waybills = Waybill::select('id')->selectRaw("CONCAT(transaction_number, ' - ', consignee) as name")->get();
 
         return view('inventory.waybill', compact('inventory', 'waybills'));
     }
