@@ -8,10 +8,13 @@ use App\Models\Label;
 use App\Models\Inventory;
 use App\Models\Supplier;
 use App\Models\Manufacturer;
+use App\Traits\AttachTrait;
 use Illuminate\Http\Request;
 
 class MedicineController extends Controller
 {
+    use AttachTrait;
+
     /**
      * Display a listing of the resource.
      *
@@ -19,7 +22,8 @@ class MedicineController extends Controller
      */
     public function index()
     {
-        $medicines = Medicine::all();
+        $medicines = Medicine::paginate(15);
+
         return view('medicine.index', compact('medicines'));
     }
 
@@ -50,7 +54,7 @@ class MedicineController extends Controller
             $medicine->is_prescribed = 1;
         }
 
-        $medicine->save();  
+        $medicine->save();
 
         return redirect()->route('medicines.index')->withStatus('Medicine was added!');
     }
@@ -63,11 +67,7 @@ class MedicineController extends Controller
      */
     public function show(Medicine $medicine)
     {
-        $labels = Label::all();
-        $inventories = Inventory::all();
-        $suppliers = Supplier::all();
-        $manufacturers = Manufacturer::all();
-        return view('medicine.show', compact('medicine', 'labels', 'inventories', 'suppliers', 'manufacturers'));
+        return view('medicine.show', compact('medicine'));
     }
 
     /**
@@ -117,9 +117,100 @@ class MedicineController extends Controller
         return redirect()->route('medicines.index')->withStatus('Medicine was deleted');
     }
 
-    public function attachLabel()
+    /**
+     * Show the form for attaching label.
+     *
+     * @param Medicine $medicine
+     * @return void
+     */
+    public function attachLabelForm(Medicine $medicine)
     {
-        return view('medicine.attach_label');
+        // Get all labels.
+        $labels = Label::all('id', 'name');
+
+        if(!$labels->count()) {
+            return redirect()->route('labels.create')->withStatus('Create a label first!');
+        }
+
+        return view('medicine.label', compact('medicine', 'labels'));
+    }
+
+    /**
+     * Store the attached label to database.
+     *
+     * @param Request $request
+     * @param Medicine $medicine
+     * @return void
+     */
+    public function attachLabelStore(Request $request, Medicine $medicine)
+    {
+        $this->attach($request, $medicine, 'label');
+
+        return redirect()->route(($request->submit === 'Add' ? 'medicines.show' : 'medicines.attachLabelForm'), compact('medicine'))->withStatus('Label was attached to the medicine!');
+    }
+
+    /**
+     * Show the form for attaching supplier.
+     *
+     * @param Medicine $medicine
+     * @return void
+     */
+    public function attachSupplierForm(Medicine $medicine)
+    {
+        // Get all suppliers.
+        $suppliers = Supplier::all('id', 'name');
+
+        if(!$suppliers->count()) {
+            return redirect()->route('suppliers.create')->withStatus('Create a supplier first!');
+        }
+
+        return view('medicine.supplier', compact('medicine', 'suppliers'));
+    }
+
+    /**
+     * Store the attached supplier to database.
+     *
+     * @param Request $request
+     * @param Medicine $medicine
+     * @return void
+     */
+    public function attachSupplierStore(Request $request, Medicine $medicine)
+    {
+        $this->attach($request, $medicine, 'supplier');
+
+        return redirect()->route(($request->submit === 'Add' ? 'medicines.show' : 'medicines.attachSupplierForm'), compact('medicine'))->withStatus('Supplier was attached to the medicine!');
+    }
+
+    /**
+     * Show the form for attaching a manufacturer to medicine.
+     *
+     * @param Medicine $medicine
+     * @return void
+     */
+    public function attachManufacturerForm(Medicine $medicine)
+    {
+        // Get all manufacturers.
+        $manufacturers = Manufacturer::all('id', 'name');
+
+        if(!$manufacturers->count()) {
+            return redirect()->route('manufacturers.create')->withStatus('Create a manufacturer first!');
+        }
+
+        return view('medicine.manufacturer', compact('medicine', 'manufacturers'));
+    }
+
+    /**
+     * Store the attached manufacturer to the database.
+     *
+     * @param Request $request
+     * @param Medicine $medicine
+     * @return void
+     */
+    public function attachManufacturerStore(Request $request, Medicine $medicine)
+    {
+        $this->attach($request, $medicine, 'manufacturer');
+
+        return redirect()->route(($request->submit === 'Add' ? 'medicines.show' : 'medicines.attachManufacturerForm'), compact('medicine'))->withStatus('Manufacturer was attached to the medicine!');
     }
 
     public function addInventory()
