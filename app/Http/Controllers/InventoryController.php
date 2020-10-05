@@ -23,7 +23,7 @@ class InventoryController extends Controller
      */
     public function index(Request $request)
     {
-        $inventories = Inventory::with('medicine', 'waybills')->paginate(1);
+        $inventories = Inventory::with('medicine', 'waybills')->paginate(15);
 
         return view('inventory.index', compact('inventories'));
     }
