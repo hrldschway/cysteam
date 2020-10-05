@@ -32,6 +32,16 @@ class Medicine extends Model
     }
 
     /**
+     * The labels that belongs to me
+     *
+     * @return void
+     */
+    public function labels()
+    {
+        return $this->belongsToMany(Label::class)->withTimestamps();
+    }
+
+    /**
      * The manufacturers that belong to the medicine.
      *
      * @return void
@@ -50,4 +60,5 @@ class Medicine extends Model
     {
         return $this->hasMany(SupplierItem::class);
     }
+
 }

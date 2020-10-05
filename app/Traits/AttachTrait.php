@@ -16,12 +16,21 @@ trait AttachTrait {
      * @param string $relatedModelName
      * @return void
      */
-    public function attach(Request $request, $currentModel, $relatedModelName = '')
+    public function attach(Request $request, $currentModel, $relatedModelName = '', $attachNumber = 'single')
     {
+
         $validatedData = $request->validate([
-            $relatedModelName => ['bail', 'required', 'exists:' . Str::plural($relatedModelName) .',id']
+            $relatedModelName => [
+                'bail',
+                'required',
+                'exists:' . Str::plural($relatedModelName) .',id'
+            ]
         ]);
 
-        $currentModel->{Str::plural($relatedModelName)}()->sync($validatedData["{$relatedModelName}"]);
+        if($attachNumber == 'single') {
+            $currentModel->{Str::plural($relatedModelName)}()->sync($validatedData["{$relatedModelName}"]);
+        } elseif($attachNumber == 'multiple') {
+            $currentModel->{Str::plural($relatedModelName)}()->attach($validatedData["{$relatedModelName}"]);
+        }
     }
 }
