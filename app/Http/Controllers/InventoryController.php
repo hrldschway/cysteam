@@ -23,7 +23,7 @@ class InventoryController extends Controller
      */
     public function index(Request $request)
     {
-        $inventories = Inventory::with('medicine', 'waybills')->paginate(15);
+        $inventories = Inventory::paginate(15);
 
         return view('inventory.index', compact('inventories'));
     }
@@ -153,6 +153,10 @@ class InventoryController extends Controller
     {
         // Get all waybills.
         $waybills = Waybill::select('id')->selectRaw("CONCAT(transaction_number, ' - ', consignee) as name")->get();
+
+        if(!$waybills->count()) {
+            return redirect()->route('waybills.create')->withStatus('Create a waybill first!');
+        }
 
         return view('inventory.waybill', compact('inventory', 'waybills'));
     }
