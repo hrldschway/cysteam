@@ -15,8 +15,8 @@
     </div>
 
     <div class="card-body">
-        <div class="row">
-            <div class="col-md-6">
+        <div class="row justify-content-end">
+            <div class="w-100">
                 <div class="form-group">
                     <div class="input-group">
                         <input type="text" class="form-control" placeholder="Search for..."/>
@@ -40,7 +40,11 @@
                                         <th>{{ str_replace('_', ' ', $columnName) }}</th>
                                     @endforeach
                                     @if(count($actionLinks) && !in_array('none', $actionLinks))
-                                    <th style="width: 13%"></th>
+                                        @if(count($columnNames()) > 4)
+                                            <th style="width: 13%;"></th>
+                                        @else
+                                            <th></th>
+                                        @endif
                                     @endif
                                 </tr>
                             </thead>
