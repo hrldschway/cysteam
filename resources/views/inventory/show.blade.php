@@ -139,6 +139,8 @@
 </div>
 <!--end::Card-->
 
-@include('inventory.related.waybill')
+{{-- Items Table --}}
+<x-items-table :items="$inventory->waybills()->paginate(15)" :onlyColumns="['transaction_number', 'carrier', 'shipper', 'consignee']" :actionLinks="['none']" :header="['routeName' => 'inventories.attachWaybillForm', 'routeParameters' => ['inventory' => $inventory->id], 'routeText' => 'Attach Waybill']"/>
+{{-- Items Table --}}
 
 @endsection
