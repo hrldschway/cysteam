@@ -85,10 +85,10 @@
     </div>
 </div>
 <!--end::Card-->
-<!-- Add Inventory -->
-<!--begin::Card-->
-    @include('medicine.related.inventory')
-<!--end::Card-->
+
+{{-- Items Table --}}
+<x-items-table :items="$medicine->inventories()->paginate(15)" :exceptColumns="['inventory_id', 'medicine_id', 'user_id']" :relatedModels="['medicine']" :header="['routeText' => 'Add Inventory']"/>
+{{-- Items Table --}}
 
 <div class="row">
     <div class="col-4">
