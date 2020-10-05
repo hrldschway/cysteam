@@ -144,8 +144,8 @@ class MedicineController extends Controller
      */
     public function attachLabelStore(Request $request, Medicine $medicine)
     {
-        $this->attach($request, $medicine, 'label');
-
+        $this->attach($request, $medicine, 'label', 'multiple');
+        
         return redirect()->route(($request->submit === 'Add' ? 'medicines.show' : 'medicines.attachLabelForm'), compact('medicine'))->withStatus('Label was attached to the medicine!');
     }
 
