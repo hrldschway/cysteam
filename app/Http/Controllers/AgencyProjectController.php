@@ -17,9 +17,9 @@ class AgencyProjectController extends Controller
      *
      * @return \Illuminate\Http\Response
      */
-    public function index()
+    public function index(Request $request)
     {
-        $agencyProjects = AgencyProject::with('agency')->get();
+        $agencyProjects = AgencyProject::where('name', 'LIKE', '%' . $request->get('search') . '%')->paginate(10);
         return view('agency_project.index', compact('agencyProjects'));
     }
 
