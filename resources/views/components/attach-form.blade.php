@@ -14,11 +14,17 @@
                         <label for="{{ strtolower($modelName) }}" class="col-md-3 col-form-label text-md-right">{{ $modelName }}:</label>
 
                         <div class="col-md-8">
-                            <select name="{{ strtolower($modelName) }}" class="form-control" id="{{ strtolower($modelName) }}">
+                            <select name="{{ strtolower($modelName) }}" class="form-control @error(strtolower($modelName)) is-invalid @enderror" id="{{ strtolower($modelName) }}">
                                 @foreach ($items as $item)
                                     <option value="{{ $item->id }}">{{ $item->name }}</option>
                                 @endforeach
                             </select>
+
+                            @error(strtolower($modelName))
+                                <span class="invalid-feedback ml-2" role="alert">
+                                    <strong>{{ $message }}</strong>
+                                </span>
+                            @enderror
                         </div>
                     </div>
                     {{-- Items --}}
@@ -27,7 +33,7 @@
                         <div class="col-md-8 offset-md-3 d-flex justify-content-end">
                             <a href="{{ route(Str::plural(strtolower(class_basename($parentModel))) . '.show', $parentModel->id) }}" class="btn btn-primary mr-3">Cancel</a>
 
-                            @if($attachNumber != 'single')
+                            @if($attachMode != 'single')
                                 <button name="submit" type="submit" class="btn btn-primary mr-3" value="Add Another">Add Another</button>
                             @endif
 

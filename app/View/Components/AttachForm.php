@@ -18,7 +18,7 @@ class AttachForm extends Component
      *
      * @var string
      */
-    public $attachNumber = 'single';
+    public $attachMode;
 
     /**
      * The parent model of the model to be attached.
@@ -53,14 +53,14 @@ class AttachForm extends Component
      *
      * @return void
      */
-    public function __construct($items, $parentModel, $modelName, $routeName, $routeParameters, $attachNumber = 'single')
+    public function __construct($items, $parentModel, $modelName, $routeName, $routeParameters, $attachMode = 'single')
     {
         $this->items = $items;
         $this->parentModel = $parentModel;
         $this->modelName = $modelName;
         $this->routeName = $routeName;
         $this->routeParameters = $routeParameters;
-        $this->attachNumber = $attachNumber;
+        $this->attachMode = $attachMode;
     }
 
     /**
