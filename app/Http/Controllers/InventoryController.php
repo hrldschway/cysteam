@@ -23,7 +23,15 @@ class InventoryController extends Controller
      */
     public function index(Request $request)
     {
-        $inventories = Inventory::paginate(15);
+        $inventories = Inventory::whereHas('medicine', function($query) use($request)
+            {
+                $query->where('name', 'LIKE', '%' . $request->get('searchInventory') . '%');
+            }
+        )
+        ->orWhere('purchase_price', 'LIKE', '%' . $request->get('searchInventory') . '%')
+        ->paginate(15);
+
+        $inventories->appends(['searchInventory' => $request->get('searchInventory')]);
 
         return view('inventory.index', compact('inventories'));
     }
