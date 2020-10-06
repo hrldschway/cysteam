@@ -19,7 +19,11 @@ class AgencyProjectController extends Controller
      */
     public function index(Request $request)
     {
-        $agencyProjects = AgencyProject::where('name', 'LIKE', '%' . $request->get('search') . '%')->paginate(10);
+        $agencyProjects = AgencyProject::whereHas('agency', function ($query) use($request) {
+            $query->where('name', 'LIKE', '%' . $request->get('search') . '%');
+        })->orWhere('name', 'LIKE', '%' . $request->get('search') . '%')->paginate(15);
+
+        $agencyProjects->appends(['searchAgencyProjects' => $request->get('search')]);
         return view('agency_project.index', compact('agencyProjects'));
     }
 
