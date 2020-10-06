@@ -23,12 +23,14 @@
         <div class="row">
             <div class="col-md-6">
                 <div class="form-group">
-                    <div class="input-group">
-                        <input type="text" class="form-control" placeholder="Search for..."/>
-                        <div class="input-group-append">
-                            <button class="btn btn-secondary" type="button">Search</button>
+                    <form action="{{ route('agency_projects.index') }}" method="GET">
+                        <div class="input-group">
+                            <input type="text" class="form-control" name="search" placeholder="Search for..."/>
+                            <div class="input-group-append">
+                                <button class="btn btn-secondary" type="button">Search</button>
+                            </div>
                         </div>
-                    </div>
+                    </form>
                 </div>
             </div>
         </div>
