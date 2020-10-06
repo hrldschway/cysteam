@@ -30,7 +30,7 @@ class ItemsTable extends Component
     public function header() {
         return array_replace([
             'cardTitle' => class_basename($this->items->first()),
-            'routeName' => Str::plural(strtolower($this->modelName)) . '.create',
+            'routeName' => Str::plural(strtolower(preg_replace('/\B([A-Z])/', '_$1', $this->modelName))) . '.create',
             'routeParameters' => [],
             'routeText' => 'New Record',
         ], $this->header);
