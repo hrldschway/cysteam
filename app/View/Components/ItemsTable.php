@@ -82,6 +82,13 @@ class ItemsTable extends Component
     public $relatedModels = [];
 
     /**
+     * The related model columns to be populated to table list.
+     *
+     * @var array
+     */
+    public $relatedModelColumns;
+
+    /**
      * Convert relationships to singular form.
      *
      * @return void
@@ -115,7 +122,7 @@ class ItemsTable extends Component
      *
      * @return void
      */
-    public function __construct($items, $modelName = '', $header = [], $actionLinks = [], $onlyColumns = [], $exceptColumns = [], $relatedModels = [])
+    public function __construct($items, $modelName = '', $header = [], $actionLinks = [], $onlyColumns = [], $exceptColumns = [], $relatedModels = [], $relatedModelColumns = [])
     {
         $this->items = $items;
         $this->actionLinks = count($actionLinks) ? $actionLinks : $this->actionLinks;
@@ -124,6 +131,7 @@ class ItemsTable extends Component
         $this->relatedModels = $relatedModels;
         $this->onlyColumns = $onlyColumns;
         $this->modelName = !empty($modelName) ? $modelName : Str::singular(strtok(request()->route()->getName(), '.'));
+        $this->relatedModelColumns = $relatedModelColumns;
     }
 
     /**
