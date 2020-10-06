@@ -10,6 +10,8 @@ use App\Models\Supplier;
 use App\Models\Manufacturer;
 use App\Traits\AttachTrait;
 use Illuminate\Http\Request;
+use Illuminate\Support\Str;
+
 
 class MedicineController extends Controller
 {
@@ -65,9 +67,33 @@ class MedicineController extends Controller
      * @param  \App\Models\Medicine  $medicine
      * @return \Illuminate\Http\Response
      */
-    public function show(Medicine $medicine)
+    public function show(Request $request, Medicine $medicine)
     {
-        return view('medicine.show', compact('medicine'));
+        $inventories = $medicine->inventories()
+            ->where('purchase_price', 'LIKE', '%' . $request->get('searchInventory') . '%')
+            ->orWhere('cost_price', 'LIKE', '%' . $request->get('searchInventory') . '%')
+            ->orWhere('quantity', 'LIKE', '%' . $request->get('searchInventory') . '%')
+            ->orWhere('trade_type', 'LIKE', '%' . $request->get('searchInventory') . '%')
+            ->orWhere('warehouse', 'LIKE', '%' . $request->get('searchInventory') . '%')
+            ->paginate(15);
+
+        $inventories->appends(['searchInventory' => $request->get('searchInventory')]);
+
+        $labels = $medicine->labels()
+            ->select('id', 'name')
+            ->where('name', 'LIKE', '%' . $request->get('searchLabel') . '%')
+            ->paginate(15);
+
+        $labels->appends(['searchLabel' => $request->get('searchLabel')]);
+
+        $manufacturers = $medicine->manufacturers()
+            ->select('id', 'name')
+            ->where('name', 'LIKE', '%' . $request->get('searchManufacturer') . '%')
+            ->paginate(15);
+
+        $manufacturers->appends(['searchManufacturer' => $request->get('searchManufacturer')]);
+
+        return view('medicine.show', compact('medicine', 'inventories', 'labels', 'manufacturers'));
     }
 
     /**
@@ -145,7 +171,7 @@ class MedicineController extends Controller
     public function attachLabelStore(Request $request, Medicine $medicine)
     {
         $this->attach($request, $medicine, 'label', 'multiple');
-        
+
         return redirect()->route(($request->submit === 'Add' ? 'medicines.show' : 'medicines.attachLabelForm'), compact('medicine'))->withStatus('Label was attached to the medicine!');
     }
 
@@ -208,7 +234,7 @@ class MedicineController extends Controller
      */
     public function attachManufacturerStore(Request $request, Medicine $medicine)
     {
-        $this->attach($request, $medicine, 'manufacturer');
+        $this->attach($request, $medicine, 'manufacturer', 'multiple');
 
         return redirect()->route(($request->submit === 'Add' ? 'medicines.show' : 'medicines.attachManufacturerForm'), compact('medicine'))->withStatus('Manufacturer was attached to the medicine!');
     }
