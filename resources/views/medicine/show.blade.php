@@ -87,12 +87,12 @@
 <!--end::Card-->
 
 {{-- Items Table --}}
-<x-items-table :items="$medicine->inventories()->paginate(15)" :exceptColumns="['inventory_id', 'medicine_id', 'user_id']" :relatedModels="['medicine']" :header="['routeText' => 'Add Inventory']"/>
+<x-items-table :items="$inventories" :modelName="'Inventory'" :onlyColumns="['purchase_price', 'cost_price', 'item_price', 'quantity', 'trade_type', 'warehouse', 'purchase_date', 'state']" :relatedModels="['medicine']" :header="['routeText' => 'Add Inventory']"/>
 {{-- Items Table --}}
 
 <div class="row">
     <div class="col-4">
-        <x-items-table :items="$medicine->labels()->paginate(15)" :onlyColumns="['name']" :header="['routeText' => 'Attach Label', 'routeName' => 'medicines.attachLabelForm', 'routeParameters' => $medicine->id]"/>
+        <x-items-table :items="$labels" :modelName="'Label'" :onlyColumns="['name']" :header="['routeText' => 'Attach Label', 'routeName' => 'medicines.attachLabelForm', 'routeParameters' => $medicine->id]"/>
     </div>
     <div class="col-4">
         {{-- <x-items-table :items="$medicine->suppliers()->paginate(15)" :onlyColumns="['name']" :header="['routeText' => 'Attach Supplier', 'routeName' => 'medicines.attachSupplierForm', 'routeParameters' => $medicine->id]"/> --}}
@@ -100,7 +100,7 @@
         {{-- @include('medicine.related.supplier') --}}
     </div>
     <div class="col-4">
-        <x-items-table :items="$medicine->manufacturers()->paginate(15)" :onlyColumns="['name']" :header="['routeText' => 'Attach Manufacturer', 'routeName' => 'medicines.attachManufacturerForm', 'routeParameters' => $medicine->id]"/>
+        <x-items-table :items="$manufacturers" :modelName="'Manufacturer'" :onlyColumns="['name']" :header="['routeText' => 'Attach Manufacturer', 'routeName' => 'medicines.attachManufacturerForm', 'routeParameters' => $medicine->id]"/>
     </div>
 </div>
 @endsection
