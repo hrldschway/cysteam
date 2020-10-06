@@ -14,9 +14,11 @@ class CustomerController extends Controller
      *
      * @return \Illuminate\Http\Response
      */
-    public function index()
+    public function index(Request $request)
     {
-        $customers = Customer::all()->sortByDesc('id');
+        $customers = Customer::where('personnel_name', 'LIKE', '%' . $request->get('searchCustomer') . '%')->paginate(15);
+        
+        $customers->appends(['searchCustomer' => $request->get('searchCustomer')]);
         return view('customer.index', compact('customers'));
     }
 
