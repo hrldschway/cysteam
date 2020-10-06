@@ -49,13 +49,6 @@ class MedicineController extends Controller
     {
         $medicine = new Medicine($request->validated());
 
-        if($request->get('is_prescribed') == null){
-            $medicine->is_prescribed = 0;
-        }
-        else{
-            $medicine->is_prescribed = 1;
-        }
-
         $medicine->save();
 
         return redirect()->route('medicines.index')->withStatus('Medicine was added!');
@@ -117,13 +110,6 @@ class MedicineController extends Controller
     public function update(MedicineRequest $request, Medicine $medicine)
     {
         $medicine->fill($request->validated());
-
-        if($request->get('is_prescribed') == null){
-            $medicine->is_prescribed = 0;
-        }
-        else{
-            $medicine->is_prescribed = 1;
-        }
 
         $medicine->save();
 
