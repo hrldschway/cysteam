@@ -16,6 +16,13 @@ class ItemsTable extends Component
     public $items;
 
     /**
+     * The model name of the collection.
+     *
+     * @var string
+     */
+    public $modelName;
+
+    /**
      * Set the header title, route, and route text.
      *
      * @return void
@@ -23,7 +30,7 @@ class ItemsTable extends Component
     public function header() {
         return array_replace([
             'cardTitle' => class_basename($this->items->first()),
-            'routeName' => Str::plural(strtolower(class_basename($this->items->first()))) . '.create',
+            'routeName' => Str::plural(strtolower($this->modelName)) . '.create',
             'routeParameters' => [],
             'routeText' => 'New Record',
         ], $this->header);
@@ -108,7 +115,7 @@ class ItemsTable extends Component
      *
      * @return void
      */
-    public function __construct($items, $header = [], $actionLinks = [], $onlyColumns = [], $exceptColumns = [], $relatedModels = [])
+    public function __construct($items, $modelName = '', $header = [], $actionLinks = [], $onlyColumns = [], $exceptColumns = [], $relatedModels = [])
     {
         $this->items = $items;
         $this->actionLinks = count($actionLinks) ? $actionLinks : $this->actionLinks;
@@ -116,6 +123,7 @@ class ItemsTable extends Component
         $this->exceptColumns = $exceptColumns;
         $this->relatedModels = $relatedModels;
         $this->onlyColumns = $onlyColumns;
+        $this->modelName = !empty($modelName) ? $modelName : Str::singular(strtok(request()->route()->getName(), '.'));
     }
 
     /**
