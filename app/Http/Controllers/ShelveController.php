@@ -16,7 +16,10 @@ class ShelveController extends Controller
      */
     public function index(Request $request)
     {
-        $shelves = Shelve::where('name', 'LIKE', '%' . $request->get('search') . '%')->paginate(10);
+        $shelves = Shelve::where('name', 'LIKE', '%' . $request->get('searchShelve') . '%')->paginate(15);
+
+        $shelves->appends(['searchShelve' => $request->get('searchShelve')]);
+
         return view('shelve.index', compact('shelves'));
     }
     /**
