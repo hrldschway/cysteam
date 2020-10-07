@@ -22,10 +22,12 @@ class MedicineController extends Controller
      *
      * @return \Illuminate\Http\Response
      */
-    public function index()
+    public function index(Request $request)
     {
-        $medicines = Medicine::paginate(15);
+        $medicines = Medicine::where('name', 'LIKE', '%' . $request->get('searchMedicine') . '%')
+                    ->orWhere('generic_name', 'LIKE', '%' . $request->get('searchMedicine') . '%')->paginate(15);
 
+        $medicines->appends(['searchMedicine' => $request->get('searchMedicine')]);
         return view('medicine.index', compact('medicines'));
     }
 
