@@ -14,9 +14,14 @@ class SupplierController extends Controller
      *
      * @return \Illuminate\Http\Response
      */
-    public function index()
+    public function index(Request $request)
     {
-        $suppliers = Supplier::all()->sortByDesc('created_at');
+        $suppliers = Supplier::where('name', 'LIKE', '%' . $request->get('searchSupplier') . '%')
+                    ->orWhere('email', 'LIKE', '%' . $request->get('searchSupplier') . '%')
+                    ->orWhere('address', 'LIKE', '%' . $request->get('searchSupplier') . '%')
+                    ->orWhere('contacts', 'LIKE', '%' . $request->get('searchSupplier') . '%')->paginate(15);
+
+        $suppliers->appends(['searchSupplier' => $request->get('searchSupplier')]);
         return view('supplier.index', compact('suppliers'));
     }
 
