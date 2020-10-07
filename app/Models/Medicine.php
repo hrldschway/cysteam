@@ -18,6 +18,7 @@ class Medicine extends Model
         'name',
         'generic_name',
         'effects',
+        'item_price',
         'is_prescribed',
     ];
 

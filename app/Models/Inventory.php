@@ -17,7 +17,6 @@ class Inventory extends Model
     protected $fillable = [
         'purchase_price',
         'cost_price',
-        'item_price',
         'quantity',
         'trade_type',
         'warehouse',

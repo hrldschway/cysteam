@@ -21,7 +21,6 @@ class InventoryRequest extends FormRequest
             'medicine' => ['required', 'exists:medicines,id'],
             'purchase_price' => ['required', 'numeric'],
             'cost_price' => ['required', 'numeric'],
-            'item_price' => ['required', 'numeric'],
             'quantity' => ['required', 'numeric'],
             'trade_type' => [
                 'required',
