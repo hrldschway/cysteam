@@ -55,16 +55,24 @@ class ItemsTable extends Component
     ];
 
     /**
+     * The show action links custom route.
+     * 
+     * @var array
+     */
+    public $showLink;
+
+    /**
      * Create a new component instance.
      *
      * @return void
      */
-    public function __construct($items, $modelName = '', $header = [], $actionLinks = [], $columns = [])
+    public function __construct($items, $modelName = '', $header = [], $showLink = [], $actionLinks = [], $columns = [])
     {
         $this->items = $items;
         $this->actionLinks = count($actionLinks) ? $actionLinks : $this->actionLinks;
         $this->header = $header;
         $this->columns = $columns;
+        $this->showLink = $showLink;
         $this->modelName = !empty($modelName) ? $modelName : Str::singular(strtok(request()->route()->getName(), '.'));
     }
 
