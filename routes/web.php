@@ -162,13 +162,13 @@ Route::delete('suppliers/{supplier}/supplier-items/{supplierItem}', [SupplierIte
 Route::get('suppliers-items/filterSupplier', [SupplierItemController::class, 'filterSupplier'])->middleware('auth')->name('supplierItems.filterSuppliers');
 
 // Purchase Order Routes
-Route::get('purchase-orders/create', [PurchaseOrderController::class, 'create'])->middleware('auth')->name('purchaseOrders.create');
-Route::post('purchase-orders', [PurchaseOrderController::class, 'store'])->middleware('auth')->name('purchaseOrders.store');
-Route::get('purchase-orders/edit/{purchaseOrder}', [PurchaseOrderController::class, 'edit'])->middleware('auth')->name('purchaseOrders.edit');
-Route::put('purchase-orders/{purchaseOrder}', [PurchaseOrderController::class, 'update'])->middleware('auth')->name('purchaseOrders.update');
-Route::get('purchase-orders', [PurchaseOrderController::class, 'index'])->middleware('auth')->name('purchaseOrders.index');
-Route::get('purchase-orders/{purchaseOrder}', [PurchaseOrderController::class, 'show'])->middleware('auth')->name('purchaseOrders.show');
-Route::delete('purchase-orders/{purchaseOrder}', [PurchaseOrderController::class, 'destroy'])->middleware('auth')->name('purchaseOrders.destroy');
+Route::get('purchase_orders/create', [PurchaseOrderController::class, 'create'])->middleware('auth')->name('purchase_orders.create');
+Route::post('purchase_orders', [PurchaseOrderController::class, 'store'])->middleware('auth')->name('purchase_orders.store');
+Route::get('purchase_orders/edit/{purchaseOrder}', [PurchaseOrderController::class, 'edit'])->middleware('auth')->name('purchase_orders.edit');
+Route::put('purchase_orders/{purchaseOrder}', [PurchaseOrderController::class, 'update'])->middleware('auth')->name('purchase_orders.update');
+Route::get('purchase_orders', [PurchaseOrderController::class, 'index'])->middleware('auth')->name('purchase_orders.index');
+Route::get('purchase_orders/{purchaseOrder}', [PurchaseOrderController::class, 'show'])->middleware('auth')->name('purchase_orders.show');
+Route::delete('purchase_orders/{purchaseOrder}', [PurchaseOrderController::class, 'destroy'])->middleware('auth')->name('purchase_orders.destroy');
 
 // Purchase Order Item Routes
 Route::get('purchase-orders/{purchaseOrder}/purchase-order-items/create', [PurchaseOrderItemController::class, 'create'])->middleware('auth')->name('purchaseOrderItems.create');
