@@ -1,3 +1,4 @@
+{{-- Name --}}
 <div class="form-group row">
     <label for="name" class="col-md-4 col-form-label text-md-right">Name:</label>
 
@@ -5,13 +6,15 @@
         <input id="name" type="text" class="form-control @error('name') is-invalid @enderror" name="name" value="{{ old('name', $medicine->name ?? null) }}" placeholder="Name" required autofocus>
 
         @error('name')
-            <span class="invalid-feedback" role="alert">
+            <span class="invalid-feedback mr-2" role="alert">
                 <strong>{{ $message }}</strong>
             </span>
         @enderror
     </div>
 </div>
+{{-- Name --}}
 
+{{-- Generic Name --}}
 <div class="form-group row">
     <label for="generic_name" class="col-md-4 col-form-label text-md-right">Generic Name:</label>
 
@@ -19,13 +22,15 @@
         <input id="generic_name" type="text" class="form-control @error('generic_name') is-invalid @enderror" name="generic_name" value="{{ old('generic_name', $medicine->generic_name ?? null) }}" placeholder="Generic Name" required autofocus>
 
         @error('generic_name')
-            <span class="invalid-feedback" role="alert">
+            <span class="invalid-feedback mr-2" role="alert">
                 <strong>{{ $message }}</strong>
             </span>
         @enderror
     </div>
 </div>
+{{-- Generic Name --}}
 
+{{-- Effects --}}
 <div class="form-group row">
     <label for="effects" class="col-md-4 col-form-label text-md-right">Effects:</label>
 
@@ -33,22 +38,40 @@
         <input id="effects" type="text" class="form-control @error('effects') is-invalid @enderror" name="effects" value="{{ old('effects', $medicine->effects ?? null) }}" placeholder="Effects" required autofocus>
 
         @error('effects')
-            <span class="invalid-feedback" role="alert">
+            <span class="invalid-feedback mr-2" role="alert">
                 <strong>{{ $message }}</strong>
             </span>
         @enderror
     </div>
 </div>
+{{-- Effects --}}
 
+{{-- Item Price --}}
 <div class="form-group row">
-    <label for="is_prescribed" class="col-md-4 col-form-label text-md-right">Prescribed:</label>
+    <label for="item_price" class="col-md-4 col-form-label text-md-right">Item Price:</label>
 
-    <div class="col-md-1">
-        @if(isset($medicine))
-            <input id="is_prescribed" type="checkbox" class="form-control" name="is_prescribed" @if(old('is_prescribed', $medicine->is_prescribed)) checked @endif>
-        @else
-            <input id="is_prescribed" type="checkbox" class="form-control" name="is_prescribed" >
-        @endif
-        
+    <div class="col-md-6">
+        <input id="item_price" type="text" class="form-control @error('item_price') is-invalid @enderror" name="item_price" value="{{ old('item_price', $medicine->item_price ?? null) }}" placeholder="Item Price" required autofocus>
+
+        @error('item_price')
+            <span class="invalid-feedback mr-2" role="alert">
+                <strong>{{ $message }}</strong>
+            </span>
+        @enderror
     </div>
 </div>
+{{-- Item Price --}}
+
+{{-- Is Prescribed --}}
+<div class="form-group row">
+    <div class="col-md-6 offset-md-4">
+        <div class="form-check">
+            <input type="hidden" name="is_prescribed" value="0">
+            <input class="form-check-input" id="is_prescribed" type="checkbox" name="is_prescribed" value="1" @if(old('is_prescribed', $medicine->is_prescribed ?? 0)) checked @endif>
+            <label class="form-check-label" for="is_prescribed">
+                Prescribed
+            </label>
+        </div>
+    </div>
+</div>
+{{-- Is Prescribed --}}
