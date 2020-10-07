@@ -16,7 +16,10 @@ class SupplierController extends Controller
      */
     public function index(Request $request)
     {
-        $suppliers = Supplier::where('name', 'LIKE', '%' . $request->get('searchSupplier') . '%')->paginate(15);
+        $suppliers = Supplier::where('name', 'LIKE', '%' . $request->get('searchSupplier') . '%')
+                    ->orWhere('email', 'LIKE', '%' . $request->get('searchSupplier') . '%')
+                    ->orWhere('address', 'LIKE', '%' . $request->get('searchSupplier') . '%')
+                    ->orWhere('contacts', 'LIKE', '%' . $request->get('searchSupplier') . '%')->paginate(15);
 
         $suppliers->appends(['searchSupplier' => $request->get('searchSupplier')]);
         return view('supplier.index', compact('suppliers'));
