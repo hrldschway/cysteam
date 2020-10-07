@@ -17,9 +17,15 @@ class AgencyProjectController extends Controller
      *
      * @return \Illuminate\Http\Response
      */
-    public function index()
+    public function index(Request $request)
     {
-        $agencyProjects = AgencyProject::with('agency')->get();
+        $agencyProjects = AgencyProject::whereHas('agency', function ($query) use($request) {
+            $query->where('name', 'LIKE', '%' . $request->get('searchAgencyProject') . '%');
+        })->orWhere('name', 'LIKE', '%' . $request->get('searchAgencyProject') . '%')
+        ->orWhere('contact_person', 'LIKE', '%' . $request->get('searchAgencyProject') . '%')
+        ->orWhere('contact_number', 'LIKE', '%' . $request->get('searchAgencyProject') . '%')->paginate(15);
+
+        $agencyProjects->appends(['searchAgencyProject' => $request->get('searchAgencyProject')]);
         return view('agency_project.index', compact('agencyProjects'));
     }
 
