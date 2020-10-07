@@ -38,11 +38,17 @@
                         <table class="table table-responsive-md table-separate table-head-custom table-checkable dataTable no-footer dtr-inline">
                             <thead>
                                 <tr>
-                                    @foreach($columnNames() as $columnName)
-                                        <th>{{ str_replace('_', ' ', $columnName) }}</th>
+                                    @foreach($columns as $column)
+                                        <th>
+                                            @if(strpos($column, ':'))
+                                                {{ str_replace('_', ' ', str_replace(':', '', strrchr($column, ':'))) }}
+                                            @else
+                                                {{ str_replace('_', ' ', $column) }}
+                                            @endif
+                                        </th>
                                     @endforeach
                                     @if(count($actionLinks) && !in_array('none', $actionLinks))
-                                        @if(count($columnNames()) > 4)
+                                        @if(count($columns) > 4)
                                             <th style="width: 13%;"></th>
                                         @else
                                             <th></th>
@@ -54,19 +60,29 @@
                             <tbody>
                                 @foreach($items as $item)
                                     <tr>
-                                        @foreach($columnNames() as $columnName)
+                                        @foreach($columns as $column)
                                             <td>
                                                 <div class="d-flex align-items-center">
 
                                                     @if($loop->first)
                                                         <div class="symbol symbol-50 symbol-light-success">
-                                                            <div class="symbol-label font-size-h5">{{ strToUpper(substr((isset($item->$columnName->name) ? $item->$columnName->name : $item->$columnName), 0, 3)) }}</div>
+                                                            <div class="symbol-label font-size-h5">
+                                                                @if(strpos($column, ':'))
+                                                                    {{ strToUpper(substr($item->{strtok($column, ':')}->{str_replace(':', '', strrchr($column, ':'))}, 0, 3)) }}
+                                                                @else 
+                                                                    {{ strToUpper(substr($item->$column, 0, 3)) }}
+                                                                @endif
+                                                            </div>
                                                         </div>
                                                     @endif
 
                                                     <div class="ml-3">
                                                         <span class="text-dark-75 font-weight-bold line-height-sm d-block pb-2">
-                                                            {{ (isset($item->$columnName->name) ? $item->$columnName->name : $item->$columnName) }}
+                                                            @if(strpos($column, ':'))
+                                                                {{ $item->{strtok($column, ':')}->{str_replace(':', '', strrchr($column, ':'))} }}
+                                                            @else 
+                                                                {{ $item->$column }}
+                                                            @endif
                                                         </span>
                                                     </div>
                                                 </div>
