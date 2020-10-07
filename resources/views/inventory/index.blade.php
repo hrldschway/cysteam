@@ -5,7 +5,7 @@
 @section('content')
 
 {{-- Items Table --}}
-<x-items-table :items="$inventories" :exceptColumns="['medicine_id', 'user_id']" :relatedModels="['medicine']"/>
+<x-items-table :items="$inventories" :columns="['medicine:name', 'purchase_price', 'cost_price', 'medicine:item_price', 'quantity', 'trade_type', 'warehouse', 'purchase_date', 'state']"/>
 {{-- Items Table --}}
 
 @endsection

@@ -7,16 +7,6 @@ use Illuminate\Foundation\Http\FormRequest;
 class MedicineRequest extends FormRequest
 {
     /**
-     * Determine if the user is authorized to make this request.
-     *
-     * @return bool
-     */
-    public function authorize()
-    {
-        return true;
-    }
-
-    /**
      * Get the validation rules that apply to the request.
      *
      * @return array
@@ -24,9 +14,10 @@ class MedicineRequest extends FormRequest
     public function rules()
     {
         return [
-            'name' => ['required'],
-            'generic_name' => ['required'],
-            'effects' => ['required'],
+            'name' => ['bail', 'required'],
+            'generic_name' => ['bail', 'required'],
+            'effects' => ['bail', 'required'],
+            'item_price' => ['bail', 'required', 'numeric'],
             'is_prescribed' => ['nullable'],
         ];
     }
