@@ -12,7 +12,7 @@
                 </div>
 
                 <!--begin::Form-->
-                <form method="POST" action="{{ route('purchaseOrders.store') }}">
+                <form method="POST" action="{{ route('purchase_orders.store') }}">
                     @csrf
                     
                     @include('purchaseOrder._form')

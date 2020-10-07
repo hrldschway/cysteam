@@ -12,7 +12,7 @@
                 </div>
 
                 <!--begin::Form-->
-                <form method="POST" action="{{ route('purchaseOrders.update', $purchaseOrder->id) }}">
+                <form method="POST" action="{{ route('purchase_orders.update', $purchaseOrder->id) }}">
                     @csrf
                     
                     @method('PUT')
