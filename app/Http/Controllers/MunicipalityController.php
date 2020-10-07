@@ -14,9 +14,11 @@ class MunicipalityController extends Controller
      *
      * @return \Illuminate\Http\Response
      */
-    public function index()
+    public function index(Request $request)
     {
-        $municipalities = Municipality::all()->sortByDesc('id');
+        $municipalities = Municipality::where('name', 'LIKE', '%' . $request->get('searchMunicipality') . '%')->paginate(15);
+
+        $municipalities->appends(['searchMunicipality' => $request->get('searchMunicipality')]);
         return view('municipality.index', compact('municipalities'));
     }
 
