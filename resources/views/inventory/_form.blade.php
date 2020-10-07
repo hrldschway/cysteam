@@ -32,16 +32,6 @@
 </div>
 {{-- Cost Price --}}
 
-{{-- Item Price --}}
-<div class="form-group row">
-    <label for="item_price" class="col-md-4 col-form-label text-md-right">Item Price:</label>
-
-    <div class="col-md-6">
-        <input id="item_price" type="text" class="form-control @error('item_price') is-invalid @enderror" name="item_price" value="{{ old('item_price', $inventory->item_price ?? null) }}" placeholder="Item Price" required autofocus>
-    </div>
-</div>
-{{-- Item Price --}}
-
 {{-- Quantity --}}
 <div class="form-group row">
     <label for="quantity" class="col-md-4 col-form-label text-md-right">Quantity:</label>
