@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Http\Requests\ShelveRequest;
 use App\Models\Shelve;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 
 class ShelveController extends Controller
 {
@@ -13,12 +14,14 @@ class ShelveController extends Controller
      *
      * @return \Illuminate\Http\Response
      */
-    public function index()
+    public function index(Request $request)
     {
-        $shelves = Shelve::all()->sortByDesc('id');
+        $shelves = Shelve::where('name', 'LIKE', '%' . $request->get('searchShelve') . '%')->paginate(15);
+
+        $shelves->appends(['searchShelve' => $request->get('searchShelve')]);
+
         return view('shelve.index', compact('shelves'));
     }
-
     /**
      * Show the form for creating a new resource.
      *
