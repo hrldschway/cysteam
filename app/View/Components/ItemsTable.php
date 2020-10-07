@@ -23,6 +23,13 @@ class ItemsTable extends Component
     public $modelName;
 
     /**
+     * The columns to be displayed in the table.
+     * 
+     * @var array
+     */
+    public $columns;
+
+    /**
      * Set the header title, route, and route text.
      *
      * @return void
@@ -48,90 +55,17 @@ class ItemsTable extends Component
     ];
 
     /**
-     * Set the default columns to not be displayed.
-     *
-     * @var array
-     */
-    public $defaultExceptColumns = [
-        'id',
-        'created_at',
-        'updated_at'
-    ];
-
-    /**
-     * Set the additional columns to not be displayed.
-     *
-     * @var array
-     */
-    public $exceptColumns = [];
-
-    /**
-     * Merge the default columns and the additional columns to not be displayed.
-     *
-     * @var array
-     */
-    public function except() {
-        return array_merge($this->exceptColumns, $this->defaultExceptColumns);
-    }
-
-    /**
-     * Set the related models
-     *
-     * @var array
-     */
-    public $relatedModels = [];
-
-    /**
-     * The related model columns to be populated to table list.
-     *
-     * @var array
-     */
-    public $relatedModelColumns;
-
-    /**
-     * Convert relationships to singular form.
-     *
-     * @return void
-     */
-    function relationships($relatedModels) {
-        $relationships = [];
-
-        foreach($relatedModels as $relatedModel) {
-            $relationships[] = Str::singular($relatedModel);
-        }
-
-        return $relationships;
-    }
-
-    /**
-     * Set the column names to be displayed in the table header.
-     *
-     * @return void
-     */
-    public function columnNames()
-    {
-        if(count($this->onlyColumns)) {
-            return $this->onlyColumns;
-        } else {
-            return array_merge($this->relationships($this->relatedModels), array_diff(array_keys($this->items->first()->getAttributes()), $this->except()));
-        }
-    }
-
-    /**
      * Create a new component instance.
      *
      * @return void
      */
-    public function __construct($items, $modelName = '', $header = [], $actionLinks = [], $onlyColumns = [], $exceptColumns = [], $relatedModels = [], $relatedModelColumns = [])
+    public function __construct($items, $modelName = '', $header = [], $actionLinks = [], $columns = [])
     {
         $this->items = $items;
         $this->actionLinks = count($actionLinks) ? $actionLinks : $this->actionLinks;
         $this->header = $header;
-        $this->exceptColumns = $exceptColumns;
-        $this->relatedModels = $relatedModels;
-        $this->onlyColumns = $onlyColumns;
+        $this->columns = $columns;
         $this->modelName = !empty($modelName) ? $modelName : Str::singular(strtok(request()->route()->getName(), '.'));
-        $this->relatedModelColumns = $relatedModelColumns;
     }
 
     /**
