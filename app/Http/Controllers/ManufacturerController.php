@@ -14,9 +14,11 @@ class ManufacturerController extends Controller
      *
      * @return \Illuminate\Http\Response
      */
-    public function index()
+    public function index(Request $request)
     {
-        $manufacturers = Manufacturer::all()->sortByDesc('id');
+        $manufacturers = Manufacturer::where('name', 'LIKE', '%' . $request->get('searchManufacturer') . '%')->paginate(15);
+
+        $manufacturers->appends(['searchManufacturer' => $request->get('searchManufacturer')]);
         return view('manufacturer.index', compact('manufacturers'));
     }
 
