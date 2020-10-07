@@ -14,10 +14,11 @@ class PurchaseOrderController extends Controller
      *
      * @return \Illuminate\Http\Response
      */
-    public function index()
+    public function index(Request $request)
     {
-        $purchaseOrders = PurchaseOrder::with('purchaseOrderItems')->get()->sortByDesc('id');
+        $purchaseOrders = PurchaseOrder::where('name', 'LIKE', '%' . $request->get('searchPurchaseOrder') . '%')->paginate(15);
 
+        $purchaseOrders->appends(['searchPurchaseOrder' => $request->get('searchPurchaseOrder')]);
         return view('purchaseOrder.index', compact('purchaseOrders'));
     }
 
