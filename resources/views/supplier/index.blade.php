@@ -4,7 +4,7 @@
 
 @section('content')
 {{-- Items Table --}}
-<x-items-table :items="$suppliers" :modelName="'Supplier'"/>
+<x-items-table :items="$suppliers" :columns="['name','email','address','contacts','mode_of_payment']"/>
 {{-- Items Table --}}
 @endsection
 
