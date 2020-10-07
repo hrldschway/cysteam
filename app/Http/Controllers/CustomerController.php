@@ -16,7 +16,12 @@ class CustomerController extends Controller
      */
     public function index(Request $request)
     {
-        $customers = Customer::where('personnel_name', 'LIKE', '%' . $request->get('searchCustomer') . '%')->paginate(15);
+        $customers = Customer::where('personnel_name', 'LIKE', '%' . $request->get('searchCustomer') . '%')
+                    ->orWhere('company', 'LIKE', '%' . $request->get('searchCustomer') . '%')
+                    ->orWhere('details', 'LIKE', '%' . $request->get('searchCustomer') . '%')
+                    ->orWhere('address', 'LIKE', '%' . $request->get('searchCustomer') . '%')
+                    ->orWhere('contact_number', 'LIKE', '%' . $request->get('searchCustomer') . '%')
+                    ->orWhere('email', 'LIKE', '%' . $request->get('searchCustomer') . '%')->paginate(15);
         
         $customers->appends(['searchCustomer' => $request->get('searchCustomer')]);
         return view('customer.index', compact('customers'));
