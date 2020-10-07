@@ -92,10 +92,17 @@
                                         @if(count($actionLinks) && !in_array('none', $actionLinks))
                                         <td class="text-center">
                                             @if(in_array('show', $actionLinks))
-                                            <a href="{{ route(Str::plural(strtolower(preg_replace('/\B([A-Z])/', '_$1', $modelName))) . '.show', $item->id) }}"
-                                                class="btn btn-sm btn-clean btn-icon">
-                                                <i class="la la-eye"></i>
-                                            </a>
+                                                @if(count($showLink))
+                                                    <a href="{{ route($showLink['route'], $item->{strtok($showLink['parameters'], ':')}->{str_replace(':', '', strrchr($showLink['parameters'], ':'))}) }}"
+                                                        class="btn btn-sm btn-clean btn-icon">
+                                                        <i class="la la-eye"></i>
+                                                    </a>
+                                                @else
+                                                    <a href="{{ route(Str::plural(strtolower(preg_replace('/\B([A-Z])/', '_$1', $modelName))) . '.show', $item->id) }}"
+                                                        class="btn btn-sm btn-clean btn-icon">
+                                                        <i class="la la-eye"></i>
+                                                    </a>
+                                                @endif
                                             @endif
 
                                             @if(in_array('edit', $actionLinks))
