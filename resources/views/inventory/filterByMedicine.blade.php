@@ -1,0 +1,13 @@
+@extends('layouts.admin')
+
+@section('title', 'Inventories of ')
+
+@section('content')
+
+{{-- Items Table --}}
+<x-items-table :items="$inventories" :columns="['purchase_price', 'cost_price', 'medicine:item_price', 'quantity', 'trade_type', 'warehouse', 'purchase_date']" />
+{{-- Items Table --}}
+
+@endsection
+
+
