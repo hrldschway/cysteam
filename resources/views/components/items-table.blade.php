@@ -15,20 +15,22 @@
     </div>
 
     <div class="card-body">
-        <div class="row justify-content-end">
-            <div class="w-100">
-                <form action="" method="GET">
-                    <div class="form-group">
-                        <div class="input-group">
-                            <input type="text" class="form-control" name="search{{ $header()['cardTitle'] }}" value="{{ request()->get('search' . $header()['cardTitle']) }}" placeholder="Search for..."/>
-                            <div class="input-group-append">
-                                <button class="btn btn-secondary" type="submit">Search</button>
+        @if($listMode == 'multiple')
+            <div class="row justify-content-end">
+                <div class="w-100">
+                    <form action="" method="GET">
+                        <div class="form-group">
+                            <div class="input-group">
+                                <input type="text" class="form-control" name="search{{ $header()['cardTitle'] }}" value="{{ request()->get('search' . $header()['cardTitle']) }}" placeholder="Search for..."/>
+                                <div class="input-group-append">
+                                    <button class="btn btn-secondary" type="submit">Search</button>
+                                </div>
                             </div>
                         </div>
-                    </div>
-                </form>
+                    </form>
+                </div>
             </div>
-        </div>
+        @endif
 
         <div class="dataTables_wrapper dt-bootstrap4 no-footer">
             <div class="row">
@@ -69,7 +71,7 @@
                                                             <div class="symbol-label font-size-h5">
                                                                 @if(strpos($column, ':'))
                                                                     {{ strToUpper(substr($item->{strtok($column, ':')}->{str_replace(':', '', strrchr($column, ':'))}, 0, 3)) }}
-                                                                @else 
+                                                                @else
                                                                     {{ strToUpper(substr($item->$column, 0, 3)) }}
                                                                 @endif
                                                             </div>
@@ -80,7 +82,7 @@
                                                         <span class="text-dark-75 font-weight-bold line-height-sm d-block pb-2">
                                                             @if(strpos($column, ':'))
                                                                 {{ $item->{strtok($column, ':')}->{str_replace(':', '', strrchr($column, ':'))} }}
-                                                            @else 
+                                                            @else
                                                                 {{ $item->$column }}
                                                             @endif
                                                         </span>
@@ -93,7 +95,7 @@
                                         <td class="text-center">
                                             @if(in_array('show', $actionLinks))
                                                 @if(count($showLink))
-                                                    <a href="{{ route($showLink['route'], $item->{strtok($showLink['parameters'], ':')}->{str_replace(':', '', strrchr($showLink['parameters'], ':'))}) }}"
+                                                    <a href="{{ route($showLink['route'], (strpos($showLink['parameters'], ':') ? $item->{strtok($showLink['parameters'], ':')}->{str_replace(':', '', strrchr($showLink['parameters'], ':'))} : $item->{$showLink['parameters']})) }}"
                                                         class="btn btn-sm btn-clean btn-icon">
                                                         <i class="la la-eye"></i>
                                                     </a>
