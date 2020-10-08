@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Inventory;
 use App\Models\Medicine;
+use App\Models\Shelve;
 use App\Models\Waybill;
 use App\Enums\InventoryState;
 use App\Enums\TradeType;
@@ -24,8 +25,8 @@ class InventoryController extends Controller
     public function index(Request $request)
     {
         $inventories = Inventory::select('medicine_id')->selectRaw('sum(quantity) as quantity')
-            ->whereHas('medicine', function($query) use($request) { 
-                $query->where('name', 'LIKE', '%' . $request->get('searchInventory') . '%'); 
+            ->whereHas('medicine', function($query) use($request) {
+                $query->where('name', 'LIKE', '%' . $request->get('searchInventory') . '%');
             })
             ->groupBy('medicine_id')->paginate(15);
 
@@ -47,7 +48,7 @@ class InventoryController extends Controller
             ->paginate(15);
 
         $inventories->appends(['searchInventory' => $request->get('searchInventory')]);
-        
+
         return view('inventory.filterByMedicine', compact('inventories'));
     }
 
@@ -99,11 +100,24 @@ class InventoryController extends Controller
      * @param  \App\Models\Inventory  $inventory
      * @return \Illuminate\Http\Response
      */
-    public function show(Inventory $inventory)
+    public function show(Request $request, Inventory $inventory)
     {
-        $inventory->waybills;
+        $waybills = $inventory->waybills()
+            ->where('transaction_number', 'LIKE', '%' . $request->get('searchWaybill') . '%')
+            ->orWhere('shipper', 'LIKE', '%' . $request->get('searchWaybill') . '%')
+            ->orWhere('carrier', 'LIKE', '%' . $request->get('searchWaybill') . '%')
+            ->orWhere('consignee', 'LIKE', '%' . $request->get('searchWaybill') . '%')
+            ->paginate(15);
 
-        return view('inventory.show', compact('inventory'));
+        $waybills->appends(['searchWaybill' => $request->get('searchWaybill')]);
+
+        $shelves = $inventory->shelves()
+        ->where('name', 'LIKE', '%' . $request->get('searchShelve') . '%')
+        ->paginate(15);
+
+        $shelves->appends(['searchShelve' => $request->get('searchShelve')]);
+
+        return view('inventory.show', compact('inventory', 'waybills', 'shelves'));
     }
 
     /**
@@ -185,6 +199,24 @@ class InventoryController extends Controller
     }
 
     /**
+     * Show the form for attaching shelve to inventory.
+     *
+     * @param Inventory $inventory
+     * @return void
+     */
+    public function attachShelveForm(Inventory $inventory)
+    {
+        // Get all shelves.
+        $shelves = Shelve::all('id', 'name');
+
+        if(!$shelves->count()) {
+            return redirect()->route('shelves.create')->withStatus('Create a shelve first!');
+        }
+
+        return view('inventory.shelve', compact('inventory', 'shelves'));
+    }
+
+    /**
      * Attach the validated waybill to the database.
      *
      * @param Request $request
@@ -193,8 +225,22 @@ class InventoryController extends Controller
      */
     public function attachWaybillStore(Request $request, Inventory $inventory)
     {
-        $this->attach($request, $inventory, 'waybill');
+        $this->attach($request, $inventory, 'waybill', 'single');
 
         return redirect()->route('inventories.show', compact('inventory'))->withStatus('Waybill was attached to the inventory!');
+    }
+
+    /**
+     * Attach the validated shelve to the database
+     *
+     * @param Request $request
+     * @param Inventory $inventory
+     * @return void
+     */
+    public function attachShelveStore(Request $request, Inventory $inventory)
+    {
+        $this->attach($request, $inventory, 'shelve', 'multiple');
+
+        return redirect()->route('inventories.show', compact('inventory'))->withStatus('Shelve was attached to the inventory!');
     }
 }
