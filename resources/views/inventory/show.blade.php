@@ -139,8 +139,17 @@
 </div>
 <!--end::Card-->
 
-{{-- Items Table --}}
-<x-items-table :items="$inventory->waybills()->paginate(15)" :onlyColumns="['transaction_number', 'carrier', 'shipper', 'consignee']" :actionLinks="['none']" :header="['routeName' => 'inventories.attachWaybillForm', 'routeParameters' => ['inventory' => $inventory->id], 'routeText' => 'Attach Waybill']"/>
-{{-- Items Table --}}
+<div class="row">
+    <div class="col-md-6">
+        {{-- Items Table --}}
+        <x-items-table :items="$shelves" :modelName="'Shelve'" :columns="['name']" :actionLinks="['none']" :header="['routeName' => 'inventories.attachShelveForm', 'routeParameters' => ['inventory' => $inventory->id], 'routeText' => 'Attach Shelve']" :actionLinks="['show']" :showLink="['route' => 'shelves.show', 'parameters' => 'id']"/>
+        {{-- Items Table --}}
+    </div>
+    <div class="col-md-6">
+        {{-- Items Table --}}
+        <x-items-table :items="$waybills" :columns="['transaction_number', 'carrier', 'shipper', 'consignee']" :actionLinks="['none']" :listMode="'single'" :header="['routeName' => 'inventories.attachWaybillForm', 'routeParameters' => ['inventory' => $inventory->id], 'routeText' => 'Attach Waybill']" :actionLinks="['show']" :showLink="['route' => 'waybills.show', 'parameters' => 'id']"/>
+        {{-- Items Table --}}
+    </div>
+</div>
 
 @endsection
