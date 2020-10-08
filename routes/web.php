@@ -128,11 +128,13 @@ Route::get('inventories/filterByMedicine/{medicineName}', [InventoryController::
 Route::get('inventories/edit/{inventory}', [InventoryController::class, 'edit'])->middleware('auth')->name('inventories.edit');
 Route::get('inventories/{inventory}', [InventoryController::class, 'show'])->middleware('auth')->name('inventories.show');
 Route::get('inventories/{inventory}/waybill/attach', [InventoryController::class, 'attachWaybillForm'])->middleware('auth')->name('inventories.attachWaybillForm');
+Route::get('inventories/{inventory}/shelve/attach', [InventoryController::class, 'attachShelveForm'])->middleware('auth')->name('inventories.attachShelveForm');
 
 Route::post('inventories', [InventoryController::class, 'store'])->middleware('auth')->name('inventories.store');
+Route::post('inventories/{inventory}/waybill', [InventoryController::class, 'attachWaybillStore'])->middleware('auth')->name('inventories.attachWaybillStore');
+Route::post('inventories/{inventory}/shelve', [InventoryController::class, 'attachShelveStore'])->middleware('auth')->name('inventories.attachShelveStore');
 Route::put('inventories/{inventory}', [InventoryController::class, 'update'])->middleware('auth')->name('inventories.update');
 Route::delete('inventories/{inventory}', [InventoryController::class, 'destroy'])->middleware('auth')->name('inventories.destroy');
-Route::post('inventories/{inventory}/waybill', [InventoryController::class, 'attachWaybillStore'])->middleware('auth')->name('inventories.attachWaybillStore');
 
 // Lot Routes
 Route::get('lots/create', [LotController::class, 'create'])->middleware('auth')->name('lots.create');
