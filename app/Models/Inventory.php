@@ -21,7 +21,9 @@ class Inventory extends Model
         'trade_type',
         'warehouse',
         'purchase_date',
-        'state'
+        'state',
+        'medicine_id',
+        'user_id'
     ];
 
     /**

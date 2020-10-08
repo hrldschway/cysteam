@@ -3,7 +3,7 @@
     <label for="medicine" class="col-md-4 col-form-label text-md-right">Medicine:</label>
 
     <div class="col-md-6">
-        <select name="medicine" class="form-control" id="medicine">
+        <select name="medicine_id" class="form-control" id="medicine_id">
             @foreach ($medicines as $medicine)
                 <option value="{{ $medicine->id }}" {{ (isset($inventory) && $inventory->medicine_id == $medicine->id ? 'selected' : null) }}>{{ ucwords($medicine->name) }}</option>
             @endforeach

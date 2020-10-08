@@ -18,7 +18,7 @@ class InventoryRequest extends FormRequest
     public function rules()
     {
         return [
-            'medicine' => ['required', 'exists:medicines,id'],
+            'medicine_id' => ['required', 'exists:medicines,id'],
             'purchase_price' => ['required', 'numeric'],
             'cost_price' => ['required', 'numeric'],
             'quantity' => ['required', 'numeric'],
