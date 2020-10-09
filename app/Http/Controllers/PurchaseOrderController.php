@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Enums\PurchaseOrderState;
 use App\Models\PurchaseOrder;
 use App\Models\Supplier;
 use App\Http\Requests\PurchaseOrderRequest;
@@ -19,6 +20,7 @@ class PurchaseOrderController extends Controller
         $purchaseOrders = PurchaseOrder::where('name', 'LIKE', '%' . $request->get('searchPurchaseOrder') . '%')->paginate(15);
 
         $purchaseOrders->appends(['searchPurchaseOrder' => $request->get('searchPurchaseOrder')]);
+
         return view('purchaseOrder.index', compact('purchaseOrders'));
     }
 
@@ -29,7 +31,10 @@ class PurchaseOrderController extends Controller
      */
     public function create()
     {
-        return view('purchaseOrder.create');
+        // Get the value of PurchaseOrderState enum class.
+        $purchaseOrderStates = array_values(PurchaseOrderState::asArray());
+
+        return view('purchaseOrder.create', compact('purchaseOrderStates'));
     }
 
     /**
@@ -44,7 +49,7 @@ class PurchaseOrderController extends Controller
 
         $purchaseOrder->save();
 
-        return redirect()->route('purchaseOrders.index')->withStatus('Purchase order was added!');
+        return redirect()->route('purchase_orders.index')->withStatus('Purchase order was added!');
     }
 
     /**
@@ -53,11 +58,21 @@ class PurchaseOrderController extends Controller
      * @param  int  $id
      * @return \Illuminate\Http\Response
      */
-    public function show(PurchaseOrder $purchaseOrder)
+    public function show(Request $request, PurchaseOrder $purchaseOrder)
     {
-        $purchaseOrder->purchaseOrderItems;
+        $searchQuery = $request->get('searchPurchaseOrderItem');
 
-        return view('purchaseOrder.show', compact('purchaseOrder'));
+        $purchaseOrderItems = $purchaseOrder->purchaseOrderItems()
+            ->where('quantity', 'LIKE', '%' . $searchQuery . '%')
+            ->orWhere('price', 'LIKE', '%' . $searchQuery . '%')
+            ->whereHas('medicine', function($query) use($searchQuery) {
+                $query->where('name', 'LIKE', '%' . $searchQuery . '%');
+            })
+            ->paginate(15);
+
+        $purchaseOrderItems->appends(['searchPurchaseOrderItem' => $searchQuery]);
+
+        return view('purchaseOrder.show', compact('purchaseOrder', 'purchaseOrderItems'));
     }
 
     /**
@@ -68,7 +83,10 @@ class PurchaseOrderController extends Controller
      */
     public function edit(purchaseOrder $purchaseOrder)
     {
-        return view('purchaseOrder.edit', compact('purchaseOrder'));
+        // Get the value of PurchaseOrderState enum class.
+        $purchaseOrderStates = array_values(PurchaseOrderState::asArray());
+
+        return view('purchaseOrder.edit', compact('purchaseOrder', 'purchaseOrderStates'));
     }
 
     /**
@@ -84,7 +102,7 @@ class PurchaseOrderController extends Controller
 
         $purchaseOrder->save();
 
-        return redirect()->route('purchaseOrders.index')->withStatus("Purchase order was updated!");
+        return redirect()->route('purchase_orders.index')->withStatus("Purchase order was updated!");
     }
 
     /**
@@ -97,6 +115,6 @@ class PurchaseOrderController extends Controller
     {
         $purchaseOrder->delete();
 
-        return redirect()->route('purchaseOrders.index')->withStatus('Purchase order was deleted!');
+        return redirect()->route('purchase_orders.index')->withStatus('Purchase order was deleted!');
     }
 }

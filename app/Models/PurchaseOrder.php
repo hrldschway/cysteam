@@ -17,6 +17,7 @@ class PurchaseOrder extends Model
     protected $fillable = [
         'name',
         'description',
+        'state'
     ];
 
     /**

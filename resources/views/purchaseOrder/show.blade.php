@@ -61,5 +61,9 @@
     </div>
 </div>
 <!--end::Card-->
-@include ('purchaseOrder.related.purchaseOrderItems')
+
+{{-- Items table --}}
+<x-items-table :items="$purchaseOrderItems" :modelName="'PurchaseOrderItem'" :columns="['medicine:name', 'quantity', 'price']"/>
+{{-- Items table --}}
+
 @endsection
