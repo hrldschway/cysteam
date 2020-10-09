@@ -5,7 +5,7 @@
 @section('content')
 
 {{-- Items Table --}}
-<x-items-table :items="$medicines" :columns="['name', 'generic_name', 'effects', 'is_prescribed']"/>
+<x-items-table :items="$medicines" :columns="['name', 'generic_name', 'item_price', 'effects', 'is_prescribed']"/>
 {{-- Items Table --}}
 
 @endsection
