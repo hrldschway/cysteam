@@ -81,6 +81,13 @@ class MedicineController extends Controller
 
         $labels->appends(['searchLabel' => $request->get('searchLabel')]);
 
+        $suppliers = $medicine->suppliers()
+            ->select('id', 'name')
+            ->where('name', 'LIKE', '%' . $request->get('searchSupplier') . '%')
+            ->paginate(15);
+
+        $suppliers->appends(['searchSupplier' => $request->get('searchSupplier')]);
+
         $manufacturers = $medicine->manufacturers()
             ->select('id', 'name')
             ->where('name', 'LIKE', '%' . $request->get('searchManufacturer') . '%')
@@ -88,7 +95,7 @@ class MedicineController extends Controller
 
         $manufacturers->appends(['searchManufacturer' => $request->get('searchManufacturer')]);
 
-        return view('medicine.show', compact('medicine', 'inventories', 'labels', 'manufacturers'));
+        return view('medicine.show', compact('medicine', 'inventories', 'labels', 'suppliers', 'manufacturers'));
     }
 
     /**
