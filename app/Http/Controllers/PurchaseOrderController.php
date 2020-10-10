@@ -4,8 +4,6 @@ namespace App\Http\Controllers;
 
 use App\Enums\PurchaseOrderState;
 use App\Models\PurchaseOrder;
-use App\Models\PurchaseOrderItem;
-use App\Models\Supplier;
 use App\Http\Requests\PurchaseOrderRequest;
 use Illuminate\Http\Request;
 
