@@ -149,14 +149,14 @@ Route::put('lots/{lot}', [LotController::class, 'update'])->middleware('auth')->
 Route::delete('lots/{lot}', [LotController::class, 'destroy'])->middleware('auth')->name('lots.destroy');
 
 // Supplier Product Routes
-Route::get('supplier_products/create', [SupplierProductController::class, 'create'])->middleware('auth')->name('supplier_products.create');
-Route::get('supplier_products', [SupplierProductController::class, 'index'])->middleware('auth')->name('supplier_products.index');
-Route::get('supplier_products/edit/{supplier_product}', [SupplierProductController::class, 'edit'])->middleware('auth')->name('supplier_products.edit');
-Route::get('supplier_products/{supplier_product}', [SupplierProductController::class, 'show'])->middleware('auth')->name('supplier_products.show');
+Route::get('supplier-products/create', [SupplierProductController::class, 'create'])->middleware('auth')->name('supplierProducts.create');
+Route::get('supplier-products', [SupplierProductController::class, 'index'])->middleware('auth')->name('supplierProducts.index');
+Route::get('supplier-products/edit/{supplier_product}', [SupplierProductController::class, 'edit'])->middleware('auth')->name('supplierProducts.edit');
+Route::get('supplier-products/{supplier_product}', [SupplierProductController::class, 'show'])->middleware('auth')->name('supplierProducts.show');
 
-Route::post('supplier_products', [SupplierProductController::class, 'store'])->middleware('auth')->name('supplier_products.store');
-Route::put('supplier_products/{supplier_product}', [SupplierProductController::class, 'update'])->middleware('auth')->name('supplier_products.update');
-Route::delete('supplier_products/{supplier_product}', [SupplierProductController::class, 'destroy'])->middleware('auth')->name('supplier_products.destroy');
+Route::post('supplier-products', [SupplierProductController::class, 'store'])->middleware('auth')->name('supplierProducts.store');
+Route::put('supplier-products/{supplier_product}', [SupplierProductController::class, 'update'])->middleware('auth')->name('supplierProducts.update');
+Route::delete('supplier-products/{supplier_product}', [SupplierProductController::class, 'destroy'])->middleware('auth')->name('supplierProducts.destroy');
 
 // Supplier Item Routes
 Route::get('suppliers/{supplier}/supplier-items/create', [SupplierItemController::class, 'create'])->middleware('auth')->name('supplierItems.create');
@@ -167,20 +167,20 @@ Route::delete('suppliers/{supplier}/supplier-items/{supplierItem}', [SupplierIte
 Route::get('suppliers-items/filterSupplier', [SupplierItemController::class, 'filterSupplier'])->middleware('auth')->name('supplierItems.filterSuppliers');
 
 // Purchase Order Routes
-Route::get('purchase_orders/create', [PurchaseOrderController::class, 'create'])->middleware('auth')->name('purchase_orders.create');
-Route::post('purchase_orders', [PurchaseOrderController::class, 'store'])->middleware('auth')->name('purchase_orders.store');
-Route::get('purchase_orders/edit/{purchaseOrder}', [PurchaseOrderController::class, 'edit'])->middleware('auth')->name('purchase_orders.edit');
-Route::put('purchase_orders/{purchaseOrder}', [PurchaseOrderController::class, 'update'])->middleware('auth')->name('purchase_orders.update');
-Route::get('purchase_orders', [PurchaseOrderController::class, 'index'])->middleware('auth')->name('purchase_orders.index');
-Route::get('purchase_orders/{purchaseOrder}', [PurchaseOrderController::class, 'show'])->middleware('auth')->name('purchase_orders.show');
-Route::delete('purchase_orders/{purchaseOrder}', [PurchaseOrderController::class, 'destroy'])->middleware('auth')->name('purchase_orders.destroy');
+Route::get('purchase-orders/create', [PurchaseOrderController::class, 'create'])->middleware('auth')->name('purchaseOrders.create');
+Route::post('purchase-orders', [PurchaseOrderController::class, 'store'])->middleware('auth')->name('purchaseOrders.store');
+Route::get('purchase-orders/edit/{purchaseOrder}', [PurchaseOrderController::class, 'edit'])->middleware('auth')->name('purchaseOrders.edit');
+Route::put('purchase-orders/{purchaseOrder}', [PurchaseOrderController::class, 'update'])->middleware('auth')->name('purchaseOrders.update');
+Route::get('purchase-orders', [PurchaseOrderController::class, 'index'])->middleware('auth')->name('purchaseOrders.index');
+Route::get('purchase-orders/{purchaseOrder}', [PurchaseOrderController::class, 'show'])->middleware('auth')->name('purchaseOrders.show');
+Route::delete('purchase-orders/{purchaseOrder}', [PurchaseOrderController::class, 'destroy'])->middleware('auth')->name('purchaseOrders.destroy');
 
 // Purchase Order Item Routes
-Route::get('purchase-orders/{purchaseOrder}/purchase-order-items/create', [PurchaseOrderItemController::class, 'create'])->middleware('auth')->name('purchase_order_items.create');
-Route::post('purchase-orders/{purchaseOrder}/purchase-order-items', [PurchaseOrderItemController::class, 'store'])->middleware('auth')->name('purchase_order_items.store');
-Route::get('purchase-orders/{purchaseOrder}/purchase-order-items/edit/{purchaseOrderItem}', [PurchaseOrderItemController::class, 'edit'])->middleware('auth')->name('purchase_order_items.edit');
-Route::put('purchase-orders/{purchaseOrder}/purchase-order-items/{purchaseOrderItem}', [PurchaseOrderItemController::class, 'update'])->middleware('auth')->name('purchase_order_items.update');
-Route::delete('purchase-orders/{purchaseOrder}/purchase-order-items/{purchaseOrderItem}', [PurchaseOrderItemController::class, 'destroy'])->middleware('auth')->name('purchase_order_items.destroy');
+Route::get('purchase-orders/{purchaseOrder}/purchase-order-items/create', [PurchaseOrderItemController::class, 'create'])->middleware('auth')->name('purchaseOrderItems.create');
+Route::post('purchase-orders/{purchaseOrder}/purchase-order-items', [PurchaseOrderItemController::class, 'store'])->middleware('auth')->name('purchaseOrderItems.store');
+Route::get('purchase-orders/{purchaseOrder}/purchase-order-items/edit/{purchaseOrderItem}', [PurchaseOrderItemController::class, 'edit'])->middleware('auth')->name('purchaseOrderItems.edit');
+Route::put('purchase-orders/{purchaseOrder}/purchase-order-items/{purchaseOrderItem}', [PurchaseOrderItemController::class, 'update'])->middleware('auth')->name('purchaseOrderItems.update');
+Route::delete('purchase-orders/{purchaseOrder}/purchase-order-items/{purchaseOrderItem}', [PurchaseOrderItemController::class, 'destroy'])->middleware('auth')->name('purchaseOrderItems.destroy');
 
 // Labels Route
 Route::get('labels/create', [LabelController::class, 'create'])->middleware('auth')->name('labels.create');
@@ -204,15 +204,15 @@ Route::put('waybills/{waybill}', [WaybillController::class, 'update'])->middlewa
 Route::delete('waybills/{waybill}', [WaybillController::class, 'destroy'])->middleware('auth')->name('waybills.destroy');
 
 // Agency Projects Routes
-Route::get('agency_projects/create', [AgencyProjectController::class, 'create'])->middleware('auth')->name('agency_projects.create');
-Route::get('agency_projects', [AgencyProjectController::class, 'index'])->middleware('auth')->name('agency_projects.index');
-Route::get('agency_projects/edit/{agency_project}', [AgencyProjectController::class, 'edit'])->middleware('auth')->name('agency_projects.edit');
-Route::get('agency_projects/addPurchaseOrder', [MedicineController::class, 'addPurchaseOrder'])->middleware('auth')->name('agency_projects.addPurchaseOrder');
-Route::get('agency_projects/{agency_project}', [AgencyProjectController::class, 'show'])->middleware('auth')->name('agency_projects.show');
+Route::get('agency-projects/create', [AgencyProjectController::class, 'create'])->middleware('auth')->name('agencyProjects.create');
+Route::get('agency-projects', [AgencyProjectController::class, 'index'])->middleware('auth')->name('agencyProjects.index');
+Route::get('agency-projects/edit/{agency_project}', [AgencyProjectController::class, 'edit'])->middleware('auth')->name('agencyProjects.edit');
+Route::get('agency-projects/addPurchaseOrder', [MedicineController::class, 'addPurchaseOrder'])->middleware('auth')->name('agencyProjects.addPurchaseOrder');
+Route::get('agency-projects/{agency_project}', [AgencyProjectController::class, 'show'])->middleware('auth')->name('agencyProjects.show');
 
-Route::post('agency_projects', [AgencyProjectController::class, 'store'])->middleware('auth')->name('agency_projects.store');
-Route::put('agency_projects/{agency_project}', [AgencyProjectController::class, 'update'])->middleware('auth')->name('agency_projects.update');
-Route::delete('agency_projects/{agency_project}', [AgencyProjectController::class, 'destroy'])->middleware('auth')->name('agency_projects.destroy');
+Route::post('agency-projects', [AgencyProjectController::class, 'store'])->middleware('auth')->name('agencyProjects.store');
+Route::put('agency-projects/{agency_project}', [AgencyProjectController::class, 'update'])->middleware('auth')->name('agencyProjects.update');
+Route::delete('agency-projects/{agency_project}', [AgencyProjectController::class, 'destroy'])->middleware('auth')->name('agencyProjects.destroy');
 
 // Package Routes
 Route::get('packages/create', [PackageController::class, 'create'])->middleware('auth')->name('packages.create');
