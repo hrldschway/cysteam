@@ -3,11 +3,17 @@
     <div class="form-group">
         <label>Medicine <span class="text-danger">*</span></label>
 
-        <select name="medicine" class="form-control" id="medicine">
+        <select name="medicine_id" class="form-control" id="medicine">
             @foreach ($medicines as $medicine)
                 <option value="{{ $medicine->id }}" {{ (isset($purchaseOrderItem) && $purchaseOrderItem->medicine_id == $medicine->id ? 'selected' : null) }}>{{ ucwords($medicine->name) }}</option>
             @endforeach
         </select>
+
+        @error('medicine_id')
+            <span class="invalid-feedback" role="alert">
+                <strong>{{ $message }}</strong>
+            </span>
+        @enderror
     </div>
 
     @include('purchaseOrderItem._suppliers')
@@ -31,6 +37,30 @@
             </span>
         @enderror
     </div>
+
+    {{-- Purchase Order Item State --}}
+    <div class="form-group">
+        <label for="state">Purchase Order Item State:</label>
+
+        <select name="state" class="form-control" id="state">
+                @foreach ($purchaseOrderItemStates as $purchaseOrderItemState)
+
+                    @if($purchaseOrderItemState == 'Accepted')
+                        <option value="{{ $purchaseOrderItemState }}" {{ (isset($purchaseOrderItem) && $purchaseOrderItem->state == $purchaseOrderItemState) || request()->is('*/create') ? 'selected' : null }}>{{ ucwords($purchaseOrderItemState) }}</option>
+                        @continue
+                    @endif
+
+                    <option value="{{ $purchaseOrderItemState }}" {{ isset($purchaseOrderItem) && $purchaseOrderItem->state == $purchaseOrderItemState ? 'selected' : null }}>{{ ucwords($purchaseOrderItemState) }}</option>
+                @endforeach
+        </select>
+
+        @error('state')
+            <span class="invalid-feedback" role="alert">
+                <strong>{{ $message }}</strong>
+            </span>
+        @enderror
+    </div>
+    {{-- Purchase Order Item State --}}
 
 </div>
 
