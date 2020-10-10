@@ -100,22 +100,21 @@
                                                         <i class="la la-eye"></i>
                                                     </a>
                                                 @else
-                                                    <a href="{{ route(Str::plural(strtolower(preg_replace('/\B([A-Z])/', '_$1', $modelName))) . '.show', $item->id) }}"
+                                                    <a href="{{ route(Str::plural(lcfirst($modelName)) . '.show', count($actionLinkParameters) ? [implode(', ', $actionLinkParameters), $item->id] : $item->id) }}"
                                                         class="btn btn-sm btn-clean btn-icon">
                                                         <i class="la la-eye"></i>
                                                     </a>
                                                 @endif
                                             @endif
-
                                             @if(in_array('edit', $actionLinks))
-                                            <a href="{{ route(Str::plural(strtolower(preg_replace('/\B([A-Z])/', '_$1', $modelName))) . '.edit', $item->id) }}"
+                                            <a href="{{ route(Str::plural(lcfirst($modelName)) . '.edit', count($actionLinkParameters) ? [implode(', ', $actionLinkParameters), $item->id] : $item->id) }}"
                                                 class="btn btn-sm btn-clean btn-icon" title="Edit details">
                                                 <i class="la la-edit"></i>
                                             </a>
                                             @endif
 
                                             @if(in_array('destroy', $actionLinks))
-                                            <form class="d-inline" action="{{ route(Str::plural(strtolower(preg_replace('/\B([A-Z])/', '_$1', $modelName))) . '.destroy', $item->id) }}"
+                                            <form class="d-inline" action="{{ route(Str::plural(lcfirst($modelName)) . '.destroy', count($actionLinkParameters) ? [implode(', ', $actionLinkParameters), $item->id] : $item->id) }}"
                                                 method="post">
                                                 @csrf
                                                 @method('DELETE')
