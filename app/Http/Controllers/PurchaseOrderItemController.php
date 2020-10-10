@@ -2,13 +2,12 @@
 
 namespace App\Http\Controllers;
 
+use App\Enums\PurchaseOrderItemState;
 use App\Models\Medicine;
-use App\Models\Supplier;
 use App\Models\PurchaseOrder;
 use App\Models\PurchaseOrderItem;
 use App\Http\Requests\PurchaseOrderItemRequest;
 use Illuminate\Http\Request;
-use Illuminate\Support\Str;
 
 class PurchaseOrderItemController extends Controller
 {
@@ -25,7 +24,10 @@ class PurchaseOrderItemController extends Controller
             return redirect()->route('medicines.index')->withStatus('Create a medicine first!');
         }
 
-        return view('purchaseOrderItem.create', compact('purchaseOrder', 'medicines'));
+        // Get the value of PurchaseOrderItemState enum class.
+        $purchaseOrderItemStates = array_values(PurchaseOrderItemState::asArray());
+
+        return view('purchaseOrderItem.create', compact('purchaseOrder', 'medicines', 'purchaseOrderItemStates'));
     }
 
     /**
@@ -38,11 +40,7 @@ class PurchaseOrderItemController extends Controller
     {
         $purchaseOrderItem = new PurchaseOrderItem($request->validated());
 
-        $medicine = Medicine::find($request->validated()['medicine']);
-
-        $supplier = Supplier::find($request->validated()['supplier']);
-
-        $purchaseOrderItem->medicine()->associate($medicine)->supplier()->associate($supplier)->purchaseOrder()->associate($purchaseOrder)->save();
+        $purchaseOrderItem->purchaseOrder()->associate($purchaseOrder)->save();
 
         return redirect()->route('purchaseOrders.show', compact('purchaseOrder'));
     }
@@ -61,7 +59,10 @@ class PurchaseOrderItemController extends Controller
             return redirect()->route('medicines.index')->withStatus('Create a medicine first!');
         }
 
-        return view('purchaseOrderItem.edit', compact('purchaseOrder', 'purchaseOrderItem', 'medicines'));
+        // Get the value of PurchaseOrderItemState enum class.
+        $purchaseOrderItemStates = array_values(PurchaseOrderItemState::asArray());
+
+        return view('purchaseOrderItem.edit', compact('purchaseOrder', 'purchaseOrderItem', 'medicines', 'purchaseOrderItemStates'));
     }
 
     /**
@@ -75,11 +76,7 @@ class PurchaseOrderItemController extends Controller
     {
         $purchaseOrderItem = $purchaseOrderItem->fill($request->validated());
 
-        $medicine = Medicine::find($request->validated()['medicine']);
-
-        $supplier = Supplier::find($request->validated()['supplier']);
-
-        $purchaseOrderItem->medicine()->associate($medicine)->supplier()->associate($supplier)->purchaseOrder()->associate($purchaseOrder)->save();
+        $purchaseOrderItem->purchaseOrder()->associate($purchaseOrder)->save();
 
         return redirect()->route('purchaseOrders.show', compact('purchaseOrder'));
     }
