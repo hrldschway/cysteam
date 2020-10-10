@@ -1,7 +1,7 @@
 <div id="suppliers">
     <div class="form-group">
         <label>Suppliers with Price <span class="text-danger">*</span></label>
-        <select name="supplier" class="form-control" id="supplier">
+        <select name="supplier_id" class="form-control" id="supplier">
             @if(isset($suppliers))
                 @forelse ($suppliers as $supplier)
                     <option value="{{ $supplier['supplier']['id'] }}" {{ (isset($purchaseOrderItem) && $purchaseOrderItem->supplier_id == $supplier['supplier']['id'] ? 'selected' : null) }}>
@@ -15,7 +15,7 @@
                 <option value="0" disabled selected>No supplier found.</option>
             @endif
         </select>
-        @error('supplier')
+        @error('supplier_id')
             <span class="invalid-feedback ml-4" role="alert">
                 <strong>{{ $message }}</strong>
             </span>
