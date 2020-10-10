@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Enums\PurchaseOrderState;
 use App\Models\PurchaseOrder;
+use App\Models\PurchaseOrderItem;
 use App\Models\Supplier;
 use App\Http\Requests\PurchaseOrderRequest;
 use Illuminate\Http\Request;
@@ -49,7 +50,7 @@ class PurchaseOrderController extends Controller
 
         $purchaseOrder->save();
 
-        return redirect()->route('purchase_orders.index')->withStatus('Purchase order was added!');
+        return redirect()->route('purchaseOrders.index')->withStatus('Purchase order was added!');
     }
 
     /**
@@ -63,12 +64,13 @@ class PurchaseOrderController extends Controller
         $searchQuery = $request->get('searchPurchaseOrderItem');
 
         $purchaseOrderItems = $purchaseOrder->purchaseOrderItems()
-            ->where('quantity', 'LIKE', '%' . $searchQuery . '%')
-            ->orWhere('price', 'LIKE', '%' . $searchQuery . '%')
-            ->whereHas('medicine', function($query) use($searchQuery) {
-                $query->where('name', 'LIKE', '%' . $searchQuery . '%');
-            })
-            ->paginate(15);
+            ->where(function($query) use($searchQuery) {
+                $query->where('quantity', 'LIKE', '%' . $searchQuery . '%')
+                      ->orWhere('price', 'LIKE', '%' . $searchQuery . '%')
+                      ->orWhereHas('medicine', function($query) use($searchQuery) {
+                        $query->where('name', 'LIKE', '%' . $searchQuery . '%');
+                    });
+            })->paginate(15);
 
         $purchaseOrderItems->appends(['searchPurchaseOrderItem' => $searchQuery]);
 
@@ -102,7 +104,7 @@ class PurchaseOrderController extends Controller
 
         $purchaseOrder->save();
 
-        return redirect()->route('purchase_orders.index')->withStatus("Purchase order was updated!");
+        return redirect()->route('purchaseOrders.index')->withStatus("Purchase order was updated!");
     }
 
     /**
@@ -115,6 +117,6 @@ class PurchaseOrderController extends Controller
     {
         $purchaseOrder->delete();
 
-        return redirect()->route('purchase_orders.index')->withStatus('Purchase order was deleted!');
+        return redirect()->route('purchaseOrders.index')->withStatus('Purchase order was deleted!');
     }
 }
