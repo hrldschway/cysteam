@@ -60,7 +60,10 @@
         </div>
     </div>
 </div>
-
-@include('municipality.related.project')
 <!--end::Card-->
+
+{{-- Agencies Items Table --}}
+<x-items-table :items="$agencies" :modelName="'Agency'" :columns="['name']" />
+{{-- Agencies Items Table --}}
+
 @endsection
