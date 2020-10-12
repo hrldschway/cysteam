@@ -63,7 +63,7 @@ class Inventory extends Model
      */
     public function lots()
     {
-        return $this->belongsTo(Lot::class);
+        return $this->belongsToMany(Lot::class)->withTimestamps();
     }
 
     /**
