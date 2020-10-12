@@ -17,6 +17,9 @@ class PurchaseOrderItem extends Model
     protected $fillable = [
         'quantity',
         'price',
+        'state',
+        'medicine_id',
+        'supplier_id',
     ];
 
     /**
