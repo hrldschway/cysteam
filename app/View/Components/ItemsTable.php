@@ -44,7 +44,7 @@ class ItemsTable extends Component
     public function header() {
         return array_replace([
             'cardTitle' => class_basename($this->items->first()),
-            'routeName' => Str::plural(strtolower(preg_replace('/\B([A-Z])/', '_$1', $this->modelName))) . '.create',
+            'routeName' => Str::plural(lcfirst($this->modelName)) . '.create',
             'routeParameters' => [],
             'routeText' => 'New Record',
         ], $this->header);
@@ -62,6 +62,13 @@ class ItemsTable extends Component
     ];
 
     /**
+     * The custom parameters for action links.
+     *
+     * @var array
+     */
+    public $actionLinkParameters;
+
+    /**
      * The show action links custom route.
      *
      * @var array
@@ -73,10 +80,11 @@ class ItemsTable extends Component
      *
      * @return void
      */
-    public function __construct($items, $modelName = '', $header = [], $showLink = [], $actionLinks = [], $columns = [], $listMode = 'multiple')
+    public function __construct($items, $modelName = '', $header = [], $showLink = [], $actionLinks = [], $actionLinkParameters = [], $columns = [], $listMode = 'multiple')
     {
         $this->items = $items;
         $this->actionLinks = count($actionLinks) ? $actionLinks : $this->actionLinks;
+        $this->actionLinkParameters = $actionLinkParameters;
         $this->header = $header;
         $this->columns = $columns;
         $this->showLink = $showLink;

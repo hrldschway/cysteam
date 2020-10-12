@@ -12,11 +12,11 @@
         </div>
         <div class="card-toolbar">
             <!--begin::Button-->
-            <a href="{{ route('purchase_orders.edit', $purchaseOrder->id) }}" class="btn btn-primary font-weight-bolder m-2">
-                <i class="icon-xl la la-pencil" text-success mr-5></i> 
-            </a> 
+            <a href="{{ route('purchaseOrders.edit', $purchaseOrder->id) }}" class="btn btn-primary font-weight-bolder m-2">
+                <i class="icon-xl la la-pencil" text-success mr-5></i>
+            </a>
 
-            <form class="d-inline" action="{{ route('purchase_orders.destroy', $purchaseOrder->id)}}" method="post">
+            <form class="d-inline" action="{{ route('purchaseOrders.destroy', $purchaseOrder->id)}}" method="post">
                 @csrf
                 @method('DELETE')
                 <button class="btn btn-danger font-weight-bolder m-2"
@@ -39,7 +39,7 @@
                                     <span class="text-muted"> Name</span>
                                 </td>
                                 <td>
-                                    {{  $purchaseOrder->name }} 
+                                    {{  $purchaseOrder->name }}
                                 </td>
                             </tr>
 
@@ -48,7 +48,7 @@
                                     <span class="text-muted"> Description</span>
                                 </td>
                                 <td>
-                                    {{  $purchaseOrder->description }} 
+                                    {{  $purchaseOrder->description }}
                                 </td>
                             </tr>
                         </tbody>
@@ -61,5 +61,9 @@
     </div>
 </div>
 <!--end::Card-->
-@include ('purchaseOrder.related.purchaseOrderItems')
+
+{{-- Items table --}}
+<x-items-table :items="$purchaseOrderItems" :modelName="'PurchaseOrderItem'" :columns="['medicine:name', 'quantity', 'price']" :header="['routeParameters' => $purchaseOrder->id]" :actionLinks="['edit', 'destroy']" :actionLinkParameters="[$purchaseOrder->id]"/>
+{{-- Items table --}}
+
 @endsection

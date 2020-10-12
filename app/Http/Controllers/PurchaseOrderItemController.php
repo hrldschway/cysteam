@@ -8,6 +8,7 @@ use App\Models\PurchaseOrder;
 use App\Models\PurchaseOrderItem;
 use App\Http\Requests\PurchaseOrderItemRequest;
 use Illuminate\Http\Request;
+use Illuminate\Support\Str;
 
 class PurchaseOrderItemController extends Controller
 {

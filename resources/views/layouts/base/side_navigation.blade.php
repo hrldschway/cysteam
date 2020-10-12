@@ -20,7 +20,7 @@
                     </g>
                 </svg>
                 <!--end::Svg Icon-->
-            </span> 
+            </span>
         </button>
         <!--end::Toolbar-->
     </div>
@@ -72,7 +72,7 @@
                         </ul>
                     </div>
                 </li>
-                
+
                 <li class="menu-item  menu-item-submenu" aria-haspopup="true" data-menu-toggle="hover">
                     <a href="javascript:;" class="menu-link menu-toggle">
                         <span class="menu-text">Manufacturer</span>
@@ -198,7 +198,7 @@
                         <i class="menu-arrow"></i>
                         <ul class="menu-subnav">
                             <li class="menu-item  menu-item-submenu" aria-haspopup="true" data-menu-toggle="hover">
-                                <a href="{{ route('agency_projects.index') }}" class="menu-link menu-toggle">
+                                <a href="{{ route('agencyProjects.index') }}" class="menu-link menu-toggle">
                                     <i class="menu-bullet menu-bullet-line">
                                         <span></span>
                                     </i>
@@ -275,7 +275,7 @@
                         </ul>
                     </div>
                 </li>
-                
+
                 {{-- Agency --}}
                 <li class="menu-item  menu-item-submenu" aria-haspopup="true" data-menu-toggle="hover">
                     <a href="javascript:;" class="menu-link menu-toggle">
@@ -317,7 +317,7 @@
                         <i class="menu-arrow"></i>
                         <ul class="menu-subnav">
                             <li class="menu-item  menu-item-submenu" aria-haspopup="true" data-menu-toggle="hover">
-                                <a href="{{ route('purchase_orders.index') }}" class="menu-link menu-toggle">
+                                <a href="{{ route('purchaseOrders.index') }}" class="menu-link menu-toggle">
                                     <i class="menu-bullet menu-bullet-line">
                                         <span></span>
                                     </i>
@@ -326,7 +326,7 @@
                             </li>
 
                             <li class="menu-item  menu-item-submenu" aria-haspopup="true" data-menu-toggle="hover">
-                                <a href="{{ route('purchase_orders.create') }}" class="menu-link menu-toggle">
+                                <a href="{{ route('purchaseOrders.create') }}" class="menu-link menu-toggle">
                                     <i class="menu-bullet menu-bullet-line">
                                         <span></span>
                                     </i>
