@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\AgencyProject;
 use App\Models\Agency;
+use App\Models\Municipality;
 use App\Models\PurchaseOrder;
 use App\Enums\ProjectState;
 use App\Enums\ModeOfPayment;
@@ -40,11 +41,13 @@ class AgencyProjectController extends Controller
      */
     public function create()
     {
-        $agencies = Agency::all('id', 'name');
+        $municipalities = Municipality::all('id', 'name');
+
         $modeOfPayments = array_values(ModeOfPayment::asArray());
+
         $projectStates = array_values(ProjectState::asArray());
 
-        return view('agency_project.create', compact('agencies', 'projectStates', 'modeOfPayments'));
+        return view('agency_project.create', compact('municipalities', 'projectStates', 'modeOfPayments'));
     }
 
     /**
@@ -56,6 +59,7 @@ class AgencyProjectController extends Controller
     public function store(AgencyProjectRequest $request)
     {
         $agencyProject = new AgencyProject($request->validated());
+        
         $agencyProject->save();
 
         return redirect()->route('agencyProjects.index')->withStatus('Agency Project was added!');
@@ -91,11 +95,13 @@ class AgencyProjectController extends Controller
      */
     public function edit(AgencyProject $agencyProject)
     {
-        $agencies = Agency::all('id', 'name');
+        $municipalities = Municipalities::all('id', 'name');
+
         $modeOfPayments = array_values(ModeOfPayment::asArray());
+
         $projectStates = array_values(ProjectState::asArray());
 
-        return view('agency_project.edit', compact('agencyProject', 'agencies', 'modeOfPayments', 'projectStates'));
+        return view('agency_project.edit', compact('agencyProject', 'municipalities', 'modeOfPayments', 'projectStates'));
     }
 
     /**
@@ -151,5 +157,18 @@ class AgencyProjectController extends Controller
         $attached = $this->attach($request, $agencyProject, 'PurchaseOrder', 'multiple');
 
         return redirect()->route('agencyProjects.show', compact('agencyProject'))->withStatus('Purchase order was attached to the agency project!');
+    }
+
+    /**
+     * Filter the agencies based on municipality selected.
+     * 
+     * @param  \Illuminate\Http\Request $request
+     * @return \Illuminate\Http\Response
+     */
+    public function filterAgencies(Request $request)
+    {
+        $agencies = Agency::select('id', 'name')->where('municipality_id', $request->get('municipality_id'))->get();
+
+        return view('agency_project._agencies', compact('agencies'))->render();
     }
 }
