@@ -58,13 +58,9 @@ class ManufacturerController extends Controller
     public function show(Request $request, Manufacturer $manufacturer)
     {
         $medicines = $manufacturer->medicines()
-            ->where('name', 'LIKE', '%' . $request->get('searchMedicine') . '%')
-            ->where('generic_name', 'LIKE', '%' . $request->get('searchMedicine') . '%')
-            ->where('effects', 'LIKE', '%' . $request->get('searchMedicine') . '%')
-            ->where('item_price', 'LIKE', '%' . $request->get('searchMedicine') . '%')
-            ->toSql();
+            ->where('name', 'LIKE', '%' . $request->get('searchMedicine') . '%')->paginate(15);
 
-            dd($medicines);
+            // dd($medicines);
         $medicines->appends(['searchMedicine' => $request->get('searchMedicine')]);
         return view('manufacturer.show', compact('manufacturer', 'medicines'));
     }
