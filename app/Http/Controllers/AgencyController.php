@@ -17,6 +17,7 @@ class AgencyController extends Controller
     public function index()
     {
         $agencies = Agency::with('municipality')->get();
+
         return view('agency.index', compact('agencies'));
     }
 
@@ -41,6 +42,7 @@ class AgencyController extends Controller
     public function store(AgencyRequest $request)
     {
         $agency = new Agency($request->validated());
+
         $agency->save();
 
         return redirect()->route('agencies.index')->withStatus('Agency was added!');
@@ -66,6 +68,7 @@ class AgencyController extends Controller
     public function edit(Agency $agency)
     {
         $municipalities = Municipality::all('id', 'name');
+        
         return view('agency.edit', compact('agency', 'municipalities'));
     }
 
