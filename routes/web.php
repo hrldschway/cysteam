@@ -85,10 +85,11 @@ Route::delete('shelves/{shelve}', [ShelveController::class, 'destroy'])->middlew
 Route::get('manufacturers/create', [ManufacturerController::class, 'create'])->middleware('auth')->name('manufacturers.create');
 Route::get('manufacturers', [ManufacturerController::class, 'index'])->middleware('auth')->name('manufacturers.index');
 Route::get('manufacturers/edit/{manufacturer}', [ManufacturerController::class, 'edit'])->middleware('auth')->name('manufacturers.edit');
-Route::get('manufacturers/attach-medicine', [MedicineController::class, 'attachMedicine'])->middleware('auth')->name('manufacturers.attachMedicine');
 Route::get('manufacturers/{manufacturer}', [ManufacturerController::class, 'show'])->middleware('auth')->name('manufacturers.show');
+Route::get('manufacturers/{manufacturer}/medicine/attach', [ManufacturerController::class, 'attachMedicineForm'])->middleware('auth')->name('manufacturers.attachMedicineForm');
 
 Route::post('manufacturers', [ManufacturerController::class, 'store'])->middleware('auth')->name('manufacturers.store');
+Route::post('manufacturers/{manufacturer}/medicine', [ManufacturerController::class, 'attachMedicineStore'])->middleware('auth')->name('manufacturers.attachMedicineStore');
 Route::put('manufacturers/{manufacturer}', [ManufacturerController::class, 'update'])->middleware('auth')->name('manufacturers.update');
 Route::delete('manufacturers/{manufacturer}', [ManufacturerController::class, 'destroy'])->middleware('auth')->name('manufacturers.destroy');
 

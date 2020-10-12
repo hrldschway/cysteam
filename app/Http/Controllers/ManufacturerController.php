@@ -7,8 +7,11 @@ use App\Models\Manufacturer;
 use App\Models\Medicine;
 use Illuminate\Http\Request;
 
+use App\Traits\AttachTrait;
+
 class ManufacturerController extends Controller
 {
+    use AttachTrait;
     /**
      * Display a listing of the resource.
      *
@@ -52,9 +55,19 @@ class ManufacturerController extends Controller
      * @param  \App\Models\Manufacturer  $manufacturer
      * @return \Illuminate\Http\Response
      */
-    public function show(Manufacturer $manufacturer)
+    public function show(Request $request, Manufacturer $manufacturer)
     {
-        $medicines = Medicine::all();
+        $searchQuery = $request->get('searchMedicine');
+
+        $medicines = $manufacturer->medicines()
+                ->where(function ($query) use ($searchQuery){
+                    $query->where('name', 'LIKE', '%' . $searchQuery . '%')
+                            ->orWhere('generic_name', 'LIKE', '%' . $searchQuery . '%')
+                            ->orWhere('effects', 'LIKE', '%' . $searchQuery . '%')
+                            ->orWhere('item_price', 'LIKE', '%' . $searchQuery . '%');
+                })->paginate(15);
+
+        $medicines->appends(['searchMedicine' => $searchQuery]);
         return view('manufacturer.show', compact('manufacturer', 'medicines'));
     }
 
@@ -96,8 +109,36 @@ class ManufacturerController extends Controller
         return redirect()->route('manufacturers.index')->withStatus('Manufacturer was deleted!');
     }
 
-    public function attachMedicine()
+    /**
+     * Show the form for attaching a medicine.
+     *
+     * @param Manufacturer $manufacturer
+     * @return void
+     */
+    public function attachMedicineForm(Manufacturer $manufacturer)
     {
-        return view('manufacturers.attach_Medicine');
+        // Get the all medicine
+        $medicines = Medicine::all('id', 'name');
+
+        if(!$medicines->count()) {
+            return redirect()->route('medicines.create')->withStatus('Create a medicine first!');
+        }
+
+        return view('manufacturer.medicine', compact('manufacturer', 'medicines'));
     }
+
+    /**
+     * Store the attached medicine to the database
+     *
+     * @param Request $request
+     * @param Manufacturer $manufacturer
+     * @return void
+     */
+    public function attachMedicineStore(Request $request, Manufacturer $manufacturer)
+    {
+        $this->attach($request, $manufacturer, 'medicine', 'multiple');
+
+        return redirect()->route('manufacturers.show', compact('manufacturer'))->withStatus('Medicine was attached to the manufacturer!');
+    }
+
 }
