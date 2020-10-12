@@ -28,6 +28,7 @@ class AgencyController extends Controller
     public function create()
     {
         $municipalities = Municipality::all('id', 'name');
+
         return view('agency.create', compact('municipalities'));
     }
 
