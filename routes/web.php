@@ -130,12 +130,14 @@ Route::get('inventories', [InventoryController::class, 'index'])->middleware('au
 Route::get('inventories/filterByMedicine/{medicineName}', [InventoryController::class, 'filterByMedicine'])->middleware('auth')->name('inventories.filterByMedicine');
 Route::get('inventories/edit/{inventory}', [InventoryController::class, 'edit'])->middleware('auth')->name('inventories.edit');
 Route::get('inventories/{inventory}', [InventoryController::class, 'show'])->middleware('auth')->name('inventories.show');
-Route::get('inventories/{inventory}/waybill/attach', [InventoryController::class, 'attachWaybillForm'])->middleware('auth')->name('inventories.attachWaybillForm');
+Route::get('inventories/{inventory}/lot/attach', [InventoryController::class, 'attachLotForm'])->middleware('auth')->name('inventories.attachLotForm');
 Route::get('inventories/{inventory}/shelve/attach', [InventoryController::class, 'attachShelveForm'])->middleware('auth')->name('inventories.attachShelveForm');
+Route::get('inventories/{inventory}/waybill/attach', [InventoryController::class, 'attachWaybillForm'])->middleware('auth')->name('inventories.attachWaybillForm');
 
 Route::post('inventories', [InventoryController::class, 'store'])->middleware('auth')->name('inventories.store');
-Route::post('inventories/{inventory}/waybill', [InventoryController::class, 'attachWaybillStore'])->middleware('auth')->name('inventories.attachWaybillStore');
+Route::post('inventories/{inventory}/lot', [InventoryController::class, 'attachLotStore'])->middleware('auth')->name('inventories.attachLotStore');
 Route::post('inventories/{inventory}/shelve', [InventoryController::class, 'attachShelveStore'])->middleware('auth')->name('inventories.attachShelveStore');
+Route::post('inventories/{inventory}/waybill', [InventoryController::class, 'attachWaybillStore'])->middleware('auth')->name('inventories.attachWaybillStore');
 Route::put('inventories/{inventory}', [InventoryController::class, 'update'])->middleware('auth')->name('inventories.update');
 Route::delete('inventories/{inventory}', [InventoryController::class, 'destroy'])->middleware('auth')->name('inventories.destroy');
 
