@@ -9,10 +9,23 @@ class Lot extends Model
 {
     use HasFactory;
 
-    protected $fillable = ['lot_number', 'expiration_date'];
+    /**
+    * Set the fillable columns.
+    *
+    * @var array
+    */
+    protected $fillable = [
+        'lot_number',
+        'expiration_date'
+    ];
 
+    /**
+     * The inventories that belong to the lot.
+     * 
+     * @return void
+     */
     public function inventories()
     {
-        return $this->hasMany(Inventory::class);
+        return $this->belongsToMany(Inventory::class)->withTimestamps();
     }
 }
