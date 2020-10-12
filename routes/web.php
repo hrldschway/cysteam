@@ -74,8 +74,10 @@ Route::get('shelves/create', [ShelveController::class, 'create'])->middleware('a
 Route::get('shelves', [ShelveController::class, 'index'])->middleware('auth')->name('shelves.index');
 Route::get('shelves/edit/{shelve}', [ShelveController::class, 'edit'])->middleware('auth')->name('shelves.edit');
 Route::get('shelves/{shelve}', [ShelveController::class, 'show'])->middleware('auth')->name('shelves.show');
+Route::get('shelves/{shelve}/inventory/attach', [ShelveController::class, 'attachInventoryForm'])->middleware('auth')->name('shelves.attachInventoryForm');
 
 Route::post('shelves', [ShelveController::class, 'store'])->middleware('auth')->name('shelves.store');
+Route::post('shelves/{shelve}/inventory', [ShelveController::class, 'attachInventoryStore'])->middleware('auth')->name('shelves.attachInventoryStore');
 Route::put('shelves/{shelve}', [ShelveController::class, 'update'])->middleware('auth')->name('shelves.update');
 Route::delete('shelves/{shelve}', [ShelveController::class, 'destroy'])->middleware('auth')->name('shelves.destroy');
 

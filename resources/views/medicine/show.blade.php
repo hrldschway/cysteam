@@ -95,9 +95,7 @@
         <x-items-table :items="$labels" :modelName="'Label'" :columns="['name']" :header="['routeText' => 'Attach Label', 'routeName' => 'medicines.attachLabelForm', 'routeParameters' => $medicine->id]"/>
     </div>
     <div class="col-4">
-        {{-- <x-items-table :items="$medicine->suppliers()->paginate(15)" :onlyColumns="['name']" :header="['routeText' => 'Attach Supplier', 'routeName' => 'medicines.attachSupplierForm', 'routeParameters' => $medicine->id]"/> --}}
-
-        {{-- @include('medicine.related.supplier') --}}
+        <x-items-table :items="$suppliers" :modelName="'Supplier'" :columns="['name']" :header="['routeText' => 'Attach Supplier', 'routeName' => 'medicines.attachSupplierForm', 'routeParameters' => $medicine->id]"/>
     </div>
     <div class="col-4">
         <x-items-table :items="$manufacturers" :modelName="'Manufacturer'" :columns="['name']" :header="['routeText' => 'Attach Manufacturer', 'routeName' => 'medicines.attachManufacturerForm', 'routeParameters' => $medicine->id]"/>

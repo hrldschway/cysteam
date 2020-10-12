@@ -48,9 +48,9 @@
 
     <div class="col-md-6">
         <select name="trade_type" class="form-control" id="trade_type">
-                @foreach ($tradeTypes as $tradeType)
-                    <option value="{{ $tradeType }}" {{ (isset($inventory) && $inventory->trade_type == $tradeType ? 'selected' : null) }}>{{ ucwords($tradeType) }}</option>
-                @endforeach
+            @foreach ($tradeTypes as $tradeType)
+                <option value="{{ $tradeType }}" {{ (isset($inventory) && $inventory->trade_type == $tradeType ? 'selected' : null) }}>{{ ucwords($tradeType) }}</option>
+            @endforeach
         </select>
     </div>
 </div>
@@ -87,6 +87,12 @@
     <div class="col-md-6">
         <select name="state" class="form-control" id="state">
                 @foreach ($inventoryStates as $inventoryState)
+
+                    @if($inventoryState == 'Published')
+                        <option value="{{ $inventoryState }}" selected="selected">{{ ucwords($inventoryState) }}</option>
+                        @continue
+                    @endif
+
                     <option value="{{ $inventoryState }}" {{ isset($inventory) && $inventory->state == $inventoryState ? 'selected' : null }}>{{ ucwords($inventoryState) }}</option>
                 @endforeach
         </select>

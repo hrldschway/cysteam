@@ -156,11 +156,8 @@ class InventoryController extends Controller
         // Fill the inventory with the validated data.
         $inventory->fill($request->validated());
 
-        // Find the medicine record with the validated medicine id.
-        $medicine = Medicine::find($request->validated()['medicine']);
-
         // Associate the current user and medicine model then save to the database.
-        $inventory->user()->associate($request->user())->medicine()->associate($medicine)->save();
+        $inventory->user()->associate($request->user())->save();
 
         return redirect()->route('inventories.index')->withStatus('Inventory was updated!');
     }

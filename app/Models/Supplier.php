@@ -41,4 +41,14 @@ class Supplier extends Model
     {
         return $this->hasMany(PurchaseOrderItem::class);
     }
+
+    /**
+     * The medicines that belongs to supplier.
+     * 
+     * @return void
+     */
+    public function medicines()
+    {
+        return $this->belongsToMany(Medicine::class)->withTimestamps();
+    }
 }

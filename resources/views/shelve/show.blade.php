@@ -52,5 +52,12 @@
     </div>
 </div>
 <!--end::Card-->
+<div class="row">
+    <div class="col-sm-12">
+        {{-- Items Table --}}
+        <x-items-table :items="$inventories" :modelName="'Inventory'" :columns="['medicine:name']" :actionLinks="['none']" :header="['routeName' => 'shelves.attachInventoryForm', 'routeParameters' => $shelve->id, 'routeText' => 'Attach Inventory']" :actionLinks="['show']" :showLink="['route' => 'inventories.show', 'parameters' => 'id']"/>
+        {{-- Items Table --}}
+    </div>
+</div>
 @endsection
 
