@@ -43,7 +43,7 @@ class ItemsTable extends Component
      */
     public function header() {
         return array_replace([
-            'cardTitle' => class_basename($this->items->first()),
+            'cardTitle' => isset($this->modelName) ? ucwords(preg_replace('/(?<!\ )[A-Z]/', ' $0', lcfirst($this->modelName))) : class_basename($this->items->first()),
             'routeName' => Str::plural(lcfirst($this->modelName)) . '.create',
             'routeParameters' => [],
             'routeText' => 'New Record',

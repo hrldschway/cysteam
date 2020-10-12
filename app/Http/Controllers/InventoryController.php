@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Inventory;
+use App\Models\Lot;
 use App\Models\Medicine;
 use App\Models\Shelve;
 use App\Models\Waybill;
@@ -100,14 +101,8 @@ class InventoryController extends Controller
      */
     public function show(Request $request, Inventory $inventory)
     {
-        $waybills = $inventory->waybills()
-            ->where('transaction_number', 'LIKE', '%' . $request->get('searchWaybill') . '%')
-            ->orWhere('shipper', 'LIKE', '%' . $request->get('searchWaybill') . '%')
-            ->orWhere('carrier', 'LIKE', '%' . $request->get('searchWaybill') . '%')
-            ->orWhere('consignee', 'LIKE', '%' . $request->get('searchWaybill') . '%')
-            ->paginate(15);
 
-        $waybills->appends(['searchWaybill' => $request->get('searchWaybill')]);
+        $waybills = $inventory->waybills;
 
         $shelves = $inventory->shelves()
         ->where('name', 'LIKE', '%' . $request->get('searchShelve') . '%')
@@ -115,7 +110,15 @@ class InventoryController extends Controller
 
         $shelves->appends(['searchShelve' => $request->get('searchShelve')]);
 
-        return view('inventory.show', compact('inventory', 'waybills', 'shelves'));
+        $lots = $inventory->lots()
+            ->where(function($query) use($request) {
+                $query->where('lot_number', 'LIKE', '%' . $request->get('searchLot') . '%')
+                ->orWhere('expiration_date', 'LIKE', '%' . $request->get('searchLot') . '%');
+            })->paginate(15);
+
+        $lots->appends(['searchLot' => $request->get('searchLot')]);
+
+        return view('inventory.show', compact('inventory', 'waybills', 'shelves', 'lots'));
     }
 
     /**
@@ -222,20 +225,47 @@ class InventoryController extends Controller
     {
         $this->attach($request, $inventory, 'waybill', 'single');
 
-        return redirect()->route('inventories.show', compact('inventory'))->withStatus('Waybill was attached to the inventory!');
+        return redirect()->route(($request->submit === 'Add' ? 'inventories.show' : 'inventories.attachWaybillForm'), compact('inventory'), compact('inventory'))->withStatus('Waybill was attached to the inventory!');
     }
 
     /**
      * Attach the validated shelve to the database
      *
      * @param Request $request
-     * @param Inventory $inventory
+     * @param \App\Models\Inventory $inventory
      * @return void
      */
     public function attachShelveStore(Request $request, Inventory $inventory)
     {
         $this->attach($request, $inventory, 'shelve', 'multiple');
 
-        return redirect()->route('inventories.show', compact('inventory'))->withStatus('Shelve was attached to the inventory!');
+        return redirect()->route(($request->submit === 'Add' ? 'inventories.show' : 'inventories.attachShelveForm'), compact('inventory'))->withStatus('Shelve was attached to the inventory!');
+    }
+
+    /**
+     * Show the form for attaching the lot to inventory.
+     * 
+     * @param \App\Models\Inventory $inventory
+     * @return void
+     */
+    public function attachLotForm(Inventory $inventory)
+    {
+        $lots = Lot::all('id', 'lot_number as name');
+
+        return view('inventory.lot', compact('inventory', 'lots'));
+    }
+
+    /**
+     * Store the attached lot to the database.
+     * 
+     * @param Request $request
+     * @param \App\Models\Inventory $inventory
+     * @return void
+     */
+    public function attachLotStore(Request $request, Inventory $inventory)
+    {
+        $this->attach($request, $inventory, 'Lot', 'single');
+
+        return redirect()->route(($request->submit === 'Add' ? 'inventories.show' : 'inventories.attachLotForm'), compact('inventory'))->withStatus('Lot was attached to the inventory!');
     }
 }
