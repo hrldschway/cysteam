@@ -19,16 +19,18 @@ trait AttachTrait
      */
     public function attach(Request $request, $currentModel, $relatedModelName = '', $attachMode = 'single')
     {
-        $relationship = Str::plural($relatedModelName);
+        $relationship = lcfirst(Str::plural($relatedModelName));
+
+        $relatedModelName = strtolower(preg_replace('/(?<!\ )[A-Z]/', '_$0', lcfirst($relatedModelName)));
 
         $validatedData = Validator::make($request->all(), [
             $relatedModelName => [
                 'bail',
                 'required',
-                'exists:' . Str::plural($relatedModelName) . ',id',
+                'exists:' . strtolower(Str::plural(preg_replace('/(?<!\ )[A-Z]/', '_$0', $relationship))) . ',id',
                 function ($attribute, $value, $fail) use($currentModel, $relationship) {
                     if ($currentModel->$relationship->contains($value)) {
-                        $fail(ucwords($attribute) . ' is already attached. Select another.');
+                        $fail(ucfirst(str_replace('_', ' ', $attribute)) . ' is already attached. Select another.');
                     }
                 },
             ],
