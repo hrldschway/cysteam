@@ -39,4 +39,14 @@ class PurchaseOrder extends Model
     {
         return $this->hasMany(PurchaseOrderItem::class);
     }
+
+    /**
+     * The agency projects that belong to the purchase order.
+     * 
+     * @return void
+     */
+    public function agencyProjects()
+    {
+        return $this->belongsToMany(AgencyProject::class);
+    }
 }

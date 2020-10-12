@@ -207,13 +207,15 @@ Route::delete('waybills/{waybill}', [WaybillController::class, 'destroy'])->midd
 // Agency Projects Routes
 Route::get('agency-projects/create', [AgencyProjectController::class, 'create'])->middleware('auth')->name('agencyProjects.create');
 Route::get('agency-projects', [AgencyProjectController::class, 'index'])->middleware('auth')->name('agencyProjects.index');
-Route::get('agency-projects/edit/{agency_project}', [AgencyProjectController::class, 'edit'])->middleware('auth')->name('agencyProjects.edit');
+Route::get('agency-projects/edit/{agencyProject}', [AgencyProjectController::class, 'edit'])->middleware('auth')->name('agencyProjects.edit');
 Route::get('agency-projects/addPurchaseOrder', [MedicineController::class, 'addPurchaseOrder'])->middleware('auth')->name('agencyProjects.addPurchaseOrder');
-Route::get('agency-projects/{agency_project}', [AgencyProjectController::class, 'show'])->middleware('auth')->name('agencyProjects.show');
+Route::get('agency-projects/{agencyProject}', [AgencyProjectController::class, 'show'])->middleware('auth')->name('agencyProjects.show');
+Route::get('agency-projects/{agencyProject}/purchase-order/attach', [AgencyProjectController::class, 'attachPurchaseOrderForm'])->middleware('auth')->name('agencyProjects.attachPurchaseOrderForm');
 
 Route::post('agency-projects', [AgencyProjectController::class, 'store'])->middleware('auth')->name('agencyProjects.store');
-Route::put('agency-projects/{agency_project}', [AgencyProjectController::class, 'update'])->middleware('auth')->name('agencyProjects.update');
-Route::delete('agency-projects/{agency_project}', [AgencyProjectController::class, 'destroy'])->middleware('auth')->name('agencyProjects.destroy');
+Route::post('agency-projects/{agencyProject}/purchase-order', [AgencyProjectController::class, 'attachPurchaseOrderStore'])->middleware('auth')->name('agencyProjects.attachPurchaseOrderStore');
+Route::put('agency-projects/{agencyProject}', [AgencyProjectController::class, 'update'])->middleware('auth')->name('agencyProjects.update');
+Route::delete('agency-projects/{agencyProject}', [AgencyProjectController::class, 'destroy'])->middleware('auth')->name('agencyProjects.destroy');
 
 // Package Routes
 Route::get('packages/create', [PackageController::class, 'create'])->middleware('auth')->name('packages.create');

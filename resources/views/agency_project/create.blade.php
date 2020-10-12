@@ -11,7 +11,7 @@
             </div>
 
             <div class="card-body">
-                <form method="POST" action="{{ route('agency_projects.store') }}">
+                <form method="POST" action="{{ route('agencyProjects.store') }}">
                     @csrf
                     @include('agency_project._form')
 

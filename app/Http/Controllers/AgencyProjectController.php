@@ -5,13 +5,16 @@ namespace App\Http\Controllers;
 use App\Models\AgencyProject;
 use App\Models\Agency;
 use App\Models\PurchaseOrder;
-use Illuminate\Http\Request;
 use App\Enums\ProjectState;
 use App\Enums\ModeOfPayment;
 use App\Http\Requests\AgencyProjectRequest;
+use App\Traits\AttachTrait;
+use Illuminate\Http\Request;
 
 class AgencyProjectController extends Controller
 {
+    use AttachTrait;
+
     /**
      * Display a listing of the resource.
      *
@@ -26,6 +29,7 @@ class AgencyProjectController extends Controller
         ->orWhere('contact_number', 'LIKE', '%' . $request->get('searchAgencyProject') . '%')->paginate(15);
 
         $agencyProjects->appends(['searchAgencyProject' => $request->get('searchAgencyProject')]);
+        
         return view('agency_project.index', compact('agencyProjects'));
     }
 
@@ -54,7 +58,7 @@ class AgencyProjectController extends Controller
         $agencyProject = new AgencyProject($request->validated());
         $agencyProject->save();
 
-        return redirect()->route('agency_projects.index')->withStatus('Agency Project was added!');
+        return redirect()->route('agencyProjects.index')->withStatus('Agency Project was added!');
     }
 
     /**
@@ -63,9 +67,19 @@ class AgencyProjectController extends Controller
      * @param  \App\Models\AgencyProject  $agencyProject
      * @return \Illuminate\Http\Response
      */
-    public function show(AgencyProject $agencyProject)
+    public function show(Request $request, AgencyProject $agencyProject)
     {
-        $purchaseOrders = PurchaseOrder::all();
+        $searchQuery = $request->get('searchPurchaseOrder');
+
+        $purchaseOrders = $agencyProject->purchaseOrders()
+            ->where(function($query) use($searchQuery) {
+                $query->where('name', 'LIKE', '%' . $searchQuery . '%')
+                      ->orWhere('description', 'LIKE', '%' . $searchQuery . '%')
+                      ->orWhere('state', 'LIKE', '%' . $searchQuery . '%');
+            })->paginate(15);
+
+        $purchaseOrders->appends(['searchPurchaseOrder' => $searchQuery]);
+
         return view('agency_project.show', compact('agencyProject', 'purchaseOrders'));
     }
 
@@ -95,7 +109,7 @@ class AgencyProjectController extends Controller
     {
         $agencyProject->fill($request->validated())->save();
 
-        return redirect()->route('agency_projects.index')->withStatus('Agency Project was updated!');
+        return redirect()->route('agencyProjects.index')->withStatus('Agency Project was updated!');
     }
 
     /**
@@ -107,11 +121,35 @@ class AgencyProjectController extends Controller
     public function destroy(AgencyProject $agencyProject)
     {
         $agencyProject->delete();
-        return redirect()->route('agency_projects.index')->withStatus('Agency Project was deleted!');
+
+        return redirect()->route('agencyProjects.index')->withStatus('Agency Project was deleted!');
     }
 
-    public function addPurhaseOrder()
+    /**
+     * Show the form for attaching purchase order.
+     * 
+     * @param  \App\Models\AgencyProject  $agencyProject
+     * @return \Illuminate\Http\Response
+     */
+    public function attachPurchaseOrderForm(AgencyProject $agencyProject)
     {
-        return view('agency_project.addPurchaseOrder');
+        // Get all purchase order.
+        $purchaseOrders = PurchaseOrder::all('id', 'name');
+
+        return view('agency_project.purchase_order', compact('agencyProject', 'purchaseOrders'));
+    }
+
+    /**
+     * Store the attached purchase order to the database.
+     * 
+     * @param  \Illuminate\Http\Request
+     * @param  \App\Models\AgencyProject $agencyProject
+     * @return \Illuminate\Http\Response
+     */
+    public function attachPurchaseOrderStore(Request $request, AgencyProject $agencyProject)
+    {
+        $attached = $this->attach($request, $agencyProject, 'PurchaseOrder', 'multiple');
+
+        return redirect()->route('agencyProjects.show', compact('agencyProject'))->withStatus('Purchase order was attached to the agency project!');
     }
 }
