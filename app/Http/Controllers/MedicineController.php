@@ -64,15 +64,18 @@ class MedicineController extends Controller
      */
     public function show(Request $request, Medicine $medicine)
     {
-        $inventories = $medicine->inventories()
-            ->where('purchase_price', 'LIKE', '%' . $request->get('searchInventory') . '%')
-            ->orWhere('cost_price', 'LIKE', '%' . $request->get('searchInventory') . '%')
-            ->orWhere('quantity', 'LIKE', '%' . $request->get('searchInventory') . '%')
-            ->orWhere('trade_type', 'LIKE', '%' . $request->get('searchInventory') . '%')
-            ->orWhere('warehouse', 'LIKE', '%' . $request->get('searchInventory') . '%')
-            ->paginate(15);
+        $searchInventory = $request->get('searchInventory');
 
-        $inventories->appends(['searchInventory' => $request->get('searchInventory')]);
+        $inventories = $medicine->inventories()
+                    ->where(function ($query) use ($searchInventory){
+                        $query->where('purchase_price', 'LIKE', '%' . $searchInventory . '%')
+                                ->orWhere('cost_price', 'LIKE', '%' . $searchInventory . '%')
+                                ->orWhere('quantity', 'LIKE', '%' . $searchInventory . '%')
+                                ->orWhere('trade_type', 'LIKE', '%' . $searchInventory . '%')
+                                ->orWhere('warehouse', 'LIKE', '%' . $searchInventory . '%');
+                    })->paginate(15);
+
+        $inventories->appends(['searchInventory' => $searchInventory]);
 
         $labels = $medicine->labels()
             ->select('id', 'name')
