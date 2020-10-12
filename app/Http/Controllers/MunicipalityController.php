@@ -41,6 +41,7 @@ class MunicipalityController extends Controller
     public function store(MunicipalityRequest $request)
     {
         $municipality = new Municipality($request->validated());
+
         $municipality->save();
 
         return redirect()->route('municipalities.index')->withStatus('Municipality was added!');
@@ -52,10 +53,19 @@ class MunicipalityController extends Controller
      * @param  \App\Models\Municipality  $municipality
      * @return \Illuminate\Http\Response
      */
-    public function show(Municipality $municipality)
+    public function show(Request $request, Municipality $municipality)
     {
-        $agencyProjects = AgencyProject::all();
-        return view('municipality.show', compact('municipality', 'agencyProjects'));
+        $searchAgency = $request->get('searchAgency');
+
+        $agencies = $municipality->agencies()
+            ->where(function($query) use($searchAgency) {
+                $query->where('name', 'LIKE', '%' . $searchAgency . '%')
+                      ->orWhere('address', 'LIKE', '%' . $searchAgency . '%');
+            })->paginate(15);
+
+        $agencies->appends(['searchAgency' => $searchAgency]);
+
+        return view('municipality.show', compact('municipality', 'agencies'));
     }
 
     /**
