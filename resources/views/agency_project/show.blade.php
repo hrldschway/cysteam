@@ -12,11 +12,11 @@
         </div>
         <div class="card-toolbar">
             <!--begin::Button-->
-            <a href="{{ route('agency_projects.edit', $agencyProject->id) }}" class="btn btn-primary font-weight-bolder m-2">
+            <a href="{{ route('agencyProjects.edit', $agencyProject->id) }}" class="btn btn-primary font-weight-bolder m-2">
                 <i class="icon-xl la la-pencil" text-success mr-5></i> 
             </a> 
 
-            <form class="d-inline" action="{{ route('agency_projects.destroy', $agencyProject->id)}}" method="post">
+            <form class="d-inline" action="{{ route('agencyProjects.destroy', $agencyProject->id)}}" method="post">
                 @csrf
                 @method('DELETE')
                 <button class="btn btn-danger font-weight-bolder m-2"
@@ -90,6 +90,15 @@
 
                             <tr>
                                 <td style="width: 25%;">
+                                    <span class="text-muted"> Project Activity</span>
+                                </td>
+                                <td>
+                                    {{ $agencyProject->project_activity }} 
+                                </td>
+                            </tr>
+
+                            <tr>
+                                <td style="width: 25%;">
                                     <span class="text-muted"> Project State</span>
                                 </td>
                                 <td>
@@ -115,5 +124,9 @@
     </div>
 </div>
 <!--end::Card-->
-@include ('agency_project.related.purchase_order')
+
+{{-- Purchase Order Items Table --}}
+<x-items-table :items="$purchaseOrders" :modelName="'PurchaseOrder'" :columns="['name', 'description', 'state']" :header="['routeName' => 'agencyProjects.attachPurchaseOrderForm', 'routeParameters' => $agencyProject->id, 'routeText' => 'Attach Purchase Order']" :actionLinks="['show']" />
+{{-- Purchase Order Items Table --}}
+
 @endsection
