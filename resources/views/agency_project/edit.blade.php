@@ -12,7 +12,7 @@
                 </div>
 
                 <div class="card-body">
-                    <form method="POST" action="{{ route('agency_projects.update', $agencyProject->id) }}">
+                    <form method="POST" action="{{ route('agencyProjects.update', $agencyProject->id) }}">
                         @csrf
                         @method('PUT')
                         @include('agency_project._form')
