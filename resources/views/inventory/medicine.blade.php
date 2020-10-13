@@ -1,6 +1,6 @@
 @extends('layouts.admin')
 
-@section('title', 'Inventories of ')
+@section('title', 'Inventories of ' . $medicine->name)
 
 @section('content')
 
@@ -9,5 +9,4 @@
 {{-- Items Table --}}
 
 @endsection
-
 
