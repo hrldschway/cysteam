@@ -127,7 +127,7 @@ Route::delete('agencies/{agency}', [AgencyController::class, 'destroy'])->middle
 // Inventory Routes
 Route::get('inventories/create', [InventoryController::class, 'create'])->middleware('auth')->name('inventories.create');
 Route::get('inventories', [InventoryController::class, 'index'])->middleware('auth')->name('inventories.index');
-Route::get('inventories/filterByMedicine/{medicineName}', [InventoryController::class, 'filterByMedicine'])->middleware('auth')->name('inventories.filterByMedicine');
+Route::get('inventories/medicine/{medicine}', [InventoryController::class, 'medicine'])->middleware('auth')->name('inventories.medicine');
 Route::get('inventories/edit/{inventory}', [InventoryController::class, 'edit'])->middleware('auth')->name('inventories.edit');
 Route::get('inventories/{inventory}', [InventoryController::class, 'show'])->middleware('auth')->name('inventories.show');
 Route::get('inventories/{inventory}/lot/attach', [InventoryController::class, 'attachLotForm'])->middleware('auth')->name('inventories.attachLotForm');
