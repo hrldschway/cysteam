@@ -7,7 +7,10 @@ use App\Models\Medicine;
 use App\Models\PurchaseOrder;
 use App\Models\PurchaseOrderItem;
 use App\Http\Requests\PurchaseOrderItemRequest;
+use Illuminate\Auth\Events\Validated;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Validator;
+use Symfony\Component\Console\Input\Input;
 
 class PurchaseOrderItemController extends Controller
 {
@@ -38,6 +41,19 @@ class PurchaseOrderItemController extends Controller
      */
     public function store(PurchaseOrderItemRequest $request, PurchaseOrder $purchaseOrder)
     {
+        // to improve validation
+        $purchaseOrderItem = $purchaseOrder->purchaseOrderItems()
+        ->where('medicine_id',$request->get('medicine_id'))->count();
+        // dd($purchaseOrderItem);
+
+        $validator = Validator::make($purchaseOrder);
+        
+        $validator->after(function ($validator) {
+            if ($this->somethingElseIsInvalid()) {
+                $validator->errors()->add('medicine_id', 'Medicine is already selected!');
+            }
+        });
+
         $purchaseOrderItem = new PurchaseOrderItem($request->validated());
 
         $purchaseOrderItem->purchaseOrder()->associate($purchaseOrder)->save();

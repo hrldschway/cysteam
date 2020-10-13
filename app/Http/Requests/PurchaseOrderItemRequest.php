@@ -5,6 +5,7 @@ namespace App\Http\Requests;
 use App\Enums\PurchaseOrderItemState;
 use BenSampo\Enum\Rules\EnumValue;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 
 class PurchaseOrderItemRequest extends FormRequest
 {
@@ -18,7 +19,8 @@ class PurchaseOrderItemRequest extends FormRequest
         return [
             'quantity' => ['bail', 'required', 'numeric'],
             'price' => ['bail', 'required', 'numeric'],
-            'medicine_id' => ['bail', 'required', 'exists:medicines,id'],
+            'medicine_id' => ['bail', 'required', 'exists:medicines,id'
+            ],
             'supplier_id' => ['bail', 'required', 'exists:suppliers,id'],
             'state' => [
                 'required',
