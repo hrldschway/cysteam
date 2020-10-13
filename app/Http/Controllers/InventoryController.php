@@ -36,21 +36,19 @@ class InventoryController extends Controller
         return view('inventory.index', compact('inventories'));
     }
 
-    public function filterByMedicine(Request $request, $medicineName)
+    public function medicine(Request $request, Medicine $medicine)
     {
-        $inventories = Inventory::where('purchase_price', 'LIKE', $request->get('searchInventory'))
-            ->orWhere('cost_price', 'LIKE', $request->get('searchInventory'))
-            ->orWhere('quantity', 'LIKE', $request->get('searchInventory'))
-            ->orWhere('trade_type', 'LIKE', $request->get('searchInventory'))
-            ->orWhere('purchase_date', 'LIKE', $request->get('searchInventory'))
-            ->whereHas('medicine', function($query) use($medicineName) {
-                $query->where('name', 'LIKE', '%' . $medicineName . '%');
-            })
-            ->paginate(15);
+        $searchInventory = $request->get('searchInventory');
 
-        $inventories->appends(['searchInventory' => $request->get('searchInventory')]);
+        $inventories = $medicine->inventories()
+            ->where(function($query) use($searchInventory) {
+                $query->where('purchase_price', 'LIKE', '%' . $searchInventory . '%')
+                    ->orWhere('cost_price', 'LIKE', '%' . $searchInventory . '%')
+                    ->orWhere('quantity', 'LIKE', '%' . $searchInventory . '%')
+                    ->orWhere('warehouse', 'LIKE', '%' . $searchInventory . '%');
+            })->paginate(15);
 
-        return view('inventory.filterByMedicine', compact('inventories'));
+        return view('inventory.medicine', compact('medicine', 'inventories'));
     }
 
     /**
