@@ -92,7 +92,7 @@
                                         @endforeach
 
                                         @if(count($actionLinks) && !in_array('none', $actionLinks))
-                                        <td class="text-center">
+                                        <td class="text-right">
                                             @if(in_array('show', $actionLinks))
                                                 @if(count($showLink))
                                                     <a href="{{ route($showLink['route'], (strpos($showLink['parameters'], ':') ? $item->{strtok($showLink['parameters'], ':')}->{str_replace(':', '', strrchr($showLink['parameters'], ':'))} : $item->{$showLink['parameters']})) }}"
