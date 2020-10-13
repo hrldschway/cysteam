@@ -72,4 +72,9 @@ class Medicine extends Model
         return $this->belongsToMany(Supplier::class)->withTimestamps();
     }
 
+    public function purchaseOrderItem()
+    {
+        return $this->hasOne(PurchaseOrderItem::class);
+    }
+
 }
