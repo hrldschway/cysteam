@@ -23,14 +23,14 @@ class AgencyProjectController extends Controller
      */
     public function index(Request $request)
     {
-        $agencyProjects = AgencyProject::whereHas('agency', function ($query) use($request) {
+        $agencyProjects = AgencyProject::whereHas('agency', function ($query) use ($request) {
             $query->where('name', 'LIKE', '%' . $request->get('searchAgencyProject') . '%');
         })->orWhere('name', 'LIKE', '%' . $request->get('searchAgencyProject') . '%')
-        ->orWhere('contact_person', 'LIKE', '%' . $request->get('searchAgencyProject') . '%')
-        ->orWhere('contact_number', 'LIKE', '%' . $request->get('searchAgencyProject') . '%')->paginate(15);
+            ->orWhere('contact_person', 'LIKE', '%' . $request->get('searchAgencyProject') . '%')
+            ->orWhere('contact_number', 'LIKE', '%' . $request->get('searchAgencyProject') . '%')->paginate(15);
 
         $agencyProjects->appends(['searchAgencyProject' => $request->get('searchAgencyProject')]);
-        
+
         return view('agency_project.index', compact('agencyProjects'));
     }
 
@@ -59,7 +59,7 @@ class AgencyProjectController extends Controller
     public function store(AgencyProjectRequest $request)
     {
         $agencyProject = new AgencyProject($request->validated());
-        
+
         $agencyProject->save();
 
         return redirect()->route('agencyProjects.index')->withStatus('Agency Project was added!');
@@ -76,10 +76,10 @@ class AgencyProjectController extends Controller
         $searchQuery = $request->get('searchPurchaseOrder');
 
         $purchaseOrders = $agencyProject->purchaseOrders()
-            ->where(function($query) use($searchQuery) {
+            ->where(function ($query) use ($searchQuery) {
                 $query->where('name', 'LIKE', '%' . $searchQuery . '%')
-                      ->orWhere('description', 'LIKE', '%' . $searchQuery . '%')
-                      ->orWhere('state', 'LIKE', '%' . $searchQuery . '%');
+                    ->orWhere('description', 'LIKE', '%' . $searchQuery . '%')
+                    ->orWhere('state', 'LIKE', '%' . $searchQuery . '%');
             })->paginate(15);
 
         $purchaseOrders->appends(['searchPurchaseOrder' => $searchQuery]);
@@ -157,6 +157,20 @@ class AgencyProjectController extends Controller
         $attached = $this->attach($request, $agencyProject, 'PurchaseOrder', 'multiple');
 
         return redirect()->route('agencyProjects.show', compact('agencyProject'))->withStatus('Purchase order was attached to the agency project!');
+    }
+
+    /**
+     * Detach the purchase order to the agency project.
+     * 
+     * @param AgencyProject $agencyProject
+     * @param PurchaseOrder $purchaseOrder
+     * @return void
+     */
+    public function detachPurchaseOrder(AgencyProject $agencyProject, PurchaseOrder $purchaseOrder)
+    {
+        $this->detach($agencyProject, $purchaseOrder);
+
+        return redirect()->route('agencyProjects.show', compact('agencyProject'))->withStatus('Purchase order was detached to the agency project!');
     }
 
     /**

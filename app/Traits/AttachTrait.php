@@ -28,7 +28,7 @@ trait AttachTrait
                 'bail',
                 'required',
                 'exists:' . strtolower(Str::plural(preg_replace('/(?<!\ )[A-Z]/', '_$0', $relationship))) . ',id',
-                function ($attribute, $value, $fail) use($currentModel, $relationship) {
+                function ($attribute, $value, $fail) use ($currentModel, $relationship) {
                     if ($currentModel->$relationship->contains($value)) {
                         $fail(ucfirst(str_replace('_', ' ', $attribute)) . ' is already attached. Select another.');
                     }
@@ -41,5 +41,12 @@ trait AttachTrait
         } elseif ($attachMode == 'multiple') {
             $currentModel->$relationship()->attach($validatedData["{$relatedModelName}"]);
         }
+    }
+
+    public function detach($currentModel, $relatedModel)
+    {
+        $relationship = lcfirst(Str::plural(class_basename($relatedModel)));
+
+        $currentModel->$relationship()->detach($relatedModel);
     }
 }

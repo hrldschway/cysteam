@@ -26,7 +26,7 @@ class InventoryController extends Controller
     public function index(Request $request)
     {
         $inventories = Inventory::select('medicine_id')->selectRaw('sum(quantity) as quantity')
-            ->whereHas('medicine', function($query) use($request) {
+            ->whereHas('medicine', function ($query) use ($request) {
                 $query->where('name', 'LIKE', '%' . $request->get('searchInventory') . '%');
             })
             ->groupBy('medicine_id')->paginate(15);
@@ -41,7 +41,7 @@ class InventoryController extends Controller
         $searchInventory = $request->get('searchInventory');
 
         $inventories = $medicine->inventories()
-            ->where(function($query) use($searchInventory) {
+            ->where(function ($query) use ($searchInventory) {
                 $query->where('purchase_price', 'LIKE', '%' . $searchInventory . '%')
                     ->orWhere('cost_price', 'LIKE', '%' . $searchInventory . '%')
                     ->orWhere('quantity', 'LIKE', '%' . $searchInventory . '%')
@@ -103,15 +103,15 @@ class InventoryController extends Controller
         $waybills = $inventory->waybills;
 
         $shelves = $inventory->shelves()
-        ->where('name', 'LIKE', '%' . $request->get('searchShelve') . '%')
-        ->paginate(15);
+            ->where('name', 'LIKE', '%' . $request->get('searchShelve') . '%')
+            ->paginate(15);
 
         $shelves->appends(['searchShelve' => $request->get('searchShelve')]);
 
         $lots = $inventory->lots()
-            ->where(function($query) use($request) {
+            ->where(function ($query) use ($request) {
                 $query->where('lot_number', 'LIKE', '%' . $request->get('searchLot') . '%')
-                ->orWhere('expiration_date', 'LIKE', '%' . $request->get('searchLot') . '%');
+                    ->orWhere('expiration_date', 'LIKE', '%' . $request->get('searchLot') . '%');
             })->paginate(15);
 
         $lots->appends(['searchLot' => $request->get('searchLot')]);
@@ -187,7 +187,7 @@ class InventoryController extends Controller
         // Get all waybills.
         $waybills = Waybill::select('id')->selectRaw("CONCAT(transaction_number, ' - ', consignee) as name")->get();
 
-        if(!$waybills->count()) {
+        if (!$waybills->count()) {
             return redirect()->route('waybills.create')->withStatus('Create a waybill first!');
         }
 
@@ -205,7 +205,7 @@ class InventoryController extends Controller
         // Get all shelves.
         $shelves = Shelve::all('id', 'name');
 
-        if(!$shelves->count()) {
+        if (!$shelves->count()) {
             return redirect()->route('shelves.create')->withStatus('Create a shelve first!');
         }
 
@@ -223,7 +223,21 @@ class InventoryController extends Controller
     {
         $this->attach($request, $inventory, 'waybill', 'single');
 
-        return redirect()->route(($request->submit === 'Add' ? 'inventories.show' : 'inventories.attachWaybillForm'), compact('inventory'), compact('inventory'))->withStatus('Waybill was attached to the inventory!');
+        return redirect()->route(($request->submit === 'Add' ? 'inventories.show' : 'inventories.attachWaybillForm'), compact('inventory'))->withStatus('Waybill was attached to the inventory!');
+    }
+
+    /**
+     * Detach the waybill to the inventory.
+     * 
+     * @param Request $request
+     * @param Inventory $inventory
+     * @return void
+     */
+    public function detachWaybill(Inventory $inventory, Waybill $waybill)
+    {
+        $this->detach($inventory, $waybill);
+
+        return redirect()->route('inventories.show', compact('inventory'))->withStatus('Waybill was detached to the inventory!');
     }
 
     /**
@@ -238,6 +252,20 @@ class InventoryController extends Controller
         $this->attach($request, $inventory, 'shelve', 'multiple');
 
         return redirect()->route(($request->submit === 'Add' ? 'inventories.show' : 'inventories.attachShelveForm'), compact('inventory'))->withStatus('Shelve was attached to the inventory!');
+    }
+
+    /**
+     * Detach the shelve to the inventory.
+     * 
+     * @param Request $request
+     * @param Inventory $inventory
+     * @return void
+     */
+    public function detachShelve(Inventory $inventory, Shelve $shelve)
+    {
+        $this->detach($inventory, $shelve);
+
+        return redirect()->route('inventories.show', compact('inventory'))->withStatus('Shelve was detached to the inventory!');
     }
 
     /**
@@ -265,5 +293,20 @@ class InventoryController extends Controller
         $this->attach($request, $inventory, 'Lot', 'single');
 
         return redirect()->route(($request->submit === 'Add' ? 'inventories.show' : 'inventories.attachLotForm'), compact('inventory'))->withStatus('Lot was attached to the inventory!');
+    }
+
+    /**
+     * Detach the lot to the inventory.
+     * 
+     * @param Request $request
+     * @param \App\Models\Inventory $inventory
+     * @param \App\Models\Lot $lot
+     * @return void
+     */
+    public function detachLot(Inventory $inventory, Lot $lot)
+    {
+        $this->detach($inventory, $lot);
+
+        return redirect()->route('inventories.show', compact('inventory'))->withStatus('Lot was detached to the inventory!');
     }
 }

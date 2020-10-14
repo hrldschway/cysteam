@@ -68,6 +68,9 @@ Route::post('medicines/{medicine}/supplier', [MedicineController::class, 'attach
 Route::post('medicines/{medicine}/manufacturer', [MedicineController::class, 'attachManufacturerStore'])->middleware('auth')->name('medicines.attachManufacturerStore');
 Route::put('medicines/{medicine}', [MedicineController::class, 'update'])->middleware('auth')->name('medicines.update');
 Route::delete('medicines/{medicine}', [MedicineController::class, 'destroy'])->middleware('auth')->name('medicines.destroy');
+Route::delete('medicines/{medicine}/label/{label}/detach', [MedicineController::class, 'detachLabel'])->middleware('auth')->name('medicines.detachLabel');
+Route::delete('medicines/{medicine}/supplier/{supplier}/detach', [MedicineController::class, 'detachSupplier'])->middleware('auth')->name('medicines.detachSupplier');
+Route::delete('medicines/{medicine}/manufacturer/{manufacturer}/detach', [MedicineController::class, 'detachManufacturer'])->middleware('auth')->name('medicines.detachManufacturer');
 
 // Shelve Routes
 Route::get('shelves/create', [ShelveController::class, 'create'])->middleware('auth')->name('shelves.create');
@@ -80,6 +83,7 @@ Route::post('shelves', [ShelveController::class, 'store'])->middleware('auth')->
 Route::post('shelves/{shelve}/inventory', [ShelveController::class, 'attachInventoryStore'])->middleware('auth')->name('shelves.attachInventoryStore');
 Route::put('shelves/{shelve}', [ShelveController::class, 'update'])->middleware('auth')->name('shelves.update');
 Route::delete('shelves/{shelve}', [ShelveController::class, 'destroy'])->middleware('auth')->name('shelves.destroy');
+Route::delete('shelves/{shelve}/inventory/{inventory}/detach', [ShelveController::class, 'detachInventory'])->middleware('auth')->name('shelves.detachInventory');
 
 // Manufacturer Routes
 Route::get('manufacturers/create', [ManufacturerController::class, 'create'])->middleware('auth')->name('manufacturers.create');
@@ -92,6 +96,7 @@ Route::post('manufacturers', [ManufacturerController::class, 'store'])->middlewa
 Route::post('manufacturers/{manufacturer}/medicine', [ManufacturerController::class, 'attachMedicineStore'])->middleware('auth')->name('manufacturers.attachMedicineStore');
 Route::put('manufacturers/{manufacturer}', [ManufacturerController::class, 'update'])->middleware('auth')->name('manufacturers.update');
 Route::delete('manufacturers/{manufacturer}', [ManufacturerController::class, 'destroy'])->middleware('auth')->name('manufacturers.destroy');
+Route::delete('manufacturers/{manufacturer}/medicine/{medicine}/detach', [ManufacturerController::class, 'detachMedicine'])->middleware('auth')->name('manufacturers.detachMedicine');
 
 // Customer Routes
 Route::get('customers/create', [CustomerController::class, 'create'])->middleware('auth')->name('customers.create');
@@ -140,6 +145,10 @@ Route::post('inventories/{inventory}/shelve', [InventoryController::class, 'atta
 Route::post('inventories/{inventory}/waybill', [InventoryController::class, 'attachWaybillStore'])->middleware('auth')->name('inventories.attachWaybillStore');
 Route::put('inventories/{inventory}', [InventoryController::class, 'update'])->middleware('auth')->name('inventories.update');
 Route::delete('inventories/{inventory}', [InventoryController::class, 'destroy'])->middleware('auth')->name('inventories.destroy');
+Route::delete('inventories/{inventory}/lot/{lot}/detach', [InventoryController::class, 'detachLot'])->middleware('auth')->name('inventories.detachLot');
+Route::delete('inventories/{inventory}/shelve/{shelve}/detach', [InventoryController::class, 'detachShelve'])->middleware('auth')->name('inventories.detachShelve');
+Route::delete('inventories/{inventory}/waybill/{waybill}/detach', [InventoryController::class, 'detachWaybill'])->middleware('auth')->name('inventories.detachWaybill');
+
 
 // Lot Routes
 Route::get('lots/create', [LotController::class, 'create'])->middleware('auth')->name('lots.create');
@@ -219,6 +228,7 @@ Route::post('agency-projects', [AgencyProjectController::class, 'store'])->middl
 Route::post('agency-projects/{agencyProject}/purchase-order', [AgencyProjectController::class, 'attachPurchaseOrderStore'])->middleware('auth')->name('agencyProjects.attachPurchaseOrderStore');
 Route::put('agency-projects/{agencyProject}', [AgencyProjectController::class, 'update'])->middleware('auth')->name('agencyProjects.update');
 Route::delete('agency-projects/{agencyProject}', [AgencyProjectController::class, 'destroy'])->middleware('auth')->name('agencyProjects.destroy');
+Route::delete('agency-projects/{agencyProject}/purchase-order/{purchaserOrder}/detach', [AgencyProjectController::class, 'detachPurchaseOrder'])->middleware('auth')->name('agencyProjects.detachPurchaseOrder');
 
 // Package Routes
 Route::get('packages/create', [PackageController::class, 'create'])->middleware('auth')->name('packages.create');

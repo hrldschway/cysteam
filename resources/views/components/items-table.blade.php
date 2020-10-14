@@ -91,38 +91,87 @@
                                             </td>
                                         @endforeach
 
-                                        @if(count($actionLinks) && !in_array('none', $actionLinks))
+                                        @if(!in_array('none', $actionLinks))
                                         <td class="text-right">
                                             @if(in_array('show', $actionLinks))
-                                                @if(count($showLink))
-                                                    <a href="{{ route($showLink['route'], (strpos($showLink['parameters'], ':') ? $item->{strtok($showLink['parameters'], ':')}->{str_replace(':', '', strrchr($showLink['parameters'], ':'))} : $item->{$showLink['parameters']})) }}"
+                                                @if(array_key_exists('findColumns', $showRouteParameters))
+                                                    @foreach($showParameters() as $parameter)
+                                                        @php 
+                                                            $showLinkParameters[$loop->index] = $item->$parameter;
+                                                        @endphp
+                                                    @endforeach
+
+                                                    <a href="{{ route($showRouteName(), array_merge($showLinkParameters, [$item->id])) }}"
                                                         class="btn btn-sm btn-clean btn-icon">
                                                         <i class="la la-eye"></i>
                                                     </a>
                                                 @else
-                                                    <a href="{{ route(Str::plural(lcfirst($modelName)) . '.show', count($actionLinkParameters) ? [implode(', ', $actionLinkParameters), $item->id] : $item->id) }}"
+                                                    <a href="{{ route($showRouteName(), array_merge($showParameters(), [$item->id])) }}"
                                                         class="btn btn-sm btn-clean btn-icon">
                                                         <i class="la la-eye"></i>
                                                     </a>
                                                 @endif
                                             @endif
+
                                             @if(in_array('edit', $actionLinks))
-                                            <a href="{{ route(Str::plural(lcfirst($modelName)) . '.edit', count($actionLinkParameters) ? [implode(', ', $actionLinkParameters), $item->id] : $item->id) }}"
-                                                class="btn btn-sm btn-clean btn-icon" title="Edit details">
-                                                <i class="la la-edit"></i>
-                                            </a>
+
+                                                @if(array_key_exists('findColumns', $editRouteParameters))
+                                                    @foreach($editParameters() as $parameter)
+                                                        @php 
+                                                            $editLinkParameters[$loop->index] = $item->$parameter;
+                                                        @endphp
+                                                    @endforeach
+
+                                                    <a href="{{ route($editRouteName(), array_merge($editLinkParameters, [$item->id])) }}"
+                                                        class="btn btn-sm btn-clean btn-icon">
+                                                        <i class="la la-edit"></i>
+                                                    </a>
+                                                @else
+                                                    <a href="{{ route($editRouteName(), array_merge($editParameters(), [$item->id])) }}"
+                                                        class="btn btn-sm btn-clean btn-icon">
+                                                        <i class="la la-edit"></i>
+                                                    </a>
+                                                @endif
                                             @endif
 
                                             @if(in_array('destroy', $actionLinks))
-                                            <form class="d-inline" action="{{ route(Str::plural(lcfirst($modelName)) . '.destroy', count($actionLinkParameters) ? [implode(', ', $actionLinkParameters), $item->id] : $item->id) }}"
-                                                method="post">
-                                                @csrf
-                                                @method('DELETE')
-                                                <button class="btn btn-sm btn-clean btn-icon" type="submit">
-                                                    <i class="la la-trash"></i>
-                                                </button>
-                                            </form>
+                                                @if(array_key_exists('findColumns', $destroyRouteParameters))
+                                                    @foreach($destroyParameters() as $parameter)
+                                                        @php 
+                                                            $destroyLinkParameters[$loop->index] = $item->$parameter;
+                                                        @endphp
+                                                    @endforeach
+                                                    <form class="d-inline" action="{{ route($destroyRouteName(), array_merge($destroyLinkParameters, [$item->id])) }}"
+                                                        method="post">
+                                                        @csrf
+                                                        @method('DELETE')
+                                                        <button class="btn btn-sm btn-clean btn-icon" type="submit">
+                                                            <i class="la la-trash"></i>
+                                                        </button>
+                                                    </form>
+                                                @else
+                                                    <form class="d-inline" action="{{ route($destroyRouteName(), array_merge($destroyParameters(), [$item->id])) }}"
+                                                        method="post">
+                                                        @csrf
+                                                        @method('DELETE')
+                                                        <button class="btn btn-sm btn-clean btn-icon" type="submit">
+                                                            <i class="la la-trash"></i>
+                                                        </button>
+                                                    </form>
+                                                @endif
                                             @endif
+
+                                            {{-- {{ [(count($actionLinkParameters) ? implode(', ', $actionLinkParameters) . ',' : null) (count($detachParameters) ? implode(', ', $detachParameters) . ',' : null) $item->id] }} --}}
+                                            {{-- @if(in_array('destroy', $actionLinks))
+                                                <form class="d-inline" action="{{ route((strpos($header()['routeText'], 'Attach') !== false ? strtok(request()->route()->getName(), '.') . '.detach' . $modelName : Str::plural(lcfirst($modelName)) . '.destroy'), [(count($actionLinkParameters) ? implode(', ', $actionLinkParameters) . ',' . $item->id : null) (count($detachParameters) ? implode(', ', $detachParameters) . ',' . $item->id : null)]) }}"
+                                                    method="post">
+                                                    @csrf
+                                                    @method('DELETE')
+                                                    <button class="btn btn-sm btn-clean btn-icon" type="submit">
+                                                        <i class="la la-trash"></i>
+                                                    </button>
+                                                </form>
+                                            @endif --}}
                                         </td>
                                         @endif
                                     </tr>
