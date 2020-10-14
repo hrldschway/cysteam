@@ -142,19 +142,19 @@
 <div class="row">
     {{-- Waybills Items Table --}}
     <div class="col-md-8">
-        <x-items-table :items="$waybills" :columns="['transaction_number', 'carrier', 'shipper', 'consignee']" :actionLinks="['none']" :listMode="'single'" :header="['routeName' => 'inventories.attachWaybillForm', 'routeParameters' => ['inventory' => $inventory->id], 'routeText' => 'Attach Waybill']" :actionLinks="['show']" :showLink="['route' => 'waybills.show', 'parameters' => 'id']"/>
+        <x-items-table :items="$waybills" :modelName="'Waybill'" :columns="['transaction_number', 'carrier', 'shipper', 'consignee']" :listMode="'single'" :header="['routeName' => 'inventories.attachWaybillForm', 'routeParameters' => ['inventory' => $inventory->id], 'routeText' => 'Attach Waybill']" :actionLinks="['show', 'destroy']" :detachParameters="[$inventory->id]" />
     </div>
     {{-- Waybills Items Table --}}
 
     {{-- Lot Items Table --}}
     <div class="col-md-4">
-        <x-items-table :items="$lots" :modelName="'Lot'" :columns="['lot_number']" :actionLinks="['show']" :header="['routeName' => 'inventories.attachLotForm', 'routeParameters' => ['inventory' => $inventory->id], 'routeText' => 'Attach Lot']" :listMode="'single'" />
+        <x-items-table :items="$lots" :modelName="'Lot'" :columns="['lot_number']" :header="['routeName' => 'inventories.attachLotForm', 'routeParameters' => ['inventory' => $inventory->id], 'routeText' => 'Attach Lot']" :listMode="'single'" :actionLinks="['show', 'destroy']" :detachParameters="[$inventory->id]" />
     </div>
     {{-- Lot Items Table --}}
 
     {{-- Shelve Items Table --}}
     <div class="col-md-12">
-        <x-items-table :items="$shelves" :modelName="'Shelve'" :columns="['name']" :header="['routeName' => 'inventories.attachShelveForm', 'routeParameters' => ['inventory' => $inventory->id], 'routeText' => 'Attach Shelve']" :actionLinks="['show']" :showLink="['route' => 'shelves.show', 'parameters' => 'id']"/>
+        <x-items-table :items="$shelves" :modelName="'Shelve'" :columns="['name']" :header="['routeName' => 'inventories.attachShelveForm', 'routeParameters' => ['inventory' => $inventory->id], 'routeText' => 'Attach Shelve']" :actionLinks="['show', 'destroy']" :detachParameters="[$inventory->id]" />
     </div>
     {{-- Shelve Items Table --}}
 </div>
