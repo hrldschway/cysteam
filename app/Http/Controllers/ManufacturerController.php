@@ -60,12 +60,12 @@ class ManufacturerController extends Controller
         $searchQuery = $request->get('searchMedicine');
 
         $medicines = $manufacturer->medicines()
-                ->where(function ($query) use ($searchQuery){
-                    $query->where('name', 'LIKE', '%' . $searchQuery . '%')
-                            ->orWhere('generic_name', 'LIKE', '%' . $searchQuery . '%')
-                            ->orWhere('effects', 'LIKE', '%' . $searchQuery . '%')
-                            ->orWhere('item_price', 'LIKE', '%' . $searchQuery . '%');
-                })->paginate(15);
+            ->where(function ($query) use ($searchQuery) {
+                $query->where('name', 'LIKE', '%' . $searchQuery . '%')
+                    ->orWhere('generic_name', 'LIKE', '%' . $searchQuery . '%')
+                    ->orWhere('effects', 'LIKE', '%' . $searchQuery . '%')
+                    ->orWhere('item_price', 'LIKE', '%' . $searchQuery . '%');
+            })->paginate(15);
 
         $medicines->appends(['searchMedicine' => $searchQuery]);
         return view('manufacturer.show', compact('manufacturer', 'medicines'));
@@ -120,7 +120,7 @@ class ManufacturerController extends Controller
         // Get the all medicine
         $medicines = Medicine::all('id', 'name');
 
-        if(!$medicines->count()) {
+        if (!$medicines->count()) {
             return redirect()->route('medicines.create')->withStatus('Create a medicine first!');
         }
 
@@ -141,4 +141,18 @@ class ManufacturerController extends Controller
         return redirect()->route('manufacturers.show', compact('manufacturer'))->withStatus('Medicine was attached to the manufacturer!');
     }
 
+
+    /**
+     * Detach the medicine to the manufacturer.
+     * 
+     * @param Manufacturer $manufacturer
+     * @param Medicine $medicine
+     * @return void
+     */
+    public function detachMedicine(Manufacturer $manufacturer, Medicine $medicine)
+    {
+        $this->detach($manufacturer, $medicine);
+
+        return redirect()->route('manufacturers.show', compact('manufacturer'))->withStatus('Medicine was detached to the manufacturer!');
+    }
 }
