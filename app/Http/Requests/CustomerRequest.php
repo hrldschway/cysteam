@@ -24,14 +24,14 @@ class CustomerRequest extends FormRequest
     public function rules()
     {
         return [
-            'personnel_name' => 'required',
-            'company' => 'required',
-            'details' => 'nullable',
-            'address' => 'nullable',
-            'contact_number' => 'required|digits_between:11,13',
-            'email' => 'nullable',
-            'mode_of_payment' => 'required',
-            'credit_limit' => 'required|numeric'
+            'personnel_name' => ['required'],
+            'company' => ['required'],
+            'details' => ['nullable'],
+            'address' => ['nullable'],
+            'contact_number' => ['required', 'digits_between:11,13'],
+            'email' => ['nullable'],
+            'mode_of_payment' => ['required'],
+            'credit_limit' => ['nullable', 'numeric']
         ];
     }
 }
