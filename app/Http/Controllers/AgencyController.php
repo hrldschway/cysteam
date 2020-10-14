@@ -83,7 +83,7 @@ class AgencyController extends Controller
     {
         $agency->fill($request->validated())->save();
 
-        return redirect()->route('agencies.index')->withStatus('Agency was updated!');
+        return redirect()->route('agencies.show', compact('agency'))->withStatus('Agency was updated!');
     }
 
     /**
