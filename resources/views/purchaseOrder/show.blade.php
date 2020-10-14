@@ -63,7 +63,7 @@
 <!--end::Card-->
 
 {{-- Items table --}}
-<x-items-table :items="$purchaseOrderItems" :modelName="'PurchaseOrderItem'" :columns="['medicine:name', 'quantity', 'price']" :header="['routeParameters' => $purchaseOrder->id]" :actionLinks="['edit', 'destroy']" :actionLinkParameters="[$purchaseOrder->id]"/>
+<x-items-table :items="$purchaseOrderItems" :modelName="'PurchaseOrderItem'" :columns="['medicine:name', 'quantity', 'price', 'state']" :header="['routeParameters' => $purchaseOrder->id]" :actionLinks="['edit', 'destroy']" :actionLinkParameters="[$purchaseOrder->id]"/>
 {{-- Items table --}}
 
 @endsection

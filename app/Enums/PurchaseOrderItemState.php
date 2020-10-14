@@ -8,10 +8,12 @@ use BenSampo\Enum\Enum;
  * @method static static PAID()
  * @method static static CANCELLED()
  * @method static static ACCEPTED()
+ * @method static static PENDING()
  */
 final class PurchaseOrderItemState extends Enum
 {
     const PAID = 'Paid';
     const CANCELLED = 'Cancelled';
     const ACCEPTED = 'Accepted';
+    const PENDING = 'Pending';
 }
