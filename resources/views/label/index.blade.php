@@ -3,7 +3,9 @@
 @section('title', 'Create Label')
 
 @section('content')
-{{-- Items table --}}
-<x-items-table :items="$labels" :modeName="'Label'" :columns="['name']"/>
-{{-- Items table --}}
+
+{{-- Label Items table --}}
+<x-items-table :items="$labels" :modeName="'Label'" :columns="['name']" />
+{{-- Label Items table --}}
+
 @endsection
