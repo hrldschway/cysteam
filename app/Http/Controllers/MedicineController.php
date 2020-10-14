@@ -25,7 +25,7 @@ class MedicineController extends Controller
     public function index(Request $request)
     {
         $medicines = Medicine::where('name', 'LIKE', '%' . $request->get('searchMedicine') . '%')
-                    ->orWhere('generic_name', 'LIKE', '%' . $request->get('searchMedicine') . '%')->paginate(15);
+            ->orWhere('generic_name', 'LIKE', '%' . $request->get('searchMedicine') . '%')->paginate(15);
 
         $medicines->appends(['searchMedicine' => $request->get('searchMedicine')]);
         return view('medicine.index', compact('medicines'));
@@ -67,13 +67,13 @@ class MedicineController extends Controller
         $searchInventory = $request->get('searchInventory');
 
         $inventories = $medicine->inventories()
-                    ->where(function ($query) use ($searchInventory){
-                        $query->where('purchase_price', 'LIKE', '%' . $searchInventory . '%')
-                                ->orWhere('cost_price', 'LIKE', '%' . $searchInventory . '%')
-                                ->orWhere('quantity', 'LIKE', '%' . $searchInventory . '%')
-                                ->orWhere('trade_type', 'LIKE', '%' . $searchInventory . '%')
-                                ->orWhere('warehouse', 'LIKE', '%' . $searchInventory . '%');
-                    })->paginate(15);
+            ->where(function ($query) use ($searchInventory) {
+                $query->where('purchase_price', 'LIKE', '%' . $searchInventory . '%')
+                    ->orWhere('cost_price', 'LIKE', '%' . $searchInventory . '%')
+                    ->orWhere('quantity', 'LIKE', '%' . $searchInventory . '%')
+                    ->orWhere('trade_type', 'LIKE', '%' . $searchInventory . '%')
+                    ->orWhere('warehouse', 'LIKE', '%' . $searchInventory . '%');
+            })->paginate(15);
 
         $inventories->appends(['searchInventory' => $searchInventory]);
 
@@ -152,7 +152,7 @@ class MedicineController extends Controller
         // Get all labels.
         $labels = Label::all('id', 'name');
 
-        if(!$labels->count()) {
+        if (!$labels->count()) {
             return redirect()->route('labels.create')->withStatus('Create a label first!');
         }
 
@@ -174,6 +174,20 @@ class MedicineController extends Controller
     }
 
     /**
+     * Detach the label to the medicine.
+     * 
+     * @param Medicine $medicine
+     * @param Label $label
+     * @return void
+     */
+    public function detachLabel(Medicine $medicine, Label $label)
+    {
+        $this->detach($medicine, $label);
+
+        return redirect()->route('medicines.show', compact('medicine'))->withStatus('Label was detached to the medicine!');
+    }
+
+    /**
      * Show the form for attaching supplier.
      *
      * @param Medicine $medicine
@@ -184,7 +198,7 @@ class MedicineController extends Controller
         // Get all suppliers.
         $suppliers = Supplier::all('id', 'name');
 
-        if(!$suppliers->count()) {
+        if (!$suppliers->count()) {
             return redirect()->route('suppliers.create')->withStatus('Create a supplier first!');
         }
 
@@ -206,6 +220,20 @@ class MedicineController extends Controller
     }
 
     /**
+     * Detach the supplier to the medicine.
+     * 
+     * @param Medicine $medicine
+     * @param Supplier $supplier
+     * @return void
+     */
+    public function detachSupplier(Medicine $medicine, Supplier $supplier)
+    {
+        $this->detach($medicine, $supplier);
+
+        return redirect()->route('medicines.show', compact('medicine'))->withStatus('Supplier was detached to the medicine!');
+    }
+
+    /**
      * Show the form for attaching a manufacturer to medicine.
      *
      * @param Medicine $medicine
@@ -216,7 +244,7 @@ class MedicineController extends Controller
         // Get all manufacturers.
         $manufacturers = Manufacturer::all('id', 'name');
 
-        if(!$manufacturers->count()) {
+        if (!$manufacturers->count()) {
             return redirect()->route('manufacturers.create')->withStatus('Create a manufacturer first!');
         }
 
@@ -237,18 +265,17 @@ class MedicineController extends Controller
         return redirect()->route(($request->submit === 'Add' ? 'medicines.show' : 'medicines.attachManufacturerForm'), compact('medicine'))->withStatus('Manufacturer was attached to the medicine!');
     }
 
-    public function addInventory()
+    /**
+     * Detach the manufacturer to the medicine.
+     * 
+     * @param Medicine $medicine
+     * @param Manufacturer $manufacturer
+     * @return void
+     */
+    public function detachManufacturer(Medicine $medicine, Manufacturer $manufacturer)
     {
-        return view('medicine.add_inventory');
-    }
+        $this->detach($medicine, $manufacturer);
 
-    public function addSupplier()
-    {
-        return view('medicine.add_supplier');
-    }
-
-    public function addManufacturer()
-    {
-        return view('medicine.add_Manufacturer');
+        return redirect()->route('medicines.show', compact('medicine'))->withStatus('Manufacturer was detached to the medicine!');
     }
 }
