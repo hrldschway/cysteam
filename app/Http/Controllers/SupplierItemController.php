@@ -92,7 +92,7 @@ class SupplierItemController extends Controller
 
         $supplierItem->medicine()->associate($medicine)->supplier()->associate($supplier)->save();
 
-        return redirect()->route('suppliers.show', compact('supplier'));
+        return redirect()->route('suppliers.show', compact('supplier'))->withStatus('Supplier item was updated!');
     }
 
     /**
