@@ -126,7 +126,17 @@
 <!--end::Card-->
 
 {{-- Purchase Order Items Table --}}
-<x-items-table :items="$purchaseOrders" :modelName="'PurchaseOrder'" :columns="['name', 'description', 'state']" :header="['routeName' => 'agencyProjects.attachPurchaseOrderForm', 'routeParameters' => $agencyProject->id, 'routeText' => 'Attach Purchase Order']" :actionLinks="['show']" />
+<x-items-table 
+    :items="$purchaseOrders" 
+    :modelName="'PurchaseOrder'" 
+    :columns="['name', 'description', 'state']" 
+    :header="[
+        'routeName' => 'agencyProjects.attachPurchaseOrderForm', 
+        'routeParameters' => $agencyProject->id, 
+        'routeText' => 'Attach Purchase Order']" 
+    :actionLinks="['show']" 
+    :detachParameters="[$agencyProject->id]" 
+/>
 {{-- Purchase Order Items Table --}}
 
 @endsection
