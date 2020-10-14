@@ -86,7 +86,7 @@ class SupplierController extends Controller
     {
         $supplier->fill($request->validated())->save();
 
-        return redirect()->route('suppliers.index')->withStatus('Supplier was updated!');
+        return redirect()->route('suppliers.show', compact('supplier'))->withStatus('Supplier was updated!');
     }
 
     /**
