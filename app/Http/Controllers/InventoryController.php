@@ -223,7 +223,21 @@ class InventoryController extends Controller
     {
         $this->attach($request, $inventory, 'waybill', 'single');
 
-        return redirect()->route(($request->submit === 'Add' ? 'inventories.show' : 'inventories.attachWaybillForm'), compact('inventory'), compact('inventory'))->withStatus('Waybill was attached to the inventory!');
+        return redirect()->route(($request->submit === 'Add' ? 'inventories.show' : 'inventories.attachWaybillForm'), compact('inventory'))->withStatus('Waybill was attached to the inventory!');
+    }
+
+    /**
+     * Detach the waybill to the inventory.
+     * 
+     * @param Request $request
+     * @param Inventory $inventory
+     * @return void
+     */
+    public function detachWaybill(Request $request, Inventory $inventory, Waybill $waybill)
+    {
+        $this->detach($request, $inventory, $waybill);
+
+        return redirect()->route('inventories.show', compact('inventory'))->withStatus('Waybill was detached to the inventory!');
     }
 
     /**
@@ -238,6 +252,20 @@ class InventoryController extends Controller
         $this->attach($request, $inventory, 'shelve', 'multiple');
 
         return redirect()->route(($request->submit === 'Add' ? 'inventories.show' : 'inventories.attachShelveForm'), compact('inventory'))->withStatus('Shelve was attached to the inventory!');
+    }
+
+    /**
+     * Detach the shelve to the inventory.
+     * 
+     * @param Request $request
+     * @param Inventory $inventory
+     * @return void
+     */
+    public function detachShelve(Request $request, Inventory $inventory, Shelve $shelve)
+    {
+        $this->detach($request, $inventory, $shelve);
+
+        return redirect()->route('inventories.show', compact('inventory'))->withStatus('Shelve was detached to the inventory!');
     }
 
     /**
@@ -265,5 +293,20 @@ class InventoryController extends Controller
         $this->attach($request, $inventory, 'Lot', 'single');
 
         return redirect()->route(($request->submit === 'Add' ? 'inventories.show' : 'inventories.attachLotForm'), compact('inventory'))->withStatus('Lot was attached to the inventory!');
+    }
+
+    /**
+     * Detach the lot to the inventory.
+     * 
+     * @param Request $request
+     * @param \App\Models\Inventory $inventory
+     * @param \App\Models\Lot $lot
+     * @return void
+     */
+    public function detachLot(Request $request, Inventory $inventory, Lot $lot)
+    {
+        $this->detach($request, $inventory, $lot);
+
+        return redirect()->route('inventories.show', compact('inventory'))->withStatus('Lot was detached to the inventory!');
     }
 }
