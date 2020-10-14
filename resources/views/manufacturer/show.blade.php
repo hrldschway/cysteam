@@ -55,7 +55,17 @@
 <div class="row">
     <div class="col-sm-12">
         {{-- Items Table --}}
-        <x-items-table :items="$medicines" :modelName="'Medicine'" :columns="['name', 'generic_name', 'effects', 'item_price']" :actionLinks="['none']" :header="['routeName' => 'manufacturers.attachMedicineForm', 'routeParameters' => $manufacturer->id, 'routeText' => 'Attach Medicine']" :actionLinks="['show']" :showLink="['route' => 'medicines.show', 'parameters' => 'id']"/>
+        <x-items-table 
+            :items="$medicines" 
+            :modelName="'Medicine'" 
+            :columns="['name', 'generic_name', 'effects', 'item_price']" 
+            :actionLinks="['show', 'destroy']" 
+            :header="[
+                'routeName' => 'manufacturers.attachMedicineForm', 
+                'routeParameters' => $manufacturer->id, 
+                'routeText' => 'Attach Medicine']" 
+            :actionLinks="['show', 'destroy']" 
+            :detachParameters="[$manufacturer->id]" />
         {{-- Items Table --}}
     </div>
 </div>
