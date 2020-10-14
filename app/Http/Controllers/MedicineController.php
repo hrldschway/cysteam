@@ -125,7 +125,7 @@ class MedicineController extends Controller
 
         $medicine->save();
 
-        return redirect()->route('medicines.index')->withStatus('Medicine was updated!');
+        return redirect()->route('medicines.show', compact('medicine'))->withStatus('Medicine was updated!');
     }
 
     /**
