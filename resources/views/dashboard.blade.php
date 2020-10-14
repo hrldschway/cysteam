@@ -51,7 +51,7 @@
             <!--begin::Body-->
             <div class="card-body">
                 <i class="la la-money text-success" style="font-size: 50px"></i>
-                <span class="card-title font-weight-bolder text-dark-75 font-size-h2 mb-0 mt-6 d-block">$5,209</span>
+                <span class="card-title font-weight-bolder text-dark-75 font-size-h2 mb-0 mt-6 d-block">Php 5,209</span>
                 <span class="font-weight-bold text-muted  font-size-h2">Daily Sales</span>
             </div>
             <!--end::Body-->
@@ -65,7 +65,7 @@
             <!--begin::Body-->
             <div class="card-body">
                 <i class="la la-stack-overflow text-success" style="font-size: 50px"></i>
-                <span class="card-title font-weight-bolder text-dark-75 font-size-h2 mb-0 mt-6 d-block">1000</span>
+                <span class="card-title font-weight-bolder text-dark-75 font-size-h2 mb-0 mt-6 d-block">1,000</span>
                 <span class="font-weight-bold text-muted  font-size-h2">Total Inventory</span>
             </div>
             <!--end::Body-->
@@ -79,7 +79,7 @@
             <!--begin::Body-->
             <div class="card-body">
                 <i class="la la-list text-success" style="font-size: 50px"></i>
-                <span class="card-title font-weight-bolder text-dark-75 font-size-h2 mb-0 mt-6 d-block">40</span>
+                <span class="card-title font-weight-bolder text-dark-75 font-size-h2 mb-0 mt-6 d-block">Php 40</span>
                 <span class="font-weight-bold text-muted  font-size-h2">Total Orders</span>
             </div>
             <!--end::Body-->
@@ -124,11 +124,11 @@
                     <div class="row m-0">
                         <div class="col px-8 py-6 mr-8">
                             <div class="font-size-sm text-muted font-weight-bold">Average Sale</div>
-                            <div class="font-size-h4 font-weight-bolder">$650</div>
+                            <div class="font-size-h4 font-weight-bolder">Php 6,500</div>
                         </div>
                         <div class="col px-8 py-6">
-                            <div class="font-size-sm text-muted font-weight-bold">Commission</div>
-                            <div class="font-size-h4 font-weight-bolder">$233,600</div>
+                            <div class="font-size-sm text-muted font-weight-bold">Total Sales</div>
+                            <div class="font-size-h4 font-weight-bolder">Php 233,600</div>
                         </div>
                     </div>
                     <!--end::Row-->
@@ -136,11 +136,11 @@
                     <div class="row m-0">
                         <div class="col px-8 py-6 mr-8">
                             <div class="font-size-sm text-muted font-weight-bold">Annual Taxes</div>
-                            <div class="font-size-h4 font-weight-bolder">$29,004</div>
+                            <div class="font-size-h4 font-weight-bolder">Php 29,004</div>
                         </div>
                         <div class="col px-8 py-6">
                             <div class="font-size-sm text-muted font-weight-bold">Annual Income</div>
-                            <div class="font-size-h4 font-weight-bolder">$1,480,00</div>
+                            <div class="font-size-h4 font-weight-bolder">Php 1,480,00</div>
                         </div>
                     </div>
                     <!--end::Row-->
