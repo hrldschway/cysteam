@@ -3,7 +3,7 @@
     <div class="form-group">
         <label>Medicine <span class="text-danger">*</span></label>
 
-        <select name="medicine_id" class="form-control" id="medicine">
+        <select name="medicine_id" class="form-control  @error('medicine_id') is-invalid @enderror" id="medicine">
             @foreach ($medicines as $medicine)
                 <option value="{{ $medicine->id }}" {{ (isset($purchaseOrderItem) && $purchaseOrderItem->medicine_id == $medicine->id ? 'selected' : null) }}>{{ ucwords($medicine->name) }}</option>
             @endforeach
