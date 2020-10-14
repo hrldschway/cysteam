@@ -57,7 +57,7 @@ class ShelveController extends Controller
     public function show(Request $request, Shelve $shelve)
     {
         $inventories = $shelve->inventories()
-            ->whereHas('medicine', function ($query) use($request) {
+            ->whereHas('medicine', function ($query) use ($request) {
                 $query->where('name', 'LIKE', '%' . $request->get('searchInventory') . '%');
             })->paginate(15);
 
@@ -113,16 +113,16 @@ class ShelveController extends Controller
     {
         // Get the inventory id and medicine name
         $inventories = Inventory::select('inventories.*')
-                        ->join('medicines', 'inventories.medicine_id', 'medicines.id')
-                        ->select('inventories.id', 'medicines.name')->get();
+            ->join('medicines', 'inventories.medicine_id', 'medicines.id')
+            ->select('inventories.id', 'medicines.name')->get();
 
-        if(!$inventories->count()) {
+        if (!$inventories->count()) {
             return redirect()->route('inventories.create')->withStatus('Create a inventory first!');
         }
 
         return view('shelve.inventory', compact('shelve', 'inventories'));
     }
-    
+
     /**
      * Attach the validated inventory to the database.
      *
@@ -137,4 +137,17 @@ class ShelveController extends Controller
         return redirect()->route('shelves.show', compact('shelve'))->withStatus('Inventory was attached to the shelve!');
     }
 
+    /**
+     * Detach the inventory to the shelve.
+     * 
+     * @param Shelve $shelve
+     * @param Inventory $inventory
+     * @return void
+     */
+    public function detachInventory(Shelve $shelve, Inventory $inventory)
+    {
+        $this->detach($shelve, $inventory);
+
+        return redirect()->route('shelves.show', compact('shelve'))->withStatus('Inventory was detached to the shelve!');
+    }
 }
