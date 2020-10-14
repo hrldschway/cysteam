@@ -42,4 +42,11 @@ trait AttachTrait
             $currentModel->$relationship()->attach($validatedData["{$relatedModelName}"]);
         }
     }
+
+    public function detach(Request $request, $currentModel, $relatedModel)
+    {
+        $relationship = lcfirst(Str::plural(class_basename($relatedModel)));
+
+        $currentModel->$relationship()->detach($relatedModel);
+    }
 }
