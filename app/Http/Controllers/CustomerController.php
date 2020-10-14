@@ -86,7 +86,7 @@ class CustomerController extends Controller
     {
         $customer->fill($request->validated())->save();
 
-        return redirect()->route('customers.index')->withStatus('Customer was updated!');
+        return redirect()->route('customers.show', compact('customer'))->withStatus('Customer was updated!');
     }
 
     /**
