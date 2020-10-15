@@ -306,7 +306,7 @@ class ItemsTable extends Component
         $this->destroyRouteName = $destroyRouteName;
         $this->destroyRouteParameters = $destroyRouteParameters;
         $this->listMode = $listMode;
-        $this->modelName = !empty($modelName) ? $modelName : Str::singular(strtok(request()->route()->getName(), '.'));
+        $this->modelName = !empty($modelName) ? $modelName : ucfirst(Str::singular(strtok(request()->route()->getName(), '.')));
     }
 
     /**
