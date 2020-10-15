@@ -28,4 +28,20 @@ class Lot extends Model
     {
         return $this->belongsToMany(Inventory::class)->withTimestamps();
     }
+
+    /**
+     * Local scope for searching lot.
+     * 
+     * @param  $query
+     * @param  string $searchQuery
+     * @return void
+     */
+    public function scopeSearchLots($query, $searchQuery = '')
+    {
+        if(!empty($searchQuery)) {
+            return  $query->whereLotNumber($searchQuery)
+                        ->orWhere('expiration_date', $searchQuery);
+        }
+        
+    }
 }

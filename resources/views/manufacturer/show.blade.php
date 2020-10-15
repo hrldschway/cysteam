@@ -63,8 +63,7 @@
             :header="[
                 'routeName' => 'manufacturers.attachMedicineForm', 
                 'routeParameters' => $manufacturer->id, 
-                'routeText' => 'Attach Medicine']" 
-            :actionLinks="['show', 'destroy']" 
+                'routeText' => 'Attach Medicine']"
             :detachParameters="[$manufacturer->id]" />
         {{-- Items Table --}}
     </div>

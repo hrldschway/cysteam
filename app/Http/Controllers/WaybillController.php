@@ -15,9 +15,12 @@ class WaybillController extends Controller
      *
      * @return \Illuminate\Http\Response
      */
-    public function index()
+    public function index(Request $request)
     {
-        $waybills = Waybill::all();
+        $waybills = Waybill::searchWaybills($request->get('searchWaybill'))->paginate(15);
+
+        $waybills->appends(['searchWaybill' => $request->get('searchWaybill')]);
+
         return view('waybill.index', compact('waybills'));
     }
 
@@ -29,6 +32,7 @@ class WaybillController extends Controller
     public function create()
     {
         $locations = array_values(EnumsWaybill::asArray());
+
         $modeOfPayments = array_values(ModeOfPayment::asArray());
 
         return view('waybill.create', compact('locations', 'modeOfPayments'));
@@ -43,6 +47,7 @@ class WaybillController extends Controller
     public function store(WaybillRequest $request)
     {
         $waybill = new Waybill($request->validated());
+
         $waybill->save();
 
         return redirect()->route('waybills.index')->withStatus('Waybill was added!');
@@ -54,9 +59,13 @@ class WaybillController extends Controller
      * @param  \App\Models\Waybill  $waybill
      * @return \Illuminate\Http\Response
      */
-    public function show(Waybill $waybill)
+    public function show(Request $request, Waybill $waybill)
     {
-        return view('waybill.show', compact('waybill'));
+        $packages = $waybill->packages($request->get('searchPackage'))->paginate(15);
+
+        $packages->appends(['searchPackage' => $request->get('searchPackage')]);
+
+        return view('waybill.show', compact('waybill', 'packages'));
     }
 
     /**
@@ -68,6 +77,7 @@ class WaybillController extends Controller
     public function edit(Waybill $waybill)
     {
         $locations = array_values(EnumsWaybill::asArray());
+
         $modeOfPayments = array_values(ModeOfPayment::asArray());
 
         return view('waybill.edit', compact('waybill', 'locations', 'modeOfPayments'));

@@ -16,12 +16,10 @@ class SupplierController extends Controller
      */
     public function index(Request $request)
     {
-        $suppliers = Supplier::where('name', 'LIKE', '%' . $request->get('searchSupplier') . '%')
-                    ->orWhere('email', 'LIKE', '%' . $request->get('searchSupplier') . '%')
-                    ->orWhere('address', 'LIKE', '%' . $request->get('searchSupplier') . '%')
-                    ->orWhere('contacts', 'LIKE', '%' . $request->get('searchSupplier') . '%')->paginate(15);
+        $suppliers = Supplier::searchSuppliers($request->get('searchSupplier'))->paginate(15);
 
         $suppliers->appends(['searchSupplier' => $request->get('searchSupplier')]);
+
         return view('supplier.index', compact('suppliers'));
     }
 
@@ -33,6 +31,7 @@ class SupplierController extends Controller
     public function create()
     {
         $modes = array_values(ModeOfPayment::asArray());
+
         return view('supplier.create', compact('modes'));
     }
 
@@ -45,6 +44,7 @@ class SupplierController extends Controller
     public function store(SupplierRequest $request)
     {
         $supplier = new Supplier($request->validated());
+
         $supplier->save();
 
         return redirect()->route('suppliers.index')->withStatus('Supplier was created!');
@@ -53,14 +53,17 @@ class SupplierController extends Controller
     /**
      * Display the specified resource.
      *
+     * @param  \Illuminate\Http\Request $request
      * @param  \App\Models\Supplier  $supplier
      * @return \Illuminate\Http\Response
      */
-    public function show(Supplier $supplier)
+    public function show(Request $request, Supplier $supplier)
     {
-        $supplier->supplierItems;
+        $supplierItems = $supplier->supplierItems($request->get('searchSupplierItem'))->paginate(15);
 
-        return view('supplier.show', compact('supplier'));
+        $supplierItems->appends(['searchSupplierItem' => $request->get('searchSupplierItem')]);
+
+        return view('supplier.show', compact('supplier', 'supplierItems'));
     }
 
     /**

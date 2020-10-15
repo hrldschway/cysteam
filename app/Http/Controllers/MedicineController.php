@@ -24,10 +24,10 @@ class MedicineController extends Controller
      */
     public function index(Request $request)
     {
-        $medicines = Medicine::where('name', 'LIKE', '%' . $request->get('searchMedicine') . '%')
-            ->orWhere('generic_name', 'LIKE', '%' . $request->get('searchMedicine') . '%')->paginate(15);
+        $medicines = Medicine::searchMedicines($request->get('searchMedicine'))->paginate(15);
 
         $medicines->appends(['searchMedicine' => $request->get('searchMedicine')]);
+
         return view('medicine.index', compact('medicines'));
     }
 
@@ -64,37 +64,19 @@ class MedicineController extends Controller
      */
     public function show(Request $request, Medicine $medicine)
     {
-        $searchInventory = $request->get('searchInventory');
+        $inventories = $medicine->inventories($request->get('searchInventory'))->paginate(15);
 
-        $inventories = $medicine->inventories()
-            ->where(function ($query) use ($searchInventory) {
-                $query->where('purchase_price', 'LIKE', '%' . $searchInventory . '%')
-                    ->orWhere('cost_price', 'LIKE', '%' . $searchInventory . '%')
-                    ->orWhere('quantity', 'LIKE', '%' . $searchInventory . '%')
-                    ->orWhere('trade_type', 'LIKE', '%' . $searchInventory . '%')
-                    ->orWhere('warehouse', 'LIKE', '%' . $searchInventory . '%');
-            })->paginate(15);
+        $inventories->appends(['searchInventory' => $request->get('searchInventory')]);
 
-        $inventories->appends(['searchInventory' => $searchInventory]);
-
-        $labels = $medicine->labels()
-            ->select('id', 'name')
-            ->where('name', 'LIKE', '%' . $request->get('searchLabel') . '%')
-            ->paginate(15);
+        $labels = $medicine->labels($request->get('searchLabel'))->paginate(15);
 
         $labels->appends(['searchLabel' => $request->get('searchLabel')]);
 
-        $suppliers = $medicine->suppliers()
-            ->select('id', 'name')
-            ->where('name', 'LIKE', '%' . $request->get('searchSupplier') . '%')
-            ->paginate(15);
+        $suppliers = $medicine->suppliers($request->get('searchSupplier'))->paginate(15);
 
         $suppliers->appends(['searchSupplier' => $request->get('searchSupplier')]);
 
-        $manufacturers = $medicine->manufacturers()
-            ->select('id', 'name')
-            ->where('name', 'LIKE', '%' . $request->get('searchManufacturer') . '%')
-            ->paginate(15);
+        $manufacturers = $medicine->manufacturers($request->get('searchManufacturer'))->paginate(15);
 
         $manufacturers->appends(['searchManufacturer' => $request->get('searchManufacturer')]);
 

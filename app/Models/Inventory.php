@@ -51,9 +51,9 @@ class Inventory extends Model
      *
      * @return void
      */
-    public function shelves()
+    public function shelves($searchQuery = '')
     {
-        return $this->belongsToMany(Shelve::class)->withTimestamps();
+        return $this->belongsToMany(Shelve::class)->withTimestamps()->where('name', 'LIKE', '%' . $searchQuery . '%');
     }
 
     /**
@@ -75,4 +75,56 @@ class Inventory extends Model
     {
         return $this->belongsToMany(Waybill::class)->withTimestamps();
     }
+
+    /**
+     * Local scope of inventories grouped by medicine.
+     * 
+     * @param  $query
+     * @param  string $searchQuery
+     * @return void
+     */
+    public function scopeInventoriesGroupByMedicine($query, $searchQuery)
+    {
+        return $query->select('medicine_id')->selectRaw('sum(quantity) as quantity')
+                    ->where(function($query) use($searchQuery) {
+                        $query->whereQuantity($searchQuery)
+                            ->orWhereHas('medicine', function ($query) use ($searchQuery) {
+                                $query->where('name', 'LIKE', '%' . $searchQuery . '%');
+                            });
+                    })->groupBy('medicine_id');
+    }
+
+    /**
+     * Local scope of related inventories of medicine.
+     * 
+     * @param  $query
+     * @param  string $searchQuery
+     * @return void
+     */
+    public function scopeRelatedInventoriesOfMedicine($query, $searchQuery)
+    {
+        return $query->where(function ($query) use ($searchQuery) {
+                    $query->wherePurchasePrice($searchQuery)
+                        ->orWhere('cost_price', $searchQuery)
+                        ->orWhere('quantity', $searchQuery)
+                        ->orWhere('warehouse', $searchQuery)
+                        ->orWhereHas('medicine', function ($query) use ($searchQuery) {
+                            $query->where('name', 'LIKE', '%' . $searchQuery . '%');
+                        });
+                });
+    }
+
+    /**
+     * Local scope for fetching inventories with medicine name.
+     * 
+     * @param  $query
+     * @return void
+     */
+    public function scopeInventoryWithMedicineName($query)
+    {
+        return $query->select('inventories.*')
+                     ->join('medicines', 'inventories.medicine_id', 'medicines.id')
+                     ->select('inventories.id', 'medicines.name');
+    }
+    
 }

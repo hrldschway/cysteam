@@ -25,11 +25,7 @@ class InventoryController extends Controller
      */
     public function index(Request $request)
     {
-        $inventories = Inventory::select('medicine_id')->selectRaw('sum(quantity) as quantity')
-            ->whereHas('medicine', function ($query) use ($request) {
-                $query->where('name', 'LIKE', '%' . $request->get('searchInventory') . '%');
-            })
-            ->groupBy('medicine_id')->paginate(15);
+        $inventories = Inventory::inventoriesGroupByMedicine($request->get('searchInventory'))->paginate(15);
 
         $inventories->appends(['searchInventory' => $request->get('searchInventory')]);
 
@@ -38,15 +34,9 @@ class InventoryController extends Controller
 
     public function medicine(Request $request, Medicine $medicine)
     {
-        $searchInventory = $request->get('searchInventory');
+        $inventories = $medicine->inventories()->relatedInventoriesOfMedicine($request->get('searchInventory'))->paginate(15);
 
-        $inventories = $medicine->inventories()
-            ->where(function ($query) use ($searchInventory) {
-                $query->where('purchase_price', 'LIKE', '%' . $searchInventory . '%')
-                    ->orWhere('cost_price', 'LIKE', '%' . $searchInventory . '%')
-                    ->orWhere('quantity', 'LIKE', '%' . $searchInventory . '%')
-                    ->orWhere('warehouse', 'LIKE', '%' . $searchInventory . '%');
-            })->paginate(15);
+        $inventories->appends(['searchInventory' => $request->get('searchInventory')]);
 
         return view('inventory.medicine', compact('medicine', 'inventories'));
     }
@@ -102,19 +92,11 @@ class InventoryController extends Controller
 
         $waybills = $inventory->waybills;
 
-        $shelves = $inventory->shelves()
-            ->where('name', 'LIKE', '%' . $request->get('searchShelve') . '%')
-            ->paginate(15);
+        $shelves = $inventory->shelves($request->get('searchShelve'))->paginate(15);
 
         $shelves->appends(['searchShelve' => $request->get('searchShelve')]);
 
-        $lots = $inventory->lots()
-            ->where(function ($query) use ($request) {
-                $query->where('lot_number', 'LIKE', '%' . $request->get('searchLot') . '%')
-                    ->orWhere('expiration_date', 'LIKE', '%' . $request->get('searchLot') . '%');
-            })->paginate(15);
-
-        $lots->appends(['searchLot' => $request->get('searchLot')]);
+        $lots = $inventory->lots;
 
         return view('inventory.show', compact('inventory', 'waybills', 'shelves', 'lots'));
     }

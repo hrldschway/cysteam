@@ -87,6 +87,16 @@
     </div>
 </div>
 <!--end::Card-->
-@include ('supplier.related.supplierItems')
+
+{{-- Items Table --}}
+<x-items-table 
+    :items="$supplierItems" 
+    :modelName="'SupplierItem'" 
+    :columns="['medicine:name', 'price', 'remarks']" 
+    :header="['routeParameters' => [$supplier->id]]"
+    :actionLinks="['edit', 'destroy']"
+    :actionLinkParameters="[$supplier->id]"
+/>
+{{-- Items Table --}}
 
 @endsection

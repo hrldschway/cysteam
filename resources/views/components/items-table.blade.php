@@ -21,7 +21,7 @@
                     <form action="" method="GET">
                         <div class="form-group">
                             <div class="input-group">
-                                <input type="text" class="form-control" name="search{{ $header()['cardTitle'] }}" value="{{ request()->get('search' . $header()['cardTitle']) }}" placeholder="Search for..."/>
+                                <input type="text" class="form-control" name="search{{ $modelName }}" value="{{ request()->get('search' . $modelName) }}" placeholder="Search for..."/>
                                 <div class="input-group-append">
                                     <button class="btn btn-secondary" type="submit">Search</button>
                                 </div>

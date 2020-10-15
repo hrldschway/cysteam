@@ -19,9 +19,10 @@ class ManufacturerController extends Controller
      */
     public function index(Request $request)
     {
-        $manufacturers = Manufacturer::where('name', 'LIKE', '%' . $request->get('searchManufacturer') . '%')->paginate(15);
+        $manufacturers = Manufacturer::searchManufacturers($request->get('searchManufacturer'))->paginate(15);
 
         $manufacturers->appends(['searchManufacturer' => $request->get('searchManufacturer')]);
+
         return view('manufacturer.index', compact('manufacturers'));
     }
 
@@ -44,6 +45,7 @@ class ManufacturerController extends Controller
     public function store(ManufacturerRequest $request)
     {
         $manufacturer = new Manufacturer($request->validated());
+
         $manufacturer->save();
 
         return redirect()->route('manufacturers.index')->withStatus('Manufacturer was added!');
@@ -57,17 +59,10 @@ class ManufacturerController extends Controller
      */
     public function show(Request $request, Manufacturer $manufacturer)
     {
-        $searchQuery = $request->get('searchMedicine');
+        $medicines = $manufacturer->medicines($request->get('searchMedicine'))->paginate(15);
 
-        $medicines = $manufacturer->medicines()
-            ->where(function ($query) use ($searchQuery) {
-                $query->where('name', 'LIKE', '%' . $searchQuery . '%')
-                    ->orWhere('generic_name', 'LIKE', '%' . $searchQuery . '%')
-                    ->orWhere('effects', 'LIKE', '%' . $searchQuery . '%')
-                    ->orWhere('item_price', 'LIKE', '%' . $searchQuery . '%');
-            })->paginate(15);
+        $medicines->appends(['searchMedicine' => $request->get('searchMedicine')]);
 
-        $medicines->appends(['searchMedicine' => $searchQuery]);
         return view('manufacturer.show', compact('manufacturer', 'medicines'));
     }
 
@@ -138,7 +133,7 @@ class ManufacturerController extends Controller
     {
         $this->attach($request, $manufacturer, 'medicine', 'multiple');
 
-        return redirect()->route('manufacturers.show', compact('manufacturer'))->withStatus('Medicine was attached to the manufacturer!');
+        return redirect()->route(($request->submit === 'Add' ? 'manufacturers.show' : 'manufacturers.attachMedicineForm'), compact('manufacturer'))->withStatus('Medicine was attached to the manufacturer!');
     }
 
 

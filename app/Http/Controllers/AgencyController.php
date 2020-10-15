@@ -12,11 +12,14 @@ class AgencyController extends Controller
     /**
      * Display a listing of the resource.
      *
+     * @param  \Illuminate\Http\Request  $request
      * @return \Illuminate\Http\Response
      */
-    public function index()
+    public function index(Request $request)
     {
-        $agencies = Agency::with('municipality')->get();
+        $agencies = Agency::searchAgencies($request->get('searchAgency'))->paginate(15);
+
+        $agencies->appends(['searchAgency' => $request->get('searchAgency')]);
 
         return view('agency.index', compact('agencies'));
     }
@@ -51,12 +54,15 @@ class AgencyController extends Controller
     /**
      * Display the specified resource.
      *
+     * @param  \Illuminate\Http\Request  $request
      * @param  \App\Models\Agency  $agency
      * @return \Illuminate\Http\Response
      */
-    public function show(Agency $agency)
+    public function show(Request $request, Agency $agency)
     {
-        return view('agency.show', compact('agency'));
+        $projects = $agency->agencyProjects($request->get('searchAgencyProject'))->paginate(15);
+
+        return view('agency.show', compact('agency', 'projects'));
     }
 
     /**

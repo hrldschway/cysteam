@@ -5,10 +5,13 @@ namespace App\Http\Controllers;
 use App\Http\Requests\LabelRequest;
 use App\Models\Label;
 use App\Models\Medicine;
+use App\Traits\AttachTrait;
 use Illuminate\Http\Request;
 
 class LabelController extends Controller
 {
+    use AttachTrait;
+
     /**
      * Display a listing of the resource.
      *
@@ -16,9 +19,10 @@ class LabelController extends Controller
      */
     public function index(Request $request)
     {
-        $labels = Label::where('name', 'LIKE', '%' . $request->get('searchLabel') . '%')->paginate(15);
+        $labels = Label::searchLabels($request->get('searchLabel'))->paginate(15);
 
         $labels->appends(['searchLabel' => $request->get('searchLabel')]);
+
         return view('label.index', compact('labels'));
     }
 
@@ -52,9 +56,10 @@ class LabelController extends Controller
      * @param  \App\Models\Label  $label
      * @return \Illuminate\Http\Response
      */
-    public function show(Label $label)
+    public function show(Request $request, Label $label)
     {
-        $medicines = Medicine::all();
+        $medicines = $label->medicines($request->get('searchMedicine'))->paginate(15);
+
         return view('label.show', compact('label', 'medicines'));
     }
 
@@ -96,9 +101,52 @@ class LabelController extends Controller
         return redirect()->route('labels.index')->withStatus('Label was deleted!');
     }
 
-    public function addMedicine()
+    /**
+     * Show the form for attaching a medicine.
+     *
+     * @param Label $label
+     * @return void
+     */
+    public function attachMedicineForm(Label $label)
     {
-        return view('label.add_Medicine');
+        // Get all medicines.
+        $medicines = Medicine::all('id', 'name');
+
+        if (!$medicines->count()) {
+            return redirect()->route('medicines.create')->withStatus('Create a medicine first!');
+        }
+
+        return view('label.medicine', compact('label', 'medicines'));
     }
+
+    /**
+     * Attach the validated medicine to the database.
+     *
+     * @param Request $request
+     * @param Label $label
+     * @return void
+     */
+    public function attachMedicineStore(Request $request, Label $label)
+    {
+        $this->attach($request, $label, 'medicine', 'multiple');
+
+        return redirect()->route(($request->submit === 'Add' ? 'labels.show' : 'labels.attachMedicineForm'), compact('label'))->withStatus('Medicine was attached to the inventory!');
+    }
+
+    /**
+     * Detach the waybill to the inventory.
+     * 
+     * @param Request $request
+     * @param \App\Models\Label     $label
+     * @param \App\Models\Medicine  $medicine
+     * @return void
+     */
+    public function detachMedicine(Label $label, Medicine $medicine)
+    {
+        $this->detach($label, $medicine);
+
+        return redirect()->route('labels.show', compact('label'))->withStatus('Medicine was detached to the label!');
+    }
+
 
 }

@@ -27,8 +27,20 @@ class Medicine extends Model
      *
      * @return void
      */
-    public function inventories()
+    public function inventories($searchQuery = '')
     {
+        if(!empty($searchQuery)) {
+            return $this->hasMany(Inventory::class)
+                        ->where(function ($query) use ($searchQuery) {
+                            $query->wherePurchasePrice($searchQuery)
+                                ->orWhere('cost_price', $searchQuery)
+                                ->orWhere('quantity', $searchQuery)
+                                ->orWhere('trade_type', $searchQuery)
+                                ->orWhere('warehouse', $searchQuery)
+                                ->orWhere('state', $searchQuery);
+                        });
+        }
+
         return $this->hasMany(Inventory::class);
     }
 
@@ -37,9 +49,12 @@ class Medicine extends Model
      *
      * @return void
      */
-    public function labels()
+    public function labels($searchQuery = '')
     {
-        return $this->belongsToMany(Label::class)->withTimestamps();
+        return $this->belongsToMany(Label::class)
+                    ->withTimestamps()         
+                    ->select('id', 'name')
+                    ->where('name', 'LIKE', '%' . $searchQuery . '%');
     }
 
     /**
@@ -47,9 +62,12 @@ class Medicine extends Model
      *
      * @return void
      */
-    public function manufacturers()
+    public function manufacturers($searchQuery = '')
     {
-        return $this->belongsToMany(Manufacturer::class)->withTimestamps();
+        return $this->belongsToMany(Manufacturer::class)
+                    ->withTimestamps()      
+                    ->select('id', 'name')
+                    ->where('name', 'LIKE', '%' . $searchQuery . '%');
     }
 
     /**
@@ -57,9 +75,11 @@ class Medicine extends Model
      *
      * @return void
      */
-    public function supplierItems()
+    public function supplierItems($searchQuery = '')
     {
-        return $this->hasMany(SupplierItem::class);
+        return $this->hasMany(SupplierItem::class)
+                    ->select('id', 'name')
+                    ->where('name', 'LIKE', '%' . $searchQuery . '%');
     }
 
     /**
@@ -72,9 +92,29 @@ class Medicine extends Model
         return $this->belongsToMany(Supplier::class)->withTimestamps();
     }
 
+    /**
+     * The purchase order item that belongs to medicine.
+     * 
+     * @return void
+     */
     public function purchaseOrderItem()
     {
         return $this->hasOne(PurchaseOrderItem::class);
+    }
+
+    /**
+     * Local scope for searching medicines.
+     * 
+     * @param  $query
+     * @param  string $searchQuery
+     * @return void
+     */
+    public function scopeSearchMedicines($query, $searchQuery = '')
+    {
+        return $query->where(function($query) use($searchQuery) {
+                    $query->where('name', 'LIKE', '%' . $searchQuery . '%')
+                        ->orWhere('generic_name', 'LIKE', '%' . $searchQuery . '%');
+                });
     }
 
 }

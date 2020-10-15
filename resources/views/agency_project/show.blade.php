@@ -2,7 +2,9 @@
 
 @section('title', 'Show Agency Project')
 
-@section('content')<!--begin::Card-->
+@section('content')
+
+<!--begin::Card-->
 <div class="card card-custom mb-10">
     <div class="card-header flex-wrap">
         <div class="card-title">

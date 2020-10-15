@@ -23,8 +23,25 @@ class Shelve extends Model
      *
      * @return void
      */
-    public function inventories()
+    public function inventories($searchQuery = '')
     {
-        return $this->belongsToMany(Inventory::class)->withTimestamps();
+        return $this->belongsToMany(Inventory::class)
+                    ->withTimestamps()
+                    ->whereHas('medicine', function ($query) use ($searchQuery) {
+                        $query->where('name', 'LIKE', '%' . $searchQuery . '%');
+                    });
     }
+
+    /**
+     * Local scope for searching shelves.
+     * 
+     * @param  $query
+     * @param  string $searchQuery
+     * @return void
+     */
+    public function scopeSearchShelves($query, $searchQuery = '')
+    {
+        return $query->where('name', 'LIKE', '%' . $searchQuery . '%');
+    }
+
 }

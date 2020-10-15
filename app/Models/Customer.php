@@ -26,12 +26,32 @@ class Customer extends Model
     ];
 
     /**
-     * Get the purchase orders that belongs to the customer.
+     * The purchase orders that belong to customer
      * 
+     * @param  string $searchQuery
      * @return void
      */
-    public function purchaseOrders()
-    {
-        return $this->belongsToMany(PurchaseOrder::class)->withTimestamps();
+    public function purchaseOrders($searchQuery = '') {
+        return $this->belongsToMany(PurchaseOrder::class)
+                    ->withTimestamps()
+                    ->where('name', 'LIKE', '%' . $searchQuery . '%');
+    }
+
+    /**
+     * Local scope for searching customers.
+     * 
+     * @param $query
+     * @param string $searchQuery
+     * @return void
+     */
+    public function scopeSearchCustomers($query, $searchQuery = '') {
+        return $query->where(function($query) use($searchQuery) {
+                    $query->where('personnel_name', 'LIKE', '%' . $searchQuery . '%')
+                        ->orWhere('company', 'LIKE', '%' . $searchQuery . '%')
+                        ->orWhere('details', 'LIKE', '%' . $searchQuery . '%')
+                        ->orWhere('address', 'LIKE', '%' . $searchQuery . '%')
+                        ->orWhere('contact_number', $searchQuery)
+                        ->orWhere('email', $searchQuery);
+                });
     }
 }
