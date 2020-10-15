@@ -39,10 +39,42 @@ class AgencyProject extends Model
     /**
      * The purchase orders that belong to agency project.
      * 
+     * @param string $searchQuery
      * @return void
      */
-    public function purchaseOrders()
+    public function purchaseOrders($searchQuery = '')
     {
-        return $this->belongsToMany(PurchaseOrder::class)->withTimestamps();
+        return $this->belongsToMany(PurchaseOrder::class)
+                    ->withTimestamps()
+                    ->where(function ($query) use ($searchQuery) {
+                        $query->where('name', 'LIKE', '%' . $searchQuery . '%')
+                            ->orWhere('description', 'LIKE', '%' . $searchQuery . '%')
+                            ->orWhere('state', $searchQuery);
+                        }
+                    );;
     }
+
+    /**
+     * Local scope for searching projects.
+     * 
+     * @param $query
+     * @param string $searchQuery
+     * @return void
+     */
+    public function scopeSearchProjects($query, $searchQuery)
+    {
+        return  $query->where(function($query) use ($searchQuery) {
+                    $query->where('name', 'LIKE', '%' . $searchQuery . '%')
+                        ->orWhere('contact_person', 'LIKE', '%' . $searchQuery . '%')
+                        ->orWhere('contact_number', $searchQuery)
+                        ->orWhere('estimated_budget', $searchQuery)
+                        ->orWhere('mode_of_payment', $searchQuery)
+                        ->orWhere('state', $searchQuery)
+                        ->orWhereHas('agency', function ($query) use ($searchQuery) {
+                            $query->where('name', 'LIKE', '%' . $searchQuery . '%');
+                        });
+                    }
+                );
+    }
+
 }
