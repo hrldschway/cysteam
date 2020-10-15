@@ -5,10 +5,13 @@ namespace App\Http\Controllers;
 use App\Enums\ModeOfPayment;
 use App\Http\Requests\CustomerRequest;
 use App\Models\Customer;
+use App\Models\PurchaseOrder;
 use Illuminate\Http\Request;
+use App\Traits\AttachTrait;
 
 class CustomerController extends Controller
 {
+    use AttachTrait;
     /**
      * Display a listing of the resource.
      *
@@ -58,9 +61,19 @@ class CustomerController extends Controller
      * @param  \App\Models\Customer  $customer
      * @return \Illuminate\Http\Response
      */
-    public function show(Customer $customer)
+    public function show(Request $request, Customer $customer)
     {
-        return view('customer.show', compact('customer'));
+        $searchQuery = $request->get('searchPurchaseOrder');
+
+        $purchaseOrders = $customer->purchaseOrders()
+            ->where(function ($query) use ($searchQuery) {
+                $query->where('name', 'LIKE', '%' . $searchQuery . '%')
+                    ->orWhere('description', 'LIKE', '%' . $searchQuery . '%')
+                    ->orWhere('state', 'LIKE', '%' . $searchQuery . '%');
+            })->paginate(15);
+
+        $purchaseOrders->appends(['searchPurchaseOrder' => $searchQuery]);
+        return view('customer.show', compact('customer', 'purchaseOrders'));
     }
 
     /**
@@ -100,5 +113,33 @@ class CustomerController extends Controller
         $customer->delete();
 
         return redirect()->route('customers.index')->withStatus('Customer was deleted!');
+    }
+
+    /**
+     * Show the form for attaching purchase order.
+     * 
+     * @param  \App\Models\Customer  $agencyProject
+     * @return \Illuminate\Http\Response
+     */
+    public function attachPurchaseOrderForm(Customer $customer)
+    {
+        // Get all purchase order.
+        $purchaseOrders = PurchaseOrder::all('id', 'name');
+
+        return view('customer.purchase_order', compact('customer', 'purchaseOrders'));
+    }
+
+    /**
+     * Store the attached purchase order to the database.
+     * 
+     * @param  \Illuminate\Http\Request
+     * @param  \App\Models\Customer $customer
+     * @return \Illuminate\Http\Response
+     */
+    public function attachPurchaseOrderStore(Request $request, Customer $customer)
+    {
+        $attached = $this->attach($request, $customer, 'PurchaseOrder', 'multiple');
+
+        return redirect()->route('customers.show', compact('customer'))->withStatus('Purchase order was attached to the customer!');
     }
 }
