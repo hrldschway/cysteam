@@ -23,11 +23,7 @@ class AgencyProjectController extends Controller
      */
     public function index(Request $request)
     {
-        $agencyProjects = AgencyProject::whereHas('agency', function ($query) use ($request) {
-            $query->where('name', 'LIKE', '%' . $request->get('searchAgencyProject') . '%');
-        })->orWhere('name', 'LIKE', '%' . $request->get('searchAgencyProject') . '%')
-            ->orWhere('contact_person', 'LIKE', '%' . $request->get('searchAgencyProject') . '%')
-            ->orWhere('contact_number', 'LIKE', '%' . $request->get('searchAgencyProject') . '%')->paginate(15);
+        $agencyProjects = AgencyProject::searchProjects($request->get('searchAgencyProject'))->paginate(15);
 
         $agencyProjects->appends(['searchAgencyProject' => $request->get('searchAgencyProject')]);
 
@@ -75,12 +71,7 @@ class AgencyProjectController extends Controller
     {
         $searchQuery = $request->get('searchPurchaseOrder');
 
-        $purchaseOrders = $agencyProject->purchaseOrders()
-            ->where(function ($query) use ($searchQuery) {
-                $query->where('name', 'LIKE', '%' . $searchQuery . '%')
-                    ->orWhere('description', 'LIKE', '%' . $searchQuery . '%')
-                    ->orWhere('state', 'LIKE', '%' . $searchQuery . '%');
-            })->paginate(15);
+        $purchaseOrders = $agencyProject->purchaseOrders($request->get('searchPurchaseOrder'))->paginate(15);
 
         $purchaseOrders->appends(['searchPurchaseOrder' => $searchQuery]);
 
@@ -95,7 +86,7 @@ class AgencyProjectController extends Controller
      */
     public function edit(AgencyProject $agencyProject)
     {
-        $municipalities = Municipalities::all('id', 'name');
+        $municipalities = Municipality::all('id', 'name');
 
         $modeOfPayments = array_values(ModeOfPayment::asArray());
 
@@ -154,9 +145,13 @@ class AgencyProjectController extends Controller
      */
     public function attachPurchaseOrderStore(Request $request, AgencyProject $agencyProject)
     {
-        $attached = $this->attach($request, $agencyProject, 'PurchaseOrder', 'multiple');
+        $this->attach($request, $agencyProject, 'PurchaseOrder', 'multiple');
 
-        return redirect()->route('agencyProjects.show', compact('agencyProject'))->withStatus('Purchase order was attached to the agency project!');
+        return redirect()->route(
+            ($request->submit === 'Add' ? 'agencyProjects.show' : 'agencyProjects.attachPurchaseOrderForm'), 
+            compact('agencyProject')
+            )
+            ->withStatus('Purchase order was attached to the agency project!');
     }
 
     /**
