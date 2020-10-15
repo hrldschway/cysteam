@@ -10,6 +10,12 @@
                 {{ ucwords($municipality->name) }}</option>
             @endforeach
         </select>
+
+        @error('municipality_id')
+            <span class="invalid-feedback" role="alert">
+                <strong>{{ $message }}</strong>
+            </span>
+        @enderror
     </div>
     <a href="{{ route('municipalities.create') }}" class="btn btn-light font-weight-bolder">
         <i class="icon-xl la la-plus"></i>
@@ -26,6 +32,12 @@
     <div class="col-md-7">
         <input id="name" type="text" class="form-control @error('name') is-invalid @enderror" name="name"
             value="{{ old('name', $agencyProject->name ?? null) }}" placeholder="Name" required autofocus>
+
+        @error('name')
+            <span class="invalid-feedback" role="alert">
+                <strong>{{ $message }}</strong>
+            </span>
+         @enderror
     </div>
 </div>
 {{-- Name --}}
@@ -38,6 +50,12 @@
         <input id="contact_person" type="text" class="form-control @error('contact_person') is-invalid @enderror"
             name="contact_person" value="{{ old('contact_person', $agencyProject->contact_person ?? null) }}"
             placeholder="Contact Person" required autofocus>
+
+        @error('contact_person')
+            <span class="invalid-feedback" role="alert">
+                <strong>{{ $message }}</strong>
+            </span>
+         @enderror
     </div>
 </div>
 {{-- Contact Person --}}
@@ -50,6 +68,12 @@
         <input id="contact_number" type="text" class="form-control @error('contact_number') is-invalid @enderror"
             name="contact_number" value="{{ old('contact_number', $agencyProject->contact_number ?? null) }}"
             placeholder="Contact Number" required autofocus>
+
+        @error('contact_number')
+            <span class="invalid-feedback" role="alert">
+                <strong>{{ $message }}</strong>
+            </span>
+         @enderror
     </div>
 </div>
 {{-- Contact Number --}}
@@ -62,6 +86,12 @@
         <input id="estimated_budget" type="text" class="form-control @error('estimated_budget') is-invalid @enderror"
             name="estimated_budget" value="{{ old('estimated_budget', $agencyProject->estimated_budget ?? null) }}"
             placeholder="Estimated Budget" required autofocus>
+
+        @error('estimated_budget')
+            <span class="invalid-feedback" role="alert">
+                <strong>{{ $message }}</strong>
+            </span>
+         @enderror
     </div>
 </div>
 {{-- Estimated Budget --}}
@@ -78,6 +108,12 @@
                 {{ ucwords($mode) }}</option>
             @endforeach
         </select>
+
+        @error('mode_of_payment')
+            <span class="invalid-feedback" role="alert">
+                <strong>{{ $message }}</strong>
+            </span>
+         @enderror
     </div>
 </div>
 {{-- Mode Of Payment --}}
@@ -110,6 +146,12 @@
                 {{ ucwords($projectState) }}</option>
             @endforeach
         </select>
+
+        @error('state')
+            <span class="invalid-feedback" role="alert">
+                <strong>{{ $message }}</strong>
+            </span>
+         @enderror
     </div>
 </div>
 {{-- Project State --}}
@@ -122,6 +164,12 @@
         <input id="due_date" type="date" class="form-control @error('due_date') is-invalid @enderror" name="due_date"
             value="{{ old('due_date', $agencyProject->due_date ?? date('Y-m-d')) }}" placeholder="Due Date" required
             autofocus>
+
+        @error('due_date')
+            <span class="invalid-feedback" role="alert">
+                <strong>{{ $message }}</strong>
+            </span>
+         @enderror
     </div>
 </div>
 {{-- Due Date --}}

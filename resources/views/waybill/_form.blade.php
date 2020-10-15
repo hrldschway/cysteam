@@ -3,6 +3,12 @@
 
     <div class="col-md-6">
         <input id="transaction_number" type="text" class="form-control @error('name') is-invalid @enderror" name="transaction_number" value="{{ old('transaction_number', $waybill->transaction_number ?? null) }}" placeholder="Waybill" required autofocus>
+
+        @error('transaction_number')
+            <span class="invalid-feedback ml-4" role="alert">
+                <strong>{{ $message }}</strong>
+            </span>
+        @enderror
     </div>
 </div>
 
@@ -11,6 +17,12 @@
 
     <div class="col-md-6">
         <input id="voy_no" type="text" class="form-control @error('name') is-invalid @enderror" name="voy_no" value="{{ old('voy_no', $waybill->voy_no ?? null) }}" placeholder="Voyage Number" required autofocus>
+
+        @error('voy_no')
+            <span class="invalid-feedback ml-4" role="alert">
+                <strong>{{ $message }}</strong>
+            </span>
+        @enderror
     </div>
 </div>
 
@@ -19,6 +31,12 @@
 
     <div class="col-md-6">
         <input id="carrier" type="text" class="form-control @error('name') is-invalid @enderror" name="carrier" value="{{ old('carrier', $waybill->carrier ?? null) }}" placeholder="Carrier" required autofocus>
+
+        @error('carrier')
+            <span class="invalid-feedback ml-4" role="alert">
+                <strong>{{ $message }}</strong>
+            </span>
+        @enderror
     </div>
 </div>
 
@@ -27,6 +45,12 @@
 
     <div class="col-md-6">
         <input id="shipper" type="text" class="form-control @error('name') is-invalid @enderror" name="shipper" value="{{ old('shipper', $waybill->shipper ?? null) }}" placeholder="Shipper" required autofocus>
+        
+        @error('shipper')
+            <span class="invalid-feedback ml-4" role="alert">
+                <strong>{{ $message }}</strong>
+            </span>
+        @enderror
     </div>
 </div>  
 
@@ -35,6 +59,12 @@
 
     <div class="col-md-6">
         <input id="consignee" type="text" class="form-control @error('name') is-invalid @enderror" name="consignee" value="{{ old('consignee', $waybill->consignee ?? null) }}" placeholder="Consignee" required autofocus>
+
+        @error('consignee')
+            <span class="invalid-feedback ml-4" role="alert">
+                <strong>{{ $message }}</strong>
+            </span>
+        @enderror
     </div>
 </div>
 
@@ -47,6 +77,12 @@
                 <option value="{{ $location }}" {{ (isset($waybill) && $waybill->origin == $location ? 'selected' : null) }}>{{ ucwords($location) }}</option>
             @endforeach
         </select>
+
+        @error('origin')
+            <span class="invalid-feedback ml-4" role="alert">
+                <strong>{{ $message }}</strong>
+            </span>
+        @enderror
     </div>
 </div>
 
@@ -59,6 +95,12 @@
                 <option value="{{ $location }}" {{ (isset($waybill) && $waybill->destination == $location ? 'selected' : null) }}>{{ ucwords($location) }}</option>
             @endforeach
         </select>
+
+        @error('destination')
+            <span class="invalid-feedback ml-4" role="alert">
+                <strong>{{ $message }}</strong>
+            </span>
+        @enderror
     </div>
 </div>
 
@@ -71,6 +113,12 @@
                 <option value="{{ $mode }}" {{ (isset($waybill) && $waybill->mode_of_payment == $mode ? 'selected' : null) }}>{{ ucwords($mode) }}</option>
             @endforeach
         </select>
+
+        @error('mode_of_payment')
+            <span class="invalid-feedback ml-4" role="alert">
+                <strong>{{ $message }}</strong>
+            </span>
+        @enderror
     </div>
 </div>
 
@@ -79,6 +127,12 @@
 
     <div class="col-md-6">
         <input id="shipped_date" type="date" class="form-control @error('shipped_date') is-invalid @enderror" name="shipped_date" value="{{ old('shipped_date', $waybill->shipped_date ?? date('Y-m-d')) }}" placeholder="Shipped Date" required autofocus>
+
+        @error('shipped_date')
+            <span class="invalid-feedback ml-4" role="alert">
+                <strong>{{ $message }}</strong>
+            </span>
+        @enderror
     </div>
 </div>
 
@@ -87,6 +141,12 @@
 
     <div class="col-md-6">
         <input id="received_date" type="date" class="form-control @error('received_date') is-invalid @enderror" name="received_date" value="{{ old('received_date', $waybill->received_date ?? date('Y-m-d')) }}" placeholder="Received Date" required autofocus>
+
+        @error('received_date')
+            <span class="invalid-feedback ml-4" role="alert">
+                <strong>{{ $message }}</strong>
+            </span>
+        @enderror
     </div>
 </div>
 
