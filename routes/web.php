@@ -198,12 +198,14 @@ Route::delete('purchase-orders/{purchaseOrder}/purchase-order-items/{purchaseOrd
 Route::get('labels/create', [LabelController::class, 'create'])->middleware('auth')->name('labels.create');
 Route::get('labels', [LabelController::class, 'index'])->middleware('auth')->name('labels.index');
 Route::get('labels/edit/{label}', [LabelController::class, 'edit'])->middleware('auth')->name('labels.edit');
-Route::get('labels/add-medicine', [MedicineController::class, 'addMedicine'])->middleware('auth')->name('labels.addMedicine');
 Route::get('labels/{label}', [LabelController::class, 'show'])->middleware('auth')->name('labels.show');
+Route::get('labels/{label}/medicine/attach', [LabelController::class, 'attachMedicineForm'])->middleware('auth')->name('labels.attachMedicineForm');
 
 Route::post('labels', [LabelController::class, 'store'])->middleware('auth')->name('labels.store');
+Route::post('labels/{label}/medicine', [LabelController::class, 'attachMedicineStore'])->middleware('auth')->name('labels.attachMedicineStore');
 Route::put('labels/{label}', [LabelController::class, 'update'])->middleware('auth')->name('labels.update');
 Route::delete('labels/{label}', [LabelController::class, 'destroy'])->middleware('auth')->name('labels.destroy');
+Route::delete('labels/{label}/medicines/{medicine}/detach', [LabelController::class, 'detachMedicine'])->middleware('auth')->name('labels.detachMedicine');
 
 // Waybill Routes
 Route::get('waybills/create', [WaybillController::class, 'create'])->middleware('auth')->name('waybills.create');
