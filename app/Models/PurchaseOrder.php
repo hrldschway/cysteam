@@ -33,6 +33,7 @@ class PurchaseOrder extends Model
     /**
      * Get the purchase order items for the purchase order.
      *
+     * @param  string $searchQuery
      * @return void
      */
     public function purchaseOrderItems($searchQuery = '')
@@ -50,11 +51,42 @@ class PurchaseOrder extends Model
     /**
      * The agency projects that belong to the purchase order.
      * 
+     * @param  string $searchQuery
      * @return void
      */
-    public function agencyProjects()
+    public function agencyProjects($searchQuery = '')
     {
-        return $this->belongsToMany(AgencyProject::class);
+        return $this->belongsToMany(AgencyProject::class)
+                    ->withTimestamps()
+                    ->where(function($query) use ($searchQuery) {
+                        $query->where('name', 'LIKE', '%' . $searchQuery . '%')
+                            ->orWhere('contact_person', 'LIKE', '%' . $searchQuery . '%')
+                            ->orWhere('contact_number', $searchQuery)
+                            ->orWhere('estimated_budget', $searchQuery)
+                            ->orWhere('mode_of_payment', $searchQuery)
+                            ->orWhere('state', $searchQuery);
+                        }
+                    );
+    }
+
+    /**
+     * The customers that belongs to purchase order.
+     * 
+     * @param  string $searchQuery
+     * @return void
+     */
+    public function customers($searchQuery = '')
+    {
+        return $this->belongsToMany(Customer::class)
+                    ->withTimestamps()
+                    ->where(function($query) use($searchQuery) {
+                        $query->where('personnel_name', 'LIKE', '%' . $searchQuery . '%')
+                            ->orWhere('company', 'LIKE', '%' . $searchQuery . '%')
+                            ->orWhere('details', 'LIKE', '%' . $searchQuery . '%')
+                            ->orWhere('address', 'LIKE', '%' . $searchQuery . '%')
+                            ->orWhere('contact_number', $searchQuery)
+                            ->orWhere('email', $searchQuery);
+                    });
     }
 
     /**

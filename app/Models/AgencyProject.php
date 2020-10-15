@@ -61,7 +61,7 @@ class AgencyProject extends Model
      * @param string $searchQuery
      * @return void
      */
-    public function scopeSearchProjects($query, $searchQuery)
+    public function scopeSearchProjects($query, $searchQuery = '')
     {
         return  $query->where(function($query) use ($searchQuery) {
                     $query->where('name', 'LIKE', '%' . $searchQuery . '%')
