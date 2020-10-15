@@ -84,7 +84,7 @@ class WaybillController extends Controller
     {
         $waybill->fill($request->validated())->save();
 
-        return redirect()->route('waybills.index')->withStatus('Waybill was updated!');
+        return redirect()->route('waybills.show', compact('waybill'))->withStatus('Waybill was updated!');
     }
 
     /**

@@ -79,7 +79,7 @@ class PackageController extends Controller
     {
         $package->fill($request->validated())->save();
 
-        return redirect()->route('packages.index')->withStatus('Package was updated!');
+        return redirect()->route('packages.show', compact('package'))->withStatus('Package was updated!');
     }
 
     /**

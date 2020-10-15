@@ -90,7 +90,7 @@ class MunicipalityController extends Controller
     {
         $municipality->fill($request->validated())->save();
 
-        return redirect()->route('municipalities.index')->withStatus("Municipality was updated!");
+        return redirect()->route('municipalities.show', compact('municipality'))->withStatus("Municipality was updated!");
     }
 
     /**

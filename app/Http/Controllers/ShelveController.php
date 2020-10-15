@@ -87,7 +87,7 @@ class ShelveController extends Controller
     {
         $shelve->fill($request->validated())->save();
 
-        return redirect()->route('shelves.index')->withStatus('Shelve was updated!');
+        return redirect()->route('shelves.show', compact('shelve'))->withStatus('Shelve was updated!');
     }
 
     /**

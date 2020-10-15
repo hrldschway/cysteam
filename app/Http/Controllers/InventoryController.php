@@ -160,7 +160,7 @@ class InventoryController extends Controller
         // Associate the current user and medicine model then save to the database.
         $inventory->user()->associate($request->user())->save();
 
-        return redirect()->route('inventories.index')->withStatus('Inventory was updated!');
+        return redirect()->route('inventories.show', compact('inventory'))->withStatus('Inventory was updated!');
     }
 
     /**

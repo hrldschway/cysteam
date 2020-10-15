@@ -80,7 +80,7 @@ class LabelController extends Controller
     {
         $label->fill($request->validated())->save();
 
-        return redirect()->route('labels.index')->withStatus('Label was updated!');
+        return redirect()->route('labels.show', compact('label'))->withStatus('Label was updated!');
     }
 
     /**

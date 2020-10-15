@@ -78,7 +78,7 @@ class PurchaseOrderItemController extends Controller
 
         $purchaseOrderItem->purchaseOrder()->associate($purchaseOrder)->save();
 
-        return redirect()->route('purchaseOrders.show', compact('purchaseOrder'));
+        return redirect()->route('purchaseOrders.show', compact('purchaseOrder'))->withStatus('Purchase order item was updated!');
     }
 
     /**

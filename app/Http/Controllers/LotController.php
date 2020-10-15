@@ -15,7 +15,9 @@ class LotController extends Controller
      */
     public function index()
     {
+        // Get all lots.
         $lots = Lot::all();
+
         return view('lot.index', compact('lots'));
     }
 
@@ -38,6 +40,7 @@ class LotController extends Controller
     public function store(LotRequest $request)
     {
         $lot = new Lot($request->validated());
+
         $lot->save();
     
         return redirect()->route('lots.index')->withStatus('Lot was added!');
@@ -76,7 +79,7 @@ class LotController extends Controller
     {
         $lot->fill($request->validated())->save();
 
-        return redirect()->route('lots.index')->withStatus('Lot was updated!');
+        return redirect()->route('lots.show', compact('lot'))->withStatus('Lot was updated!');
     }
 
     /**

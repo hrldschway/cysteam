@@ -93,7 +93,7 @@ class ManufacturerController extends Controller
     {
         $manufacturer->fill($request->validated())->save();
 
-        return redirect()->route('manufacturers.index')->withStatus('Manufacturer was updated!');
+        return redirect()->route('manufacturers.show', compact('manufacturer'))->withStatus('Manufacturer was updated!');
     }
 
     /**

@@ -115,7 +115,7 @@ class AgencyProjectController extends Controller
     {
         $agencyProject->fill($request->validated())->save();
 
-        return redirect()->route('agencyProjects.index')->withStatus('Agency Project was updated!');
+        return redirect()->route('agencyProjects.show', compact('agencyProject'))->withStatus('Agency Project was updated!');
     }
 
     /**
