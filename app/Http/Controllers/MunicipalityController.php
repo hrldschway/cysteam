@@ -16,9 +16,10 @@ class MunicipalityController extends Controller
      */
     public function index(Request $request)
     {
-        $municipalities = Municipality::where('name', 'LIKE', '%' . $request->get('searchMunicipality') . '%')->paginate(15);
+        $municipalities = Municipality::searchMunicipalities($request->get('searchMunicipality'))->paginate(15);
 
         $municipalities->appends(['searchMunicipality' => $request->get('searchMunicipality')]);
+
         return view('municipality.index', compact('municipalities'));
     }
 
@@ -55,15 +56,9 @@ class MunicipalityController extends Controller
      */
     public function show(Request $request, Municipality $municipality)
     {
-        $searchAgency = $request->get('searchAgency');
+        $agencies = $municipality->agencies($request->get('searchAgency'))->paginate(15);
 
-        $agencies = $municipality->agencies()
-            ->where(function($query) use($searchAgency) {
-                $query->where('name', 'LIKE', '%' . $searchAgency . '%')
-                      ->orWhere('address', 'LIKE', '%' . $searchAgency . '%');
-            })->paginate(15);
-
-        $agencies->appends(['searchAgency' => $searchAgency]);
+        $agencies->appends(['searchAgency' => $request->get('searchAgency')]);
 
         return view('municipality.show', compact('municipality', 'agencies'));
     }
@@ -105,9 +100,5 @@ class MunicipalityController extends Controller
 
         return redirect()->route('municipalities.index')->withStatus('Municipality was deleted!');
     }
-
-    public function addProject()
-    {
-        return view('municipality.add_project');
-    }
+    
 }
