@@ -16,7 +16,7 @@ class PurchaseOrderController extends Controller
      */
     public function index(Request $request)
     {
-        $purchaseOrders = PurchaseOrder::where('name', 'LIKE', '%' . $request->get('searchPurchaseOrder') . '%')->paginate(15);
+        $purchaseOrders = PurchaseOrder::searchPurchaseOrders($request->get('searchPurchaseOrder'))->paginate(15);
 
         $purchaseOrders->appends(['searchPurchaseOrder' => $request->get('searchPurchaseOrder')]);
 
@@ -59,18 +59,9 @@ class PurchaseOrderController extends Controller
      */
     public function show(Request $request, PurchaseOrder $purchaseOrder)
     {
-        $searchQuery = $request->get('searchPurchaseOrderItem');
+        $purchaseOrderItems = $purchaseOrder->purchaseOrderItems($request->get('searchPurchaseOrderItem'))->paginate(15);
 
-        $purchaseOrderItems = $purchaseOrder->purchaseOrderItems()
-            ->where(function($query) use($searchQuery) {
-                $query->where('quantity', 'LIKE', '%' . $searchQuery . '%')
-                      ->orWhere('price', 'LIKE', '%' . $searchQuery . '%')
-                      ->orWhereHas('medicine', function($query) use($searchQuery) {
-                        $query->where('name', 'LIKE', '%' . $searchQuery . '%');
-                    });
-            })->paginate(15);
-
-        $purchaseOrderItems->appends(['searchPurchaseOrderItem' => $searchQuery]);
+        $purchaseOrderItems->appends(['searchPurchaseOrderItem' => $request->get('searchPurchaseOrderItem')]);
 
         return view('purchaseOrder.show', compact('purchaseOrder', 'purchaseOrderItems'));
     }
