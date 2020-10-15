@@ -95,7 +95,7 @@ class AgencyProjectController extends Controller
      */
     public function edit(AgencyProject $agencyProject)
     {
-        $municipalities = Municipalities::all('id', 'name');
+        $municipalities = Municipality::all('id', 'name');
 
         $modeOfPayments = array_values(ModeOfPayment::asArray());
 
