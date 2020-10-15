@@ -24,4 +24,14 @@ class Customer extends Model
         'mode_of_payment',
         'credit_limit'
     ];
+
+    /**
+     * Get the purchase orders that belongs to the customer.
+     * 
+     * @return void
+     */
+    public function purchaseOrders()
+    {
+        return $this->belongsToMany(PurchaseOrder::class)->withTimestamps();
+    }
 }
