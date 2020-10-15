@@ -3,6 +3,12 @@
 
     <div class="col-md-6">
         <input id="personnel_name" type="text" class="form-control @error('personnel_name') is-invalid @enderror" name="personnel_name" value="{{ old('personnel_name', $customer->personnel_name ?? null) }}"  placeholder="Personnel Name" required autofocus>
+
+        @error('personnel_name')
+            <span class="invalid-feedback" role="alert">
+                <strong>{{ $message }}</strong>
+            </span>
+         @enderror
     </div>
 </div>
 
@@ -11,6 +17,12 @@
 
     <div class="col-md-6">
         <input id="company" type="text" class="form-control @error('company') is-invalid @enderror" name="company" value="{{ old('company', $customer->company ?? null) }}" placeholder="Company" required autofocus>
+
+        @error('company')
+            <span class="invalid-feedback" role="alert">
+                <strong>{{ $message }}</strong>
+            </span>
+         @enderror
     </div>
 </div>
 
@@ -19,6 +31,12 @@
 
     <div class="col-md-6">
         <input id="details" type="text" class="form-control @error('details') is-invalid @enderror" name="details" value="{{ old('details', $customer->details ?? null) }}"  placeholder="Company Details" required autofocus>
+
+        @error('details')
+            <span class="invalid-feedback" role="alert">
+                <strong>{{ $message }}</strong>
+            </span>
+         @enderror
     </div>
 </div>
 
@@ -27,6 +45,12 @@
 
     <div class="col-md-6">
         <input id="address" type="text" class="form-control @error('address') is-invalid @enderror" name="address" value="{{ old('address', $customer->address ?? null) }}"  placeholder="Company Address" required autofocus>
+
+        @error('address')
+            <span class="invalid-feedback" role="alert">
+                <strong>{{ $message }}</strong>
+            </span>
+         @enderror
     </div>
 </div>
 
@@ -35,6 +59,12 @@
 
     <div class="col-md-6">
         <input id="contact_number" type="text" class="form-control @error('contact_number') is-invalid @enderror" name="contact_number" value="{{ old('contact_number', $customer->contact_number ?? null) }}"  placeholder="Contact Number" required autofocus>
+
+        @error('contact_number')
+            <span class="invalid-feedback" role="alert">
+                <strong>{{ $message }}</strong>
+            </span>
+         @enderror
     </div>
 </div>
 
@@ -43,6 +73,12 @@
 
     <div class="col-md-6">
         <input id="email" type="text" class="form-control @error('email') is-invalid @enderror" name="email" value="{{ old('email', $customer->email ?? null) }}"  placeholder="Email" required autofocus>
+
+        @error('email')
+            <span class="invalid-feedback" role="alert">
+                <strong>{{ $message }}</strong>
+            </span>
+         @enderror
     </div>
 </div>
 
@@ -55,6 +91,12 @@
                 <option value="{{ $mode }}" {{ (isset($customer) && $customer->mode_of_payment == $mode ? 'selected' : null) }}>{{ ucwords($mode) }}</option>
             @endforeach
         </select>
+
+        @error('mode_of_payment')
+            <span class="invalid-feedback" role="alert">
+                <strong>{{ $message }}</strong>
+            </span>
+         @enderror
     </div>
 </div>
 
@@ -63,5 +105,11 @@
 
     <div class="col-md-6">
         <input id="credit_limit" type="text" class="form-control @error('credit_limit') is-invalid @enderror" name="credit_limit" value="{{ old('credit_limit', $customer->credit_limit ?? null) }}"  placeholder="Credit Limit" required autofocus>
+
+        @error('credit_limit')
+            <span class="invalid-feedback" role="alert">
+                <strong>{{ $message }}</strong>
+            </span>
+         @enderror
     </div>
 </div>

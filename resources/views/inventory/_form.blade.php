@@ -8,6 +8,12 @@
                 <option value="{{ $medicine->id }}" {{ (isset($inventory) && $inventory->medicine_id == $medicine->id ? 'selected' : null) }}>{{ ucwords($medicine->name) }}</option>
             @endforeach
         </select>
+
+        @error('medicine_id')
+            <span class="invalid-feedback" role="alert">
+                <strong>{{ $message }}</strong>
+            </span>
+         @enderror
     </div>
 </div>
 {{-- Medicine --}}
@@ -18,6 +24,12 @@
 
     <div class="col-md-6">
         <input id="purchase_price" type="text" class="form-control @error('purchase_price') is-invalid @enderror" name="purchase_price" value="{{ old('purchase_price', $inventory->purchase_price ?? null) }}" placeholder="Purchase Price" required autofocus>
+
+        @error('purchase_price')
+            <span class="invalid-feedback" role="alert">
+                <strong>{{ $message }}</strong>
+            </span>
+         @enderror
     </div>
 </div>
 {{-- Purchase Price --}}
@@ -28,6 +40,12 @@
 
     <div class="col-md-6">
         <input id="cost_price" type="text" class="form-control @error('cost_price') is-invalid @enderror" name="cost_price" value="{{ old('cost_price', $inventory->cost_price ?? null) }}" placeholder="Cost Price" required autofocus>
+
+        @error('cost_price')
+            <span class="invalid-feedback" role="alert">
+                <strong>{{ $message }}</strong>
+            </span>
+         @enderror
     </div>
 </div>
 {{-- Cost Price --}}
@@ -38,6 +56,12 @@
 
     <div class="col-md-6">
         <input id="quantity" type="text" class="form-control @error('quantity') is-invalid @enderror" name="quantity" value="{{ old('quantity', $inventory->quantity ?? null) }}" placeholder="Quantity" required autofocus>
+
+        @error('quantity')
+            <span class="invalid-feedback" role="alert">
+                <strong>{{ $message }}</strong>
+            </span>
+         @enderror
     </div>
 </div>
 {{-- Quantity --}}
@@ -52,6 +76,12 @@
                 <option value="{{ $tradeType }}" {{ (isset($inventory) && $inventory->trade_type == $tradeType ? 'selected' : null) }}>{{ ucwords($tradeType) }}</option>
             @endforeach
         </select>
+
+        @error('trade_type')
+            <span class="invalid-feedback" role="alert">
+                <strong>{{ $message }}</strong>
+            </span>
+         @enderror
     </div>
 </div>
 {{-- Trade Type --}}
@@ -66,6 +96,12 @@
                     <option value="{{ $wareHouse }}" {{ (isset($inventory) && $inventory->warehouse == $wareHouse ? 'selected' : null) }}>{{ ucwords($wareHouse) }}</option>
                 @endforeach
         </select>
+
+        @error('warehouse')
+            <span class="invalid-feedback" role="alert">
+                <strong>{{ $message }}</strong>
+            </span>
+         @enderror
     </div>
 </div>
 {{-- Warehouse --}}
@@ -76,6 +112,12 @@
 
     <div class="col-md-6">
         <input id="purchase_date" type="date" class="form-control @error('purchase_date') is-invalid @enderror" name="purchase_date" value="{{ old('purchase_date', $inventory->purchase_date ?? date('Y-m-d')) }}" placeholder="Purchase Date" required autofocus>
+
+        @error('purchase_date')
+            <span class="invalid-feedback" role="alert">
+                <strong>{{ $message }}</strong>
+            </span>
+         @enderror
     </div>
 </div>
 {{-- Purchase Date --}}
@@ -96,6 +138,12 @@
                     <option value="{{ $inventoryState }}" {{ isset($inventory) && $inventory->state == $inventoryState ? 'selected' : null }}>{{ ucwords($inventoryState) }}</option>
                 @endforeach
         </select>
+
+        @error('state')
+            <span class="invalid-feedback" role="alert">
+                <strong>{{ $message }}</strong>
+            </span>
+         @enderror
     </div>
 </div>
 {{-- Inventory State --}}

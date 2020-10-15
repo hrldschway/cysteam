@@ -100,4 +100,14 @@ class PurchaseOrder extends Model
     {
         return $query->where('name', 'LIKE', '%' . $searchQuery . '%');
     }
+
+    /**
+     * Get the customers that belong to the purchase order.
+     * 
+     * @return void
+     */
+    public function customers()
+    {
+        return $this->belongsToMany(Customer::class)->withTimestamps();
+    }
 }

@@ -103,8 +103,10 @@ Route::get('customers/create', [CustomerController::class, 'create'])->middlewar
 Route::get('customers', [CustomerController::class, 'index'])->middleware('auth')->name('customers.index');
 Route::get('customers/edit/{customer}', [CustomerController::class, 'edit'])->middleware('auth')->name('customers.edit');
 Route::get('customers/{customer}', [CustomerController::class, 'show'])->middleware('auth')->name('customers.show');
+Route::get('customers/{customer}/purchase-order/attach', [CustomerController::class, 'attachPurchaseOrderForm'])->middleware('auth')->name('customers.attachPurchaseOrderForm');
 
 Route::post('customers', [CustomerController::class, 'store'])->middleware('auth')->name('customers.store');
+Route::post('customers/{customer}/purchase-order', [CustomerController::class, 'attachPurchaseOrderStore'])->middleware('auth')->name('customers.attachPurchaseOrderStore');
 Route::put('customers/{customer}', [CustomerController::class, 'update'])->middleware('auth')->name('customers.update');
 Route::delete('customers/{customer}', [CustomerController::class, 'destroy'])->middleware('auth')->name('customers.destroy');
 

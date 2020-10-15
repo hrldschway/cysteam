@@ -3,6 +3,12 @@
 
     <div class="col-md-6">
         <input id="name" type="text" class="form-control @error('name') is-invalid @enderror" name="name" value="{{ old('name', $supplier->name ?? null) }}" placeholder="Name" required autofocus>
+
+        @error('name')
+            <span class="invalid-feedback" role="alert">
+                <strong>{{ $message }}</strong>
+            </span>
+        @enderror
     </div>
 </div>
 
@@ -11,6 +17,12 @@
 
     <div class="col-md-6">
         <input id="email" type="email" class="form-control @error('email') is-invalid @enderror" name="email" value="{{ old('email', $supplier->email ?? null) }}"  placeholder="Email" required autofocus>
+
+        @error('email')
+            <span class="invalid-feedback" role="alert">
+                <strong>{{ $message }}</strong>
+            </span>
+        @enderror
     </div>
 </div>
 
@@ -19,6 +31,12 @@
 
     <div class="col-md-6">
         <input id="address" type="text" class="form-control @error('address') is-invalid @enderror" name="address" value="{{ old('address', $supplier->address ?? null) }}"  placeholder="Address" required autofocus>
+
+        @error('address')
+            <span class="invalid-feedback" role="alert">
+                <strong>{{ $message }}</strong>
+            </span>
+        @enderror
     </div>
 </div>
 
@@ -27,6 +45,12 @@
 
     <div class="col-md-6">
         <input id="contacts" type="tel" class="form-control @error('contacts') is-invalid @enderror" name="contacts" value="{{ old('contacts', $supplier->contacts ?? null) }}"  placeholder="Contact No." required autofocus>
+
+        @error('contacts')
+            <span class="invalid-feedback" role="alert">
+                <strong>{{ $message }}</strong>
+            </span>
+        @enderror
     </div>
 </div>
 
@@ -39,5 +63,11 @@
                 <option value="{{ $mode }}" {{ (isset($supplier) && $supplier->mode_of_payment == $mode ? 'selected' : null) }}>{{ ucwords($mode) }}</option>
             @endforeach
         </select>
+
+        @error('mode_of_payment')
+            <span class="invalid-feedback" role="alert">
+                <strong>{{ $message }}</strong>
+            </span>
+        @enderror
     </div>
 </div>
