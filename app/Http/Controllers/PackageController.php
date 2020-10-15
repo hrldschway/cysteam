@@ -14,9 +14,12 @@ class PackageController extends Controller
      *
      * @return \Illuminate\Http\Response
      */
-    public function index()
+    public function index(Request $request)
     {
-        $packages = Package::all();
+        $packages = Package::searchPackages($request->get('searchPackage'))->paginate(15);
+
+        $packages->appends(['searchPackage' => $request->get('searchPackage')]);
+
         return view('waybill_package.index', compact('packages'));
     }
 
@@ -28,6 +31,7 @@ class PackageController extends Controller
     public function create()
     {
         $waybills = Waybill::all('id', 'transaction_number');
+        
         return view('waybill_package.create', compact('waybills'));
     }
 
@@ -40,6 +44,7 @@ class PackageController extends Controller
     public function store(PackageRequest $request)
     {
         $package = new Package($request->validated());
+
         $package->save();
 
         return redirect()->route('packages.index')->withStatus('Package was added!');
@@ -65,6 +70,7 @@ class PackageController extends Controller
     public function edit(Package $package)
     {
         $waybills = Waybill::all('id', 'transaction_number');
+        
         return view('waybill_package.edit', compact('package', 'waybills'));
     }
 
