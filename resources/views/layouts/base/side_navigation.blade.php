@@ -35,7 +35,7 @@
             <!--begin::Menu Nav-->
             <ul class="menu-nav ">
                 <li class="menu-item  menu-item-active" aria-haspopup="true">
-                    <a href="index.html" class="menu-link ">
+                    <a href="/dashboard" class="menu-link ">
                         <span class="menu-text">Dashboard</span>
                     </a>
                 </li>
