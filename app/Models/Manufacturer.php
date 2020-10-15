@@ -23,8 +23,27 @@ class Manufacturer extends Model
      *
      * @return void
      */
-    public function medicines()
+    public function medicines($searchQuery = '')
     {
-        return $this->belongsToMany(Medicine::class)->withTimestamps();
+        return $this->belongsToMany(Medicine::class)
+                    ->withTimestamps()
+                    ->where(function ($query) use ($searchQuery) {
+                        $query->where('name', 'LIKE', '%' . $searchQuery . '%')
+                            ->orWhere('generic_name', 'LIKE', '%' . $searchQuery . '%')
+                            ->orWhere('effects', 'LIKE', '%' . $searchQuery . '%')
+                            ->orWhere('item_price', 'LIKE', '%' . $searchQuery . '%');
+                    });
+    }
+
+    /**
+     * Local scope for searching manufacturers.
+     * 
+     * @param  $query
+     * @param  string $searchQuery
+     * @return void
+     */
+    public function scopeSearchManufacturers($query, $searchQuery = '')
+    {
+        return $query->where('name', 'LIKE', '%' . $searchQuery . '%');
     }
 }

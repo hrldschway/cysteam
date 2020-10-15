@@ -19,10 +19,25 @@ class Label extends Model
     /**
      * The medicines that belongs to label.
      *
+     * @param  string $searchQuery
      * @return void
      */
-    public function medicines()
+    public function medicines($searchQuery = '')
     {
-        return $this->belongsToMany(Medicine::class)->withTimestamps();
+        return $this->belongsToMany(Medicine::class)
+                    ->withTimestamps()
+                    ->where('name', 'LIKE', '%' . $searchQuery . '%');
+    }
+
+    /**
+     * Local scope for searching labels.
+     * 
+     * @param  $query
+     * @param  string $searchQuery
+     * @return void
+     */
+    public function scopeSearchLabels($query, $searchQuery = '')
+    {
+        return $query->where('name', 'LIKE', '%' . $searchQuery . '%');
     }
 }

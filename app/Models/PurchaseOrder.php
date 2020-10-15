@@ -35,9 +35,16 @@ class PurchaseOrder extends Model
      *
      * @return void
      */
-    public function purchaseOrderItems()
+    public function purchaseOrderItems($searchQuery = '')
     {
-        return $this->hasMany(PurchaseOrderItem::class);
+        return $this->hasMany(PurchaseOrderItem::class)
+            ->where(function($query) use($searchQuery) {
+                $query->where('quantity', 'LIKE', '%' . $searchQuery . '%')
+                    ->orWhere('price', 'LIKE', '%' . $searchQuery . '%')
+                    ->orWhereHas('medicine', function($query) use($searchQuery) {
+                        $query->where('name', 'LIKE', '%' . $searchQuery . '%');
+                    });
+            });
     }
 
     /**
@@ -48,5 +55,17 @@ class PurchaseOrder extends Model
     public function agencyProjects()
     {
         return $this->belongsToMany(AgencyProject::class);
+    }
+
+    /**
+     * Local scope for searching purchase orders.
+     * 
+     * @param  $query
+     * @param  string $searchQuery
+     * @return void
+     */
+    public function scopeSearchPurchaseOrders($query, $searchQuery = '')
+    {
+        return $query->where('name', 'LIKE', '%' . $searchQuery . '%');
     }
 }

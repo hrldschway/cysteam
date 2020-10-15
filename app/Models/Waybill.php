@@ -32,9 +32,16 @@ class Waybill extends Model
      *
      * @return void
      */
-    public function packages()
+    public function packages($searchQuery = '')
     {
-        return $this->hasMany(Package::class);
+        return $this->hasMany(Package::class)
+                    ->where(function($query) use($searchQuery) {
+                        $query->whereType($searchQuery)
+                            ->orWhere('quantity', $searchQuery)
+                            ->orWhere('measurement', 'LIKE', '%' . $searchQuery . '%')
+                            ->orWhere('description', 'LIKE', '%' . $searchQuery . '%')
+                            ->orWhere('remarks', 'LIKE', '%' . $searchQuery . '%');
+                    });
     }
 
     /**
@@ -45,5 +52,24 @@ class Waybill extends Model
     public function inventories()
     {
         return $this->belongsToMany(Inventory::class)->withTimestamps();
+    }
+
+    /**
+     * Local scope for searching waybills.
+     * 
+     * @var $query
+     * @var string $searchQuery
+     */
+    public function scopeSearchWaybills($query, $searchQuery = '')
+    {
+        return $query->where(function($query) use($searchQuery) {
+            $query->whereTransactionNumber($searchQuery)
+                ->orWhere('voy_no', $searchQuery)
+                ->orWhere('carrier', $searchQuery)
+                ->orWhere('shipper', $searchQuery)
+                ->orWhere('consignee', 'LIKE', '%' . $searchQuery . '%')
+                ->orWhere('origin', 'LIKE', '%' . $searchQuery . '%')
+                ->orWhere('destination', 'LIKE', '%' . $searchQuery . '%');
+        });
     }
 }
