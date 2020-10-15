@@ -3,12 +3,13 @@
     {{-- Name --}}
     <div class="form-group">
         <label>Name <span class="text-danger">*</span></label>
+        <input type="text" placeholder="Enter name." class="form-control @error('name') is-invalid @enderror" name="name" value="{{ old('name', $purchaseOrder->name ?? null) }}" required/>
+
         @error('name')
             <span class="invalid-feedback" role="alert">
                 <strong>{{ $message }}</strong>
             </span>
         @enderror
-        <input type="text" placeholder="Enter name." class="form-control @error('name') is-invalid @enderror" name="name" value="{{ old('name', $purchaseOrder->name ?? null) }}" required/>
     </div>
     {{-- Name --}}
 
