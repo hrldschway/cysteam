@@ -51,7 +51,7 @@
     </div>
 </div>
 <!--end::Card-->
-<div>
-    @include('label.related.medicine')
-</div>
+
+<x-items-table :items="$medicines" :modelName="'Medicine'" :columns="['name']" :header="['routeText' => 'Attach Medicine', 'routeName' => 'labels.attachMedicineForm', 'routeParameters' => $label->id]" :actionLinks="['show', 'destroy']" :detachParameters="[$label->id]" />
+
 @endsection

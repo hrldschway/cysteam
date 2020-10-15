@@ -108,4 +108,14 @@
     </div>
 </div>
 <!--end::Card-->
+
+{{-- Packages Items table --}}
+<x-items-table 
+    :items="$packages" 
+    :modelName="'Package'" 
+    :columns="['type', 'quantity', 'measurement', 'description', 'remarks']"
+    :actionLinks="['show', 'edit', 'destroy']"
+/>
+{{-- Packages Items table --}}
+
 @endsection
