@@ -13,10 +13,12 @@ class LotController extends Controller
      *
      * @return \Illuminate\Http\Response
      */
-    public function index()
+    public function index(Request $request)
     {
         // Get all lots.
-        $lots = Lot::all();
+        $lots = Lot::searchLots($request->get('searchLot'))->paginate(15);
+
+        $lots->appends(['searchLot' => $request->get('searchLot')]);
 
         return view('lot.index', compact('lots'));
     }
