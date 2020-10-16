@@ -20,7 +20,7 @@ class PurchaseOrderController extends Controller
      */
     public function index(Request $request)
     {
-        $purchaseOrders = PurchaseOrder::searchPurchaseOrders($request->get('searchPurchaseOrder'))->paginate(15);
+        $purchaseOrders = PurchaseOrder::searchPurchaseOrders($request->get('searchPurchaseOrder'))->orderbyDesc('created_at')->paginate(15);
 
         $purchaseOrders->appends(['searchPurchaseOrder' => $request->get('searchPurchaseOrder')]);
 
@@ -83,7 +83,6 @@ class PurchaseOrderController extends Controller
      */
     public function edit(purchaseOrder $purchaseOrder)
     {
-        // dd($purchaseOrder->customers->first()->id);
         // Get all customers.
         $customers = Customer::all('id', 'personnel_name as name');
 
