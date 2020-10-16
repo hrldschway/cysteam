@@ -72,4 +72,20 @@ class Waybill extends Model
                 ->orWhere('destination', 'LIKE', '%' . $searchQuery . '%');
         });
     }
+
+    public function documents()
+    {
+        return $this->morphToMany(Document::class, 'documentable');
+    }
+
+    /**
+     * Get all images file for the waybill.
+     *
+     * @return morphToMany relationship.
+     */
+    public function images()
+    {
+        return $this->documents()->where('type', 'like', '%image%');
+    }
+
 }
