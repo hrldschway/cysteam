@@ -5,7 +5,7 @@
     <div class="col-md-6">
         <select name="customer" class="form-control @error('customer') is-invalid @enderror" id="customer">
             @foreach ($customers as $customer)
-                <option value="{{ $customer->id }}" {{ isset($purchaseOrder->customers->first()->id) && $purchaseOrder->customers->first()->id == $customer->id ? 'selected' : null }}>{{ ucwords($customer->name) }}</option>
+                <option value="{{ $customer->id }}" {{ isset($purchaseOrder) && isset($purchaseOrder->customers->first()->id) && $purchaseOrder->customers->first()->id == $customer->id ? 'selected' : null }}>{{ ucwords($customer->name) }}</option>
             @endforeach
         </select>
 
