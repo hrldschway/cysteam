@@ -69,7 +69,7 @@
                                                     @if($loop->first)
                                                         <div class="symbol symbol-50 symbol-light-success">
                                                             <div class="symbol-label font-size-h5">
-                                                                @if(strpos($column, ':'))
+                                                                @if (strpos($column, ':'))
                                                                     {{ strToUpper(substr($item->{strtok($column, ':')}->{str_replace(':', '', strrchr($column, ':'))}, 0, 3)) }}
                                                                 @else
                                                                     {{ strToUpper(substr($item->$column, 0, 3)) }}
@@ -79,11 +79,23 @@
                                                     @endif
 
                                                     <div class="ml-3">
-                                                        <span class="text-dark-75 font-weight-bold line-height-sm d-block pb-2">
-                                                            @if(strpos($column, ':'))
-                                                                {{ $item->{strtok($column, ':')}->{str_replace(':', '', strrchr($column, ':'))} }}
+                                                        <span class="text-dark-75 line-height-sm d-block pb-2">
+                                                            @if (strpos($column, ':'))
+                                                                @if ($item->{strtok($column, ':')}->{str_replace(':', '', strrchr($column, ':'))} === true)
+                                                                    <i class="la la-check"></i>
+                                                                @elseif ($item->{strtok($column, ':')}->{str_replace(':', '', strrchr($column, ':'))} == false)
+                                                                    <i class="la la-remove"></i>
+                                                                @else
+                                                                    {{ $item->{strtok($column, ':')}->{str_replace(':', '', strrchr($column, ':'))} }}
+                                                                @endif
                                                             @else
-                                                                {{ $item->$column }}
+                                                                @if ($item->$column === true)
+                                                                    <i class="la la-check"></i>
+                                                                @elseif ($item->$column === false)
+                                                                    <i class="la la-remove"></i>
+                                                                @else
+                                                                    {{ $item->$column }}
+                                                                @endif
                                                             @endif
                                                         </span>
                                                     </div>
@@ -93,6 +105,27 @@
 
                                         @if(!in_array('none', $actionLinks))
                                         <td class="text-right">
+
+                                            @if(in_array('checkout', $actionLinks))
+                                                @if(array_key_exists('findColumns', $checkoutRouteParameters))
+                                                    @foreach($checkoutParameters() as $parameter)
+                                                        @php 
+                                                            $checkoutLinkParameters[$loop->index] = $item->$parameter;
+                                                        @endphp
+                                                    @endforeach
+
+                                                    <a href="{{ route($checkoutRouteName(), array_merge($checkoutLinkParameters, [$item->id])) }}"
+                                                        class="btn btn-sm btn-clean btn-icon">
+                                                        <i class="la la-shopping-cart"></i>
+                                                    </a>
+                                                @else
+                                                    <a href="{{ route($checkoutRouteName(), array_merge($checkoutParameters(), [$item->id])) }}"
+                                                        class="btn btn-sm btn-clean btn-icon">
+                                                        <i class="la la-shopping-cart"></i>
+                                                    </a>
+                                                @endif
+                                            @endif
+
                                             @if(in_array('show', $actionLinks))
                                                 @if(array_key_exists('findColumns', $showRouteParameters))
                                                     @foreach($showParameters() as $parameter)
