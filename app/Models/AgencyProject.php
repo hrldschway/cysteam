@@ -27,6 +27,34 @@ class AgencyProject extends Model
     ];
 
     /**
+     * Accessor for estimated_budget attribute.
+     * 
+     * @return void
+     */
+    public function getEstimatedBudgetAttribute($value)
+    {
+        if(!strpos(request()->route()->getName(), 'edit') !== false) {
+            return 'PHP ' . number_format($value, 2);
+        }
+
+        return $value;
+    }
+
+    /**
+     * Accessor for due_date attribute
+     * 
+     * @return void
+     */
+    public function getDueDateAttribute($value)
+    {
+        if(!strpos(request()->route()->getName(), 'edit') !== false) {
+            return date('F j, Y', strtotime($value));
+        }
+
+        return $value;
+    }
+
+    /**
      * Get the agency that owns the agency project.
      * 
      * @return void
