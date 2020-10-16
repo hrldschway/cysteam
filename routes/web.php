@@ -48,9 +48,9 @@ Route::group(['middleware' => ['auth']], function () {
      */
     Route::name('municipalities.')->group(function () {
         Route::get('municipalities', [MunicipalityController::class, 'index'])->name('index');
-        Route::get('municipalities/{municipality}', [MunicipalityController::class, 'show'])->name('show');
         Route::get('municipalities/create', [MunicipalityController::class, 'create'])->name('create');
         Route::get('municipalities/edit/{municipality}', [MunicipalityController::class, 'edit'])->name('edit');
+        Route::get('municipalities/{municipality}', [MunicipalityController::class, 'show'])->name('show');
 
         Route::post('municipalities', [MunicipalityController::class, 'store'])->name('store');
 
@@ -66,9 +66,9 @@ Route::group(['middleware' => ['auth']], function () {
      */
     Route::name('medicines.')->group(function () {
         Route::get('medicines', [MedicineController::class, 'index'])->name('index');
-        Route::get('medicines/{medicine}', [MedicineController::class, 'show'])->name('show');
         Route::get('medicines/create', [MedicineController::class, 'create'])->name('create');
         Route::get('medicines/edit/{medicine}', [MedicineController::class, 'edit'])->name('edit');
+        Route::get('medicines/{medicine}', [MedicineController::class, 'show'])->name('show');
         Route::get('medicines/{medicine}/label/attach', [MedicineController::class, 'attachLabelForm'])->name('attachLabelForm');
         Route::get('medicines/{medicine}/supplier/attach', [MedicineController::class, 'attachSupplierForm'])->name('attachSupplierForm');
         Route::get('medicines/{medicine}/manufacturer/attach', [MedicineController::class, 'attachManufacturerForm'])->name('attachManufacturerForm');
@@ -93,9 +93,9 @@ Route::group(['middleware' => ['auth']], function () {
      */
     Route::name('shelves.')->group(function () {
         Route::get('shelves', [ShelveController::class, 'index'])->name('index');
-        Route::get('shelves/{shelve}', [ShelveController::class, 'show'])->name('show');
         Route::get('shelves/create', [ShelveController::class, 'create'])->name('create');
         Route::get('shelves/edit/{shelve}', [ShelveController::class, 'edit'])->name('edit');
+        Route::get('shelves/{shelve}', [ShelveController::class, 'show'])->name('show');
         Route::get('shelves/{shelve}/inventory/attach', [ShelveController::class, 'attachInventoryForm'])->name('attachInventoryForm');
 
         Route::post('shelves', [ShelveController::class, 'store'])->name('store');
@@ -114,9 +114,9 @@ Route::group(['middleware' => ['auth']], function () {
      */
     Route::name('manufacturers.')->group(function () {
         Route::get('manufacturers', [ManufacturerController::class, 'index'])->name('index');
-        Route::get('manufacturers/{manufacturer}', [ManufacturerController::class, 'show'])->name('show');
         Route::get('manufacturers/create', [ManufacturerController::class, 'create'])->name('create');
         Route::get('manufacturers/edit/{manufacturer}', [ManufacturerController::class, 'edit'])->name('edit');
+        Route::get('manufacturers/{manufacturer}', [ManufacturerController::class, 'show'])->name('show');
         Route::get('manufacturers/{manufacturer}/medicine/attach', [ManufacturerController::class, 'attachMedicineForm'])->name('attachMedicineForm');
 
         Route::post('manufacturers', [ManufacturerController::class, 'store'])->name('store');
@@ -135,9 +135,9 @@ Route::group(['middleware' => ['auth']], function () {
      */
     Route::name('customers.')->group(function () {
         Route::get('customers', [CustomerController::class, 'index'])->name('index');
-        Route::get('customers/{customer}', [CustomerController::class, 'show'])->name('show');
         Route::get('customers/create', [CustomerController::class, 'create'])->name('create');
         Route::get('customers/edit/{customer}', [CustomerController::class, 'edit'])->name('edit');
+        Route::get('customers/{customer}', [CustomerController::class, 'show'])->name('show');
         Route::get('customers/{customer}/purchase-order/attach', [CustomerController::class, 'attachPurchaseOrderForm'])->name('attachPurchaseOrderForm');
 
         Route::post('customers', [CustomerController::class, 'store'])->name('store');
@@ -155,9 +155,9 @@ Route::group(['middleware' => ['auth']], function () {
      */
     Route::name('suppliers.')->group(function () {
         Route::get('suppliers', [SupplierController::class, 'index'])->name('index');
-        Route::get('suppliers/{supplier}', [SupplierController::class, 'show'])->name('show');
         Route::get('suppliers/create', [SupplierController::class, 'create'])->name('create');
         Route::get('suppliers/edit/{supplier}', [SupplierController::class, 'edit'])->name('edit');
+        Route::get('suppliers/{supplier}', [SupplierController::class, 'show'])->name('show');
 
         Route::post('suppliers', [SupplierController::class, 'store'])->name('store');
 
@@ -174,9 +174,9 @@ Route::group(['middleware' => ['auth']], function () {
      */
     Route::name('agencies.')->group(function () {
         Route::get('agencies', [AgencyController::class, 'index'])->name('index');
-        Route::get('agencies/{agency}', [AgencyController::class, 'show'])->name('show');
         Route::get('agencies/create', [AgencyController::class, 'create'])->name('create');
         Route::get('agencies/edit/{agency}', [AgencyController::class, 'edit'])->name('edit');
+        Route::get('agencies/{agency}', [AgencyController::class, 'show'])->name('show');
 
         Route::post('agencies', [AgencyController::class, 'store'])->name('store');
 
@@ -192,10 +192,10 @@ Route::group(['middleware' => ['auth']], function () {
      */
     Route::name('inventories.')->group(function () {
         Route::get('inventories', [InventoryController::class, 'index'])->name('index');
-        Route::get('inventories/{inventory}', [InventoryController::class, 'show'])->name('show');
         Route::get('inventories/create', [InventoryController::class, 'create'])->name('create');
         Route::get('inventories/edit/{inventory}', [InventoryController::class, 'edit'])->name('edit');
         Route::get('inventories/medicine/{medicine}', [InventoryController::class, 'medicine'])->name('medicine');
+        Route::get('inventories/{inventory}', [InventoryController::class, 'show'])->name('show');
         Route::get('inventories/{inventory}/lot/attach', [InventoryController::class, 'attachLotForm'])->name('attachLotForm');
         Route::get('inventories/{inventory}/shelve/attach', [InventoryController::class, 'attachShelveForm'])->name('attachShelveForm');
         Route::get('inventories/{inventory}/waybill/attach', [InventoryController::class, 'attachWaybillForm'])->name('attachWaybillForm');
@@ -220,9 +220,9 @@ Route::group(['middleware' => ['auth']], function () {
      */
     Route::name('lots.')->group(function () {
         Route::get('lots', [LotController::class, 'index'])->name('index');
-        Route::get('lots/{lot}', [LotController::class, 'show'])->name('show');
         Route::get('lots/create', [LotController::class, 'create'])->name('create');
         Route::get('lots/edit/{lot}', [LotController::class, 'edit'])->name('edit');
+        Route::get('lots/{lot}', [LotController::class, 'show'])->name('show');
 
         Route::post('lots', [LotController::class, 'store'])->name('store');
 
@@ -237,9 +237,9 @@ Route::group(['middleware' => ['auth']], function () {
      * @return route
      */
     Route::name('supplierItems.')->group(function () {
+        Route::get('suppliers-items/filterSupplier', [SupplierItemController::class, 'filterSupplier'])->name('filterSuppliers');
         Route::get('suppliers/{supplier}/supplier-items/create', [SupplierItemController::class, 'create'])->name('create');
         Route::get('suppliers/{supplier}/supplier-items/edit/{supplierItem}', [SupplierItemController::class, 'edit'])->name('edit');
-        Route::get('suppliers-items/filterSupplier', [SupplierItemController::class, 'filterSupplier'])->name('filterSuppliers');
 
         Route::post('suppliers/{supplier}/supplier-items', [SupplierItemController::class, 'store'])->name('store');
 
@@ -255,9 +255,9 @@ Route::group(['middleware' => ['auth']], function () {
      */
     Route::name('purchaseOrders.')->group(function () {
         Route::get('purchase-orders', [PurchaseOrderController::class, 'index'])->name('index');
-        Route::get('purchase-orders/{purchaseOrder}', [PurchaseOrderController::class, 'show'])->name('show');
         Route::get('purchase-orders/create', [PurchaseOrderController::class, 'create'])->name('create');
         Route::get('purchase-orders/edit/{purchaseOrder}', [PurchaseOrderController::class, 'edit'])->name('edit');
+        Route::get('purchase-orders/{purchaseOrder}', [PurchaseOrderController::class, 'show'])->name('show');
         Route::get('purchase-orders/{purchaseOrder}/checkout', [PurchaseOrderController::class, 'checkout'])->name('checkout');
 
         Route::post('purchase-orders', [PurchaseOrderController::class, 'store'])->name('store');
@@ -290,9 +290,9 @@ Route::group(['middleware' => ['auth']], function () {
      */
     Route::name('labels.')->group(function () {
         Route::get('labels', [LabelController::class, 'index'])->name('index');
-        Route::get('labels/{label}', [LabelController::class, 'show'])->name('show');
         Route::get('labels/create', [LabelController::class, 'create'])->name('create');
         Route::get('labels/edit/{label}', [LabelController::class, 'edit'])->name('edit');
+        Route::get('labels/{label}', [LabelController::class, 'show'])->name('show');
         Route::get('labels/{label}/medicine/attach', [LabelController::class, 'attachMedicineForm'])->name('attachMedicineForm');
 
         Route::post('labels', [LabelController::class, 'store'])->name('store');
@@ -311,9 +311,9 @@ Route::group(['middleware' => ['auth']], function () {
      */
     Route::name('waybills.')->group(function () {
         Route::get('waybills', [WaybillController::class, 'index'])->name('index');
-        Route::get('waybills/{waybill}', [WaybillController::class, 'show'])->name('show');
         Route::get('waybills/create', [WaybillController::class, 'create'])->name('create');
         Route::get('waybills/edit/{waybill}', [WaybillController::class, 'edit'])->name('edit');
+        Route::get('waybills/{waybill}', [WaybillController::class, 'show'])->name('show');
 
         Route::post('waybills', [WaybillController::class, 'store'])->name('store');
 
@@ -329,11 +329,11 @@ Route::group(['middleware' => ['auth']], function () {
      */
     Route::name('agencyProjects.')->group(function () {
         Route::get('agency-projects', [AgencyProjectController::class, 'index'])->name('index');
-        Route::get('agency-projects/{agencyProject}', [AgencyProjectController::class, 'show'])->name('show');
         Route::get('agency-projects/create', [AgencyProjectController::class, 'create'])->name('create');
-        Route::get('agency-projects/edit/{agencyProject}', [AgencyProjectController::class, 'edit'])->name('edit');
-        Route::get('agency-projects/addPurchaseOrder', [MedicineController::class, 'addPurchaseOrder'])->name('addPurchaseOrder');
         Route::get('agency-projects/filterAgencies', [AgencyProjectController::class, 'filterAgencies'])->name('filterAgencies');
+        Route::get('agency-projects/addPurchaseOrder', [MedicineController::class, 'addPurchaseOrder'])->name('addPurchaseOrder');
+        Route::get('agency-projects/edit/{agencyProject}', [AgencyProjectController::class, 'edit'])->name('edit');
+        Route::get('agency-projects/{agencyProject}', [AgencyProjectController::class, 'show'])->name('show');
         Route::get('agency-projects/{agencyProject}/purchase-order/attach', [AgencyProjectController::class, 'attachPurchaseOrderForm'])->name('attachPurchaseOrderForm');
 
         Route::post('agency-projects', [AgencyProjectController::class, 'store'])->name('store');
@@ -352,9 +352,9 @@ Route::group(['middleware' => ['auth']], function () {
      */
     Route::name('packages.')->group(function () {
         Route::get('packages', [PackageController::class, 'index'])->name('index');
-        Route::get('packages/{package}', [PackageController::class, 'show'])->name('show');
         Route::get('packages/create', [PackageController::class, 'create'])->name('create');
         Route::get('packages/edit/{package}', [PackageController::class, 'edit'])->name('edit');
+        Route::get('packages/{package}', [PackageController::class, 'show'])->name('show');
 
         Route::post('packages', [PackageController::class, 'store'])->name('store');
 
