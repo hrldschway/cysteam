@@ -28,6 +28,34 @@ class Waybill extends Model
     ];
 
     /**
+     * Accessor for shipped_date attribute.
+     * 
+     * @return void
+     */
+    public function getShippedDateAttribute($value)
+    {
+        if(!strpos(request()->route()->getName(), 'edit') !== false) {
+            return date('F j, Y', strtotime($value));
+        }
+
+        return $value;
+    }
+
+    /**
+     * Accessor for received_date attribute.
+     * 
+     * @return void
+     */
+    public function getReceivedDateAttribute($value)
+    {
+        if(!strpos(request()->route()->getName(), 'edit') !== false) {
+            return date('F j, Y', strtotime($value));
+        }
+
+        return $value;
+    }
+
+    /**
      * Get the packages of the waybill.
      *
      * @return void

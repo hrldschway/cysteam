@@ -3,12 +3,16 @@
 namespace App\Http\Controllers;
 
 use App\Enums\PurchaseOrderState;
+use App\Models\Customer;
 use App\Models\PurchaseOrder;
 use App\Http\Requests\PurchaseOrderRequest;
+use App\Traits\AttachTrait;
 use Illuminate\Http\Request;
 
 class PurchaseOrderController extends Controller
 {
+    use AttachTrait;
+
     /**
      * Display a listing of the resource.
      *
@@ -16,7 +20,7 @@ class PurchaseOrderController extends Controller
      */
     public function index(Request $request)
     {
-        $purchaseOrders = PurchaseOrder::searchPurchaseOrders($request->get('searchPurchaseOrder'))->paginate(15);
+        $purchaseOrders = PurchaseOrder::searchPurchaseOrders($request->get('searchPurchaseOrder'))->orderbyDesc('created_at')->paginate(15);
 
         $purchaseOrders->appends(['searchPurchaseOrder' => $request->get('searchPurchaseOrder')]);
 
@@ -30,10 +34,13 @@ class PurchaseOrderController extends Controller
      */
     public function create()
     {
+        // Get all customers.
+        $customers = Customer::all('id', 'personnel_name as name');
+
         // Get the value of PurchaseOrderState enum class.
         $purchaseOrderStates = array_values(PurchaseOrderState::asArray());
 
-        return view('purchaseOrder.create', compact('purchaseOrderStates'));
+        return view('purchaseOrder.create', compact('purchaseOrderStates', 'customers'));
     }
 
     /**
@@ -47,6 +54,8 @@ class PurchaseOrderController extends Controller
         $purchaseOrder = new PurchaseOrder($request->validated());
 
         $purchaseOrder->save();
+
+        $this->attach($request, $purchaseOrder, 'customer', 'single');
 
         return redirect()->route('purchaseOrders.index')->withStatus('Purchase order was added!');
     }
@@ -74,10 +83,13 @@ class PurchaseOrderController extends Controller
      */
     public function edit(purchaseOrder $purchaseOrder)
     {
+        // Get all customers.
+        $customers = Customer::all('id', 'personnel_name as name');
+
         // Get the value of PurchaseOrderState enum class.
         $purchaseOrderStates = array_values(PurchaseOrderState::asArray());
 
-        return view('purchaseOrder.edit', compact('purchaseOrder', 'purchaseOrderStates'));
+        return view('purchaseOrder.edit', compact('purchaseOrder', 'purchaseOrderStates', 'customers'));
     }
 
     /**
@@ -89,9 +101,9 @@ class PurchaseOrderController extends Controller
      */
     public function update(PurchaseOrderRequest $request, PurchaseOrder $purchaseOrder)
     {
-        $purchaseOrder->fill($request->validated());
+        $purchaseOrder->fill($request->validated())->save();
 
-        $purchaseOrder->save();
+        $this->attach($request, $purchaseOrder, 'customer', 'single');
 
         return redirect()->route('purchaseOrders.show', compact('purchaseOrder'))->withStatus("Purchase order was updated!");
     }
@@ -107,5 +119,18 @@ class PurchaseOrderController extends Controller
         $purchaseOrder->delete();
 
         return redirect()->route('purchaseOrders.index')->withStatus('Purchase order was deleted!');
+    }
+
+    /**
+     * Checkout the accepted purchase order items.
+     * 
+     * @param  \App\Models\PurchaseOrder $purchaseOrder
+     * @return void 
+     */
+    public function checkout(PurchaseOrder $purchaseOrder)
+    {
+        $purchaseOrderItems = $purchaseOrder->purchaseOrderItems()->whereState('Accepted')->get();
+
+        return view('purchaseOrder.checkout', compact('purchaseOrderItems'));
     }
 }

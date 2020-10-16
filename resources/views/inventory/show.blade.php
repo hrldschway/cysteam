@@ -62,7 +62,7 @@
                                     <span class="text-muted"> Purchase Price:</span>
                                 </td>
                                 <td>
-                                    PHP {{ number_format($inventory->purchase_price, 2) }}
+                                    {{ $inventory->purchase_price }}
                                 </td>
                             </tr>
 
@@ -71,16 +71,7 @@
                                     <span class="text-muted"> Cost Price:</span>
                                 </td>
                                 <td>
-                                    PHP {{ number_format($inventory->cost_price, 2) }}
-                                </td>
-                            </tr>
-
-                            <tr>
-                                <td style="width: 25%;">
-                                    <span class="text-muted"> Item Price:</span>
-                                </td>
-                                <td>
-                                    PHP {{ number_format($inventory->item_price, 2) }}
+                                    {{ $inventory->cost_price }}
                                 </td>
                             </tr>
 
@@ -116,7 +107,7 @@
                                     <span class="text-muted"> Purchase Date:</span>
                                 </td>
                                 <td>
-                                    {{ date('F j, Y', strtotime($inventory->purchase_date)) }}
+                                    {{ $inventory->purchase_date }}
                                 </td>
                             </tr>
 
@@ -125,7 +116,7 @@
                                     <span class="text-muted"> Inventory State:</span>
                                 </td>
                                 <td>
-                                    {{ $inventory->state}}
+                                    {{ $inventory->state }}
                                 </td>
                             </tr>
                         </tbody>
@@ -142,19 +133,47 @@
 <div class="row">
     {{-- Waybills Items Table --}}
     <div class="col-md-8">
-        <x-items-table :items="$waybills" :modelName="'Waybill'" :columns="['transaction_number', 'carrier', 'shipper', 'consignee']" :listMode="'single'" :header="['routeName' => 'inventories.attachWaybillForm', 'routeParameters' => ['inventory' => $inventory->id], 'routeText' => 'Attach Waybill']" :actionLinks="['show', 'destroy']" :detachParameters="[$inventory->id]" />
+        <x-items-table 
+            :items="$waybills" 
+            :modelName="'Waybill'" 
+            :columns="['transaction_number', 'carrier', 'shipper', 'consignee']" 
+            :listMode="'single'" 
+            :header="['routeName' => 'inventories.attachWaybillForm', 
+                    'routeParameters' => ['inventory' => $inventory->id], 
+                    'routeText' => 'Attach Waybill']" 
+            :actionLinks="['show', 'destroy']" 
+            :detachParameters="[$inventory->id]"
+        />
     </div>
     {{-- Waybills Items Table --}}
 
     {{-- Lot Items Table --}}
     <div class="col-md-4">
-        <x-items-table :items="$lots" :modelName="'Lot'" :columns="['lot_number']" :header="['routeName' => 'inventories.attachLotForm', 'routeParameters' => ['inventory' => $inventory->id], 'routeText' => 'Attach Lot']" :listMode="'single'" :actionLinks="['show', 'destroy']" :detachParameters="[$inventory->id]" />
+        <x-items-table 
+            :items="$lots" 
+            :modelName="'Lot'" 
+            :columns="['lot_number']" 
+            :header="['routeName' => 'inventories.attachLotForm', 
+                    'routeParameters' => ['inventory' => $inventory->id], 
+                    'routeText' => 'Attach Lot']" 
+            :listMode="'single'" 
+            :actionLinks="['show', 'destroy']" 
+            :detachParameters="[$inventory->id]" 
+        />
     </div>
     {{-- Lot Items Table --}}
 
     {{-- Shelve Items Table --}}
     <div class="col-md-12">
-        <x-items-table :items="$shelves" :modelName="'Shelve'" :columns="['name']" :header="['routeName' => 'inventories.attachShelveForm', 'routeParameters' => ['inventory' => $inventory->id], 'routeText' => 'Attach Shelve']" :actionLinks="['show', 'destroy']" :detachParameters="[$inventory->id]" />
+        <x-items-table 
+            :items="$shelves" 
+            :modelName="'Shelve'" 
+            :columns="['name']" 
+            :header="['routeName' => 'inventories.attachShelveForm', 
+                    'routeParameters' => ['inventory' => $inventory->id], 
+                    'routeText' => 'Attach Shelve']" 
+            :actionLinks="['show', 'destroy']" 
+            :detachParameters="[$inventory->id]" />
     </div>
     {{-- Shelve Items Table --}}
 </div>

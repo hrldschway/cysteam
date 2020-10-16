@@ -19,7 +19,7 @@ class PurchaseOrderItemRequest extends FormRequest
         return [
             'quantity' => ['bail', 'required', 'numeric'],
             'price' => ['bail', 'required', 'numeric'],
-            'medicine_id' => ['bail', 'required', 'exists:medicines,id', new MedicineUnique($this->route('purchaseOrder'))],
+            'medicine_id' => ['bail', 'required', 'exists:medicines,id', ($this->isMethod('post') ? new MedicineUnique($this->route('purchaseOrder')) : null)],
             'supplier_id' => ['bail', 'required', 'exists:suppliers,id'],
             'state' => [
                 'required',

@@ -100,4 +100,5 @@ class PurchaseOrder extends Model
     {
         return $query->where('name', 'LIKE', '%' . $searchQuery . '%');
     }
+    
 }

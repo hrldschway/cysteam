@@ -67,10 +67,10 @@
                                     <span class="text-muted"> Prescribed</span>
                                 </td>
                                 <td>
-                                    @if ($medicine->is_prescribed == 0)
-                                    <label for="effects">Not Prescribed</label>
+                                    @if ($medicine->is_prescribed)
+                                        <label for="effects">Prescribed</label>
                                     @else
-                                    <label for="effects">Prescribed</label>
+                                        <label for="effects">Not Prescribed</label>
                                     @endif
                                 </td>
                             </tr>

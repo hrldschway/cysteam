@@ -21,6 +21,20 @@ class SupplierItem extends Model
     ];
 
     /**
+     * Accessor for price attribute.
+     * 
+     * @return void
+     */
+    public function getPriceAttribute($value)
+    {
+        if(!strpos(request()->route()->getName(), 'edit') !== false) {
+            return 'PHP ' . number_format($value, 2);
+        }
+
+        return $value;
+    }
+
+    /**
      * Get the supplier that owns the supplier product.
      *
      * @return void

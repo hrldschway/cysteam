@@ -28,11 +28,11 @@ trait AttachTrait
                 'bail',
                 'required',
                 'exists:' . strtolower(Str::plural(preg_replace('/(?<!\ )[A-Z]/', '_$0', $relationship))) . ',id',
-                function ($attribute, $value, $fail) use ($currentModel, $relationship) {
+                ($request->isMethod('post')) ? function ($attribute, $value, $fail) use ($currentModel, $relationship) {
                     if ($currentModel->$relationship->contains($value)) {
                         $fail(ucfirst(str_replace('_', ' ', $attribute)) . ' is already attached. Select another.');
                     }
-                },
+                } : null,
             ],
         ])->validate();
 

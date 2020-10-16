@@ -89,7 +89,6 @@ class InventoryController extends Controller
      */
     public function show(Request $request, Inventory $inventory)
     {
-
         $waybills = $inventory->waybills;
 
         $shelves = $inventory->shelves($request->get('searchShelve'))->paginate(15);

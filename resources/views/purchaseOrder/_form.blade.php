@@ -1,22 +1,44 @@
+{{-- Customer --}}
+<div class="form-group row">
+    <label for="customer" class="col-md-4 col-form-label text-md-right">Customer:</label>
 
-<div class="card-body">
-    {{-- Name --}}
-    <div class="form-group">
-        <label>Name <span class="text-danger">*</span></label>
-        <input type="text" placeholder="Enter name." class="form-control @error('name') is-invalid @enderror" name="name" value="{{ old('name', $purchaseOrder->name ?? null) }}" required/>
+    <div class="col-md-6">
+        <select name="customer" class="form-control @error('customer') is-invalid @enderror" id="customer">
+            @foreach ($customers as $customer)
+                <option value="{{ $customer->id }}" {{ isset($purchaseOrder) && isset($purchaseOrder->customers->first()->id) && $purchaseOrder->customers->first()->id == $customer->id ? 'selected' : null }}>{{ ucwords($customer->name) }}</option>
+            @endforeach
+        </select>
 
-        @error('name')
+        @error('customer')
             <span class="invalid-feedback" role="alert">
                 <strong>{{ $message }}</strong>
             </span>
         @enderror
     </div>
-    {{-- Name --}}
+</div>
+{{-- Customer --}}
 
-    {{-- Description --}}
-    <div class="form-group">
-        <label for="description">Description <span class="text-danger">*</span></label>
+{{-- Name --}}
+<div class="form-group row">
+    <label for="name" class="col-md-4 col-form-label text-md-right">Name:</label>
 
+    <div class="col-md-6">
+        <input id="name" type="text" class="form-control @error('name') is-invalid @enderror" name="name" value="{{ old('name', $purchaseOrder->name ?? null) }}" placeholder="Name" required autofocus>
+
+        @error('name')
+            <span class="invalid-feedback mr-2" role="alert">
+                <strong>{{ $message }}</strong>
+            </span>
+        @enderror
+    </div>
+</div>
+{{-- Name --}}
+
+{{-- Description --}}
+<div class="form-group row">
+    <label for="description" class="col-md-4 col-form-label text-md-right">Description:</label>
+
+    <div class="col-md-6">
         <textarea id="description" placeholder="Enter description." class="form-control @error('description') is-invalid @enderror" rows="3" name="description" required>{{ old('description', $purchaseOrder->description ?? null) }}</textarea>
 
         @error('description')
@@ -25,13 +47,18 @@
             </span>
         @enderror
     </div>
-    {{-- Description --}}
+</div>
+{{-- Description --}}
 
-    {{-- Purchase Order State --}}
-    <div class="form-group">
-        <label for="state">Purchase Order State:</label>
+{{-- State --}}
+@if(request()->route()->getName() == 'purchaseOrders.create')
+    <input type="hidden" name="state" value="Pending" />
+@else
+    <div class="form-group row">
+        <label for="state" class="col-md-4 col-form-label text-md-right">State:</label>
 
-        <select name="state" class="form-control" id="state">
+        <div class="col-md-6">
+            <select name="state" class="form-control" id="state">
                 @foreach ($purchaseOrderStates as $purchaseOrderState)
 
                     @if($purchaseOrderState == 'Pending')
@@ -39,15 +66,16 @@
                         @continue
                     @endif
 
-                    <option value="{{ $purchaseOrderState }}" {{ isset($inventory) && $purchaseOrder->state == $purchaseOrderState ? 'selected' : null }}>{{ ucwords($purchaseOrderState) }}</option>
+                    <option value="{{ $purchaseOrderState }}" {{ isset($purchaseOrder) && $purchaseOrder->state == $purchaseOrderState ? 'selected' : null }}>{{ ucwords($purchaseOrderState) }}</option>
                 @endforeach
-        </select>
+            </select>
 
-        @error('state')
-            <span class="invalid-feedback" role="alert">
-                <strong>{{ $message }}</strong>
-            </span>
-        @enderror
+            @error('state')
+                <span class="invalid-feedback" role="alert">
+                    <strong>{{ $message }}</strong>
+                </span>
+            @enderror
+        </div>
     </div>
-    {{-- Purchase Order State --}}
-</div>
+@endif
+{{-- State --}}

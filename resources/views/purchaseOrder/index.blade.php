@@ -3,7 +3,14 @@
 @section('title', 'Purchase Orders')
 
 @section('content')
-{{-- Items table --}}
-<x-items-table :items="$purchaseOrders" :modelName="'PurchaseOrder'" :columns="['name', 'description']"/>
-{{-- Items table --}}
+
+{{-- Purchase Orders Items table --}}
+<x-items-table 
+    :items="$purchaseOrders"
+    :modelName="'PurchaseOrder'"
+    :columns="['name', 'description']"
+    :actionLinks="['checkout', 'show', 'edit', 'destroy']"
+/>
+{{-- Purchase Orders Items table --}}
+
 @endsection

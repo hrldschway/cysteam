@@ -27,6 +27,48 @@ class Inventory extends Model
     ];
 
     /**
+     * Accessor for purchase_price attribute.
+     * 
+     * @return void
+     */
+    public function getPurchasePriceAttribute($value)
+    {
+        if (!strpos(request()->route()->getName(), 'edit') !== false) {
+            return 'PHP ' . number_format($value, 2);
+        }
+
+        return $value;
+    }
+
+    /**
+     * Accessor for cost_price attribute.
+     * 
+     * @return void
+     */
+    public function getCostPriceAttribute($value)
+    {
+        if (!strpos(request()->route()->getName(), 'edit') !== false) {
+            return 'PHP ' . number_format($value, 2);
+        }
+
+        return $value;
+    }
+
+    /**
+     * Accessor for purchase date attribute.
+     * 
+     * @return void
+     */
+    public function getPurchaseDateAttribute($value)
+    {
+        if (!strpos(request()->route()->getName(), 'edit') !== false) {
+            return date('F j, Y', strtotime($value));
+        }
+
+        return $value;
+    }
+
+    /**
      * Get the medicine that owns the inventory.
      *
      * @return void
@@ -86,12 +128,12 @@ class Inventory extends Model
     public function scopeInventoriesGroupByMedicine($query, $searchQuery)
     {
         return $query->select('medicine_id')->selectRaw('sum(quantity) as quantity')
-                    ->where(function($query) use($searchQuery) {
-                        $query->whereQuantity($searchQuery)
-                            ->orWhereHas('medicine', function ($query) use ($searchQuery) {
-                                $query->where('name', 'LIKE', '%' . $searchQuery . '%');
-                            });
-                    })->groupBy('medicine_id');
+            ->where(function ($query) use ($searchQuery) {
+                $query->whereQuantity($searchQuery)
+                    ->orWhereHas('medicine', function ($query) use ($searchQuery) {
+                        $query->where('name', 'LIKE', '%' . $searchQuery . '%');
+                    });
+            })->groupBy('medicine_id');
     }
 
     /**
@@ -104,14 +146,14 @@ class Inventory extends Model
     public function scopeRelatedInventoriesOfMedicine($query, $searchQuery)
     {
         return $query->where(function ($query) use ($searchQuery) {
-                    $query->wherePurchasePrice($searchQuery)
-                        ->orWhere('cost_price', $searchQuery)
-                        ->orWhere('quantity', $searchQuery)
-                        ->orWhere('warehouse', $searchQuery)
-                        ->orWhereHas('medicine', function ($query) use ($searchQuery) {
-                            $query->where('name', 'LIKE', '%' . $searchQuery . '%');
-                        });
+            $query->wherePurchasePrice($searchQuery)
+                ->orWhere('cost_price', $searchQuery)
+                ->orWhere('quantity', $searchQuery)
+                ->orWhere('warehouse', $searchQuery)
+                ->orWhereHas('medicine', function ($query) use ($searchQuery) {
+                    $query->where('name', 'LIKE', '%' . $searchQuery . '%');
                 });
+        });
     }
 
     /**
@@ -123,8 +165,7 @@ class Inventory extends Model
     public function scopeInventoryWithMedicineName($query)
     {
         return $query->select('inventories.*')
-                     ->join('medicines', 'inventories.medicine_id', 'medicines.id')
-                     ->select('inventories.id', 'medicines.name');
+            ->join('medicines', 'inventories.medicine_id', 'medicines.id')
+            ->select('inventories.id', 'medicines.name');
     }
-    
 }
