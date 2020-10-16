@@ -130,6 +130,7 @@
         if(value == 'Credit') {
             $('#credit_limit').prop("disabled", false);
         } else {
+            $('#credit_limit').val('');
             $('#credit_limit').prop("disabled", true);
         }
     }
