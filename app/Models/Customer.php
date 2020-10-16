@@ -32,11 +32,15 @@ class Customer extends Model
      */
     public function getCreditLimitAttribute($value)
     {
-        if(!strpos(request()->route()->getName(), 'edit') !== false) {
-            return 'PHP ' . number_format($value, 2);
-        }
+        if ($this->mode_of_payment == 'Credit') {
+            if (!strpos(request()->route()->getName(), 'edit') !== false) {
+                return 'PHP ' . number_format($value, 2);
+            }
 
-        return $value;
+            return $value;
+        } else {
+            return false;
+        }
     }
 
     /**
@@ -45,10 +49,11 @@ class Customer extends Model
      * @param  string $searchQuery
      * @return void
      */
-    public function purchaseOrders($searchQuery = '') {
+    public function purchaseOrders($searchQuery = '')
+    {
         return $this->belongsToMany(PurchaseOrder::class)
-                    ->withTimestamps()
-                    ->where('name', 'LIKE', '%' . $searchQuery . '%');
+            ->withTimestamps()
+            ->where('name', 'LIKE', '%' . $searchQuery . '%');
     }
 
     /**
@@ -58,18 +63,15 @@ class Customer extends Model
      * @param string $searchQuery
      * @return void
      */
-    public function scopeSearchCustomers($query, $searchQuery = '') {
-        return $query->where(function($query) use($searchQuery) {
-                    $query->where('personnel_name', 'LIKE', '%' . $searchQuery . '%')
-                        ->orWhere('company', 'LIKE', '%' . $searchQuery . '%')
-                        ->orWhere('details', 'LIKE', '%' . $searchQuery . '%')
-                        ->orWhere('address', 'LIKE', '%' . $searchQuery . '%')
-                        ->orWhere('contact_number', $searchQuery)
-                        ->orWhere('email', $searchQuery);
-                });
-    }
-
-    public function getCreditLimitAttribute($val) {
-        return 'PHP ' . number_format($val, 2);
+    public function scopeSearchCustomers($query, $searchQuery = '')
+    {
+        return $query->where(function ($query) use ($searchQuery) {
+            $query->where('personnel_name', 'LIKE', '%' . $searchQuery . '%')
+                ->orWhere('company', 'LIKE', '%' . $searchQuery . '%')
+                ->orWhere('details', 'LIKE', '%' . $searchQuery . '%')
+                ->orWhere('address', 'LIKE', '%' . $searchQuery . '%')
+                ->orWhere('contact_number', $searchQuery)
+                ->orWhere('email', $searchQuery);
+        });
     }
 }
