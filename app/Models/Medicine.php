@@ -23,6 +23,34 @@ class Medicine extends Model
     ];
 
     /**
+     * Accessor for item price attribute.
+     * 
+     * @return void
+     */
+    public function getItemPriceAttribute($value)
+    {
+        if(!strpos(request()->route()->getName(), 'edit') !== false) {
+            return 'PHP ' . number_format($value, 2);
+        }
+
+        return $value;
+    }
+
+    /**
+     * Accessor for is prescribed attribute.
+     * 
+     * @return void
+     */
+    public function getIsPrescribedAttribute($value)
+    {
+        if(!strpos(request()->route()->getName(), 'edit') !== false) {
+            return $value === 1 ? true : false;
+        }
+
+        return $value;
+    }
+
+    /**
      * Get the inventories for the medicine.
      *
      * @return void

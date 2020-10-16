@@ -26,6 +26,20 @@ class Customer extends Model
     ];
 
     /**
+     * Accessor for credit limit attribute.
+     * 
+     * @return void
+     */
+    public function getCreditLimitAttribute($value)
+    {
+        if(!strpos(request()->route()->getName(), 'edit') !== false) {
+            return 'PHP ' . number_format($value, 2);
+        }
+
+        return $value;
+    }
+
+    /**
      * The purchase orders that belong to customer
      * 
      * @param  string $searchQuery

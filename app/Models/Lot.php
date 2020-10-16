@@ -20,6 +20,20 @@ class Lot extends Model
     ];
 
     /**
+     * Accessor for expiration date attribute.
+     * 
+     * @return void
+     */
+    public function getExpirationDateAttribute($value)
+    {
+        if(!strpos(request()->route()->getName(), 'edit') !== false) {
+            return date('F j, Y', strtotime($value));
+        }
+
+        return $value;
+    }
+
+    /**
      * The inventories that belong to the lot.
      * 
      * @return void
