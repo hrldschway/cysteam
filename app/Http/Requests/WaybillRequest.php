@@ -27,6 +27,7 @@ class WaybillRequest extends FormRequest
     public function rules()
     {
         return [
+            'image' => ['bail', 'nullable'],
             'transaction_number' => ['required'],
             'voy_no' => ['nullable'],
             'carrier' => ['required'],
