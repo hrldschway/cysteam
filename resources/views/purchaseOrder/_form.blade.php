@@ -52,7 +52,7 @@
 
 {{-- State --}}
 <div class="form-group row">
-    <label for="state" class="col-md-4 col-form-label text-md-right">Description:</label>
+    <label for="state" class="col-md-4 col-form-label text-md-right">State:</label>
 
     <div class="col-md-6">
         <select name="state" class="form-control" id="state">
