@@ -68,4 +68,8 @@ class Customer extends Model
                         ->orWhere('email', $searchQuery);
                 });
     }
+
+    public function getCreditLimitAttribute($val) {
+        return 'PHP ' . number_format($val, 2);
+    }
 }
