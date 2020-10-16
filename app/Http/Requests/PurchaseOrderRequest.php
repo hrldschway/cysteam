@@ -22,6 +22,9 @@ class PurchaseOrderRequest extends FormRequest
                 'required',
                 new EnumValue(PurchaseOrderState::class)
             ],
+            'customer' => [
+                'bail', 'required', 'exists:customers,id'
+            ]
         ];
     }
 }
