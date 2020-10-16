@@ -62,7 +62,7 @@
                                     <span class="text-muted"> Purchase Price:</span>
                                 </td>
                                 <td>
-                                    PHP {{ number_format($inventory->purchase_price, 2) }}
+                                    {{ $inventory->purchase_price }}
                                 </td>
                             </tr>
 
@@ -71,16 +71,7 @@
                                     <span class="text-muted"> Cost Price:</span>
                                 </td>
                                 <td>
-                                    PHP {{ number_format($inventory->cost_price, 2) }}
-                                </td>
-                            </tr>
-
-                            <tr>
-                                <td style="width: 25%;">
-                                    <span class="text-muted"> Item Price:</span>
-                                </td>
-                                <td>
-                                    PHP {{ number_format($inventory->item_price, 2) }}
+                                    {{ $inventory->cost_price }}
                                 </td>
                             </tr>
 
@@ -116,7 +107,7 @@
                                     <span class="text-muted"> Purchase Date:</span>
                                 </td>
                                 <td>
-                                    {{ date('F j, Y', strtotime($inventory->purchase_date)) }}
+                                    {{ $inventory->purchase_date }}
                                 </td>
                             </tr>
 
@@ -125,7 +116,7 @@
                                     <span class="text-muted"> Inventory State:</span>
                                 </td>
                                 <td>
-                                    {{ $inventory->state}}
+                                    {{ $inventory->state }}
                                 </td>
                             </tr>
                         </tbody>
