@@ -4,24 +4,30 @@
 
 @section('content')
     <div class="row">
-        <div class="col-md-12">
+        <div class="col-md-8">
             <!--begin::Card-->
             <div class="card card-custom gutter-b example example-compact">
                 <div class="card-header">
                     <h3 class="card-title"> Add Purchase Order </h3>
                 </div>
 
-                <!--begin::Form-->
-                <form method="POST" action="{{ route('purchaseOrders.store') }}">
-                    @csrf
+                <div class="card-body">
+                    <!--begin::Form-->
+                    <form method="POST" action="{{ route('purchaseOrders.store') }}">
+                        @csrf
 
-                    @include('purchaseOrder._form')
+                        @include('purchaseOrder._form')
 
-                    <div class="card-footer">
-                        <button type="submit" class="btn btn-primary mr-2d">Add</button>
-                    </div>
-                </form>
-                <!--end::Form-->
+                        <div class="form-group row mb-0">
+                            <div class="col-md-6 offset-md-4 d-flex justify-content-end">
+                                <button type="submit" class="btn btn-primary">
+                                    Create
+                                </button>
+                            </div>
+                        </div>
+                    </form>
+                    <!--end::Form-->
+                </div>
 
             </div>
             <!--end::Card-->
