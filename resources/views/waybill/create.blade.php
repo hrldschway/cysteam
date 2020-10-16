@@ -11,7 +11,7 @@
             </div>
 
             <div class="card-body">
-                <form method="POST" action="{{ route('waybills.store') }}">
+                <form method="POST" action="{{ route('waybills.store') }}" enctype="multipart/form-data">
                     @csrf
                     @include('waybill._form')
 
