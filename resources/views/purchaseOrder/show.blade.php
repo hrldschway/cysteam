@@ -51,6 +51,16 @@
                                     {{  $purchaseOrder->description }}
                                 </td>
                             </tr>
+
+                            <tr>
+                                <td style="width: 25%;">
+                                    <span class="text-muted"> Customer</span>
+                                </td>
+                                <td>
+                                    <a href="{{ route('customers.show', $purchaseOrder->customers->first()->id) }}">{{ $purchaseOrder->customers->first()->personnel_name }}</a>
+                                </td>
+                            </tr>
+
                         </tbody>
 
                     </table>
