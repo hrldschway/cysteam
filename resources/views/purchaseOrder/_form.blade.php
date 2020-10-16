@@ -51,27 +51,31 @@
 {{-- Description --}}
 
 {{-- State --}}
-<div class="form-group row">
-    <label for="state" class="col-md-4 col-form-label text-md-right">State:</label>
+@if(request()->route()->getName() == 'purchaseOrders.create')
+    <input type="hidden" name="state" value="Pending" />
+@else
+    <div class="form-group row">
+        <label for="state" class="col-md-4 col-form-label text-md-right">State:</label>
 
-    <div class="col-md-6">
-        <select name="state" class="form-control" id="state">
-            @foreach ($purchaseOrderStates as $purchaseOrderState)
+        <div class="col-md-6">
+            <select name="state" class="form-control" id="state">
+                @foreach ($purchaseOrderStates as $purchaseOrderState)
 
-                @if($purchaseOrderState == 'Pending')
-                    <option value="{{ $purchaseOrderState }}" selected="selected">{{ ucwords($purchaseOrderState) }}</option>
-                    @continue
-                @endif
+                    @if($purchaseOrderState == 'Pending')
+                        <option value="{{ $purchaseOrderState }}" selected="selected">{{ ucwords($purchaseOrderState) }}</option>
+                        @continue
+                    @endif
 
-                <option value="{{ $purchaseOrderState }}" {{ isset($purchaseOrder) && $purchaseOrder->state == $purchaseOrderState ? 'selected' : null }}>{{ ucwords($purchaseOrderState) }}</option>
-            @endforeach
-        </select>
+                    <option value="{{ $purchaseOrderState }}" {{ isset($purchaseOrder) && $purchaseOrder->state == $purchaseOrderState ? 'selected' : null }}>{{ ucwords($purchaseOrderState) }}</option>
+                @endforeach
+            </select>
 
-        @error('state')
-            <span class="invalid-feedback" role="alert">
-                <strong>{{ $message }}</strong>
-            </span>
-        @enderror
+            @error('state')
+                <span class="invalid-feedback" role="alert">
+                    <strong>{{ $message }}</strong>
+                </span>
+            @enderror
+        </div>
     </div>
-</div>
+@endif
 {{-- State --}}
