@@ -62,13 +62,6 @@ class ItemsTable extends Component
     public $detachParameters;
 
     /**
-     * The show action links custom route.
-     *
-     * @var array
-     */
-    public $showLink;
-
-    /**
      * Set the header title, route, and route text.
      *
      * @return void
@@ -82,6 +75,67 @@ class ItemsTable extends Component
             'routeText' => 'New Record',
         ], $this->header);
     }
+
+    /***** CHECKOUT ACTION LINK *****/
+
+    /**
+     * The custom checkout route name.
+     * 
+     * @var string
+     */
+    public $checkoutRouteName;
+
+    /**
+     * The custom checkout route parameters.
+     * 
+     * @var array
+     */
+    public $checkoutRouteParameters;
+
+    /**
+     * The checkout link parameters generated from the items table column value.
+     *
+     * @var array
+     */
+    public $checkoutLinkParameters = [];
+
+    /**
+     * The route name for checkout action link.
+     * 
+     * @return void
+     */
+    public function checkoutRouteName()
+    {
+        if (!empty($this->checkoutRouteName)) {
+            return $this->checkoutRouteName;
+        } else {
+            return Str::plural(lcfirst($this->modelName)) . '.checkout';
+        }
+    }
+
+    public function checkoutParameters()
+    {
+        if (!empty($this->checkoutRouteParameters)) {
+            if (array_key_exists('findColumns', $this->checkoutRouteParameters)) {
+                $parameters = [];
+                foreach ($this->checkoutRouteParameters['findColumns'] as $parameter) {
+                    if (strpos($parameter, ':') !== false) {
+                        $parameters[] = strtok($parameter, ':') . '->' . str_replace(':', '', strrchr($parameter, ':'));
+                    } else {
+                        $parameters[] = $parameter;
+                    }
+                }
+
+                return $parameters;
+            }
+        } elseif (!empty($this->actionLinkParameters)) {
+            return $this->actionLinkParameters;
+        } else {
+            return $this->checkoutRouteParameters;
+        }
+    }
+
+    /***** SHOW ACTION LINK *****/
 
     /**
      * The custom show route name.
@@ -281,6 +335,8 @@ class ItemsTable extends Component
         $items,
         $modelName = '',
         $header = [],
+        $checkoutRouteName = '',
+        $checkoutRouteParameters = [],
         $showRouteName = '',
         $showRouteParameters = [],
         $editRouteName = '',
@@ -298,7 +354,9 @@ class ItemsTable extends Component
         $this->actionLinkParameters = $actionLinkParameters;
         $this->detachParameters = $detachParameters;
         $this->header = $header;
-        $this->columns = $columns;
+        $this->columns = count($columns) ? $columns : array_keys($this->items->first()->getAttributes());
+        $this->checkoutRouteName = $checkoutRouteName;
+        $this->checkoutRouteParameters = $checkoutRouteParameters;
         $this->showRouteName = $showRouteName;
         $this->showRouteParameters = $showRouteParameters;
         $this->editRouteName = $editRouteName;
