@@ -101,4 +101,9 @@ class User extends Authenticatable
     {
         return $this->isRole(UserRole::CASHIER());
     }
+
+    public function documents()
+    {
+        return $this->hasMany(Document::class);
+    }
 }

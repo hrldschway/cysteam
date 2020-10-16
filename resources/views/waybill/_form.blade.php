@@ -1,3 +1,19 @@
+{{-- Image Input Field --}}
+<div class="form-group row">
+    <label for="image" class="col-md-4 col-form-label text-md-right">Image:</label>
+
+    <div class="col-md-6">
+        <input class="form-control-file" type="file" name="image" accept="image/*">
+
+        @error('image')
+            <span class="invalid-feedback" role="alert">
+                <strong>{{ $message }}</strong>
+            </span>
+        @enderror
+    </div>
+</div>
+{{-- Image Input Field --}}
+
 <div class="form-group row">
     <label for="transaction_number" class="col-md-4 col-form-label text-md-right">Transaction Number:</label>
 
