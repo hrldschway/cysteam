@@ -9,6 +9,8 @@ class PurchaseOrderItem extends Model
 {
     use HasFactory;
 
+    public $initial = [];
+
     /**
      * Set the fillable columns.
      *
@@ -23,7 +25,7 @@ class PurchaseOrderItem extends Model
     ];
 
     protected $appends = [
-        'amount'
+        'amount',
     ];
 
     public function getAmountAttribute()
