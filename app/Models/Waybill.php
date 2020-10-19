@@ -4,10 +4,11 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Optix\Media\HasMedia;
 
 class Waybill extends Model
 {
-    use HasFactory;
+    use HasFactory, HasMedia;
 
     /**
      * The attributes that are mass assignable.

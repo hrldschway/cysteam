@@ -3,6 +3,12 @@
 @section('title', 'Show Waybill')
 
 @section('content')<!--begin::Card-->
+
+
+@foreach ($waybill->getMedia() as $media)
+{{ 'http://princemark-backend.test/storage/' . $media->id . '/' . $media->file_name }}
+@endforeach
+
 <div class="card card-custom mb-10">
     <div class="card-header flex-wrap">
         <div class="card-title">

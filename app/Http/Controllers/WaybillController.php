@@ -8,7 +8,7 @@ use App\Http\Requests\WaybillRequest;
 use App\Models\Waybill;
 use Illuminate\Http\Request;
 use App\Traits\Documentable;
-
+use Optix\Media\MediaUploader;
 
 class WaybillController extends Controller
 {
@@ -53,7 +53,14 @@ class WaybillController extends Controller
 
         $waybill->save();
 
-        $this->upload($request, 'waybills', $waybill->id);
+        //$this->upload($request, 'waybills', $waybill->id);
+
+        $file = $request->file('file');
+
+        // Default usage
+        $media = MediaUploader::fromFile($file)->upload();
+        // To the default group
+        $waybill->attachMedia($media);
 
         return redirect()->route('waybills.index')->withStatus('Waybill was added!');
     }
