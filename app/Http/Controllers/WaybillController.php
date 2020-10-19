@@ -55,7 +55,7 @@ class WaybillController extends Controller
 
         //$this->upload($request, 'waybills', $waybill->id);
 
-        $file = $request->file('file');
+        $file = $request->file('image');
 
         // Default usage
         $media = MediaUploader::fromFile($file)->upload();
