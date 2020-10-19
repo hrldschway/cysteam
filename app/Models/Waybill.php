@@ -116,5 +116,4 @@ class Waybill extends Model
     {
         return $this->documents()->where('type', 'like', '%image%');
     }
-
 }
