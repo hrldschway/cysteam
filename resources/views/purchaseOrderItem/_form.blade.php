@@ -91,7 +91,6 @@
                 medicine, medicine
             },
             success:function(data) {
-                console.log(data)
                 $('#suppliers').html(data);
 
                 setTimeout(function() {
