@@ -160,7 +160,7 @@
                 <strong>{{ $message }}</strong>
             </span>
         @enderror
-        <input class="form-control-file" type="file" name="file" accept="image/*">
+        <input class="form-control-file" type="file" name="image" accept="image/*">
     </div>
 </div>
 {{-- Image Input Field --}}
