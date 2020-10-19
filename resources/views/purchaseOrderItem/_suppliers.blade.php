@@ -5,7 +5,7 @@
             @if(isset($suppliers))
                 @forelse ($suppliers as $supplier)
                     <option value="{{ $supplier['supplier']['id'] }}" {{ (isset($purchaseOrderItem) && $purchaseOrderItem->supplier_id == $supplier['supplier']['id'] ? 'selected' : null) }}>
-                        {{ ucwords($supplier['supplier']['name']) }} - PHP {{ number_format($supplier['price'], 2) }}
+                        {{ ucwords($supplier['supplier']['name']) }} - {{ $supplier['price'] }}
                         <?php $price = $supplier['price']; ?>
                     </option>
                 @empty
