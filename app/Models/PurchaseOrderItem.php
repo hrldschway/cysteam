@@ -22,6 +22,15 @@ class PurchaseOrderItem extends Model
         'supplier_id',
     ];
 
+    protected $appends = [
+        'amount'
+    ];
+
+    public function getAmountAttribute()
+    {
+        return 'PHP ' . number_format(($this->quantity * strrchr($this->price, ' ')), 2);
+    }
+
     /**
      * Accessor for price attribute.
      * 

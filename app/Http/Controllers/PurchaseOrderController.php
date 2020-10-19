@@ -131,6 +131,10 @@ class PurchaseOrderController extends Controller
     {
         $purchaseOrderItems = $purchaseOrder->purchaseOrderItems()->whereState('Accepted')->get();
 
-        return view('purchaseOrder.checkout', compact('purchaseOrderItems'));
+        if (!count($purchaseOrderItems)) {
+            return back()->withStatus('No accepted purchase order items.');
+        }
+
+        return view('purchaseOrder.checkout', compact('purchaseOrder', 'purchaseOrderItems'));
     }
 }
