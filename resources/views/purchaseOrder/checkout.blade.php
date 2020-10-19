@@ -69,19 +69,9 @@
                                         </tr>
                                         @endforeach
                                         <tr>
-                                            <td colspan="2"></td>
-                                            <td class="font-weight-bolder text-right">Subtotal</td>
-                                            <td class="font-weight-bolder text-right pr-0">$1538.00</td>
-                                        </tr>
-                                        <tr>
                                             <td colspan="2" class="border-0 pt-0"></td>
-                                            <td class="border-0 pt-0 font-weight-bolder text-right">Delivery Fees</td>
-                                            <td class="border-0 pt-0 font-weight-bolder text-right pr-0">$15.00</td>
-                                        </tr>
-                                        <tr>
-                                            <td colspan="2" class="border-0 pt-0"></td>
-                                            <td class="border-0 pt-0 font-weight-bolder font-size-h5 text-right">Grand Total</td>
-                                            <td class="border-0 pt-0 font-weight-bolder font-size-h5 text-success text-right pr-0">$1553.00</td>
+                                            <td class="border-0 pt-0 font-weight-bolder font-size-h5 text-right">Total</td>
+                                            <td class="border-0 pt-0 font-weight-bolder font-size-h5 text-success text-right pr-0">PHP {{ number_format($total->total, 2) }}</td>
                                         </tr>
                                     </tbody>
                                 </table>
@@ -90,35 +80,9 @@
                         <div class="separator separator-dashed my-5"></div>
                         <!--end::Section-->
 
-                        <!--begin::Section-->
-                        <h6 class="font-weight-bolder mb-3">
-                            Delivery Service Type:
-                        </h6>
-                        <div class="text-dark-50 line-height-lg">
-                            <div>Overnight Delivery with Regular Packaging</div>
-                            <div>Preferred Morning (8:00AM - 11:00AM) Delivery</div>
-                        </div>
-                        <!--end::Section-->
                     </div>
                     <!--end: Wizard Step 3-->
 
-                    <!--begin: Wizard Actions-->
-                    <div class="d-flex justify-content-between border-top mt-5 pt-10">
-                        <div class="mr-2">
-                            <button type="button" class="btn btn-light-primary font-weight-bold text-uppercase px-9 py-4" data-wizard-type="action-prev">
-                                Previous
-                            </button>
-                        </div>
-                        <div>
-                            <button type="button" class="btn btn-success font-weight-bold text-uppercase px-9 py-4" data-wizard-type="action-submit">
-                                Submit
-                            </button>
-                            <button type="button" class="btn btn-primary font-weight-bold text-uppercase px-9 py-4" data-wizard-type="action-next">
-                                Next
-                            </button>
-                        </div>
-                    </div>
-                    <!--end: Wizard Actions-->
                 </form>
                 <!--end: Wizard Form-->
             </div>
