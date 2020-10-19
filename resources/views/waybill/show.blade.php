@@ -4,11 +4,6 @@
 
 @section('content')<!--begin::Card-->
 
-
-@foreach ($waybill->getMedia() as $media)
-{{ 'http://princemark-backend.test/storage/' . $media->id . '/' . $media->file_name }}
-@endforeach
-
 <div class="card card-custom mb-10">
     <div class="card-header flex-wrap">
         <div class="card-title">
@@ -41,14 +36,12 @@
                     <table class="table table-separate table-head-custom table-checkable dataTable no-footer dtr-inline text-left border-bottom">
                         <tbody>                    
                             {{-- Images --}}
-                                @if($waybill->images->count())
+                                @if($waybill->getMedia()->count())
                                     <h3 class="text-center">Images</h3>
                                     <div class="row justify-content-center">
-                                        @foreach($waybill->images as $image)
                                             <div class="col-md-6 mb-3 text-center">
-                                                <img class="img-thumbnail img-fluid" style="height: 200px" src="{{ Storage::url($image->location) }}" alt="">
+                                                <img class="img-thumbnail img-fluid" style="height: 200px" src="{{ $waybill->getFirstMediaUrl() }}" alt="">
                                             </div>
-                                        @endforeach
                                     </div>
                                 @endif
                         {{-- Images --}}
