@@ -129,8 +129,14 @@ class PurchaseOrderController extends Controller
      */
     public function checkout(PurchaseOrder $purchaseOrder)
     {
-        $purchaseOrderItems = $purchaseOrder->purchaseOrderItems()->whereState('Accepted')->get();
+        $total = $purchaseOrder->purchaseOrderItems()->selectRaw('sum(quantity * price) as total')->whereState('Accepted')->get()->first();
 
-        return view('purchaseOrder.checkout', compact('purchaseOrderItems'));
+        $purchaseOrderItems = $purchaseOrder->purchaseOrderItems()->with('medicine:id,name')->get();
+
+        if (!count($purchaseOrderItems)) {
+            return back()->withStatus('No accepted purchase order items.');
+        }
+
+        return view('purchaseOrder.checkout', compact('purchaseOrder', 'purchaseOrderItems', 'total'));
     }
 }

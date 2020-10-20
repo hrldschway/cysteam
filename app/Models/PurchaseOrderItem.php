@@ -9,6 +9,8 @@ class PurchaseOrderItem extends Model
 {
     use HasFactory;
 
+    public $initial = [];
+
     /**
      * Set the fillable columns.
      *
@@ -21,6 +23,15 @@ class PurchaseOrderItem extends Model
         'medicine_id',
         'supplier_id',
     ];
+
+    protected $appends = [
+        'amount',
+    ];
+
+    public function getAmountAttribute()
+    {
+        return 'PHP ' . number_format(($this->quantity * strrchr($this->price, ' ')), 2);
+    }
 
     /**
      * Accessor for price attribute.
