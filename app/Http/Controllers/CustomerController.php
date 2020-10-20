@@ -12,6 +12,7 @@ use App\Traits\AttachTrait;
 class CustomerController extends Controller
 {
     use AttachTrait;
+
     /**
      * Display a listing of the resource.
      *
@@ -61,14 +62,9 @@ class CustomerController extends Controller
     {
         $searchQuery = $request->get('searchPurchaseOrder');
 
-        $purchaseOrders = $customer->purchaseOrders()
-            ->where(function ($query) use ($searchQuery) {
-                $query->where('name', 'LIKE', '%' . $searchQuery . '%')
-                    ->orWhere('description', 'LIKE', '%' . $searchQuery . '%')
-                    ->orWhere('state', 'LIKE', '%' . $searchQuery . '%');
-            })->paginate(15);
+        $purchaseOrders = $customer->purchaseOrders($request->get('searchPurchaseOrder'))->paginate(15);
 
-        $purchaseOrders->appends(['searchPurchaseOrder' => $searchQuery]);
+        $purchaseOrders->appends(['searchPurchaseOrder' => $request->get('searchPurchaseOrder')]);
         return view('customer.show', compact('customer', 'purchaseOrders'));
     }
 
@@ -137,5 +133,21 @@ class CustomerController extends Controller
         $attached = $this->attach($request, $customer, 'PurchaseOrder', 'multiple');
 
         return redirect()->route('customers.show', compact('customer'))->withStatus('Purchase order was attached to the customer!');
+    }
+
+
+    /**
+     * Detach the purchase order to the supplier.
+     * 
+     * @param Illuminate\Http\Request $request
+     * @param App\Models\Supplier $supplier
+     * @param App\Models\PurchaseOrder $purchaseOrder
+     * @return void
+     */
+    public function detachPurchaseOrder(Supplier $supplier, PurchaseOrder $purchaseOrder)
+    {
+        $this->detach($supplier, $purchaseOrder);
+
+        return redirect()->route('suppliers.show', compact('supplier'))->withStatus('Purchase order was detached to the supplier!');
     }
 }

@@ -5,10 +5,14 @@ namespace App\Http\Controllers;
 use App\Enums\ModeOfPayment;
 use App\Http\Requests\SupplierRequest;
 use App\Models\Supplier;
+use App\Models\PurchaseOrder;
+use App\Traits\AttachTrait;
 use Illuminate\Http\Request;
 
 class SupplierController extends Controller
 {
+    use AttachTrait;
+
     /**
      * Display a listing of the resource.
      *
@@ -63,7 +67,11 @@ class SupplierController extends Controller
 
         $supplierItems->appends(['searchSupplierItem' => $request->get('searchSupplierItem')]);
 
-        return view('supplier.show', compact('supplier', 'supplierItems'));
+        $purchaseOrders = $supplier->purchaseOrders($request->get('searchPurchaseOrder'))->paginate(15);
+
+        $purchaseOrders->appends(['searchPurchaseOrder' => $request->get('searchPurchaseOrder')]);
+
+        return view('supplier.show', compact('supplier', 'supplierItems', 'purchaseOrders'));
     }
 
     /**
@@ -104,4 +112,35 @@ class SupplierController extends Controller
 
         return redirect()->route('suppliers.index')->withStatus('Supplier was deleted!');
     }
+
+    public function attachPurchaseOrderForm(Request $request, Supplier $supplier)
+    {
+        // Get all purchase order.
+        $purchaseOrders = PurchaseOrder::all('id', 'name');
+
+        return view('supplier.purchase_order', compact('supplier', 'purchaseOrders'));
+    }
+
+    public function attachPurchaseOrderStore(Request $request, Supplier $supplier)
+    {
+        $this->attach($request, $supplier, 'PurchaseOrder', 'multiple');
+
+        return redirect()->route(($request->submit === 'Add' ? 'suppliers.show' : 'suppliers.attachPurchaseOrderForm'), compact('supplier'))->withStatus('Purchase order was attached to the supplier!');
+    }
+
+    /**
+     * Detach the waybill to the inventory.
+     * 
+     * @param Illuminate\Http\Request $request
+     * @param App\Models\Supplier $supplier
+     * @param App\Models\PurchaseOrder $purchaseOrder
+     * @return void
+     */
+    public function detachPurchaseOrder(Supplier $supplier, PurchaseOrder $purchaseOrder)
+    {
+        $this->detach($supplier, $purchaseOrder);
+
+        return redirect()->route('suppliers.show', compact('supplier'))->withStatus('Purchase order was detached to the supplier!');
+    }
+
 }

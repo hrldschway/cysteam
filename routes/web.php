@@ -158,13 +158,15 @@ Route::group(['middleware' => ['auth']], function () {
         Route::get('suppliers/create', [SupplierController::class, 'create'])->name('create');
         Route::get('suppliers/edit/{supplier}', [SupplierController::class, 'edit'])->name('edit');
         Route::get('suppliers/{supplier}', [SupplierController::class, 'show'])->name('show');
+        Route::get('suppliers/{supplier}/purchase-orders/attach', [SupplierController::class, 'attachPurchaseOrderForm'])->name('attachPurchaseOrderForm');
 
         Route::post('suppliers', [SupplierController::class, 'store'])->name('store');
+        Route::post('suppliers/{supplier}/purchase-orders/attach', [SupplierController::class, 'attachPurchaseOrderStore'])->name('attachPurchaseOrderStore');
 
         Route::put('suppliers/{supplier}', [SupplierController::class, 'update'])->name('update');
 
         Route::delete('suppliers/{supplier}', [SupplierController::class, 'destroy'])->name('destroy');
-        Route::delete('suppliers/{supplier}', [SupplierController::class, 'destroy'])->name('destroy');
+        Route::delete('suppliers/{supplier}/purchase-order/{purchaseOrder}/detach', [SupplierController::class, 'detachPurchaseOrder'])->name('detachPurchaseOrder');
     });
 
     /**

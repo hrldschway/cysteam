@@ -53,7 +53,11 @@ class Customer extends Model
     {
         return $this->belongsToMany(PurchaseOrder::class)
             ->withTimestamps()
-            ->where('name', 'LIKE', '%' . $searchQuery . '%');
+            ->where(function ($query) use ($searchQuery) {
+                $query->where('name', 'LIKE', '%' . $searchQuery . '%')
+                    ->orWhere('description', 'LIKE', '%' . $searchQuery . '%')
+                    ->orWhere('state', 'LIKE', '%' . $searchQuery . '%');
+            });
     }
 
     /**

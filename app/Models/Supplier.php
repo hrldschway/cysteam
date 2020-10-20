@@ -40,6 +40,23 @@ class Supplier extends Model
     }
 
     /**
+     * The purchase orders that belong to customer
+     * 
+     * @param  string $searchQuery
+     * @return void
+     */
+    public function purchaseOrders($searchQuery = '')
+    {
+        return $this->belongsToMany(PurchaseOrder::class)
+            ->withTimestamps()
+            ->where(function ($query) use ($searchQuery) {
+                $query->where('name', 'LIKE', '%' . $searchQuery . '%')
+                    ->orWhere('description', 'LIKE', '%' . $searchQuery . '%')
+                    ->orWhere('state', 'LIKE', '%' . $searchQuery . '%');
+            });
+    }
+
+    /**
      * Get the purchase order items for the supplier.
      *
      * @return void
