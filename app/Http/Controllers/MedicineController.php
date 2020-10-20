@@ -64,19 +64,19 @@ class MedicineController extends Controller
      */
     public function show(Request $request, Medicine $medicine)
     {
-        $inventories = $medicine->inventories($request->get('searchInventory'))->paginate(15);
+        $inventories = $medicine->inventories($request->get('searchInventory'))->paginate(15, ['*'], 'inventories_page');
 
         $inventories->appends(['searchInventory' => $request->get('searchInventory')]);
 
-        $labels = $medicine->labels($request->get('searchLabel'))->paginate(15);
+        $labels = $medicine->labels($request->get('searchLabel'))->paginate(15, ['*'], 'labels_page');
 
         $labels->appends(['searchLabel' => $request->get('searchLabel')]);
 
-        $suppliers = $medicine->suppliers($request->get('searchSupplier'))->paginate(15);
+        $suppliers = $medicine->suppliers($request->get('searchSupplier'))->paginate(15, ['*'], 'suppliers_page');
 
         $suppliers->appends(['searchSupplier' => $request->get('searchSupplier')]);
 
-        $manufacturers = $medicine->manufacturers($request->get('searchManufacturer'))->paginate(15);
+        $manufacturers = $medicine->manufacturers($request->get('searchManufacturer'))->paginate(15, ['*'], 'manufacturers_page');
 
         $manufacturers->appends(['searchManufacturer' => $request->get('searchManufacturer')]);
 
