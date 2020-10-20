@@ -196,7 +196,7 @@ class MedicineController extends Controller
      */
     public function attachSupplierStore(Request $request, Medicine $medicine)
     {
-        $this->attach($request, $medicine, 'supplier');
+        $this->attach($request, $medicine, 'supplier', 'multiple');
 
         return redirect()->route(($request->submit === 'Add' ? 'medicines.show' : 'medicines.attachSupplierForm'), compact('medicine'))->withStatus('Supplier was attached to the medicine!');
     }

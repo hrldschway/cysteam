@@ -27,9 +27,16 @@ class Supplier extends Model
      *
      * @return void
      */
-    public function supplierItems()
+    public function supplierItems($searchQuery = '')
     {
-        return $this->hasMany(SupplierItem::class);
+        return $this->hasMany(SupplierItem::class)
+                    ->where(function($query) use ($searchQuery) {
+                        $query->where('price', 'LIKE', '%' . $searchQuery . '%')
+                            ->orWhere('remarks', 'LIKE', '%' . $searchQuery . '%')
+                            ->orWhereHas('medicine', function($query) use($searchQuery) {
+                                $query->where('name', 'LIKE', '%' . $searchQuery . '%');
+                            });
+                    });
     }
 
     /**
