@@ -7,12 +7,10 @@ use App\Enums\Waybill as EnumsWaybill;
 use App\Http\Requests\WaybillRequest;
 use App\Models\Waybill;
 use Illuminate\Http\Request;
-use App\Traits\Documentable;
 use Optix\Media\MediaUploader;
 
 class WaybillController extends Controller
 {
-    use Documentable;
     /**
      * Display a listing of the resource.
      *
@@ -53,8 +51,6 @@ class WaybillController extends Controller
 
         $waybill->save();
 
-        //$this->upload($request, 'waybills', $waybill->id);
-
         $file = $request->file('image');
 
         // Default usage
@@ -73,11 +69,13 @@ class WaybillController extends Controller
      */
     public function show(Request $request, Waybill $waybill)
     {
+        $medias = $waybill->medias()->get();
+
         $packages = $waybill->packages($request->get('searchPackage'))->paginate(15);
 
         $packages->appends(['searchPackage' => $request->get('searchPackage')]);
 
-        return view('waybill.show', compact('waybill', 'packages'));
+        return view('waybill.show', compact('waybill', 'packages', 'medias'));
     }
 
     /**
@@ -106,6 +104,12 @@ class WaybillController extends Controller
     {
         $waybill->fill($request->validated())->save();
 
+        $file = $request->file('image');
+        // Default usage
+        $media = MediaUploader::fromFile($file)->upload();
+        // To the default group
+        $waybill->attachMedia($media);
+
         return redirect()->route('waybills.show', compact('waybill'))->withStatus('Waybill was updated!');
     }
 
@@ -120,5 +124,29 @@ class WaybillController extends Controller
         $waybill->delete();
 
         return redirect()->route('waybills.index')->withStatus('Waybill was deleted!');
+    }
+    
+    public function attachDocumentForm(Waybill $waybill)
+    {
+        return view('waybill.document', compact('waybill'));
+    }
+    
+    public function attachDocumentStore(Request $request, Waybill $waybill)
+    {
+        $file = $request->file('image');
+
+        // Default usage
+        $media = MediaUploader::fromFile($file)->upload();
+        // To the default group
+        $waybill->attachMedia($media);
+
+        return redirect()->route('waybills.show', compact('waybill'))->withStatus('Document was attached to waybill!');
+    }
+
+    public function detachDocument(Waybill $waybill, $document)
+    {
+        $waybill->detachMedia($document);
+        
+        return redirect()->route('waybills.show', compact('waybill'))->withStatus('Document was detached to waybill!');
     }
 }
