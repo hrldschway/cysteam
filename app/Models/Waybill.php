@@ -102,23 +102,8 @@ class Waybill extends Model
         });
     }
 
-    // public function documents()
-    // {
-    //     return $this->morphToMany(Document::class, 'documentable');
-    // }
-
     public function medias()
     {
         return $this->morphToMany(Media::class, 'mediable');
     }
-
-    /**
-     * Get all images file for the waybill.
-     *
-     * @return morphToMany relationship.
-     */
-    // public function images()
-    // {
-    //     return $this->medias()->where('disk', 'like', '%public%');
-    // }
 }
