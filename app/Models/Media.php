@@ -13,4 +13,9 @@ class Media extends Model
     protected $fillable = [
         'name', 'file_name', 'disk', 'mime_type', 'size',
     ];
+
+    public function waybills()
+    {
+        return $this->morphToMany(Waybill::class, 'mediable');
+    }
 }
