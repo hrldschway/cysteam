@@ -314,12 +314,15 @@ Route::group(['middleware' => ['auth']], function () {
         Route::get('waybills/create', [WaybillController::class, 'create'])->name('create');
         Route::get('waybills/edit/{waybill}', [WaybillController::class, 'edit'])->name('edit');
         Route::get('waybills/{waybill}', [WaybillController::class, 'show'])->name('show');
+        Route::get('waybills/{waybill}/document/attach', [WaybillController::class, 'attachDocumentForm'])->name('attachDocumentForm');
 
         Route::post('waybills', [WaybillController::class, 'store'])->name('store');
+        Route::post('waybills/{waybill}/document', [WaybillController::class, 'attachDocumentStore'])->name('attachDocumentStore');
 
         Route::put('waybills/{waybill}', [WaybillController::class, 'update'])->name('update');
 
         Route::delete('waybills/{waybill}', [WaybillController::class, 'destroy'])->name('destroy');
+        Route::get('waybills/{waybill}/documents/{document}/detach', [WaybillController::class, 'detachDocument'])->name('detachDocument');
     });
 
     /**
