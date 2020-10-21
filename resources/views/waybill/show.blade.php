@@ -34,17 +34,7 @@
                 <div class="col-sm-12">
                     <!--begin: Datatable-->
                     <table class="table table-separate table-head-custom table-checkable dataTable no-footer dtr-inline text-left border-bottom">
-                        <tbody>                    
-                            {{-- Images --}}
-                                @if($waybill->getMedia()->count())
-                                    <h3 class="text-center">Images</h3>
-                                    <div class="row justify-content-center">
-                                            <div class="col-md-6 mb-3 text-center">
-                                                <img class="img-thumbnail img-fluid" style="height: 200px" src="{{ $waybill->getFirstMediaUrl() }}" alt="">
-                                            </div>
-                                    </div>
-                                @endif
-                        {{-- Images --}}
+                        <tbody>
                             <tr>
                                 <td style="width: 25%;">
                                     <span class="text-muted"> Transaction Number: </span>
@@ -128,5 +118,45 @@
     :actionLinks="['show', 'edit', 'destroy']"
 />
 {{-- Packages Items table --}}
+
+{{-- Documents --}}
+<div class="card card-custom mb-10">
+    <div class="card-header flex-wrap">
+        <div class="card-title">
+            <h3 class="card-label">
+                Documents
+            </h3>
+        </div>
+        <div class="card-toolbar">
+            <!--begin::Button-->
+            <a href="{{ route('waybills.attachDocumentForm', $waybill->id) }}" class="btn btn-primary font-weight-bolder m-2">
+                <i class="icon-xl la la-plus" text-success="" mr-5=""></i>
+                Attach Document
+            </a> 
+            <!--end::Button-->
+        </div>
+    </div>
+    <div class="card-body">
+        <div class="dataTables_wrapper dt-bootstrap4 no-footer">
+            <div class="row">
+                <div class="col-sm-12">
+                    <!--begin: Datatable-->
+                    @if($waybill->getMedia()->count())
+                        <div class="row">
+                            @foreach($medias as $media)
+                                    <div class="col-md-3">
+                                        <img src="{{ Storage::url('/' . $media->id . '/' . $media->file_name) }}" class="img-thumbnail img-fluid" style="height: 200px" alt="">
+                                        <a class="d-inline" href="{{ route('waybills.detachDocument', [$waybill->id, $media->id])}}">Remove</a>
+                                    </div>
+                            @endforeach
+                        </div>
+                    @endif
+                    <!--end: Datatable-->
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{{-- End Documents --}}
 
 @endsection
