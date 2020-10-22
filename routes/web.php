@@ -19,6 +19,7 @@ use App\Http\Controllers\WaybillController;
 use App\Http\Controllers\AgencyProjectController;
 use App\Http\Controllers\PackageController;
 use App\Http\Controllers\AttachLabelControlller;
+use App\Http\Controllers\MediaController;
 
 /*
 |--------------------------------------------------------------------------
@@ -314,15 +315,12 @@ Route::group(['middleware' => ['auth']], function () {
         Route::get('waybills/create', [WaybillController::class, 'create'])->name('create');
         Route::get('waybills/edit/{waybill}', [WaybillController::class, 'edit'])->name('edit');
         Route::get('waybills/{waybill}', [WaybillController::class, 'show'])->name('show');
-        Route::get('waybills/{waybill}/document/attach', [WaybillController::class, 'attachDocumentForm'])->name('attachDocumentForm');
 
         Route::post('waybills', [WaybillController::class, 'store'])->name('store');
-        Route::post('waybills/{waybill}/document', [WaybillController::class, 'attachDocumentStore'])->name('attachDocumentStore');
 
         Route::put('waybills/{waybill}', [WaybillController::class, 'update'])->name('update');
 
         Route::delete('waybills/{waybill}', [WaybillController::class, 'destroy'])->name('destroy');
-        Route::get('waybills/{waybill}/documents/{document}/detach', [WaybillController::class, 'detachDocument'])->name('detachDocument');
     });
 
     /**
@@ -366,3 +364,10 @@ Route::group(['middleware' => ['auth']], function () {
         Route::delete('packages/{package}', [PackageController::class, 'destroy'])->name('destroy');
     });
 });
+
+
+Route::get('{route}/{id}/documents', [MediaController::class, 'show'])->name('medias.show');
+Route::get('{route}/{id}/document/attach', [MediaController::class, 'attachDocumentForm'])->name('medias.attachDocumentForm');
+Route::post('{route}/{id}/document', [MediaController::class, 'attachDocumentStore'])->name('medias.attachDocumentStore');
+
+Route::get('{route}/{id}/documents/{document}/detach', [MediaController::class, 'detachDocument'])->name('medias.detachDocument');
