@@ -1,22 +1,22 @@
-{{-- Customer --}}
+{{-- Supplier --}}
 <div class="form-group row">
-    <label for="customer" class="col-md-4 col-form-label text-md-right">Customer:</label>
+    <label for="supplier" class="col-md-4 col-form-label text-md-right">Supplier:</label>
 
     <div class="col-md-6">
-        <select name="customer" class="form-control @error('customer') is-invalid @enderror" id="customer">
-            @foreach ($customers as $customer)
-                <option value="{{ $customer->id }}" {{ isset($purchaseOrder) && isset($purchaseOrder->customers->first()->id) && $purchaseOrder->customers->first()->id == $customer->id ? 'selected' : null }}>{{ ucwords($customer->name) }}</option>
+        <select name="supplier" class="form-control @error('supplier') is-invalid @enderror" id="supplier">
+            @foreach ($suppliers as $supplier)
+                <option value="{{ $supplier->id }}" {{ isset($purchaseOrder) && isset($purchaseOrder->suppliers->first()->id) && $purchaseOrder->suppliers->first()->id == $supplier->id ? 'selected' : null }}>{{ ucwords($supplier->name) }}</option>
             @endforeach
         </select>
 
-        @error('customer')
+        @error('supplier')
             <span class="invalid-feedback" role="alert">
                 <strong>{{ $message }}</strong>
             </span>
         @enderror
     </div>
 </div>
-{{-- Customer --}}
+{{-- Supplier --}}
 
 {{-- Name --}}
 <div class="form-group row">
