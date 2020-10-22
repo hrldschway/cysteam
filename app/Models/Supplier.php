@@ -48,12 +48,12 @@ class Supplier extends Model
     public function purchaseOrders($searchQuery = '')
     {
         return $this->belongsToMany(PurchaseOrder::class)
-            ->withTimestamps()
-            ->where(function ($query) use ($searchQuery) {
-                $query->where('name', 'LIKE', '%' . $searchQuery . '%')
-                    ->orWhere('description', 'LIKE', '%' . $searchQuery . '%')
-                    ->orWhere('state', 'LIKE', '%' . $searchQuery . '%');
-            });
+                    ->withTimestamps()
+                    ->where(function ($query) use ($searchQuery) {
+                        $query->where('name', 'LIKE', '%' . $searchQuery . '%')
+                            ->orWhere('description', 'LIKE', '%' . $searchQuery . '%')
+                            ->orWhere('state', 'LIKE', '%' . $searchQuery . '%');
+                    });
     }
 
     /**
