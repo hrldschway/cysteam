@@ -99,13 +99,18 @@
                                     {{ $waybill->received_date }} 
                                 </td>
                             </tr>
+                            <tr>
+                                <td style="width: 25%;">
+                                    <span class="text-muted"> Documents: </span>
+                                </td>
+                                <td>
+                                    <a href="{{ route('medias.show', ['waybills', $waybill->id]) }}" class="btn-link"> View Supporting Documents </a>
+                                </td>
+                            </tr>
                         </tbody>
 
                     </table>
                     <!--end: Datatable-->
-                    <a href="{{ route('medias.show', ['waybills', $waybill->id]) }}" class="btn btn-primary font-weight-bolder m-2">
-                        Documents
-                    </a>
                 </div>
             </div>
         </div>

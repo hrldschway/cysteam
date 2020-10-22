@@ -125,28 +125,4 @@ class WaybillController extends Controller
 
         return redirect()->route('waybills.index')->withStatus('Waybill was deleted!');
     }
-    
-    public function attachDocumentForm(Waybill $waybill)
-    {
-        return view('waybill.document', compact('waybill'));
-    }
-    
-    public function attachDocumentStore(Request $request, Waybill $waybill)
-    {
-        $file = $request->file('image');
-
-        // Default usage
-        $media = MediaUploader::fromFile($file)->upload();
-        // To the default group
-        $waybill->attachMedia($media);
-
-        return redirect()->route('waybills.show', compact('waybill'))->withStatus('Document was attached to waybill!');
-    }
-
-    public function detachDocument(Waybill $waybill, $document)
-    {
-        $waybill->detachMedia($document);
-        
-        return redirect()->route('waybills.show', compact('waybill'))->withStatus('Document was detached to waybill!');
-    }
 }

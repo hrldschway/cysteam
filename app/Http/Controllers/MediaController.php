@@ -26,7 +26,6 @@ class MediaController extends Controller
 
     public function attachDocumentForm($route, $id)
     {
-        // dd($id);
         return view('document.attach', compact('route', 'id'));
     }
 
@@ -39,6 +38,7 @@ class MediaController extends Controller
 
         $modelName = Str::singular(ucwords($route));
         $model = ("App\Models\\{$modelName}")::find($id);
+        
         // To the default group
         $model->attachMedia($media);
 
