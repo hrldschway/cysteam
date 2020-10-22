@@ -225,17 +225,6 @@
                                                 @endif
                                             @endif
 
-                                            {{-- {{ [(count($actionLinkParameters) ? implode(', ', $actionLinkParameters) . ',' : null) (count($detachParameters) ? implode(', ', $detachParameters) . ',' : null) $item->id] }} --}}
-                                            {{-- @if(in_array('destroy', $actionLinks))
-                                                <form class="d-inline" action="{{ route((strpos($header()['routeText'], 'Attach') !== false ? strtok(request()->route()->getName(), '.') . '.detach' . $modelName : Str::plural(lcfirst($modelName)) . '.destroy'), [(count($actionLinkParameters) ? implode(', ', $actionLinkParameters) . ',' . $item->id : null) (count($detachParameters) ? implode(', ', $detachParameters) . ',' . $item->id : null)]) }}"
-                                                    method="post">
-                                                    @csrf
-                                                    @method('DELETE')
-                                                    <button class="btn btn-sm btn-clean btn-icon" type="submit">
-                                                        <i class="la la-trash"></i>
-                                                    </button>
-                                                </form>
-                                            @endif --}}
                                         </td>
                                         @endif
                                     </tr>
