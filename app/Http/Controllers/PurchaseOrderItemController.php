@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Enums\PurchaseOrderItemState;
+use App\Enums\PurchaseRequestState;
 use App\Models\Medicine;
 use App\Models\PurchaseOrder;
 use App\Models\PurchaseOrderItem;
@@ -42,7 +43,12 @@ class PurchaseOrderItemController extends Controller
 
         $purchaseOrderItem->purchaseOrder()->associate($purchaseOrder)->save();
 
-        return redirect()->route('purchaseOrders.show', compact('purchaseOrder'));
+        if(in_array($purchaseOrder->state, array_values(PurchaseRequestState::asArray())) && $purchaseOrder->state != 'Approved') {
+            return redirect()->route('purchaseRequests.show', compact('purchaseOrder'))->withStatus('Purchase request item was updated!');
+
+        }
+        
+        return redirect()->route('purchaseOrders.show', compact('purchaseOrder'))->withStatus('Purchase order item was updated!');
     }
 
     /**
@@ -78,6 +84,11 @@ class PurchaseOrderItemController extends Controller
 
         $purchaseOrderItem->purchaseOrder()->associate($purchaseOrder)->save();
 
+        if(in_array($purchaseOrder->state, array_values(PurchaseRequestState::asArray())) && $purchaseOrder->state != 'Approved') {
+            return redirect()->route('purchaseRequests.show', compact('purchaseOrder'))->withStatus('Purchase request item was updated!');
+
+        }
+        
         return redirect()->route('purchaseOrders.show', compact('purchaseOrder'))->withStatus('Purchase order item was updated!');
     }
 
@@ -91,6 +102,12 @@ class PurchaseOrderItemController extends Controller
     {
         $purchaseOrderItem->delete();
 
-        return redirect()->route('purchaseOrder.show', compact('purchaseOrder'));
+
+        if(in_array($purchaseOrder->state, array_values(PurchaseRequestState::asArray())) && $purchaseOrder->state != 'Approved') {
+            return redirect()->route('purchaseRequests.show', compact('purchaseOrder'))->withStatus('Purchase request item was removed!');
+
+        }
+        
+        return redirect()->route('purchaseOrders.show', compact('purchaseOrder'))->withStatus('Purchase order item was removed!');
     }
 }
