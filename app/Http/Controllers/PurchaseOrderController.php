@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Enums\PurchaseOrderState;
 use App\Models\Customer;
 use App\Models\PurchaseOrder;
+use App\Models\Supplier;
 use App\Http\Requests\PurchaseOrderRequest;
 use App\Traits\AttachTrait;
 use Illuminate\Http\Request;
@@ -20,7 +21,7 @@ class PurchaseOrderController extends Controller
      */
     public function index(Request $request)
     {
-        $purchaseOrders = PurchaseOrder::searchPurchaseOrders($request->get('searchPurchaseOrder'))->orderbyDesc('created_at')->paginate(15);
+        $purchaseOrders = PurchaseOrder::purchaseOrders()->searchPurchaseOrders($request->get('searchPurchaseOrder'))->orderbyDesc('created_at')->paginate(15);
 
         $purchaseOrders->appends(['searchPurchaseOrder' => $request->get('searchPurchaseOrder')]);
 
@@ -34,13 +35,13 @@ class PurchaseOrderController extends Controller
      */
     public function create()
     {
-        // Get all customers.
-        $customers = Customer::all('id', 'personnel_name as name');
+        // Get all id and name of suppliers.
+        $suppliers = Supplier::all('id', 'name');
 
         // Get the value of PurchaseOrderState enum class.
         $purchaseOrderStates = array_values(PurchaseOrderState::asArray());
 
-        return view('purchaseOrder.create', compact('purchaseOrderStates', 'customers'));
+        return view('purchaseOrder.create', compact('purchaseOrderStates', 'suppliers'));
     }
 
     /**
@@ -83,13 +84,13 @@ class PurchaseOrderController extends Controller
      */
     public function edit(purchaseOrder $purchaseOrder)
     {
-        // Get all customers.
-        $customers = Customer::all('id', 'personnel_name as name');
+        // Get all id and name of suppliers.
+        $suppliers = Supplier::all('id', 'name');
 
         // Get the value of PurchaseOrderState enum class.
         $purchaseOrderStates = array_values(PurchaseOrderState::asArray());
 
-        return view('purchaseOrder.edit', compact('purchaseOrder', 'purchaseOrderStates', 'customers'));
+        return view('purchaseOrder.edit', compact('purchaseOrder', 'purchaseOrderStates', 'suppliers'));
     }
 
     /**
@@ -103,7 +104,7 @@ class PurchaseOrderController extends Controller
     {
         $purchaseOrder->fill($request->validated())->save();
 
-        $this->attach($request, $purchaseOrder, 'customer', 'single');
+        $this->attach($request, $purchaseOrder, 'supplier', 'single');
 
         return redirect()->route('purchaseOrders.show', compact('purchaseOrder'))->withStatus("Purchase order was updated!");
     }
