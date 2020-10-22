@@ -19,6 +19,7 @@ use App\Http\Controllers\WaybillController;
 use App\Http\Controllers\AgencyProjectController;
 use App\Http\Controllers\PackageController;
 use App\Http\Controllers\AttachLabelControlller;
+use App\Http\Controllers\PointOfSaleController;
 
 /*
 |--------------------------------------------------------------------------
@@ -363,5 +364,14 @@ Route::group(['middleware' => ['auth']], function () {
         Route::put('packages/{package}', [PackageController::class, 'update'])->name('update');
 
         Route::delete('packages/{package}', [PackageController::class, 'destroy'])->name('destroy');
+    });
+
+    /**
+     * Routes for point of sale
+     * 
+     * @return route
+     */
+    Route::name('pos.')->group(function () {
+        Route::get('pos', [PointOfSaleController::class, 'index'])->name('index');
     });
 });
