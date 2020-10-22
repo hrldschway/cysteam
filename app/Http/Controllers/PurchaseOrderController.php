@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Enums\PurchaseOrderState;
+use App\Enums\PurchaseRequestState;
 use App\Models\Customer;
 use App\Models\PurchaseOrder;
 use App\Models\Supplier;
@@ -69,8 +70,15 @@ class PurchaseOrderController extends Controller
      */
     public function show(Request $request, PurchaseOrder $purchaseOrder)
     {
-        $purchaseOrderItems = $purchaseOrder->purchaseOrderItems($request->get('searchPurchaseOrderItem'))->paginate(15);
+        // Check if purchase order has state of approved or cancelled then show the 404 page.
+        if(!in_array($purchaseOrder->state, array_values(PurchaseOrderState::asArray()))) {
+            return abort(404);
+        }
 
+        // Get the related purchase order items then paginate it.
+        $purchaseOrderItems = $purchaseOrder->purchaseOrderItems($request->get('searchPurchaseOrderItem'))->paginate(15, ['*'], 'purchaseOrderItemPage');
+
+        // Append the search query for purchase order item.
         $purchaseOrderItems->appends(['searchPurchaseOrderItem' => $request->get('searchPurchaseOrderItem')]);
 
         return view('purchaseOrder.show', compact('purchaseOrder', 'purchaseOrderItems'));
