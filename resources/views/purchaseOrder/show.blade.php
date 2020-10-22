@@ -54,12 +54,25 @@
 
                             <tr>
                                 <td style="width: 25%;">
-                                    <span class="text-muted"> Customer</span>
+                                    <span class="text-muted"> State</span>
                                 </td>
                                 <td>
-                                    <a href="{{ route('customers.show', $purchaseOrder->customers->first()->id) }}">{{ $purchaseOrder->customers->first()->personnel_name }}</a>
+                                    {{  $purchaseOrder->state }}
                                 </td>
                             </tr>
+
+                            @if(!empty($purchaseOrder->suppliers))
+                                <tr>
+                                    <td style="width: 25%;">
+                                        <span class="text-muted"> Supplier</span>
+                                    </td>
+                                    <td>
+                                        @foreach($purchaseOrder->suppliers as $supplier)
+                                            <a href="{{ route('suppliers.show', $supplier->id) }}">{{ $supplier->name }}</a>
+                                        @endforeach
+                                    </td>
+                                </tr>
+                            @endif
 
                         </tbody>
 
