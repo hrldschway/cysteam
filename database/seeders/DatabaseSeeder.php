@@ -13,6 +13,11 @@ class DatabaseSeeder extends Seeder
      */
     public function run()
     {
+        $this->call([
+            LabelSeeder::class,
+            ShelveSeeder::class,
+        ]);
+
         // User::factory(10)->create();
     }
 }
