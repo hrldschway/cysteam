@@ -23,9 +23,6 @@ class PurchaseRequestRequest extends FormRequest
                 'required',
                 new EnumValue(PurchaseRequestState::class)
             ],
-            'supplier' => [
-                'bail', 'required', 'exists:suppliers,id'
-            ]
         ];
     }
 }
