@@ -13,7 +13,7 @@
 
                 <div class="card-body">
                     <!--begin::Form-->
-                    <form method="POST" action="{{ route('purchaseRequests.update', $purchaseOrder->id) }}">
+                    <form method="POST" action="{{ route('purchaseRequests.update', $purchaseRequest->id) }}">
                         @csrf
 
                         @method('PUT')
