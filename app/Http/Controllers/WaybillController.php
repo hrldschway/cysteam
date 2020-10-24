@@ -7,7 +7,6 @@ use App\Enums\Waybill as EnumsWaybill;
 use App\Http\Requests\WaybillRequest;
 use App\Models\Waybill;
 use Illuminate\Http\Request;
-use Optix\Media\MediaUploader;
 
 class WaybillController extends Controller
 {
@@ -51,13 +50,6 @@ class WaybillController extends Controller
 
         $waybill->save();
 
-        $file = $request->file('image');
-
-        // Default usage
-        $media = MediaUploader::fromFile($file)->upload();
-        // To the default group
-        $waybill->attachMedia($media);
-
         return redirect()->route('waybills.index')->withStatus('Waybill was added!');
     }
 
@@ -69,13 +61,11 @@ class WaybillController extends Controller
      */
     public function show(Request $request, Waybill $waybill)
     {
-        $medias = $waybill->medias()->get();
-
         $packages = $waybill->packages($request->get('searchPackage'))->paginate(15);
 
         $packages->appends(['searchPackage' => $request->get('searchPackage')]);
 
-        return view('waybill.show', compact('waybill', 'packages', 'medias'));
+        return view('waybill.show', compact('waybill', 'packages'));
     }
 
     /**
@@ -103,12 +93,6 @@ class WaybillController extends Controller
     public function update(WaybillRequest $request, Waybill $waybill)
     {
         $waybill->fill($request->validated())->save();
-
-        $file = $request->file('image');
-        // Default usage
-        $media = MediaUploader::fromFile($file)->upload();
-        // To the default group
-        $waybill->attachMedia($media);
 
         return redirect()->route('waybills.show', compact('waybill'))->withStatus('Waybill was updated!');
     }
