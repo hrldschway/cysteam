@@ -43,7 +43,7 @@
                                     @foreach($columns as $column)
                                         <th>
                                             @if(strpos($column, ':'))
-                                                {{ str_replace('_', ' ', str_replace(':', '', strrchr($column, ':'))) }}
+                                                {{ str_replace('_', ' ', str_replace(':', ' ', strtok($column, ':'))) }}
                                             @else
                                                 {{ str_replace('_', ' ', $column) }}
                                             @endif
