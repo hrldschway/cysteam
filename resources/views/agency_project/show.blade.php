@@ -116,6 +116,15 @@
                                     {{ $agencyProject->due_date}} 
                                 </td>
                             </tr>
+
+                            <tr>
+                                <td style="width: 25%;">
+                                    <span class="text-muted"> Documents: </span>
+                                </td>
+                                <td>
+                                    <a href="{{ route('medias.show', ['agencyProjects', $agencyProject->id]) }}" class="btn-link"> View Supporting Documents </a>
+                                </td>
+                            </tr>
                         </tbody>
 
                     </table>
