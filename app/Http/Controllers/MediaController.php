@@ -17,7 +17,14 @@ class MediaController extends Controller
      */
     public function show($route, $id)
     {
-        $modelName = Str::singular($route);
+        $end = Str::of($route)->substr(-3);
+
+        if ($end == 'ves') {
+            $modelName = Str::replaceLast('ves', 've', $route);
+        } else {
+            $modelName = Str::singular(ucwords($route));
+        }
+
         $model = ("App\Models\\{$modelName}")::find($id);
         $images = $model->medias()->get();
 
@@ -36,7 +43,13 @@ class MediaController extends Controller
         // Default usage
         $media = MediaUploader::fromFile($file)->upload();
 
-        $modelName = Str::singular(ucwords($route));
+        $end = Str::of($route)->substr(-3);
+
+        if ($end == 'ves') {
+            $modelName = Str::replaceLast('ves', 've', $route);
+        } else {
+            $modelName = Str::singular(ucwords($route));
+        }
         $model = ("App\Models\\{$modelName}")::find($id);
         
         // To the default group
@@ -47,7 +60,14 @@ class MediaController extends Controller
 
     public function detachDocument($route, $id, $document)
     {
-        $modelName = Str::singular(ucwords($route));
+        $end = Str::of($route)->substr(-3);
+
+        if ($end == 'ves') {
+            $modelName = Str::replaceLast('ves', 've', $route);
+        } else {
+            $modelName = Str::singular(ucwords($route));
+        }
+        
         $model = ("App\Models\\{$modelName}")::find($id);
 
         $model->detachMedia($document);
