@@ -18,4 +18,9 @@ class Media extends Model
     {
         return $this->morphToMany(Waybill::class, 'mediable');
     }
+
+    public function customers()
+    {
+        return $this->morphToMany(Customer::class, 'mediable');
+    }
 }
