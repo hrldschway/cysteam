@@ -4,10 +4,11 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Optix\Media\HasMedia;
 
 class Medicine extends Model
 {
-    use HasFactory;
+    use HasFactory, HasMedia;
 
     /**
      * Set the fillable columns.
@@ -145,4 +146,8 @@ class Medicine extends Model
                 });
     }
 
+    public function medias()
+    {
+        return $this->morphToMany(Media::class, 'mediable');
+    }
 }
