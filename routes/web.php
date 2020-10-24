@@ -20,6 +20,7 @@ use App\Http\Controllers\AgencyProjectController;
 use App\Http\Controllers\PackageController;
 use App\Http\Controllers\AttachLabelControlller;
 use App\Http\Controllers\PointOfSaleController;
+use App\Http\Controllers\CartController;
 
 /*
 |--------------------------------------------------------------------------
@@ -33,7 +34,7 @@ use App\Http\Controllers\PointOfSaleController;
 */
 
 Route::get('/', function () {
-    return view('welcome');
+    return view('dashboard');
 });
 
 Route::middleware(['auth:sanctum', 'verified'])->get('/dashboard', function () {
@@ -374,4 +375,8 @@ Route::group(['middleware' => ['auth']], function () {
     Route::name('pos.')->group(function () {
         Route::get('pos', [PointOfSaleController::class, 'index'])->name('index');
     });
+
+    // Ajax
+    Route::post('/cart/medicine/{medicine}', [CartController::class, 'addToCart'])->name('cart.addToCart');
+    Route::get('/cart/basket', [CartController::class, 'basket'])->name('cart.basket');
 });

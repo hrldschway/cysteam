@@ -4,10 +4,30 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use App\Enums\CartState;
+use BenSampo\Enum\Traits\CastsEnums;
 
 class Cart extends Model
 {
-    use HasFactory;
+    use HasFactory, CastsEnums;
+
+    /**
+     * Set the fillable columns.
+     *
+     * @var array
+     */
+    protected $fillable = [
+        'user_id',
+        'state'
+    ];
+
+    protected $attributes = [
+        'state' => CartState::DRAFT
+    ];
+
+    protected $enumCasts = [
+        'state' => MapIcon::class,
+    ];
 
     public function customer()
     {
@@ -21,6 +41,6 @@ class Cart extends Model
 
     public function cartItems()
     {
-        return $this->belongsTo(CartItem::class);
+        return $this->hasMany(CartItem::class);
     }
 }
