@@ -3,7 +3,6 @@
 namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
-use App\Http\Resources\CartResource;
 use App\Enums\CartState;
 use App\Models\Medicine;
 use App\Models\Cart;
