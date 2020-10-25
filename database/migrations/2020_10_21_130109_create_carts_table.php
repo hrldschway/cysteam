@@ -19,6 +19,7 @@ class CreateCartsTable extends Migration
             $table->unsignedBigInteger('user_id');
             $table->unsignedBigInteger('customer_id')->nullable();
             $table->string('description', 255)->nullable();
+            $table->decimal('discount')->nullable();
             $table->string('state')->default(CartState::DRAFT);
             $table->timestamps();
 
