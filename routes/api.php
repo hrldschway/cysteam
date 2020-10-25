@@ -18,7 +18,3 @@ use App\Http\Controllers\CartController;
 Route::middleware('auth:sanctum')->get('/user', function (Request $request) {
     return $request->user();
 });
-
-Route::prefix('/v1')->group(function() {
-    Route::post('/cart/medicine/{medicine}', [CartController::class, 'addToCart'])->name('addToCart');
-});
