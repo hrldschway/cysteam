@@ -327,6 +327,13 @@ class ItemsTable extends Component
     }
 
     /**
+     * The appended request for form.
+     *
+     * @var array
+     */
+    public $appendedRequests;
+
+    /**
      * Create a new component instance.
      *
      * @return void
@@ -347,7 +354,8 @@ class ItemsTable extends Component
         $actionLinkParameters = [],
         $detachParameters = [],
         $columns = [],
-        $listMode = 'multiple'
+        $listMode = 'multiple',
+        $appendedRequests = []
     ) {
         $this->items = $items;
         $this->actionLinks = count($actionLinks) ? $actionLinks : $this->actionLinks;
@@ -365,6 +373,7 @@ class ItemsTable extends Component
         $this->destroyRouteParameters = $destroyRouteParameters;
         $this->listMode = $listMode;
         $this->modelName = !empty($modelName) ? $modelName : ucfirst(Str::singular(strtok(request()->route()->getName(), '.')));
+        $this->appendedRequests = $appendedRequests;
     }
 
     /**
