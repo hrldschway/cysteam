@@ -64,6 +64,15 @@
 
                             <tr>
                                 <td style="width: 25%;">
+                                    <span class="text-muted"> Costing Method</span>
+                                </td>
+                                <td>
+                                    {{ $medicine->costing_method}}
+                                </td>
+                            </tr>
+
+                            <tr>
+                                <td style="width: 25%;">
                                     <span class="text-muted"> Prescribed</span>
                                 </td>
                                 <td>

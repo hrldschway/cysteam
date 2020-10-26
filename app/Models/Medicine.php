@@ -5,6 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Optix\Media\HasMedia;
+use App\Enums\CostingMethod;
 
 class Medicine extends Model
 {
@@ -20,7 +21,16 @@ class Medicine extends Model
         'generic_name',
         'effects',
         'item_price',
+        'costing_method',
         'is_prescribed',
+    ];
+
+    protected $attributes = [
+        'costing_method' => CostingMethod::FIFO
+    ];
+
+    protected $enumCasts = [
+        'costing_method' => CostingMethod::class,
     ];
 
     /**

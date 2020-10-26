@@ -5,12 +5,11 @@ namespace App\Http\Controllers;
 use App\Http\Requests\MedicineRequest;
 use App\Models\Medicine;
 use App\Models\Label;
-use App\Models\Inventory;
 use App\Models\Supplier;
 use App\Models\Manufacturer;
 use App\Traits\AttachTrait;
 use Illuminate\Http\Request;
-use Illuminate\Support\Str;
+use App\Enums\CostingMethod;
 
 
 class MedicineController extends Controller
@@ -38,7 +37,8 @@ class MedicineController extends Controller
      */
     public function create()
     {
-        return view('medicine.create');
+        $costingMethods = CostingMethod::getValues();
+        return view('medicine.create', compact('costingMethods'));
     }
 
     /**
@@ -91,7 +91,9 @@ class MedicineController extends Controller
      */
     public function edit(Medicine $medicine)
     {
-        return view('medicine.edit', compact('medicine'));
+        $costingMethods = CostingMethod::getValues();
+
+        return view('medicine.edit', compact('medicine', 'costingMethods'));
     }
 
     /**
