@@ -26,7 +26,7 @@ class Cart extends Model
     ];
 
     protected $enumCasts = [
-        'state' => MapIcon::class,
+        'state' => CartState::class,
     ];
 
     public function customer()
