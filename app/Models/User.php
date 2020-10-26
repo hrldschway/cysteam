@@ -106,4 +106,14 @@ class User extends Authenticatable
     {
         return $this->hasMany(Document::class);
     }
+
+    /**
+     * Get the inventories for the user.
+     *
+     * @return void
+     */
+    public function cart()
+    {
+        return $this->hasOne(Cart::class);
+    }
 }

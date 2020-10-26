@@ -20,7 +20,7 @@ use App\Http\Controllers\PurchaseRequestItemController;
 use App\Http\Controllers\WaybillController;
 use App\Http\Controllers\AgencyProjectController;
 use App\Http\Controllers\PackageController;
-use App\Http\Controllers\AttachLabelControlller;
+use App\Http\Controllers\CartController;
 use App\Http\Controllers\MediaController;
 
 /*
@@ -35,7 +35,7 @@ use App\Http\Controllers\MediaController;
 */
 
 Route::get('/', function () {
-    return view('welcome');
+    return view('dashboard');
 });
 
 Route::middleware(['auth:sanctum', 'verified'])->get('/dashboard', function () {
@@ -402,6 +402,23 @@ Route::group(['middleware' => ['auth']], function () {
 
         Route::delete('packages/{package}', [PackageController::class, 'destroy'])->name('destroy');
     });
+
+    /**
+     * Routes for point of sale
+     * 
+     * @return route
+     */
+    Route::name('pos.')->group(function () {
+        Route::get('pos', [CartController::class, 'index'])->name('index');
+    });
+
+    // Ajax
+    Route::post('/cart/medicine/{medicine}', [CartController::class, 'addToCart'])->name('cart.addToCart');
+    Route::post('/cart/cartItem/{cartItem}', [CartController::class, 'cartItem'])->name('cart.cartItem');
+    Route::post('/cart/basket', [CartController::class, 'updateBasket'])->name('cart.basket');
+    Route::delete('/cart/cartItem/{cartItem}', [CartController::class, 'removeItem'])->name('cart.basket');
+    Route::post('/cart/{cart}/discount', [CartController::class, 'addDiscount'])->name('cart.discount');
+    Route::post('/cart/{cart}/customer/{customer}', [CartController::class, 'addCustomer'])->name('cart.customer');
 });
 
 

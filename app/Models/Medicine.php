@@ -30,11 +30,13 @@ class Medicine extends Model
      */
     public function getItemPriceAttribute($value)
     {
-        if(!strpos(request()->route()->getName(), 'edit') !== false) {
-            return 'PHP ' . number_format($value, 2);
-        }
+        // To do:
+        // Shoud we handle it here?
+        // if(!strpos(request()->route()->getName(), 'edit') !== false) {
+        //     return 'Php ' . number_format($value, 2);
+        // }
 
-        return $value;
+        return number_format($value, 2);
     }
 
     /**
