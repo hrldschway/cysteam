@@ -3,6 +3,7 @@
 @section('title', 'Show Waybill')
 
 @section('content')<!--begin::Card-->
+
 <div class="card card-custom mb-10">
     <div class="card-header flex-wrap">
         <div class="card-title">
@@ -33,19 +34,7 @@
                 <div class="col-sm-12">
                     <!--begin: Datatable-->
                     <table class="table table-separate table-head-custom table-checkable dataTable no-footer dtr-inline text-left border-bottom">
-                        <tbody>                    
-                            {{-- Images --}}
-                                @if($waybill->images->count())
-                                    <h3 class="text-center">Images</h3>
-                                    <div class="row justify-content-center">
-                                        @foreach($waybill->images as $image)
-                                            <div class="col-md-6 mb-3 text-center">
-                                                <img class="img-thumbnail img-fluid" style="height: 200px" src="{{ Storage::url($image->location) }}" alt="">
-                                            </div>
-                                        @endforeach
-                                    </div>
-                                @endif
-                        {{-- Images --}}
+                        <tbody>
                             <tr>
                                 <td style="width: 25%;">
                                     <span class="text-muted"> Transaction Number: </span>
@@ -108,6 +97,14 @@
                                 </td>
                                 <td>
                                     {{ $waybill->received_date }} 
+                                </td>
+                            </tr>
+                            <tr>
+                                <td style="width: 25%;">
+                                    <span class="text-muted"> Documents: </span>
+                                </td>
+                                <td>
+                                    <a href="{{ route('medias.show', ['waybills', $waybill->id]) }}" class="btn-link"> View Supporting Documents </a>
                                 </td>
                             </tr>
                         </tbody>

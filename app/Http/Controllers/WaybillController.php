@@ -7,12 +7,9 @@ use App\Enums\Waybill as EnumsWaybill;
 use App\Http\Requests\WaybillRequest;
 use App\Models\Waybill;
 use Illuminate\Http\Request;
-use App\Traits\Documentable;
-
 
 class WaybillController extends Controller
 {
-    use Documentable;
     /**
      * Display a listing of the resource.
      *
@@ -52,8 +49,6 @@ class WaybillController extends Controller
         $waybill = new Waybill($request->validated());
 
         $waybill->save();
-
-        $this->upload($request, 'waybills', $waybill->id);
 
         return redirect()->route('waybills.index')->withStatus('Waybill was added!');
     }

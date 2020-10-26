@@ -18,9 +18,8 @@ use App\Http\Controllers\PurchaseOrderItemController;
 use App\Http\Controllers\WaybillController;
 use App\Http\Controllers\AgencyProjectController;
 use App\Http\Controllers\PackageController;
-use App\Http\Controllers\AttachLabelControlller;
-use App\Http\Controllers\PointOfSaleController;
 use App\Http\Controllers\CartController;
+use App\Http\Controllers\MediaController;
 
 /*
 |--------------------------------------------------------------------------
@@ -384,3 +383,10 @@ Route::group(['middleware' => ['auth']], function () {
     Route::post('/cart/{cart}/discount', [CartController::class, 'addDiscount'])->name('cart.discount');
     Route::post('/cart/{cart}/customer/{customer}', [CartController::class, 'addCustomer'])->name('cart.customer');
 });
+
+
+Route::get('{route}/{id}/documents', [MediaController::class, 'show'])->name('medias.show');
+Route::get('{route}/{id}/document/attach', [MediaController::class, 'attachDocumentForm'])->name('medias.attachDocumentForm');
+Route::post('{route}/{id}/document', [MediaController::class, 'attachDocumentStore'])->name('medias.attachDocumentStore');
+
+Route::get('{route}/{id}/documents/{document}/detach', [MediaController::class, 'detachDocument'])->name('medias.detachDocument');
