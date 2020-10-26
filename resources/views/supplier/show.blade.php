@@ -99,17 +99,4 @@
 />
 {{-- Items Table --}}
 
-{{-- Items Table --}}
-<x-items-table 
-    :items="$purchaseOrders" 
-    :modelName="'PurchaseOrder'" 
-    :columns="['name', 'description']" 
-    :header="['routeText' => 'Attach Purchase Order', 
-              'routeName' => 'suppliers.attachPurchaseOrderForm', 
-              'routeParameters' => $supplier->id]" 
-    :actionLinks="['show', 'edit', 'destroy']" 
-    :detachParameters="[$supplier->id]" 
-/>
-{{-- Items Table --}}
-
 @endsection
