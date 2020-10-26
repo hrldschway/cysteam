@@ -22,6 +22,11 @@
                         <div class="form-group">
                             <div class="input-group">
                                 <input type="text" class="form-control" name="search{{ $modelName }}" value="{{ request()->get('search' . $modelName) }}" placeholder="Search for..."/>
+                                
+                                @foreach($appendedRequests as $key => $value)
+                                    <input type="hidden" name="{{ $key }}" value="{{ $value }}">
+                                @endforeach
+
                                 <div class="input-group-append">
                                     <button class="btn btn-secondary" type="submit">Search</button>
                                 </div>
