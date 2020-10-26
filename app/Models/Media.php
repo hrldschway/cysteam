@@ -19,6 +19,11 @@ class Media extends Model
         return $this->morphToMany(Waybill::class, 'mediable');
     }
 
+    public function customers()
+    {
+        return $this->morphToMany(Customer::class, 'mediable');
+    }
+    
     public function medicines()
     {
         return $this->morphToMany(Medicine::class, 'mediable');
@@ -27,5 +32,15 @@ class Media extends Model
     public function suppliers()
     {
         return $this->morphToMany(Supplier::class, 'mediable');
+    }
+    
+    public function shelves()
+    {
+        return $this->morphToMany(Shelve::class, 'mediable');
+    }
+    
+    public function agencyProjects()
+    {
+        return $this->morphToMany(AgencyProject::class, 'mediable');
     }
 }
