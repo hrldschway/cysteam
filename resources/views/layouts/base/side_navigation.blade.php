@@ -45,6 +45,11 @@
                     <i class="menu-icon ki ki-bold-more-hor icon-md"></i>
                 </li>
 
+                <li class="menu-item  menu-item-submenu" aria-haspopup="true" data-menu-toggle="hover">
+                    <a href="{{ route('pos.index') }}" class="menu-link">
+                        <span class="menu-text">POS</span>
+                    </a>
+                </li>
                 {{-- Inventory --}}
                 <li class="menu-item  menu-item-submenu" aria-haspopup="true" data-menu-toggle="hover">
                     <a href="javascript:;" class="menu-link menu-toggle">
