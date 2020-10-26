@@ -88,7 +88,7 @@
 </div>
 <!--end::Card-->
 
-{{-- Items Table --}}
+{{-- Supplier Items Items Table --}}
 <x-items-table 
     :items="$supplierItems" 
     :modelName="'SupplierItem'" 
@@ -97,19 +97,6 @@
     :actionLinks="['edit', 'destroy']"
     :actionLinkParameters="[$supplier->id]"
 />
-{{-- Items Table --}}
-
-{{-- Items Table --}}
-<x-items-table 
-    :items="$purchaseOrders" 
-    :modelName="'PurchaseOrder'" 
-    :columns="['name', 'description']" 
-    :header="['routeText' => 'Attach Purchase Order', 
-              'routeName' => 'suppliers.attachPurchaseOrderForm', 
-              'routeParameters' => $supplier->id]" 
-    :actionLinks="['show', 'edit', 'destroy']" 
-    :detachParameters="[$supplier->id]" 
-/>
-{{-- Items Table --}}
+{{-- Supplier Items Items Table --}}
 
 @endsection

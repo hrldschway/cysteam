@@ -67,11 +67,7 @@ class SupplierController extends Controller
 
         $supplierItems->appends(['searchSupplierItem' => $request->get('searchSupplierItem')]);
 
-        $purchaseOrders = $supplier->purchaseOrders($request->get('searchPurchaseOrder'))->paginate(15);
-
-        $purchaseOrders->appends(['searchPurchaseOrder' => $request->get('searchPurchaseOrder')]);
-
-        return view('supplier.show', compact('supplier', 'supplierItems', 'purchaseOrders'));
+        return view('supplier.show', compact('supplier', 'supplierItems'));
     }
 
     /**

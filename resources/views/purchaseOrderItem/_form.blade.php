@@ -1,11 +1,15 @@
+{{-- Medicine --}}
+<div class="form-group row">
+    <label for="medicine_id" class="col-md-4 col-form-label text-md-right">Medicine:</label>
 
-<div class="card-body">
-    <div class="form-group">
-        <label>Medicine <span class="text-danger">*</span></label>
-
-        <select name="medicine_id" class="form-control  @error('medicine_id') is-invalid @enderror" id="medicine">
+    <div class="col-md-6">
+        <select name="medicine_id" class="form-control @error('medicine_id') is-invalid @enderror" id="medicine">
             @foreach ($medicines as $medicine)
-                <option value="{{ $medicine->id }}" {{ (isset($purchaseOrderItem) && $purchaseOrderItem->medicine_id == $medicine->id ? 'selected' : null) }}>{{ ucwords($medicine->name) }}</option>
+                <option value="{{ $medicine->id }}" 
+                    {{ isset($purchaseOrderItem) && $purchaseOrderItem->medicine_id == $medicine->id ? 'selected' : null }}
+                >
+                    {{ ucwords($medicine->name) }}
+                </option>
             @endforeach
         </select>
 
@@ -15,43 +19,59 @@
             </span>
         @enderror
     </div>
+</div>
+{{-- Medicine --}}
 
-    @include('purchaseOrderItem._suppliers')
 
-    <div class="form-group">
-        <label>Quantity <span class="text-danger">*</span></label>
-        <input type="text" placeholder="Enter purchase order item quantity." class="form-control @error('quantity') is-invalid @enderror" name="quantity" id="quantity" value="{{ old('quantity', $purchaseOrderItem->quantity ?? null) }}" required/>
+@include('purchaseOrderItem._suppliers')
+
+{{-- Quantity --}}
+<div class="form-group row">
+    <label for="quantity" class="col-md-4 col-form-label text-md-right">Quantity:</label>
+
+    <div class="col-md-6">
+        <input id="quantity" type="text" class="form-control @error('quantity') is-invalid @enderror" name="quantity" value="{{ old('quantity', $purchaseOrderItem->quantity ?? null) }}" placeholder="Enter the quantity." required>
+
         @error('quantity')
-            <span class="invalid-feedback" role="alert">
+            <span class="invalid-feedback mr-2" role="alert">
                 <strong>{{ $message }}</strong>
             </span>
         @enderror
     </div>
+</div>
+{{-- Quantity --}}
 
-    <div class="form-group">
-        <label>Price <span class="text-danger">*</span></label>
-        <input type="text" placeholder="Enter purchase order item price." class="form-control @error('price') is-invalid @enderror" name="price" id="price" value="{{ old('price', $purchaseOrderItem->price ?? null) }}" required/>
+{{-- Price --}}
+<div class="form-group row">
+    <label for="price" class="col-md-4 col-form-label text-md-right">Price:</label>
+
+    <div class="col-md-6">
+        <input id="price" type="text" class="form-control @error('price') is-invalid @enderror" name="price" value="{{ old('price', $purchaseOrderItem->price ?? null) }}" placeholder="Enter the price." required>
+
         @error('price')
-            <span class="invalid-feedback" role="alert">
+            <span class="invalid-feedback mr-2" role="alert">
                 <strong>{{ $message }}</strong>
             </span>
         @enderror
     </div>
+</div>
+{{-- Price --}}
 
-    {{-- Purchase Order Item State --}}
-    <div class="form-group">
-        <label for="state">Purchase Order Item State:</label>
+{{-- State --}}
+<div class="form-group row">
+    <label for="state" class="col-md-4 col-form-label text-md-right">State:</label>
 
+    <div class="col-md-6">
         <select name="state" class="form-control" id="state">
-                @foreach ($purchaseOrderItemStates as $purchaseOrderItemState)
+            @foreach ($purchaseOrderItemStates as $purchaseOrderItemState)
 
-                    @if($purchaseOrderItemState == 'Accepted')
-                        <option value="{{ $purchaseOrderItemState }}" {{ (isset($purchaseOrderItem) && $purchaseOrderItem->state == $purchaseOrderItemState) || request()->is('*/create') ? 'selected' : null }}>{{ ucwords($purchaseOrderItemState) }}</option>
-                        @continue
-                    @endif
+                @if($purchaseOrderItemState == 'Accepted')
+                    <option value="{{ $purchaseOrderItemState }}" selected="selected">{{ ucwords($purchaseOrderItemState) }}</option>
+                    @continue
+                @endif
 
-                    <option value="{{ $purchaseOrderItemState }}" {{ isset($purchaseOrderItem) && $purchaseOrderItem->state == $purchaseOrderItemState ? 'selected' : null }}>{{ ucwords($purchaseOrderItemState) }}</option>
-                @endforeach
+                <option value="{{ $purchaseOrderItemState }}" {{ isset($purchaseOrderItem) && $purchaseOrderItem->state == $purchaseOrderItemState ? 'selected' : null }}>{{ ucwords($purchaseOrderItemState) }}</option>
+            @endforeach
         </select>
 
         @error('state')
@@ -60,9 +80,8 @@
             </span>
         @enderror
     </div>
-    {{-- Purchase Order Item State --}}
-
 </div>
+{{-- State --}}
 
 <script src="https://code.jquery.com/jquery-3.5.1.min.js" integrity="sha256-9/aliU8dGd2tb6OSsuzixeV4y/faTqgFtohetphbbj0=" crossorigin="anonymous"></script>
 

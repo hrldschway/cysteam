@@ -14,18 +14,23 @@
                     <h3 class="card-title"> Add Purchase Order Item </h3>
                 </div>
 
-                <!--begin::Form-->
-                <form method="POST" action="{{ route('purchaseOrderItems.store', $purchaseOrder->id) }}">
-                    @csrf
+                <div class="card-body">
+                    <!--begin::Form-->
+                    <form method="POST" action="{{ route('purchaseOrderItems.store', $purchaseOrder->id) }}">
+                        @csrf
 
-                    @include('purchaseOrderItem._form')
+                        @include('purchaseOrderItem._form')
 
-                    <div class="card-footer">
-                        <button type="submit" class="btn btn-primary mr-2d">Add</button>
-                    </div>
-                </form>
-                <!--end::Form-->
-
+                        <div class="form-group row mb-0">
+                            <div class="col-md-6 offset-md-4 d-flex justify-content-end">
+                                <button type="submit" class="btn btn-primary">
+                                    Add
+                                </button>
+                            </div>
+                        </div>
+                    </form>
+                    <!--end::Form-->
+                </div>
             </div>
             <!--end::Card-->
         </div>

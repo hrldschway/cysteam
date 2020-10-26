@@ -15,6 +15,8 @@ use App\Http\Controllers\SupplierItemController;
 use App\Http\Controllers\SupplierProductController;
 use App\Http\Controllers\PurchaseOrderController;
 use App\Http\Controllers\PurchaseOrderItemController;
+use App\Http\Controllers\PurchaseRequestController;
+use App\Http\Controllers\PurchaseRequestItemController;
 use App\Http\Controllers\WaybillController;
 use App\Http\Controllers\AgencyProjectController;
 use App\Http\Controllers\PackageController;
@@ -249,6 +251,41 @@ Route::group(['middleware' => ['auth']], function () {
         Route::put('suppliers/{supplier}/supplier-items/{supplierItem}', [SupplierItemController::class, 'update'])->name('update');
 
         Route::delete('suppliers/{supplier}/supplier-items/{supplierItem}', [SupplierItemController::class, 'destroy'])->name('destroy');
+    });
+
+    /**
+     * Routes for purchase requests.
+     * 
+     * @return route
+     */
+    Route::name('purchaseRequests.')->group(function () {
+        Route::get('purchase-requests', [PurchaseRequestController::class, 'index'])->name('index');
+        Route::get('purchase-requests/create', [PurchaseRequestController::class, 'create'])->name('create');
+        Route::get('purchase-requests/edit/{purchaseRequest}', [PurchaseRequestController::class, 'edit'])->name('edit');
+        Route::get('purchase-requests/{purchaseRequest}', [PurchaseRequestController::class, 'show'])->name('show');
+
+        Route::post('purchase-requests', [PurchaseRequestController::class, 'store'])->name('store');
+
+        Route::put('purchase-requests/{purchaseRequest}', [PurchaseRequestController::class, 'update'])->name('update');
+
+        Route::delete('purchase-requests/{purchaseRequest}', [PurchaseRequestController::class, 'destroy'])->name('destroy');
+    });
+
+    /**
+     * Routes for purchase request items.
+     * 
+     * @return route
+     */
+    Route::name('purchaseRequestItems.')->group(function () {
+        Route::get('purchase-requests/{purchaseRequest}/purchase-request-items/create', [PurchaseRequestItemController::class, 'create'])->name('create');
+        Route::get('purchase-requests/{purchaseRequest}/purchase-request-items/edit/{purchaseRequestItem}', [PurchaseRequestItemController::class, 'edit'])->name('edit');
+        Route::get('purchase-requests/{purchaseRequest}/purchase-request-items/{purchaseRequestItem}', [PurchaseRequestItemController::class, 'show'])->name('show');
+
+        Route::post('purchase-requests/{purchaseRequest}/purchase-request-items', [PurchaseRequestItemController::class, 'store'])->name('store');
+
+        Route::put('purchase-requests/{purchaseRequest}/purchase-request-items/{purchaseRequestItem}', [PurchaseRequestItemController::class, 'update'])->name('update');
+
+        Route::delete('purchase-requests/{purchaseRequest}/purchase-request-items/{purchaseRequestItem}', [PurchaseRequestItemController::class, 'destroy'])->name('destroy');
     });
 
     /**

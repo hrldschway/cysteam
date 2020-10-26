@@ -60,12 +60,7 @@ class CustomerController extends Controller
      */
     public function show(Request $request, Customer $customer)
     {
-        $searchQuery = $request->get('searchPurchaseOrder');
-
-        $purchaseOrders = $customer->purchaseOrders($request->get('searchPurchaseOrder'))->paginate(15);
-
-        $purchaseOrders->appends(['searchPurchaseOrder' => $request->get('searchPurchaseOrder')]);
-        return view('customer.show', compact('customer', 'purchaseOrders'));
+        return view('customer.show', compact('customer'));
     }
 
     /**

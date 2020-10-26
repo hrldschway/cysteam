@@ -8,8 +8,8 @@
 <x-items-table 
     :items="$purchaseOrders"
     :modelName="'PurchaseOrder'"
-    :columns="['name', 'description']"
-    :actionLinks="['checkout', 'show', 'edit', 'destroy']"
+    :columns="['name', 'description', 'state']"
+    :actionLinks="['checkout', 'show', 'edit']"
 />
 {{-- Purchase Orders Items table --}}
 

@@ -69,13 +69,7 @@ class AgencyProjectController extends Controller
      */
     public function show(Request $request, AgencyProject $agencyProject)
     {
-        $searchQuery = $request->get('searchPurchaseOrder');
-
-        $purchaseOrders = $agencyProject->purchaseOrders($request->get('searchPurchaseOrder'))->paginate(15);
-
-        $purchaseOrders->appends(['searchPurchaseOrder' => $searchQuery]);
-
-        return view('agency_project.show', compact('agencyProject', 'purchaseOrders'));
+        return view('agency_project.show', compact('agencyProject'));
     }
 
     /**
@@ -148,9 +142,9 @@ class AgencyProjectController extends Controller
         $this->attach($request, $agencyProject, 'PurchaseOrder', 'multiple');
 
         return redirect()->route(
-            ($request->submit === 'Add' ? 'agencyProjects.show' : 'agencyProjects.attachPurchaseOrderForm'), 
+            ($request->submit === 'Add' ? 'agencyProjects.show' : 'agencyProjects.attachPurchaseOrderForm'),
             compact('agencyProject')
-            )
+        )
             ->withStatus('Purchase order was attached to the agency project!');
     }
 

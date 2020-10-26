@@ -21,13 +21,48 @@ class PurchaseOrder extends Model
     ];
 
     /**
-     * Get the supplier that owns the purchase order.
+     * Get all purchase requests.
      * 
      * @return void
      */
-    public function supplier()
+    public function scopePurchaseRequests($query)
     {
-        return $this->belongsTo(Supplier::class);
+        return $query->where(function($query) {
+            $query->whereState('In Progress')
+                ->orWhere('state', 'Review')
+                ->orWhere('state', 'Rejected');
+        });
+    }
+
+    /**
+     * Get all purchase orders.
+     * 
+     * @return void
+     */
+    public function scopePurchaseOrders($query)
+    {
+        return $query->where(function($query) {
+            $query->whereState('Approved')
+                ->orWhere('state', 'Cancelled');
+        });
+    }
+
+    /**
+     * Get the suppliers that owns the purchase order.
+     * 
+     * @return void
+     */
+    public function suppliers($searchQuery = null)
+    {
+        return $this->belongsToMany(Supplier::class)
+                    ->withTimestamps()
+                    ->where(function($query) use($searchQuery) {
+                        $query->where('name', 'LIKE', '%' . $searchQuery . '%')
+                            ->orWhere('email', 'LIKE', '%' . $searchQuery . '%')
+                            ->orWhere('address', 'LIKE', '%' . $searchQuery . '%')
+                            ->orWhere('contacts', 'LIKE', '%' . $searchQuery . '%')
+                            ->orWhere('mode_of_payment', 'LIKE', '%' . $searchQuery . '%');
+                    });
     }
 
     /**
