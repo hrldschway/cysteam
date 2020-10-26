@@ -88,7 +88,7 @@
 </div>
 <!--end::Card-->
 
-{{-- Items Table --}}
+{{-- Supplier Items Items Table --}}
 <x-items-table 
     :items="$supplierItems" 
     :modelName="'SupplierItem'" 
@@ -97,6 +97,6 @@
     :actionLinks="['edit', 'destroy']"
     :actionLinkParameters="[$supplier->id]"
 />
-{{-- Items Table --}}
+{{-- Supplier Items Items Table --}}
 
 @endsection
