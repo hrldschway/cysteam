@@ -98,7 +98,13 @@
         
                                                             <div class="ml-3">
                                                                 <span class="text-dark-75 line-height-sm d-block pb-2">
-                                                                    {{ $item->{strtok($column, ':')}->{str_replace(':', '', strrchr($column, ':'))} }}
+                                                                    @if(Route::has(Str::plural(strtok($column, ':')) . '.show'))
+                                                                        <a href="{{ route(Str::plural(strtok($column, ':')) . '.show', $item->{strtok($column, ':')}->id) }}">
+                                                                            {{ $item->{strtok($column, ':')}->{str_replace(':', '', strrchr($column, ':'))} }}
+                                                                        </a>
+                                                                    @else
+                                                                        {{ $item->{strtok($column, ':')}->{str_replace(':', '', strrchr($column, ':'))} }}
+                                                                    @endif
                                                                 </span>
                                                             </div>
                                                         </div>
