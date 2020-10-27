@@ -334,6 +334,13 @@ class ItemsTable extends Component
     public $appendedRequests;
 
     /**
+     * Check if card toolbar is to be hide or not.
+     * 
+     * @var bool
+     */
+    public $hideCardToolbar;
+
+    /**
      * Create a new component instance.
      *
      * @return void
@@ -355,7 +362,8 @@ class ItemsTable extends Component
         $detachParameters = [],
         $columns = [],
         $listMode = 'multiple',
-        $appendedRequests = []
+        $appendedRequests = [],
+        $hideCardToolbar = false
     ) {
         $this->items = $items;
         $this->actionLinks = count($actionLinks) ? $actionLinks : $this->actionLinks;
@@ -374,6 +382,7 @@ class ItemsTable extends Component
         $this->listMode = $listMode;
         $this->modelName = !empty($modelName) ? $modelName : ucfirst(Str::singular(strtok(request()->route()->getName(), '.')));
         $this->appendedRequests = $appendedRequests;
+        $this->hideCardToolbar = $hideCardToolbar;
     }
 
     /**
