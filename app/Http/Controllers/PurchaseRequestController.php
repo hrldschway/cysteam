@@ -123,4 +123,70 @@ class PurchaseRequestController extends Controller
 
         return redirect()->route('purchaseRequests.index')->withStatus('Purchase request was deleted!');
     }
+
+    /**
+     * Change the state of purchase request to 'Approved'.
+     * 
+     * @param  \App\Models\PurchaseRequest  $purchaseRequest
+     * @return \Illuminate\Http\Response
+     */
+    public function approve(PurchaseRequest $purchaseRequest)
+    {
+        $purchaseRequest->state = PurchaseRequestState::APPROVED();
+
+        $purchaseRequest->save();
+
+        return redirect()->route('purchaseRequests.show', compact('purchaseRequest'))->withStatus('Purchase request was approved!');
+    }
+
+    /**
+     * Change the state of purchase request to 'Review'.
+     * 
+     * @param  \App\Models\PurchaseRequest  $purchaseRequest
+     * @return \Illuminate\Http\Response
+     */
+    public function review(PurchaseRequest $purchaseRequest)
+    {
+        // Set the state to review.
+        $purchaseRequest->state = PurchaseRequestState::REVIEW();
+
+        // Save the updated purchaseRequest to the database.
+        $purchaseRequest->save();
+
+        return redirect()->route('purchaseRequests.show', compact('purchaseRequest'))->withStatus('Purchase request is ready for review!');
+    }
+
+    /**
+     * Show the comment form before changing the state of purchase request to 'Rejected'.
+     * 
+     * @param  \App\Models\PurchaseRequest  $purchaseRequest
+     * @return \Illuminate\Http\Response
+     */
+    public function comment(PurchaseRequest $purchaseRequest)
+    {
+        return view('purchase_requests.comments', compact('purchaseRequest'));
+    }
+
+    /**
+     * Change the state of purchase request to 'Rejected'.
+     * 
+     * @param  \Illuminate\Http\Request  $request
+     * @param  \App\Models\PurchaseRequest  $purchaseRequest
+     * @return \Illuminate\Http\Response
+     */
+    public function reject(Request $request, PurchaseRequest $purchaseRequest)
+    {
+        // Set the state to rejected.
+        $purchaseRequest->state = PurchaseRequestState::REJECTED();
+
+        // Save the updated purchaseRequest to the database.
+        $purchaseRequest->save();
+
+        $purchaseRequest->comments()->create([
+            'comment' => $request->get('comment'),
+            'user_id' => $request->user()->id,
+        ]);
+
+        return redirect()->route('purchaseRequests.show', compact('purchaseRequest'))->withStatus('Purchase request was rejected!');
+    }
 }
