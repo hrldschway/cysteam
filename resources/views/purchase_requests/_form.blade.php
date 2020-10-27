@@ -29,9 +29,3 @@
     </div>
 </div>
 {{-- Description --}}
-
-{{-- State --}}
-@if(request()->route()->getName() == 'purchaseRequests.create')
-    <input type="hidden" name="state" value="{{ $IN_PROGRESS }}" />
-@endif
-{{-- State --}}
