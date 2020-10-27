@@ -4,7 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\ExpenseRequest;
 use App\Models\Expense;
-use App\Models\ExpenseCategory;
+use App\Models\User;
 use Illuminate\Http\Request;
 
 class ExpenseController extends Controller
@@ -30,9 +30,9 @@ class ExpenseController extends Controller
      */
     public function create()
     {
-        $expenseCategories = ExpenseCategory::all('id', 'title');
+        $users = User::all('id', 'name');
 
-        return view('expense.create', compact('expenseCategories'));
+        return view('expense.create', compact('users'));
     }
 
     /**
@@ -45,7 +45,7 @@ class ExpenseController extends Controller
     {
         $expense = new Expense($request->validated());
 
-        $expense->user()->associate($request->user())->save();
+        $expense->save();
 
         return redirect()->route('expenses.index')->withStatus('Expense was added!');
     }
@@ -58,9 +58,7 @@ class ExpenseController extends Controller
      */
     public function show(Expense $expense)
     {
-        $expenseCategory = $expense->expenseCategory;
-
-        return view('expense.show', compact('expense', 'expenseCategory'));
+        return view('expense.show', compact('expense'));
     }
 
     /**
@@ -71,9 +69,9 @@ class ExpenseController extends Controller
      */
     public function edit(Expense $expense)
     {
-        $expenseCategories = ExpenseCategory::all('id', 'title');
+        $users = User::all('id', 'name');
 
-        return view('expense.edit', compact('expense', 'expenseCategories'));
+        return view('expense.edit', compact('expense', 'users'));
     }
 
     /**
@@ -85,9 +83,7 @@ class ExpenseController extends Controller
      */
     public function update(ExpenseRequest $request, Expense $expense)
     {
-        $expense->fill($request->validated());
-
-        $expense->user()->associate($request->user())->save();
+        $expense->fill($request->validated())->save();
 
         return redirect()->route('expenses.index')->withStatus('Expense was updated!');
     }

@@ -22,9 +22,4 @@ class ExpenseCategory extends Model
     {
         return $query->where('title', 'LIKE', '%' . $searchQuery . '%');
     }
-
-    public function expenses()
-    {
-        return $this->hasMany(Expense::class);
-    }
 }

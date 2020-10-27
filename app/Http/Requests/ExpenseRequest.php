@@ -24,7 +24,7 @@ class ExpenseRequest extends FormRequest
     public function rules()
     {
         return [
-            'expense_category_id' => ['required', 'exists:expense_categories,id'],
+            'user_id' => ['required', 'exists:users,id'],
             'operating_expense' => ['required'],
             'payee' => ['required'],
             'amount' => ['required', 'numeric'],

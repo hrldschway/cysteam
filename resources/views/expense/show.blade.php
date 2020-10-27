@@ -36,10 +36,10 @@
                         <tbody>
                             <tr>
                                 <td style="width: 25%;">
-                                    <span class="text-muted">Expense Category</span>
+                                    <span class="text-muted">User</span>
                                 </td>
                                 <td>
-                                    {{ $expense->expenseCategory->title }} 
+                                    {{ $expense->user->name }} 
                                 </td>
                             </tr>
 
