@@ -108,12 +108,22 @@ class User extends Authenticatable
     }
 
     /**
-     * Get the inventories for the user.
+     * Get the expenses for the user.
      *
      * @return void
      */
     public function cart()
     {
         return $this->hasOne(Cart::class);
+    }
+
+    /**
+     * Get the inventories for the user.
+     *
+     * @return void
+     */
+    public function expenses()
+    {
+        return $this->hasMany(Expense::class);
     }
 }
