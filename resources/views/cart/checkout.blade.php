@@ -4,7 +4,7 @@
 
 @section('content')
 
-<form method="POST" action="{{ route('customers.store') }}">
+<form method="POST" action="{{ route('cart.complete', $cart->id) }}">
     @csrf
 
     <div class="row mb-5">
@@ -95,8 +95,8 @@
                 <!--begin::Form-->
                 <div class="card-body">
                     <div class="form-group">
-                        <label for="exampleSelect1">Payment Type <span class="text-danger">*</span></label>
-                        <select class="form-control" id="exampleSelect1">
+                        <label for="paymentType">Payment Type <span class="text-danger">*</span></label>
+                        <select class="form-control" id="paymentType" name="payment_type">
                             <option>Cash</option>
                             <option>Credit</option>
                         </select>
@@ -104,13 +104,14 @@
 
                     <div class="form-group">
                         <label>Cash Received <span class="text-danger">*</span></label>
-                        <input type="text" class="form-control"  placeholder="Enter Cash received"/>
+                        <input type="text" class="form-control" name="cash" placeholder="Enter Cash received"/>
                     </div>
 
                     <div class="form-group">
                         <label>Discount </label>
-                        <input type="text" class="form-control"  placeholder="0.00"/>
+                        <input type="text" class="form-control" name="discount" placeholder="0.00"/>
                     </div>
+
                     <div class="form-group">
                         <label>Change</label>
                         <p class="form-control-plaintext text-muted">Php 0.00</p>
