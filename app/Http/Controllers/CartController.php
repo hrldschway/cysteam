@@ -63,6 +63,13 @@ class CartController extends Controller
         return view('cart.basket', compact('cart', 'customers'));
     }
 
+    public function checkout(Request $request, Cart $cart)
+    {
+        $customers = Customer::all();
+        
+        return view('cart.checkout', compact('cart', 'customers'));
+    }
+
     public function removeItem(Request $request, CartItem $cartItem)
     {
         $cartItem->delete();
