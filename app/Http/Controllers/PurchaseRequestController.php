@@ -58,6 +58,9 @@ class PurchaseRequestController extends Controller
         // Instantiate the PurchaseRequest model with the validated data.
         $purchaseRequest = new PurchaseRequest($request->validated());
 
+        //Set the state to 'In Progress'
+        $purchaseRequest->state = PurchaseRequestState::getValue('IN_PROGRESS');
+
         // Save the purchase order to the database.
         $purchaseRequest->save();
 
@@ -90,10 +93,7 @@ class PurchaseRequestController extends Controller
      */
     public function edit(PurchaseRequest $purchaseRequest)
     {
-        // Get the purchase request states.
-        $purchaseRequestStates = array_values(PurchaseRequestState::asArray());
-
-        return view('purchase_requests.edit', compact('purchaseRequest', 'purchaseRequestStates'));
+        return view('purchase_requests.edit', compact('purchaseRequest'));
     }
 
     /**
@@ -119,6 +119,7 @@ class PurchaseRequestController extends Controller
      */
     public function destroy(PurchaseRequest $purchaseRequest)
     {
+        // Delete the purchase request to the database.
         $purchaseRequest->delete();
 
         return redirect()->route('purchaseRequests.index')->withStatus('Purchase request was deleted!');
@@ -132,8 +133,10 @@ class PurchaseRequestController extends Controller
      */
     public function approve(PurchaseRequest $purchaseRequest)
     {
-        $purchaseRequest->state = PurchaseRequestState::APPROVED();
+        // Set the state to 'APPROVED'.
+        $purchaseRequest->state = PurchaseRequestState::getValue('APPROVED');
 
+        // Save the purchase request to database.
         $purchaseRequest->save();
 
         return redirect()->route('purchaseRequests.show', compact('purchaseRequest'))->withStatus('Purchase request was approved!');
@@ -148,7 +151,7 @@ class PurchaseRequestController extends Controller
     public function review(PurchaseRequest $purchaseRequest)
     {
         // Set the state to review.
-        $purchaseRequest->state = PurchaseRequestState::REVIEW();
+        $purchaseRequest->state = PurchaseRequestState::getValue('REVIEW');
 
         // Save the updated purchaseRequest to the database.
         $purchaseRequest->save();
@@ -177,7 +180,7 @@ class PurchaseRequestController extends Controller
     public function reject(Request $request, PurchaseRequest $purchaseRequest)
     {
         // Set the state to rejected.
-        $purchaseRequest->state = PurchaseRequestState::REJECTED();
+        $purchaseRequest->state = PurchaseRequestState::getValue('REJECTED');
 
         // Save the updated purchaseRequest to the database.
         $purchaseRequest->save();
