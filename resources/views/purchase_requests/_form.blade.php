@@ -32,28 +32,6 @@
 
 {{-- State --}}
 @if(request()->route()->getName() == 'purchaseRequests.create')
-    <input type="hidden" name="state" value="In Progress" />
-@else
-    <div class="form-group row">
-        <label for="state" class="col-md-4 col-form-label text-md-right">State:</label>
-
-        <div class="col-md-6">
-            <select name="state" class="form-control" id="state">
-                @foreach ($purchaseRequestStates as $purchaseRequestState)
-                    <option value="{{ $purchaseRequestState }}" 
-                        {{ isset($purchaseRequest) && $purchaseRequest->state == $purchaseRequestState ? 'selected' : null }}
-                    >
-                        {{ ucwords($purchaseRequestState) }}
-                    </option>
-                @endforeach
-            </select>
-
-            @error('state')
-                <span class="invalid-feedback" role="alert">
-                    <strong>{{ $message }}</strong>
-                </span>
-            @enderror
-        </div>
-    </div>
+    <input type="hidden" name="state" value="{{ $IN_PROGRESS }}" />
 @endif
 {{-- State --}}
