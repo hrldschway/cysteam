@@ -10,17 +10,16 @@ class Expense extends Model
     use HasFactory;
 
     protected $fillable = [
-        'expense_category_id',
         'user_id',
         'operating_expense',
         'payee',
         'amount',
         'date_expense'
     ];
-
-    public function expenseCategory()
+    
+    public function user()
     {
-        return $this->belongsTo(ExpenseCategory::class);
+        return $this->belongsTo(User::class);
     }
 
     public function scopeSearchExpenses($query, $searchQuery)
@@ -29,15 +28,10 @@ class Expense extends Model
             $query->where('operating_expense', $searchQuery)
                 ->orWhere('payee', $searchQuery)
                 ->orWhere('amount', $searchQuery)
-                ->orWhereHas('expenseCategory', function ($query) use ($searchQuery) {
-                    $query->where('title', 'LIKE', '%' . $searchQuery . '%');
+                ->orWhereHas('user', function ($query) use ($searchQuery) {
+                    $query->where('name', 'LIKE', '%' . $searchQuery . '%');
                 });
         });
-    }
-
-    public function user()
-    {
-        return $this->belongsTo(User::class);
     }
 
     /**
