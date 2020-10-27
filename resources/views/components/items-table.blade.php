@@ -5,13 +5,15 @@
                 {{ $header()['cardTitle'] }}
             </h3>
         </div>
-        <div class="card-toolbar">
-            <!--begin::Button-->
-            <a href="{{ route($header()['routeName'], $header()['routeParameters']) }}" class="btn btn-primary font-weight-bolder">
-                <i class="icon-xl la la-plus" text-success mr-5></i> {{ $header()['routeText'] }}
-            </a>
-            <!--end::Button-->
-        </div>
+        @if(!$hideCardToolbar)
+            <div class="card-toolbar">
+                <!--begin::Button-->
+                <a href="{{ route($header()['routeName'], $header()['routeParameters']) }}" class="btn btn-primary font-weight-bolder">
+                    <i class="icon-xl la la-plus" text-success mr-5></i> {{ $header()['routeText'] }}
+                </a>
+                <!--end::Button-->
+            </div>
+        @endif
     </div>
 
     <div class="card-body">
