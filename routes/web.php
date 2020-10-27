@@ -414,6 +414,7 @@ Route::group(['middleware' => ['auth']], function () {
 
     Route::name('cart.')->group(function () {
         Route::get('cart/{cart}/checkout', [CartController::class, 'checkout'])->name('checkout');
+        Route::post('cart/{cart}/complete', [CartController::class, 'complete'])->name('complete');
     });
 
     // Ajax
