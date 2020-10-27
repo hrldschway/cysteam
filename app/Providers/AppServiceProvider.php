@@ -2,9 +2,10 @@
 
 namespace App\Providers;
 
+use App\Enums\PurchaseRequestState;
+use Illuminate\Pagination\Paginator;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Support\Facades\Schema;
-use Illuminate\Pagination\Paginator;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -28,5 +29,13 @@ class AppServiceProvider extends ServiceProvider
         Schema::defaultStringLength(191);
 
         Paginator::useBootstrap();
+
+        view()->share('APPROVED', PurchaseRequestState::APPROVED());
+
+        view()->share('IN_PROGRESS', PurchaseRequestState::IN_PROGRESS());
+
+        view()->share('REJECTED', PurchaseRequestState::REJECTED());
+
+        view()->share('REVIEW', PurchaseRequestState::REVIEW());
     }
 }
