@@ -30,12 +30,6 @@ class AppServiceProvider extends ServiceProvider
 
         Paginator::useBootstrap();
 
-        view()->share('APPROVED', PurchaseRequestState::APPROVED());
-
-        view()->share('IN_PROGRESS', PurchaseRequestState::IN_PROGRESS());
-
-        view()->share('REJECTED', PurchaseRequestState::REJECTED());
-
-        view()->share('REVIEW', PurchaseRequestState::REVIEW());
+        view()->share('purchaseRequestState', collect(PurchaseRequestState::getKeys())->combine(PurchaseRequestState::getValues()));
     }
 }
