@@ -102,7 +102,7 @@
                             </form>
                         </td>
                         <td colspan="2" class="border-0 text-right pt-10">
-                            <a href="#" class="btn btn-success font-weight-bolder px-8">Submit</a>
+                            <a href="{{ route('cart.checkout', $cart->id) }}" class="btn btn-success font-weight-bolder px-8">Check Out</a>
                         </td>
                     </tr>
                 </tbody>
