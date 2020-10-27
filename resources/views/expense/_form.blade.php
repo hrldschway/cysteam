@@ -1,22 +1,22 @@
-{{-- Expense Category --}}
+{{-- User --}}
 <div class="form-group row">
-    <label for="expense_category" class="col-md-4 col-form-label text-md-right">Expense Category:</label>
+    <label for="user" class="col-md-4 col-form-label text-md-right">User:</label>
 
     <div class="col-md-6">
-        <select name="expense_category_id" class="form-control" id="expense_category_id">
-            @foreach ($expenseCategories as $expenseCategory)
-                <option value="{{ $expenseCategory->id }}" {{ (isset($expense) && $expense->expense_category_id == $expenseCategory->id ? 'selected' : null) }}>{{ ucwords($expenseCategory->title) }}</option>
+        <select name="user_id" class="form-control" id="user_id">
+            @foreach ($users as $user)
+                <option value="{{ $user->id }}" {{ (isset($expense) && $expense->user_id == $user->id ? 'selected' : null) }}>{{ ucwords($user->name) }}</option>
             @endforeach
         </select>
 
-        @error('expense_category_id')
+        @error('user_id')
             <span class="invalid-feedback" role="alert">
                 <strong>{{ $message }}</strong>
             </span>
          @enderror
     </div>
 </div>
-{{-- Expense Category --}}
+{{-- User --}}
 
 {{-- Operating Expense --}}
 <div class="form-group row">
