@@ -259,9 +259,9 @@ Route::group(['middleware' => ['auth']], function () {
      * @return route
      */
     Route::name('purchaseRequests.')->group(function () {
-        Route::get('purchase-requests', [PurchaseRequestController::class, 'index'])->name('index');
         Route::get('purchase-requests/create', [PurchaseRequestController::class, 'create'])->name('create');
         Route::get('purchase-requests/edit/{purchaseRequest}', [PurchaseRequestController::class, 'edit'])->name('edit');
+        Route::get('purchase-requests/state/{state?}', [PurchaseRequestController::class, 'index'])->name('index');
         Route::get('purchase-requests/{purchaseRequest}/comment', [PurchaseRequestController::class, 'comment'])->name('comment');
         Route::get('purchase-requests/{purchaseRequest}', [PurchaseRequestController::class, 'show'])->name('show');
 
