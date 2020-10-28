@@ -9,6 +9,7 @@ use App\Models\Cart;
 use App\Models\CartItem;
 use Illuminate\Support\Facades\Validator;
 use App\Models\Customer;
+use App\Enums\CostingMethod;
 
 class CartController extends Controller
 {
@@ -20,6 +21,43 @@ class CartController extends Controller
         $customers = $basket['customers'];
         
         return view('cart.index', compact('medicines', 'cart', 'customers'));
+    }
+
+    public function checkout(Request $request, Cart $cart)
+    {
+        $customers = Customer::all();
+        
+        return view('cart.checkout', compact('cart', 'customers'));
+    }
+
+    public function complete(Request $request, Cart $cart)
+    {
+        foreach ($cart->cartItems as $cartItem) {
+            if ($cartItem->medicine->costing_method == CostingMethod::FIFO) {
+                $inventories = $cartItem->medicine->inventories->sortBy('created_at');
+            }else{
+                $inventories = $cartItem->medicine->inventories->sortByDesc('created_at');
+            }
+            
+            $quantity = $cartItem->quantity;
+    
+            foreach ($inventories as $inventory) {
+                if ($inventory->quantity >= $quantity) {
+                    $removeQuantity = $inventory->quantity - $quantity;
+                    $quantity = 0;
+                }else{
+                    $removeQuantity = 0;
+                    $quantity = $quantity - $inventory->quantity;
+                }
+                
+                $inventory->quantity = $removeQuantity;
+                $inventory->save();
+                
+                if ($quantity === 0) {
+                    continue;
+                }
+            }
+        }
     }
 
     public function addToCart(Request $request, Medicine $medicine)
@@ -61,13 +99,6 @@ class CartController extends Controller
         $customers = $basket['customers'];
         
         return view('cart.basket', compact('cart', 'customers'));
-    }
-
-    public function checkout(Request $request, Cart $cart)
-    {
-        $customers = Customer::all();
-        
-        return view('cart.checkout', compact('cart', 'customers'));
     }
 
     public function removeItem(Request $request, CartItem $cartItem)
