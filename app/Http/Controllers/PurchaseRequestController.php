@@ -22,11 +22,13 @@ class PurchaseRequestController extends Controller
      */
     public function index(Request $request, $state = 'in-progress')
     {
+        // Convert the state to state value to be compared in PuchaseRequestState enum value.
         $state = ucwords(str_replace('-', ' ', $state));
 
         // Get all purchase request states.
         $purchaseRequestStates = PurchaseRequestState::getValues();
 
+        // Check if state is in $purchaseRequestState array.
         if(!in_array($state, $purchaseRequestStates)) {
             return abort(404);
         }
