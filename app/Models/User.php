@@ -126,4 +126,20 @@ class User extends Authenticatable
     {
         return $this->hasMany(Expense::class);
     }
+
+    
+    /**
+     * Local scope for searching suppliers.
+     * 
+     * @param  $query
+     * @param  string $searchQuery
+     * @return void
+     */
+    public function scopeSearchUsers($query, $searchQuery = '') 
+    {
+        return $query->where(function($query) use($searchQuery) {
+                    $query->where('name', 'LIKE', '%' . $searchQuery . '%')
+                            ->orWhere('email', 'LIKE', '%' . $searchQuery . '%');
+        });
+    }
 }
