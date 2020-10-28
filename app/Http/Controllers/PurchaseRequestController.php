@@ -20,13 +20,16 @@ class PurchaseRequestController extends Controller
      * @param  \Illuminate\Http\Request  $request
      * @return \Illuminate\Http\Response
      */
-    public function index(Request $request)
+    public function index(Request $request, $state = 'in-progress')
     {
-        // Set the current purchase request state.
-        $state = $request->get('state') ?? 'In Progress';
+        $state = ucwords(str_replace('-', ' ', $state));
 
         // Get all purchase request states.
-        $purchaseRequestStates = array_values(PurchaseRequestState::asArray());
+        $purchaseRequestStates = PurchaseRequestState::getValues();
+
+        if(!in_array($state, $purchaseRequestStates)) {
+            return abort(404);
+        }
 
         // Get all purchase requests.
         $purchaseRequests = PurchaseRequest::purchaseRequests($state, $request->get('searchPurchaseRequest'))->paginate(15);
