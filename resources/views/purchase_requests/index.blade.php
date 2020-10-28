@@ -16,19 +16,19 @@
             <!--begin::Action-->
             <div class="subheader-separator subheader-separator-ver mt-2 mb-2 mr-4 bg-gray-200"></div>
 
-            <a href="{{ route('purchaseRequests.index') }}?state=All" class="@if($state=='All') btn btn-success @else text-muted @endif font-weight-bold mr-4">
+            <a href="{{ route('purchaseRequests.index', 'all') }}" class="@if($state=='All') btn btn-success @else text-muted @endif font-weight-bold mr-4">
                 All
             </a>
-            <a href="{{ route('purchaseRequests.index') }}?state=In+Progress" class="@if($state=='In Progress') btn btn-success @else text-muted @endif  font-weight-bolder btn-sm mr-4">
+            <a href="{{ route('purchaseRequests.index', strtolower(str_replace(' ', '-', $purchaseRequestState['IN_PROGRESS']))) }}" class="@if($state=='In Progress') btn btn-success @else text-muted @endif  font-weight-bolder btn-sm mr-4">
                 In-Progress
             </a>
-            <a href="{{ route('purchaseRequests.index') }}?state=Review" class="@if($state=='Review') btn btn-success @else text-muted @endif font-weight-bold mr-4">
+            <a href="{{ route('purchaseRequests.index', strtolower(str_replace(' ', '-', $purchaseRequestState['REVIEW']))) }}" class="@if($state=='Review') btn btn-success @else text-muted @endif font-weight-bold mr-4">
                 Review
             </a>
-            <a href="{{ route('purchaseRequests.index') }}?state=Rejected" class="@if($state=='Rejected') btn btn-success @else text-muted @endif font-weight-bold mr-4">
+            <a href="{{ route('purchaseRequests.index', strtolower(str_replace(' ', '-', $purchaseRequestState['REJECTED']))) }}" class="@if($state=='Rejected') btn btn-success @else text-muted @endif font-weight-bold mr-4">
                 Rejected
             </a>
-            <a href="{{ route('purchaseRequests.index') }}?state=Approved" class="@if($state=='Approved') btn btn-success @else text-muted @endif font-weight-bold mr-4">
+            <a href="{{ route('purchaseRequests.index', strtolower(str_replace(' ', '-', $purchaseRequestState['APPROVED']))) }}" class="@if($state=='Approved') btn btn-success @else text-muted @endif font-weight-bold mr-4">
                 Approved
             </a>
             <!--end::Action-->
