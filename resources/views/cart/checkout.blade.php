@@ -104,7 +104,7 @@
 
                     <div class="form-group">
                         <label>Cash Received <span class="text-danger">*</span></label>
-                        <input type="text" class="form-control" name="cash" placeholder="Enter Cash received"/>
+                        <input type="text" class="form-control" name="cash" placeholder="Enter cash received"/>
                     </div>
 
                     <div class="form-group">

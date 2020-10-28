@@ -32,11 +32,15 @@ class CartController extends Controller
 
     public function charge(Request $request, Cart $cart)
     {
+        $vatable_sales = 0;
         foreach ($cart->cartItems as $cartItem) {
+
+            $vatable_sales = $vatable_sales + ($cartItem->quantity * $cartItem->medicine->item_price);
+
             if ($cartItem->medicine->costing_method == CostingMethod::FIFO) {
                 $inventories = $cartItem->medicine->inventories->sortBy('created_at');
             }else{
-                $inventories = $cartItem->medicine->inventories->sortByDesc('created_at'); // LIFO
+                $inventories = $cartItem->medicine->inventories->sortByDesc('created_at');
             }
             
             $quantity = $cartItem->quantity;
@@ -58,6 +62,10 @@ class CartController extends Controller
                 }
             }
         }
+        
+        $cart->gross_sales = $vatable_sales + ($vatable_sales * 0.12);
+        $cart->vatable_sales = $vatable_sales;
+        $cart->vat_amount = $vatable_sales * 0.12;
     }
 
     public function addToCart(Request $request, Medicine $medicine)

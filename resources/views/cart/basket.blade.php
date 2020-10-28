@@ -15,7 +15,7 @@
             <div class="col-xs-12">
                 <select class="form-control jquery-select2-customer" name="param">
 
-                    @if (is_null($cart->customer_id))
+                    @if (!$cart->customer_id)
                     <option value=""></option>
                     @endif
 
