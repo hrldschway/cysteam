@@ -30,13 +30,13 @@ class CartController extends Controller
         return view('cart.checkout', compact('cart', 'customers'));
     }
 
-    public function complete(Request $request, Cart $cart)
+    public function charge(Request $request, Cart $cart)
     {
         foreach ($cart->cartItems as $cartItem) {
             if ($cartItem->medicine->costing_method == CostingMethod::FIFO) {
                 $inventories = $cartItem->medicine->inventories->sortBy('created_at');
             }else{
-                $inventories = $cartItem->medicine->inventories->sortByDesc('created_at');
+                $inventories = $cartItem->medicine->inventories->sortByDesc('created_at'); // LIFO
             }
             
             $quantity = $cartItem->quantity;

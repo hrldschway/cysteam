@@ -4,13 +4,13 @@
 
 @section('content')
 
-<form method="POST" action="{{ route('cart.complete', $cart->id) }}">
+<form method="POST" action="{{ route('cart.charge', $cart->id) }}">
     @csrf
 
     <div class="row mb-5">
         <div class="col-md-12">
             <button type="submit" class="btn btn-primary font-weight-bold font-size-h6 px-10 py-4 mr-2 float-right">
-                <i class="fas fa-wallet"></i> Complete
+                <i class="fas fa-wallet"></i> Charge
             </button>
         </div>
     </div>
