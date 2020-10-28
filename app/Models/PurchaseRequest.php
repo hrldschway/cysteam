@@ -26,12 +26,14 @@ class PurchaseRequest extends Model
      * 
      * @return void
      */
-    public function scopePurchaseRequests($query, $searchQuery = '')
+    public function scopePurchaseRequests($query, $state = 'In Progress', $searchQuery = '')
     {
-        return $query->where(function($query) use($searchQuery) {
-            $query->where('name', 'LIKE', '%' . $searchQuery . '%')
-                ->orWhere('description', 'LIKE', '%' . $searchQuery . '%');
-        });
+        return $query->whereState($state)
+                    ->where(function($query) use($searchQuery) {
+                        $query->where('name', 'LIKE', '%' . $searchQuery . '%')
+                            ->orWhere('description', 'LIKE', '%' . $searchQuery . '%');
+                        }
+                    );
     }
 
     /**

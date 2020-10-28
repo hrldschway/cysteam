@@ -21,6 +21,8 @@ use App\Http\Controllers\WaybillController;
 use App\Http\Controllers\AgencyProjectController;
 use App\Http\Controllers\PackageController;
 use App\Http\Controllers\CartController;
+use App\Http\Controllers\ExpenseCategoryController;
+use App\Http\Controllers\ExpenseController;
 use App\Http\Controllers\MediaController;
 
 /*
@@ -426,6 +428,41 @@ Route::group(['middleware' => ['auth']], function () {
     Route::post('/cart/{cart}/customer/{customer}', [CartController::class, 'addCustomer'])->name('cart.customer');
 });
 
+    /**
+     * Routes for point of sale
+     * 
+     * @return route
+     */
+    Route::name('expenseCategories.')->group(function () {
+        Route::get('expenseCategories', [ExpenseCategoryController::class, 'index'])->name('index');
+        Route::get('expenseCategories/create', [ExpenseCategoryController::class, 'create'])->name('create');
+        Route::get('expenseCategories/edit/{expenseCategory}', [ExpenseCategoryController::class, 'edit'])->name('edit');
+        Route::get('expenseCategories/{expenseCategory}', [ExpenseCategoryController::class, 'show'])->name('show');
+
+        Route::post('expenseCategories', [ExpenseCategoryController::class, 'store'])->name('store');
+
+        Route::put('expenseCategories/{expenseCategory}', [ExpenseCategoryController::class, 'update'])->name('update');
+
+        Route::delete('expenseCategories/{expenseCategory}', [ExpenseCategoryController::class, 'destroy'])->name('destroy');
+    });
+
+    /**
+     * Routes for point of sale
+     * 
+     * @return route
+     */
+    Route::name('expenses.')->group(function () {
+        Route::get('expenses', [ExpenseController::class, 'index'])->name('index');
+        Route::get('expenses/create', [ExpenseController::class, 'create'])->name('create');
+        Route::get('expenses/edit/{expense}', [ExpenseController::class, 'edit'])->name('edit');
+        Route::get('expenses/{expense}', [ExpenseController::class, 'show'])->name('show');
+
+        Route::post('expenses', [ExpenseController::class, 'store'])->name('store');
+
+        Route::put('expenses/{expense}', [ExpenseController::class, 'update'])->name('update');
+
+        Route::delete('expenses/{expense}', [ExpenseController::class, 'destroy'])->name('destroy');
+    });
 
 Route::get('{route}/{id}/documents', [MediaController::class, 'show'])->name('medias.show');
 Route::get('{route}/{id}/document/attach', [MediaController::class, 'attachDocumentForm'])->name('medias.attachDocumentForm');

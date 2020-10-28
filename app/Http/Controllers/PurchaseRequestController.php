@@ -22,16 +22,19 @@ class PurchaseRequestController extends Controller
      */
     public function index(Request $request)
     {
-        // Get all purchase requests.
-        $purchaseRequests = PurchaseRequest::purchaseRequests($request->get('searchPurchaseRequest'))->paginate(15);
+        // Set the current purchase request state.
+        $state = $request->get('state') ?? 'In Progress';
 
-        // Set the pagination page name.
-        $purchaseRequests->setPageName('purchaseRequestPage');
+        // Get all purchase request states.
+        $purchaseRequestStates = array_values(PurchaseRequestState::asArray());
+
+        // Get all purchase requests.
+        $purchaseRequests = PurchaseRequest::purchaseRequests($state, $request->get('searchPurchaseRequest'))->paginate(15);
 
         // Append searchPurchaseRequest from $request response.
-        $purchaseRequests->append(['searchPurchaseRequest' => $request->get('searchPurchaseRequest')]);
+        $purchaseRequests->appends(['state' => $state, 'searchPurchaseRequest' => $request->get('searchPurchaseRequest')]);
 
-        return view('purchase_requests.index', compact('purchaseRequests'));
+        return view('purchase_requests.index', compact('purchaseRequestStates', 'purchaseRequests', 'state'));
     }
 
     /**
@@ -105,7 +108,7 @@ class PurchaseRequestController extends Controller
         // Fill the purchase request with the validated data then save to the database.
         $purchaseRequest->fill($request->validated())->save();
 
-        return redirect()->route('purchaseRequests.show', compact('purchaseRequest'))->withStatus("Purchase request was moved to purchase order!");
+        return redirect()->route('purchaseRequests.show', compact('purchaseRequest'))->withStatus("Purchase request was updated!");
     }
 
     /**

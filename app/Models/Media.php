@@ -29,6 +29,11 @@ class Media extends Model
         return $this->morphToMany(Medicine::class, 'mediable');
     }
 
+    public function suppliers()
+    {
+        return $this->morphToMany(Supplier::class, 'mediable');
+    }
+    
     public function shelves()
     {
         return $this->morphToMany(Shelve::class, 'mediable');
