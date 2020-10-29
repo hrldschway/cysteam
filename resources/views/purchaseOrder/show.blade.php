@@ -10,22 +10,6 @@
                 Purchase Order Info
             </h3>
         </div>
-        <div class="card-toolbar">
-            <!--begin::Button-->
-            <a href="{{ route('purchaseOrders.edit', $purchaseOrder->id) }}" class="btn btn-primary font-weight-bolder m-2">
-                <i class="icon-xl la la-pencil" text-success mr-5></i>
-            </a>
-
-            <form class="d-inline" action="{{ route('purchaseOrders.destroy', $purchaseOrder->id)}}" method="post">
-                @csrf
-                @method('DELETE')
-                <button class="btn btn-danger font-weight-bolder m-2"
-                    type="submit">
-                    <i class="icon-xl la la-trash"></i>
-                </button>
-            </form>
-            <!--end::Button-->
-        </div>
     </div>
     <div class="card-body">
         <div class="dataTables_wrapper dt-bootstrap4 no-footer">
@@ -39,7 +23,7 @@
                                     <span class="text-muted"> Name</span>
                                 </td>
                                 <td>
-                                    {{  $purchaseOrder->name }}
+                                    {{ $purchaseOrder->name }}
                                 </td>
                             </tr>
 
@@ -48,7 +32,7 @@
                                     <span class="text-muted"> Description</span>
                                 </td>
                                 <td>
-                                    {{  $purchaseOrder->description }}
+                                    {{ $purchaseOrder->description }}
                                 </td>
                             </tr>
 
@@ -57,22 +41,20 @@
                                     <span class="text-muted"> State</span>
                                 </td>
                                 <td>
-                                    {{  $purchaseOrder->state }}
+                                    {{ $purchaseOrder->state }}
                                 </td>
                             </tr>
 
-                            @if(!empty($purchaseOrder->suppliers))
+                            @isset($purchaseOrder->purchaseRequest)
                                 <tr>
                                     <td style="width: 25%;">
-                                        <span class="text-muted"> Supplier</span>
+                                        <span class="text-muted"> Purchase Request</span>
                                     </td>
                                     <td>
-                                        @foreach($purchaseOrder->suppliers as $supplier)
-                                            <a href="{{ route('suppliers.show', $supplier->id) }}">{{ $supplier->name }}</a>
-                                        @endforeach
+                                        <a href="{{ route('purchaseRequests.show', $purchaseOrder->purchaseRequest->id) }}">{{ $purchaseOrder->purchaseRequest->name }}</a>
                                     </td>
                                 </tr>
-                            @endif
+                            @endisset
 
                         </tbody>
 
@@ -85,8 +67,15 @@
 </div>
 <!--end::Card-->
 
-{{-- Items table --}}
-<x-items-table :items="$purchaseOrderItems" :modelName="'PurchaseOrderItem'" :columns="['medicine:name', 'quantity', 'price', 'state']" :header="['routeParameters' => $purchaseOrder->id]" :actionLinks="['edit', 'destroy']" :actionLinkParameters="[$purchaseOrder->id]"/>
-{{-- Items table --}}
+{{-- Purchase Order Items table --}}
+<x-items-table 
+    :items="$purchaseOrderItems" 
+    :modelName="'PurchaseOrderItem'" 
+    :columns="['medicine:name', 'supplier:name', 'quantity', 'price', 'state']" 
+    :header="['routeParameters' => $purchaseOrder->id]" 
+    :actionLinks="['none']"
+    :hideCardToolbar="true"
+/>
+{{-- Purchase Order Items table --}}
 
 @endsection
