@@ -3,6 +3,7 @@
 namespace App\Providers;
 
 use App\Enums\PurchaseRequestState;
+use App\Enums\PurchaseOrderState;
 use Illuminate\Pagination\Paginator;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Support\Facades\Schema;
@@ -30,6 +31,8 @@ class AppServiceProvider extends ServiceProvider
 
         Paginator::useBootstrap();
 
-        view()->share('purchaseRequestState', collect(PurchaseRequestState::getKeys())->combine(PurchaseRequestState::getValues()));
+        view()->share('purchaseRequestStates', array_merge(['ALL' => 'All'], collect(PurchaseRequestState::getKeys())->combine(PurchaseRequestState::getValues())->toArray()));
+        
+        view()->share('purchaseOrderStates', array_merge(['ALL' => 'All'], collect(PurchaseOrderState::getKeys())->combine(PurchaseOrderState::getValues())->toArray()));
     }
 }
