@@ -20,13 +20,18 @@ class PurchaseRequestController extends Controller
      * @param  \Illuminate\Http\Request  $request
      * @return \Illuminate\Http\Response
      */
-    public function index(Request $request)
+    public function index(Request $request, $state = 'in-progress')
     {
-        // Set the current purchase request state.
-        $state = $request->get('state') ?? 'In Progress';
+        // Convert the state to state value to be compared in PuchaseRequestState enum value.
+        $state = ucwords(str_replace('-', ' ', $state));
 
         // Get all purchase request states.
-        $purchaseRequestStates = array_values(PurchaseRequestState::asArray());
+        $purchaseRequestStates = PurchaseRequestState::getValues();
+
+        // Check if state is in $purchaseRequestState array.
+        if(!in_array($state, $purchaseRequestStates)) {
+            return abort(404);
+        }
 
         // Get all purchase requests.
         $purchaseRequests = PurchaseRequest::purchaseRequests($state, $request->get('searchPurchaseRequest'))->paginate(15);
@@ -57,6 +62,9 @@ class PurchaseRequestController extends Controller
     {
         // Instantiate the PurchaseRequest model with the validated data.
         $purchaseRequest = new PurchaseRequest($request->validated());
+
+        //Set the state to 'In Progress'
+        $purchaseRequest->state = PurchaseRequestState::getValue('IN_PROGRESS');
 
         // Save the purchase order to the database.
         $purchaseRequest->save();
@@ -90,10 +98,7 @@ class PurchaseRequestController extends Controller
      */
     public function edit(PurchaseRequest $purchaseRequest)
     {
-        // Get the purchase request states.
-        $purchaseRequestStates = array_values(PurchaseRequestState::asArray());
-
-        return view('purchase_requests.edit', compact('purchaseRequest', 'purchaseRequestStates'));
+        return view('purchase_requests.edit', compact('purchaseRequest'));
     }
 
     /**
@@ -119,8 +124,77 @@ class PurchaseRequestController extends Controller
      */
     public function destroy(PurchaseRequest $purchaseRequest)
     {
+        // Delete the purchase request to the database.
         $purchaseRequest->delete();
 
         return redirect()->route('purchaseRequests.index')->withStatus('Purchase request was deleted!');
+    }
+
+    /**
+     * Change the state of purchase request to 'Approved'.
+     * 
+     * @param  \App\Models\PurchaseRequest  $purchaseRequest
+     * @return \Illuminate\Http\Response
+     */
+    public function approve(PurchaseRequest $purchaseRequest)
+    {
+        // Set the state to 'APPROVED'.
+        $purchaseRequest->state = PurchaseRequestState::getValue('APPROVED');
+
+        // Save the purchase request to database.
+        $purchaseRequest->save();
+
+        return redirect()->route('purchaseRequests.show', compact('purchaseRequest'))->withStatus('Purchase request was approved!');
+    }
+
+    /**
+     * Change the state of purchase request to 'Review'.
+     * 
+     * @param  \App\Models\PurchaseRequest  $purchaseRequest
+     * @return \Illuminate\Http\Response
+     */
+    public function review(PurchaseRequest $purchaseRequest)
+    {
+        // Set the state to review.
+        $purchaseRequest->state = PurchaseRequestState::getValue('REVIEW');
+
+        // Save the updated purchaseRequest to the database.
+        $purchaseRequest->save();
+
+        return redirect()->route('purchaseRequests.show', compact('purchaseRequest'))->withStatus('Purchase request is ready for review!');
+    }
+
+    /**
+     * Show the comment form before changing the state of purchase request to 'Rejected'.
+     * 
+     * @param  \App\Models\PurchaseRequest  $purchaseRequest
+     * @return \Illuminate\Http\Response
+     */
+    public function comment(PurchaseRequest $purchaseRequest)
+    {
+        return view('purchase_requests.comments', compact('purchaseRequest'));
+    }
+
+    /**
+     * Change the state of purchase request to 'Rejected'.
+     * 
+     * @param  \Illuminate\Http\Request  $request
+     * @param  \App\Models\PurchaseRequest  $purchaseRequest
+     * @return \Illuminate\Http\Response
+     */
+    public function reject(Request $request, PurchaseRequest $purchaseRequest)
+    {
+        // Set the state to rejected.
+        $purchaseRequest->state = PurchaseRequestState::getValue('REJECTED');
+
+        // Save the updated purchaseRequest to the database.
+        $purchaseRequest->save();
+
+        $purchaseRequest->comments()->create([
+            'comment' => $request->get('comment'),
+            'user_id' => $request->user()->id,
+        ]);
+
+        return redirect()->route('purchaseRequests.show', compact('purchaseRequest'))->withStatus('Purchase request was rejected!');
     }
 }

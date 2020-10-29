@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Models\Comment;
 use App\Models\PurchaseRequestItem;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -9,7 +10,7 @@ use Illuminate\Database\Eloquent\Model;
 class PurchaseRequest extends Model
 {
     use HasFactory;
-    
+
     /**
      * Set the fillable columns.
      *
@@ -29,11 +30,10 @@ class PurchaseRequest extends Model
     public function scopePurchaseRequests($query, $state = 'In Progress', $searchQuery = '')
     {
         return $query->whereState($state)
-                    ->where(function($query) use($searchQuery) {
-                        $query->where('name', 'LIKE', '%' . $searchQuery . '%')
-                            ->orWhere('description', 'LIKE', '%' . $searchQuery . '%');
-                        }
-                    );
+            ->where(function ($query) use ($searchQuery) {
+                $query->where('name', 'LIKE', '%' . $searchQuery . '%')
+                    ->orWhere('description', 'LIKE', '%' . $searchQuery . '%');
+            });
     }
 
     /**
@@ -45,12 +45,22 @@ class PurchaseRequest extends Model
     public function purchaseRequestItems($searchQuery = '')
     {
         return $this->hasMany(PurchaseRequestItem::class)
-            ->where(function($query) use($searchQuery) {
+            ->where(function ($query) use ($searchQuery) {
                 $query->where('quantity', 'LIKE', '%' . $searchQuery . '%')
                     ->orWhere('price', 'LIKE', '%' . $searchQuery . '%')
-                    ->orWhereHas('medicine', function($query) use($searchQuery) {
+                    ->orWhereHas('medicine', function ($query) use ($searchQuery) {
                         $query->where('name', 'LIKE', '%' . $searchQuery . '%');
                     });
             });
+    }
+
+    /**
+     * Get all of the purchase request's comments.
+     * 
+     * @return void
+     */
+    public function comments()
+    {
+        return $this->morphMany(Comment::class, 'commentable');
     }
 }

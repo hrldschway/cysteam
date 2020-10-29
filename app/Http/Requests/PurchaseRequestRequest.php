@@ -2,8 +2,6 @@
 
 namespace App\Http\Requests;
 
-use BenSampo\Enum\Rules\EnumValue;
-use App\Enums\PurchaseRequestState;
 use Illuminate\Foundation\Http\FormRequest;
 
 class PurchaseRequestRequest extends FormRequest
@@ -18,11 +16,6 @@ class PurchaseRequestRequest extends FormRequest
         return [
             'name' => ['bail', 'required'],
             'description' => ['bail', 'nullable'],
-            'state' => [
-                'bail',
-                'required',
-                new EnumValue(PurchaseRequestState::class)
-            ],
         ];
     }
 }

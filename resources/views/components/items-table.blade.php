@@ -5,13 +5,15 @@
                 {{ $header()['cardTitle'] }}
             </h3>
         </div>
-        <div class="card-toolbar">
-            <!--begin::Button-->
-            <a href="{{ route($header()['routeName'], $header()['routeParameters']) }}" class="btn btn-primary font-weight-bolder">
-                <i class="icon-xl la la-plus" text-success mr-5></i> {{ $header()['routeText'] }}
-            </a>
-            <!--end::Button-->
-        </div>
+        @if(!$hideCardToolbar)
+            <div class="card-toolbar">
+                <!--begin::Button-->
+                <a href="{{ route($header()['routeName'], $header()['routeParameters']) }}" class="btn btn-primary font-weight-bolder">
+                    <i class="icon-xl la la-plus" text-success mr-5></i> {{ $header()['routeText'] }}
+                </a>
+                <!--end::Button-->
+            </div>
+        @endif
     </div>
 
     <div class="card-body">
@@ -96,7 +98,13 @@
         
                                                             <div class="ml-3">
                                                                 <span class="text-dark-75 line-height-sm d-block pb-2">
-                                                                    {{ $item->{strtok($column, ':')}->{str_replace(':', '', strrchr($column, ':'))} }}
+                                                                    @if(Route::has(Str::plural(strtok($column, ':')) . '.show'))
+                                                                        <a href="{{ route(Str::plural(strtok($column, ':')) . '.show', $item->{strtok($column, ':')}->id) }}">
+                                                                            {{ $item->{strtok($column, ':')}->{str_replace(':', '', strrchr($column, ':'))} }}
+                                                                        </a>
+                                                                    @else
+                                                                        {{ $item->{strtok($column, ':')}->{str_replace(':', '', strrchr($column, ':'))} }}
+                                                                    @endif
                                                                 </span>
                                                             </div>
                                                         </div>

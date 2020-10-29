@@ -261,12 +261,17 @@ Route::group(['middleware' => ['auth']], function () {
      * @return route
      */
     Route::name('purchaseRequests.')->group(function () {
-        Route::get('purchase-requests', [PurchaseRequestController::class, 'index'])->name('index');
         Route::get('purchase-requests/create', [PurchaseRequestController::class, 'create'])->name('create');
         Route::get('purchase-requests/edit/{purchaseRequest}', [PurchaseRequestController::class, 'edit'])->name('edit');
+        Route::get('purchase-requests/state/{state?}', [PurchaseRequestController::class, 'index'])->name('index');
+        Route::get('purchase-requests/{purchaseRequest}/comment', [PurchaseRequestController::class, 'comment'])->name('comment');
         Route::get('purchase-requests/{purchaseRequest}', [PurchaseRequestController::class, 'show'])->name('show');
 
         Route::post('purchase-requests', [PurchaseRequestController::class, 'store'])->name('store');
+        Route::post('purchase-requests/approve/{purchaseRequest}', [PurchaseRequestController::class, 'approve'])->name('approve');
+        Route::post('purchase-requests/reject/{purchaseRequest}', [PurchaseRequestController::class, 'reject'])->name('reject');
+
+        Route::post('purchase-requests/review/{purchaseRequest}', [PurchaseRequestController::class, 'review'])->name('review');
 
         Route::put('purchase-requests/{purchaseRequest}', [PurchaseRequestController::class, 'update'])->name('update');
 
