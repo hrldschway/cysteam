@@ -48,7 +48,7 @@ class PurchaseOrderItem extends Model
      */
     public function getPriceAttribute($value)
     {
-        if(!strpos(request()->route()->getName(), 'edit') !== false) {
+        if((!strpos(request()->route()->getName(), 'edit') !== false) && (request()->isMethod('GET'))) {
             return 'PHP ' . number_format($value, 2);
         }
 
