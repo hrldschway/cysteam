@@ -24,6 +24,7 @@ use App\Http\Controllers\CartController;
 use App\Http\Controllers\ExpenseCategoryController;
 use App\Http\Controllers\ExpenseController;
 use App\Http\Controllers\MediaController;
+use App\Http\Controllers\UserController;
 
 /*
 |--------------------------------------------------------------------------
@@ -427,10 +428,9 @@ Route::group(['middleware' => ['auth']], function () {
     Route::delete('/cart/cartItem/{cartItem}', [CartController::class, 'removeItem'])->name('cart.basket');
     Route::post('/cart/{cart}/discount', [CartController::class, 'addDiscount'])->name('cart.discount');
     Route::post('/cart/{cart}/customer/{customer}', [CartController::class, 'addCustomer'])->name('cart.customer');
-});
 
     /**
-     * Routes for point of sale
+     * Routes for expense categories
      * 
      * @return route
      */
@@ -448,7 +448,7 @@ Route::group(['middleware' => ['auth']], function () {
     });
 
     /**
-     * Routes for point of sale
+     * Routes for expenses
      * 
      * @return route
      */
@@ -465,8 +465,43 @@ Route::group(['middleware' => ['auth']], function () {
         Route::delete('expenses/{expense}', [ExpenseController::class, 'destroy'])->name('destroy');
     });
 
-Route::get('{route}/{id}/documents', [MediaController::class, 'show'])->name('medias.show');
-Route::get('{route}/{id}/document/attach', [MediaController::class, 'attachDocumentForm'])->name('medias.attachDocumentForm');
-Route::post('{route}/{id}/document', [MediaController::class, 'attachDocumentStore'])->name('medias.attachDocumentStore');
+    /**
+     * Routes for users
+     * 
+     * @return route
+     */
+    Route::name('users.')->group(function () {
+        Route::get('users', [UserController::class, 'index'])->name('index');
+        Route::get('users/create', [UserController::class, 'create'])->name('create');
+        Route::get('users/edit/{user}', [UserController::class, 'edit'])->name('edit');
+        Route::get('users/{user}', [UserController::class, 'show'])->name('show');
+        Route::get('users/{user}/role/attach', [UserController::class, 'attachRoleForm'])->name('attachRoleForm');
 
-Route::get('{route}/{id}/documents/{document}/detach', [MediaController::class, 'detachDocument'])->name('medias.detachDocument');
+        Route::post('users', [UserController::class, 'store'])->name('store');
+        Route::post('users/{user}/role', [UserController::class, 'attachRoleStore'])->name('attachRoleStore');
+
+        Route::put('users/{user}', [UserController::class, 'update'])->name('update');
+
+        Route::delete('users/{user}', [UserController::class, 'destroy'])->name('destroy');
+        Route::delete('users/{user}/roles/{role}/detach', [UserController::class, 'detachRole'])->name('detachRole');
+
+    });
+
+    /**
+     * Routes for roles
+     * 
+     * @return route
+     */
+    Route::name('roles.')->group(function () {
+        Route::get('roles/{role}', function () {
+            //
+        })->name('show');
+    });
+
+    Route::get('{route}/{id}/documents', [MediaController::class, 'show'])->name('medias.show');
+    Route::get('{route}/{id}/document/attach', [MediaController::class, 'attachDocumentForm'])->name('medias.attachDocumentForm');
+    Route::post('{route}/{id}/document', [MediaController::class, 'attachDocumentStore'])->name('medias.attachDocumentStore');
+
+    Route::get('{route}/{id}/documents/{document}/detach', [MediaController::class, 'detachDocument'])->name('medias.detachDocument');
+});
+
