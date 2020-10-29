@@ -7,7 +7,7 @@
 <div class="row">
     <div class="col-lg-12">
 
-        @if($purchaseRequest->state == $purchaseRequestState['REVIEW'])
+        @if($purchaseRequest->state == $purchaseRequestStates['REVIEW'])
             <a class="btn btn-danger font-weight-bolder m-2 float-right" href="{{ route('purchaseRequests.comment', $purchaseRequest->id) }}">
                 <i class="icon-xl la la-remove"></i> Reject
             </a>
@@ -21,7 +21,7 @@
             </form>
         @endif
 
-        @if($purchaseRequest->state == $purchaseRequestState['IN_PROGRESS'] || $purchaseRequest->state == $purchaseRequestState['REJECTED'])
+        @if($purchaseRequest->state == $purchaseRequestStates['IN_PROGRESS'] || $purchaseRequest->state == $purchaseRequestStates['REJECTED'])
             <form action="{{ route('purchaseRequests.review', $purchaseRequest->id) }}" method="POST">
                 @csrf
 
@@ -42,7 +42,7 @@
                     </h3>
                 </div>
         
-                @if($purchaseRequest->state != $purchaseRequestState['APPROVED'])
+                @if($purchaseRequest->state != $purchaseRequestStates['APPROVED'])
                     <div class="card-toolbar">
                         <!--begin::Button-->
                         <a href="{{ route('purchaseRequests.edit', $purchaseRequest->id) }}" class="btn btn-primary font-weight-bolder m-2">
@@ -158,12 +158,12 @@
 
 </div>
 
-@if($purchaseRequest->state == $purchaseRequestState['APPROVED'])
+@if($purchaseRequest->state == $purchaseRequestStates['APPROVED'])
     {{-- Items table --}}
     <x-items-table 
         :items="$purchaseRequestItems" 
         :modelName="'PurchaseRequestItem'" 
-        :columns="['medicine:name', 'quantity', 'price', 'state', 'supplier:name']" 
+        :columns="['medicine:name', 'supplier:name', 'quantity', 'price']" 
         :header="['routeParameters' => $purchaseRequest->id]" 
         :actionLinks="['none']"
         :hideCardToolbar="true"
@@ -174,7 +174,7 @@
     <x-items-table 
         :items="$purchaseRequestItems" 
         :modelName="'PurchaseRequestItem'" 
-        :columns="['medicine:name', 'quantity', 'price', 'state', 'supplier:name']" 
+        :columns="['medicine:name', 'supplier:name', 'quantity', 'price']" 
         :header="['routeParameters' => $purchaseRequest->id]" 
         :actionLinks="['edit', 'destroy']" 
         :actionLinkParameters="[$purchaseRequest->id]" 
