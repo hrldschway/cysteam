@@ -422,7 +422,6 @@ Route::group(['middleware' => ['auth']], function () {
     Route::delete('/cart/cartItem/{cartItem}', [CartController::class, 'removeItem'])->name('cart.basket');
     Route::post('/cart/{cart}/discount', [CartController::class, 'addDiscount'])->name('cart.discount');
     Route::post('/cart/{cart}/customer/{customer}', [CartController::class, 'addCustomer'])->name('cart.customer');
-});
 
     /**
      * Routes for expense categories
@@ -493,8 +492,10 @@ Route::group(['middleware' => ['auth']], function () {
         })->name('show');
     });
 
-Route::get('{route}/{id}/documents', [MediaController::class, 'show'])->name('medias.show');
-Route::get('{route}/{id}/document/attach', [MediaController::class, 'attachDocumentForm'])->name('medias.attachDocumentForm');
-Route::post('{route}/{id}/document', [MediaController::class, 'attachDocumentStore'])->name('medias.attachDocumentStore');
+    Route::get('{route}/{id}/documents', [MediaController::class, 'show'])->name('medias.show');
+    Route::get('{route}/{id}/document/attach', [MediaController::class, 'attachDocumentForm'])->name('medias.attachDocumentForm');
+    Route::post('{route}/{id}/document', [MediaController::class, 'attachDocumentStore'])->name('medias.attachDocumentStore');
 
-Route::get('{route}/{id}/documents/{document}/detach', [MediaController::class, 'detachDocument'])->name('medias.detachDocument');
+    Route::get('{route}/{id}/documents/{document}/detach', [MediaController::class, 'detachDocument'])->name('medias.detachDocument');
+});
+
