@@ -68,6 +68,7 @@
             :items="$roles" 
             :modelName="'Role'" 
             :columns="['name']" 
+            :listMode="'single'"
             :actionLinks="['destroy']" 
             :header="[
                 'routeName' => 'users.attachRoleForm', 
