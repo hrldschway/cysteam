@@ -5,15 +5,15 @@ namespace App\Enums;
 use BenSampo\Enum\Enum;
 
 /**
- * @method static static APPROVED()
  * @method static static IN_PROGRESS()
- * @method static static REJECTED()
  * @method static static REVIEW()
+ * @method static static REJECTED()
+ * @method static static APPROVED()
  */
 final class PurchaseRequestState extends Enum
 {
-    const APPROVED     = "Approved";
     const IN_PROGRESS = "In Progress";
-    const REJECTED    = "Rejected";
     const REVIEW      = "Review";
+    const REJECTED    = "Rejected";
+    const APPROVED     = "Approved";
 }
