@@ -56,11 +56,9 @@ class UserController extends Controller
      * @param  \App\Models\User  $user
      * @return \Illuminate\Http\Response
      */
-    public function show(Request $request, User $user)
+    public function show(User $user)
     {
-        $roles = $user->roles($request->get('searchRole'))->paginate(15);
-
-        $roles->appends(['searchRole' => $request->get('searchRole')]);
+        $roles = $user->roles;
 
         return view('user.show', compact('user', 'roles'));
     }
@@ -98,7 +96,9 @@ class UserController extends Controller
      */
     public function destroy(User $user)
     {
-        //
+        $user->delete();
+
+        return redirect()->route('users.index')->withStatus('User was deleted!');
     }
 
     /**
