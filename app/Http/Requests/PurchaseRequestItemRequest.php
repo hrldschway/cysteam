@@ -20,11 +20,7 @@ class PurchaseRequestItemRequest extends FormRequest
             'quantity' => ['bail', 'required', 'numeric'],
             'price' => ['bail', 'required', 'numeric'],
             'medicine_id' => ['bail', 'required', 'exists:medicines,id', ($this->isMethod('post') ? new MedicineUnique($this->route('purchaseRequest')) : null)],
-            'supplier_id' => ['bail', 'required', 'exists:suppliers,id'],
-            'state' => [
-                'required',
-                new EnumValue(PurchaseRequestItemState::class)
-            ],
+            'supplier_id' => ['bail', 'required', 'exists:suppliers,id']
         ];
     }
 }

@@ -3,8 +3,11 @@
 namespace App\Http\Controllers;
 
 use App\Enums\PurchaseOrderState;
+use App\Enums\PurchaseOrderItemState;
 use App\Enums\PurchaseRequestState;
+use App\Models\PurchaseOrder;
 use App\Models\PurchaseRequest;
+use App\Models\PurchaseOrderItem;
 use App\Models\Supplier;
 use App\Traits\AttachTrait;
 use App\Http\Requests\PurchaseRequestRequest;
@@ -20,7 +23,7 @@ class PurchaseRequestController extends Controller
      * @param  \Illuminate\Http\Request  $request
      * @return \Illuminate\Http\Response
      */
-    public function index(Request $request, $state = 'in-progress')
+    public function index(Request $request, $state = 'all')
     {
         // Convert the state to state value to be compared in PuchaseRequestState enum value.
         $state = ucwords(str_replace('-', ' ', $state));
@@ -29,7 +32,7 @@ class PurchaseRequestController extends Controller
         $purchaseRequestStates = PurchaseRequestState::getValues();
 
         // Check if state is in $purchaseRequestState array.
-        if(!in_array($state, $purchaseRequestStates)) {
+        if(!in_array($state, ['All', ...$purchaseRequestStates])) {
             return abort(404);
         }
 
@@ -39,7 +42,7 @@ class PurchaseRequestController extends Controller
         // Append searchPurchaseRequest from $request response.
         $purchaseRequests->appends(['state' => $state, 'searchPurchaseRequest' => $request->get('searchPurchaseRequest')]);
 
-        return view('purchase_requests.index', compact('purchaseRequestStates', 'purchaseRequests', 'state'));
+        return view('purchase_requests.index', compact('purchaseRequests', 'state'));
     }
 
     /**
@@ -69,7 +72,7 @@ class PurchaseRequestController extends Controller
         // Save the purchase order to the database.
         $purchaseRequest->save();
 
-        return redirect()->route('purchaseRequests.index')->withStatus('Purchase requests was added!');
+        return redirect()->route('purchaseRequests.index', ['state' => strtolower(str_replace(' ', '-', $purchaseRequest->state))])->withStatus('Purchase requests was added!');
     }
 
     /**
@@ -143,6 +146,32 @@ class PurchaseRequestController extends Controller
 
         // Save the purchase request to database.
         $purchaseRequest->save();
+
+        // Group the purchase request item by supplier.
+        $itemsBySupplier = $purchaseRequest->purchaseRequestItems->groupBy('supplier_id');
+
+        foreach($itemsBySupplier as $itemBySupplier) {
+
+            $purchaseOrder = new PurchaseOrder($purchaseRequest->toArray());
+
+            $purchaseOrder->state = PurchaseOrderState::getValue('SEND_TO_SUPPLIER');
+
+            $purchaseOrder->purchase_request_id = $purchaseRequest->id;
+
+            $purchaseOrder->save();
+
+            foreach($itemBySupplier as $purchaseRequestItem) {
+                
+                $purchaseOrderItem = new PurchaseOrderItem($purchaseRequestItem->toArray());
+
+                $purchaseOrderItem->state = PurchaseOrderItemState::getValue('IN_PROGRESS');
+
+                $purchaseOrderItem->purchase_order_id = $purchaseOrder->id;
+                
+                $purchaseOrderItem->save();
+            }
+
+        }
 
         return redirect()->route('purchaseRequests.show', compact('purchaseRequest'))->withStatus('Purchase request was approved!');
     }

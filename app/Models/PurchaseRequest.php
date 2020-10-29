@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\PurchaseRequestState;
 use App\Models\Comment;
 use App\Models\PurchaseRequestItem;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -27,13 +28,14 @@ class PurchaseRequest extends Model
      * 
      * @return void
      */
-    public function scopePurchaseRequests($query, $state = 'In Progress', $searchQuery = '')
+    public function scopePurchaseRequests($query, $state = 'All', $searchQuery = '')
     {
-        return $query->whereState($state)
-            ->where(function ($query) use ($searchQuery) {
-                $query->where('name', 'LIKE', '%' . $searchQuery . '%')
-                    ->orWhere('description', 'LIKE', '%' . $searchQuery . '%');
-            });
+        return $query->when(in_array($state, PurchaseRequestState::getValues()), function($query) use($state) {
+                    $query->whereState($state);
+                })->where(function ($query) use ($searchQuery) {
+                    $query->where('name', 'LIKE', '%' . $searchQuery . '%')
+                        ->orWhere('description', 'LIKE', '%' . $searchQuery . '%');
+                })->orderBy('state');
     }
 
     /**
@@ -63,4 +65,15 @@ class PurchaseRequest extends Model
     {
         return $this->morphMany(Comment::class, 'commentable');
     }
+
+    /**
+     * Get the purchase orders for the purchase request.
+     * 
+     * @return void
+     */
+    public function purchaseOrders()
+    {
+        return $this->hasMany(PurchaseOrder::class);
+    }
+
 }

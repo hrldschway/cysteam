@@ -16,29 +16,17 @@
             <!--begin::Action-->
             <div class="subheader-separator subheader-separator-ver mt-2 mb-2 mr-4 bg-gray-200"></div>
 
-            <a href="{{ route('purchaseRequests.index', 'all') }}" class="@if($state=='All') btn btn-success @else text-muted @endif font-weight-bold mr-4">
-                All
-            </a>
-            <a href="{{ route('purchaseRequests.index', strtolower(str_replace(' ', '-', $purchaseRequestState['IN_PROGRESS']))) }}" class="@if($state=='In Progress') btn btn-success @else text-muted @endif  font-weight-bolder btn-sm mr-4">
-                In-Progress
-            </a>
-            <a href="{{ route('purchaseRequests.index', strtolower(str_replace(' ', '-', $purchaseRequestState['REVIEW']))) }}" class="@if($state=='Review') btn btn-success @else text-muted @endif font-weight-bold mr-4">
-                Review
-            </a>
-            <a href="{{ route('purchaseRequests.index', strtolower(str_replace(' ', '-', $purchaseRequestState['REJECTED']))) }}" class="@if($state=='Rejected') btn btn-success @else text-muted @endif font-weight-bold mr-4">
-                Rejected
-            </a>
-            <a href="{{ route('purchaseRequests.index', strtolower(str_replace(' ', '-', $purchaseRequestState['APPROVED']))) }}" class="@if($state=='Approved') btn btn-success @else text-muted @endif font-weight-bold mr-4">
-                Approved
-            </a>
-            <!--end::Action-->
+            @foreach($purchaseRequestStates as $purchaseRequestState)
+                <a href="{{ route('purchaseRequests.index', strtolower(str_replace(' ', '-', $purchaseRequestState))) }}" class="@if($state == $purchaseRequestState) btn btn-success @else text-muted @endif font-weight-bold mr-4">
+                    {{ $purchaseRequestState }}
+                </a>
+            @endforeach
+
         </div>
         <!--end::Info-->
 
     </div>
 </div>
-
-
 
 <div id="purchase-requests">
     @include('purchase_requests._list')

@@ -17,7 +17,6 @@ class PurchaseRequestItem extends Model
     protected $fillable = [
         'quantity',
         'price',
-        'state',
         'medicine_id',
         'supplier_id',
     ];
@@ -48,7 +47,7 @@ class PurchaseRequestItem extends Model
      */
     public function getPriceAttribute($value)
     {
-        if(!strpos(request()->route()->getName(), 'edit') !== false) {
+        if((!strpos(request()->route()->getName(), 'edit') !== false) && (request()->isMethod('GET'))) {
             return 'PHP ' . number_format($value, 2);
         }
 

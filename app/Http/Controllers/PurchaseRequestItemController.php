@@ -2,7 +2,6 @@
 
 namespace App\Http\Controllers;
 
-use App\Enums\PurchaseRequestItemState;
 use App\Models\Medicine;
 use App\Models\PurchaseRequest;
 use App\Models\PurchaseRequestItem;
@@ -22,10 +21,7 @@ class PurchaseRequestItemController extends Controller
         // Get all the medicines.
         $medicines = Medicine::all('id', 'name');
 
-        // Get the value of PurchaseRequestState enum class.
-        $purchaseRequestItemStates = array_values(PurchaseRequestItemState::asArray());
-
-        return view('purchase_request_items.create', compact('purchaseRequest', 'medicines', 'purchaseRequestItemStates'));
+        return view('purchase_request_items.create', compact('purchaseRequest', 'medicines'));
     }
 
     /**
@@ -55,10 +51,7 @@ class PurchaseRequestItemController extends Controller
         // Get all the id and name of medicines.
         $medicines = Medicine::all('id', 'name');
 
-        // Get the value of PurchaseRequestItemState enum class.
-        $purchaseRequestItemStates = array_values(PurchaseRequestItemState::asArray());
-
-        return view('purchase_request_items.edit', compact('purchaseRequest', 'purchaseRequestItem', 'medicines', 'purchaseRequestItemStates'));
+        return view('purchase_request_items.edit', compact('purchaseRequest', 'purchaseRequestItem', 'medicines'));
     }
 
     /**

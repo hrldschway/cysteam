@@ -263,7 +263,7 @@ Route::group(['middleware' => ['auth']], function () {
     Route::name('purchaseRequests.')->group(function () {
         Route::get('purchase-requests/create', [PurchaseRequestController::class, 'create'])->name('create');
         Route::get('purchase-requests/edit/{purchaseRequest}', [PurchaseRequestController::class, 'edit'])->name('edit');
-        Route::get('purchase-requests/state/{state?}', [PurchaseRequestController::class, 'index'])->name('index');
+        Route::get('purchase-requests/state/{state}', [PurchaseRequestController::class, 'index'])->name('index');
         Route::get('purchase-requests/{purchaseRequest}/comment', [PurchaseRequestController::class, 'comment'])->name('comment');
         Route::get('purchase-requests/{purchaseRequest}', [PurchaseRequestController::class, 'show'])->name('show');
 
@@ -303,6 +303,7 @@ Route::group(['middleware' => ['auth']], function () {
     Route::name('purchaseOrders.')->group(function () {
         Route::get('purchase-orders', [PurchaseOrderController::class, 'index'])->name('index');
         Route::get('purchase-orders/create', [PurchaseOrderController::class, 'create'])->name('create');
+        Route::get('purchase-orders/state/{state}', [PurchaseOrderController::class, 'index'])->name('index');
         Route::get('purchase-orders/edit/{purchaseOrder}', [PurchaseOrderController::class, 'edit'])->name('edit');
         Route::get('purchase-orders/{purchaseOrder}', [PurchaseOrderController::class, 'show'])->name('show');
         Route::get('purchase-orders/{purchaseOrder}/checkout', [PurchaseOrderController::class, 'checkout'])->name('checkout');

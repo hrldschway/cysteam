@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\PurchaseOrderState;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
@@ -21,48 +22,18 @@ class PurchaseOrder extends Model
     ];
 
     /**
-     * Get all purchase requests.
-     * 
-     * @return void
-     */
-    public function scopePurchaseRequests($query)
-    {
-        return $query->where(function($query) {
-            $query->whereState('In Progress')
-                ->orWhere('state', 'Review')
-                ->orWhere('state', 'Rejected');
-        });
-    }
-
-    /**
      * Get all purchase orders.
      * 
      * @return void
      */
-    public function scopePurchaseOrders($query)
+    public function scopePurchaseOrders($query, $state = 'All', $searchQuery = '')
     {
-        return $query->where(function($query) {
-            $query->whereState('Approved')
-                ->orWhere('state', 'Cancelled');
-        });
-    }
-
-    /**
-     * Get the suppliers that owns the purchase order.
-     * 
-     * @return void
-     */
-    public function suppliers($searchQuery = null)
-    {
-        return $this->belongsToMany(Supplier::class)
-                    ->withTimestamps()
-                    ->where(function($query) use($searchQuery) {
-                        $query->where('name', 'LIKE', '%' . $searchQuery . '%')
-                            ->orWhere('email', 'LIKE', '%' . $searchQuery . '%')
-                            ->orWhere('address', 'LIKE', '%' . $searchQuery . '%')
-                            ->orWhere('contacts', 'LIKE', '%' . $searchQuery . '%')
-                            ->orWhere('mode_of_payment', 'LIKE', '%' . $searchQuery . '%');
-                    });
+        return $query->when(in_array($state, PurchaseOrderState::getValues()), function($query) use($state) {
+                    $query->whereState($state);
+                })->where(function ($query) use ($searchQuery) {
+                    $query->where('name', 'LIKE', '%' . $searchQuery . '%')
+                        ->orWhere('description', 'LIKE', '%' . $searchQuery . '%');
+                })->orderBy('state');
     }
 
     /**
@@ -125,15 +96,13 @@ class PurchaseOrder extends Model
     }
 
     /**
-     * Local scope for searching purchase orders.
+     * Get the purchase request that owns the purchase order.
      * 
-     * @param  $query
-     * @param  string $searchQuery
      * @return void
      */
-    public function scopeSearchPurchaseOrders($query, $searchQuery = '')
+    public function purchaseRequest()
     {
-        return $query->where('name', 'LIKE', '%' . $searchQuery . '%');
+        return $this->belongsTo(PurchaseRequest::class);
     }
     
 }
