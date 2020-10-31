@@ -72,77 +72,85 @@
                                         @foreach($columns as $column)
 
                                             @if (strpos($column, ':'))
-                                                @if ($item->{strtok($column, ':')}->{str_replace(':', '', strrchr($column, ':'))} === true)
-                                                    <td class="text-center">
-                                                        <i class="la la-check"></i>
-                                                    </td>
-                                                @elseif ($item->{strtok($column, ':')}->{str_replace(':', '', strrchr($column, ':'))} == false)
-                                                    <td class="text-center">
-                                                        <i class="la la-remove"></i>
-                                                    </td>
-                                                @else
-                                                    <td>
-                                                        <div class="d-flex align-items-center">
-        
-                                                            @if($loop->first)
-                                                                <div class="symbol symbol-50 symbol-light-success">
-                                                                    <div class="symbol-label font-size-h5">
-                                                                        @if (strpos($column, ':'))
-                                                                            {{ strToUpper(substr($item->{strtok($column, ':')}->{str_replace(':', '', strrchr($column, ':'))}, 0, 3)) }}
-                                                                        @else
-                                                                            {{ strToUpper(substr($item->$column, 0, 3)) }}
-                                                                        @endif
+                                                @isset($item->{strtok($column, ':')}->{str_replace(':', '', strrchr($column, ':'))})
+                                                    @if ($item->{strtok($column, ':')}->{str_replace(':', '', strrchr($column, ':'))} === true)
+                                                        <td class="text-center">
+                                                            <i class="la la-check"></i>
+                                                        </td>
+                                                    @elseif ($item->{strtok($column, ':')}->{str_replace(':', '', strrchr($column, ':'))} == false)
+                                                        <td class="text-center">
+                                                            <i class="la la-remove"></i>
+                                                        </td>
+                                                    @else
+                                                        <td>
+                                                            <div class="d-flex align-items-center">
+            
+                                                                @if($loop->first)
+                                                                    <div class="symbol symbol-50 symbol-light-success">
+                                                                        <div class="symbol-label font-size-h5">
+                                                                            @if (strpos($column, ':'))
+                                                                                {{ strToUpper(substr($item->{strtok($column, ':')}->{str_replace(':', '', strrchr($column, ':'))}, 0, 3)) }}
+                                                                            @else
+                                                                                {{ strToUpper(substr($item->$column, 0, 3)) }}
+                                                                            @endif
+                                                                        </div>
                                                                     </div>
-                                                                </div>
-                                                            @endif
-        
-                                                            <div class="ml-3">
-                                                                <span class="text-dark-75 line-height-sm d-block pb-2">
-                                                                    @if(Route::has(Str::plural(strtok($column, ':')) . '.show'))
-                                                                        <a href="{{ route(Str::plural(strtok($column, ':')) . '.show', $item->{strtok($column, ':')}->id) }}">
+                                                                @endif
+            
+                                                                <div class="ml-3">
+                                                                    <span class="text-dark-75 line-height-sm d-block pb-2">
+                                                                        @if(Route::has(Str::plural(strtok($column, ':')) . '.show'))
+                                                                            <a href="{{ route(Str::plural(strtok($column, ':')) . '.show', $item->{strtok($column, ':')}->id) }}">
+                                                                                {{ $item->{strtok($column, ':')}->{str_replace(':', '', strrchr($column, ':'))} }}
+                                                                            </a>
+                                                                        @else
                                                                             {{ $item->{strtok($column, ':')}->{str_replace(':', '', strrchr($column, ':'))} }}
-                                                                        </a>
-                                                                    @else
-                                                                        {{ $item->{strtok($column, ':')}->{str_replace(':', '', strrchr($column, ':'))} }}
-                                                                    @endif
-                                                                </span>
-                                                            </div>
-                                                        </div>
-                                                    </td>
-                                                @endif
-                                            @else
-                                                @if ($item->$column === true)
-                                                    <td class="text-center">
-                                                        <i class="la la-check"></i>
-                                                    </td>
-                                                @elseif ($item->$column === false)
-                                                    <td class="text-center">
-                                                        <i class="la la-remove"></i>
-                                                    </td>
-                                                @else
-                                                    <td>
-                                                        <div class="d-flex align-items-center">
-        
-                                                            @if($loop->first)
-                                                                <div class="symbol symbol-50 symbol-light-success">
-                                                                    <div class="symbol-label font-size-h5">
-                                                                        @if (strpos($column, ':'))
-                                                                            {{ strToUpper(substr($item->{strtok($column, ':')}->{str_replace(':', '', strrchr($column, ':'))}, 0, 3)) }}
-                                                                        @else
-                                                                            {{ strToUpper(substr($item->$column, 0, 3)) }}
                                                                         @endif
-                                                                    </div>
+                                                                    </span>
                                                                 </div>
-                                                            @endif
-        
-                                                            <div class="ml-3">
-                                                                <span class="text-dark-75 line-height-sm d-block pb-2">
-                                                                    {{ $item->$column }}
-                                                                </span>
                                                             </div>
-                                                        </div>
-                                                    </td>
-                                                @endif
+                                                        </td>
+                                                    @endif
+                                                @else
+                                                   <td> The attribute does not exists. </td>
+                                                @endisset
+                                            @else
+                                                @isset($item->$column)
+                                                    @if ($item->$column === true)
+                                                        <td class="text-center">
+                                                            <i class="la la-check"></i>
+                                                        </td>
+                                                    @elseif ($item->$column === false)
+                                                        <td class="text-center">
+                                                            <i class="la la-remove"></i>
+                                                        </td>
+                                                    @else
+                                                        <td>
+                                                            <div class="d-flex align-items-center">
+            
+                                                                @if($loop->first)
+                                                                    <div class="symbol symbol-50 symbol-light-success">
+                                                                        <div class="symbol-label font-size-h5">
+                                                                            @if (strpos($column, ':'))
+                                                                                {{ strToUpper(substr($item->{strtok($column, ':')}->{str_replace(':', '', strrchr($column, ':'))}, 0, 3)) }}
+                                                                            @else
+                                                                                {{ strToUpper(substr($item->$column, 0, 3)) }}
+                                                                            @endif
+                                                                        </div>
+                                                                    </div>
+                                                                @endif
+            
+                                                                <div class="ml-3">
+                                                                    <span class="text-dark-75 line-height-sm d-block pb-2">
+                                                                        {{ $item->$column }}
+                                                                    </span>
+                                                                </div>
+                                                            </div>
+                                                        </td>
+                                                    @endif
+                                                @else
+                                                    <td> The attribute does not exists.</td>
+                                                @endisset
                                             @endif
                                             
                                         @endforeach
