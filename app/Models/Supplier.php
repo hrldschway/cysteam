@@ -22,6 +22,23 @@ class Supplier extends Model
         'contacts',
         'mode_of_payment'
     ];
+    
+    /**
+     * Local scope for searching suppliers.
+     * 
+     * @param  $query
+     * @param  string $searchQuery
+     * @return void
+     */
+    public function scopeSuppliers($query, $searchQuery = '')
+    {
+        return  $query->where(function($query) use($searchQuery) {
+                    $query->where('name', 'LIKE', '%' . $searchQuery . '%')
+                        ->orWhere('email', $searchQuery)
+                        ->orWhere('address', 'LIKE', '%' . $searchQuery . '%')
+                        ->orWhere('contacts', $searchQuery);
+                });
+    }
 
     /**
      * Get the supplier items for the supplier.
@@ -41,33 +58,6 @@ class Supplier extends Model
     }
 
     /**
-     * The purchase orders that belong to customer
-     * 
-     * @param  string $searchQuery
-     * @return void
-     */
-    public function purchaseOrders($searchQuery = '')
-    {
-        return $this->belongsToMany(PurchaseOrder::class)
-                    ->withTimestamps()
-                    ->where(function ($query) use ($searchQuery) {
-                        $query->where('name', 'LIKE', '%' . $searchQuery . '%')
-                            ->orWhere('description', 'LIKE', '%' . $searchQuery . '%')
-                            ->orWhere('state', 'LIKE', '%' . $searchQuery . '%');
-                    });
-    }
-
-    /**
-     * Get the purchase order items for the supplier.
-     *
-     * @return void
-     */
-    public function purchaseOrderItems()
-    {
-        return $this->hasMany(PurchaseOrderItem::class);
-    }
-
-    /**
      * The medicines that belongs to supplier.
      * 
      * @return void
@@ -78,22 +68,20 @@ class Supplier extends Model
     }
 
     /**
-     * Local scope for searching suppliers.
+     * Get the purchase orders for the supplier.
      * 
-     * @param  $query
-     * @param  string $searchQuery
      * @return void
      */
-    public function scopeSearchSuppliers($query, $searchQuery = '')
+    public function purchaseOrders()
     {
-        return  $query->where(function($query) use($searchQuery) {
-                    $query->where('name', 'LIKE', '%' . $searchQuery . '%')
-                        ->orWhere('email', 'LIKE', '%' . $searchQuery . '%')
-                        ->orWhere('address', 'LIKE', '%' . $searchQuery . '%')
-                        ->orWhere('contacts', 'LIKE', '%' . $searchQuery . '%');
-                });
+        return $this->hasMany(PurchaseOrder::class);
     }
     
+    /**
+     * Get all of the medias for the supplier.
+     * 
+     * @return void
+     */
     public function medias()
     {
         return $this->morphToMany(Media::class, 'mediable');

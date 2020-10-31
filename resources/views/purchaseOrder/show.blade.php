@@ -71,7 +71,7 @@
 <x-items-table 
     :items="$purchaseOrderItems" 
     :modelName="'PurchaseOrderItem'" 
-    :columns="['medicine:name', 'supplier:name', 'quantity', 'price', 'state']" 
+    :columns="['medicine:name', 'quantity', 'price', 'state']" 
     :header="['routeParameters' => $purchaseOrder->id]" 
     :actionLinks="['none']"
     :hideCardToolbar="true"

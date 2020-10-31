@@ -72,7 +72,7 @@ class PurchaseRequestController extends Controller
         // Save the purchase order to the database.
         $purchaseRequest->save();
 
-        return redirect()->route('purchaseRequests.index', ['state' => strtolower(str_replace(' ', '-', $purchaseRequest->state))])->withStatus('Purchase requests was added!');
+        return redirect()->route('purchaseRequests.show', $purchaseRequest)->withStatus('Purchase request was added!');
     }
 
     /**
@@ -155,6 +155,8 @@ class PurchaseRequestController extends Controller
             $purchaseOrder = new PurchaseOrder($purchaseRequest->toArray());
 
             $purchaseOrder->state = PurchaseOrderState::getValue('SEND_TO_SUPPLIER');
+
+            $purchaseOrder->supplier_id = $itemBySupplier->first()->supplier_id;
 
             $purchaseOrder->purchase_request_id = $purchaseRequest->id;
 
