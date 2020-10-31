@@ -108,12 +108,38 @@ class User extends Authenticatable
     }
 
     /**
-     * Get the inventories for the user.
+     * Get the expenses for the user.
      *
      * @return void
      */
     public function cart()
     {
         return $this->hasOne(Cart::class);
+    }
+
+    /**
+     * Get the inventories for the user.
+     *
+     * @return void
+     */
+    public function expenses()
+    {
+        return $this->hasMany(Expense::class);
+    }
+
+    
+    /**
+     * Local scope for searching suppliers.
+     * 
+     * @param  $query
+     * @param  string $searchQuery
+     * @return void
+     */
+    public function scopeSearchUsers($query, $searchQuery = '') 
+    {
+        return $query->where(function($query) use($searchQuery) {
+                    $query->where('name', 'LIKE', '%' . $searchQuery . '%')
+                            ->orWhere('email', 'LIKE', '%' . $searchQuery . '%');
+        });
     }
 }
