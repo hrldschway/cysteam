@@ -18,7 +18,9 @@ class PurchaseOrder extends Model
     protected $fillable = [
         'name',
         'description',
-        'state'
+        'state',
+        'purchase_request_id',
+        'supplier_id',
     ];
 
     /**
@@ -28,12 +30,12 @@ class PurchaseOrder extends Model
      */
     public function scopePurchaseOrders($query, $state = 'All', $searchQuery = '')
     {
-        return $query->when(in_array($state, PurchaseOrderState::getValues()), function($query) use($state) {
-                    $query->whereState($state);
-                })->where(function ($query) use ($searchQuery) {
-                    $query->where('name', 'LIKE', '%' . $searchQuery . '%')
-                        ->orWhere('description', 'LIKE', '%' . $searchQuery . '%');
-                })->orderBy('state');
+        return $query->when(in_array($state, PurchaseOrderState::getValues()), function ($query) use ($state) {
+            $query->whereState($state);
+        })->where(function ($query) use ($searchQuery) {
+            $query->where('name', 'LIKE', '%' . $searchQuery . '%')
+                ->orWhere('description', 'LIKE', '%' . $searchQuery . '%');
+        })->orderBy('state');
     }
 
     /**
@@ -45,54 +47,13 @@ class PurchaseOrder extends Model
     public function purchaseOrderItems($searchQuery = '')
     {
         return $this->hasMany(PurchaseOrderItem::class)
-            ->where(function($query) use($searchQuery) {
+            ->where(function ($query) use ($searchQuery) {
                 $query->where('quantity', 'LIKE', '%' . $searchQuery . '%')
                     ->orWhere('price', 'LIKE', '%' . $searchQuery . '%')
-                    ->orWhereHas('medicine', function($query) use($searchQuery) {
+                    ->orWhereHas('medicine', function ($query) use ($searchQuery) {
                         $query->where('name', 'LIKE', '%' . $searchQuery . '%');
                     });
             });
-    }
-
-    /**
-     * The agency projects that belong to the purchase order.
-     * 
-     * @param  string $searchQuery
-     * @return void
-     */
-    public function agencyProjects($searchQuery = '')
-    {
-        return $this->belongsToMany(AgencyProject::class)
-                    ->withTimestamps()
-                    ->where(function($query) use ($searchQuery) {
-                        $query->where('name', 'LIKE', '%' . $searchQuery . '%')
-                            ->orWhere('contact_person', 'LIKE', '%' . $searchQuery . '%')
-                            ->orWhere('contact_number', $searchQuery)
-                            ->orWhere('estimated_budget', $searchQuery)
-                            ->orWhere('mode_of_payment', $searchQuery)
-                            ->orWhere('state', $searchQuery);
-                        }
-                    );
-    }
-
-    /**
-     * The customers that belongs to purchase order.
-     * 
-     * @param  string $searchQuery
-     * @return void
-     */
-    public function customers($searchQuery = '')
-    {
-        return $this->belongsToMany(Customer::class)
-                    ->withTimestamps()
-                    ->where(function($query) use($searchQuery) {
-                        $query->where('personnel_name', 'LIKE', '%' . $searchQuery . '%')
-                            ->orWhere('company', 'LIKE', '%' . $searchQuery . '%')
-                            ->orWhere('details', 'LIKE', '%' . $searchQuery . '%')
-                            ->orWhere('address', 'LIKE', '%' . $searchQuery . '%')
-                            ->orWhere('contact_number', $searchQuery)
-                            ->orWhere('email', $searchQuery);
-                    });
     }
 
     /**
@@ -104,5 +65,14 @@ class PurchaseOrder extends Model
     {
         return $this->belongsTo(PurchaseRequest::class);
     }
-    
+
+    /**
+     * Get the supplier that owns the purchase order.
+     * 
+     * @return void
+     */
+    public function supplier()
+    {
+        return $this->belongsTo(Supplier::class);
+    }
 }
