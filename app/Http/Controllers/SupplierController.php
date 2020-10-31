@@ -20,7 +20,7 @@ class SupplierController extends Controller
      */
     public function index(Request $request)
     {
-        $suppliers = Supplier::searchSuppliers($request->get('searchSupplier'))->paginate(15);
+        $suppliers = Supplier::suppliers($request->get('searchSupplier'))->paginate(15);
 
         $suppliers->appends(['searchSupplier' => $request->get('searchSupplier')]);
 
