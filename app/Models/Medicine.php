@@ -4,10 +4,12 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Optix\Media\HasMedia;
+use App\Enums\CostingMethod;
 
 class Medicine extends Model
 {
-    use HasFactory;
+    use HasFactory, HasMedia;
 
     /**
      * Set the fillable columns.
@@ -19,7 +21,16 @@ class Medicine extends Model
         'generic_name',
         'effects',
         'item_price',
+        'costing_method',
         'is_prescribed',
+    ];
+
+    protected $attributes = [
+        'costing_method' => CostingMethod::FIFO
+    ];
+
+    protected $enumCasts = [
+        'costing_method' => CostingMethod::class,
     ];
 
     /**
@@ -29,11 +40,13 @@ class Medicine extends Model
      */
     public function getItemPriceAttribute($value)
     {
-        if(!strpos(request()->route()->getName(), 'edit') !== false) {
-            return 'PHP ' . number_format($value, 2);
-        }
+        // To do:
+        // Shoud we handle it here?
+        // if(!strpos(request()->route()->getName(), 'edit') !== false) {
+        //     return 'Php ' . number_format($value, 2);
+        // }
 
-        return $value;
+        return number_format($value, 2);
     }
 
     /**
@@ -145,4 +158,8 @@ class Medicine extends Model
                 });
     }
 
+    public function medias()
+    {
+        return $this->morphToMany(Media::class, 'mediable');
+    }
 }

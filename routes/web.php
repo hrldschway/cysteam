@@ -15,11 +15,16 @@ use App\Http\Controllers\SupplierItemController;
 use App\Http\Controllers\SupplierProductController;
 use App\Http\Controllers\PurchaseOrderController;
 use App\Http\Controllers\PurchaseOrderItemController;
+use App\Http\Controllers\PurchaseRequestController;
+use App\Http\Controllers\PurchaseRequestItemController;
 use App\Http\Controllers\WaybillController;
 use App\Http\Controllers\AgencyProjectController;
 use App\Http\Controllers\PackageController;
-use App\Http\Controllers\AttachLabelControlller;
+use App\Http\Controllers\CartController;
+use App\Http\Controllers\ExpenseCategoryController;
+use App\Http\Controllers\ExpenseController;
 use App\Http\Controllers\MediaController;
+use App\Http\Controllers\UserController;
 
 /*
 |--------------------------------------------------------------------------
@@ -33,7 +38,7 @@ use App\Http\Controllers\MediaController;
 */
 
 Route::get('/', function () {
-    return view('welcome');
+    return view('dashboard');
 });
 
 Route::middleware(['auth:sanctum', 'verified'])->get('/dashboard', function () {
@@ -252,6 +257,46 @@ Route::group(['middleware' => ['auth']], function () {
     });
 
     /**
+     * Routes for purchase requests.
+     * 
+     * @return route
+     */
+    Route::name('purchaseRequests.')->group(function () {
+        Route::get('purchase-requests/create', [PurchaseRequestController::class, 'create'])->name('create');
+        Route::get('purchase-requests/edit/{purchaseRequest}', [PurchaseRequestController::class, 'edit'])->name('edit');
+        Route::get('purchase-requests/state/{state}', [PurchaseRequestController::class, 'index'])->name('index');
+        Route::get('purchase-requests/{purchaseRequest}/comment', [PurchaseRequestController::class, 'comment'])->name('comment');
+        Route::get('purchase-requests/{purchaseRequest}', [PurchaseRequestController::class, 'show'])->name('show');
+
+        Route::post('purchase-requests', [PurchaseRequestController::class, 'store'])->name('store');
+        Route::post('purchase-requests/approve/{purchaseRequest}', [PurchaseRequestController::class, 'approve'])->name('approve');
+        Route::post('purchase-requests/reject/{purchaseRequest}', [PurchaseRequestController::class, 'reject'])->name('reject');
+
+        Route::post('purchase-requests/review/{purchaseRequest}', [PurchaseRequestController::class, 'review'])->name('review');
+
+        Route::put('purchase-requests/{purchaseRequest}', [PurchaseRequestController::class, 'update'])->name('update');
+
+        Route::delete('purchase-requests/{purchaseRequest}', [PurchaseRequestController::class, 'destroy'])->name('destroy');
+    });
+
+    /**
+     * Routes for purchase request items.
+     * 
+     * @return route
+     */
+    Route::name('purchaseRequestItems.')->group(function () {
+        Route::get('purchase-requests/{purchaseRequest}/purchase-request-items/create', [PurchaseRequestItemController::class, 'create'])->name('create');
+        Route::get('purchase-requests/{purchaseRequest}/purchase-request-items/edit/{purchaseRequestItem}', [PurchaseRequestItemController::class, 'edit'])->name('edit');
+        Route::get('purchase-requests/{purchaseRequest}/purchase-request-items/{purchaseRequestItem}', [PurchaseRequestItemController::class, 'show'])->name('show');
+
+        Route::post('purchase-requests/{purchaseRequest}/purchase-request-items', [PurchaseRequestItemController::class, 'store'])->name('store');
+
+        Route::put('purchase-requests/{purchaseRequest}/purchase-request-items/{purchaseRequestItem}', [PurchaseRequestItemController::class, 'update'])->name('update');
+
+        Route::delete('purchase-requests/{purchaseRequest}/purchase-request-items/{purchaseRequestItem}', [PurchaseRequestItemController::class, 'destroy'])->name('destroy');
+    });
+
+    /**
      * Routes for purchase orders.
      * 
      * @return route
@@ -259,6 +304,7 @@ Route::group(['middleware' => ['auth']], function () {
     Route::name('purchaseOrders.')->group(function () {
         Route::get('purchase-orders', [PurchaseOrderController::class, 'index'])->name('index');
         Route::get('purchase-orders/create', [PurchaseOrderController::class, 'create'])->name('create');
+        Route::get('purchase-orders/state/{state}', [PurchaseOrderController::class, 'index'])->name('index');
         Route::get('purchase-orders/edit/{purchaseOrder}', [PurchaseOrderController::class, 'edit'])->name('edit');
         Route::get('purchase-orders/{purchaseOrder}', [PurchaseOrderController::class, 'show'])->name('show');
         Route::get('purchase-orders/{purchaseOrder}/checkout', [PurchaseOrderController::class, 'checkout'])->name('checkout');
@@ -365,11 +411,97 @@ Route::group(['middleware' => ['auth']], function () {
 
         Route::delete('packages/{package}', [PackageController::class, 'destroy'])->name('destroy');
     });
+
+    /**
+     * Routes for point of sale
+     * 
+     * @return route
+     */
+    Route::name('pos.')->group(function () {
+        Route::get('pos', [CartController::class, 'index'])->name('index');
+    });
+
+    // Ajax
+    Route::post('/cart/medicine/{medicine}', [CartController::class, 'addToCart'])->name('cart.addToCart');
+    Route::post('/cart/cartItem/{cartItem}', [CartController::class, 'cartItem'])->name('cart.cartItem');
+    Route::post('/cart/basket', [CartController::class, 'updateBasket'])->name('cart.basket');
+    Route::delete('/cart/cartItem/{cartItem}', [CartController::class, 'removeItem'])->name('cart.basket');
+    Route::post('/cart/{cart}/discount', [CartController::class, 'addDiscount'])->name('cart.discount');
+    Route::post('/cart/{cart}/customer/{customer}', [CartController::class, 'addCustomer'])->name('cart.customer');
+
+    /**
+     * Routes for expense categories
+     * 
+     * @return route
+     */
+    Route::name('expenseCategories.')->group(function () {
+        Route::get('expenseCategories', [ExpenseCategoryController::class, 'index'])->name('index');
+        Route::get('expenseCategories/create', [ExpenseCategoryController::class, 'create'])->name('create');
+        Route::get('expenseCategories/edit/{expenseCategory}', [ExpenseCategoryController::class, 'edit'])->name('edit');
+        Route::get('expenseCategories/{expenseCategory}', [ExpenseCategoryController::class, 'show'])->name('show');
+
+        Route::post('expenseCategories', [ExpenseCategoryController::class, 'store'])->name('store');
+
+        Route::put('expenseCategories/{expenseCategory}', [ExpenseCategoryController::class, 'update'])->name('update');
+
+        Route::delete('expenseCategories/{expenseCategory}', [ExpenseCategoryController::class, 'destroy'])->name('destroy');
+    });
+
+    /**
+     * Routes for expenses
+     * 
+     * @return route
+     */
+    Route::name('expenses.')->group(function () {
+        Route::get('expenses', [ExpenseController::class, 'index'])->name('index');
+        Route::get('expenses/create', [ExpenseController::class, 'create'])->name('create');
+        Route::get('expenses/edit/{expense}', [ExpenseController::class, 'edit'])->name('edit');
+        Route::get('expenses/{expense}', [ExpenseController::class, 'show'])->name('show');
+
+        Route::post('expenses', [ExpenseController::class, 'store'])->name('store');
+
+        Route::put('expenses/{expense}', [ExpenseController::class, 'update'])->name('update');
+
+        Route::delete('expenses/{expense}', [ExpenseController::class, 'destroy'])->name('destroy');
+    });
+
+    /**
+     * Routes for users
+     * 
+     * @return route
+     */
+    Route::name('users.')->group(function () {
+        Route::get('users', [UserController::class, 'index'])->name('index');
+        Route::get('users/create', [UserController::class, 'create'])->name('create');
+        Route::get('users/edit/{user}', [UserController::class, 'edit'])->name('edit');
+        Route::get('users/{user}', [UserController::class, 'show'])->name('show');
+        Route::get('users/{user}/role/attach', [UserController::class, 'attachRoleForm'])->name('attachRoleForm');
+
+        Route::post('users', [UserController::class, 'store'])->name('store');
+        Route::post('users/{user}/role', [UserController::class, 'attachRoleStore'])->name('attachRoleStore');
+
+        Route::put('users/{user}', [UserController::class, 'update'])->name('update');
+
+        Route::delete('users/{user}', [UserController::class, 'destroy'])->name('destroy');
+        Route::delete('users/{user}/roles/{role}/detach', [UserController::class, 'detachRole'])->name('detachRole');
+
+    });
+
+    /**
+     * Routes for roles
+     * 
+     * @return route
+     */
+    Route::name('roles.')->group(function () {
+        Route::get('roles/{role}', function () {
+            //
+        })->name('show');
+    });
+
+    Route::get('{route}/{id}/documents', [MediaController::class, 'show'])->name('medias.show');
+    Route::get('{route}/{id}/document/attach', [MediaController::class, 'attachDocumentForm'])->name('medias.attachDocumentForm');
+    Route::post('{route}/{id}/document', [MediaController::class, 'attachDocumentStore'])->name('medias.attachDocumentStore');
+
+    Route::get('{route}/{id}/documents/{document}/detach', [MediaController::class, 'detachDocument'])->name('medias.detachDocument');
 });
 
-
-Route::get('{route}/{id}/documents', [MediaController::class, 'show'])->name('medias.show');
-Route::get('{route}/{id}/document/attach', [MediaController::class, 'attachDocumentForm'])->name('medias.attachDocumentForm');
-Route::post('{route}/{id}/document', [MediaController::class, 'attachDocumentStore'])->name('medias.attachDocumentStore');
-
-Route::get('{route}/{id}/documents/{document}/detach', [MediaController::class, 'detachDocument'])->name('medias.detachDocument');

@@ -1,0 +1,108 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use Illuminate\Http\Request;
+use App\Enums\CartState;
+use App\Models\Medicine;
+use App\Models\Cart;
+use App\Models\CartItem;
+use Illuminate\Support\Facades\Validator;
+use App\Models\Customer;
+
+class CartController extends Controller
+{
+    public function index(Request $request)
+    {
+        $medicines = Medicine::paginate(15);
+        $basket = $this->basket($request);
+        $cart = $basket['cart'];
+        $customers = $basket['customers'];
+        
+        return view('cart.index', compact('medicines', 'cart', 'customers'));
+    }
+
+    public function addToCart(Request $request, Medicine $medicine)
+    {
+        $cart = Cart::where('user_id', $request->user()->id)->where('state', CartState::DRAFT)->first();
+        if (!$cart) {
+            $cart = new Cart;
+            $cart->user()->associate($request->user())->save();
+        }
+        
+        $cartItem = CartItem::where('cart_id', $cart->id)->where('medicine_id', $medicine->id)->first();
+        if (!$cartItem) {
+            $cartItem = new CartItem;
+            $cartItem->cart()->associate($cart)->medicine()->associate($medicine);
+        }
+
+        $cartItem->quantity = $cartItem->quantity + 1;
+        $cartItem->save();
+        
+        $basket = $this->basket($request);
+        $cart = $basket['cart'];
+        $customers = $basket['customers'];
+        
+        return view('cart.basket', compact('cart', 'customers'));
+    }
+
+    public function cartItem(CartItem $cartItem, Request $request)
+    {
+        $cartItem->quantity = $request->qty;
+        $cartItem->save();
+        
+        return $cartItem;
+    }
+
+    public function updateBasket(Request $request)
+    {
+        $basket = $this->basket($request);
+        $cart = $basket['cart'];
+        $customers = $basket['customers'];
+        
+        return view('cart.basket', compact('cart', 'customers'));
+    }
+
+    public function removeItem(Request $request, CartItem $cartItem)
+    {
+        $cartItem->delete();
+
+        $basket = $this->basket($request);
+        $cart = $basket['cart'];
+        $customers = $basket['customers'];
+
+        return view('cart.basket', compact('cart', 'customers'));
+    }
+
+    public function addDiscount(Request $request, Cart $cart)
+    {
+        Validator::make($request->all(), [
+            'title' => 'required|numeric|between:0,999999.99'
+        ]);
+
+        $cart->discount = $request->discount;
+        $cart->save();
+        
+        return $request->discount;
+    }
+
+    public function addCustomer(Cart $cart, Customer $customer)
+    {
+        $cart->customer()->associate($customer);
+        $cart->save();
+        
+        return $customer;
+    }
+
+    private function basket($request)
+    {
+        $customers = Customer::all();
+
+        $cart = Cart::with(['cartItems.medicine'])->where('user_id', $request->user()->id)->where('state', CartState::DRAFT)->first();
+
+        return [
+            'cart' => $cart,
+            'customers' => $customers
+        ];
+    }
+}

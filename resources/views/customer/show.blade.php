@@ -105,6 +105,16 @@
                                     {{ $customer->credit_limit }} 
                                 </td>
                             </tr>
+
+
+                            <tr>
+                                <td style="width: 25%;">
+                                    <span class="text-muted"> Documents: </span>
+                                </td>
+                                <td>
+                                    <a href="{{ route('medias.show', ['customers', $customer->id]) }}" class="btn-link"> View Supporting Documents </a>
+                                </td>
+                            </tr>
                         </tbody>
 
                     </table>
@@ -115,21 +125,5 @@
     </div>
 </div>
 <!--end::Card-->
-<div class="row">
-    <div class="col-sm-12">
-        {{-- Purchase Order Items Table --}}
-        <x-items-table 
-            :items="$purchaseOrders" 
-            :modelName="'PurchaseOrder'" 
-            :columns="['name', 'description', 'state']" 
-            :header="[
-                'routeName' => 'customers.attachPurchaseOrderForm', 
-                'routeParameters' => $customer->id, 
-                'routeText' => 'Attach Purchase Order']" 
-            :actionLinks="['show']" 
-            :detachParameters="[$customer->id]" 
-        />
-        {{-- Purchase Order Items Table --}}
-    </div>
-</div>
+
 @endsection

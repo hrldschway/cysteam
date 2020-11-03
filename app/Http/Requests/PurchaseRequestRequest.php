@@ -2,11 +2,9 @@
 
 namespace App\Http\Requests;
 
-use App\Enums\PurchaseOrderState;
-use BenSampo\Enum\Rules\EnumValue;
 use Illuminate\Foundation\Http\FormRequest;
 
-class PurchaseOrderRequest extends FormRequest
+class PurchaseRequestRequest extends FormRequest
 {
     /**
      * Get the validation rules that apply to the request.
@@ -18,13 +16,6 @@ class PurchaseOrderRequest extends FormRequest
         return [
             'name' => ['bail', 'required'],
             'description' => ['bail', 'nullable'],
-            'state' => [
-                'required',
-                new EnumValue(PurchaseOrderState::class)
-            ],
-            'customer' => [
-                'bail', 'required', 'exists:customers,id'
-            ]
         ];
     }
 }

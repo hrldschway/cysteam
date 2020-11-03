@@ -3,8 +3,10 @@
 namespace App\Http\Controllers;
 
 use App\Enums\PurchaseOrderState;
+use App\Enums\PurchaseRequestState;
 use App\Models\Customer;
 use App\Models\PurchaseOrder;
+use App\Models\Supplier;
 use App\Http\Requests\PurchaseOrderRequest;
 use App\Traits\AttachTrait;
 use Illuminate\Http\Request;
@@ -18,46 +20,16 @@ class PurchaseOrderController extends Controller
      *
      * @return \Illuminate\Http\Response
      */
-    public function index(Request $request)
+    public function index(Request $request, $state = 'All')
     {
-        $purchaseOrders = PurchaseOrder::searchPurchaseOrders($request->get('searchPurchaseOrder'))->orderbyDesc('created_at')->paginate(15);
+        // Convert the state to state value to be compared in PuchaseRequestState enum value.
+        $state = ucwords(str_replace('-', ' ', $state));
+
+        $purchaseOrders = PurchaseOrder::purchaseOrders($state, $request->get('searchPurchaseOrder'))->orderbyDesc('created_at')->paginate(15);
 
         $purchaseOrders->appends(['searchPurchaseOrder' => $request->get('searchPurchaseOrder')]);
 
-        return view('purchaseOrder.index', compact('purchaseOrders'));
-    }
-
-    /**
-     * Show the form for creating a new resource.
-     *
-     * @return \Illuminate\Http\Response
-     */
-    public function create()
-    {
-        // Get all customers.
-        $customers = Customer::all('id', 'personnel_name as name');
-
-        // Get the value of PurchaseOrderState enum class.
-        $purchaseOrderStates = array_values(PurchaseOrderState::asArray());
-
-        return view('purchaseOrder.create', compact('purchaseOrderStates', 'customers'));
-    }
-
-    /**
-     * Store a newly created resource in storage.
-     *
-     * @param  \Illuminate\Http\Request  $request
-     * @return \Illuminate\Http\Response
-     */
-    public function store(PurchaseOrderRequest $request)
-    {
-        $purchaseOrder = new PurchaseOrder($request->validated());
-
-        $purchaseOrder->save();
-
-        $this->attach($request, $purchaseOrder, 'customer', 'single');
-
-        return redirect()->route('purchaseOrders.index')->withStatus('Purchase order was added!');
+        return view('purchaseOrder.index', compact('purchaseOrders', 'state'));
     }
 
     /**
@@ -68,75 +40,13 @@ class PurchaseOrderController extends Controller
      */
     public function show(Request $request, PurchaseOrder $purchaseOrder)
     {
-        $purchaseOrderItems = $purchaseOrder->purchaseOrderItems($request->get('searchPurchaseOrderItem'))->paginate(15);
+        // Get the related purchase order items then paginate it.
+        $purchaseOrderItems = $purchaseOrder->purchaseOrderItems($request->get('searchPurchaseOrderItem'))->paginate(15, ['*'], 'purchaseOrderItemPage');
 
+        // Append the search query for purchase order item.
         $purchaseOrderItems->appends(['searchPurchaseOrderItem' => $request->get('searchPurchaseOrderItem')]);
 
         return view('purchaseOrder.show', compact('purchaseOrder', 'purchaseOrderItems'));
     }
 
-    /**
-     * Show the form for editing the specified resource.
-     *
-     * @param  int  $id
-     * @return \Illuminate\Http\Response
-     */
-    public function edit(purchaseOrder $purchaseOrder)
-    {
-        // Get all customers.
-        $customers = Customer::all('id', 'personnel_name as name');
-
-        // Get the value of PurchaseOrderState enum class.
-        $purchaseOrderStates = array_values(PurchaseOrderState::asArray());
-
-        return view('purchaseOrder.edit', compact('purchaseOrder', 'purchaseOrderStates', 'customers'));
-    }
-
-    /**
-     * Update the specified resource in storage.
-     *
-     * @param  \Illuminate\Http\Request  $request
-     * @param  int  $id
-     * @return \Illuminate\Http\Response
-     */
-    public function update(PurchaseOrderRequest $request, PurchaseOrder $purchaseOrder)
-    {
-        $purchaseOrder->fill($request->validated())->save();
-
-        $this->attach($request, $purchaseOrder, 'customer', 'single');
-
-        return redirect()->route('purchaseOrders.show', compact('purchaseOrder'))->withStatus("Purchase order was updated!");
-    }
-
-    /**
-     * Remove the specified resource from storage.
-     *
-     * @param  int  $id
-     * @return \Illuminate\Http\Response
-     */
-    public function destroy(PurchaseOrder $purchaseOrder)
-    {
-        $purchaseOrder->delete();
-
-        return redirect()->route('purchaseOrders.index')->withStatus('Purchase order was deleted!');
-    }
-
-    /**
-     * Checkout the accepted purchase order items.
-     * 
-     * @param  \App\Models\PurchaseOrder $purchaseOrder
-     * @return void 
-     */
-    public function checkout(PurchaseOrder $purchaseOrder)
-    {
-        $total = $purchaseOrder->purchaseOrderItems()->selectRaw('sum(quantity * price) as total')->whereState('Accepted')->get()->first();
-
-        $purchaseOrderItems = $purchaseOrder->purchaseOrderItems()->with('medicine:id,name')->get();
-
-        if (!count($purchaseOrderItems)) {
-            return back()->withStatus('No accepted purchase order items.');
-        }
-
-        return view('purchaseOrder.checkout', compact('purchaseOrder', 'purchaseOrderItems', 'total'));
-    }
 }

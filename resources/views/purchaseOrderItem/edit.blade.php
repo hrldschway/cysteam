@@ -11,19 +11,25 @@
                     <h3 class="card-title"> Edit Purchase Order Item </h3>
                 </div>
 
-                <!--begin::Form-->
-                <form method="POST" action="{{ route('purchaseOrderItems.update', ['purchaseOrder' => $purchaseOrder->id, 'purchaseOrderItem' => $purchaseOrderItem->id]) }}">
-                    @csrf
-                    
-                    @method('PUT')
-                    
-                    @include('purchaseOrderItem._form')
+                <div class="card-body">
+                    <!--begin::Form-->
+                    <form method="POST" action="{{ route('purchaseOrderItems.update', ['purchaseOrder' => $purchaseOrder->id, 'purchaseOrderItem' => $purchaseOrderItem->id]) }}">
+                        @csrf
+                        
+                        @method('PUT')
+                        
+                        @include('purchaseOrderItem._form')
 
-                    <div class="card-footer">
-                        <button type="submit" class="btn btn-primary mr-2">Update</button>
-                    </div>
-                </form>
-                <!--end::Form-->
+                        <div class="form-group row mb-0">
+                            <div class="col-md-6 offset-md-4 d-flex justify-content-end">
+                                <button type="submit" class="btn btn-primary">
+                                    Update
+                                </button>
+                            </div>
+                        </div>
+                    </form>
+                    <!--end::Form-->
+                </div>
 
             </div>
             <!--end::Card-->

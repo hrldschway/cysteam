@@ -42,6 +42,15 @@
                                     {{ $shelve->name }} 
                                 </td>
                             </tr>
+                            
+                            <tr>
+                                <td style="width: 25%;">
+                                    <span class="text-muted"> Documents: </span>
+                                </td>
+                                <td>
+                                    <a href="{{ route('medias.show', ['shelves', $shelve->id]) }}" class="btn-link"> View Supporting Documents </a>
+                                </td>
+                            </tr>
                         </tbody>
 
                     </table>

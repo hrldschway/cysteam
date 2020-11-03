@@ -62,6 +62,24 @@
 </div>
 {{-- Item Price --}}
 
+<div class="form-group row">
+    <label for="origin" class="col-md-4 col-form-label text-md-right">Costing Method:</label>
+
+    <div class="col-md-6">
+        <select name="costing_method" class="form-control" id="origin">
+            @foreach ($costingMethods as $costingMethod)
+                <option value="{{ $costingMethod }}" {{ (isset($medicine) && $medicine->costing_method == $costingMethod ? 'selected' : null) }}>{{ ucwords($costingMethod) }}</option>
+            @endforeach
+        </select>
+
+        @error('origin')
+            <span class="invalid-feedback ml-4" role="alert">
+                <strong>{{ $message }}</strong>
+            </span>
+        @enderror
+    </div>
+</div>
+
 {{-- Is Prescribed --}}
 <div class="form-group row">
     <div class="col-md-6 offset-md-4">

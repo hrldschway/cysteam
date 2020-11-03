@@ -4,10 +4,11 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Optix\Media\HasMedia;
 
 class Shelve extends Model
 {
-    use HasFactory;
+    use HasFactory, HasMedia;
 
     /**
      * Set the fillable columns.
@@ -44,4 +45,8 @@ class Shelve extends Model
         return $query->where('name', 'LIKE', '%' . $searchQuery . '%');
     }
 
+    public function medias()
+    {
+        return $this->morphToMany(Media::class, 'mediable');
+    }
 }

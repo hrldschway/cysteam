@@ -20,7 +20,7 @@ class SupplierController extends Controller
      */
     public function index(Request $request)
     {
-        $suppliers = Supplier::searchSuppliers($request->get('searchSupplier'))->paginate(15);
+        $suppliers = Supplier::suppliers($request->get('searchSupplier'))->paginate(15);
 
         $suppliers->appends(['searchSupplier' => $request->get('searchSupplier')]);
 
@@ -67,11 +67,7 @@ class SupplierController extends Controller
 
         $supplierItems->appends(['searchSupplierItem' => $request->get('searchSupplierItem')]);
 
-        $purchaseOrders = $supplier->purchaseOrders($request->get('searchPurchaseOrder'))->paginate(15);
-
-        $purchaseOrders->appends(['searchPurchaseOrder' => $request->get('searchPurchaseOrder')]);
-
-        return view('supplier.show', compact('supplier', 'supplierItems', 'purchaseOrders'));
+        return view('supplier.show', compact('supplier', 'supplierItems'));
     }
 
     /**

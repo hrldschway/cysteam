@@ -2,20 +2,21 @@
 
 namespace App\Rules;
 
-use App\Models\PurchaseOrder;
+use App\Models\PurchaseRequest;
 use Illuminate\Contracts\Validation\Rule;
 
 class MedicineUnique implements Rule
 {
-    public $purchaseOrder;
+    public $purchaseRequest;
+
     /**
      * Create a new rule instance.
      *
      * @return void
      */
-    public function __construct(PurchaseOrder $purchaseOrder)
+    public function __construct(PurchaseRequest $purchaseRequest)
     {
-        $this->purchaseOrder =  $purchaseOrder;
+        $this->purchaseRequest =  $purchaseRequest;
     }
 
     /**
@@ -27,8 +28,8 @@ class MedicineUnique implements Rule
      */
     public function passes($attribute, $value)
     {
-        return $this->purchaseOrder->purchaseOrderItems()
-            ->where('medicine_id', $value)->count() === 0;
+        return $this->purchaseRequest->purchaseRequestItems()
+            ->where('medicine_id', $value)->where('supplier_id', request()->get('supplier_id'))->count() === 0;
     }
 
     /**

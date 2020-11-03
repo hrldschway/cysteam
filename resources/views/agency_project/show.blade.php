@@ -116,6 +116,15 @@
                                     {{ $agencyProject->due_date}} 
                                 </td>
                             </tr>
+
+                            <tr>
+                                <td style="width: 25%;">
+                                    <span class="text-muted"> Documents: </span>
+                                </td>
+                                <td>
+                                    <a href="{{ route('medias.show', ['agencyProjects', $agencyProject->id]) }}" class="btn-link"> View Supporting Documents </a>
+                                </td>
+                            </tr>
                         </tbody>
 
                     </table>
@@ -126,19 +135,5 @@
     </div>
 </div>
 <!--end::Card-->
-
-{{-- Purchase Order Items Table --}}
-<x-items-table 
-    :items="$purchaseOrders" 
-    :modelName="'PurchaseOrder'" 
-    :columns="['name', 'description', 'state']" 
-    :header="[
-        'routeName' => 'agencyProjects.attachPurchaseOrderForm', 
-        'routeParameters' => $agencyProject->id, 
-        'routeText' => 'Attach Purchase Order']" 
-    :actionLinks="['show']" 
-    :detachParameters="[$agencyProject->id]" 
-/>
-{{-- Purchase Order Items Table --}}
 
 @endsection
