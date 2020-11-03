@@ -75,8 +75,21 @@ $(function () {
         }, 1500);
     });
 
+    $(document).on('keyup', '.jquery-cash', function () {
+        var total_payable = parseFloat($('.jquery-payable').text());
+        var cash = parseFloat($('#cash').val());
+        var change = cash - total_payable;
+        console.log('change', cash, total_payable);
+        $('.jquery-change').html(change);
+    });
+
     $(document).on('click', '.jquery-cart-item-remove', function () {
         cartItemRemove($(this));
+    });
+
+    $(document).on('click', '.jquery-checkout', function () {
+        console.log($(this).data('route'));
+        checkout($(this));
     });
 
     $(document).on('click', '.jquery-add-to-cart', function (event) {
@@ -85,6 +98,31 @@ $(function () {
         addToCart($(this));
     });
 });
+
+
+function checkout(__this)
+{   
+    $.ajax({
+        url: __this.data('route'),
+        type: 'POST',
+        data: {
+            payment_type: $('#paymentType').val(),
+            cash: $('#cash').val()
+        },
+        beforeSend: function(){
+            __this.html('<i class="spinner-border spinner-border-sm mr-2"></i>').prop( "disabled", true );
+        },
+        success:function(html) {
+            console.log(html);
+        },
+        complete:function(){
+            __this.html('Checkout').prop( "disabled", false );
+        },
+        error: function (error) {
+            console.log('this is the error', error);
+        },
+    });
+}
 
 function addToCart(__this)
 {   

@@ -66,6 +66,8 @@ class CartController extends Controller
         $cart->gross_sales = $vatable_sales + ($vatable_sales * 0.12);
         $cart->vatable_sales = $vatable_sales;
         $cart->vat_amount = $vatable_sales * 0.12;
+
+        return "success";
     }
 
     public function addToCart(Request $request, Medicine $medicine)
