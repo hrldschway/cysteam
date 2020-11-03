@@ -116,7 +116,7 @@
     {{-- Purchase Request --}}
 
     {{-- Comments --}}
-    @if($purchaseRequest->comments->count())
+    @if($purchaseRequest->comments->isNotEmpty())
         <div class="col-lg-12">
             <div class="card card-custom mb-10">
                 
