@@ -129,15 +129,19 @@
                                                             <div class="d-flex align-items-center">
             
                                                                 @if($loop->first)
-                                                                    <div class="symbol symbol-50 symbol-light-success">
-                                                                        <div class="symbol-label font-size-h5">
-                                                                            @if (strpos($column, ':'))
-                                                                                {{ strToUpper(substr($item->{strtok($column, ':')}->{str_replace(':', '', strrchr($column, ':'))}, 0, 3)) }}
-                                                                            @else
-                                                                                {{ strToUpper(substr($item->$column, 0, 3)) }}
-                                                                            @endif
+                                                                    @if (!empty($item->getFirstMediaUrl()))
+                                                                        <img class="img-thumbnail text-center" src="{{ $item->getFirstMediaUrl() }}" style="height: 50px" alt="">
+                                                                    @else 
+                                                                        <div class="symbol symbol-50 symbol-light-success">
+                                                                            <div class="symbol-label font-size-h5">
+                                                                                @if (strpos($column, ':'))
+                                                                                    {{ strToUpper(substr($item->{strtok($column, ':')}->{str_replace(':', '', strrchr($column, ':'))}, 0, 3)) }}
+                                                                                @else
+                                                                                    {{ strToUpper(substr($item->$column, 0, 3)) }}
+                                                                                @endif
+                                                                            </div>
                                                                         </div>
-                                                                    </div>
+                                                                    @endif
                                                                 @endif
             
                                                                 <div class="ml-3">
