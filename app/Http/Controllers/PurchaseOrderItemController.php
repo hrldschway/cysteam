@@ -148,6 +148,25 @@ class PurchaseOrderItemController extends Controller
     }
 
     /**
+     * Store the related comment to the database.
+     * 
+     * @param  \Illuminate\Http\Request       $request
+     * @param  \App\Models\PurchaseOrder      $purchaseOrder
+     * @param  \App\Models\PurchaseOrderItem  $purchaseOrderItem
+     * @return \Illuminate\Http\Response
+     */
+    public function commentStore(Request $request, PurchaseOrder $purchaseOrder, PurchaseOrderItem $purchaseOrderItem)
+    {
+        // Save the comment for purchase order item.
+        $purchaseOrderItem->comments()->create([
+            'comment' => $request->get('comment'),
+            'user_id' => $request->user()->id,
+        ]);
+
+        return redirect()->route('purchaseOrderItems.show', [$purchaseOrder, $purchaseOrderItem])->withStatus('Purchase order item comment was added.');
+    }
+
+    /**
      * Change the purchase order item state to 'Pending'
      * 
      * @param  \Illuminate\Http\Request       $request
