@@ -31,8 +31,8 @@ class InventoryFactory extends Factory
         $states = array_values(InventoryState::asArray());
 
         return [
-            'medicine_id' => Medicine::factory(),
-            'user_id' => User::factory(),
+            'medicine_id' => Medicine::all()->random()->id,
+            'user_id' => User::all()->random()->id,
             'purchase_price' => $this->faker->numberBetween(100, 10000),
             'cost_price' => $this->faker->numberBetween(100, 10000),
             'quantity' => $this->faker->numberBetween(100, 1000),
