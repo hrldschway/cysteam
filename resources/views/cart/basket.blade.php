@@ -15,7 +15,7 @@
             <div class="col-xs-12">
                 <select class="form-control jquery-select2-customer" name="param">
 
-                    @if (is_null($cart->customer_id))
+                    @if (!$cart->customer_id)
                     <option value=""></option>
                     @endif
 
@@ -83,7 +83,7 @@
                     <tr>
                         <td></td>
                         <td class="font-weight-bolder font-size-h4 text-right">Subtotal</td>
-                        <td class="font-weight-bolder font-size-h4 text-right">₱{{ number_format($subTotal, 2) }}</td>
+                        <td class="font-weight-bolder font-size-h4 text-right">₱{{ number_format($subTotal + ($subTotal * 0.12), 2) }}</td>
                         <td></td>
                     </tr>
                     <tr>
@@ -95,14 +95,14 @@
                                     </div>
                                     <div class="col-md-7">
                                         <div class="input-group">
-                                            <input type="text" class="form-control jquery-discount" placeholder="Add discount" value="{{ number_format($cart->discount,2) }}">
+                                            <input type="text" class="form-control jquery-discount" placeholder="Add discount" value="{{ number_format($cart->discount, 2) }}">
                                         </div>
                                     </div>
                                 </div>
                             </form>
                         </td>
                         <td colspan="2" class="border-0 text-right pt-10">
-                            <a href="#" class="btn btn-success font-weight-bolder px-8">Submit</a>
+                            <button class="btn btn-success font-weight-bolder px-8 jquery-open-checkout-modal" data-toggle="modal" data-target="#checkoutModal" data-route="{{ route('cart.checkout', $cart->id) }}">Check Out</button>
                         </td>
                     </tr>
                 </tbody>
@@ -112,4 +112,47 @@
         @endif
     </div>
     <!--end::Body-->
+</div>
+
+
+
+<div class="modal fade" id="checkoutModal" data-backdrop="static" tabindex="-1" role="dialog" aria-labelledby="staticBackdrop" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="exampleModalLabel">Checkout</h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <i aria-hidden="true" class="ki ki-close"></i>
+                </button>
+            </div>
+            <div class="modal-body jquery-modal-body">
+                <div class="form-group">
+                    <label for="paymentType">Payment Type <span class="text-danger">*</span></label>
+                    <select class="form-control" id="paymentType" name="payment_type">
+                        <option value="Cash">Cash</option>
+                        <option value="Credit">Credit</option>
+                    </select>
+                </div>
+                
+                <div class="form-group cash-form-wrapper">
+                    <label>Cash Received <span class="text-danger">*</span></label>
+                    <input type="text" class="form-control jquery-cash" id="cash" name="cash" placeholder="Enter cash received" value=""/>
+                </div>
+                
+                <div class="form-group">
+                    <label>Total Payment</label>
+                    <p class="form-control-plaintext font-weight-bold p-0">Php <span class="jquery-payable">00.00</span></p>
+                </div>
+                
+                <div class="form-group cash-form-wrapper">
+                    <label>Change</label>
+                    <p class="form-control-plaintext font-weight-bold p-0">Php <span class="jquery-change">00.00</span></p>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-light-primary font-weight-bold" data-dismiss="modal">Close</button>
+                <button type="button" class="btn btn-primary font-weight-bold jquery-checkout" data-route="{{ route('cart.charge', $cart->id) }}">Charge</button>
+            </div>
+        </div>
+    </div>
 </div>
