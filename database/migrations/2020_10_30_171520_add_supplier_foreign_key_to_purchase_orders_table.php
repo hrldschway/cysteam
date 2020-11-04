@@ -27,6 +27,7 @@ class AddSupplierForeignKeyToPurchaseOrdersTable extends Migration
     public function down()
     {
         Schema::table('purchase_orders', function (Blueprint $table) {
+            $table->dropForeign(['supplier_id']);
             $table->dropColumn('supplier_id');
         });
     }

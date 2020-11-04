@@ -14,6 +14,7 @@ class RemoveSupplierForeignKeyToPurchaseOrderItemsTable extends Migration
     public function up()
     {
         Schema::table('purchase_order_items', function (Blueprint $table) {
+            $table->dropForeign(['supplier_id']);
             $table->dropColumn('supplier_id');
         });
     }
