@@ -14,10 +14,26 @@ class DatabaseSeeder extends Seeder
     public function run()
     {
         $this->call([
-            LabelSeeder::class,
+            UserSeeder::class,
+            WaybillSeeder::class,
+            SupplierSeeder::class,
             ShelveSeeder::class,
+            MunicipalitySeeder::class,
+            MedicineSeeder::class,
+            MedicineSupplierSeeder::class,
+            ManufacturerSeeder::class,
+            ManufacturerMedicineSeeder::class,
+            LotSeeder::class,
+            LabelSeeder::class,
+            LabelMedicineSeeder::class,
+            InventorySeeder::class,
+            InventoryWaybillSeeder::class,
+            InventoryShelveSeeder::class,
+            InventoryLotSeeder::class,
+            ExpenseSeeder::class,
+            CustomerSeeder::class,
+            AgencySeeder::class,
+            AgencyProjectSeeder::class,
         ]);
-
-        // User::factory(10)->create();
     }
 }
