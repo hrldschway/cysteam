@@ -28,7 +28,7 @@ class AgencyProjectFactory extends Factory
         $states = array_values(ProjectState::asArray());
 
         return [
-            'agency_id' => Agency::factory(),
+            'agency_id' => Agency::all()->random()->id,
             'name' => $this->faker->unique()->text(16),
             'contact_person' => $this->faker->unique()->name,
             'contact_number' => $this->faker->unique()->phoneNumber,
