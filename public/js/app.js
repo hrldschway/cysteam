@@ -19427,6 +19427,13 @@ $(function () {
   });
   $('.jquery-select2-customer').on('select2:clear', function (e) {
     console.log('clear event');
+  });
+  $(document).on('change', '#paymentType', function () {
+    if ($(this).val() == "Credit") {
+      $('.cash-form-wrapper').hide();
+    } else {
+      $('.cash-form-wrapper').show();
+    }
   }); // AJAX
 
   $.ajaxSetup({
@@ -19468,15 +19475,21 @@ $(function () {
   $(document).on('keyup', '.jquery-cash', function () {
     var total_payable = parseFloat($('.jquery-payable').text());
     var cash = parseFloat($('#cash').val());
-    var change = cash - total_payable;
-    console.log('change', cash, total_payable);
-    $('.jquery-change').html(change);
+
+    if (cash) {
+      var change = parseFloat(cash - total_payable).toFixed(2);
+      $('.jquery-change').html(change);
+    } else {
+      $('.jquery-change').html('00.00');
+    }
   });
   $(document).on('click', '.jquery-cart-item-remove', function () {
     cartItemRemove($(this));
   });
+  $(document).on('click', '.jquery-open-checkout-modal', function () {
+    getCart($(this));
+  });
   $(document).on('click', '.jquery-checkout', function () {
-    console.log($(this).data('route'));
     checkout($(this));
   });
   $(document).on('click', '.jquery-add-to-cart', function (event) {
@@ -19485,27 +19498,72 @@ $(function () {
   });
 });
 
-function checkout(__this) {
-  $.ajax({
-    url: __this.data('route'),
-    type: 'POST',
-    data: {
-      payment_type: $('#paymentType').val(),
-      cash: $('#cash').val()
-    },
-    beforeSend: function beforeSend() {
-      __this.html('<i class="spinner-border spinner-border-sm mr-2"></i>').prop("disabled", true);
-    },
-    success: function success(html) {
-      console.log(html);
-    },
-    complete: function complete() {
-      __this.html('Checkout').prop("disabled", false);
-    },
-    error: function error(_error) {
-      console.log('this is the error', _error);
-    }
+function getCart(__this) {
+  var jqxhr = $.getJSON(__this.data('route'), function (data) {
+    $('.jquery-payable').html(data.gross_sales);
+  }).done(function () {
+    console.log("second success");
+  }).fail(function () {
+    console.log("error");
+  }).always(function () {
+    console.log("complete");
   });
+}
+
+function checkout(__this) {
+  if ($('#paymentType').val() == "Credit") {
+    $('#cash').val('');
+
+    if ($('.jquery-select2-customer').val().length <= 0) {
+      Swal.fire('Please add customer to this basket.');
+      return;
+    }
+  }
+
+  if ($('#paymentType').val() == "Cash") {
+    if (parseFloat($('.jquery-payable').text()) > parseFloat($('#cash').val()) || $('#cash').val().length <= 0) {
+      Swal.fire('Cash must greater than or equal to payable.');
+      return;
+    }
+  }
+
+  setTimeout(function () {
+    $.ajax({
+      url: __this.data('route'),
+      type: 'POST',
+      data: {
+        payment_type: $('#paymentType').val(),
+        cash: $('#cash').val()
+      },
+      beforeSend: function beforeSend() {
+        __this.html('<i class="spinner-border spinner-border-sm mr-2"></i>').prop("disabled", true);
+      },
+      success: function success(html) {
+        $('#cash').val('');
+        Swal.fire({
+          title: "Success",
+          text: "Page will refresh in 3 seconds",
+          icon: "success",
+          buttonsStyling: false,
+          confirmButtonText: "Close",
+          customClass: {
+            confirmButton: "btn btn-success"
+          },
+          timer: 3000
+        }).then(function (result) {
+          if (result.value || result.dismiss === "timer") {
+            location.reload();
+          }
+        });
+      },
+      complete: function complete() {
+        __this.html('Checkout').prop("disabled", false);
+      },
+      error: function error(_error) {
+        Swal.fire('Something went wrong. Please try again or contact your system administrator.');
+      }
+    });
+  }, 300);
 }
 
 function addToCart(__this) {

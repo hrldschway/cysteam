@@ -83,7 +83,7 @@
                     <tr>
                         <td></td>
                         <td class="font-weight-bolder font-size-h4 text-right">Subtotal</td>
-                        <td class="font-weight-bolder font-size-h4 text-right">₱{{ number_format($subTotal, 2) }}</td>
+                        <td class="font-weight-bolder font-size-h4 text-right">₱{{ number_format($subTotal + ($subTotal * 0.12), 2) }}</td>
                         <td></td>
                     </tr>
                     <tr>
@@ -102,7 +102,7 @@
                             </form>
                         </td>
                         <td colspan="2" class="border-0 text-right pt-10">
-                            <button class="btn btn-success font-weight-bolder px-8" data-toggle="modal" data-target="#checkoutModal">Check Out</button>
+                            <button class="btn btn-success font-weight-bolder px-8 jquery-open-checkout-modal" data-toggle="modal" data-target="#checkoutModal" data-route="{{ route('cart.checkout', $cart->id) }}">Check Out</button>
                         </td>
                     </tr>
                 </tbody>
@@ -125,26 +125,26 @@
                     <i aria-hidden="true" class="ki ki-close"></i>
                 </button>
             </div>
-            <div class="modal-body">
+            <div class="modal-body jquery-modal-body">
                 <div class="form-group">
                     <label for="paymentType">Payment Type <span class="text-danger">*</span></label>
                     <select class="form-control" id="paymentType" name="payment_type">
-                        <option>Cash</option>
-                        <option>Credit</option>
+                        <option value="Cash">Cash</option>
+                        <option value="Credit">Credit</option>
                     </select>
                 </div>
-
-                <div class="form-group">
+                
+                <div class="form-group cash-form-wrapper">
                     <label>Cash Received <span class="text-danger">*</span></label>
-                    <input type="text" class="form-control jquery-cash" id="cash" name="cash" placeholder="Enter cash received"/>
+                    <input type="text" class="form-control jquery-cash" id="cash" name="cash" placeholder="Enter cash received" value=""/>
                 </div>
-
+                
                 <div class="form-group">
                     <label>Total Payment</label>
-                    <p class="form-control-plaintext font-weight-bold p-0">Php <span class="jquery-payable">{{ number_format(($subTotal -  $cart->discount), 2) }}</span></p>
+                    <p class="form-control-plaintext font-weight-bold p-0">Php <span class="jquery-payable">00.00</span></p>
                 </div>
-
-                <div class="form-group">
+                
+                <div class="form-group cash-form-wrapper">
                     <label>Change</label>
                     <p class="form-control-plaintext font-weight-bold p-0">Php <span class="jquery-change">00.00</span></p>
                 </div>

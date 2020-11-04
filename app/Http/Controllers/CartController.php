@@ -25,9 +25,20 @@ class CartController extends Controller
 
     public function checkout(Request $request, Cart $cart)
     {
-        $customers = Customer::all();
-        
-        return view('cart.checkout', compact('cart', 'customers'));
+        $vatable_sales = 0;
+        foreach ($cart->cartItems as $cartItem) {
+            $vatable_sales = $vatable_sales + ($cartItem->quantity * $cartItem->medicine->item_price);
+        }
+
+        $gross_sales = $vatable_sales + ($vatable_sales * 0.12);
+        $vatable_sales = $vatable_sales;
+        $vat_amount = $vatable_sales * 0.12;
+        return response()->json([
+            'cart' => $cart,
+            'gross_sales' => $gross_sales,
+            'vatable_sales' => $vatable_sales,
+            'vat_amount' => $vat_amount
+            ]);
     }
 
     public function charge(Request $request, Cart $cart)
@@ -66,8 +77,16 @@ class CartController extends Controller
         $cart->gross_sales = $vatable_sales + ($vatable_sales * 0.12);
         $cart->vatable_sales = $vatable_sales;
         $cart->vat_amount = $vatable_sales * 0.12;
+        $cart->cash = $request->cash;
+        $cart->change = $request->cash - $cart->gross_sales;
+        $cart->payment_type = $request->payment_type;
+        $cart->state = CartState::COMPLETED;
 
-        return "success";
+        $cart->save();
+
+        return response()->json([
+            'message' => 'success'
+            ]);
     }
 
     public function addToCart(Request $request, Medicine $medicine)
@@ -147,6 +166,11 @@ class CartController extends Controller
         $customers = Customer::all();
 
         $cart = Cart::with(['cartItems.medicine'])->where('user_id', $request->user()->id)->where('state', CartState::DRAFT)->first();
+
+        if (!$cart) {
+            $cart = new Cart;
+            $cart->user()->associate($request->user())->save();
+        }
 
         return [
             'cart' => $cart,
