@@ -23,7 +23,7 @@ class AgencyFactory extends Factory
     public function definition()
     {
         return [
-            'municipality_id' => Municipality::factory(),
+            'municipality_id' => Municipality::all()->random()->id,
             'name' => $this->faker->unique()->company,
             'address' => $this->faker->unique()->address
         ];
