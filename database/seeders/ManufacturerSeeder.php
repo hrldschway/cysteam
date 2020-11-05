@@ -14,6 +14,6 @@ class ManufacturerSeeder extends Seeder
      */
     public function run()
     {
-        Manufacturer::factory()->times(5)->create();
+        Manufacturer::factory()->times(20)->create();
     }
 }
