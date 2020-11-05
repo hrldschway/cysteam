@@ -3,69 +3,85 @@
 @section('title', 'Show Purchase Order')
 
 @section('content')
-<div class="card card-custom mb-10">
-    <div class="card-header flex-wrap">
-        <div class="card-title">
-            <h3 class="card-label">
-                Purchase Order Info
-            </h3>
-        </div>
+
+<div class="row">
+    <div class="col-md-12">
+        @if($purchaseOrder->state == $purchaseOrderStates['SEND_TO_SUPPLIER'])
+            <form action="{{ route('purchaseOrders.inProgress', $purchaseOrder->id) }}" method="POST">
+                @csrf
+
+                <button class="btn btn-primary font-weight-bolder m-2 mr-5 float-right" type="submit">
+                    <i class="icon-xl la la-clock-o"></i> In Progress
+                </button>
+            </form>
+        @endif
     </div>
-    <div class="card-body">
-        <div class="dataTables_wrapper dt-bootstrap4 no-footer">
-            <div class="row">
-                <div class="col-sm-12">
-                    <!--begin: Datatable-->
-                    <table class="table table-separate table-head-custom table-checkable dataTable no-footer dtr-inline text-left border-bottom">
-                        <tbody>
-                            <tr>
-                                <td style="width: 25%;">
-                                    <span class="text-muted"> Name</span>
-                                </td>
-                                <td>
-                                    {{ $purchaseOrder->name }}
-                                </td>
-                            </tr>
 
-                            <tr>
-                                <td style="width: 25%;">
-                                    <span class="text-muted"> Description</span>
-                                </td>
-                                <td>
-                                    {{ $purchaseOrder->description }}
-                                </td>
-                            </tr>
+    <div class="col-md-12">
+        <div class="card card-custom mb-10">
+            <div class="card-header flex-wrap">
+                <div class="card-title">
+                    <h3 class="card-label">
+                        Purchase Order Info
+                    </h3>
+                </div>
+            </div>
+            <div class="card-body">
+                <div class="dataTables_wrapper dt-bootstrap4 no-footer">
+                    <div class="row">
+                        <div class="col-sm-12">
 
-                            <tr>
-                                <td style="width: 25%;">
-                                    <span class="text-muted"> State</span>
-                                </td>
-                                <td>
-                                    {{ $purchaseOrder->state }}
-                                </td>
-                            </tr>
+                            <table class="table table-separate table-head-custom table-checkable dataTable no-footer dtr-inline text-left border-bottom">
+                                <tbody>
+                                    <tr>
+                                        <td style="width: 25%;">
+                                            <span class="text-muted"> Name</span>
+                                        </td>
+                                        <td>
+                                            {{ $purchaseOrder->name }}
+                                        </td>
+                                    </tr>
 
-                            @isset($purchaseOrder->purchaseRequest)
-                                <tr>
-                                    <td style="width: 25%;">
-                                        <span class="text-muted"> Purchase Request</span>
-                                    </td>
-                                    <td>
-                                        <a href="{{ route('purchaseRequests.show', $purchaseOrder->purchaseRequest->id) }}">{{ $purchaseOrder->purchaseRequest->name }}</a>
-                                    </td>
-                                </tr>
-                            @endisset
+                                    <tr>
+                                        <td style="width: 25%;">
+                                            <span class="text-muted"> Description</span>
+                                        </td>
+                                        <td>
+                                            {{ $purchaseOrder->description }}
+                                        </td>
+                                    </tr>
 
-                        </tbody>
+                                    <tr>
+                                        <td style="width: 25%;">
+                                            <span class="text-muted"> State</span>
+                                        </td>
+                                        <td>
+                                            {{ $purchaseOrder->state }}
+                                        </td>
+                                    </tr>
 
-                    </table>
-                    <!--end: Datatable-->
+                                    @isset($purchaseOrder->purchaseRequest)
+                                        <tr>
+                                            <td style="width: 25%;">
+                                                <span class="text-muted"> Purchase Request</span>
+                                            </td>
+                                            <td>
+                                                <a href="{{ route('purchaseRequests.show', $purchaseOrder->purchaseRequest->id) }}">{{ $purchaseOrder->purchaseRequest->name }}</a>
+                                            </td>
+                                        </tr>
+                                    @endisset
+
+                                </tbody>
+
+                            </table>
+
+                        </div>
+                    </div>
                 </div>
             </div>
         </div>
     </div>
 </div>
-<!--end::Card-->
 
 {{-- Purchase Order Items table --}}
 <div class="card card-custom mb-10">
@@ -129,13 +145,19 @@
                                     </td>
                                     <td>{{ $purchaseOrderItem->quantity }}</td>
                                     <td>{{ $purchaseOrderItem->price }}</td>
-                                    <td>{{ $purchaseOrderItem->remarks_count }}</td>
+                                    <td>
+                                        <a class="btn btn-sm btn-clean text-primary" href="{{ route('purchaseOrderItems.comment', [$purchaseOrder->id, $purchaseOrderItem->id]) }}">
+                                            {{ $purchaseOrderItem->remarks_count }}
+                                        </a>
+                                    </td>
                                     <td>{{ $purchaseOrderItem->state }}</td>
                                     <td class="text-right">
                                         @if($purchaseOrderItem->state != $purchaseOrderItemStates['COMPLETED'])
-                                            <a class="btn btn-sm btn-clean" href="{{ route('purchaseOrderItems.comment', [$purchaseOrder->id, $purchaseOrderItem->id]) }}">
-                                                <i class="la la-clock"></i>
-                                            </a>
+                                            @if($purchaseOrderItem->state != $purchaseOrderItemStates['PENDING'])
+                                                <a class="btn btn-sm btn-clean" href="{{ route('purchaseOrderItems.comment', [$purchaseOrder->id, $purchaseOrderItem->id]) }}">
+                                                    <i class="la la-clock"></i>
+                                                </a>
+                                            @endif
 
                                             <form class="d-inline" action="{{ route('purchaseOrderItems.completed', [$purchaseOrder->id, $purchaseOrderItem->id]) }}" method="post">
                                                 @csrf
