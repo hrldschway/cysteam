@@ -14,6 +14,6 @@ class WaybillSeeder extends Seeder
      */
     public function run()
     {
-        Waybill::factory()->times(5)->create();
+        Waybill::factory()->times(20)->create();
     }
 }
