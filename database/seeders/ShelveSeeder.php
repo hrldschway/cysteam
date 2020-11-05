@@ -14,6 +14,6 @@ class ShelveSeeder extends Seeder
      */
     public function run()
     {
-        Shelve::factory()->times(5)->create();
+        Shelve::factory()->times(20)->create();
     }
 }
