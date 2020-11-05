@@ -49,4 +49,19 @@ class PurchaseOrderController extends Controller
         return view('purchase_orders.show', compact('purchaseOrder', 'purchaseOrderItems'));
     }
 
+    /**
+     * Set the state of purchase order to IN_PROGRESS
+     *
+     * @param PurchaseOrder $purchaseOrder
+     * @return void
+     */
+    public function inProgress(PurchaseOrder $purchaseOrder)
+    {
+        $purchaseOrder->state = PurchaseOrderState::getValue('IN_PROGRESS');
+
+        $purchaseOrder->save();
+
+        return redirect()->route('purchaseOrders.show', compact('purchaseOrder'))->withStatus('Purchase order was set to In Progress.');
+    }
+
 }
