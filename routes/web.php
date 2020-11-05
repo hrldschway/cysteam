@@ -49,7 +49,7 @@ Route::group(['middleware' => ['auth']], function () {
 
     /**
      * Routes for municipalities.
-     * 
+     *
      * @return route
      */
     Route::name('municipalities.')->group(function () {
@@ -67,7 +67,7 @@ Route::group(['middleware' => ['auth']], function () {
 
     /**
      * Routes for medicines.
-     * 
+     *
      * @return route
      */
     Route::name('medicines.')->group(function () {
@@ -94,7 +94,7 @@ Route::group(['middleware' => ['auth']], function () {
 
     /**
      * Routes for shelves.
-     * 
+     *
      * @return route
      */
     Route::name('shelves.')->group(function () {
@@ -115,7 +115,7 @@ Route::group(['middleware' => ['auth']], function () {
 
     /**
      * Routes of manufacturers.
-     * 
+     *
      * @return route
      */
     Route::name('manufacturers.')->group(function () {
@@ -136,7 +136,7 @@ Route::group(['middleware' => ['auth']], function () {
 
     /**
      * Routes for customers.
-     * 
+     *
      * @return route
      */
     Route::name('customers.')->group(function () {
@@ -156,7 +156,7 @@ Route::group(['middleware' => ['auth']], function () {
 
     /**
      * Routes for suppliers.
-     * 
+     *
      * @return route
      */
     Route::name('suppliers.')->group(function () {
@@ -177,7 +177,7 @@ Route::group(['middleware' => ['auth']], function () {
 
     /**
      * Routes for agencies.
-     * 
+     *
      * @return route
      */
     Route::name('agencies.')->group(function () {
@@ -195,7 +195,7 @@ Route::group(['middleware' => ['auth']], function () {
 
     /**
      * Routes for inventories.
-     * 
+     *
      * @return route
      */
     Route::name('inventories.')->group(function () {
@@ -223,7 +223,7 @@ Route::group(['middleware' => ['auth']], function () {
 
     /**
      * Routes for lots.
-     * 
+     *
      * @return route
      */
     Route::name('lots.')->group(function () {
@@ -241,7 +241,7 @@ Route::group(['middleware' => ['auth']], function () {
 
     /**
      * Routes for supplier items.
-     * 
+     *
      * @return route
      */
     Route::name('supplierItems.')->group(function () {
@@ -258,7 +258,7 @@ Route::group(['middleware' => ['auth']], function () {
 
     /**
      * Routes for purchase requests.
-     * 
+     *
      * @return route
      */
     Route::name('purchaseRequests.')->group(function () {
@@ -281,7 +281,7 @@ Route::group(['middleware' => ['auth']], function () {
 
     /**
      * Routes for purchase request items.
-     * 
+     *
      * @return route
      */
     Route::name('purchaseRequestItems.')->group(function () {
@@ -298,7 +298,7 @@ Route::group(['middleware' => ['auth']], function () {
 
     /**
      * Routes for purchase orders.
-     * 
+     *
      * @return route
      */
     Route::name('purchaseOrders.')->group(function () {
@@ -310,6 +310,8 @@ Route::group(['middleware' => ['auth']], function () {
         Route::get('purchase-orders/{purchaseOrder}/checkout', [PurchaseOrderController::class, 'checkout'])->name('checkout');
 
         Route::post('purchase-orders', [PurchaseOrderController::class, 'store'])->name('store');
+        Route::post('purchase-orders/in-progress/{purchaseOrder}', [PurchaseOrderController::class, 'inProgress'])->name('inProgress');
+
 
         Route::put('purchase-orders/{purchaseOrder}', [PurchaseOrderController::class, 'update'])->name('update');
 
@@ -318,7 +320,7 @@ Route::group(['middleware' => ['auth']], function () {
 
     /**
      * Routes for purchase order items.
-     * 
+     *
      * @return route
      */
     Route::name('purchaseOrderItems.')->group(function () {
@@ -339,7 +341,7 @@ Route::group(['middleware' => ['auth']], function () {
 
     /**
      * Routes for labels.
-     * 
+     *
      * @return route
      */
     Route::name('labels.')->group(function () {
@@ -360,7 +362,7 @@ Route::group(['middleware' => ['auth']], function () {
 
     /**
      * Routes for waybills.
-     * 
+     *
      * @return route
      */
     Route::name('waybills.')->group(function () {
@@ -378,7 +380,7 @@ Route::group(['middleware' => ['auth']], function () {
 
     /**
      * Routes for agency projects.
-     * 
+     *
      * @return route
      */
     Route::name('agencyProjects.')->group(function () {
@@ -401,7 +403,7 @@ Route::group(['middleware' => ['auth']], function () {
 
     /**
      * Routes for packages
-     * 
+     *
      * @return route
      */
     Route::name('packages.')->group(function () {
@@ -419,7 +421,7 @@ Route::group(['middleware' => ['auth']], function () {
 
     /**
      * Routes for point of sale
-     * 
+     *
      * @return route
      */
     Route::name('pos.')->group(function () {
@@ -436,7 +438,7 @@ Route::group(['middleware' => ['auth']], function () {
 
     /**
      * Routes for expense categories
-     * 
+     *
      * @return route
      */
     Route::name('expenseCategories.')->group(function () {
@@ -454,7 +456,7 @@ Route::group(['middleware' => ['auth']], function () {
 
     /**
      * Routes for expenses
-     * 
+     *
      * @return route
      */
     Route::name('expenses.')->group(function () {
@@ -472,7 +474,7 @@ Route::group(['middleware' => ['auth']], function () {
 
     /**
      * Routes for users
-     * 
+     *
      * @return route
      */
     Route::name('users.')->group(function () {
@@ -493,7 +495,7 @@ Route::group(['middleware' => ['auth']], function () {
 
     /**
      * Routes for roles
-     * 
+     *
      * @return route
      */
     Route::name('roles.')->group(function () {
