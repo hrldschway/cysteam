@@ -14,6 +14,6 @@ class MedicineSeeder extends Seeder
      */
     public function run()
     {
-        Medicine::factory()->times(5)->create();
+        Medicine::factory()->times(20)->create();
     }
 }
