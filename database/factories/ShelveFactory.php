@@ -22,10 +22,8 @@ class ShelveFactory extends Factory
      */
     public function definition()
     {
-        $shelves = ['Unit A', 'Unit B', 'Unit C', 'Unit D', 'Unit E'];
-
         return [
-            'name' => $this->faker->unique()->randomElement($shelves)
+            'name' => $this->faker->unique()->numerify('SHELVE ###')
         ];
     }
 }
