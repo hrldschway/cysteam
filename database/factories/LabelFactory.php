@@ -22,10 +22,8 @@ class LabelFactory extends Factory
      */
     public function definition()
     {
-        $labels = ['Analgesics', 'Antibiotics', 'Antidepressant', 'Antipsychotic', 'Stimulant'];
-
         return [
-            'name' => $this->faker->unique()->randomElement($labels),
+            'name' => $this->faker->unique()->numerify('LABEL ###')
         ];
     }
 }
