@@ -14,6 +14,6 @@ class AgencyProjectSeeder extends Seeder
      */
     public function run()
     {
-        AgencyProject::factory()->times(5)->create();
+        AgencyProject::factory()->times(20)->create();
     }
 }
