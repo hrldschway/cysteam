@@ -14,6 +14,6 @@ class MunicipalitySeeder extends Seeder
      */
     public function run()
     {
-        Municipality::factory()->times(5)->create();
+        Municipality::factory()->times(20)->create();
     }
 }
