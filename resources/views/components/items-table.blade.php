@@ -129,9 +129,10 @@
                                                             <div class="d-flex align-items-center">
             
                                                                 @if($loop->first)
-                                                                    @if (!empty($item->getFirstMediaUrl()))
+                                                                    @if (isset($item->medias) && $item->medias->isNotEmpty())
                                                                         <img class="img-thumbnail text-center" src="{{ $item->getFirstMediaUrl() }}" style="height: 50px" alt="">
                                                                     @else 
+                                                                    {{-- {{ dd(isset($item->medias)) }} --}}
                                                                         <div class="symbol symbol-50 symbol-light-success">
                                                                             <div class="symbol-label font-size-h5">
                                                                                 @if (strpos($column, ':'))
