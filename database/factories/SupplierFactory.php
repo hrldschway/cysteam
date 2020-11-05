@@ -2,6 +2,7 @@
 
 namespace Database\Factories;
 
+use App\Enums\ModeOfPayment;
 use App\Models\Supplier;
 use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Support\Str;
@@ -22,7 +23,7 @@ class SupplierFactory extends Factory
      */
     public function definition()
     {
-        $modeOfPayments = ['Cash', 'Bank Transfer', 'Check', 'Credit'];
+        $modeOfPayments = array_values(ModeOfPayment::asArray());
 
         return [
             'name' => $this->faker->unique()->name,
