@@ -14,6 +14,6 @@ class LotSeeder extends Seeder
      */
     public function run()
     {
-        Lot::factory()->times(5)->create();
+        Lot::factory()->times(20)->create();
     }
 }
