@@ -14,6 +14,6 @@ class InventorySeeder extends Seeder
      */
     public function run()
     {
-        Inventory::factory()->times(5)->create();
+        Inventory::factory()->times(20)->create();
     }
 }
