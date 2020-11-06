@@ -4,10 +4,11 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Optix\Media\HasMedia;
 
 class Expense extends Model
 {
-    use HasFactory;
+    use HasFactory,HasMedia;
 
     protected $fillable = [
         'user_id',
@@ -60,5 +61,10 @@ class Expense extends Model
         }
 
         return $value;
+    }
+
+    public function medias()
+    {
+        return $this->morphToMany(Media::class, 'mediable');
     }
 }
