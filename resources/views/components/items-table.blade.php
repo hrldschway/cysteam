@@ -86,15 +86,23 @@
                                                             <div class="d-flex align-items-center">
             
                                                                 @if($loop->first)
-                                                                    <div class="symbol symbol-50 symbol-light-success">
-                                                                        <div class="symbol-label font-size-h5">
-                                                                            @if (strpos($column, ':'))
-                                                                                {{ strToUpper(substr($item->{strtok($column, ':')}->{str_replace(':', '', strrchr($column, ':'))}, 0, 3)) }}
-                                                                            @else
-                                                                                {{ strToUpper(substr($item->$column, 0, 3)) }}
-                                                                            @endif
+                                                                    @if (isset($item->medias) && $item->medias->isNotEmpty())
+                                                                        @foreach ($item->medias()->get() as $image)
+                                                                            <div class="col-md-3">
+                                                                                <img src="{{ Storage::url('/' . $image->id . '/' . $image->file_name) }}" class="img-thumbnail text-center"  style="height: 50px" alt="">
+                                                                            </div>
+                                                                        @endforeach
+                                                                    @else 
+                                                                        <div class="symbol symbol-50 symbol-light-success">
+                                                                            <div class="symbol-label font-size-h5">
+                                                                                @if (strpos($column, ':'))
+                                                                                    {{ strToUpper(substr($item->{strtok($column, ':')}->{str_replace(':', '', strrchr($column, ':'))}, 0, 3)) }}
+                                                                                @else
+                                                                                    {{ strToUpper(substr($item->$column, 0, 3)) }}
+                                                                                @endif
+                                                                            </div>
                                                                         </div>
-                                                                    </div>
+                                                                    @endif
                                                                 @endif
             
                                                                 <div class="ml-3">
@@ -132,7 +140,6 @@
                                                                     @if (isset($item->medias) && $item->medias->isNotEmpty())
                                                                         <img class="img-thumbnail text-center" src="{{ $item->getFirstMediaUrl() }}" style="height: 50px" alt="">
                                                                     @else 
-                                                                    {{-- {{ dd(isset($item->medias)) }} --}}
                                                                         <div class="symbol symbol-50 symbol-light-success">
                                                                             <div class="symbol-label font-size-h5">
                                                                                 @if (strpos($column, ':'))
