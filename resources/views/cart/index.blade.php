@@ -27,6 +27,21 @@
     <div class="col-md-7">
         <div class="card">
             <div class="card-body">
+                <div class="row justify-content-end">
+                    <div class="w-100">
+                        <form action="" method="GET">
+                            <div class="form-group">
+                                <div class="input-group">
+                                    <input type="text" class="form-control" name="searchMedicine" placeholder="Search for..."/>
+    
+                                    <div class="input-group-append">
+                                        <button class="btn btn-secondary" type="submit">Search</button>
+                                    </div>
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+                </div>
                 <div class="row">
                     @foreach ($medicines as $medicine)
                     <div class="col-md-4">
@@ -61,6 +76,11 @@
                 </div>
                 <div class="d-flex justify-content-center"></div>
             </div>
+            @if(method_exists($medicines, 'links'))
+                        <div class="d-flex justify-content-center">
+                            {{ $medicines->links() }}
+                        </div>
+            @endif
         </div>
     </div>
 
