@@ -6,6 +6,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use App\Enums\CartState;
 use BenSampo\Enum\Traits\CastsEnums;
+use App\Enums\ModeOfPayment;
 
 class Cart extends Model
 {
@@ -18,14 +19,19 @@ class Cart extends Model
      */
     protected $fillable = [
         'user_id',
-        'state'
+        'state',
+        'payment_type',
+        'cash',
+        'discount'
     ];
 
     protected $attributes = [
+        'payment_type' => ModeOfPayment::CASH,
         'state' => CartState::DRAFT
     ];
 
     protected $enumCasts = [
+        'payment_type' => ModeOfPayment::class,
         'state' => CartState::class,
     ];
 

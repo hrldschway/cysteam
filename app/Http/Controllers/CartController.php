@@ -9,6 +9,7 @@ use App\Models\Cart;
 use App\Models\CartItem;
 use Illuminate\Support\Facades\Validator;
 use App\Models\Customer;
+use App\Enums\CostingMethod;
 
 class CartController extends Controller
 {
@@ -20,6 +21,72 @@ class CartController extends Controller
         $customers = $basket['customers'];
         
         return view('cart.index', compact('medicines', 'cart', 'customers'));
+    }
+
+    public function checkout(Request $request, Cart $cart)
+    {
+        $vatable_sales = 0;
+        foreach ($cart->cartItems as $cartItem) {
+            $vatable_sales = $vatable_sales + ($cartItem->quantity * $cartItem->medicine->item_price);
+        }
+
+        $gross_sales = $vatable_sales + ($vatable_sales * 0.12);
+        $vatable_sales = $vatable_sales;
+        $vat_amount = $vatable_sales * 0.12;
+        return response()->json([
+            'cart' => $cart,
+            'gross_sales' => $gross_sales,
+            'vatable_sales' => $vatable_sales,
+            'vat_amount' => $vat_amount
+            ]);
+    }
+
+    public function charge(Request $request, Cart $cart)
+    {
+        $vatable_sales = 0;
+        foreach ($cart->cartItems as $cartItem) {
+
+            $vatable_sales = $vatable_sales + ($cartItem->quantity * $cartItem->medicine->item_price);
+
+            if ($cartItem->medicine->costing_method == CostingMethod::FIFO) {
+                $inventories = $cartItem->medicine->inventories->sortBy('created_at');
+            }else{
+                $inventories = $cartItem->medicine->inventories->sortByDesc('created_at');
+            }
+            
+            $quantity = $cartItem->quantity;
+    
+            foreach ($inventories as $inventory) {
+                if ($inventory->quantity >= $quantity) {
+                    $removeQuantity = $inventory->quantity - $quantity;
+                    $quantity = 0;
+                }else{
+                    $removeQuantity = 0;
+                    $quantity = $quantity - $inventory->quantity;
+                }
+                
+                $inventory->quantity = $removeQuantity;
+                $inventory->save();
+                
+                if ($quantity === 0) {
+                    continue;
+                }
+            }
+        }
+        
+        $cart->gross_sales = $vatable_sales + ($vatable_sales * 0.12);
+        $cart->vatable_sales = $vatable_sales;
+        $cart->vat_amount = $vatable_sales * 0.12;
+        $cart->cash = $request->cash;
+        $cart->change = $request->cash - $cart->gross_sales;
+        $cart->payment_type = $request->payment_type;
+        $cart->state = CartState::COMPLETED;
+
+        $cart->save();
+
+        return response()->json([
+            'message' => 'success'
+            ]);
     }
 
     public function addToCart(Request $request, Medicine $medicine)
@@ -99,6 +166,11 @@ class CartController extends Controller
         $customers = Customer::all();
 
         $cart = Cart::with(['cartItems.medicine'])->where('user_id', $request->user()->id)->where('state', CartState::DRAFT)->first();
+
+        if (!$cart) {
+            $cart = new Cart;
+            $cart->user()->associate($request->user())->save();
+        }
 
         return [
             'cart' => $cart,
