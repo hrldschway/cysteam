@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Enums\PurchaseOrderState;
 use App\Enums\PurchaseOrderItemState;
 use App\Enums\PurchaseRequestState;
 use App\Models\Medicine;
@@ -51,10 +52,31 @@ class PurchaseOrderItemController extends Controller
         return redirect()->route('purchaseOrders.show', compact('purchaseOrder'))->withStatus('Purchase order item was updated!');
     }
 
+    
+    /**
+     * Display the specified resource.
+     *
+     * @param  \Illuminate\Http\Request  $request
+     * @param  \App\Models\PurchaseOrder $purchaseOrder
+     * @param  \App\Models\PurchaseOrderItem $purchaseOrderItem
+     * @return \Illuminate\Http\Response
+     */
+    public function show(Request $request, PurchaseOrder $purchaseOrder, PurchaseOrderItem $purchaseOrderItem)
+    {
+        // Get the related purchase order items then paginate it.
+        $comments = $purchaseOrderItem->comments()->paginate(15, ['*'], 'commentsPage');
+
+        // Append the search query for purchase order item.
+        $comments->appends(['searchComment' => $request->get('searchComment')]);
+
+        return view('purchase_order_items.show', compact('purchaseOrder', 'purchaseOrderItem', 'comments'));
+    }
+
     /**
      * Show the form for editing the specified resource.
      *
-     * @param  int  $id
+     * @param  \App\Models\PurchaseOrder      $purchaseOrder
+     * @param  \App\Models\PurchaseOrderItem  $purchaseOrderItem
      * @return \Illuminate\Http\Response
      */
     public function edit(PurchaseOrder $purchaseOrder, PurchaseOrderItem $purchaseOrderItem)
@@ -74,8 +96,9 @@ class PurchaseOrderItemController extends Controller
     /**
      * Update the specified resource in storage.
      *
-     * @param  \Illuminate\Http\Request  $request
-     * @param  int  $id
+     * @param  \Illuminate\Http\Request       $request
+     * @param  \App\Models\PurchaseOrder      $purchaseOrder
+     * @param  \App\Models\PurchaseOrderItem  $purchaseOrderItem
      * @return \Illuminate\Http\Response
      */
     public function update(PurchaseOrderItemRequest $request, PurchaseOrder $purchaseOrder, PurchaseOrderItem $purchaseOrderItem)
@@ -95,7 +118,8 @@ class PurchaseOrderItemController extends Controller
     /**
      * Remove the specified resource from storage.
      *
-     * @param  int  $id
+     * @param  \App\Models\PurchaseOrder      $purchaseOrder
+     * @param  \App\Models\PurchaseOrderItem  $purchaseOrderItem
      * @return \Illuminate\Http\Response
      */
     public function destroy(PurchaseOrder $purchaseOrder, PurchaseOrderItem $purchaseOrderItem)
@@ -109,5 +133,90 @@ class PurchaseOrderItemController extends Controller
         }
         
         return redirect()->route('purchaseOrders.show', compact('purchaseOrder'))->withStatus('Purchase order item was removed!');
+    }
+
+    /**
+     * Show the comment form before changing the state of purchase order item to 'Pending'.
+     * 
+     * @param  \App\Models\PurchaseOrder      $purchaseOrder
+     * @param  \App\Models\PurchaseOrderItem  $purchaseOrderItem
+     * @return \Illuminate\Http\Response
+     */
+    public function comment(PurchaseOrder $purchaseOrder, PurchaseOrderItem $purchaseOrderItem)
+    {
+        return view('purchase_order_items.comments', compact('purchaseOrder', 'purchaseOrderItem'));
+    }
+
+    /**
+     * Store the related comment to the database.
+     * 
+     * @param  \Illuminate\Http\Request       $request
+     * @param  \App\Models\PurchaseOrder      $purchaseOrder
+     * @param  \App\Models\PurchaseOrderItem  $purchaseOrderItem
+     * @return \Illuminate\Http\Response
+     */
+    public function commentStore(Request $request, PurchaseOrder $purchaseOrder, PurchaseOrderItem $purchaseOrderItem)
+    {
+        // Save the comment for purchase order item.
+        $purchaseOrderItem->comments()->create([
+            'comment' => $request->get('comment'),
+            'user_id' => $request->user()->id,
+        ]);
+
+        return redirect()->route('purchaseOrderItems.show', [$purchaseOrder, $purchaseOrderItem])->withStatus('Purchase order item comment was added.');
+    }
+
+    /**
+     * Change the purchase order item state to 'Pending'
+     * 
+     * @param  \Illuminate\Http\Request       $request
+     * @param  \App\Models\PurchaseOrder      $purchaseOrder
+     * @param  \App\Models\PurchaseOrderItem  $purchaseOrderItem
+     * @return \Illuminate\Http\Response
+     */
+    public function pending(Request $request, PurchaseOrder $purchaseOrder, PurchaseOrderItem $purchaseOrderItem)
+    {
+        // Change the state to pending.
+        $purchaseOrderItem->state = PurchaseOrderItemState::getValue('PENDING');
+
+        // Save the purchase order item to the database.
+        $purchaseOrderItem->save();
+
+        // Save the comment for purchase order item.
+        $purchaseOrderItem->comments()->create([
+            'comment' => $request->get('comment'),
+            'user_id' => $request->user()->id,
+        ]);
+
+        return redirect()->route('purchaseOrders.show', $purchaseOrder)->withStatus('Purchase order item was set to pending.');
+    }
+
+    /**
+     * Change the purchase order item state to 'Completed'
+     * 
+     * @param  \Illuminate\Http\Request       $request
+     * @param  \App\Models\PurchaseOrder      $purchaseOrder
+     * @param  \App\Models\PurchaseOrderItem  $purchaseOrderItem
+     * @return \Illuminate\Http\Response
+     */
+    public function completed(Request $request, PurchaseOrder $purchaseOrder, PurchaseOrderItem $purchaseOrderItem)
+    {
+        $purchaseOrderItem->state = PurchaseOrderItemState::getValue('COMPLETED');
+
+        $purchaseOrderItem->save();
+
+        if($purchaseOrder->purchaseOrderItems()->whereState(PurchaseOrderState::getValue('COMPLETED'))->get()->isNotEmpty()) {
+            $purchaseOrder->state = PurchaseOrderState::getValue('IN_PROGRESS');
+
+            $purchaseOrder->save();
+        }
+
+        if($purchaseOrder->purchaseOrderItems()->where('state', '!=', PurchaseOrderState::getValue('COMPLETED'))->get()->isEmpty()) {
+            $purchaseOrder->state = PurchaseOrderState::getValue('COMPLETED');
+
+            $purchaseOrder->save();
+        }
+
+        return redirect()->route('purchaseOrders.show', $purchaseOrder)->withStatus('Purchase order item was set to completed.');
     }
 }

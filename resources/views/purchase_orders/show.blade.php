@@ -1,0 +1,181 @@
+@extends('layouts.admin')
+
+@section('title', 'Show Purchase Order')
+
+@section('content')
+
+<div class="row">
+    <div class="col-md-12">
+        @if($purchaseOrder->state == $purchaseOrderStates['SEND_TO_SUPPLIER'])
+            <form action="{{ route('purchaseOrders.inProgress', $purchaseOrder->id) }}" method="POST">
+                @csrf
+
+                <button class="btn btn-primary font-weight-bolder m-2 mr-5 float-right" type="submit">
+                    <i class="icon-xl la la-clock-o"></i> In Progress
+                </button>
+            </form>
+        @endif
+    </div>
+
+    <div class="col-md-12">
+        <div class="card card-custom mb-10">
+            <div class="card-header flex-wrap">
+                <div class="card-title">
+                    <h3 class="card-label">
+                        Purchase Order Info
+                    </h3>
+                </div>
+            </div>
+            <div class="card-body">
+                <div class="dataTables_wrapper dt-bootstrap4 no-footer">
+                    <div class="row">
+                        <div class="col-sm-12">
+
+                            <table class="table table-separate table-head-custom table-checkable dataTable no-footer dtr-inline text-left border-bottom">
+                                <tbody>
+                                    <tr>
+                                        <td style="width: 25%;">
+                                            <span class="text-muted"> Name</span>
+                                        </td>
+                                        <td>
+                                            {{ $purchaseOrder->name }}
+                                        </td>
+                                    </tr>
+
+                                    <tr>
+                                        <td style="width: 25%;">
+                                            <span class="text-muted"> Description</span>
+                                        </td>
+                                        <td>
+                                            {{ $purchaseOrder->description }}
+                                        </td>
+                                    </tr>
+
+                                    <tr>
+                                        <td style="width: 25%;">
+                                            <span class="text-muted"> State</span>
+                                        </td>
+                                        <td>
+                                            {{ $purchaseOrder->state }}
+                                        </td>
+                                    </tr>
+
+                                    @isset($purchaseOrder->purchaseRequest)
+                                        <tr>
+                                            <td style="width: 25%;">
+                                                <span class="text-muted"> Purchase Request</span>
+                                            </td>
+                                            <td>
+                                                <a href="{{ route('purchaseRequests.show', $purchaseOrder->purchaseRequest->id) }}">{{ $purchaseOrder->purchaseRequest->name }}</a>
+                                            </td>
+                                        </tr>
+                                    @endisset
+
+                                </tbody>
+
+                            </table>
+
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+{{-- Purchase Order Items table --}}
+<div class="card card-custom mb-10">
+    <div class="card-header flex-wrap">
+        <div class="card-title">
+            <h3 class="card-label">Purchase Order Items</h3>
+        </div>
+    </div>
+
+    <div class="card-body">
+        <div class="row justify-content-end">
+            <div class="w-100">
+                <form action="{{ route('purchaseOrders.show', $purchaseOrder->id) }}" method="GET">
+                    <div class="form-group">
+                        <div class="input-group">
+                            <input type="text" class="form-control" name="searchPurchaseOrderItem" value="{{ request()->searchPurchaseOrderItem }}" placeholder="Search for..."/>
+
+                            <div class="input-group-append">
+                                <button class="btn btn-secondary" type="submit">Search</button>
+                            </div>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <div class="dataTables_wrapper dt-bootstrap4 no-footer">
+            <div class="row">
+                <div class="col-md-12">
+                    <table class="table table-responsive-md table-separate table-head-custom table-checkable dataTable no-footer dtr-inline text-center">
+                        <thead>
+                            <tr>
+                                <th class="text-left">Medicine</th>
+                                <th>Quantity</th>
+                                <th>Price</th>
+                                <th>Remarks Count</th>
+                                <th>State</th>
+                                <th></th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            @foreach($purchaseOrderItems as $purchaseOrderItem)
+                                <tr>
+                                    <td>
+                                        <div class="d-flex align-items-center">
+                                            <div class="symbol symbol-50 symbol-light-success">
+                                                <div class="symbol-label font-size-h5">
+                                                    {{ strToUpper(substr($purchaseOrderItem->medicine->name, 0, 3)) }}
+                                                </div>
+                                            </div>
+
+                                            <div class="ml-3">
+                                                <span class="text-dark-75 line-height-sm d-block pb-2">
+                                                    <a href="{{ route('purchaseOrderItems.show', [$purchaseOrder->id, $purchaseOrderItem->id]) }}">
+                                                        {{ $purchaseOrderItem->medicine->name }}
+                                                    </a>
+                                                </span>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td>{{ $purchaseOrderItem->quantity }}</td>
+                                    <td>{{ $purchaseOrderItem->price }}</td>
+                                    <td>
+                                        <a class="btn btn-sm btn-clean text-primary" href="{{ route('purchaseOrderItems.comment', [$purchaseOrder->id, $purchaseOrderItem->id]) }}">
+                                            {{ $purchaseOrderItem->remarks_count }}
+                                        </a>
+                                    </td>
+                                    <td>{{ $purchaseOrderItem->state }}</td>
+                                    <td class="text-right">
+                                        @if($purchaseOrderItem->state != $purchaseOrderItemStates['COMPLETED'])
+                                            @if($purchaseOrderItem->state != $purchaseOrderItemStates['PENDING'])
+                                                <a class="btn btn-sm btn-clean" href="{{ route('purchaseOrderItems.comment', [$purchaseOrder->id, $purchaseOrderItem->id]) }}">
+                                                    <i class="la la-clock"></i>
+                                                </a>
+                                            @endif
+
+                                            <form class="d-inline" action="{{ route('purchaseOrderItems.completed', [$purchaseOrder->id, $purchaseOrderItem->id]) }}" method="post">
+                                                @csrf
+                                                <button class="btn btn-sm btn-clean btn-icon" type="submit">
+                                                    <i class="la la-check"></i>
+                                                </button>
+                                            </form>
+                                        @endif
+                                    </td>
+                                </tr>
+                            @endforeach
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{{-- Purchase Order Items table --}}
+
+@endsection
