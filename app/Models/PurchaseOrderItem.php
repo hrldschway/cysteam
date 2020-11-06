@@ -28,6 +28,7 @@ class PurchaseOrderItem extends Model
      */
     protected $appends = [
         'amount',
+        'remarks_count'
     ];
 
     /**
@@ -38,6 +39,11 @@ class PurchaseOrderItem extends Model
     public function getAmountAttribute()
     {
         return 'PHP ' . number_format(($this->quantity * strrchr($this->price, ' ')), 2);
+    }
+
+    public function getRemarksCountAttribute()
+    {
+        return $this->comments()->count();
     }
 
     /**
@@ -72,6 +78,16 @@ class PurchaseOrderItem extends Model
     public function medicine()
     {
         return $this->belongsTo(Medicine::class);
+    }
+
+    /**
+     * Get all of the purchase order item's comments.
+     * 
+     * @return void
+     */
+    public function comments()
+    {
+        return $this->morphMany(Comment::class, 'commentable');
     }
 
 }

@@ -57,8 +57,6 @@
 {{-- Price --}}
 
 {{-- Todo: Move to js file next week. --}}
-<script src="https://code.jquery.com/jquery-3.5.1.min.js" integrity="sha256-9/aliU8dGd2tb6OSsuzixeV4y/faTqgFtohetphbbj0=" crossorigin="anonymous"></script>
-
 <script>
 
     $("#medicine").change(function() {
@@ -69,11 +67,12 @@
 
     fetch_data();
 
-    $('#supplier').change(function() {
+    $(document).on('change', '#supplier', function() {
+        console.log('changed supplier');
         setTimeout(function() {
-            $('#price').val(parseFloat($('#supplier option:selected').text().match(/[\d\.]+/)));
-        }, 250);
-    })
+            $('#price').val($('#supplier option:selected').text().trim().split(" ").pop().replace(',', ''));
+        }, 100);
+    });
 
     function fetch_data(medicine = 1) {
 
@@ -87,8 +86,8 @@
                 $('#suppliers').html(data);
 
                 setTimeout(function() {
-                    $('#price').val(parseFloat($('#supplier option:selected').text().match(/[\d\.]+/)));
-                }, 250);
+                    $('#price').val($('#supplier option:selected').text().trim().split(" ").pop().replace(',', ''));
+                }, 100);
             }
         })
     }

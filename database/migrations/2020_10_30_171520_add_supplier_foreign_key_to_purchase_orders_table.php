@@ -14,7 +14,7 @@ class AddSupplierForeignKeyToPurchaseOrdersTable extends Migration
     public function up()
     {
         Schema::table('purchase_orders', function (Blueprint $table) {
-            $table->foreignId('supplier_id')->after('purchase_request_id');
+            $table->foreignId('supplier_id')->nullable()->after('purchase_request_id');
             $table->foreign('supplier_id')->references('id')->on('suppliers')->onDelete('cascade');
         });
     }
@@ -27,7 +27,7 @@ class AddSupplierForeignKeyToPurchaseOrdersTable extends Migration
     public function down()
     {
         Schema::table('purchase_orders', function (Blueprint $table) {
-            $table->dropForeign(['supplier_id']);
+            $table->dropForeign('purchase_orders_supplier_id_foreign');
             $table->dropColumn('supplier_id');
         });
     }
