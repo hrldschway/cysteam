@@ -15,7 +15,8 @@ class CartController extends Controller
 {
     public function index(Request $request)
     {
-        $medicines = Medicine::paginate(15);
+        $medicines = Medicine::where('name', 'LIKE', '%' . $request->get('searchMedicine') . '%')->paginate(15);
+
         $basket = $this->basket($request);
         $cart = $basket['cart'];
         $customers = $basket['customers'];
