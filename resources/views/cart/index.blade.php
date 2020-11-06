@@ -3,6 +3,26 @@
 @section('title', 'Create Shelve')
 
 @section('content')
+
+<div class="subheader py-2 py-lg-6 subheader-solid" id="kt_subheader">
+    <div class="container-fluid d-flex align-items-center justify-content-between flex-wrap flex-sm-nowrap">
+        <div class="d-flex align-items-center flex-wrap mr-2">
+
+            <h5 class="text-dark font-weight-bold mt-2 mb-2 mr-5">Filter</h5>
+            <div class="subheader-separator subheader-separator-ver mt-2 mb-2 mr-4 bg-gray-200"></div>
+
+                @foreach($paginatedLabels as $paginatedLabel)
+                    <a href="{{ route('pos.index', [strtolower(str_replace(' ', '-', $paginatedLabel)), 'labelsPage' => $paginatedLabels->currentPage()]) }}" class="@if($label == $paginatedLabel) btn btn-success @else text-muted @endif font-weight-bold mr-4">
+                        {{ $paginatedLabel }}
+                    </a>
+                @endforeach
+
+                <div class="mt-4">{{ $paginatedLabels->appends(['labelsPage' => $paginatedLabels->currentPage()])->links() }}</div>
+
+        </div>
+    </div>
+</div>
+
 <div class="row">
     <div class="col-md-7">
         <div class="card">
@@ -25,10 +45,10 @@
                                     {{ $medicine->name }}
                                 </a>
                                 <span class="text-muted font-weight-bold font-size-lg">
-                                    <span class="text-dark-75">₱{{ $medicine->item_price }}</span>
+                                    <span class="text-dark-75">₱ {{ $medicine->item_price }}</span>
                                 </span>
                                 <span class="text-muted font-size-sm">
-                                    Generic Name: 
+                                    Generic Name:
                                     <div>{{ $medicine->generic_name }}</div>
                                 </span>
                                 <span class="text-muted font-size-sm mb-3">
@@ -47,5 +67,6 @@
     <div class="col-md-5 basket-wrapper">
         @include('cart.basket')
     </div>
+
 </div>
 @endsection
