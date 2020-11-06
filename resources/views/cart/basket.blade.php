@@ -26,7 +26,6 @@
             </div>
         </div>
 
-        
         @if (isset($cart))
         <input type="hidden" value="{{ $cart->id }}" class="jquery-cart-id">
         <!--begin::Shopping Cart-->
@@ -47,36 +46,35 @@
 
                     @if (isset($cart->cartItems))
                         @foreach ($cart->cartItems as $item)
-                        <tr class="item-wrapper" data-price="{{ $item->medicine->item_price }}"  data-cartitem="{{ $item->id }}">
-                            <td class="d-flex align-items-center">
-                                <a href="{{ route('medicines.show', [$item->medicine->id]) }}" class="text-dark text-hover-primary jquery-product-name"> 
-                                    {{ $item->medicine->name }}
-                                </a>
-                            </td>
-                            <td class="text-center align-middle qty-wrapper">
-                                <button class="btn btn-xs btn-light-success btn-icon mr-2 jquery-cart-qty-decrease" data-element="button">
-                                    <i class="ki ki-minus icon-xs"></i>
-                                </button>
-                                <span class="mr-2 font-weight-bolder">
-                                    <input type="text" value="{{ $item->quantity }}" style="width: 30px;" class="text-center jquery-qty-input" data-element="input" data-cartitem="{{ $item->id }}"/>
-                                </span>
-                                <button class="btn btn-xs btn-light-success btn-icon jquery-cart-qty-increase" data-element="button">
-                                    <i class="ki ki-plus icon-xs"></i>
-                                </button>
-                            </td>
-                            <td class="text-right align-middle font-weight-bolder">
-                                <span class="jquery-cart-total-price">
-                                    ₱{{ number_format($item->quantity * $item->medicine->item_price, 2) }}
-
-                                    <?php $subTotal = $subTotal + ($item->quantity * $item->medicine->item_price); ?>
-                                </span>
-                            </td>
-                            <td class="text-right align-middle font-weight-bolder">
-                                <button class="btn btn-xs btn-light-danger btn-icon mr-2 jquery-cart-item-remove">
-                                    <i class="ki ki-close icon-xs"></i>
-                                </button>
-                            </td>
-                        </tr>
+                            <tr class="item-wrapper" data-price="{{ $item->medicine->item_price }}"  data-cartitem="{{ $item->id }}">
+                                <td class="d-flex align-items-center">
+                                    <a href="{{ route('medicines.show', [$item->medicine->id]) }}" class="text-dark text-hover-primary jquery-product-name">
+                                        {{ $item->medicine->name }}
+                                    </a>
+                                </td>
+                                <td class="text-center align-middle qty-wrapper">
+                                    <button class="btn btn-xs btn-light-success btn-icon mr-2 jquery-cart-qty-decrease" data-element="button">
+                                        <i class="ki ki-minus icon-xs"></i>
+                                    </button>
+                                    <span class="mr-2 font-weight-bolder">
+                                        <input type="text" value="{{ $item->quantity }}" style="width: 30px;" class="text-center jquery-qty-input" data-element="input" data-cartitem="{{ $item->id }}"/>
+                                    </span>
+                                    <button class="btn btn-xs btn-light-success btn-icon jquery-cart-qty-increase" data-element="button">
+                                        <i class="ki ki-plus icon-xs"></i>
+                                    </button>
+                                </td>
+                                <td class="text-right align-middle font-weight-bolder">
+                                    <span class="jquery-cart-total-price">
+                                        ₱ {{ number_format($item->quantity * str_replace(',', '', $item->medicine->item_price), 2) }}
+                                        @php $subTotal = $subTotal + ($item->quantity * str_replace(',', '', $item->medicine->item_price)); @endphp
+                                    </span>
+                                </td>
+                                <td class="text-right align-middle font-weight-bolder">
+                                    <button class="btn btn-xs btn-light-danger btn-icon mr-2 jquery-cart-item-remove">
+                                        <i class="ki ki-close icon-xs"></i>
+                                    </button>
+                                </td>
+                            </tr>
                         @endforeach
                     @endif
 
@@ -114,8 +112,6 @@
     <!--end::Body-->
 </div>
 
-
-
 <div class="modal fade" id="checkoutModal" data-backdrop="static" tabindex="-1" role="dialog" aria-labelledby="staticBackdrop" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered" role="document">
         <div class="modal-content">
@@ -133,17 +129,17 @@
                         <option value="Credit">Credit</option>
                     </select>
                 </div>
-                
+
                 <div class="form-group cash-form-wrapper">
                     <label>Cash Received <span class="text-danger">*</span></label>
                     <input type="text" class="form-control jquery-cash" id="cash" name="cash" placeholder="Enter cash received" value=""/>
                 </div>
-                
+
                 <div class="form-group">
                     <label>Total Payment</label>
                     <p class="form-control-plaintext font-weight-bold p-0">Php <span class="jquery-payable">00.00</span></p>
                 </div>
-                
+
                 <div class="form-group cash-form-wrapper">
                     <label>Change</label>
                     <p class="form-control-plaintext font-weight-bold p-0">Php <span class="jquery-change">00.00</span></p>
