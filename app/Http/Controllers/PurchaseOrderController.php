@@ -29,7 +29,7 @@ class PurchaseOrderController extends Controller
 
         $purchaseOrders->appends(['searchPurchaseOrder' => $request->get('searchPurchaseOrder')]);
 
-        return view('purchaseOrder.index', compact('purchaseOrders', 'state'));
+        return view('purchase_orders.index', compact('purchaseOrders', 'state'));
     }
 
     /**
@@ -46,7 +46,22 @@ class PurchaseOrderController extends Controller
         // Append the search query for purchase order item.
         $purchaseOrderItems->appends(['searchPurchaseOrderItem' => $request->get('searchPurchaseOrderItem')]);
 
-        return view('purchaseOrder.show', compact('purchaseOrder', 'purchaseOrderItems'));
+        return view('purchase_orders.show', compact('purchaseOrder', 'purchaseOrderItems'));
+    }
+
+    /**
+     * Set the state of purchase order to IN_PROGRESS
+     *
+     * @param PurchaseOrder $purchaseOrder
+     * @return void
+     */
+    public function inProgress(PurchaseOrder $purchaseOrder)
+    {
+        $purchaseOrder->state = PurchaseOrderState::getValue('IN_PROGRESS');
+
+        $purchaseOrder->save();
+
+        return redirect()->route('purchaseOrders.show', compact('purchaseOrder'))->withStatus('Purchase order was set to In Progress.');
     }
 
 }

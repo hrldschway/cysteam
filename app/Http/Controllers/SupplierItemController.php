@@ -121,6 +121,6 @@ class SupplierItemController extends Controller
 
         $suppliers = collect($data);
 
-        return view('purchaseOrderItem._suppliers', compact('suppliers'))->render();
+        return view('purchase_request_items._suppliers', compact('suppliers'))->render();
     }
 }

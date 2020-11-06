@@ -32,7 +32,7 @@ class PurchaseRequestController extends Controller
         $purchaseRequestStates = PurchaseRequestState::getValues();
 
         // Check if state is in $purchaseRequestState array.
-        if(!in_array($state, ['All', ...$purchaseRequestStates])) {
+        if(!in_array($state, array_merge(['All', $purchaseRequestStates]))) {
             return abort(404);
         }
 
@@ -135,7 +135,7 @@ class PurchaseRequestController extends Controller
 
     /**
      * Change the state of purchase request to 'Approved'.
-     * 
+     *
      * @param  \App\Models\PurchaseRequest  $purchaseRequest
      * @return \Illuminate\Http\Response
      */
@@ -163,13 +163,13 @@ class PurchaseRequestController extends Controller
             $purchaseOrder->save();
 
             foreach($itemBySupplier as $purchaseRequestItem) {
-                
+
                 $purchaseOrderItem = new PurchaseOrderItem($purchaseRequestItem->toArray());
 
                 $purchaseOrderItem->state = PurchaseOrderItemState::getValue('IN_PROGRESS');
 
                 $purchaseOrderItem->purchase_order_id = $purchaseOrder->id;
-                
+
                 $purchaseOrderItem->save();
             }
 
@@ -180,7 +180,7 @@ class PurchaseRequestController extends Controller
 
     /**
      * Change the state of purchase request to 'Review'.
-     * 
+     *
      * @param  \App\Models\PurchaseRequest  $purchaseRequest
      * @return \Illuminate\Http\Response
      */
@@ -197,7 +197,7 @@ class PurchaseRequestController extends Controller
 
     /**
      * Show the comment form before changing the state of purchase request to 'Rejected'.
-     * 
+     *
      * @param  \App\Models\PurchaseRequest  $purchaseRequest
      * @return \Illuminate\Http\Response
      */
@@ -208,7 +208,7 @@ class PurchaseRequestController extends Controller
 
     /**
      * Change the state of purchase request to 'Rejected'.
-     * 
+     *
      * @param  \Illuminate\Http\Request  $request
      * @param  \App\Models\PurchaseRequest  $purchaseRequest
      * @return \Illuminate\Http\Response
