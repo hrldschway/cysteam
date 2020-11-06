@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
 use App\Enums\CartState;
+use App\Models\Label;
 use App\Models\Medicine;
 use App\Models\Cart;
 use App\Models\CartItem;
@@ -13,21 +14,29 @@ use App\Enums\CostingMethod;
 
 class CartController extends Controller
 {
-    public function index(Request $request)
+    public function index(Request $request, $label = 'All')
     {
-        $medicines = Medicine::paginate(15);
+        $label = ucwords(str_replace('-', ' ', $label));
+
+        $label = Label::whereName($label)->pluck('name')->toArray()[0] ?? 'All';
+
+        $medicines = Medicine::searchMedicines($request->searchMedicine, $label)->paginate(15);
+
         $basket = $this->basket($request);
+
         $cart = $basket['cart'];
+
         $customers = $basket['customers'];
-        
-        return view('cart.index', compact('medicines', 'cart', 'customers'));
+
+        return view('cart.index', compact('medicines', 'cart', 'customers', 'label'));
     }
 
     public function checkout(Request $request, Cart $cart)
     {
         $vatable_sales = 0;
+
         foreach ($cart->cartItems as $cartItem) {
-            $vatable_sales = $vatable_sales + ($cartItem->quantity * $cartItem->medicine->item_price);
+            $vatable_sales = $vatable_sales + ($cartItem->quantity * str_replace(',', '', $cartItem->medicine->item_price));
         }
 
         $gross_sales = $vatable_sales + ($vatable_sales * 0.12);
@@ -53,9 +62,9 @@ class CartController extends Controller
             }else{
                 $inventories = $cartItem->medicine->inventories->sortByDesc('created_at');
             }
-            
+
             $quantity = $cartItem->quantity;
-    
+
             foreach ($inventories as $inventory) {
                 if ($inventory->quantity >= $quantity) {
                     $removeQuantity = $inventory->quantity - $quantity;
@@ -64,16 +73,16 @@ class CartController extends Controller
                     $removeQuantity = 0;
                     $quantity = $quantity - $inventory->quantity;
                 }
-                
+
                 $inventory->quantity = $removeQuantity;
                 $inventory->save();
-                
+
                 if ($quantity === 0) {
                     continue;
                 }
             }
         }
-        
+
         $cart->gross_sales = $vatable_sales + ($vatable_sales * 0.12);
         $cart->vatable_sales = $vatable_sales;
         $cart->vat_amount = $vatable_sales * 0.12;
@@ -96,7 +105,7 @@ class CartController extends Controller
             $cart = new Cart;
             $cart->user()->associate($request->user())->save();
         }
-        
+
         $cartItem = CartItem::where('cart_id', $cart->id)->where('medicine_id', $medicine->id)->first();
         if (!$cartItem) {
             $cartItem = new CartItem;
@@ -105,11 +114,11 @@ class CartController extends Controller
 
         $cartItem->quantity = $cartItem->quantity + 1;
         $cartItem->save();
-        
+
         $basket = $this->basket($request);
         $cart = $basket['cart'];
         $customers = $basket['customers'];
-        
+
         return view('cart.basket', compact('cart', 'customers'));
     }
 
@@ -117,7 +126,7 @@ class CartController extends Controller
     {
         $cartItem->quantity = $request->qty;
         $cartItem->save();
-        
+
         return $cartItem;
     }
 
@@ -126,7 +135,7 @@ class CartController extends Controller
         $basket = $this->basket($request);
         $cart = $basket['cart'];
         $customers = $basket['customers'];
-        
+
         return view('cart.basket', compact('cart', 'customers'));
     }
 
@@ -149,7 +158,7 @@ class CartController extends Controller
 
         $cart->discount = $request->discount;
         $cart->save();
-        
+
         return $request->discount;
     }
 
@@ -157,7 +166,7 @@ class CartController extends Controller
     {
         $cart->customer()->associate($customer);
         $cart->save();
-        
+
         return $customer;
     }
 
