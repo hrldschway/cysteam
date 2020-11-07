@@ -168,4 +168,9 @@ class Inventory extends Model
             ->join('medicines', 'inventories.medicine_id', 'medicines.id')
             ->select('inventories.id', 'medicines.name');
     }
+
+    public function medias()
+    {
+        return $this->medicine->medias();
+    }
 }
