@@ -65,8 +65,9 @@ class AppServiceProvider extends ServiceProvider
 
         view()->share('purchaseOrderItemStates', array_merge(['ALL' => 'All'], collect(PurchaseOrderItemState::getKeys())->combine(PurchaseOrderItemState::getValues())->toArray()));
 
-        view()->share('labels', collect(['ALL' => 'All'])->merge(Label::all('id', 'name')->sortBy('id')->pluck('name', 'id')));
+        view()->share('labels', (Schema::hasTable('labels') ? collect(['ALL' => 'All'])->merge(Label::all('id', 'name')->sortBy('id')->pluck('name', 'id')) : ['ALL' => 'All']));
 
-        view()->share('paginatedLabels', $paginatedLabels = collect(['ALL' => 'All'])->merge(Label::all('id', 'name')->sortBy('id')->pluck('name', 'id'))->paginate(10, null, null, 'labelsPage'));
+        view()->share('paginatedLabels', (Schema::hasTable('labels') ? collect(['ALL' => 'All'])->merge(Label::all('id', 'name')->sortBy('id')->pluck('name', 'id'))->paginate(10, null, null, 'labelsPage') : ['ALL' => 'All']));
+
     }
 }
