@@ -15,9 +15,7 @@ use App\Http\Controllers\Api\Auth\AuthenticationController;
 |
 */
 
-Route::group([
-    'prefix' => 'auth'
-], function () {
+Route::name('api.auth.')->prefix('auth')->group(function () {
     Route::post('login', [AuthenticationController::class, 'login'])->name('login');
     Route::post('register', [AuthenticationController::class, 'register'])->name('register');
 
@@ -29,8 +27,8 @@ Route::group([
     });
 });
 
-Route::prefix('api.')->middleware('auth:api')->group( function () {
+Route::name('api.')->middleware('auth:api')->group( function () {
 
-
+    Route::get('user', [AuthenticationController::class, 'user'])->name('teting');
 
 });

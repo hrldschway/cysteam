@@ -37,17 +37,10 @@ class AuthenticationController extends Controller
             ], 401);
 
         $user = $request->user();
-        $tokenResult = $user->createToken('Personal Access Token')->accessToken;
-        return response()->json($tokenResult);
-        $token = $tokenResult->accessToken;
-        $token->last_used_at = Carbon::now();
-        $token->save();
 
-        return response()->json([
-            'access_token' => $token->token,
-            'token_type' => 'Bearer',
-            'last_used_at' => Carbon::parse($tokenResult->accessToken->last_used_at)->toDateTimeString()
-        ]);
+        $accessToken =  $user->createToken('MyApp')->plainTextToken;
+
+        return response()->json(['user' => $user, 'access_token' => $accessToken], 200);
     }
 
     /**
