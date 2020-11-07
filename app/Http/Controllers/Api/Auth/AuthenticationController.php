@@ -36,11 +36,13 @@ class AuthenticationController extends Controller
                 'message' => 'Unauthorized'
             ], 401);
 
-        $user = $request->user();
+        $accessToken =  $request->user()->createToken('Personal Access Token')->accessToken;
 
-        $accessToken =  $user->createToken('MyApp')->plainTextToken;
-
-        return response()->json(['user' => $user, 'access_token' => $accessToken], 200);
+        return response()->json([
+            'access_token' => $accessToken,
+            'token_type' => 'Bearer',
+            'user' => $request->user()
+        ], 200);
     }
 
     /**
@@ -69,17 +71,12 @@ class AuthenticationController extends Controller
         $user->password = bcrypt($request->password);
         $user->save();
 
-        $tokenResult = $user->createToken('Personal Access Token');
-        $token = $tokenResult->token;
-        $token->expires_at = Carbon::now()->addYears(1);
-        $token->save();
+        $accessToken = $user->createToken('Personal Access Token')->accessToken;
 
         return response()->json([
-            'access_token' => $tokenResult->accessToken,
+            'access_token' => $accessToken,
             'token_type' => 'Bearer',
-            'expires_at' => Carbon::parse(
-                $tokenResult->token->expires_at
-            )->toDateTimeString()
+            'user' => $request->user()
         ], 201);
     }
 
@@ -92,6 +89,7 @@ class AuthenticationController extends Controller
     public function logout(Request $request)
     {
         $request->user()->token()->revoke();
+
         return response()->json([
             'message' => 'Successfully logged out.'
         ]);
