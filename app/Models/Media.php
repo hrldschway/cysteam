@@ -43,4 +43,9 @@ class Media extends Model
     {
         return $this->morphToMany(AgencyProject::class, 'mediable');
     }
+
+    public function expenses()
+    {
+        return $this->morphToMany(Expense::class, 'mediable');
+    }
 }
