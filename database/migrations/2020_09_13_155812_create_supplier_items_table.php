@@ -33,6 +33,6 @@ class CreateSupplierItemsTable extends Migration
      */
     public function down()
     {
-        Schema::dropIfExists('supplier_products');
+        Schema::dropIfExists('supplier_items');
     }
 }
