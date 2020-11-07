@@ -7,7 +7,7 @@ use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Laravel\Fortify\TwoFactorAuthenticatable;
 use Laravel\Jetstream\HasProfilePhoto;
-use Laravel\Sanctum\HasApiTokens;
+use Laravel\Passport\HasApiTokens;
 use App\Enums\UserRole;
 
 class User extends Authenticatable
@@ -127,15 +127,15 @@ class User extends Authenticatable
         return $this->hasMany(Expense::class);
     }
 
-    
+
     /**
      * Local scope for searching suppliers.
-     * 
+     *
      * @param  $query
      * @param  string $searchQuery
      * @return void
      */
-    public function scopeSearchUsers($query, $searchQuery = '') 
+    public function scopeSearchUsers($query, $searchQuery = '')
     {
         return $query->where(function($query) use($searchQuery) {
                     $query->where('name', 'LIKE', '%' . $searchQuery . '%')
