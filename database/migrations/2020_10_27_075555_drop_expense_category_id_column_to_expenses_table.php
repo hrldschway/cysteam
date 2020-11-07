@@ -27,8 +27,7 @@ class DropExpenseCategoryIdColumnToExpensesTable extends Migration
     public function down()
     {
         Schema::table('expenses', function (Blueprint $table) {
-            $table->unsignedBigInteger('expense_category_id')->after('id');
-
+            $table->unsignedBigInteger('expense_category_id')->nullable()->after('id');
             $table->foreign('expense_category_id')->references('id')->on('expense_categories')->onDelete('cascade');
         });
     }
