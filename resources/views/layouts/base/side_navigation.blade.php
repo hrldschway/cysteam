@@ -46,7 +46,7 @@
                 </li>
 
                 <li class="menu-item  menu-item-submenu" aria-haspopup="true" data-menu-toggle="hover">
-                    <a href="{{ route('pos.index', $labels['ALL']) }}" class="menu-link">
+                    <a href="{{ route('pos.index', $labels['ALL'] ?? 'All') }}" class="menu-link">
                         <span class="menu-text">POS</span>
                     </a>
                 </li>
