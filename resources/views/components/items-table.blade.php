@@ -88,6 +88,7 @@
                                                                 @if($loop->first)
                                                                     @if (isset($item->medias) && $item->medias->isNotEmpty())
                                                                         @foreach ($item->medias()->get() as $image)
+                                                                        {{ print(Storage::url('/' . $image->id . '/' . $image->file_name)) }}
                                                                             <div class="col-md-3">
                                                                                 <img src="{{ Storage::url('/' . $image->id . '/' . $image->file_name) }}" class="img-thumbnail text-center"  style="height: 50px" alt="">
                                                                             </div>
