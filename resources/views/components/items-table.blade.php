@@ -20,7 +20,7 @@
         @if($listMode == 'multiple')
             <div class="row justify-content-end">
                 <div class="w-100">
-                    <form action="{{ route(request()->route()->getName()) }}" method="GET">
+                    <form action="" method="GET">
                         <div class="form-group">
                             <div class="input-group">
                                 <input type="text" class="form-control" name="search{{ $modelName }}" value="{{ request()->get('search' . $modelName) }}" placeholder="Search for..."/>
@@ -93,7 +93,7 @@
                                                                                 <img src="{{ Storage::url('/' . $image->id . '/' . $image->file_name) }}" class="img-thumbnail text-center"  style="height: 50px" alt="">
                                                                             </div>
                                                                         @endforeach
-                                                                    @else 
+                                                                    @else
                                                                         <div class="symbol symbol-50 symbol-light-success">
                                                                             <div class="symbol-label font-size-h5">
                                                                                 @if (strpos($column, ':'))
@@ -140,7 +140,7 @@
                                                                 @if($loop->first)
                                                                     @if (isset($item->medias) && $item->medias->isNotEmpty())
                                                                         <img class="img-thumbnail text-center" src="{{ $item->getFirstMediaUrl() }}" style="height: 50px" alt="">
-                                                                    @else 
+                                                                    @else
                                                                         <div class="symbol symbol-50 symbol-light-success">
                                                                             <div class="symbol-label font-size-h5">
                                                                                 @if (strpos($column, ':'))
