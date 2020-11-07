@@ -425,7 +425,7 @@ Route::group(['middleware' => ['auth']], function () {
      * @return route
      */
     Route::name('pos.')->group(function () {
-        Route::get('pos', [CartController::class, 'index'])->name('index');
+        Route::get('pos/label/{label}', [CartController::class, 'index'])->name('index');
     });
 
     Route::name('cart.')->group(function () {

@@ -5,6 +5,9 @@ namespace App\Providers;
 use App\Enums\PurchaseRequestState;
 use App\Enums\PurchaseOrderState;
 use App\Enums\PurchaseOrderItemState;
+use App\Models\Label;
+use Illuminate\Support\Collection;
+use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Pagination\Paginator;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Support\Facades\Schema;
@@ -28,14 +31,42 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot()
     {
+        /**
+         * Paginate a standard Laravel Collection.
+         *
+         * @param int $perPage
+         * @param int $total
+         * @param int $page
+         * @param string $pageName
+         * @return array
+         */
+        Collection::macro('paginate', function($perPage, $total = null, $page = null, $pageName = 'page') {
+            $page = $page ?: LengthAwarePaginator::resolveCurrentPage($pageName);
+
+            return new LengthAwarePaginator(
+                $this->forPage($page, $perPage),
+                $total ?: $this->count(),
+                $perPage,
+                $page,
+                [
+                    'path' => LengthAwarePaginator::resolveCurrentPath(),
+                    'pageName' => $pageName,
+                ]
+            );
+        });
+
         Schema::defaultStringLength(191);
 
         Paginator::useBootstrap();
 
         view()->share('purchaseRequestStates', array_merge(['ALL' => 'All'], collect(PurchaseRequestState::getKeys())->combine(PurchaseRequestState::getValues())->toArray()));
-        
+
         view()->share('purchaseOrderStates', array_merge(['ALL' => 'All'], collect(PurchaseOrderState::getKeys())->combine(PurchaseOrderState::getValues())->toArray()));
 
         view()->share('purchaseOrderItemStates', array_merge(['ALL' => 'All'], collect(PurchaseOrderItemState::getKeys())->combine(PurchaseOrderItemState::getValues())->toArray()));
+
+        view()->share('labels', collect(['ALL' => 'All'])->merge(Label::all('id', 'name')->sortBy('id')->pluck('name', 'id')));
+
+        view()->share('paginatedLabels', $paginatedLabels = collect(['ALL' => 'All'])->merge(Label::all('id', 'name')->sortBy('id')->pluck('name', 'id'))->paginate(10, null, null, 'labelsPage'));
     }
 }

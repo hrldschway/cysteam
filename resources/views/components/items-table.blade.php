@@ -20,11 +20,11 @@
         @if($listMode == 'multiple')
             <div class="row justify-content-end">
                 <div class="w-100">
-                    <form action="" method="GET">
+                    <form action="{{ route(request()->route()->getName()) }}" method="GET">
                         <div class="form-group">
                             <div class="input-group">
                                 <input type="text" class="form-control" name="search{{ $modelName }}" value="{{ request()->get('search' . $modelName) }}" placeholder="Search for..."/>
-                                
+
                                 @foreach($appendedRequests as $key => $value)
                                     <input type="hidden" name="{{ $key }}" value="{{ $value }}">
                                 @endforeach
@@ -84,7 +84,7 @@
                                                     @else
                                                         <td>
                                                             <div class="d-flex align-items-center">
-            
+
                                                                 @if($loop->first)
                                                                     <div class="symbol symbol-50 symbol-light-success">
                                                                         <div class="symbol-label font-size-h5">
@@ -96,7 +96,7 @@
                                                                         </div>
                                                                     </div>
                                                                 @endif
-            
+
                                                                 <div class="ml-3">
                                                                     <span class="text-dark-75 line-height-sm d-block pb-2">
                                                                         @if(Route::has(Str::plural(strtok($column, ':')) . '.show'))
@@ -127,7 +127,7 @@
                                                     @else
                                                         <td>
                                                             <div class="d-flex align-items-center">
-            
+
                                                                 @if($loop->first)
                                                                     <div class="symbol symbol-50 symbol-light-success">
                                                                         <div class="symbol-label font-size-h5">
@@ -139,7 +139,7 @@
                                                                         </div>
                                                                     </div>
                                                                 @endif
-            
+
                                                                 <div class="ml-3">
                                                                     <span class="text-dark-75 line-height-sm d-block pb-2">
                                                                         {{ $item->$column }}
@@ -152,7 +152,7 @@
                                                     <td> The attribute does not exists.</td>
                                                 @endisset
                                             @endif
-                                            
+
                                         @endforeach
 
                                         @if(!in_array('none', $actionLinks))
@@ -161,7 +161,7 @@
                                             @if(in_array('checkout', $actionLinks))
                                                 @if(array_key_exists('findColumns', $checkoutRouteParameters))
                                                     @foreach($checkoutParameters() as $parameter)
-                                                        @php 
+                                                        @php
                                                             $checkoutLinkParameters[$loop->index] = $item->$parameter;
                                                         @endphp
                                                     @endforeach
@@ -181,7 +181,7 @@
                                             @if(in_array('show', $actionLinks))
                                                 @if(array_key_exists('findColumns', $showRouteParameters))
                                                     @foreach($showParameters() as $parameter)
-                                                        @php 
+                                                        @php
                                                             $showLinkParameters[$loop->index] = $item->$parameter;
                                                         @endphp
                                                     @endforeach
@@ -202,7 +202,7 @@
 
                                                 @if(array_key_exists('findColumns', $editRouteParameters))
                                                     @foreach($editParameters() as $parameter)
-                                                        @php 
+                                                        @php
                                                             $editLinkParameters[$loop->index] = $item->$parameter;
                                                         @endphp
                                                     @endforeach
@@ -222,7 +222,7 @@
                                             @if(in_array('destroy', $actionLinks))
                                                 @if(array_key_exists('findColumns', $destroyRouteParameters))
                                                     @foreach($destroyParameters() as $parameter)
-                                                        @php 
+                                                        @php
                                                             $destroyLinkParameters[$loop->index] = $item->$parameter;
                                                         @endphp
                                                     @endforeach

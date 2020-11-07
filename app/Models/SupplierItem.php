@@ -20,14 +20,15 @@ class SupplierItem extends Model
         'remarks'
     ];
 
+
     /**
      * Accessor for price attribute.
-     * 
+     *
      * @return void
      */
     public function getPriceAttribute($value)
     {
-        if(!strpos(request()->route()->getName(), 'edit') !== false) {
+        if((!strpos(request()->route()->getName(), 'edit') !== false) && (request()->isMethod('GET'))) {
             return 'PHP ' . number_format($value, 2);
         }
 

@@ -46,7 +46,7 @@
                 </li>
 
                 <li class="menu-item  menu-item-submenu" aria-haspopup="true" data-menu-toggle="hover">
-                    <a href="{{ route('pos.index') }}" class="menu-link">
+                    <a href="{{ route('pos.index', $labels['ALL']) }}" class="menu-link">
                         <span class="menu-text">POS</span>
                     </a>
                 </li>
@@ -296,7 +296,7 @@
                     <h4 class="menu-text">Settings</h4>
                     <i class="menu-icon ki ki-bold-more-hor icon-md"></i>
                 </li>
-            
+
                 {{-- Waybill --}}
                 <li class="menu-item  menu-item-submenu" aria-haspopup="true" data-menu-toggle="hover">
                     <a href="javascript:;" class="menu-link menu-toggle">
@@ -389,7 +389,7 @@
                     </div>
                 </li>
                 {{-- Shelve --}}
-            
+
                 {{-- Label --}}
                 <li class="menu-item  menu-item-submenu" aria-haspopup="true" data-menu-toggle="hover">
                     <a href="javascript:;" class="menu-link menu-toggle">

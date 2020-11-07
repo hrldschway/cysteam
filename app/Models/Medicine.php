@@ -35,23 +35,21 @@ class Medicine extends Model
 
     /**
      * Accessor for item price attribute.
-     * 
+     *
      * @return void
      */
     public function getItemPriceAttribute($value)
     {
-        // To do:
-        // Shoud we handle it here?
-        // if(!strpos(request()->route()->getName(), 'edit') !== false) {
-        //     return 'Php ' . number_format($value, 2);
-        // }
+        if((!strpos(request()->route()->getName(), 'edit') !== false) && (request()->isMethod('GET'))) {
+            return number_format($value, 2);
+        }
 
-        return number_format($value, 2);
+        return $value;
     }
 
     /**
      * Accessor for is prescribed attribute.
-     * 
+     *
      * @return void
      */
     public function getIsPrescribedAttribute($value)
@@ -93,7 +91,7 @@ class Medicine extends Model
     public function labels($searchQuery = '')
     {
         return $this->belongsToMany(Label::class)
-                    ->withTimestamps()         
+                    ->withTimestamps()
                     ->select('id', 'name')
                     ->where('name', 'LIKE', '%' . $searchQuery . '%');
     }
@@ -106,7 +104,7 @@ class Medicine extends Model
     public function manufacturers($searchQuery = '')
     {
         return $this->belongsToMany(Manufacturer::class)
-                    ->withTimestamps()      
+                    ->withTimestamps()
                     ->select('id', 'name')
                     ->where('name', 'LIKE', '%' . $searchQuery . '%');
     }
@@ -125,7 +123,7 @@ class Medicine extends Model
 
     /**
      * The suppliers that belongs to medicine.
-     * 
+     *
      * @return void
      */
     public function suppliers()
@@ -135,7 +133,7 @@ class Medicine extends Model
 
     /**
      * The purchase order item that belongs to medicine.
-     * 
+     *
      * @return void
      */
     public function purchaseOrderItem()
@@ -145,14 +143,18 @@ class Medicine extends Model
 
     /**
      * Local scope for searching medicines.
-     * 
+     *
      * @param  $query
      * @param  string $searchQuery
      * @return void
      */
-    public function scopeSearchMedicines($query, $searchQuery = '')
+    public function scopeSearchMedicines($query, $searchQuery = '', $label = 'All')
     {
-        return $query->where(function($query) use($searchQuery) {
+        return $query->when(in_array($label, Label::all('id', 'name')->sortBy('id')->pluck('name', 'id')->toArray()), function ($query) use($label) {
+                    $query->whereHas('labels', function($query) use($label) {
+                        $query->whereName($label);
+                    });
+                })->where(function($query) use($searchQuery) {
                     $query->where('name', 'LIKE', '%' . $searchQuery . '%')
                         ->orWhere('generic_name', 'LIKE', '%' . $searchQuery . '%');
                 });
