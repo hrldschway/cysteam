@@ -14,6 +14,6 @@ class LabelSeeder extends Seeder
      */
     public function run()
     {
-        Label::factory()->times(20)->create();
+        Label::factory()->times(7)->create();
     }
 }
