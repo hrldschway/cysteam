@@ -125,8 +125,9 @@
                 <div class="form-group">
                     <label for="paymentType">Payment Type <span class="text-danger">*</span></label>
                     <select class="form-control" id="paymentType" name="payment_type">
-                        <option value="Cash">Cash</option>
-                        <option value="Credit">Credit</option>
+                        @foreach($cartPaymentTypes as $paymentType)
+                            <option value="{{ $paymentType }}">{{ $paymentType }}</option>
+                        @endforeach
                     </select>
                 </div>
 
