@@ -83,7 +83,7 @@ class CartController extends Controller
 
             if ($cartItem->medicine->costing_method == CostingMethod::FIFO) {
                 $inventories = $cartItem->medicine->inventories->sortBy('created_at');
-            }else{
+            } else {
                 $inventories = $cartItem->medicine->inventories->sortByDesc('created_at');
             }
 
@@ -93,7 +93,7 @@ class CartController extends Controller
                 if ($inventory->quantity >= $quantity) {
                     $removeQuantity = $inventory->quantity - $quantity;
                     $quantity = 0;
-                }else{
+                } else {
                     $removeQuantity = 0;
                     $quantity = $quantity - $inventory->quantity;
                 }
@@ -112,14 +112,8 @@ class CartController extends Controller
         $cart->vat_amount = $vatable_sales * 0.12;
         $cart->cash = $request->cash;
         $cart->change = $request->cash - $cart->gross_sales;
-
-        if($request->payment_type == CartPaymentType::getValue('TRUCKING')) {
-            $cart->payment_type = CartPaymentType::CREDIT;
-            $cart->state = CartState::TRUCKING;
-        } else {
-            $cart->payment_type = $request->payment_type;
-            $cart->state = CartState::COMPLETED;
-        }
+        $cart->payment_type = $request->payment_type;
+        $cart->state = CartState::COMPLETED;
 
         $cart->save();
 
@@ -140,7 +134,7 @@ class CartController extends Controller
         $cart = Cart::where('user_id', $request->user()->id)->where('state', CartState::DRAFT)->first();
 
         if (!$cart) {
-            $trucking_id = Str::random(10);
+            $trucking_id = Str::upper(Str::random(10));
 
             while(Cart::where('trucking_id', $trucking_id)->get()->isEmpty()) {
                 $cart = new Cart;
@@ -261,7 +255,7 @@ class CartController extends Controller
         $cart = Cart::with(['cartItems.medicine'])->where('user_id', $request->user()->id)->where('state', CartState::DRAFT)->first();
 
         if (!$cart) {
-            $trucking_id = Str::random(10);
+            $trucking_id = Str::upper(Str::random(10));
 
             while(Cart::where('trucking_id', $trucking_id)->get()->isEmpty()) {
                 $cart = new Cart;
