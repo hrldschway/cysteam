@@ -44,7 +44,7 @@ class Cart extends Model
      */
     public function getQuantityAttribute()
     {
-        return $this->cartItems->count();
+        return $this->cartItems->sum('quantity');
     }
 
     /**
