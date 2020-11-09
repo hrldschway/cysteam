@@ -15,7 +15,7 @@ class AddTruckingIdColumnToCartsTable extends Migration
     public function up()
     {
         Schema::table('carts', function (Blueprint $table) {
-            $table->string('trucking_id')->after('customer_id')->default(Str::random(10))->unique();
+            $table->string('trucking_id')->after('customer_id')->nullable()->unique();
         });
     }
 
