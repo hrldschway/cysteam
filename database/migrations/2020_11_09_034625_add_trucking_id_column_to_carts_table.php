@@ -3,7 +3,6 @@
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
-use Illuminate\Support\Str;
 
 class AddTruckingIdColumnToCartsTable extends Migration
 {
@@ -15,7 +14,7 @@ class AddTruckingIdColumnToCartsTable extends Migration
     public function up()
     {
         Schema::table('carts', function (Blueprint $table) {
-            $table->string('trucking_id')->after('customer_id')->default(Str::random(10))->unique();
+            $table->string('trucking_id')->after('customer_id')->nullable();
         });
     }
 

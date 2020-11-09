@@ -3,6 +3,7 @@
 use App\Http\Controllers\AgencyController;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\InventoryController;
+use App\Http\Controllers\TruckingController;
 use App\Http\Controllers\CustomerController;
 use App\Http\Controllers\LabelController;
 use App\Http\Controllers\LotController;
@@ -46,6 +47,11 @@ Route::middleware(['auth:sanctum', 'verified'])->get('/dashboard', function () {
 })->name('dashboard');
 
 Route::group(['middleware' => ['auth']], function () {
+
+    Route::name('truckings.')->group(function() {
+        Route::get('truckings', [TruckingController::class, 'index'])->name('index');
+        Route::get('truckings/{cart}', [TruckingController::class, 'show'])->name('show');
+    });
 
     /**
      * Routes for municipalities.
