@@ -19429,7 +19429,7 @@ $(function () {
     console.log('clear event');
   });
   $(document).on('change', '#paymentType', function () {
-    if ($(this).val() == "Credit") {
+    if ($(this).val() == "Credit" || $(this).val() == "Trucking") {
       $('.cash-form-wrapper').hide();
     } else {
       $('.cash-form-wrapper').show();
@@ -19478,6 +19478,7 @@ $(function () {
 
     if (cash) {
       var change = parseFloat(cash - total_payable).toFixed(2);
+      console.log('change', change);
       $('.jquery-change').html(change);
     } else {
       $('.jquery-change').html('00.00');
@@ -19500,7 +19501,7 @@ $(function () {
 
 function getCart(__this) {
   var jqxhr = $.getJSON(__this.data('route'), function (data) {
-    $('.jquery-payable').html(data.gross_sales);
+    $('.jquery-payable').html(data.payable);
   }).done(function () {
     console.log("second success");
   }).fail(function () {

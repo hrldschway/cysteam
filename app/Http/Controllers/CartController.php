@@ -63,7 +63,8 @@ class CartController extends Controller
             'cart' => $cart,
             'gross_sales' => $gross_sales,
             'vatable_sales' => $vatable_sales,
-            'vat_amount' => $vat_amount
+            'vat_amount' => $vat_amount,
+            "payable" =>  $gross_sales - $cart->discount
             ]);
     }
 
