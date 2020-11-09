@@ -2,11 +2,14 @@
 
 namespace App\Models;
 
+use App\Enums\CartState;
+use App\Enums\CartPaymentType;
+use App\Enums\TruckingState;
+use App\Enums\ModeOfPayment;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
-use App\Enums\CartState;
+use Illuminate\Support\Str;
 use BenSampo\Enum\Traits\CastsEnums;
-use App\Enums\ModeOfPayment;
 
 class Cart extends Model
 {
@@ -25,26 +28,53 @@ class Cart extends Model
         'discount'
     ];
 
+    /**
+     * Attributes to be set by default when creating an instance of the model.
+     * 
+     * @var array $attributes
+     */
     protected $attributes = [
         'payment_type' => ModeOfPayment::CASH,
-        'state' => CartState::DRAFT
+        'state' => CartState::DRAFT,
+        'trucking_state' => TruckingState::IN_PROGRESS,
     ];
 
+    /**
+     * Cast the specified attributes to their other data types.
+     * 
+     * @var array $enumCasts
+     */
     protected $enumCasts = [
         'payment_type' => ModeOfPayment::class,
         'state' => CartState::class,
+        'trucking_state' => TruckingState::class,
     ];
 
+    /**
+     * Get the customer that owns the cart.
+     * 
+     * @return void
+     */
     public function customer()
     {
         return $this->belongsTo(Customer::class);
     }
 
+    /**
+     * Get the user that owns the user.
+     * 
+     * @return void
+     */
     public function user()
     {
         return $this->belongsTo(User::class);
     }
 
+    /**
+     * Get the cart items of the cart.
+     * 
+     * @return void
+     */
     public function cartItems()
     {
         return $this->hasMany(CartItem::class);
