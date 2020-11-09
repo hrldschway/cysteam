@@ -34,7 +34,7 @@ class Cart extends Model
      * @var array $attributes
      */
     protected $attributes = [
-        'payment_type' => ModeOfPayment::CASH,
+        'payment_type' => CartPaymentType::CASH,
         'state' => CartState::DRAFT,
         'trucking_state' => TruckingState::IN_PROGRESS,
     ];
@@ -45,7 +45,7 @@ class Cart extends Model
      * @var array $enumCasts
      */
     protected $enumCasts = [
-        'payment_type' => ModeOfPayment::class,
+        'payment_type' => CartPaymentType::class,
         'state' => CartState::class,
         'trucking_state' => TruckingState::class,
     ];
