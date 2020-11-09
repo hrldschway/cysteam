@@ -75,8 +75,14 @@ class Cart extends Model
      * 
      * @return void
      */
-    public function cartItems()
+    public function cartItems($searchQuery = '')
     {
-        return $this->hasMany(CartItem::class);
+        return $this->hasMany(CartItem::class)
+                    ->where(function($query) use($searchQuery) {
+                        $query->where('quantity', 'LIKE' . '%' . $searchQuery . '%')
+                            ->orWhereHas('medicine', function($query) use($searchQuery) {
+                                $query->where('name', 'LIKE', '%' . $searchQuery . '%');
+                            });
+                    });
     }
 }
