@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
 use App\Enums\CartState;
+use App\Enums\CartPaymentType;
 use App\Models\Label;
 use App\Models\Medicine;
 use App\Models\Cart;
@@ -11,9 +12,17 @@ use App\Models\CartItem;
 use Illuminate\Support\Facades\Validator;
 use App\Models\Customer;
 use App\Enums\CostingMethod;
+use Illuminate\Support\Str;
 
 class CartController extends Controller
 {
+    /**
+     * Show the overview of POS.
+     * 
+     * @param  \Illuminate\Http\Request  $request
+     * @param  string $label
+     * @return \Illuminate\Http\Response
+     */
     public function index(Request $request, $label = 'All')
     {
         $label = ucwords(str_replace('-', ' ', $label));
@@ -31,6 +40,13 @@ class CartController extends Controller
         return view('cart.index', compact('medicines', 'cart', 'customers', 'label'));
     }
 
+    /**
+     * Checkout the current cart with cart items.
+     * 
+     * @param  \Illuminate\Http\Request  $request
+     * @param  \App\Models\Cart $cart
+     * @return \Illuminate\Http\Response
+     */
     public function checkout(Request $request, Cart $cart)
     {
         $vatable_sales = 0;
@@ -42,6 +58,7 @@ class CartController extends Controller
         $gross_sales = $vatable_sales + ($vatable_sales * 0.12);
         $vatable_sales = $vatable_sales;
         $vat_amount = $vatable_sales * 0.12;
+
         return response()->json([
             'cart' => $cart,
             'gross_sales' => $gross_sales,
@@ -50,8 +67,15 @@ class CartController extends Controller
             ]);
     }
 
+    /**
+     * Charge the cart with cart items to the customer.
+     * 
+     * @param  \Illuminate\Http\Request  $request
+     * @param  \App\Models\Cart $cart
+     * @return \Illuminate\Http\Response
+     */
     public function charge(Request $request, Cart $cart)
-    {
+    {   
         $vatable_sales = 0;
         foreach ($cart->cartItems as $cartItem) {
 
@@ -59,7 +83,7 @@ class CartController extends Controller
 
             if ($cartItem->medicine->costing_method == CostingMethod::FIFO) {
                 $inventories = $cartItem->medicine->inventories->sortBy('created_at');
-            }else{
+            } else {
                 $inventories = $cartItem->medicine->inventories->sortByDesc('created_at');
             }
 
@@ -69,7 +93,7 @@ class CartController extends Controller
                 if ($inventory->quantity >= $quantity) {
                     $removeQuantity = $inventory->quantity - $quantity;
                     $quantity = 0;
-                }else{
+                } else {
                     $removeQuantity = 0;
                     $quantity = $quantity - $inventory->quantity;
                 }
@@ -98,15 +122,29 @@ class CartController extends Controller
             ]);
     }
 
+    /**
+     * Add the medicine as cart item to cart.
+     * 
+     * @param  \Illuminate\Http\Request  $request
+     * @param  \App\Models\Medicine $medicine
+     * @return \Illuminate\Http\Response
+     */
     public function addToCart(Request $request, Medicine $medicine)
     {
         $cart = Cart::where('user_id', $request->user()->id)->where('state', CartState::DRAFT)->first();
+
         if (!$cart) {
-            $cart = new Cart;
-            $cart->user()->associate($request->user())->save();
+            $trucking_id = Str::upper(Str::random(10));
+
+            while(Cart::where('trucking_id', $trucking_id)->get()->isEmpty()) {
+                $cart = new Cart;
+                $cart->trucking_id = $trucking_id;
+                $cart->user()->associate($request->user())->save();
+            }
         }
 
         $cartItem = CartItem::where('cart_id', $cart->id)->where('medicine_id', $medicine->id)->first();
+
         if (!$cartItem) {
             $cartItem = new CartItem;
             $cartItem->cart()->associate($cart)->medicine()->associate($medicine);
@@ -122,6 +160,13 @@ class CartController extends Controller
         return view('cart.basket', compact('cart', 'customers'));
     }
 
+    /**
+     * Cart item of cart.
+     * 
+     * @param  \Illuminate\Http\Request  $request
+     * @param  \App\Models\CartItem $cartItem
+     * @return object $cartItem
+     */
     public function cartItem(CartItem $cartItem, Request $request)
     {
         $cartItem->quantity = $request->qty;
@@ -130,6 +175,12 @@ class CartController extends Controller
         return $cartItem;
     }
 
+    /**
+     * Update the cart items of cart.
+     * 
+     * @param  \Illuminate\Http\Request  $request
+     * @return \Illuminate\Http\Response
+     */
     public function updateBasket(Request $request)
     {
         $basket = $this->basket($request);
@@ -139,6 +190,13 @@ class CartController extends Controller
         return view('cart.basket', compact('cart', 'customers'));
     }
 
+    /**
+     * Remove cart item from cart.
+     * 
+     * @param  \Illuminate\Http\Request  $request
+     * @param  \App\Models\CartItem $cartItem
+     * @return \Illuminate\Http\Response
+     */
     public function removeItem(Request $request, CartItem $cartItem)
     {
         $cartItem->delete();
@@ -150,6 +208,13 @@ class CartController extends Controller
         return view('cart.basket', compact('cart', 'customers'));
     }
 
+    /**
+     * Discount to be deducted to checkout.
+     * 
+     * @param  \Illuminate\Http\Request  $request
+     * @param  \App\Models\Cart $cart
+     * @return \Illuminate\Http\Response
+     */
     public function addDiscount(Request $request, Cart $cart)
     {
         Validator::make($request->all(), [
@@ -162,6 +227,13 @@ class CartController extends Controller
         return $request->discount;
     }
 
+    /**
+     * Associate a customer to cart.
+     * 
+     * @param  \App\Models\Cart $cart
+     * @param  \App\Models\Customer $customer
+     * @return object $customer
+     */
     public function addCustomer(Cart $cart, Customer $customer)
     {
         $cart->customer()->associate($customer);
@@ -170,6 +242,12 @@ class CartController extends Controller
         return $customer;
     }
 
+    /**
+     * The current basket of cart.
+     * 
+     * @param  \Illuminate\Http\Request $request
+     * @return array ['cart', 'customer']
+     */
     private function basket($request)
     {
         $customers = Customer::all();
@@ -177,8 +255,13 @@ class CartController extends Controller
         $cart = Cart::with(['cartItems.medicine'])->where('user_id', $request->user()->id)->where('state', CartState::DRAFT)->first();
 
         if (!$cart) {
-            $cart = new Cart;
-            $cart->user()->associate($request->user())->save();
+            $trucking_id = Str::upper(Str::random(10));
+
+            while(Cart::where('trucking_id', $trucking_id)->get()->isEmpty()) {
+                $cart = new Cart;
+                $cart->trucking_id = $trucking_id;
+                $cart->user()->associate($request->user())->save();
+            }
         }
 
         return [
