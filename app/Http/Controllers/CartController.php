@@ -113,6 +113,10 @@ class CartController extends Controller
         $cart->cash = $request->cash;
         $cart->change = $request->cash - $cart->gross_sales;
         $cart->payment_type = $request->payment_type;
+
+        if($request->payment_type == CartPaymentType::getValue('TRUCKING')) {
+            $cart->trucking_id = Str::upper(Str::random(10));
+        }
         $cart->state = CartState::COMPLETED;
 
         $cart->save();
@@ -134,13 +138,8 @@ class CartController extends Controller
         $cart = Cart::where('user_id', $request->user()->id)->where('state', CartState::DRAFT)->first();
 
         if (!$cart) {
-            $trucking_id = Str::upper(Str::random(10));
-
-            while(Cart::where('trucking_id', $trucking_id)->get()->isEmpty()) {
-                $cart = new Cart;
-                $cart->trucking_id = $trucking_id;
-                $cart->user()->associate($request->user())->save();
-            }
+            $cart = new Cart;
+            $cart->user()->associate($request->user())->save();
         }
 
         $cartItem = CartItem::where('cart_id', $cart->id)->where('medicine_id', $medicine->id)->first();
@@ -255,13 +254,8 @@ class CartController extends Controller
         $cart = Cart::with(['cartItems.medicine'])->where('user_id', $request->user()->id)->where('state', CartState::DRAFT)->first();
 
         if (!$cart) {
-            $trucking_id = Str::upper(Str::random(10));
-
-            while(Cart::where('trucking_id', $trucking_id)->get()->isEmpty()) {
-                $cart = new Cart;
-                $cart->trucking_id = $trucking_id;
-                $cart->user()->associate($request->user())->save();
-            }
+            $cart = new Cart;
+            $cart->user()->associate($request->user())->save();
         }
 
         return [
