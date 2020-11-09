@@ -29,6 +29,25 @@ class Cart extends Model
     ];
 
     /**
+     * Attributes to be appended.
+     * 
+     * @var array
+     */
+    protected $appends = [
+        'quantity'
+    ];
+
+    /**
+     * Accessor for quantity attribute.
+     * 
+     * @return void
+     */
+    public function getQuantityAttribute()
+    {
+        return $this->cartItems->count();
+    }
+
+    /**
      * Attributes to be set by default when creating an instance of the model.
      * 
      * @var array $attributes
