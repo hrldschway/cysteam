@@ -3,9 +3,13 @@
 namespace App\Http\Controllers;
 
 use App\Enums\StockAdjustmentTransaction;
+use App\Enums\TradeType;
+use App\Enums\Warehouse;
 use App\Http\Requests\StockAdjustmentRequest;
+use App\Models\Inventory;
 use App\Models\Medicine;
 use App\Models\StockAdjustment;
+use Carbon\Carbon;
 use Illuminate\Http\Request;
 
 class StockAdjustmentController extends Controller
@@ -15,9 +19,19 @@ class StockAdjustmentController extends Controller
      *
      * @return \Illuminate\Http\Response
      */
-    public function index()
+    public function index(Request $request, $transaction = 'all')
     {
-        //
+        // Convert the transaction to transaction value to be compared in StockAdjustmentTransaction enum value.
+        $transaction = ucwords(str_replace('-', ' ', $transaction));
+
+        // Get all stock adjustment transactions.
+        $stockAdjustmentTransactions = StockAdjustmentTransaction::getValues();
+
+        $stockAdjustments = StockAdjustment::stockAdjustments($transaction, $request->get('searchStockAdjustment'))->paginate(15);
+
+        $stockAdjustments->appends(['transaction' => $transaction, 'searchStockAdjustment' => $request->get('searchStockAdjustment')]);
+
+        return view('stock_adjustment.index', compact('stockAdjustments', 'transaction'));
     }
 
     /**
@@ -43,61 +57,21 @@ class StockAdjustmentController extends Controller
     public function store(StockAdjustmentRequest $request)
     {
         $stockAdjustment = new StockAdjustment($request->validated());
-        $a = $stockAdjustment->medicine;
-        $b = $a->inventories;
-        dd($b->quantity);
 
-        // if($stockAdjustment->transaction == 'Return') {
-            
-        // }
-        // if ($stockAdjustment->medicine()->inventories)
-        // $stockAdjustment->save();
+        if ($stockAdjustment->transaction == StockAdjustmentTransaction::RETURN || $stockAdjustment->transaction == StockAdjustmentTransaction::TRUCKING) {
+            $inventory = new Inventory;
+            $inventory->medicine_id = $request->medicine_id;
+            $inventory->purchase_price = 0;
+            $inventory->cost_price = 0;
+            $inventory->trade_type = TradeType::WHOLESALE;
+            $inventory->quantity = $request->quantity;
+            $inventory->warehouse = Warehouse::PUERTO_PRINCESA;
+            $inventory->purchase_date = Carbon::now();
+            $inventory->user()->associate($request->user())->save();
+        }
+
+        $stockAdjustment->save();
 
         return redirect()->route('stockAdjustments.index')->withStatus('Stock Adjustment was saved!');
-    }
-
-    /**
-     * Display the specified resource.
-     *
-     * @param  \App\Models\StockAdjustment  $stockAdjustment
-     * @return \Illuminate\Http\Response
-     */
-    public function show(StockAdjustment $stockAdjustment)
-    {
-        //
-    }
-
-    /**
-     * Show the form for editing the specified resource.
-     *
-     * @param  \App\Models\StockAdjustment  $stockAdjustment
-     * @return \Illuminate\Http\Response
-     */
-    public function edit(StockAdjustment $stockAdjustment)
-    {
-        //
-    }
-
-    /**
-     * Update the specified resource in storage.
-     *
-     * @param  \Illuminate\Http\Request  $request
-     * @param  \App\Models\StockAdjustment  $stockAdjustment
-     * @return \Illuminate\Http\Response
-     */
-    public function update(Request $request, StockAdjustment $stockAdjustment)
-    {
-        //
-    }
-
-    /**
-     * Remove the specified resource from storage.
-     *
-     * @param  \App\Models\StockAdjustment  $stockAdjustment
-     * @return \Illuminate\Http\Response
-     */
-    public function destroy(StockAdjustment $stockAdjustment)
-    {
-        //
     }
 }
