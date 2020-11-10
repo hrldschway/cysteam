@@ -467,14 +467,10 @@ Route::group(['middleware' => ['auth']], function () {
      * @return route
      */
     Route::name('stockAdjustments.')->group(function () {
-        Route::get('stock-adjustments', [StockAdjustmentController::class, 'index'])->name('index');
         Route::get('stock-adjustments/create', [StockAdjustmentController::class, 'create'])->name('create');
-        Route::get('stock-adjustments/edit/{stockAdjustments}', [StockAdjustmentController::class, 'edit'])->name('edit');
-        Route::get('stock-adjustments/{stockAdjustments}', [StockAdjustmentController::class, 'show'])->name('show');
+        Route::get('stock-adjustments/transaction/{transaction}', [StockAdjustmentController::class, 'index'])->name('index');
 
         Route::post('stock-adjustments', [StockAdjustmentController::class, 'store'])->name('store');
-
-        Route::put('stock-adjustments/{stockAdjustments}', [AgencyProjectController::class, 'update'])->name('update');
 
         Route::delete('stock-adjustments/{stockAdjustments}', [StockAdjustmentController::class, 'destroy'])->name('destroy');
     });
