@@ -19500,7 +19500,7 @@ $(function () {
 });
 
 function getCart(__this) {
-  var jqxhr = $.getJSON(__this.data('route'), function (data) {
+  $.getJSON(__this.data('route'), function (data) {
     $('.jquery-payable').html(data.payable);
   }).done(function () {
     console.log("second success");
@@ -19512,6 +19512,8 @@ function getCart(__this) {
 }
 
 function checkout(__this) {
+  var customer_id = $('.jquery-select2-customer').val().length > 0 ? $('.jquery-select2-customer').val() : null;
+
   if ($('#paymentType').val() == "Credit") {
     $('#cash').val('');
 
@@ -19530,7 +19532,7 @@ function checkout(__this) {
 
   setTimeout(function () {
     $.ajax({
-      url: __this.data('route'),
+      url: __this.data('route') + '?customer=' + customer_id,
       type: 'POST',
       data: {
         payment_type: $('#paymentType').val(),
@@ -19568,8 +19570,9 @@ function checkout(__this) {
 }
 
 function addToCart(__this) {
+  var customer_id = $('.jquery-select2-customer').val().length > 0 ? $('.jquery-select2-customer').val() : null;
   $.ajax({
-    url: '/cart/medicine/' + __this.data('medicine'),
+    url: '/cart/medicine/' + __this.data('medicine') + '?customer=' + customer_id,
     type: 'POST',
     beforeSend: function beforeSend() {
       __this.html('<i class="spinner-border spinner-border-sm mr-2"></i>').prop("disabled", true);
@@ -19592,8 +19595,9 @@ function addToCart(__this) {
 
 function cartItemQty(__this, qty) {
   var tempHtml = "";
+  var customer_id = $('.jquery-select2-customer').val().length > 0 ? $('.jquery-select2-customer').val() : null;
   $.ajax({
-    url: '/cart/cartItem/' + __this.parents('.item-wrapper').data('cartitem'),
+    url: '/cart/cartItem/' + __this.parents('.item-wrapper').data('cartitem') + '?customer=' + customer_id,
     type: 'POST',
     data: {
       qty: qty
@@ -19641,8 +19645,9 @@ function cartItemRemove(__this) {
 }
 
 function basket() {
+  var customer_id = $('.jquery-select2-customer').val().length > 0 ? $('.jquery-select2-customer').val() : null;
   $.ajax({
-    url: '/cart/basket',
+    url: '/cart/basket?customer=' + customer_id,
     type: 'POST',
     success: function success(html) {
       $('.basket-wrapper').html(html);
