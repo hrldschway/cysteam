@@ -471,8 +471,6 @@ Route::group(['middleware' => ['auth']], function () {
         Route::get('stock-adjustments/transaction/{transaction}', [StockAdjustmentController::class, 'index'])->name('index');
 
         Route::post('stock-adjustments', [StockAdjustmentController::class, 'store'])->name('store');
-
-        Route::delete('stock-adjustments/{stockAdjustments}', [StockAdjustmentController::class, 'destroy'])->name('destroy');
     });
 
     /**
