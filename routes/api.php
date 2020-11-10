@@ -3,6 +3,7 @@
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Api\Auth\AuthenticationController;
+use App\Http\Controllers\Api\TruckingController;
 
 /*
 |--------------------------------------------------------------------------
@@ -29,6 +30,13 @@ Route::name('api.auth.')->prefix('auth')->group(function () {
 
 Route::name('api.')->middleware('auth:api')->group( function () {
 
-    Route::get('user', [AuthenticationController::class, 'user'])->name('teting');
+    /**
+     * Routes for Truckings.
+     * 
+     * @return route
+     */
+    Route::name('truckings.')->group(function() {
+        Route::get('truckings', [TruckingController::class, 'index'])->name('index');
+    });
 
 });
