@@ -264,11 +264,21 @@ class CartController extends Controller
     {
         $customers = Customer::all();
         
-        $customer = $request->customer ?? null;
-
-        $cart = Cart::with(['cartItems.medicine'])->where('user_id', $request->user()->id)
-            ->where('customer_id', $customer)
-            ->where('state', CartState::DRAFT)->first();
+        // TODO: refactor this in future
+        if ($request->cart) {
+            $cart = Cart::with(['cartItems.medicine'])->where('user_id', $request->user()->id)
+                ->where('id', $request->cart)
+                ->where('state', CartState::DRAFT)->first();
+        }else if ($request->customer) {
+            $cart = Cart::with(['cartItems.medicine'])->where('user_id', $request->user()->id)
+                ->where('customer', $request->customer)
+                ->where('state', CartState::DRAFT)->first();
+        }else{
+            $cart = Cart::with(['cartItems.medicine'])->where('user_id', $request->user()->id)
+                ->where('customer_id', null)
+                ->where('state', CartState::DRAFT)->first();
+        }
+        
 
         if (!$cart) {
             $trucking_id = Str::upper(Str::random(10));
