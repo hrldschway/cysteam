@@ -4,6 +4,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Api\Auth\AuthenticationController;
 use App\Http\Controllers\Api\TruckingController;
+use App\Http\Controllers\Api\CustomerController;
 
 /*
 |--------------------------------------------------------------------------
@@ -39,4 +40,12 @@ Route::name('api.')->middleware('auth:api')->group( function () {
         Route::get('truckings', [TruckingController::class, 'index'])->name('index');
     });
 
+    /**
+     * Routes for Customers.
+     * 
+     * @return route
+     */
+    Route::name('customers.')->group(function() {
+        Route::get('customers', [CustomerController::class, 'index'])->name('index');
+    });
 });
