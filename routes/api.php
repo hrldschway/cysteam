@@ -30,6 +30,13 @@ Route::name('api.auth.')->prefix('auth')->group(function () {
 
 Route::name('api.')->middleware('auth:api')->group( function () {
 
-    Route::get('truckings', [TruckingController::class, 'index'])->name('truckings');
+    /**
+     * Routes for Truckings.
+     * 
+     * @return route
+     */
+    Route::name('truckings.')->group(function() {
+        Route::get('truckings', [TruckingController::class, 'index'])->name('index');
+    });
 
 });
