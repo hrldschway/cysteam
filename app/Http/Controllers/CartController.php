@@ -114,9 +114,8 @@ class CartController extends Controller
         $cart->change = $request->cash - $cart->gross_sales;
         $cart->payment_type = $request->payment_type;
 
-        if($request->payment_type == CartPaymentType::getValue('TRUCKING')) {
-            $cart->trucking_id = Str::upper(Str::random(10));
-        }
+        if($request->payment_type == CartPaymentType::TRUCKING()) $cart->trucking_id = $this->trucking_id();
+
         $cart->state = CartState::COMPLETED;
 
         $cart->save();
@@ -263,4 +262,20 @@ class CartController extends Controller
             'customers' => $customers
         ];
     }
+
+    /**
+     * Generate a unique trucking id.
+     * 
+     * @return string $trucking_id
+     */
+    public function trucking_id()
+    {
+            $unique = strtoupper(Str::random(10));
+            $check = Cart::where('trucking_id', $unique)->first();
+            if ($check) {
+                return $this->trucking_id();
+            }
+            return $unique;
+    }
+
 }
