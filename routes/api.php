@@ -3,8 +3,9 @@
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Api\Auth\AuthenticationController;
-use App\Http\Controllers\Api\TruckingController;
 use App\Http\Controllers\Api\CustomerController;
+use App\Http\Controllers\Api\MedicineController;
+use App\Http\Controllers\Api\TruckingController;
 
 /*
 |--------------------------------------------------------------------------
@@ -47,5 +48,15 @@ Route::name('api.')->middleware('auth:api')->group( function () {
      */
     Route::name('customers.')->group(function() {
         Route::get('customers', [CustomerController::class, 'index'])->name('index');
+    });
+
+    
+    /**
+     * Routes for Medicines.
+     * 
+     * @return route
+     */
+    Route::name('medicines.')->group(function() {
+        Route::get('medicines', [MedicineController::class, 'index'])->name('index');
     });
 });
