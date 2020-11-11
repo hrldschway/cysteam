@@ -164,4 +164,9 @@ class Medicine extends Model
     {
         return $this->morphToMany(Media::class, 'mediable');
     }
+
+    public function stockAdjustments()
+    {
+        return $this->hasMany(StockAdjustment::class);
+    }
 }
