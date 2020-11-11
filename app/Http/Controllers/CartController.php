@@ -23,11 +23,12 @@ class CartController extends Controller
      * @param  string $label
      * @return \Illuminate\Http\Response
      */
-    public function index(Request $request, $label = 'All')
+    public function index(Request $request)
     {
-        $label = ucwords(str_replace('-', ' ', $label));
+        // TODO: need to fix the label
+        $label = ucwords(str_replace('-', ' ', $request->label));
 
-        $label = Label::whereName($label)->pluck('name')->toArray()[0] ?? 'All';
+        $label = Label::all();
 
         $medicines = Medicine::searchMedicines($request->searchMedicine, $label)->paginate(15);
 
@@ -37,7 +38,13 @@ class CartController extends Controller
 
         $customers = $basket['customers'];
 
-        return view('cart.index', compact('medicines', 'cart', 'customers', 'label'));
+        $draftCarts = Cart::where('state', CartState::DRAFT)
+                    ->where('user_id', $request->user()->id)
+                    ->where('customer_id', '<>', null)
+                    ->where('id', '<>', $cart->id)
+                    ->get();
+
+        return view('cart.index', compact('medicines', 'cart', 'customers', 'label', 'draftCarts'));
     }
 
     /**
@@ -133,15 +140,8 @@ class CartController extends Controller
      * @param  \App\Models\Medicine $medicine
      * @return \Illuminate\Http\Response
      */
-    public function addToCart(Request $request, Medicine $medicine)
+    public function addToCart(Request $request, Cart $cart, Medicine $medicine)
     {
-        $cart = Cart::where('user_id', $request->user()->id)->where('state', CartState::DRAFT)->first();
-
-        if (!$cart) {
-            $cart = new Cart;
-            $cart->user()->associate($request->user())->save();
-        }
-
         $cartItem = CartItem::where('cart_id', $cart->id)->where('medicine_id', $medicine->id)->first();
 
         if (!$cartItem) {
@@ -151,6 +151,8 @@ class CartController extends Controller
 
         $cartItem->quantity = $cartItem->quantity + 1;
         $cartItem->save();
+
+        $request->cart_id = $cart->id;
 
         $basket = $this->basket($request);
         $cart = $basket['cart'];
@@ -250,9 +252,16 @@ class CartController extends Controller
     private function basket($request)
     {
         $customers = Customer::all();
-
-        $cart = Cart::with(['cartItems.medicine'])->where('user_id', $request->user()->id)->where('state', CartState::DRAFT)->first();
-
+        
+        if ($request->cart_id) {
+            $cart = Cart::with(['cartItems.medicine'])->where('user_id', $request->user()->id)
+                ->where('id', $request->cart_id)
+                ->where('state', CartState::DRAFT)->first();
+        }else{
+            $cart = Cart::with(['cartItems.medicine'])->where('user_id', $request->user()->id)
+                ->where('customer_id', null)->first();
+        }
+        
         if (!$cart) {
             $cart = new Cart;
             $cart->user()->associate($request->user())->save();

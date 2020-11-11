@@ -11,17 +11,30 @@
             <h5 class="text-dark font-weight-bold mt-2 mb-2 mr-5">Filter</h5>
             <div class="subheader-separator subheader-separator-ver mt-2 mb-2 mr-4 bg-gray-200"></div>
 
-                @foreach($paginatedLabels as $paginatedLabel)
-                    <a href="{{ route('pos.index', [strtolower(str_replace(' ', '-', $paginatedLabel)), 'labelsPage' => $paginatedLabels->currentPage()]) }}" class="@if($label == $paginatedLabel) btn btn-success @else text-muted @endif font-weight-bold mr-4">
+                {{-- @foreach($paginatedLabels as $paginatedLabel)
+                    <a href="{{ route('pos.index'), 'labelsPage' => $paginatedLabels->currentPage()]) }}" class="@if($label == $paginatedLabel) btn btn-success @else text-muted @endif font-weight-bold mr-4">
                         {{ $paginatedLabel }}
                     </a>
-                @endforeach
+                @endforeach --}}
 
-                <div class="mt-4">{{ $paginatedLabels->appends(['labelsPage' => $paginatedLabels->currentPage()])->links() }}</div>
+                {{-- <div class="mt-4">{{ $paginatedLabels->appends(['labelsPage' => $paginatedLabels->currentPage()])->links() }}</div> --}}
 
         </div>
     </div>
 </div>
+
+@if ($draftCarts)
+<div class="row">
+    <div class="col-md-12 mb-5">
+        @foreach($draftCarts as $draftCart)
+            <a href="{{ route('pos.index', ['cart_id' => $draftCart->id]) }}" class="btn btn-secondary btn-success m-2">
+                <i class="flaticon-shopping-basket"></i>
+                {{ $draftCart->customer->company }} (#{{ $draftCart->id }})
+            </a>
+        @endforeach
+    </div>
+</div>
+@endif
 
 <div class="row">
     <div class="col-md-7">
@@ -61,10 +74,6 @@
                                 </a>
                                 <span class="text-muted font-weight-bold font-size-lg">
                                     <span class="text-dark-75">₱ {{ $medicine->item_price }}</span>
-                                </span>
-                                <span class="text-muted font-size-sm">
-                                    Generic Name:
-                                    <div>{{ $medicine->generic_name }}</div>
                                 </span>
                                 <span class="text-muted font-size-sm mb-3">
                                     Qty: {{ $medicine->inventories->sum('quantity') }}

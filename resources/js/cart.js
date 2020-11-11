@@ -117,18 +117,18 @@ $(function () {
 
 function getCart(__this)
 {  
-    var jqxhr = $.getJSON( __this.data('route'), function(data) {
-            $('.jquery-payable').html(data.payable);
-        })
-        .done(function() {
-          console.log( "second success" );
-        })
-        .fail(function() {
-          console.log( "error" );
-        })
-        .always(function() {
-          console.log( "complete" );
-        });
+    $.getJSON( __this.data('route'), function(data) {
+        $('.jquery-payable').html(data.payable);
+    })
+    .done(function() {
+        console.log( "second success" );
+    })
+    .fail(function() {
+        console.log( "error" );
+    })
+    .always(function() {
+        console.log( "complete" );
+    });
 }
 
 function checkout(__this)
@@ -189,9 +189,9 @@ function checkout(__this)
 }
 
 function addToCart(__this)
-{   
+{
     $.ajax({
-        url: '/cart/medicine/' + __this.data('medicine'),
+        url: '/cart/' + $('.jquery-cart-id').val() + '/medicine/' + __this.data('medicine'),
         type: 'POST',
         beforeSend: function(){
             __this.html('<i class="spinner-border spinner-border-sm mr-2"></i>').prop( "disabled", true );
@@ -219,7 +219,8 @@ function cartItemQty(__this, qty)
         url: '/cart/cartItem/' + __this.parents('.item-wrapper').data('cartitem'),
         type: 'POST',
         data: {
-            qty: qty
+            qty: qty,
+            cart_id: $('.jquery-cart-id').val()
         },
         beforeSend: function(){
             if (__this.data('element') == "button") {
@@ -263,9 +264,13 @@ function cartItemRemove(__this)
 
 function basket()
 {   
+    var customer_id = $('.jquery-select2-customer').val().length > 0 ? $('.jquery-select2-customer').val() : null;
     $.ajax({
         url: '/cart/basket',
         type: 'POST',
+        data: {
+            cart_id: $('.jquery-cart-id').val()
+        },
         success:function(html) {
             $('.basket-wrapper').html(html);
             $('.jquery-select2-customer').select2({
