@@ -16,11 +16,6 @@ use Illuminate\Support\Str;
 
 class CartController extends Controller
 {
-
-    public function __construct(Request $request)
-    {
-        $request->customer = $request->customer == "null" ? null : $request->customer;
-    }
     /**
      * Show the overview of POS.
      * 
@@ -30,7 +25,8 @@ class CartController extends Controller
      */
     public function index(Request $request)
     {
-        // $label = ucwords(str_replace('-', ' ', $request->label));
+        // TODO: need to fix the label
+        $label = ucwords(str_replace('-', ' ', $request->label));
 
         $label = Label::all();
 
@@ -43,6 +39,7 @@ class CartController extends Controller
         $customers = $basket['customers'];
 
         $draftCarts = Cart::where('state', CartState::DRAFT)
+                    ->where('user_id', $request->user()->id)
                     ->where('customer_id', '<>', null)
                     ->where('id', '<>', $cart->id)
                     ->get();
@@ -124,6 +121,9 @@ class CartController extends Controller
         $cart->cash = $request->cash;
         $cart->change = $request->cash - $cart->gross_sales;
         $cart->payment_type = $request->payment_type;
+
+        if($request->payment_type == CartPaymentType::TRUCKING()) $cart->trucking_id = $this->trucking_id();
+
         $cart->state = CartState::COMPLETED;
 
         $cart->save();
@@ -140,21 +140,8 @@ class CartController extends Controller
      * @param  \App\Models\Medicine $medicine
      * @return \Illuminate\Http\Response
      */
-    public function addToCart(Request $request, Medicine $medicine)
+    public function addToCart(Request $request, Cart $cart, Medicine $medicine)
     {
-        
-        $cart = Cart::where('user_id', $request->user()->id)
-            ->where('customer_id', $request->customer)
-            ->where('state', CartState::DRAFT)->first();
-
-        if (!$cart) {
-            $trucking_id = Str::upper(Str::random(10));
-
-            $cart = new Cart;
-            $cart->trucking_id = $trucking_id;
-            $cart->user()->associate($request->user())->save();
-        }
-
         $cartItem = CartItem::where('cart_id', $cart->id)->where('medicine_id', $medicine->id)->first();
 
         if (!$cartItem) {
@@ -164,6 +151,8 @@ class CartController extends Controller
 
         $cartItem->quantity = $cartItem->quantity + 1;
         $cartItem->save();
+
+        $request->cart_id = $cart->id;
 
         $basket = $this->basket($request);
         $cart = $basket['cart'];
@@ -264,30 +253,18 @@ class CartController extends Controller
     {
         $customers = Customer::all();
         
-        // TODO: refactor this in future
-        if ($request->cart) {
+        if ($request->cart_id) {
             $cart = Cart::with(['cartItems.medicine'])->where('user_id', $request->user()->id)
-                ->where('id', $request->cart)
-                ->where('state', CartState::DRAFT)->first();
-        }else if ($request->customer) {
-            $cart = Cart::with(['cartItems.medicine'])->where('user_id', $request->user()->id)
-                ->where('customer', $request->customer)
+                ->where('id', $request->cart_id)
                 ->where('state', CartState::DRAFT)->first();
         }else{
             $cart = Cart::with(['cartItems.medicine'])->where('user_id', $request->user()->id)
-                ->where('customer_id', null)
-                ->where('state', CartState::DRAFT)->first();
+                ->where('customer_id', null)->first();
         }
         
-
         if (!$cart) {
-            $trucking_id = Str::upper(Str::random(10));
-
-            while(Cart::where('trucking_id', $trucking_id)->get()->isEmpty()) {
-                $cart = new Cart;
-                $cart->trucking_id = $trucking_id;
-                $cart->user()->associate($request->user())->save();
-            }
+            $cart = new Cart;
+            $cart->user()->associate($request->user())->save();
         }
 
         return [
@@ -295,4 +272,20 @@ class CartController extends Controller
             'customers' => $customers
         ];
     }
+
+    /**
+     * Generate a unique trucking id.
+     * 
+     * @return string $trucking_id
+     */
+    public function trucking_id()
+    {
+            $unique = strtoupper(Str::random(10));
+            $check = Cart::where('trucking_id', $unique)->first();
+            if ($check) {
+                return $this->trucking_id();
+            }
+            return $unique;
+    }
+
 }

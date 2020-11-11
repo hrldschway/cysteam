@@ -133,7 +133,6 @@ function getCart(__this)
 
 function checkout(__this)
 {
-    var customer_id = $('.jquery-select2-customer').val().length > 0 ? $('.jquery-select2-customer').val() : null;
     if ($('#paymentType').val() == "Credit") {
         $('#cash').val('');
         if ($('.jquery-select2-customer').val().length <= 0) {
@@ -151,7 +150,7 @@ function checkout(__this)
 
     setTimeout(function(){
         $.ajax({
-            url: __this.data('route') + '?customer='+customer_id,
+            url: __this.data('route'),
             type: 'POST',
             data: {
                 payment_type: $('#paymentType').val(),
@@ -190,10 +189,9 @@ function checkout(__this)
 }
 
 function addToCart(__this)
-{   
-    var customer_id = $('.jquery-select2-customer').val().length > 0 ? $('.jquery-select2-customer').val() : null;
+{
     $.ajax({
-        url: '/cart/medicine/' + __this.data('medicine') + '?customer=' + customer_id,
+        url: '/cart/' + $('.jquery-cart-id').val() + '/medicine/' + __this.data('medicine'),
         type: 'POST',
         beforeSend: function(){
             __this.html('<i class="spinner-border spinner-border-sm mr-2"></i>').prop( "disabled", true );
@@ -217,12 +215,12 @@ function addToCart(__this)
 function cartItemQty(__this, qty)
 {
     var tempHtml = "";
-    var customer_id = $('.jquery-select2-customer').val().length > 0 ? $('.jquery-select2-customer').val() : null;
     $.ajax({
-        url: '/cart/cartItem/' + __this.parents('.item-wrapper').data('cartitem') + '?customer=' + customer_id,
+        url: '/cart/cartItem/' + __this.parents('.item-wrapper').data('cartitem'),
         type: 'POST',
         data: {
-            qty: qty
+            qty: qty,
+            cart_id: $('.jquery-cart-id').val()
         },
         beforeSend: function(){
             if (__this.data('element') == "button") {
@@ -268,8 +266,11 @@ function basket()
 {   
     var customer_id = $('.jquery-select2-customer').val().length > 0 ? $('.jquery-select2-customer').val() : null;
     $.ajax({
-        url: '/cart/basket?customer=' + customer_id,
+        url: '/cart/basket',
         type: 'POST',
+        data: {
+            cart_id: $('.jquery-cart-id').val()
+        },
         success:function(html) {
             $('.basket-wrapper').html(html);
             $('.jquery-select2-customer').select2({

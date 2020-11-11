@@ -27,7 +27,7 @@
 <div class="row">
     <div class="col-md-12 mb-5">
         @foreach($draftCarts as $draftCart)
-            <a href="{{ route('pos.index', ['cart' => $draftCart->id]) }}" class="btn btn-secondary btn-success m-2">
+            <a href="{{ route('pos.index', ['cart_id' => $draftCart->id]) }}" class="btn btn-secondary btn-success m-2">
                 <i class="flaticon-shopping-basket"></i>
                 {{ $draftCart->customer->company }} (#{{ $draftCart->id }})
             </a>
