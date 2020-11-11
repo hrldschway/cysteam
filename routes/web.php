@@ -25,6 +25,7 @@ use App\Http\Controllers\CartController;
 use App\Http\Controllers\ExpenseCategoryController;
 use App\Http\Controllers\ExpenseController;
 use App\Http\Controllers\MediaController;
+use App\Http\Controllers\StockAdjustmentController;
 use App\Http\Controllers\UserController;
 
 /*
@@ -448,24 +449,6 @@ Route::group(['middleware' => ['auth']], function () {
     Route::post('/cart/{cart}/customer/{customer}', [CartController::class, 'addCustomer'])->name('cart.customer');
 
     /**
-     * Routes for expense categories
-     *
-     * @return route
-     */
-    Route::name('expenseCategories.')->group(function () {
-        Route::get('expenseCategories', [ExpenseCategoryController::class, 'index'])->name('index');
-        Route::get('expenseCategories/create', [ExpenseCategoryController::class, 'create'])->name('create');
-        Route::get('expenseCategories/edit/{expenseCategory}', [ExpenseCategoryController::class, 'edit'])->name('edit');
-        Route::get('expenseCategories/{expenseCategory}', [ExpenseCategoryController::class, 'show'])->name('show');
-
-        Route::post('expenseCategories', [ExpenseCategoryController::class, 'store'])->name('store');
-
-        Route::put('expenseCategories/{expenseCategory}', [ExpenseCategoryController::class, 'update'])->name('update');
-
-        Route::delete('expenseCategories/{expenseCategory}', [ExpenseCategoryController::class, 'destroy'])->name('destroy');
-    });
-
-    /**
      * Routes for expenses
      *
      * @return route
@@ -481,6 +464,19 @@ Route::group(['middleware' => ['auth']], function () {
         Route::put('expenses/{expense}', [ExpenseController::class, 'update'])->name('update');
 
         Route::delete('expenses/{expense}', [ExpenseController::class, 'destroy'])->name('destroy');
+    });
+
+    
+    /**
+     * Routes for stock adjustments.
+     *
+     * @return route
+     */
+    Route::name('stockAdjustments.')->group(function () {
+        Route::get('stock-adjustments/create', [StockAdjustmentController::class, 'create'])->name('create');
+        Route::get('stock-adjustments/transaction/{transaction}', [StockAdjustmentController::class, 'index'])->name('index');
+
+        Route::post('stock-adjustments', [StockAdjustmentController::class, 'store'])->name('store');
     });
 
     /**
