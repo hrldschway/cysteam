@@ -48,6 +48,10 @@ class AgencyController extends Controller
 
         $agency->save();
 
+        if($request->from) {
+            return redirect($request->from)->with(['active' => $agency->id, 'status' => 'Agency was added!']);
+        }
+
         return redirect()->route('agencies.index')->withStatus('Agency was added!');
     }
 
