@@ -33,11 +33,13 @@ class MedicineController extends Controller
     /**
      * Show the form for creating a new resource.
      *
+     * @param  \Illuminate\Http\Request  $request
      * @return \Illuminate\Http\Response
      */
     public function create()
     {
         $costingMethods = CostingMethod::getValues();
+
         return view('medicine.create', compact('costingMethods'));
     }
 
@@ -52,6 +54,10 @@ class MedicineController extends Controller
         $medicine = new Medicine($request->validated());
 
         $medicine->save();
+        
+        if($request->from) {
+            return redirect($request->from)->with(['active' => $medicine->id, 'status' => 'Medicine was added!']);
+        }
 
         return redirect()->route('medicines.index')->withStatus('Medicine was added!');
     }
