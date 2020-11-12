@@ -2,7 +2,9 @@
 
 namespace App\Http\Requests;
 
+use Illuminate\Contracts\Validation\Validator;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Http\Exceptions\HttpResponseException;
 
 class PurchaseRequestRequest extends FormRequest
 {
@@ -18,4 +20,17 @@ class PurchaseRequestRequest extends FormRequest
             'description' => ['bail', 'nullable'],
         ];
     }
+
+    /**
+     * Display the response when validation fails instead of redirecting to home page.
+     *
+     * @throws new HttpResponseException
+     */
+    protected function failedValidation(Validator $validator) {
+        if($this->is('api*')) {
+            throw new HttpResponseException(response()->json($validator->errors(), 422));
+        }
+    }
+
+
 }
