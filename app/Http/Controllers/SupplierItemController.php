@@ -17,17 +17,8 @@ class SupplierItemController extends Controller
      */
     public function create(Supplier $supplier)
     {
-        if(!$supplier->count()) {
-            return redirect()->route('suppliers.index')->withStatus('Create a supplier first!');
-        }
-
         // Get the list of medicines.
         $medicines = Medicine::all('id', 'name');
-
-        if(!$medicines->count())
-        {
-            return redirect()->route('medicines.index')->withStatus('Create a medicine first!');
-        }
 
         return view('supplierItem.create', compact('medicines', 'supplier'));
     }
