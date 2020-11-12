@@ -2,11 +2,21 @@
 <div class="form-group row">
     <label for="medicine" class="col-md-4 col-form-label text-md-right">Medicine:</label>
 
-    <div class="col-md-6">
+    <div class="col-md-6 d-inline">
         <select name="medicine_id" class="form-control" id="medicine_id">
-            @foreach ($medicines as $medicine)
-                <option value="{{ $medicine->id }}" {{ (isset($inventory) && $inventory->medicine_id == $medicine->id ? 'selected' : null) }}>{{ ucwords($medicine->name) }}</option>
-            @endforeach
+            @forelse ($medicines as $medicine)
+                @if(session()->get('active'))
+                    <option value="{{ $medicine->id }}" {{ session()->get('active') == $medicine->id ? 'selected' : null }}>
+                        {{ ucwords($medicine->name) }}
+                    </option>
+                    @continue
+                @endif
+                <option value="{{ $medicine->id }}" {{ (isset($supplierItem) && $supplierItem->medicine_id == $medicine->id ? 'selected' : null) }}>
+                    {{ ucwords($medicine->name) }}
+                </option>
+            @empty
+                <option selected="selected" disabled>No medicine.</option>
+            @endforelse
         </select>
 
         @error('medicine_id')
@@ -15,6 +25,10 @@
             </span>
          @enderror
     </div>
+            
+    <a href="{{ route('medicines.create', ['from' => url()->current()]) }}" class="btn-sm btn-light font-weight-bolder">
+        <i class="icon-xl la la-plus"></i>
+    </a>
 </div>
 {{-- Medicine --}}
 
