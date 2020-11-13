@@ -87,18 +87,7 @@
 
                                                                 @if($loop->first)
                                                                     @if (isset($item->medias) && $item->medias->isNotEmpty())
-                                                                    {{ dd(empty($item->medias()->getFirstMediaUrl())) }}
-                                                                        @if (is_null($item->getFirstMediaUrl()))
-                                                                            @foreach ($item->medias()->get() as $image)
-                                                                            {{-- {{ print(Storage::url('/' . $image->id . '/' . $image->file_name)) }} --}}
-                                                                                <div class="col-md-3">
-                                                                                    <img src="{{ Storage::url('/' . $image->id . '/' . $image->file_name) }}" class="img-thumbnail text-center"  style="height: 50px" alt="">
-                                                                                </div>
-                                                                            @endforeach
-                                                                        @else
-                                                                            <img class="img-thumbnail text-center" src="{{ $item->getFirstMediaUrl() }}" style="height: 50px" alt="">
-                                                                        @endif
-                                                                        
+                                                                        <img src="{{ Storage::url('/' . $item->medias()->first()->id . '/' . $item->medias()->first()->file_name) }}" class="img-thumbnail text-center"  style="height: 50px" alt="">
                                                                     @else
                                                                         <div class="symbol symbol-50 symbol-light-success">
                                                                             <div class="symbol-label font-size-h5">
