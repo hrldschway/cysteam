@@ -4,11 +4,20 @@
 
     <div class="col-md-7">
         <select name="municipality_id" class="form-control" id="municipality_id">
-            @foreach ($municipalities as $municipality)
-            <option value="{{ $municipality->id }}"
-                {{ (isset($agencyProject) && $agencyProject->municipality_id == $municipality->id ? 'selected' : null) }}>
-                {{ ucwords($municipality->name) }}</option>
-            @endforeach
+            @forelse ($municipalities as $municipality)
+                @if(session()->get('active'))
+                    <option value="{{ $municipality->id }}" {{ session()->get('active') == $municipality->id ? 'selected' : null }}>
+                        {{ ucwords($municipality->name) }}
+                    </option>
+                    @continue
+                @endif
+
+                <option value="{{ $municipality->id }}" {{ (isset($agencyProject) && $agencyProject->municipality_id == $municipality->id ? 'selected' : null) }}>
+                    {{ ucwords($municipality->name) }}
+                </option>
+            @empty
+                <option selected="selected" disabled>No municipality.</option>
+            @endforelse
         </select>
 
         @error('municipality_id')
@@ -17,7 +26,7 @@
             </span>
         @enderror
     </div>
-    <a href="{{ route('municipalities.create') }}" class="btn btn-light font-weight-bolder">
+    <a href="{{ route('municipalities.create', ['from' => url()->current()]) }}" class="btn-sm btn-light font-weight-bolder">
         <i class="icon-xl la la-plus"></i>
     </a>
 </div>

@@ -14,7 +14,7 @@
             </span>
         @enderror
     </div>
-    <a href="{{ route('municipalities.create') }}" class="btn btn-light font-weight-bolder">
+    <a href="{{ route('municipalities.create', ['from' => url()->current()]) }}" class="btn-sm btn-light font-weight-bolder">
         <i class="icon-xl la la-plus"></i>
     </a>
 </div>

@@ -5,25 +5,26 @@
 @section('content')
 <div class="row">
     <div class="col-md-8">
-        <!--begin::Card-->
         <div class="card card-custom gutter-b example example-compact">
             <div class="card-header">
                 <h3 class="card-title"> Add Municipality </h3>
             </div>
 
-            <!--begin::Form-->
-            <form method="POST" action="{{ route('municipalities.store') }}">
-                @csrf
-                @include('municipality._form')
+            <div class="card-body">
+                <form method="POST" action="{{ route('municipalities.store', ['from' => request()->from]) }}">
+                    @csrf
+                    @include('municipality._form')
 
-                <div class="card-footer">
-                    <button type="submit" class="btn btn-primary mr-2">Add</button>
-                </div>
-            </form>
-            <!--end::Form-->
-
+                    <div class="form-group row mb-0">
+                        <div class="col-md-6 offset-md-4 d-flex justify-content-end">
+                            <button type="submit" class="btn btn-primary">
+                                Create
+                            </button>
+                        </div>
+                    </div>
+                </form>
+            </div>
         </div>
-        <!--end::Card-->
     </div>
 </div>
 @endsection
