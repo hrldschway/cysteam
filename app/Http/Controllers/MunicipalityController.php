@@ -45,6 +45,10 @@ class MunicipalityController extends Controller
 
         $municipality->save();
 
+        if($request->from) {
+            return redirect($request->from)->with(['active' => $municipality->id, 'status' => 'Municipality was added!']);
+        }
+
         return redirect()->route('municipalities.index')->withStatus('Municipality was added!');
     }
 

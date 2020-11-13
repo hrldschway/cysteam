@@ -16,11 +16,15 @@
                     <option value="0" disabled selected>No agency found.</option>
                 @endif
             </select>
+            
             @error('agency_id')
                 <span class="invalid-feedback ml-4" role="alert">
                     <strong>{{ $message }}</strong>
                 </span>
             @enderror
         </div>
+        <a href="{{ route('agencies.create', ['from' => route('agencyProjects.create')]) }}" class="btn-sm btn-light font-weight-bolder">
+            <i class="icon-xl la la-plus"></i>
+        </a>
     </div>
 </div>

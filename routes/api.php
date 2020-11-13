@@ -3,7 +3,10 @@
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Api\Auth\AuthenticationController;
+use App\Http\Controllers\Api\CustomerController;
+use App\Http\Controllers\Api\MedicineController;
 use App\Http\Controllers\Api\TruckingController;
+use App\Http\Controllers\Api\PurchaseRequestController;
 
 /*
 |--------------------------------------------------------------------------
@@ -39,4 +42,30 @@ Route::name('api.')->middleware('auth:api')->group( function () {
         Route::get('truckings', [TruckingController::class, 'index'])->name('index');
     });
 
+    /**
+     * Routes for Customers.
+     * 
+     * @return route
+     */
+    Route::name('customers.')->group(function() {
+        Route::get('customers', [CustomerController::class, 'index'])->name('index');
+    });
+    
+    /**
+     * Routes for Medicines.
+     * 
+     * @return route
+     */
+    Route::name('medicines.')->group(function() {
+        Route::get('medicines', [MedicineController::class, 'index'])->name('index');
+    });
+        
+    /**
+     * Routes for Purchase Requests.
+     * 
+     * @return route
+     */
+    Route::name('purchaseRequests.')->group(function() {
+        Route::post('purchase-requests', [PurchaseRequestController::class, 'store'])->name('store');
+    });
 });
