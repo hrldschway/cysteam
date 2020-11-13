@@ -32,5 +32,4 @@ class PurchaseRequestRequest extends FormRequest
         }
     }
 
-
 }
