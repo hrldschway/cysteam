@@ -20,10 +20,7 @@ class MedicineResource extends JsonResource
             "generic_name" => $this->generic_name,
             "effects" => $this->effects,
             "price" => $this->item_price,
-            "costing_method" => $this->costing_method,
             "is_prescribed" => $this->is_prescribed,
-            "created_at" => date('F j, Y H:i:s A', strtotime($this->created_at)),
-            "updated_at" => date('F j, Y H:i:s A', strtotime($this->updated_at)),
         ];
     }
 }
