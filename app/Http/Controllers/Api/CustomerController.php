@@ -17,7 +17,7 @@ class CustomerController extends Controller
      */
     public function index(Request $request)
     {
-        return new CustomerResourceCollection(Customer::searchCustomers($request->searchCustomer)->orderByDesc('created_at')->paginate(15));
+        return response()->json(new CustomerResourceCollection(Customer::searchCustomers($request->searchCustomer)->orderByDesc('created_at')->get()));
     }
 
 }

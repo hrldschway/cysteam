@@ -17,6 +17,6 @@ class TruckingController extends Controller
      */
     public function index()
     {
-        return new TruckingResourceCollection(Cart::with('user', 'customer', 'cartItems')->where('payment_type', CartPaymentType::TRUCKING())->orderByDesc('created_at')->paginate(15));
+        return response()->json(new TruckingResourceCollection(Cart::with('user', 'customer', 'cartItems')->where('payment_type', CartPaymentType::TRUCKING())->orderByDesc('created_at')->get()));
     }
 }

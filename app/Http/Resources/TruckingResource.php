@@ -28,8 +28,6 @@ class TruckingResource extends JsonResource
             "vat_amount" => $this->vat_amount,
             "state" => $this->state,
             "trucking_state" => $this->trucking_state,
-            "created_at" => date('F j, Y', strtotime($this->created_at)),
-            "updated_at" => date('F j, Y', strtotime($this->updated_at)),
             "user" => $this->whenLoaded('user'),
             "customer" => $this->whenLoaded('customer'),
             "cart_items" => $this->whenLoaded('cartItems'),

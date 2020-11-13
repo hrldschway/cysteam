@@ -17,6 +17,6 @@ class MedicineController extends Controller
      */
     public function index(Request $request)
     {
-        return new MedicineResourceCollection(Medicine::searchMedicines($request->searchMedicine)->orderByDesc('created_at')->paginate(15));
+        return response()->json(new MedicineResourceCollection(Medicine::searchMedicines($request->searchMedicine)->orderByDesc('created_at')->get()));
     }
 }

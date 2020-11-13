@@ -24,8 +24,6 @@ class CustomerResource extends JsonResource
             'email' => $this->email,
             'mode_of_payment' => $this->mode_of_payment,
             'credit_limit' => $this->credit_limit,
-            'created_at' => date('F j, Y H:i:s A', strtotime($this->created_at)),
-            'updated_at' => date('F j, Y H:i:s A', strtotime($this->updated_at)),
             'purchaseOrders' => $this->whenLoaded('purchaseOrders'),
             'medias' => $this->whenLoaded('medias')
         ];
