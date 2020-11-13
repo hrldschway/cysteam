@@ -57,6 +57,8 @@ class StockAdjustmentController extends Controller
     public function store(StockAdjustmentRequest $request)
     {
         $stockAdjustment = new StockAdjustment($request->validated());
+        $medicine = $stockAdjustment->medicine;
+        $inventories = $medicine->inventories;
 
         if ($stockAdjustment->transaction == StockAdjustmentTransaction::RETURN || $stockAdjustment->transaction == StockAdjustmentTransaction::TRUCKING) {
             $inventory = new Inventory;
@@ -68,10 +70,29 @@ class StockAdjustmentController extends Controller
             $inventory->warehouse = Warehouse::PUERTO_PRINCESA;
             $inventory->purchase_date = Carbon::now();
             $inventory->user()->associate($request->user())->save();
+        } elseif (($stockAdjustment->transaction == StockAdjustmentTransaction::DAMAGE || $stockAdjustment->transaction == StockAdjustmentTransaction::LOSS)) {
+            $quantity = $stockAdjustment->quantity;
+
+            foreach ($inventories as $inventory) {
+                if ($inventory->quantity >= $quantity) {
+                    $removeQuantity = $inventory->quantity - $quantity;
+                    $quantity = 0;
+                } else {
+                    $removeQuantity = 0;
+                    $quantity = $quantity - $inventory->quantity;
+                }
+
+                $inventory->quantity = $removeQuantity;
+                $inventory->save();
+
+                if ($quantity === 0) {
+                    continue;
+                }
+            }
         }
 
         $stockAdjustment->save();
 
-        return redirect()->route('stockAdjustments.index')->withStatus('Stock Adjustment was saved!');
+        return redirect()->route('stockAdjustments.index', 'all')->withStatus('Stock Adjustment was saved!');
     }
 }
