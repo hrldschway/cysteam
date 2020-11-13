@@ -19,8 +19,7 @@ class PurchaseRequestResource extends JsonResource
             'name'        => $this->name,
             'description' => $this->description,
             'state'       => $this->state,
-            'created_at'  => date('F j, Y H:i:s A', strtotime($this->created_at)),
-            'updated_at'  => date('F j, Y H:i:s A', strtotime($this->updated_at)),
+            'purchaseRequestItems' => new purchaseRequestItemResourceCollection($this->whenLoaded('purchaseRequestItems')),
         ];
     }
 }
