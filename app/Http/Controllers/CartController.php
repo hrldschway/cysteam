@@ -85,7 +85,10 @@ class CartController extends Controller
     public function charge(Request $request, Cart $cart)
     {   
         $vatable_sales = 0;
+        $grossProfit = 0;
+        $costOfSales = 0;
         foreach ($cart->cartItems as $cartItem) {
+            $purchase_price = 0;
 
             $vatable_sales = $vatable_sales + ($cartItem->quantity * $cartItem->medicine->item_price);
 
@@ -96,24 +99,47 @@ class CartController extends Controller
             }
 
             $quantity = $cartItem->quantity;
-
+            $quantityToUseInGrossProfit = 0;
+            $cartItemGrossProfit = 0;
+            $cartItemCostOfSales = 0;
             foreach ($inventories as $inventory) {
                 if ($inventory->quantity >= $quantity) {
+                    $quantityToUseInGrossProfit = $quantity;
                     $removeQuantity = $inventory->quantity - $quantity;
                     $quantity = 0;
                 } else {
                     $removeQuantity = 0;
+                    $quantityToUseInGrossProfit = $inventory->quantity;
                     $quantity = $quantity - $inventory->quantity;
                 }
 
+                $purchase_price = floatval($inventory->purchase_price);
+                $itemGrossSales = $quantityToUseInGrossProfit * $cartItem->medicine->item_price;
+                $itemCostOfSales = $quantityToUseInGrossProfit * $purchase_price;
+                
+                $inventoryGrossProfit = $itemGrossSales - $itemCostOfSales;
+
+                $cartItemGrossProfit = $cartItemGrossProfit + $inventoryGrossProfit;
+                $cartItemCostOfSales = $cartItemCostOfSales + $itemCostOfSales;
+                
+                $costOfSales = $costOfSales + $itemCostOfSales;
+
                 $inventory->quantity = $removeQuantity;
                 $inventory->save();
+
+                $grossProfit = $grossProfit + $inventoryGrossProfit;
 
                 if ($quantity === 0) {
                     continue;
                 }
             }
+
+            $cartItem->cost = $purchase_price;
+            $cartItem->gross_profit = $cartItemGrossProfit;
+            $cartItem->cost_of_sales = $cartItemCostOfSales;
+            $cartItem->save();
         }
+
 
         $cart->gross_sales = $vatable_sales + ($vatable_sales * 0.12);
         $cart->vatable_sales = $vatable_sales;
@@ -121,8 +147,10 @@ class CartController extends Controller
         $cart->cash = $request->cash;
         $cart->change = $request->cash - $cart->gross_sales;
         $cart->payment_type = $request->payment_type;
+        $cart->gross_profit = $grossProfit;
+        $cart->cost_of_sales = $costOfSales;
 
-        if($request->payment_type == CartPaymentType::TRUCKING()) $cart->trucking_id = $this->trucking_id();
+        if ($request->payment_type == CartPaymentType::TRUCKING()) $cart->trucking_id = $this->trucking_id();
 
         $cart->state = CartState::COMPLETED;
 
@@ -150,6 +178,7 @@ class CartController extends Controller
         }
 
         $cartItem->quantity = $cartItem->quantity + 1;
+        $cartItem->price = $medicine->item_price;
         $cartItem->save();
 
         $request->cart_id = $cart->id;

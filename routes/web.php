@@ -27,6 +27,7 @@ use App\Http\Controllers\ExpenseController;
 use App\Http\Controllers\MediaController;
 use App\Http\Controllers\StockAdjustmentController;
 use App\Http\Controllers\UserController;
+use App\Http\Controllers\ReportController;
 
 /*
 |--------------------------------------------------------------------------
@@ -509,6 +510,15 @@ Route::group(['middleware' => ['auth']], function () {
         Route::get('roles/{role}', function () {
             //
         })->name('show');
+    });
+
+    /**
+     * Routes for reports
+     *
+     * @return route
+     */
+    Route::name('reports.')->group(function () {
+        Route::get('reports/sales-summary', [ReportController::class, 'salesSummary'])->name('salesSummary');
     });
 
     Route::get('{route}/{id}/documents', [MediaController::class, 'show'])->name('medias.show');

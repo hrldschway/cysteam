@@ -37,6 +37,12 @@
 
     <script src="https://code.jquery.com/jquery-3.5.1.min.js" integrity="sha256-9/aliU8dGd2tb6OSsuzixeV4y/faTqgFtohetphbbj0=" crossorigin="anonymous"></script>
     <script src="{{ asset('js/app.js') }}"></script>
+
+
+    <script src="https://cdn.jsdelivr.net/gh/alpinejs/alpine@v2.x.x/dist/alpine.min.js" defer></script>
+    
+
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
 </head>
 <!--end::Head-->
 
@@ -169,6 +175,12 @@
     <!--begin::Page Scripts(used by this page)-->
     <script src="{{ asset('metronic/js/pages/widgets.js') }}"></script>
     <!--end::Page Scripts-->
+
+    <!--begin::Page Vendors(used by this page)-->
+    <script src="{{ asset('metronic/plugins/custom/flot/flot.bundle.js') }}"></script>
+    <!--end::Page Vendors-->
+
+    @yield('scripts')
 </body>
 <!--end::Body-->
 

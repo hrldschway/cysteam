@@ -33,9 +33,9 @@ class InventoryFactory extends Factory
         return [
             'medicine_id' => Medicine::all()->random()->id,
             'user_id' => User::all()->random()->id,
-            'purchase_price' => $this->faker->numberBetween(100, 10000),
-            'cost_price' => $this->faker->numberBetween(100, 10000),
-            'quantity' => $this->faker->numberBetween(100, 1000),
+            'purchase_price' => $this->faker->numberBetween(1, 19),
+            'cost_price' => $this->faker->numberBetween(1, 19),
+            'quantity' => $this->faker->numberBetween(5, 100),
             'trade_type' => $this->faker->randomElement($tradeTypes),
             'warehouse' => $this->faker->randomElement($wareHouses),
             'purchase_date' => $this->faker->date,

@@ -28,7 +28,7 @@ class MedicineFactory extends Factory
             'name' => $this->faker->unique()->word,
             'generic_name' => $this->faker->unique()->words(3, true),
             'effects' => $this->faker->sentences(2, true),
-            'item_price' => $this->faker->numberBetween(100, 10000),
+            'item_price' => $this->faker->numberBetween(20, 30),
             'costing_method' => $this->faker->randomElement($method),
             'is_prescribed' => $this->faker->boolean,
         ];
