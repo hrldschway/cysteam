@@ -91,6 +91,7 @@
 
                 <!--begin::Items-->
                 <div class="mt-5">
+                    @foreach ($topSellingItems as $topSellingItem)
                     <!--begin::Item-->
                     <div class="d-flex align-items-center justify-content-between mb-5">
                         <!--begin::Section-->
@@ -105,9 +106,8 @@
 
                             <!--begin::Title-->
                             <div>
-                                <span class="font-size-h6 text-dark-75 primary font-weight-bolder">Paracetamol</span>
-                                <div class="font-size-sm text-muted font-weight-bold mt-1">Biogesic
-                                </div>
+                                <span class="font-size-h6 text-dark-75 primary font-weight-bolder">{{ $topSellingItem->medicine->name }}</span>
+                                <div class="font-size-sm text-muted font-weight-bold mt-1">{{ $topSellingItem->medicine->generic_name }}</div>
                             </div>
                             <!--end::Title-->
                         </div>
@@ -116,110 +116,14 @@
                         <!--begin::Label-->
                         <div
                             class="label label-light label-inline font-weight-bold text-dark-50 py-4 px-3 font-size-base">
-                            +82$</div>
-                        <!--end::Label-->
-                    </div>
-                    <!--end::Item-->
-                </div>
-
-                <!--begin::Items-->
-                <div class="mt-5">
-                    <!--begin::Item-->
-                    <div class="d-flex align-items-center justify-content-between mb-5">
-                        <!--begin::Section-->
-                        <div class="d-flex align-items-center mr-2">
-                            <!--begin::Symbol-->
-                            <div class="symbol symbol-50 symbol-light mr-3 flex-shrink-0">
-                                <div class="symbol-label">
-                                    <img src="assets/media/svg/misc/006-plurk.svg" alt="" class="h-50" alt="" />
-                                </div>
-                            </div>
-                            <!--end::Symbol-->
-
-                            <!--begin::Title-->
-                            <div>
-                                <span class="font-size-h6 text-dark-75 primary font-weight-bolder">Paracetamol</span>
-                                <div class="font-size-sm text-muted font-weight-bold mt-1">Biogesic
-                                </div>
-                            </div>
-                            <!--end::Title-->
+                            +82$
                         </div>
-                        <!--end::Section-->
-
-                        <!--begin::Label-->
-                        <div
-                            class="label label-light label-inline font-weight-bold text-dark-50 py-4 px-3 font-size-base">
-                            +82$</div>
                         <!--end::Label-->
                     </div>
+                    @endforeach
                     <!--end::Item-->
                 </div>
 
-                <!--begin::Items-->
-                <div class="mt-5">
-                    <!--begin::Item-->
-                    <div class="d-flex align-items-center justify-content-between mb-5">
-                        <!--begin::Section-->
-                        <div class="d-flex align-items-center mr-2">
-                            <!--begin::Symbol-->
-                            <div class="symbol symbol-50 symbol-light mr-3 flex-shrink-0">
-                                <div class="symbol-label">
-                                    <img src="assets/media/svg/misc/006-plurk.svg" alt="" class="h-50" alt="" />
-                                </div>
-                            </div>
-                            <!--end::Symbol-->
-
-                            <!--begin::Title-->
-                            <div>
-                                <span class="font-size-h6 text-dark-75 primary font-weight-bolder">Paracetamol</span>
-                                <div class="font-size-sm text-muted font-weight-bold mt-1">Biogesic
-                                </div>
-                            </div>
-                            <!--end::Title-->
-                        </div>
-                        <!--end::Section-->
-
-                        <!--begin::Label-->
-                        <div
-                            class="label label-light label-inline font-weight-bold text-dark-50 py-4 px-3 font-size-base">
-                            +82$</div>
-                        <!--end::Label-->
-                    </div>
-                    <!--end::Item-->
-                </div>
-
-                <!--begin::Items-->
-                <div class="mt-5">
-                    <!--begin::Item-->
-                    <div class="d-flex align-items-center justify-content-between mb-5">
-                        <!--begin::Section-->
-                        <div class="d-flex align-items-center mr-2">
-                            <!--begin::Symbol-->
-                            <div class="symbol symbol-50 symbol-light mr-3 flex-shrink-0">
-                                <div class="symbol-label">
-                                    <img src="assets/media/svg/misc/006-plurk.svg" alt="" class="h-50" alt="" />
-                                </div>
-                            </div>
-                            <!--end::Symbol-->
-
-                            <!--begin::Title-->
-                            <div>
-                                <span class="font-size-h6 text-dark-75 primary font-weight-bolder">Paracetamol</span>
-                                <div class="font-size-sm text-muted font-weight-bold mt-1">Biogesic
-                                </div>
-                            </div>
-                            <!--end::Title-->
-                        </div>
-                        <!--end::Section-->
-
-                        <!--begin::Label-->
-                        <div
-                            class="label label-light label-inline font-weight-bold text-dark-50 py-4 px-3 font-size-base">
-                            +82$</div>
-                        <!--end::Label-->
-                    </div>
-                    <!--end::Item-->
-                </div>
             </div>
             <!--end::Body-->
         </div>
