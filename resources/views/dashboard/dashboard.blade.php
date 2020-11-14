@@ -14,93 +14,15 @@
         </div>
         <!--end::Info-->
 
-        <!--begin::Toolbar-->
-        <div class="d-flex align-items-center">
-            <!--begin::Actions-->
-            <a href="#" class="btn btn-clean  btn-sm font-weight-bold font-size-base mr-1">
-                Today
-            </a>
-            <a href="#" class="btn btn-clean btn-sm font-weight-bold font-size-base  mr-1">
-                Month
-            </a>
-            <a href="#" class="btn btn-clean btn-sm font-weight-bold font-size-base mr-1">
-                Year
-            </a>
-            <!--end::Actions-->
-
-            <!--begin::Daterange-->
-            <a href="#" class="btn btn-sm btn-light font-weight-bold mr-2" id="kt_dashboard_daterangepicker"
-                data-toggle="tooltip" title="Select dashboard daterange" data-placement="left">
-                <span class="text-muted font-size-base font-weight-bold mr-2"
-                    id="kt_dashboard_daterangepicker_title">Today</span>
-                <span class="text-primary font-size-base font-weight-bolder" id="kt_dashboard_daterangepicker_date">Aug
-                    16</span>
-            </a>
-            <!--end::Daterange-->
-        </div>
+        @include('dashboard.filter')
     </div>
 </div>
 <!--end::Subheader-->
 @endsection
 
 @section('content')
-<div class="row">
-    <div class="col-xl-3">
-        <!--begin::Stats Widget 25-->
-        <div class="card card-custom bg-light-success card-stretch gutter-b">
-            <!--begin::Body-->
-            <div class="card-body">
-                <i class="la la-money text-success" style="font-size: 50px"></i>
-                <span class="card-title font-weight-bolder text-dark-75 font-size-h2 mb-0 mt-6 d-block">Php 5,209</span>
-                <span class="font-weight-bold text-muted  font-size-h2">Daily Sales</span>
-            </div>
-            <!--end::Body-->
-        </div>
-        <!--end::Stats Widget 25-->
-    </div>
 
-    <div class="col-xl-3">
-        <!--begin::Stats Widget 25-->
-        <div class="card card-custom bg-light-danger card-stretch gutter-b">
-            <!--begin::Body-->
-            <div class="card-body">
-                <i class="la la-stack-overflow text-success" style="font-size: 50px"></i>
-                <span class="card-title font-weight-bolder text-dark-75 font-size-h2 mb-0 mt-6 d-block">1,000</span>
-                <span class="font-weight-bold text-muted  font-size-h2">Total Inventory</span>
-            </div>
-            <!--end::Body-->
-        </div>
-        <!--end::Stats Widget 25-->
-    </div>
-
-    <div class="col-xl-3">
-        <!--begin::Stats Widget 25-->
-        <div class="card card-custom bg-white card-stretch gutter-b">
-            <!--begin::Body-->
-            <div class="card-body">
-                <i class="la la-list text-success" style="font-size: 50px"></i>
-                <span class="card-title font-weight-bolder text-dark-75 font-size-h2 mb-0 mt-6 d-block">Php 40</span>
-                <span class="font-weight-bold text-muted  font-size-h2">Total Orders</span>
-            </div>
-            <!--end::Body-->
-        </div>
-        <!--end::Stats Widget 25-->
-    </div>
-
-    <div class="col-xl-3">
-        <!--begin::Stats Widget 25-->
-        <div class="card card-custom bg-dark card-stretch gutter-b">
-            <!--begin::Body-->
-            <div class="card-body">
-                <i class="la la-list text-success" style="font-size: 50px"></i>
-                <span class="card-title font-weight-bolder text-light font-size-h2 mb-0 mt-6 d-block">40</span>
-                <span class="font-weight-bold text-muted  font-size-h2">Total Projects</span>
-            </div>
-            <!--end::Body-->
-        </div>
-        <!--end::Stats Widget 25-->
-    </div>
-</div>
+@include('dashboard.stats')
 
 <!--begin::Row-->
 <div class="row">

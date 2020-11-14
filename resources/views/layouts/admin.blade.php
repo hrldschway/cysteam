@@ -173,13 +173,10 @@
     <!--end::Page Vendors-->
 
     <!--begin::Page Scripts(used by this page)-->
-    <script src="{{ asset('metronic/js/pages/widgets.js') }}"></script>
+    {{-- <script src="{{ asset('metronic/js/pages/widgets.js') }}"></script> --}}
     <!--end::Page Scripts-->
 
-    <!--begin::Page Vendors(used by this page)-->
-    <script src="{{ asset('metronic/plugins/custom/flot/flot.bundle.js') }}"></script>
-    <!--end::Page Vendors-->
-
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/2.9.4/Chart.min.js" integrity="sha512-d9xgZrVZpmmQlfonhQUvTR7lMPtO7NkZMkA0ABN3PHCbKA5nqylQ/yWlFAyY6hYgdF1Qh6nYiuADWwKB4C2WSw==" crossorigin="anonymous"></script>
     @yield('scripts')
 </body>
 <!--end::Body-->

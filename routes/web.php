@@ -27,7 +27,7 @@ use App\Http\Controllers\ExpenseController;
 use App\Http\Controllers\MediaController;
 use App\Http\Controllers\StockAdjustmentController;
 use App\Http\Controllers\UserController;
-use App\Http\Controllers\ReportController;
+use App\Http\Controllers\DashboardController;
 
 /*
 |--------------------------------------------------------------------------
@@ -40,16 +40,19 @@ use App\Http\Controllers\ReportController;
 |
 */
 
-Route::get('/', function () {
-    return view('dashboard');
-});
-
 Route::middleware(['auth:sanctum', 'verified'])->get('/dashboard', function () {
     return view('dashboard');
 })->name('dashboard');
 
 Route::group(['middleware' => ['auth']], function () {
 
+    // Route::get('/', function () {
+    //     return view('dashboard');
+    // });
+
+    Route::get('/', [DashboardController::class, 'index'])->name('dashboard');
+
+    
     Route::name('truckings.')->group(function() {
         Route::get('truckings', [TruckingController::class, 'index'])->name('index');
         Route::get('truckings/{cart}', [TruckingController::class, 'show'])->name('show');
