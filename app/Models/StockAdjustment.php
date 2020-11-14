@@ -35,6 +35,6 @@ class StockAdjustment extends Model
                         ->orWhereHas('medicine', function($query) use($searchQuery) {
                             $query->where('name', 'LIKE', '%' . $searchQuery . '%');
                         });
-                })->orderBy('transaction');
+                })->orderByDesc('created_at');
     }
 }
