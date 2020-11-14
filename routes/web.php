@@ -27,6 +27,7 @@ use App\Http\Controllers\ExpenseController;
 use App\Http\Controllers\MediaController;
 use App\Http\Controllers\StockAdjustmentController;
 use App\Http\Controllers\UserController;
+use App\Http\Controllers\DashboardController;
 
 /*
 |--------------------------------------------------------------------------
@@ -39,16 +40,19 @@ use App\Http\Controllers\UserController;
 |
 */
 
-Route::get('/', function () {
-    return view('dashboard');
-});
-
 Route::middleware(['auth:sanctum', 'verified'])->get('/dashboard', function () {
     return view('dashboard');
 })->name('dashboard');
 
 Route::group(['middleware' => ['auth']], function () {
 
+    // Route::get('/', function () {
+    //     return view('dashboard');
+    // });
+
+    Route::get('/', [DashboardController::class, 'index'])->name('dashboard');
+
+    
     Route::name('truckings.')->group(function() {
         Route::get('truckings', [TruckingController::class, 'index'])->name('index');
         Route::get('truckings/{cart}', [TruckingController::class, 'show'])->name('show');
@@ -509,6 +513,15 @@ Route::group(['middleware' => ['auth']], function () {
         Route::get('roles/{role}', function () {
             //
         })->name('show');
+    });
+
+    /**
+     * Routes for reports
+     *
+     * @return route
+     */
+    Route::name('reports.')->group(function () {
+        Route::get('reports/sales-summary', [ReportController::class, 'salesSummary'])->name('salesSummary');
     });
 
     Route::get('{route}/{id}/documents', [MediaController::class, 'show'])->name('medias.show');

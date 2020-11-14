@@ -31,28 +31,28 @@ class Inventory extends Model
      * 
      * @return void
      */
-    public function getPurchasePriceAttribute($value)
-    {
-        if (!strpos(request()->route()->getName(), 'edit') !== false) {
-            return 'PHP ' . number_format($value, 2);
-        }
+    // public function getPurchasePriceAttribute($value)
+    // {
+    //     if (!strpos(request()->route()->getName(), 'edit') !== false) {
+    //         return 'PHP ' . number_format($value, 2);
+    //     }
 
-        return $value;
-    }
+    //     return $value;
+    // }
 
     /**
      * Accessor for cost_price attribute.
      * 
      * @return void
      */
-    public function getCostPriceAttribute($value)
-    {
-        if (!strpos(request()->route()->getName(), 'edit') !== false) {
-            return 'PHP ' . number_format($value, 2);
-        }
+    // public function getCostPriceAttribute($value)
+    // {
+    //     if (!strpos(request()->route()->getName(), 'edit') !== false) {
+    //         return 'PHP ' . number_format($value, 2);
+    //     }
 
-        return $value;
-    }
+    //     return $value;
+    // }
 
     /**
      * Accessor for purchase date attribute.
