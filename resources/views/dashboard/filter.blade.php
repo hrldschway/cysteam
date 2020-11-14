@@ -27,15 +27,9 @@
 </div>
 
 
-@section('scripts')
+@section('script1')
 <script>
-
-    var yesterday = "{{ route('dashboard', ['filter' => 'yesterday']) }}";
-    var last7days = "{{ route('dashboard', ['filter' => 'last7days']) }}";
-    var last30days = "{{ route('dashboard', ['filter' => 'last30days']) }}";
-
     $(function(){
-        // var picker = $('#kt_dashboard_daterangepicker');
         var start = moment();
         var end = moment();
         var startDate = "";
@@ -54,24 +48,6 @@
             $('#kt_dashboard_daterangepicker_date').html(range);
             $('#kt_dashboard_daterangepicker_title').html(title);
         }
-
-        // picker.daterangepicker({
-        //     direction: KTUtil.isRTL(),
-        //     startDate: start,
-        //     endDate: end,
-        //     opens: 'left',
-        //     applyClass: 'btn-primary',
-        //     cancelClass: 'btn-light-primary',
-        //     function(start, end) {
-        //         console.log("Callback has been called!");
-        //         startDate = start;
-        //         endDate = end;
-        //     }
-        // }, cb);
-
-        // cb(start, end, '');
-    
-
 
         $('#kt_dashboard_daterangepicker').daterangepicker(
        {
