@@ -28,6 +28,7 @@ use App\Http\Controllers\MediaController;
 use App\Http\Controllers\StockAdjustmentController;
 use App\Http\Controllers\UserController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\ReportController;
 
 /*
 |--------------------------------------------------------------------------
@@ -502,6 +503,11 @@ Route::group(['middleware' => ['auth']], function () {
 
         Route::delete('users/{user}', [UserController::class, 'destroy'])->name('destroy');
         Route::delete('users/{user}/roles/{role}/detach', [UserController::class, 'detachRole'])->name('detachRole');
+    });
+
+    Route::name('reports.')->group(function () {
+        Route::get('reports/receipts', [ReportController::class, 'receipt'])->name('receipts');
+        Route::get('reports/cart/{cart}/receipt-detail', [ReportController::class, 'receiptDetail'])->name('receiptDetail');
     });
 
     /**
