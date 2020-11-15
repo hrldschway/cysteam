@@ -108,7 +108,7 @@ class User extends Authenticatable
     }
 
     /**
-     * Get the expenses for the user.
+     * Get the cart for the user.
      *
      * @return void
      */

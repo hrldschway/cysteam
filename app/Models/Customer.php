@@ -84,4 +84,9 @@ class Customer extends Model
     {
         return $this->morphToMany(Media::class, 'mediable');
     }
+
+    public function cart()
+    {
+        return $this->hasOne(Cart::class);
+    }
 }
