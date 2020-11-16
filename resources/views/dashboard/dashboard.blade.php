@@ -106,8 +106,8 @@
 
                             <!--begin::Title-->
                             <div>
-                                <span class="font-size-h6 text-dark-75 primary font-weight-bolder">{{ $topSellingItem->medicine->name }}</span>
-                                <div class="font-size-sm text-muted font-weight-bold mt-1">{{ $topSellingItem->medicine->generic_name }}</div>
+                                <span class="font-size-h6 text-dark-75 primary font-weight-bolder">{{ $topSellingItem->name }}</span>
+                                <div class="font-size-sm text-muted font-weight-bold mt-1">{{ $topSellingItem->generic_name }}</div>
                             </div>
                             <!--end::Title-->
                         </div>
