@@ -27,12 +27,12 @@ class PurchaseRequestController extends Controller
     {
         // Convert the state to state value to be compared in PuchaseRequestState enum value.
         $state = ucwords(str_replace('-', ' ', $state));
-
+        
         // Get all purchase request states.
         $purchaseRequestStates = PurchaseRequestState::getValues();
 
         // Check if state is in $purchaseRequestState array.
-        if(!in_array($state, array_merge(['All', $purchaseRequestStates]))) {
+        if(!in_array($state, array_merge(['All'], $purchaseRequestStates))) {
             return abort(404);
         }
 
