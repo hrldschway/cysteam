@@ -15,7 +15,7 @@ class AddNullableFlagOnRelatedSupplierAndPriceToPurchaseRequestItemsTable extend
     {
         Schema::table('purchase_request_items', function (Blueprint $table) {
             $table->foreignId('supplier_id')->nullable()->after('purchase_request_id')->change();
-            $table->decimal('price')->nullable()->after('quantity')->change();
+            $table->decimal('price', 8, 2)->nullable()->after('quantity')->change();
         });
     }
 
@@ -27,8 +27,8 @@ class AddNullableFlagOnRelatedSupplierAndPriceToPurchaseRequestItemsTable extend
     public function down()
     {
         Schema::table('purchase_request_items', function (Blueprint $table) {
-            $table->foreignId('supplier_id')->after('purchase_request_id')->change();
-            $table->decimal('price')->after('quantity')->change();
+            $table->foreignId('supplier_id')->nullable()->default(0)->after('purchase_request_id')->change();
+            $table->decimal('price', 8, 2)->nullable()->default(0)->after('quantity')->change();
         });
     }
 }
