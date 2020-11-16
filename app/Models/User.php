@@ -142,4 +142,14 @@ class User extends Authenticatable
                             ->orWhere('email', 'LIKE', '%' . $searchQuery . '%');
         });
     }
+
+    /**
+     * Get the purchase request associated with the user.
+     * 
+     * @return void
+     */
+    public function purchaseRequest()
+    {
+        return $this->hasOne(PurchaseRequest::class);
+    }
 }
