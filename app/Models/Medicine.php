@@ -169,4 +169,9 @@ class Medicine extends Model
     {
         return $this->hasMany(StockAdjustment::class);
     }
+
+    public function cartItems()
+    {
+        return $this->hasMany(CartItem::class);
+    }
 }
