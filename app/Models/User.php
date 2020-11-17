@@ -77,31 +77,82 @@ class User extends Authenticatable
         return $this->belongsToMany(Role::class);
     }
 
+    /**
+     * Check if user has specified role.
+     * 
+     * @param  UserRole $role
+     * @return bool
+     */
+    public function isRole($role)
+    {
+        return $this->roles()->where('name', $role->value)->exists();
+    }
+
+    /**
+     * Check if user is super admin.
+     * 
+     * @return bool
+     */
     public function isSuperAdmin()
     {
         return $this->isRole(UserRole::SUPER_ADMIN());
     }
 
+    /**
+     * Check if user is admin.
+     * 
+     * @return bool
+     */
     public function isAdmin()
     {
         return $this->isRole(UserRole::ADMIN());
     }
 
+    /**
+     * Check if user is manager.
+     * 
+     * @return bool
+     */
     public function isManager()
     {
         return $this->isRole(UserRole::MANAGER());
     }
 
+    /**
+     * Check if user is accountant.
+     * 
+     * @return bool
+     */
     public function isAccountant()
     {
         return $this->isRole(UserRole::ACCOUNTANT());
     }
 
+    /**
+     * Check if user is cashier.
+     * 
+     * @return bool
+     */
     public function isCashier()
     {
         return $this->isRole(UserRole::CASHIER());
     }
 
+    /**
+     * Check if user is trucking.
+     * 
+     * @return bool
+     */
+    public function isTrucking()
+    {
+        return $this->isRole(UserRole::TRUCKING());
+    }
+
+    /**
+     * Get the documents of user.
+     * 
+     * @return void
+     */
     public function documents()
     {
         return $this->hasMany(Document::class);
@@ -141,5 +192,15 @@ class User extends Authenticatable
                     $query->where('name', 'LIKE', '%' . $searchQuery . '%')
                             ->orWhere('email', 'LIKE', '%' . $searchQuery . '%');
         });
+    }
+
+    /**
+     * Get the purchase request associated with the user.
+     * 
+     * @return void
+     */
+    public function purchaseRequest()
+    {
+        return $this->hasOne(PurchaseRequest::class);
     }
 }

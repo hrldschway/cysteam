@@ -27,17 +27,18 @@ class PurchaseRequestController extends Controller
     {
         // Convert the state to state value to be compared in PuchaseRequestState enum value.
         $state = ucwords(str_replace('-', ' ', $state));
-
+        
         // Get all purchase request states.
         $purchaseRequestStates = PurchaseRequestState::getValues();
 
         // Check if state is in $purchaseRequestState array.
-        if(!in_array($state, array_merge(['All', $purchaseRequestStates]))) {
+        if(!in_array($state, array_merge(['All'], $purchaseRequestStates))) {
             return abort(404);
         }
 
         // Get all purchase requests.
-        $purchaseRequests = PurchaseRequest::purchaseRequests($state, $request->get('searchPurchaseRequest'))->paginate(15);
+        $purchaseRequests = PurchaseRequest::purchaseRequests($state, $request->get('searchPurchaseRequest'))
+                                ->orderByDesc('created_at')->paginate(15);
 
         // Append searchPurchaseRequest from $request response.
         $purchaseRequests->appends(['state' => $state, 'searchPurchaseRequest' => $request->get('searchPurchaseRequest')]);

@@ -76,4 +76,14 @@ class PurchaseRequest extends Model
         return $this->hasMany(PurchaseOrder::class);
     }
 
+    /**
+     * Get the user that owns the purchase request.
+     * 
+     * @return void
+     */
+    public function user()
+    {
+        return $this->belongsTo(User::class);
+    }
+
 }
