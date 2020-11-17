@@ -26,9 +26,8 @@ class Expense extends Model
     public function scopeSearchExpenses($query, $searchQuery)
     {
         return $query->where(function ($query) use ($searchQuery) {
-            $query->where('operating_expense', $searchQuery)
-                ->orWhere('payee', $searchQuery)
-                ->orWhere('amount', $searchQuery)
+            $query->where('operating_expense', 'LIKE' , '%' . $searchQuery . '%')
+                ->orWhere('payee', 'LIKE' , '%' . $searchQuery . '%')
                 ->orWhereHas('user', function ($query) use ($searchQuery) {
                     $query->where('name', 'LIKE', '%' . $searchQuery . '%');
                 });
