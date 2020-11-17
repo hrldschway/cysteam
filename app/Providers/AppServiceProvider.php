@@ -7,6 +7,7 @@ use App\Enums\PurchaseRequestState;
 use App\Enums\PurchaseOrderState;
 use App\Enums\PurchaseOrderItemState;
 use App\Enums\StockAdjustmentTransaction;
+use App\Enums\UserRole;
 use App\Models\Label;
 use Illuminate\Support\Collection;
 use Illuminate\Pagination\LengthAwarePaginator;
@@ -68,6 +69,8 @@ class AppServiceProvider extends ServiceProvider
         view()->share('stockAdjustmentTransactions', array_merge(['ALL' => 'All'], collect(StockAdjustmentTransaction::getKeys())->combine(StockAdjustmentTransaction::getValues())->toArray()));
 
         view()->share('purchaseOrderItemStates', array_merge(['ALL' => 'All'], collect(PurchaseOrderItemState::getKeys())->combine(PurchaseOrderItemState::getValues())->toArray()));
+
+        view()->share('userRoles', array_merge(['ALL' => 'All'], collect(UserRole::getKeys())->combine(UserRole::getValues())->toArray()));
 
         view()->share('labels', (Schema::hasTable('labels') ? collect(['ALL' => 'All'])->merge(Label::all('id', 'name')->sortBy('id')->pluck('name', 'id')) : ['ALL' => 'All']));
 
