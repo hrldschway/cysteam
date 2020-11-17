@@ -7,6 +7,7 @@ use App\Http\Controllers\Api\CustomerController;
 use App\Http\Controllers\Api\MedicineController;
 use App\Http\Controllers\Api\TruckingController;
 use App\Http\Controllers\Api\PurchaseRequestController;
+use App\Http\Controllers\Api\ExpenseController;
 
 /*
 |--------------------------------------------------------------------------
@@ -67,5 +68,14 @@ Route::name('api.')->middleware('auth:api')->group( function () {
      */
     Route::name('purchaseRequests.')->group(function() {
         Route::post('purchase-requests', [PurchaseRequestController::class, 'store'])->name('store');
+    });
+
+    /**
+     * Routes for Expenses
+     * 
+     * @return route
+     */
+    Route::name('expenses.')->group(function() {
+        Route::get('expenses', [ExpenseController::class, 'index'])->name('index');
     });
 });
