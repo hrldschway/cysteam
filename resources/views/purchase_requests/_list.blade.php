@@ -54,9 +54,9 @@
                                         <td>
                                             <div class="d-flex align-items-center">
                                                 @if (isset($purchaseRequest->medias) && $purchaseRequest->medias->isNotEmpty())
-                                                    <img src="{{ Storage::url('/' . $purchaseRequest->medias()->first()->id . '/' . $purchaseRequest->medias()->first()->file_name) }}" class="img-thumbnail text-center"  style="height: 50px" alt="">
+                                                    <img src="{{ Storage::url('/' . $purchaseRequest->medias()->first()->id . '/' . $purchaseRequest->medias()->first()->file_name) }}" class="img-thumbnail text-center"  style="height: 60px" alt="">
                                                 @else
-                                                    <div class="symbol symbol-50 symbol-light-success">
+                                                    <div class="symbol symbol-60 symbol-light-success">
                                                         <div class="symbol-label font-size-h5">
                                                             {{ strToUpper(substr($purchaseRequest->name, 0, 3)) }}
                                                         </div>
@@ -64,12 +64,14 @@
                                                 @endif
 
                                                 <div class="ml-3">
-                                                    <span class="text-dark-75 line-height-sm d-block pb-2">
+                                                    <span class="text-dark-75 line-height-md d-block pb-2">
                                                         {{ $purchaseRequest->name }}
                                                     </span>
-                                                    <span class="label label-lg label-primary label-inline w-50 font-weight-bold py-4">
-                                                        Low Stock
-                                                    </span>
+                                                    @if($purchaseRequest->user && $purchaseRequest->user->isTrucking())
+                                                        <span class="label label-lg label-primary label-inline w-60 font-weight-bold py-3">
+                                                            {{ $userRoles['TRUCKING'] }}
+                                                        </span>
+                                                    @endif
                                                 </div>
                                             </div>
                                         </td>
