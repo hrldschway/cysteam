@@ -37,7 +37,8 @@ class PurchaseRequestController extends Controller
         }
 
         // Get all purchase requests.
-        $purchaseRequests = PurchaseRequest::purchaseRequests($state, $request->get('searchPurchaseRequest'))->paginate(15);
+        $purchaseRequests = PurchaseRequest::purchaseRequests($state, $request->get('searchPurchaseRequest'))
+                                ->orderByDesc('created_at')->paginate(15);
 
         // Append searchPurchaseRequest from $request response.
         $purchaseRequests->appends(['state' => $state, 'searchPurchaseRequest' => $request->get('searchPurchaseRequest')]);
