@@ -290,4 +290,25 @@ class InventoryController extends Controller
 
         return redirect()->route('inventories.show', compact('inventory'))->withStatus('Lot was detached to the inventory!');
     }
+
+    public function valuation()
+    {
+        // $inventories = Inventory::select('medicine_id')
+        //                         ->selectRaw('sum(quantity) as quantity')
+        //                         ->selectRaw('sum(cost_price) as cost_price')
+        //                         ->groupBy('medicine_id')
+        //                         ->get();
+                                // dd($inventories);
+        // $items = Medicine::withCount('inventories')->whereHas('inventories', function($query) {
+        //     $query->select('inventories.medicine_id')
+        //             ->selectRaw('sum(quantity) as quantity')
+        //             ->groupBy('inventories.medicine_id');
+        // })->orderByDesc('inventories_count')->get();
+
+        $items = Medicine::all();
+
+        dd($items);
+
+        return view('inventory.valuation', compact('inventories'));
+    }
 }
