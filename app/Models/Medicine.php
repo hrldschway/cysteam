@@ -34,10 +34,10 @@ class Medicine extends Model
     ];
 
     protected $appends = [
-        'inventory_value'
+        'cost_price'
     ];
 
-    public function getInventoryValueAttribute()
+    public function getCostPriceAttribute()
     {
         return $this->inventories->avg('cost_price');
     }
