@@ -293,22 +293,16 @@ class InventoryController extends Controller
 
     public function valuation()
     {
-        // $inventories = Inventory::select('medicine_id')
-        //                         ->selectRaw('sum(quantity) as quantity')
-        //                         ->selectRaw('sum(cost_price) as cost_price')
-        //                         ->groupBy('medicine_id')
-        //                         ->get();
-                                // dd($inventories);
-        // $items = Medicine::withCount('inventories')->whereHas('inventories', function($query) {
-        //     $query->select('inventories.medicine_id')
-        //             ->selectRaw('sum(quantity) as quantity')
-        //             ->groupBy('inventories.medicine_id');
-        // })->orderByDesc('inventories_count')->get();
+        $medicines = Medicine::whereHas('inventories')->get();
+        $inventories = Inventory::all();
 
-        $items = Medicine::all();
+        return view('inventory.valuation', compact('medicines', 'inventories'));
+    }
 
-        dd($items);
+    public function valuationDetails(Medicine $medicine)
+    {
+        $medicine->inventories;
 
-        return view('inventory.valuation', compact('inventories'));
+        return view('inventory.valuation_details', compact('medicine'));
     }
 }
