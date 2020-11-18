@@ -30,7 +30,7 @@ class Cart extends Model
 
     /**
      * Attributes to be appended.
-     * 
+     *
      * @var array
      */
     protected $appends = [
@@ -39,7 +39,7 @@ class Cart extends Model
 
     /**
      * Accessor for quantity attribute.
-     * 
+     *
      * @return void
      */
     public function getQuantityAttribute()
@@ -49,7 +49,7 @@ class Cart extends Model
 
     /**
      * Attributes to be set by default when creating an instance of the model.
-     * 
+     *
      * @var array $attributes
      */
     protected $attributes = [
@@ -60,7 +60,7 @@ class Cart extends Model
 
     /**
      * Cast the specified attributes to their other data types.
-     * 
+     *
      * @var array $enumCasts
      */
     protected $enumCasts = [
@@ -71,7 +71,7 @@ class Cart extends Model
 
     /**
      * Get the customer that owns the cart.
-     * 
+     *
      * @return void
      */
     public function customer()
@@ -81,7 +81,7 @@ class Cart extends Model
 
     /**
      * Get the user that owns the user.
-     * 
+     *
      * @return void
      */
     public function user()
@@ -91,7 +91,7 @@ class Cart extends Model
 
     /**
      * Get the cart items of the cart.
-     * 
+     *
      * @return void
      */
     public function cartItems($searchQuery = '')
@@ -103,5 +103,19 @@ class Cart extends Model
                                 $query->where('name', 'LIKE', '%' . $searchQuery . '%');
                             });
                     });
+    }
+
+    /**
+     * Local scope for filtering carts by payment type.
+     *
+     * @param $query
+     * @param string $paymentType
+     * @return void
+     */
+    public function scopeFilterByPaymentType($query, $paymentType = 'All')
+    {
+        return $query->when(in_array($paymentType, [CartPaymentType::TRUCKING(), CartPaymentType::CREDIT()]), function($query) use($paymentType) {
+            $query->wherePaymentType($paymentType);
+        })->where('payment_type', '!=', CartPaymentType::CASH())->where('gross_sales', '!=', null)->orderBy('created_at');
     }
 }
