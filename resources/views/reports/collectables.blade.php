@@ -129,6 +129,9 @@
                                                 class="btn btn-sm btn-clean btn-icon">
                                                 <i class="la la-eye"></i>
                                             </a>
+                                            <a href="" class="btn btn-sm btn-primary">
+                                                Pay
+                                            </a>
                                         </td>
                                     </tr>
                                 @endforeach
