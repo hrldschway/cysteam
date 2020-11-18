@@ -67,7 +67,8 @@
                                     <th style="width: 25%;">Customer</th>
                                     <th>Amount</th>
                                     <th>Date of Transaction</th>
-                                    <th style="width: 15%;"></th>
+                                    <th></th>
+                                    <th></th>
                                 </tr>
                             </thead>
 
@@ -125,19 +126,21 @@
                                         </td>
 
                                         <td>
+                                            <a href="" class="btn btn-sm btn-primary">
+                                                Pay
+                                            </a>
+                                        </td>
+
+                                        <td>
                                             <a href="{{ route('reports.collectableDetail', $cart->id) }}"
                                                 class="btn btn-sm btn-clean btn-icon">
                                                 <i class="la la-eye"></i>
-                                            </a>
-                                            <a href="" class="btn btn-sm btn-primary">
-                                                Pay
                                             </a>
                                         </td>
                                     </tr>
                                 @endforeach
                             </tbody>
                         </table>
-                        <!--end: Datatable-->
                     @endif
 
                     @if(method_exists($carts, 'links'))
