@@ -76,7 +76,7 @@ class AppServiceProvider extends ServiceProvider
 
         view()->share('paginatedLabels', (Schema::hasTable('labels') ? collect(['ALL' => 'All'])->merge(Label::all('id', 'name')->sortBy('id')->pluck('name', 'id'))->paginate(10, null, null, 'labelsPage') : ['ALL' => 'All']));
 
-        view()->share('cartPaymentTypes', collect(CartPaymentType::getKeys())->combine(CartPaymentType::getValues())->toArray());
+        view()->share('cartPaymentTypes', array_combine(CartPaymentType::getKeys(), CartPaymentType::getValues()));
 
     }
 }
