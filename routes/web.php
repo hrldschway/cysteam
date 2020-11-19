@@ -53,7 +53,7 @@ Route::group(['middleware' => ['auth']], function () {
 
     Route::get('/', [DashboardController::class, 'index'])->name('dashboard');
 
-    
+
     Route::name('truckings.')->group(function() {
         Route::get('truckings', [TruckingController::class, 'index'])->name('index');
         Route::get('truckings/{cart}', [TruckingController::class, 'show'])->name('show');
@@ -212,6 +212,8 @@ Route::group(['middleware' => ['auth']], function () {
      */
     Route::name('inventories.')->group(function () {
         Route::get('inventories', [InventoryController::class, 'index'])->name('index');
+        Route::get('inventories/valuation', [InventoryController::class, 'valuation'])->name('valuation');
+        Route::get('inventories/valuation/{medicine}', [InventoryController::class, 'valuationDetails'])->name('valuationDetails');
         Route::get('inventories/create', [InventoryController::class, 'create'])->name('create');
         Route::get('inventories/edit/{inventory}', [InventoryController::class, 'edit'])->name('edit');
         Route::get('inventories/medicine/{medicine}', [InventoryController::class, 'medicine'])->name('medicine');
@@ -471,7 +473,7 @@ Route::group(['middleware' => ['auth']], function () {
         Route::delete('expenses/{expense}', [ExpenseController::class, 'destroy'])->name('destroy');
     });
 
-    
+
     /**
      * Routes for stock adjustments.
      *
@@ -505,10 +507,18 @@ Route::group(['middleware' => ['auth']], function () {
         Route::delete('users/{user}/roles/{role}/detach', [UserController::class, 'detachRole'])->name('detachRole');
     });
 
+    /**
+     * Routes for reports
+     *
+     * @return route
+     */
     Route::name('reports.')->group(function () {
         Route::get('reports/receipts', [ReportController::class, 'receipt'])->name('receipts');
         Route::get('reports/cart/{cart}/receipt-detail', [ReportController::class, 'receiptDetail'])->name('receiptDetail');
         Route::get('reports/employee-sales', [ReportController::class, 'employeeSales'])->name('employeeSales');
+        Route::get('reports/collectables/payment-type/{paymentType}', [ReportController::class, 'collectables'])->name('collectables');
+        Route::get('reports/collectables/{cart}/collectable-detail', [ReportController::class, 'collectableDetail'])->name('collectableDetail');
+        Route::get('reports/sales-summary', [ReportController::class, 'salesSummary'])->name('salesSummary');
     });
 
     /**
@@ -520,15 +530,6 @@ Route::group(['middleware' => ['auth']], function () {
         Route::get('roles/{role}', function () {
             //
         })->name('show');
-    });
-
-    /**
-     * Routes for reports
-     *
-     * @return route
-     */
-    Route::name('reports.')->group(function () {
-        Route::get('reports/sales-summary', [ReportController::class, 'salesSummary'])->name('salesSummary');
     });
 
     Route::get('{route}/{id}/documents', [MediaController::class, 'show'])->name('medias.show');

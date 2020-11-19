@@ -18,7 +18,7 @@ class CartController extends Controller
 {
     /**
      * Show the overview of POS.
-     * 
+     *
      * @param  \Illuminate\Http\Request  $request
      * @param  string $label
      * @return \Illuminate\Http\Response
@@ -49,7 +49,7 @@ class CartController extends Controller
 
     /**
      * Checkout the current cart with cart items.
-     * 
+     *
      * @param  \Illuminate\Http\Request  $request
      * @param  \App\Models\Cart $cart
      * @return \Illuminate\Http\Response
@@ -77,13 +77,13 @@ class CartController extends Controller
 
     /**
      * Charge the cart with cart items to the customer.
-     * 
+     *
      * @param  \Illuminate\Http\Request  $request
      * @param  \App\Models\Cart $cart
      * @return \Illuminate\Http\Response
      */
     public function charge(Request $request, Cart $cart)
-    {   
+    {
         $vatable_sales = 0;
         $grossProfit = 0;
         $costOfSales = 0;
@@ -116,12 +116,12 @@ class CartController extends Controller
                 $purchase_price = floatval($inventory->purchase_price);
                 $itemGrossSales = $quantityToUseInGrossProfit * $cartItem->medicine->item_price;
                 $itemCostOfSales = $quantityToUseInGrossProfit * $purchase_price;
-                
+
                 $inventoryGrossProfit = $itemGrossSales - $itemCostOfSales;
 
                 $cartItemGrossProfit = $cartItemGrossProfit + $inventoryGrossProfit;
                 $cartItemCostOfSales = $cartItemCostOfSales + $itemCostOfSales;
-                
+
                 $costOfSales = $costOfSales + $itemCostOfSales;
 
                 $inventory->quantity = $removeQuantity;
@@ -151,6 +151,7 @@ class CartController extends Controller
         $cart->cost_of_sales = $costOfSales;
 
         if ($request->payment_type == CartPaymentType::TRUCKING()) $cart->trucking_id = $this->trucking_id();
+        if ($request->payment_type == CartPaymentType::CASH()) $cart->is_paid = true;
 
         $cart->state = CartState::COMPLETED;
 
@@ -163,7 +164,7 @@ class CartController extends Controller
 
     /**
      * Add the medicine as cart item to cart.
-     * 
+     *
      * @param  \Illuminate\Http\Request  $request
      * @param  \App\Models\Medicine $medicine
      * @return \Illuminate\Http\Response
@@ -192,7 +193,7 @@ class CartController extends Controller
 
     /**
      * Cart item of cart.
-     * 
+     *
      * @param  \Illuminate\Http\Request  $request
      * @param  \App\Models\CartItem $cartItem
      * @return object $cartItem
@@ -207,7 +208,7 @@ class CartController extends Controller
 
     /**
      * Update the cart items of cart.
-     * 
+     *
      * @param  \Illuminate\Http\Request  $request
      * @return \Illuminate\Http\Response
      */
@@ -222,7 +223,7 @@ class CartController extends Controller
 
     /**
      * Remove cart item from cart.
-     * 
+     *
      * @param  \Illuminate\Http\Request  $request
      * @param  \App\Models\CartItem $cartItem
      * @return \Illuminate\Http\Response
@@ -240,7 +241,7 @@ class CartController extends Controller
 
     /**
      * Discount to be deducted to checkout.
-     * 
+     *
      * @param  \Illuminate\Http\Request  $request
      * @param  \App\Models\Cart $cart
      * @return \Illuminate\Http\Response
@@ -259,7 +260,7 @@ class CartController extends Controller
 
     /**
      * Associate a customer to cart.
-     * 
+     *
      * @param  \App\Models\Cart $cart
      * @param  \App\Models\Customer $customer
      * @return object $customer
@@ -274,14 +275,14 @@ class CartController extends Controller
 
     /**
      * The current basket of cart.
-     * 
+     *
      * @param  \Illuminate\Http\Request $request
      * @return array ['cart', 'customer']
      */
     private function basket($request)
     {
         $customers = Customer::all();
-        
+
         if ($request->cart_id) {
             $cart = Cart::with(['cartItems.medicine'])->where('user_id', $request->user()->id)
                 ->where('id', $request->cart_id)
@@ -290,7 +291,7 @@ class CartController extends Controller
             $cart = Cart::with(['cartItems.medicine'])->where('user_id', $request->user()->id)
                 ->where('customer_id', null)->first();
         }
-        
+
         if (!$cart) {
             $cart = new Cart;
             $cart->user()->associate($request->user())->save();
@@ -304,7 +305,7 @@ class CartController extends Controller
 
     /**
      * Generate a unique trucking id.
-     * 
+     *
      * @return string $trucking_id
      */
     public function trucking_id()

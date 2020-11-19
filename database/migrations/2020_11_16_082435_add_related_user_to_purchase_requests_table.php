@@ -14,7 +14,7 @@ class AddRelatedUserToPurchaseRequestsTable extends Migration
     public function up()
     {
         Schema::table('purchase_requests', function (Blueprint $table) {
-            $table->foreignId('user_id')->nullable()->default(0)->after('state');
+            $table->foreignId('user_id')->nullable()->after('state');
             $table->foreign('user_id')->references('id')->on('users')->onDelete('cascade');
         });
     }

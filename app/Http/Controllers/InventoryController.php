@@ -290,4 +290,19 @@ class InventoryController extends Controller
 
         return redirect()->route('inventories.show', compact('inventory'))->withStatus('Lot was detached to the inventory!');
     }
+
+    public function valuation()
+    {
+        $medicines = Medicine::whereHas('inventories')->get();
+        $inventories = Inventory::all();
+
+        return view('inventory.valuation', compact('medicines', 'inventories'));
+    }
+
+    public function valuationDetails(Medicine $medicine)
+    {
+        $medicine->inventories;
+
+        return view('inventory.valuation_details', compact('medicine'));
+    }
 }

@@ -2,13 +2,19 @@
 
 namespace App\Http\Controllers;
 
-use Illuminate\Http\Request;
-use App\Models\Cart;
 use App\Enums\CartState;
 use App\Models\User;
+use App\Enums\CartPaymentType;
+use App\Models\Cart;
+use Illuminate\Http\Request;
 
 class ReportController extends Controller
 {
+    /**
+     * Get the reciepts of carts.
+     *
+     * @return void
+     */
     public function receipt()
     {
         $carts = Cart::where('state', CartState::COMPLETED)->orderByDesc('id', 'desc')->paginate(15);
@@ -16,6 +22,12 @@ class ReportController extends Controller
         return view('reports.receipts', compact('carts'));
     }
 
+    /**
+     * Get the reciept of specified cart.
+     *
+     * @param  App\Models\Cart $cart
+     * @return void
+     */
     public function receiptDetail(Cart $cart)
     {
         return view('reports.details.receipt_detail', compact('cart'));
@@ -26,5 +38,37 @@ class ReportController extends Controller
         $users = User::whereHas('carts')->paginate(15);
 
         return view('reports.employee_sales', compact('users'));
+    }
+    /**
+     * Get the collectables of carts.
+     *
+     * @param Illuminate\Http\Request $request
+     * @param string $paymentType
+     * @return void
+     */
+    public function collectables(Request $request, $paymentType = 'all')
+    {
+        $paymentType = ucwords(str_replace('-', ' ', $paymentType));
+
+        $paymentTypes = CartPaymentType::getValues();
+
+        if(!in_array($paymentType, array_merge(['All'], $paymentTypes))) {
+            return abort(404);
+        }
+
+        $carts = Cart::filterByPaymentType($paymentType)->paginate(15);
+
+        return view('reports.collectables', compact('carts', 'paymentType'));
+    }
+
+    /**
+     * Get the collectable of specified cart.
+     *
+     * @param  App\Models\Cart $cart
+     * @return void
+     */
+    public function collectableDetail(Cart $cart)
+    {
+        return view('reports.details.collectable_detail', compact('cart'));
     }
 }

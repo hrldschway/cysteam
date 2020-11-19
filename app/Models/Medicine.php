@@ -33,6 +33,15 @@ class Medicine extends Model
         'costing_method' => CostingMethod::class,
     ];
 
+    protected $appends = [
+        'cost_price'
+    ];
+
+    public function getCostPriceAttribute()
+    {
+        return $this->inventories->avg('cost_price');
+    }
+
     /**
      * Accessor for item price attribute.
      *

@@ -53,7 +53,7 @@
                 </li>
                 {{-- POS --}}
 
-                {{-- Trucking --}}
+                {{-- Reports --}}
                 <li class="menu-item  menu-item-submenu" aria-haspopup="true" data-menu-toggle="hover">
                     <a href="javascript:;" class="menu-link menu-toggle">
                         <span class="menu-text">Reports</span>
@@ -68,6 +68,16 @@
                                         <span></span>
                                     </i>
                                     <span class="menu-text">Receipts</span>
+                                </a>
+                            </li>
+                        </ul>
+                        <ul class="menu-subnav">
+                            <li class="menu-item  menu-item-submenu" aria-haspopup="true" data-menu-toggle="hover">
+                                <a href="{{ route('reports.collectables', 'All') }}" class="menu-link menu-toggle">
+                                    <i class="menu-bullet menu-bullet-line">
+                                        <span></span>
+                                    </i>
+                                    <span class="menu-text">Collectables</span>
                                 </a>
                             </li>
                         </ul>
@@ -86,7 +96,7 @@
                         </ul>
                     </div>
                 </li>
-                {{-- Trucking --}}
+                {{-- Report --}}
 
                 {{-- Trucking --}}
                 <li class="menu-item  menu-item-submenu" aria-haspopup="true" data-menu-toggle="hover">
@@ -134,6 +144,15 @@
                                         <span></span>
                                     </i>
                                     <span class="menu-text">Create</span>
+                                </a>
+                            </li>
+
+                            <li class="menu-item  menu-item-submenu" aria-haspopup="true" data-menu-toggle="hover">
+                                <a href="{{ route('inventories.valuation') }}" class="menu-link menu-toggle">
+                                    <i class="menu-bullet menu-bullet-line">
+                                        <span></span>
+                                    </i>
+                                    <span class="menu-text">Valuation</span>
                                 </a>
                             </li>
                         </ul>
