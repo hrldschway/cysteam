@@ -136,7 +136,15 @@
                                     <td>
                                         <div class="ml-3">
                                             <span class="text-dark-75 font-weight-bold line-height-sm d-block pb-2">
-                                                {{ number_format(((($medicine->inventories->sum('quantity') * $medicine->item_price) - ($medicine->inventories->sum('quantity') * $medicine->cost_price)) / ($medicine->inventories->sum('quantity') * $medicine->item_price)) * 100, 2) }}%
+
+                                                <?php
+                                                    $retailValue = $medicine->inventories->sum('quantity') * $medicine->item_price;
+                                                    $itemCost = $medicine->inventories->sum('quantity') * $medicine->cost_price;
+                                                    $salesLessCost = $retailValue - $itemCost;
+                                                    $margin = ($salesLessCost / max($retailValue, 1)) * 100;
+                                                ?>
+
+                                                {{ number_format($margin, 2) }}%
                                             </span>
                                         </div>
                                     </td>
