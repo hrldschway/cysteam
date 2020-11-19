@@ -78,7 +78,7 @@ class ReportController extends Controller
     {
         $filter = $request->filter;
 
-        $labels = Label::whereHas('medicines.cartItems')->paginate();
+        $labels = Label::where('name', 'LIKE','%' . $request->searchLabel . '%')->whereHas('medicines.cartItems')->paginate(15);
 
         return view('reports.sales_by_label.index', compact('labels', 'filter'));
     }
