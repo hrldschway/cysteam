@@ -24,7 +24,7 @@
                     <div class="d-flex justify-content-between pt-6">
                         <div class="d-flex flex-column flex-root">
                             <span class="font-weight-bolder mb-2">REFERENCE NO.</span>
-                            <span class="opacity-70">{{ $cart->id }}</span>
+                            <span class="opacity-70">{{ $cart->reference_number }}</span>
                         </div>
                         <div class="d-flex flex-column flex-root">
                             <span class="font-weight-bolder mb-2">ORDER DATE</span>

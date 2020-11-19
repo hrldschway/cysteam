@@ -3,7 +3,7 @@
 @section('title', 'Receipts')
 
 @section('content')
-    
+
 <!--begin::Card-->
 <div class="card card-custom mb-10">
     <div class="card-header flex-wrap">
@@ -47,7 +47,7 @@
                         <tbody>
                             @foreach ($carts as $cart)
                             <tr>
-                                <td>{{ $cart->id }}</td>
+                                <td>{{ $cart->reference_number }}</td>
                                 <td>{{ $cart->created_at }}</td>
                                 <td>{{ $cart->user->name }}</td>
                                 <td>{{ $cart->customer ? $cart->customer->company : "" }}</td>

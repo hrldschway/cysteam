@@ -7,7 +7,7 @@
     <meta name="description" content="Updates and statistics" />
     <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no" />
     <meta name="csrf-token" content="{{ csrf_token() }}" />
-    
+
     <!--begin::Fonts-->
     <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Poppins:300,400,500,600,700" />
     <!--end::Fonts-->
@@ -44,14 +44,14 @@
             }
         }
         </style>
-        
+
     <link rel="shortcut icon" href="{{ asset('metronic/media/logos/favicon.ico') }}" />
 
-    <script src="https://code.jquery.com/jquery-3.5.1.min.js" integrity="sha256-9/aliU8dGd2tb6OSsuzixeV4y/faTqgFtohetphbbj0=" crossorigin="anonymous"></script>
+    <script src="{{ asset('js/jquery-3.5.1.min.js') }}"></script>
     <script src="{{ asset('js/app.js') }}"></script>
 
-    <script src="https://cdn.jsdelivr.net/gh/alpinejs/alpine@v2.x.x/dist/alpine.min.js" defer></script>
-    
+    <script src="{{ asset('js/alpine.min.js') }}" defer></script>
+
 
     <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
 </head>
@@ -67,14 +67,14 @@
         <!--begin::Page-->
         <div class="d-flex flex-row flex-column-fluid page">
             @include('layouts.base.side_navigation')
-    
+
             <!--begin::Wrapper-->
             <div class="d-flex flex-column flex-row-fluid wrapper" id="kt_wrapper">
                 <!--begin::Content-->
                 <div class="content d-flex flex-column flex-column-fluid" id="kt_content">
                     @include('layouts.base.top_header')
                     @yield('header')
-                    
+
                     <div class="container">
                         <!-- Display the status session message. -->
                         @if(session()->has('status'))
@@ -96,7 +96,7 @@
                             </div>
                             <!-- Info alert -->
                         @endif
-                        
+
                         <!-- Display the info status message. -->
                         @yield('content')
                     </div>
@@ -172,7 +172,7 @@
         };
     </script>
     <!--end::Global Config-->
-    
+
     <!--begin::Global Theme Bundle(used by all pages)-->
     <script src="{{ asset('metronic/plugins/global/plugins.bundle.js') }}"></script>
     <script src="{{ asset('metronic/plugins/custom/prismjs/prismjs.bundle.js') }}"></script>
@@ -187,7 +187,7 @@
     {{-- <script src="{{ asset('metronic/js/pages/widgets.js') }}"></script> --}}
     <!--end::Page Scripts-->
 
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/2.9.4/Chart.min.js" integrity="sha512-d9xgZrVZpmmQlfonhQUvTR7lMPtO7NkZMkA0ABN3PHCbKA5nqylQ/yWlFAyY6hYgdF1Qh6nYiuADWwKB4C2WSw==" crossorigin="anonymous"></script>
+    <script src="{{ asset('js/Chart.min.js') }}" defer></script>
     @yield('scripts')
     @yield('script1')
 </body>
