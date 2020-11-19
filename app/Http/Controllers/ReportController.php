@@ -5,7 +5,10 @@ namespace App\Http\Controllers;
 use App\Enums\CartState;
 use App\Enums\CartPaymentType;
 use App\Models\Cart;
+use App\Models\CartItem;
+use App\Models\Label;
 use Illuminate\Http\Request;
+use Illuminate\Support\Carbon;
 
 class ReportController extends Controller
 {
@@ -63,5 +66,20 @@ class ReportController extends Controller
     public function collectableDetail(Cart $cart)
     {
         return view('reports.details.collectable_detail', compact('cart'));
+    }
+
+    /**
+     * Get sales of cart items by label.
+     *
+     * @param  \Illuminate\Http\Request $request
+     * @return void
+     */
+    public function salesByLabel(Request $request)
+    {
+        $filter = $request->filter;
+
+        $labels = Label::whereHas('medicines.cartItems')->paginate();
+
+        return view('reports.sales_by_label.index', compact('labels', 'filter'));
     }
 }
