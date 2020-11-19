@@ -47,11 +47,11 @@
                             @foreach ($users as $user)
                             <tr>
                                 <td>{{ $user->name }}</td>
-                                <td>{{ number_format($user->cart->sum('gross_sales'), 2) }}</td>
-                                <td>{{ number_format($user->cart->sum('vatable_sales'), 2) }}</td>
-                                <td>{{ number_format($user->cart->sum('vat_amount'), 2) }}</td>
-                                <td>{{ number_format($user->cart->sum('gross_profit'), 2) }}</td>
-                                <td>{{ number_format($user->cart->sum('cost_of_sales'), 2) }}</td>
+                                <td>{{ number_format($user->carts->sum('gross_sales'), 2) }}</td>
+                                <td>{{ number_format($user->carts->sum('vatable_sales'), 2) }}</td>
+                                <td>{{ number_format($user->carts->sum('vat_amount'), 2) }}</td>
+                                <td>{{ number_format($user->carts->sum('gross_profit'), 2) }}</td>
+                                <td>{{ number_format($user->carts->sum('cost_of_sales'), 2) }}</td>
                             </tr>
                             @endforeach
                         </tbody>
