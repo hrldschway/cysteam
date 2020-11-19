@@ -515,6 +515,7 @@ Route::group(['middleware' => ['auth']], function () {
     Route::name('reports.')->group(function () {
         Route::get('reports/receipts', [ReportController::class, 'receipt'])->name('receipts');
         Route::get('reports/cart/{cart}/receipt-detail', [ReportController::class, 'receiptDetail'])->name('receiptDetail');
+        Route::get('reports/employee-sales', [ReportController::class, 'employeeSales'])->name('employeeSales');
         Route::get('reports/collectables/payment-type/{paymentType}', [ReportController::class, 'collectables'])->name('collectables');
         Route::get('reports/collectables/{cart}/collectable-detail', [ReportController::class, 'collectableDetail'])->name('collectableDetail');
         Route::get('reports/sales-summary', [ReportController::class, 'salesSummary'])->name('salesSummary');

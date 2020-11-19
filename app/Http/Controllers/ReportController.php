@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Enums\CartState;
+use App\Models\User;
 use App\Enums\CartPaymentType;
 use App\Models\Cart;
 use Illuminate\Http\Request;
@@ -32,6 +33,12 @@ class ReportController extends Controller
         return view('reports.details.receipt_detail', compact('cart'));
     }
 
+    public function employeeSales()
+    {
+        $users = User::whereHas('carts')->paginate(15);
+
+        return view('reports.employee_sales', compact('users'));
+    }
     /**
      * Get the collectables of carts.
      *

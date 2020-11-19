@@ -163,9 +163,9 @@ class User extends Authenticatable
      *
      * @return void
      */
-    public function cart()
+    public function carts()
     {
-        return $this->hasOne(Cart::class);
+        return $this->hasMany(Cart::class);
     }
 
     /**
