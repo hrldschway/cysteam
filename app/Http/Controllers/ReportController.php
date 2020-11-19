@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use Illuminate\Http\Request;
 use App\Models\Cart;
 use App\Enums\CartState;
+use App\Models\User;
 
 class ReportController extends Controller
 {
@@ -18,5 +19,12 @@ class ReportController extends Controller
     public function receiptDetail(Cart $cart)
     {
         return view('reports.details.receipt_detail', compact('cart'));
+    }
+
+    public function employeeSales()
+    {
+        $users = User::whereHas('cart')->paginate(15);
+
+        return view('reports.employee_sales', compact('users'));
     }
 }
