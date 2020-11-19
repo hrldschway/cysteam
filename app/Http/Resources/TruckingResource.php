@@ -16,7 +16,9 @@ class TruckingResource extends JsonResource
     {
         return [
             'id' => $this->id,
-            'trucking_id' => $this->trucking_id,
+            "user" => $this->when($this->relationLoaded('user'), new UserResource($this->user), $this->user->name ?? null),
+            "customer" => $this->when($this->relationLoaded('customer'), new CustomerResource($this->customer), $this->customer->personnel_name ?? null),
+            'reference_number' => $this->reference_number,
             "description" => $this->description,
             "payment_type" => $this->payment_type,
             "quantity" => $this->quantity,
@@ -28,8 +30,6 @@ class TruckingResource extends JsonResource
             "vat_amount" => $this->vat_amount,
             "state" => $this->state,
             "trucking_state" => $this->trucking_state,
-            "user" => $this->whenLoaded('user'),
-            "customer" => $this->whenLoaded('customer'),
             "cart_items" => $this->whenLoaded('cartItems'),
         ];
     }
