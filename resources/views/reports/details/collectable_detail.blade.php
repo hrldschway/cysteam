@@ -37,6 +37,19 @@
                                     </tr>
                                     {{-- Name --}}
 
+                                    @if($cart->reference_number)
+                                    {{-- Reference Number --}}
+                                    <tr>
+                                        <td style="width: 25%;">
+                                            <span class="text-muted"> Reference Number</span>
+                                        </td>
+                                        <td>
+                                            {{ $cart->reference_number }}
+                                        </td>
+                                    </tr>
+                                    {{-- Reference Number --}}
+                                    @endif
+
                                     {{-- Description --}}
                                     <tr>
                                         <td style="width: 25%;">
