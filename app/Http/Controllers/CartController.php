@@ -149,8 +149,7 @@ class CartController extends Controller
         $cart->payment_type = $request->payment_type;
         $cart->gross_profit = $grossProfit;
         $cart->cost_of_sales = $costOfSales;
-
-        if ($request->payment_type == CartPaymentType::TRUCKING()) $cart->reference_number = $this->referenceNumber($cart->id);
+        $cart->reference_number = $this->referenceNumber($cart->id);
         if ($request->payment_type == CartPaymentType::CASH()) $cart->is_paid = true;
 
         $cart->state = CartState::COMPLETED;
