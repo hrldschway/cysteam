@@ -47,7 +47,7 @@ class PurchaseRequestController extends Controller
         
         $purchaseRequest->state = PurchaseRequestState::getValue('IN_PROGRESS');
         
-        $purchaseRequest->save();
+        $purchaseRequest->user()->associate($request->user())->save();
 
         foreach($validator->validated()['purchaseRequestItems'] as $item) {
             $purchaseRequestItem = new PurchaseRequestItem();
