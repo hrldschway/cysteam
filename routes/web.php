@@ -212,6 +212,8 @@ Route::group(['middleware' => ['auth']], function () {
      */
     Route::name('inventories.')->group(function () {
         Route::get('inventories', [InventoryController::class, 'index'])->name('index');
+        Route::get('inventories/valuation', [InventoryController::class, 'valuation'])->name('valuation');
+        Route::get('inventories/valuation/{medicine}', [InventoryController::class, 'valuationDetails'])->name('valuationDetails');
         Route::get('inventories/create', [InventoryController::class, 'create'])->name('create');
         Route::get('inventories/edit/{inventory}', [InventoryController::class, 'edit'])->name('edit');
         Route::get('inventories/medicine/{medicine}', [InventoryController::class, 'medicine'])->name('medicine');
