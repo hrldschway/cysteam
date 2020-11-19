@@ -53,7 +53,7 @@
                 </li>
                 {{-- POS --}}
 
-                {{-- Trucking --}}
+                {{-- Reports --}}
                 <li class="menu-item  menu-item-submenu" aria-haspopup="true" data-menu-toggle="hover">
                     <a href="javascript:;" class="menu-link menu-toggle">
                         <span class="menu-text">Reports</span>
@@ -71,9 +71,19 @@
                                 </a>
                             </li>
                         </ul>
+                        <ul class="menu-subnav">
+                            <li class="menu-item  menu-item-submenu" aria-haspopup="true" data-menu-toggle="hover">
+                                <a href="{{ route('reports.collectables', 'All') }}" class="menu-link menu-toggle">
+                                    <i class="menu-bullet menu-bullet-line">
+                                        <span></span>
+                                    </i>
+                                    <span class="menu-text">Collectables</span>
+                                </a>
+                            </li>
+                        </ul>
                     </div>
                 </li>
-                {{-- Trucking --}}
+                {{-- Report --}}
 
                 {{-- Trucking --}}
                 <li class="menu-item  menu-item-submenu" aria-haspopup="true" data-menu-toggle="hover">

@@ -53,7 +53,7 @@ Route::group(['middleware' => ['auth']], function () {
 
     Route::get('/', [DashboardController::class, 'index'])->name('dashboard');
 
-    
+
     Route::name('truckings.')->group(function() {
         Route::get('truckings', [TruckingController::class, 'index'])->name('index');
         Route::get('truckings/{cart}', [TruckingController::class, 'show'])->name('show');
@@ -473,7 +473,7 @@ Route::group(['middleware' => ['auth']], function () {
         Route::delete('expenses/{expense}', [ExpenseController::class, 'destroy'])->name('destroy');
     });
 
-    
+
     /**
      * Routes for stock adjustments.
      *
@@ -507,9 +507,17 @@ Route::group(['middleware' => ['auth']], function () {
         Route::delete('users/{user}/roles/{role}/detach', [UserController::class, 'detachRole'])->name('detachRole');
     });
 
+    /**
+     * Routes for reports
+     *
+     * @return route
+     */
     Route::name('reports.')->group(function () {
         Route::get('reports/receipts', [ReportController::class, 'receipt'])->name('receipts');
         Route::get('reports/cart/{cart}/receipt-detail', [ReportController::class, 'receiptDetail'])->name('receiptDetail');
+        Route::get('reports/collectables/payment-type/{paymentType}', [ReportController::class, 'collectables'])->name('collectables');
+        Route::get('reports/collectables/{cart}/collectable-detail', [ReportController::class, 'collectableDetail'])->name('collectableDetail');
+        Route::get('reports/sales-summary', [ReportController::class, 'salesSummary'])->name('salesSummary');
     });
 
     /**
@@ -521,15 +529,6 @@ Route::group(['middleware' => ['auth']], function () {
         Route::get('roles/{role}', function () {
             //
         })->name('show');
-    });
-
-    /**
-     * Routes for reports
-     *
-     * @return route
-     */
-    Route::name('reports.')->group(function () {
-        Route::get('reports/sales-summary', [ReportController::class, 'salesSummary'])->name('salesSummary');
     });
 
     Route::get('{route}/{id}/documents', [MediaController::class, 'show'])->name('medias.show');
