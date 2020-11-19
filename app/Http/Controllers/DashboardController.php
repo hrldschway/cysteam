@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Enums\CartPaymentType;
 use Illuminate\Http\Request;
 use App\Models\Cart;
 use App\Models\Medicine;
@@ -76,6 +77,10 @@ class DashboardController extends Controller
         $grossProfit = $cart->sum('gross_profit');
         $netSales = $grossSales - $discount;
 
-        return view('dashboard.dashboard', compact('grossSales', 'discount', 'grossProfit', 'netSales', 'filter', 'topSellingItems'));
+        $cash = $cart->where('payment_type', CartPaymentType::CASH);
+        $credit = $cart->where('payment_type', CartPaymentType::CREDIT);
+        $trucking = $cart->where('payment_type', CartPaymentType::TRUCKING);
+
+        return view('dashboard.dashboard', compact('grossSales', 'discount', 'grossProfit', 'netSales', 'filter', 'topSellingItems', 'cash', 'credit', 'trucking'));
     }
 }
