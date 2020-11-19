@@ -31,7 +31,7 @@
         <div class="card card-custom bg-radial-gradient-success gutter-b card-stretch">
             <!--begin::Header-->
             <div class="card-header border-0 py-5">
-                <h3 class="card-title font-weight-bolder text-white">Princemark Drugmark Sales Progress</h3>
+                <h3 class="card-title font-weight-bolder text-white">Princemark Drugmark Sales by Payment</h3>
             </div>
             <!--end::Header-->
             <!--begin::Body-->
@@ -45,24 +45,24 @@
                     <!--begin::Row-->
                     <div class="row m-0">
                         <div class="col px-8 py-6 mr-8">
-                            <div class="font-size-sm text-muted font-weight-bold">Average Sale</div>
-                            <div class="font-size-h4 font-weight-bolder">Php 6,500</div>
+                            <div class="font-size-sm text-muted font-weight-bold">Cash</div>
+                            <div class="font-size-h4 font-weight-bolder">Php {{ number_format($cash->sum('gross_sales'), 2) }}</div>
                         </div>
                         <div class="col px-8 py-6">
-                            <div class="font-size-sm text-muted font-weight-bold">Total Sales</div>
-                            <div class="font-size-h4 font-weight-bolder">Php 233,600</div>
+                            <div class="font-size-sm text-muted font-weight-bold">Credit</div>
+                            <div class="font-size-h4 font-weight-bolder">Php {{ number_format($credit->sum('gross_sales'), 2) }}</div>
                         </div>
                     </div>
                     <!--end::Row-->
                     <!--begin::Row-->
                     <div class="row m-0">
                         <div class="col px-8 py-6 mr-8">
-                            <div class="font-size-sm text-muted font-weight-bold">Annual Taxes</div>
-                            <div class="font-size-h4 font-weight-bolder">Php 29,004</div>
+                            <div class="font-size-sm text-muted font-weight-bold">Trucking</div>
+                            <div class="font-size-h4 font-weight-bolder">Php {{ number_format($trucking->sum('gross_sales'), 2) }}</div>
                         </div>
                         <div class="col px-8 py-6">
-                            <div class="font-size-sm text-muted font-weight-bold">Annual Income</div>
-                            <div class="font-size-h4 font-weight-bolder">Php 1,480,00</div>
+                            <div class="font-size-sm text-muted font-weight-bold">Total Gross Sales</div>
+                            <div class="font-size-h4 font-weight-bolder">Php {{ number_format($grossSales, 2) }}</div>
                         </div>
                     </div>
                     <!--end::Row-->
