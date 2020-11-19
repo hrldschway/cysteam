@@ -150,7 +150,7 @@ class CartController extends Controller
         $cart->gross_profit = $grossProfit;
         $cart->cost_of_sales = $costOfSales;
 
-        if ($request->payment_type == CartPaymentType::TRUCKING()) $cart->trucking_id = $this->trucking_id();
+        if ($request->payment_type == CartPaymentType::TRUCKING()) $cart->reference_number = $this->referenceNumber($cart->id);
         if ($request->payment_type == CartPaymentType::CASH()) $cart->is_paid = true;
 
         $cart->state = CartState::COMPLETED;
@@ -304,18 +304,14 @@ class CartController extends Controller
     }
 
     /**
-     * Generate a unique trucking id.
+     * Generate a unique reference number.
      *
-     * @return string $trucking_id
+     * @param  int    $cartId
+     * @return string $referenceNumber
      */
-    public function trucking_id()
+    public function referenceNumber($cartId)
     {
-            $unique = strtoupper(Str::random(10));
-            $check = Cart::where('trucking_id', $unique)->first();
-            if ($check) {
-                return $this->trucking_id();
-            }
-            return $unique;
+        return date('Y-m-d') . '-' . $cartId;
     }
 
 }
