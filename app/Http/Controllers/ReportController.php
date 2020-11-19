@@ -23,7 +23,7 @@ class ReportController extends Controller
 
     public function employeeSales()
     {
-        $users = User::whereHas('cart')->paginate(15);
+        $users = User::whereHas('carts')->paginate(15);
 
         return view('reports.employee_sales', compact('users'));
     }
