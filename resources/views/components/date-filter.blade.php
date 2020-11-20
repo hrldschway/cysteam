@@ -1,25 +1,25 @@
 <!--begin::Toolbar-->
 <div class="d-flex align-items-center">
     <!--begin::Actions-->
-    <a href="{{ route('reports.salesByLabel', ['filter' => 'today']) }}" class="btn btn-clean {{ $filter === "" || $filter == "today" ? "btn-light" : "" }} btn-sm font-weight-bold font-size-base mr-1">
+    <a href="{{ route(request()->route()->getName(), array_merge(['filter' => 'today'], Route::current()->parameters())) }}" class="btn btn-clean {{ $filter === null || $filter == "today" ? "btn-light" : "" }} btn-sm font-weight-bold font-size-base mr-1">
         Today
     </a>
-    <a href="{{ route('reports.salesByLabel', ['filter' => 'yesterday']) }}" class="btn btn-clean {{ $filter == "yesterday" ? "btn-light" : "" }} btn-sm font-weight-bold font-size-base  mr-1">
+    <a href="{{ route(request()->route()->getName(), array_merge(['filter' => 'yesterday'], Route::current()->parameters())) }}" class="btn btn-clean {{ $filter == "yesterday" ? "btn-light" : "" }} btn-sm font-weight-bold font-size-base  mr-1">
         Yesterday
     </a>
-    <a href="{{ route('reports.salesByLabel', ['filter' => 'last7days']) }}" class="btn btn-clean {{ $filter == "last7days" ? "btn-light" : "" }} btn-sm font-weight-bold font-size-base  mr-1">
+    <a href="{{ route(request()->route()->getName(), array_merge(['filter' => 'last7days'], Route::current()->parameters())) }}" class="btn btn-clean {{ $filter == "last7days" ? "btn-light" : "" }} btn-sm font-weight-bold font-size-base  mr-1">
         Last 7 Days
     </a>
-    <a href="{{ route('reports.salesByLabel', ['filter' => 'thismonth']) }}" class="btn btn-clean {{ $filter == "thismonth" ? "btn-light" : "" }} btn-sm font-weight-bold font-size-base  mr-1">
+    <a href="{{ route(request()->route()->getName(), array_merge(['filter' => 'thismonth'], Route::current()->parameters())) }}" class="btn btn-clean {{ $filter == "thismonth" ? "btn-light" : "" }} btn-sm font-weight-bold font-size-base  mr-1">
         This Month
     </a>
-    <a href="{{ route('reports.salesByLabel', ['filter' => 'lastmonth']) }}" class="btn btn-clean {{ $filter == "lastmonth" ? "btn-light" : "" }} btn-sm font-weight-bold font-size-base  mr-1">
+    <a href="{{ route(request()->route()->getName(), array_merge(['filter' => 'lastmonth'], Route::current()->parameters())) }}" class="btn btn-clean {{ $filter == "lastmonth" ? "btn-light" : "" }} btn-sm font-weight-bold font-size-base  mr-1">
         Last Month
     </a>
     <!--end::Actions-->
 
     <!--begin::Daterange-->
-    <a href="#" class="btn btn-sm btn-light font-weight-bold mr-2" id="kt_dashboard_daterangepicker" data-toggle="tooltip" title="Select dashboard daterange" data-placement="left">
+    <a href="#" class="btn btn-sm font-weight-bold mr-2" id="kt_dashboard_daterangepicker" data-toggle="tooltip" title="Select dashboard daterange" data-placement="left">
         <span class="text-muted font-size-base font-weight-bold mr-2" id="kt_dashboard_daterangepicker_title">Today</span>
         <span class="text-primary font-size-base font-weight-bolder" id="kt_dashboard_daterangepicker_date">Aug 16</span>
     </a>
@@ -77,14 +77,11 @@
 
         });
 
-
-
-
-        $(document).on('click', '.daterangepicker .applyBtn', function(){
+        $(document).on('click', '.daterangepicker .applyBtn', function() {
             if (!startDate) {
-                window.location = "/?filter=range&start=" + start.format('YYYY-MM-DD') + "&end=" + start.format('YYYY-MM-DD');
-            }else{
-                window.location = "/?filter=range&start=" + startDate.format('YYYY-MM-DD') + "&end=" + endDate.format('YYYY-MM-DD');
+                window.location = "{{ route(request()->route()->getName(), Route::current()->parameters()) }}" + "?filter=range&start=" + start.format('YYYY-MM-DD') + "&end=" + start.format('YYYY-MM-DD');
+            } else {
+                window.location = "{{ route(request()->route()->getName(), Route::current()->parameters()) }}" + "?filter=range&start=" + startDate.format('YYYY-MM-DD') + "&end=" + endDate.format('YYYY-MM-DD');
             }
 
         });

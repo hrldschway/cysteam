@@ -3,7 +3,26 @@
 @section('title', 'Employee Sales')
 
 @section('content')
-    
+
+<div class="subheader py-2 py-lg-6  subheader-solid " id="kt_subheader">
+    <div class=" container-fluid  d-flex align-items-center justify-content-between flex-wrap flex-sm-nowrap">
+        <!--begin::Info-->
+        <div class="d-flex align-items-center flex-wrap mr-2">
+
+            <!--begin::Page Title-->
+            <h5 class="text-dark font-weight-bold mt-2 mb-2 mr-5">Filter</h5>
+            <!--end::Page Title-->
+
+            <!--begin::Action-->
+            <div class="subheader-separator subheader-separator-ver mt-2 mb-2 mr-4 bg-gray-200"></div>
+
+        </div>
+        <!--end::Info-->
+
+        <x-date-filter :filter="$filter"/>
+
+    </div>
+</div>
 <!--begin::Card-->
 <div class="card card-custom mb-10">
     <div class="card-header flex-wrap">
@@ -47,11 +66,11 @@
                             @foreach ($users as $user)
                             <tr>
                                 <td>{{ $user->name }}</td>
-                                <td>{{ number_format($user->carts->sum('gross_sales'), 2) }}</td>
-                                <td>{{ number_format($user->carts->sum('vatable_sales'), 2) }}</td>
-                                <td>{{ number_format($user->carts->sum('vat_amount'), 2) }}</td>
-                                <td>{{ number_format($user->carts->sum('gross_profit'), 2) }}</td>
-                                <td>{{ number_format($user->carts->sum('cost_of_sales'), 2) }}</td>
+                                <td>{{ number_format($user->carts()->filterByDate($filter)->sum('gross_sales'), 2) }}</td>
+                                <td>{{ number_format($user->carts()->filterByDate($filter)->sum('vatable_sales'), 2) }}</td>
+                                <td>{{ number_format($user->carts()->filterByDate($filter)->sum('vat_amount'), 2) }}</td>
+                                <td>{{ number_format($user->carts()->filterByDate($filter)->sum('gross_profit'), 2) }}</td>
+                                <td>{{ number_format($user->carts()->filterByDate($filter)->sum('cost_of_sales'), 2) }}</td>
                             </tr>
                             @endforeach
                         </tbody>

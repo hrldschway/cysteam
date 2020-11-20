@@ -17,13 +17,15 @@
             <div class="subheader-separator subheader-separator-ver mt-2 mb-2 mr-4 bg-gray-200"></div>
 
             @foreach(['All', $cartPaymentTypes['CREDIT'], $cartPaymentTypes['TRUCKING']] as $cartPaymentType)
-                <a href="{{ route('reports.collectables', strtolower(str_replace(' ', '-', $cartPaymentType))) }}" class="@if($paymentType == $cartPaymentType) btn btn-success @else text-muted @endif font-weight-bold mr-4">
+                <a href="{{ route('reports.collectables', ['paymentType' => strtolower(str_replace(' ', '-', $cartPaymentType)), 'filter' => $filter]) }}" class="@if($paymentType == $cartPaymentType) btn btn-success @else text-muted @endif font-weight-bold mr-4">
                     {{ $cartPaymentType }}
                 </a>
             @endforeach
 
         </div>
         <!--end::Info-->
+
+        <x-date-filter :filter="$filter"/>
 
     </div>
 </div>
