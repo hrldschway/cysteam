@@ -17,13 +17,16 @@ class ReportController extends Controller
     /**
      * Get the reciepts of carts.
      *
+     * @param  \Illuminate\Http\Request $request
      * @return void
      */
-    public function receipt()
+    public function receipt(Request $request)
     {
-        $carts = Cart::where('state', CartState::COMPLETED)->orderByDesc('id', 'desc')->paginate(15);
+        $filter = $request->filter;
 
-        return view('reports.receipts', compact('carts'));
+        $carts = Cart::where('state', CartState::COMPLETED)->filterByDate($filter)->orderByDesc('id')->paginate(15);
+
+        return view('reports.receipts', compact('carts', 'filter'));
     }
 
     /**
@@ -37,11 +40,19 @@ class ReportController extends Controller
         return view('reports.details.receipt_detail', compact('cart'));
     }
 
-    public function employeeSales()
+    /**
+     * Get the sales of employee.
+     *
+     * @param  \Illuminate\Http\Request $request
+     * @return void
+     */
+    public function employeeSales(Request $request)
     {
+        $filter = $request->filter;
+
         $users = User::whereHas('carts')->paginate(15);
 
-        return view('reports.employee_sales', compact('users'));
+        return view('reports.employee_sales', compact('users', 'filter'));
     }
     /**
      * Get the collectables of carts.
@@ -52,6 +63,8 @@ class ReportController extends Controller
      */
     public function collectables(Request $request, $paymentType = 'all')
     {
+        $filter = $request->filter;
+
         $paymentType = ucwords(str_replace('-', ' ', $paymentType));
 
         $paymentTypes = CartPaymentType::getValues();
@@ -60,9 +73,9 @@ class ReportController extends Controller
             return abort(404);
         }
 
-        $carts = Cart::filterByPaymentType($paymentType)->paginate(15);
+        $carts = Cart::filterByPaymentType($paymentType)->filterByDate($filter)->orderByDesc('created_at')->paginate(15);
 
-        return view('reports.collectables', compact('carts', 'paymentType'));
+        return view('reports.collectables', compact('carts', 'paymentType', 'filter'));
     }
 
     /**
@@ -86,9 +99,11 @@ class ReportController extends Controller
     {
         $filter = $request->filter;
 
-        $labels = Label::where('name', 'LIKE','%' . $request->searchLabel . '%')->whereHas('medicines.cartItems')->paginate(15);
+        $labels = Label::where('name', 'LIKE','%' . $request->searchLabel . '%')
+                       ->whereHas('medicines.cartItems')
+                       ->filterByDate($filter)->paginate(15);
 
-        return view('reports.sales_by_label.index', compact('labels', 'filter'));
+        return view('reports.sales_by_label', compact('labels', 'filter'));
     }
 
     /**

@@ -16,11 +16,10 @@
             <!--begin::Action-->
             <div class="subheader-separator subheader-separator-ver mt-2 mb-2 mr-4 bg-gray-200"></div>
 
-            @include('reports.sales_by_label._filter')
-
         </div>
         <!--end::Info-->
 
+        <x-date-filter :filter="$filter"/>
     </div>
 </div>
 

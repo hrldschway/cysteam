@@ -2,13 +2,13 @@
 
 namespace App\Models;
 
+use App\Enums\UserRole;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Laravel\Fortify\TwoFactorAuthenticatable;
 use Laravel\Jetstream\HasProfilePhoto;
 use Laravel\Passport\HasApiTokens;
-use App\Enums\UserRole;
 
 class User extends Authenticatable
 {
@@ -79,7 +79,7 @@ class User extends Authenticatable
 
     /**
      * Check if user has specified role.
-     * 
+     *
      * @param  UserRole $role
      * @return bool
      */
@@ -90,7 +90,7 @@ class User extends Authenticatable
 
     /**
      * Check if user is super admin.
-     * 
+     *
      * @return bool
      */
     public function isSuperAdmin()
@@ -100,7 +100,7 @@ class User extends Authenticatable
 
     /**
      * Check if user is admin.
-     * 
+     *
      * @return bool
      */
     public function isAdmin()
@@ -110,7 +110,7 @@ class User extends Authenticatable
 
     /**
      * Check if user is manager.
-     * 
+     *
      * @return bool
      */
     public function isManager()
@@ -120,7 +120,7 @@ class User extends Authenticatable
 
     /**
      * Check if user is accountant.
-     * 
+     *
      * @return bool
      */
     public function isAccountant()
@@ -130,7 +130,7 @@ class User extends Authenticatable
 
     /**
      * Check if user is cashier.
-     * 
+     *
      * @return bool
      */
     public function isCashier()
@@ -140,7 +140,7 @@ class User extends Authenticatable
 
     /**
      * Check if user is trucking.
-     * 
+     *
      * @return bool
      */
     public function isTrucking()
@@ -150,7 +150,7 @@ class User extends Authenticatable
 
     /**
      * Get the documents of user.
-     * 
+     *
      * @return void
      */
     public function documents()
@@ -159,7 +159,7 @@ class User extends Authenticatable
     }
 
     /**
-     * Get the cart for the user.
+     * Get the carts of the user.
      *
      * @return void
      */
@@ -178,7 +178,6 @@ class User extends Authenticatable
         return $this->hasMany(Expense::class);
     }
 
-
     /**
      * Local scope for searching suppliers.
      *
@@ -196,11 +195,12 @@ class User extends Authenticatable
 
     /**
      * Get the purchase request associated with the user.
-     * 
+     *
      * @return void
      */
     public function purchaseRequest()
     {
         return $this->hasOne(PurchaseRequest::class);
     }
+
 }
