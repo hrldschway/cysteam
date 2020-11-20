@@ -1,10 +1,7 @@
 <!--begin::Toolbar-->
 <div class="d-flex align-items-center">
     <!--begin::Actions-->
-    <a href="{{ route(request()->route()->getName(), array_merge(['filter' => 'all'], Route::current()->parameters())) }}" class="btn btn-clean {{ $filter === null || $filter == "all" ? "btn-light" : "" }} btn-sm font-weight-bold font-size-base mr-1">
-        All
-    </a>
-    <a href="{{ route(request()->route()->getName(), array_merge(['filter' => 'today'], Route::current()->parameters())) }}" class="btn btn-clean {{ $filter == "today" ? "btn-light" : "" }} btn-sm font-weight-bold font-size-base mr-1">
+    <a href="{{ route(request()->route()->getName(), array_merge(['filter' => 'today'], Route::current()->parameters())) }}" class="btn btn-clean {{ $filter === null || $filter == "today" ? "btn-light" : "" }} btn-sm font-weight-bold font-size-base mr-1">
         Today
     </a>
     <a href="{{ route(request()->route()->getName(), array_merge(['filter' => 'yesterday'], Route::current()->parameters())) }}" class="btn btn-clean {{ $filter == "yesterday" ? "btn-light" : "" }} btn-sm font-weight-bold font-size-base  mr-1">
