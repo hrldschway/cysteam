@@ -7,7 +7,6 @@ use Illuminate\Http\Request;
 use App\Models\Cart;
 use App\Models\Medicine;
 use App\Enums\CartState;
-use App\Models\CartItem;
 use Illuminate\Support\Carbon;
 
 class DashboardController extends Controller
