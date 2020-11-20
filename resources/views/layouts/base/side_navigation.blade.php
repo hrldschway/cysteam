@@ -73,11 +73,11 @@
                         </ul>
                         <ul class="menu-subnav">
                             <li class="menu-item  menu-item-submenu" aria-haspopup="true" data-menu-toggle="hover">
-                                <a href="{{ route('reports.collectables', 'All') }}" class="menu-link menu-toggle">
+                                <a href="{{ route('reports.receivables', 'All') }}" class="menu-link menu-toggle">
                                     <i class="menu-bullet menu-bullet-line">
                                         <span></span>
                                     </i>
-                                    <span class="menu-text">Collectables</span>
+                                    <span class="menu-text">Receivables</span>
                                 </a>
                             </li>
                         </ul>
@@ -96,11 +96,11 @@
                         <i class="menu-arrow"></i>
                         <ul class="menu-subnav">
                             <li class="menu-item  menu-item-submenu" aria-haspopup="true" data-menu-toggle="hover">
-                                <a href="{{ route('reports.employeeSales') }}" class="menu-link menu-toggle">
+                                <a href="{{ route('reports.salesByEmployee') }}" class="menu-link menu-toggle">
                                     <i class="menu-bullet menu-bullet-line">
                                         <span></span>
                                     </i>
-                                    <span class="menu-text">Employee Sales</span>
+                                    <span class="menu-text">Sales By Employee</span>
                                 </a>
                             </li>
                         </ul>
