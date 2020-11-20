@@ -149,6 +149,9 @@ class Cart extends Model
                 $query->whereDate('created_at', '>=' , request()->start)
                       ->whereDate('created_at', '<=' , request()->end);
                 break;
+            default:
+                $query->whereDate('created_at', Carbon::now());
+                break;
         }
     }
 }
