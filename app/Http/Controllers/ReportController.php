@@ -7,6 +7,7 @@ use App\Models\User;
 use App\Enums\CartPaymentType;
 use App\Models\Cart;
 use App\Models\CartItem;
+use App\Models\Customer;
 use App\Models\Label;
 use App\Models\Medicine;
 use Illuminate\Http\Request;
@@ -121,6 +122,22 @@ class ReportController extends Controller
                         ->filterByDate($filter)->paginate(15);
 
         return view('reports.sales_by_item.index', compact('items', 'filter'));
+    }
+
+    /**
+     * Get customer discounts.
+     *
+     * @param  \Illuminate\Http\Request $request
+     * @return void
+     */
+    public function discount(Request $request)
+    {
+        $filter = $request->filter;
+        
+        $customers = Customer::where('personnel_name', 'LIKE', '%' . $request->searchCustomer . '%')
+                            ->whereHas('carts')->paginate(15);
+
+        return view('reports.discounts', compact('customers', 'filter'));
     }
     
 }
