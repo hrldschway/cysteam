@@ -5,6 +5,12 @@
 @section('content')
 
 <div class="row">
+    <div class="col-lg-12">
+        <a class="btn btn-primary font-weight-bolder m-2 float-right" href="#">
+            <i class="icon-xl la la-remove"></i> Collect
+        </a>
+    </div>
+
     {{-- Collectable Details --}}
     <div class="col-lg-12">
         <div class="card card-custom mb-10">

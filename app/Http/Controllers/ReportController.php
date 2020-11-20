@@ -45,22 +45,22 @@ class ReportController extends Controller
      * @param  \Illuminate\Http\Request $request
      * @return void
      */
-    public function employeeSales(Request $request)
+    public function salesByEmployee(Request $request)
     {
         $filter = $request->filter;
 
         $users = User::whereHas('carts')->paginate(15);
 
-        return view('reports.employee_sales', compact('users', 'filter'));
+        return view('reports.sales_by_employee', compact('users', 'filter'));
     }
     /**
-     * Get the collectables of carts.
+     * Get the receivables of carts.
      *
      * @param Illuminate\Http\Request $request
      * @param string $paymentType
      * @return void
      */
-    public function collectables(Request $request, $paymentType = 'all')
+    public function receivables(Request $request, $paymentType = 'all')
     {
         $filter = $request->filter;
 
@@ -74,18 +74,18 @@ class ReportController extends Controller
 
         $carts = Cart::filterByPaymentType($paymentType)->filterByDate($filter)->orderByDesc('created_at')->paginate(15);
 
-        return view('reports.collectables', compact('carts', 'paymentType', 'filter'));
+        return view('reports.receivables', compact('carts', 'paymentType', 'filter'));
     }
 
     /**
-     * Get the collectable of specified cart.
+     * Get the receivable of specified cart.
      *
      * @param  App\Models\Cart $cart
      * @return void
      */
-    public function collectableDetail(Cart $cart)
+    public function receivableDetail(Cart $cart)
     {
-        return view('reports.details.collectable_detail', compact('cart'));
+        return view('reports.details.receivable_detail', compact('cart'));
     }
 
     /**

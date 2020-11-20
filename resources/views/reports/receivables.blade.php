@@ -17,7 +17,7 @@
             <div class="subheader-separator subheader-separator-ver mt-2 mb-2 mr-4 bg-gray-200"></div>
 
             @foreach(['All', $cartPaymentTypes['CREDIT'], $cartPaymentTypes['TRUCKING']] as $cartPaymentType)
-                <a href="{{ route('reports.collectables', ['paymentType' => strtolower(str_replace(' ', '-', $cartPaymentType)), 'filter' => $filter]) }}" class="@if($paymentType == $cartPaymentType) btn btn-success @else text-muted @endif font-weight-bold mr-4">
+                <a href="{{ route('reports.receivables', ['paymentType' => strtolower(str_replace(' ', '-', $cartPaymentType)), 'filter' => $filter]) }}" class="@if($paymentType == $cartPaymentType) btn btn-success @else text-muted @endif font-weight-bold mr-4">
                     {{ $cartPaymentType }}
                 </a>
             @endforeach
@@ -128,15 +128,15 @@
                                         </td>
 
                                         <td>
-                                            <a href="" class="btn btn-sm btn-primary">
-                                                Pay
+                                            <a href="{{ route('reports.receivableDetail', $cart->id) }}"
+                                                class="btn btn-sm btn-clean btn-icon">
+                                                <i class="la la-eye"></i>
                                             </a>
                                         </td>
 
                                         <td>
-                                            <a href="{{ route('reports.collectableDetail', $cart->id) }}"
-                                                class="btn btn-sm btn-clean btn-icon">
-                                                <i class="la la-eye"></i>
+                                            <a href="" class="btn btn-sm btn-primary">
+                                                Collect
                                             </a>
                                         </td>
                                     </tr>

@@ -46,11 +46,11 @@
                     <div class="row m-0">
                         <div class="col px-8 py-6 mr-8">
                             <div class="font-size-sm text-muted font-weight-bold">Cash</div>
-                            <div class="font-size-h4 font-weight-bolder">Php {{ number_format($cash->sum('gross_sales'), 2) }}</div>
+                            <div class="font-size-h5 font-weight-bolder">{{ number_format($cash->sum('gross_sales'), 2) }}</div>
                         </div>
                         <div class="col px-8 py-6">
                             <div class="font-size-sm text-muted font-weight-bold">Credit</div>
-                            <div class="font-size-h4 font-weight-bolder">Php {{ number_format($credit->sum('gross_sales'), 2) }}</div>
+                            <div class="font-size-h5 font-weight-bolder">{{ number_format($credit->sum('gross_sales'), 2) }}</div>
                         </div>
                     </div>
                     <!--end::Row-->
@@ -58,11 +58,11 @@
                     <div class="row m-0">
                         <div class="col px-8 py-6 mr-8">
                             <div class="font-size-sm text-muted font-weight-bold">Trucking</div>
-                            <div class="font-size-h4 font-weight-bolder">Php {{ number_format($trucking->sum('gross_sales'), 2) }}</div>
+                            <div class="font-size-h5 font-weight-bolder">{{ number_format($trucking->sum('gross_sales'), 2) }}</div>
                         </div>
                         <div class="col px-8 py-6">
                             <div class="font-size-sm text-muted font-weight-bold">Total Gross Sales</div>
-                            <div class="font-size-h4 font-weight-bolder">Php {{ number_format($grossSales, 2) }}</div>
+                            <div class="font-size-h5 font-weight-bolder">{{ number_format($grossSales, 2) }}</div>
                         </div>
                     </div>
                     <!--end::Row-->
@@ -97,9 +97,9 @@
                         <!--begin::Section-->
                         <div class="d-flex align-items-center mr-2">
                             <!--begin::Symbol-->
-                            <div class="symbol symbol-50 symbol-light mr-3 flex-shrink-0">
+                            <div class="symbol symbol-50 mr-3 symbol-light-success">
                                 <div class="symbol-label">
-                                    <img src="assets/media/svg/misc/006-plurk.svg" alt="" class="h-50" alt="" />
+                                    {{ strToUpper(substr($topSellingItem->name, 0, 3)) }}
                                 </div>
                             </div>
                             <!--end::Symbol-->
@@ -114,9 +114,8 @@
                         <!--end::Section-->
 
                         <!--begin::Label-->
-                        <div
-                            class="label label-light label-inline font-weight-bold text-dark-50 py-4 px-3 font-size-base">
-                            +82$
+                        <div class="label label-light label-inline font-weight-bold text-dark-50 py-4 px-3 font-size-base">
+                            {{ $topSellingItem->cartItems->sum('gross_profit') }}
                         </div>
                         <!--end::Label-->
                     </div>
