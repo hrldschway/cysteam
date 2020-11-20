@@ -15,20 +15,20 @@ class DashboardController extends Controller
     public function index(Request $request)
     {
         $filter = $request->filter;
-        
+
         switch($filter) {
             case "yesterday":
                 $cart = Cart::where('state', CartState::COMPLETED)->whereDate('updated_at', Carbon::yesterday())->get();
 
-                $items = Medicine::withCount('cartItems')->whereHas('cartItems', function($query) { 
-                    $query->whereDate('created_at', Carbon::yesterday()); 
+                $items = Medicine::withCount('cartItems')->whereHas('cartItems', function($query) {
+                    $query->whereDate('created_at', Carbon::yesterday());
                 })->orderByDesc('cart_items_count')->take(5)->get();
                 break;
             case "last7days":
                 $cart = Cart::where('state', CartState::COMPLETED)->whereDate('updated_at', '>=', Carbon::now()->subDays(7))->get();
 
-                $items = Medicine::withCount('cartItems')->whereHas('cartItems', function($query) { 
-                            $query->whereDate('created_at', '>=', Carbon::now()->subDays(7)); 
+                $items = Medicine::withCount('cartItems')->whereHas('cartItems', function($query) {
+                            $query->whereDate('created_at', '>=', Carbon::now()->subDays(7));
                 })->orderByDesc('cart_items_count')->take(5)->get();
                 break;
             case "thismonth":
@@ -36,8 +36,8 @@ class DashboardController extends Controller
                     ->whereMonth('updated_at', Carbon::now()->month)
                     ->whereYear('updated_at', Carbon::now()->year)
                     ->get();
-                
-                $items = Medicine::withCount('cartItems')->whereHas('cartItems', function($query) { 
+
+                $items = Medicine::withCount('cartItems')->whereHas('cartItems', function($query) {
                     $query->whereMonth('created_at', Carbon::now()->month)
                             ->whereYear('created_at', Carbon::now()->year);
                 })->orderByDesc('cart_items_count')->take(5)->get();
@@ -48,29 +48,28 @@ class DashboardController extends Controller
                     ->whereYear('updated_at', Carbon::now()->subMonth(1)->year)
                     ->get();
 
-                $items = Medicine::withCount('cartItems')->whereHas('cartItems', function($query) { 
+                $items = Medicine::withCount('cartItems')->whereHas('cartItems', function($query) {
                     $query->whereMonth('created_at', Carbon::now()->subMonth(1)->month)
-                        ->whereYear('created_at', Carbon::now()->subMonth(1)->year); 
+                        ->whereYear('created_at', Carbon::now()->subMonth(1)->year);
                 })->orderByDesc('cart_items_count')->take(5)->get();
                 break;
             case "range":
                 $cart = Cart::where('state', CartState::COMPLETED)->whereDate('updated_at', '>=' , $request->start)->whereDate('updated_at', '<=' , $request->end)->get();
 
-                $items = Medicine::withCount('cartItems')->whereHas('cartItems', function($query) use($request) { 
+                $items = Medicine::withCount('cartItems')->whereHas('cartItems', function($query) use($request) {
                     $query->whereDate('created_at', '>=' , $request->start)
-                    ->whereDate('created_at', '<=' , $request->end); 
+                    ->whereDate('created_at', '<=' , $request->end);
                 })->orderByDesc('cart_items_count')->take(5)->get();
                 break;
             default:
                 $cart = Cart::where('state', CartState::COMPLETED)->whereDate('updated_at', Carbon::now())->get();
 
-                $items = CartItem::whereDate('created_at', Carbon::now())->get();
-
-                $items = Medicine::withCount('cartItems')->whereHas('cartItems', function($query) { 
-                    $query->whereDate('created_at', Carbon::now()); 
+                $items = Medicine::withCount('cartItems')->whereHas('cartItems', function($query) {
+                    $query->whereDate('created_at', Carbon::now());
                 })->orderByDesc('cart_items_count')->take(5)->get();
                 break;
         }
+
         $topSellingItems = $items;
         $grossSales = $cart->sum('gross_sales');
         $discount = $cart->sum('discount');
