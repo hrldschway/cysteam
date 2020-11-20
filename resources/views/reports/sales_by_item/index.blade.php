@@ -11,7 +11,7 @@
 
             <!--begin::Page Title-->
             <h5 class="text-dark font-weight-bold mt-2 mb-2 mr-5">
-                Sales by Item </h5>
+                Filter </h5>
             <!--end::Page Title-->
         </div>
         <!--end::Info-->
@@ -25,6 +25,14 @@
 @section('content')
 
 <div class="card card-custom mb-10">
+    <div class="card-header flex-wrap">
+        <div class="card-title">
+            <h3 class="card-label">
+                Sales By Item
+            </h3>
+        </div>
+    </div>
+
     <div class="card-body">
         <div class="row justify-content-end">
             <div class="w-100">
