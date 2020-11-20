@@ -57,27 +57,27 @@
                                 <tr class="font-weight-boldest">
                                     <td class="pt-7 d-flex align-items-center">{{ $cartItem->medicine->name }}</td>
                                     <td class="text-right pt-7 align-middle">{{ $cartItem->quantity }}x</td>
-                                    <td class="text-right pt-7 align-middle">Php {{ number_format($cartItem->price, 2) }}</td>
-                                    <td class="pr-0 pt-7 text-right align-middle"> Php {{ number_format($cartItem->quantity * $cartItem->price, 2) }}</td>
+                                    <td class="text-right pt-7 align-middle">@money($cartItem->price ?? 0, 'PHP')</td>
+                                    <td class="pr-0 pt-7 text-right align-middle">@money($cartItem->quantity * $cartItem->price ?? 0, 'PHP')</td>
                                 </tr>
                                 @endforeach
                                 <tr class="font-weight-boldest">
                                     <td class="pt-0 pt-7 d-flex align-items-center"></td>
                                     <td class="text-right pt-7 align-middle"></td>
                                     <td class="text-right pt-7 align-middle">Vatable Sales</td>
-                                    <td class="pr-0 pt-7 text-right align-middle"> Php {{ number_format($cart->vatable_sales, 2) }}</td>
+                                    <td class="pr-0 pt-7 text-right align-middle">@money($cart->vatable_sales ?? 0, 'PHP')</td>
                                 </tr>
                                 <tr class="font-weight-boldest border-0">
                                     <td class="border-0 pt-0 pt-7 d-flex align-items-center"></td>
                                     <td class="border-0 text-right pt-7 align-middle"></td>
                                     <td class="border-0 text-right pt-7 align-middle">Vat Amount</td>
-                                    <td class="border-0 pr-0 pt-7 text-right align-middle"> Php {{ number_format($cart->vat_amount, 2) }}</td>
+                                    <td class="border-0 pr-0 pt-7 text-right align-middle">@money($cart->vat_amount ?? 0, 'PHP')</td>
                                 </tr>
                                 <tr class="font-weight-boldest border-0">
                                     <td class="border-0 border-0 pt-0 pt-7 d-flex align-items-center"></td>
                                     <td class="border-0 text-right pt-7 align-middle"></td>
                                     <td class="border-0 text-right pt-7 align-middle">Discount</td>
-                                    <td class="border-0 pr-0 pt-7 text-right align-middle"> Php {{ number_format($cart->discount, 2) }}</td>
+                                    <td class="border-0 pr-0 pt-7 text-right align-middle">@money($cart->discount ?? 0, 'PHP')</td>
                                 </tr>
                             </tbody>
                         </table>
@@ -105,7 +105,7 @@
                                     <td>{{ $cart->payment_type }}</td>
                                     <td>Success</td>
                                     <td>{{ $cart->created_at }}</td>
-                                    <td class="text-primary font-size-h3 font-weight-boldest text-right">Php {{ $cart->gross_sales }}</td>
+                                    <td class="text-primary font-size-h3 font-weight-boldest text-right">@money($cart->gross_sales ?? 0, 'PHP')</td>
                                 </tr>
                             </tbody>
                         </table>

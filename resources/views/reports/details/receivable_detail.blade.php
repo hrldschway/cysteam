@@ -73,7 +73,7 @@
                                             <span class="text-muted"> Total Amount</span>
                                         </td>
                                         <td>
-                                            {{ $cart->gross_sales }}
+                                            @money($cart->gross_sales, 'PHP')
                                         </td>
                                     </tr>
                                     {{-- Total Amount --}}
@@ -186,7 +186,7 @@
                                                     <div class="d-flex align-items-center">
                                                         <div class="ml-3">
                                                             <span class="text-dark-75 line-height-sm d-block pb-2">
-                                                                PHP {{ number_format($cartItem->price, 2) }}
+                                                                @money($cartItem->price ?? 0, 'PHP')
                                                             </span>
                                                         </div>
                                                     </div>

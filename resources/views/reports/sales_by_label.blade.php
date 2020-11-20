@@ -93,7 +93,7 @@
                                             <div class="d-flex align-items-center">
                                                 <div class="ml-3">
                                                     <span class="text-dark-75 line-height-sm d-block pb-2">
-                                                        PHP {{ number_format($label->sum_gross_profit, 2) }}
+                                                        @money($label->sum_gross_profit ?? 0, 'PHP')
                                                     </span>
                                                 </div>
                                             </div>
@@ -103,7 +103,7 @@
                                             <div class="d-flex align-items-center">
                                                 <div class="ml-3">
                                                     <span class="text-dark-75 line-height-sm d-block pb-2">
-                                                        PHP {{ number_format($label->sum_cost_of_sales, 2) }}
+                                                        @money($label->sum_cost_of_sales ?? 0, 'PHP')
                                                     </span>
                                                 </div>
                                             </div>
