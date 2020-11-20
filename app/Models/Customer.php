@@ -85,8 +85,13 @@ class Customer extends Model
         return $this->morphToMany(Media::class, 'mediable');
     }
 
-    public function cart()
+     /**
+     * Get the carts of the customer.
+     *
+     * @return void
+     */
+    public function carts()
     {
-        return $this->hasOne(Cart::class);
+        return $this->hasMany(Cart::class);
     }
 }
