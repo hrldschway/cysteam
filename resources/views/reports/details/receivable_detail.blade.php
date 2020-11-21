@@ -11,13 +11,13 @@
         </a>
     </div>
 
-    {{-- Collectable Details --}}
+    {{-- Receivable Details --}}
     <div class="col-lg-12">
         <div class="card card-custom mb-10">
             <div class="card-header flex-wrap">
                 <div class="card-title">
                     <h3 class="card-label">
-                        Collectable Details
+                        Receivable Details
                     </h3>
                 </div>
             </div>
@@ -210,7 +210,7 @@
         </div>
         {{-- Cart Items --}}
     </div>
-    {{-- Collectable Details --}}
+    {{-- Receivable Details --}}
 </div>
 
 @endsection
