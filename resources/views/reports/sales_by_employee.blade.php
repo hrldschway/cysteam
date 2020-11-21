@@ -66,11 +66,11 @@
                             @foreach ($users as $user)
                             <tr>
                                 <td>{{ $user->name }}</td>
-                                <td>{{ number_format($user->carts()->filterByDate($filter)->sum('gross_sales'), 2) }}</td>
-                                <td>{{ number_format($user->carts()->filterByDate($filter)->sum('vatable_sales'), 2) }}</td>
-                                <td>{{ number_format($user->carts()->filterByDate($filter)->sum('vat_amount'), 2) }}</td>
-                                <td>{{ number_format($user->carts()->filterByDate($filter)->sum('gross_profit'), 2) }}</td>
-                                <td>{{ number_format($user->carts()->filterByDate($filter)->sum('cost_of_sales'), 2) }}</td>
+                                <td>@money($user->carts()->filterByDate($filter)->sum('gross_sales'), 'PHP')</td>
+                                <td>@money($user->carts()->filterByDate($filter)->sum('vatable_sales'), 'PHP')</td>
+                                <td>@money($user->carts()->filterByDate($filter)->sum('vat_amount'), 'PHP')</td>
+                                <td>@money($user->carts()->filterByDate($filter)->sum('gross_profit'), 'PHP')</td>
+                                <td>@money($user->carts()->filterByDate($filter)->sum('cost_of_sales'), 'PHP')</td>
                             </tr>
                             @endforeach
                         </tbody>

@@ -9,6 +9,7 @@ use BenSampo\Enum\Traits\CastsEnums;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Carbon;
+use Akaunting\Money\Money;
 
 class Cart extends Model
 {
@@ -35,6 +36,51 @@ class Cart extends Model
     protected $appends = [
         'quantity'
     ];
+
+    /**
+     * Accessor for gross sales attribute.
+     *
+     * @param [type] $value
+     * @return void
+     */
+    public function getGrossSalesAttribute($value)
+    {
+        if (strpos(request()->route()->getName(), 'index') !== false) {
+            return Money::PHP($value)->format();
+        }
+
+        return $value;
+    }
+
+    /**
+     * Accessor for vatable sales attribute.
+     *
+     * @param [type] $value
+     * @return void
+     */
+    public function getVatableSalesAttribute($value)
+    {
+        if (strpos(request()->route()->getName(), 'index') !== false) {
+            return Money::PHP($value)->format();
+        }
+
+        return $value;
+    }
+
+    /**
+     * Accessor for vat amount attribute.
+     *
+     * @param [type] $value
+     * @return void
+     */
+    public function getVatAmountAttribute($value)
+    {
+        if (strpos(request()->route()->getName(), 'index') !== false) {
+            return Money::PHP($value ?? 0)->format();
+        }
+
+        return $value;
+    }
 
     /**
      * Accessor for quantity attribute.
