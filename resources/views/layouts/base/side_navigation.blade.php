@@ -63,16 +63,6 @@
                         <i class="menu-arrow"></i>
                         <ul class="menu-subnav">
                             <li class="menu-item  menu-item-submenu" aria-haspopup="true" data-menu-toggle="hover">
-                                <a href="{{ route('reports.discounts') }}" class="menu-link menu-toggle">
-                                    <i class="menu-bullet menu-bullet-line">
-                                        <span></span>
-                                    </i>
-                                    <span class="menu-text">Discounts</span>
-                                </a>
-                            </li>
-                        </ul>
-                        <ul class="menu-subnav">
-                            <li class="menu-item  menu-item-submenu" aria-haspopup="true" data-menu-toggle="hover">
                                 <a href="{{ route('reports.receipts') }}" class="menu-link menu-toggle">
                                     <i class="menu-bullet menu-bullet-line">
                                         <span></span>
@@ -93,6 +83,16 @@
                         </ul>
                         <ul class="menu-subnav">
                             <li class="menu-item  menu-item-submenu" aria-haspopup="true" data-menu-toggle="hover">
+                                <a href="{{ route('reports.salesByItem') }}" class="menu-link menu-toggle">
+                                    <i class="menu-bullet menu-bullet-line">
+                                        <span></span>
+                                    </i>
+                                    <span class="menu-text">Sales By Item</span>
+                                </a>
+                            </li>
+                        </ul>
+                        <ul class="menu-subnav">
+                            <li class="menu-item  menu-item-submenu" aria-haspopup="true" data-menu-toggle="hover">
                                 <a href="{{ route('reports.salesByLabel') }}" class="menu-link menu-toggle">
                                     <i class="menu-bullet menu-bullet-line">
                                         <span></span>
@@ -103,24 +103,21 @@
                         </ul>
                         <ul class="menu-subnav">
                             <li class="menu-item  menu-item-submenu" aria-haspopup="true" data-menu-toggle="hover">
-                                <a href="{{ route('reports.salesByItem') }}" class="menu-link menu-toggle">
-                                    <i class="menu-bullet menu-bullet-line">
-                                        <span></span>
-                                    </i>
-                                    <span class="menu-text">Sales By Item</span>
-                                </a>
-                            </li>
-                        </ul>
-                    </div>
-                    <div class="menu-submenu ">
-                        <i class="menu-arrow"></i>
-                        <ul class="menu-subnav">
-                            <li class="menu-item  menu-item-submenu" aria-haspopup="true" data-menu-toggle="hover">
                                 <a href="{{ route('reports.salesByEmployee') }}" class="menu-link menu-toggle">
                                     <i class="menu-bullet menu-bullet-line">
                                         <span></span>
                                     </i>
                                     <span class="menu-text">Sales By Employee</span>
+                                </a>
+                            </li>
+                        </ul>
+                        <ul class="menu-subnav">
+                            <li class="menu-item  menu-item-submenu" aria-haspopup="true" data-menu-toggle="hover">
+                                <a href="{{ route('reports.discounts') }}" class="menu-link menu-toggle">
+                                    <i class="menu-bullet menu-bullet-line">
+                                        <span></span>
+                                    </i>
+                                    <span class="menu-text">Discounts</span>
                                 </a>
                             </li>
                         </ul>
@@ -130,23 +127,9 @@
 
                 {{-- Trucking --}}
                 <li class="menu-item  menu-item-submenu" aria-haspopup="true" data-menu-toggle="hover">
-                    <a href="javascript:;" class="menu-link menu-toggle">
+                    <a href="{{ route('truckings.index') }}" class="menu-link menu-toggle">
                         <span class="menu-text">Trucking</span>
-                        <i class="menu-arrow"></i>
                     </a>
-                    <div class="menu-submenu ">
-                        <i class="menu-arrow"></i>
-                        <ul class="menu-subnav">
-                            <li class="menu-item  menu-item-submenu" aria-haspopup="true" data-menu-toggle="hover">
-                                <a href="{{ route('truckings.index') }}" class="menu-link menu-toggle">
-                                    <i class="menu-bullet menu-bullet-line">
-                                        <span></span>
-                                    </i>
-                                    <span class="menu-text">Index</span>
-                                </a>
-                            </li>
-                        </ul>
-                    </div>
                 </li>
                 {{-- Trucking --}}
 
@@ -192,85 +175,25 @@
 
                 {{-- Medicine --}}
                 <li class="menu-item  menu-item-submenu" aria-haspopup="true" data-menu-toggle="hover">
-                    <a href="javascript:;" class="menu-link menu-toggle">
+                    <a href="{{ route('medicines.index') }}" class="menu-link menu-toggle">
                         <span class="menu-text">Medicine</span>
-                        <i class="menu-arrow"></i>
                     </a>
-                    <div class="menu-submenu ">
-                        <i class="menu-arrow"></i>
-                        <ul class="menu-subnav">
-                            <li class="menu-item  menu-item-submenu" aria-haspopup="true" data-menu-toggle="hover">
-                                <a href="{{ route('medicines.index') }}" class="menu-link menu-toggle">
-                                    <i class="menu-bullet menu-bullet-line">
-                                        <span></span>
-                                    </i>
-                                    <span class="menu-text">Index</span>
-                                </a>
-                            </li>
-
-                            <li class="menu-item  menu-item-submenu" aria-haspopup="true" data-menu-toggle="hover">
-                                <a href="{{ route('medicines.create') }}" class="menu-link menu-toggle">
-                                    <i class="menu-bullet menu-bullet-line">
-                                        <span></span>
-                                    </i>
-                                    <span class="menu-text">Create</span>
-                                </a>
-                            </li>
-                        </ul>
-                    </div>
                 </li>
                 {{-- Medicine --}}
 
                 {{-- Purchase Request --}}
                 <li class="menu-item  menu-item-submenu" aria-haspopup="true" data-menu-toggle="hover">
-                    <a href="javascript:;" class="menu-link menu-toggle">
+                    <a href="{{ route('purchaseRequests.index', strtolower(str_replace(' ', '-', $purchaseRequestStates['ALL']))) }}" class="menu-link menu-toggle">
                         <span class="menu-text">Purchase Request</span>
-                        <i class="menu-arrow"></i>
                     </a>
-                    <div class="menu-submenu ">
-                        <i class="menu-arrow"></i>
-                        <ul class="menu-subnav">
-                            <li class="menu-item  menu-item-submenu" aria-haspopup="true" data-menu-toggle="hover">
-                                <a href="{{ route('purchaseRequests.index', strtolower(str_replace(' ', '-', $purchaseRequestStates['ALL']))) }}" class="menu-link menu-toggle">
-                                    <i class="menu-bullet menu-bullet-line">
-                                        <span></span>
-                                    </i>
-                                    <span class="menu-text">Index</span>
-                                </a>
-                            </li>
-
-                            <li class="menu-item  menu-item-submenu" aria-haspopup="true" data-menu-toggle="hover">
-                                <a href="{{ route('purchaseRequests.create') }}" class="menu-link menu-toggle">
-                                    <i class="menu-bullet menu-bullet-line">
-                                        <span></span>
-                                    </i>
-                                    <span class="menu-text">Create</span>
-                                </a>
-                            </li>
-                        </ul>
-                    </div>
                 </li>
                 {{-- Purchase Request --}}
 
                 {{-- Purchase Order --}}
                 <li class="menu-item  menu-item-submenu" aria-haspopup="true" data-menu-toggle="hover">
-                    <a href="javascript:;" class="menu-link menu-toggle">
+                    <a href="{{ route('purchaseOrders.index', strtolower(str_replace(' ', '-', $purchaseOrderStates['ALL']))) }}" class="menu-link menu-toggle">
                         <span class="menu-text">Purchase Order</span>
-                        <i class="menu-arrow"></i>
                     </a>
-                    <div class="menu-submenu ">
-                        <i class="menu-arrow"></i>
-                        <ul class="menu-subnav">
-                            <li class="menu-item  menu-item-submenu" aria-haspopup="true" data-menu-toggle="hover">
-                                <a href="{{ route('purchaseOrders.index', strtolower(str_replace(' ', '-', $purchaseOrderStates['ALL']))) }}" class="menu-link menu-toggle">
-                                    <i class="menu-bullet menu-bullet-line">
-                                        <span></span>
-                                    </i>
-                                    <span class="menu-text">Index</span>
-                                </a>
-                            </li>
-                        </ul>
-                    </div>
                 </li>
                 {{-- Purchase Order --}}
 
@@ -307,125 +230,33 @@
 
                 {{-- Supplier --}}
                 <li class="menu-item  menu-item-submenu" aria-haspopup="true" data-menu-toggle="hover">
-                    <a href="javascript:;" class="menu-link menu-toggle">
+                    <a href="{{ route('suppliers.index') }}" class="menu-link menu-toggle">
                         <span class="menu-text">Supplier</span>
-                        <i class="menu-arrow"></i>
                     </a>
-                    <div class="menu-submenu ">
-                        <i class="menu-arrow"></i>
-                        <ul class="menu-subnav">
-                            <li class="menu-item  menu-item-submenu" aria-haspopup="true" data-menu-toggle="hover">
-                                <a href="{{ route('suppliers.index') }}" class="menu-link menu-toggle">
-                                    <i class="menu-bullet menu-bullet-line">
-                                        <span></span>
-                                    </i>
-                                    <span class="menu-text">Index</span>
-                                </a>
-                            </li>
-
-                            <li class="menu-item  menu-item-submenu" aria-haspopup="true" data-menu-toggle="hover">
-                                <a href="{{ route('suppliers.create') }}" class="menu-link menu-toggle">
-                                    <i class="menu-bullet menu-bullet-line">
-                                        <span></span>
-                                    </i>
-                                    <span class="menu-text">Create</span>
-                                </a>
-                            </li>
-                        </ul>
-                    </div>
                 </li>
                 {{-- Supplier --}}
 
                 {{-- Customer --}}
                 <li class="menu-item  menu-item-submenu" aria-haspopup="true" data-menu-toggle="hover">
-                    <a href="javascript:;" class="menu-link menu-toggle">
+                    <a href="{{ route('customers.index') }}" class="menu-link menu-toggle">
                         <span class="menu-text">Customer</span>
-                        <i class="menu-arrow"></i>
                     </a>
-                    <div class="menu-submenu ">
-                        <i class="menu-arrow"></i>
-                        <ul class="menu-subnav">
-                            <li class="menu-item  menu-item-submenu" aria-haspopup="true" data-menu-toggle="hover">
-                                <a href="{{ route('customers.index') }}" class="menu-link menu-toggle">
-                                    <i class="menu-bullet menu-bullet-line">
-                                        <span></span>
-                                    </i>
-                                    <span class="menu-text">Index</span>
-                                </a>
-                            </li>
-
-                            <li class="menu-item  menu-item-submenu" aria-haspopup="true" data-menu-toggle="hover">
-                                <a href="{{ route('customers.create') }}" class="menu-link menu-toggle">
-                                    <i class="menu-bullet menu-bullet-line">
-                                        <span></span>
-                                    </i>
-                                    <span class="menu-text">Create</span>
-                                </a>
-                            </li>
-                        </ul>
-                    </div>
                 </li>
                 {{-- Customer --}}
 
                 {{-- Expense --}}
                 <li class="menu-item  menu-item-submenu" aria-haspopup="true" data-menu-toggle="hover">
-                    <a href="javascript:;" class="menu-link menu-toggle">
+                    <a href="{{ route('expenses.index') }}" class="menu-link menu-toggle">
                         <span class="menu-text">Expense</span>
-                        <i class="menu-arrow"></i>
                     </a>
-                    <div class="menu-submenu ">
-                        <i class="menu-arrow"></i>
-                        <ul class="menu-subnav">
-                            <li class="menu-item  menu-item-submenu" aria-haspopup="true" data-menu-toggle="hover">
-                                <a href="{{ route('expenses.index') }}" class="menu-link menu-toggle">
-                                    <i class="menu-bullet menu-bullet-line">
-                                        <span></span>
-                                    </i>
-                                    <span class="menu-text">Index</span>
-                                </a>
-                            </li>
-
-                            <li class="menu-item  menu-item-submenu" aria-haspopup="true" data-menu-toggle="hover">
-                                <a href="{{ route('expenses.create') }}" class="menu-link menu-toggle">
-                                    <i class="menu-bullet menu-bullet-line">
-                                        <span></span>
-                                    </i>
-                                    <span class="menu-text">Create</span>
-                                </a>
-                            </li>
-                        </ul>
-                    </div>
                 </li>
                 {{-- Expense --}}
 
                 {{-- Stock Adjustment --}}
                 <li class="menu-item  menu-item-submenu" aria-haspopup="true" data-menu-toggle="hover">
-                    <a href="javascript:;" class="menu-link menu-toggle">
+                    <a href="{{ route('stockAdjustments.index', strtolower(str_replace(' ', '-', $stockAdjustmentTransactions['ALL']))) }}" class="menu-link menu-toggle">
                         <span class="menu-text">Stock Adjustment</span>
-                        <i class="menu-arrow"></i>
                     </a>
-                    <div class="menu-submenu ">
-                        <i class="menu-arrow"></i>
-                        <ul class="menu-subnav">
-                            <li class="menu-item  menu-item-submenu" aria-haspopup="true" data-menu-toggle="hover">
-                                <a href="{{ route('stockAdjustments.index', strtolower(str_replace(' ', '-', $stockAdjustmentTransactions['ALL']))) }}" class="menu-link menu-toggle">
-                                    <i class="menu-bullet menu-bullet-line">
-                                        <span></span>
-                                    </i>
-                                    <span class="menu-text">Index</span>
-                                </a>
-                            </li>
-
-                            <li class="menu-item  menu-item-submenu" aria-haspopup="true" data-menu-toggle="hover">
-                                <a href="{{ route('stockAdjustments.create') }}" class="menu-link menu-toggle">
-                                    <i class="menu-bullet menu-bullet-line">
-                                        <span></span>
-                                    </i>
-                                    <span class="menu-text">Create</span>
-                                </a>
-                            </li>
-                        </ul>
-                    </div>
                 </li>
                 {{-- Stock Adjustment --}}
 
@@ -439,156 +270,49 @@
 
                 {{-- Waybill --}}
                 <li class="menu-item  menu-item-submenu" aria-haspopup="true" data-menu-toggle="hover">
-                    <a href="javascript:;" class="menu-link menu-toggle">
+                    <a href="{{ route('waybills.index') }}" class="menu-link menu-toggle">
                         <span class="menu-text">Waybill</span>
-                        <i class="menu-arrow"></i>
                     </a>
-                    <div class="menu-submenu ">
-                        <i class="menu-arrow"></i>
-                        <ul class="menu-subnav">
-                            <li class="menu-item  menu-item-submenu" aria-haspopup="true" data-menu-toggle="hover">
-                                <a href="{{ route('waybills.index') }}" class="menu-link menu-toggle">
-                                    <i class="menu-bullet menu-bullet-line">
-                                        <span></span>
-                                    </i>
-                                    <span class="menu-text">Index</span>
-                                </a>
-                            </li>
-
-                            <li class="menu-item  menu-item-submenu" aria-haspopup="true" data-menu-toggle="hover">
-                                <a href="{{ route('waybills.create') }}" class="menu-link menu-toggle">
-                                    <i class="menu-bullet menu-bullet-line">
-                                        <span></span>
-                                    </i>
-                                    <span class="menu-text">Create</span>
-                                </a>
-                            </li>
-                        </ul>
-                    </div>
                 </li>
                 {{-- Waybill --}}
 
                 {{-- Manufacturer --}}
                 <li class="menu-item  menu-item-submenu" aria-haspopup="true" data-menu-toggle="hover">
-                    <a href="javascript:;" class="menu-link menu-toggle">
+                    <a href="{{ route('manufacturers.index') }}" class="menu-link menu-toggle">
                         <span class="menu-text">Manufacturer</span>
-                        <i class="menu-arrow"></i>
                     </a>
-                    <div class="menu-submenu ">
-                        <i class="menu-arrow"></i>
-                        <ul class="menu-subnav">
-                            <li class="menu-item  menu-item-submenu" aria-haspopup="true" data-menu-toggle="hover">
-                                <a href="{{ route('manufacturers.index') }}" class="menu-link menu-toggle">
-                                    <i class="menu-bullet menu-bullet-line">
-                                        <span></span>
-                                    </i>
-                                    <span class="menu-text">Index</span>
-                                </a>
-                            </li>
-
-                            <li class="menu-item  menu-item-submenu" aria-haspopup="true" data-menu-toggle="hover">
-                                <a href="{{ route('manufacturers.create') }}" class="menu-link menu-toggle">
-                                    <i class="menu-bullet menu-bullet-line">
-                                        <span></span>
-                                    </i>
-                                    <span class="menu-text">Create</span>
-                                </a>
-                            </li>
-                        </ul>
-                    </div>
                 </li>
                 {{-- Manufacturer --}}
 
                 {{-- Shelve --}}
                 <li class="menu-item  menu-item-submenu" aria-haspopup="true" data-menu-toggle="hover">
-                    <a href="javascript:;" class="menu-link menu-toggle">
+                    <a href="{{ route('shelves.index') }}" class="menu-link menu-toggle">
                         <span class="menu-text">Shelve</span>
-                        <i class="menu-arrow"></i>
                     </a>
-                    <div class="menu-submenu ">
-                        <i class="menu-arrow"></i>
-                        <ul class="menu-subnav">
-                            <li class="menu-item  menu-item-submenu" aria-haspopup="true" data-menu-toggle="hover">
-                                <a href="{{ route('shelves.index') }}" class="menu-link menu-toggle">
-                                    <i class="menu-bullet menu-bullet-line">
-                                        <span></span>
-                                    </i>
-                                    <span class="menu-text">Index</span>
-                                </a>
-                            </li>
-
-                            <li class="menu-item  menu-item-submenu" aria-haspopup="true" data-menu-toggle="hover">
-                                <a href="{{ route('shelves.create') }}" class="menu-link menu-toggle">
-                                    <i class="menu-bullet menu-bullet-line">
-                                        <span></span>
-                                    </i>
-                                    <span class="menu-text">Create</span>
-                                </a>
-                            </li>
-                        </ul>
-                    </div>
                 </li>
                 {{-- Shelve --}}
 
                 {{-- Label --}}
                 <li class="menu-item  menu-item-submenu" aria-haspopup="true" data-menu-toggle="hover">
-                    <a href="javascript:;" class="menu-link menu-toggle">
+                    <a href="{{ route('labels.index') }}" class="menu-link menu-toggle">
                         <span class="menu-text">Label</span>
-                        <i class="menu-arrow"></i>
                     </a>
-                    <div class="menu-submenu ">
-                        <i class="menu-arrow"></i>
-                        <ul class="menu-subnav">
-                            <li class="menu-item  menu-item-submenu" aria-haspopup="true" data-menu-toggle="hover">
-                                <a href="{{ route('labels.index') }}" class="menu-link menu-toggle">
-                                    <i class="menu-bullet menu-bullet-line">
-                                        <span></span>
-                                    </i>
-                                    <span class="menu-text">Index</span>
-                                </a>
-                            </li>
-
-                            <li class="menu-item  menu-item-submenu" aria-haspopup="true" data-menu-toggle="hover">
-                                <a href="{{ route('labels.create') }}" class="menu-link menu-toggle">
-                                    <i class="menu-bullet menu-bullet-line">
-                                        <span></span>
-                                    </i>
-                                    <span class="menu-text">Create</span>
-                                </a>
-                            </li>
-                        </ul>
-                    </div>
                 </li>
                 {{-- Label --}}
 
+                {{-- Lots --}}
+                <li class="menu-item  menu-item-submenu" aria-haspopup="true" data-menu-toggle="hover">
+                    <a href="{{ route('lots.index') }}" class="menu-link menu-toggle">
+                        <span class="menu-text">Lots</span>
+                    </a>
+                </li>
+                {{-- Lots --}}
+
                 {{-- User --}}
                 <li class="menu-item  menu-item-submenu" aria-haspopup="true" data-menu-toggle="hover">
-                    <a href="javascript:;" class="menu-link menu-toggle">
+                    <a href="{{ route('users.index') }}" class="menu-link menu-toggle">
                         <span class="menu-text">User</span>
-                        <i class="menu-arrow"></i>
                     </a>
-                    <div class="menu-submenu ">
-                        <i class="menu-arrow"></i>
-                        <ul class="menu-subnav">
-                            <li class="menu-item  menu-item-submenu" aria-haspopup="true" data-menu-toggle="hover">
-                                <a href="{{ route('users.index') }}" class="menu-link menu-toggle">
-                                    <i class="menu-bullet menu-bullet-line">
-                                        <span></span>
-                                    </i>
-                                    <span class="menu-text">Index</span>
-                                </a>
-                            </li>
-
-                            <li class="menu-item  menu-item-submenu" aria-haspopup="true" data-menu-toggle="hover">
-                                <a href="{{ route('users.create') }}" class="menu-link menu-toggle">
-                                    <i class="menu-bullet menu-bullet-line">
-                                        <span></span>
-                                    </i>
-                                    <span class="menu-text">Create</span>
-                                </a>
-                            </li>
-                        </ul>
-                    </div>
                 </li>
                 {{-- User --}}
 
