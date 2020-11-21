@@ -110,7 +110,7 @@
                                         </td>
 
                                         <td>
-                                            <a href="#"
+                                            <a href="{{ route('reports.salesByLabelDetails', $label->id) }}"
                                                 class="btn btn-sm btn-clean btn-icon">
                                                 <i class="la la-eye"></i>
                                             </a>
