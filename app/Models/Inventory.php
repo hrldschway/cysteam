@@ -28,7 +28,7 @@ class Inventory extends Model
 
     /**
      * Accessor for purchase_price attribute.
-     * 
+     *
      * @return void
      */
     // public function getPurchasePriceAttribute($value)
@@ -42,7 +42,7 @@ class Inventory extends Model
 
     /**
      * Accessor for cost_price attribute.
-     * 
+     *
      * @return void
      */
     // public function getCostPriceAttribute($value)
@@ -56,7 +56,7 @@ class Inventory extends Model
 
     /**
      * Accessor for purchase date attribute.
-     * 
+     *
      * @return void
      */
     public function getPurchaseDateAttribute($value)
@@ -120,7 +120,7 @@ class Inventory extends Model
 
     /**
      * Local scope of inventories grouped by medicine.
-     * 
+     *
      * @param  $query
      * @param  string $searchQuery
      * @return void
@@ -138,7 +138,7 @@ class Inventory extends Model
 
     /**
      * Local scope of related inventories of medicine.
-     * 
+     *
      * @param  $query
      * @param  string $searchQuery
      * @return void
@@ -158,7 +158,7 @@ class Inventory extends Model
 
     /**
      * Local scope for fetching inventories with medicine name.
-     * 
+     *
      * @param  $query
      * @return void
      */

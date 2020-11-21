@@ -5,6 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Optix\Media\HasMedia;
+use Akaunting\Money\Money;
 
 class Expense extends Model
 {
@@ -17,7 +18,7 @@ class Expense extends Model
         'amount',
         'date_expense'
     ];
-    
+
     public function user()
     {
         return $this->belongsTo(User::class);
@@ -36,13 +37,13 @@ class Expense extends Model
 
     /**
      * Accessor for amount attribute.
-     * 
+     *
      * @return void
      */
     public function getAmountAttribute($value)
     {
-        if (!strpos(request()->route()->getName(), 'edit') !== false) {
-            return 'PHP ' . number_format($value, 2);
+        if((strpos(request()->route()->getName(), 'index') !== false) || (strpos(request()->route()->getName(), 'show') !== false)) {
+            return Money::PHP($value ?? 0)->format();
         }
 
         return $value;
@@ -50,7 +51,7 @@ class Expense extends Model
 
     /**
      * Accessor for date expense attribute.
-     * 
+     *
      * @return void
      */
     public function getDateExpenseAttribute($value)
@@ -62,6 +63,11 @@ class Expense extends Model
         return $value;
     }
 
+    /**
+     * Get the medias of the expense.
+     *
+     * @return void
+     */
     public function medias()
     {
         return $this->morphToMany(Media::class, 'mediable');
