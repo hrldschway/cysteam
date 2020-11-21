@@ -114,6 +114,21 @@ class Cart extends Model
         'trucking_state' => TruckingState::class,
     ];
 
+    
+    /**
+     * Accessor for created at date attribute.
+     * 
+     * @return void
+     */
+    public function getCreatedAtAttribute($value)
+    {
+        if (!strpos(request()->route()->getName(), 'edit') !== false) {
+            return date('F j, Y', strtotime($value));
+        }
+
+        return $value;
+    }
+
     /**
      * Get the customer that owns the cart.
      *
