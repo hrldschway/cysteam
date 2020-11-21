@@ -34,7 +34,6 @@
     <!--end::Layout Themes-->
 
     <style>
-
         @media print {
             .no-printme  {
                 display: none;
@@ -43,7 +42,7 @@
                 display: block;
             }
         }
-        </style>
+    </style>
 
     <link rel="shortcut icon" href="{{ asset('metronic/media/logos/favicon.ico') }}" />
 
