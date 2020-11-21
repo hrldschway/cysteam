@@ -122,11 +122,11 @@
                                                 @isset($item->$column)
                                                     @if ($item->$column === true)
                                                         <td class="text-center">
-                                                            <i class="la la-check"></i>
+                                                            <i class="la la-check text-success"></i>
                                                         </td>
                                                     @elseif ($item->$column === false)
                                                         <td class="text-center">
-                                                            <i class="la la-remove"></i>
+                                                            <i class="la la-remove text-danger"></i>
                                                         </td>
                                                     @else
                                                         <td>
