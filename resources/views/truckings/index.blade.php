@@ -5,10 +5,10 @@
 @section('content')
 
 {{-- Truckings Items table --}}
-<x-items-table 
+<x-items-table
     :items="$truckings"
     :modelName="'Trucking'"
-    :columns="['trucking_id', 'customer:personnel_name', 'quantity', 'gross_sales', 'vatable_sales', 'vat_amount', 'trucking_state']"
+    :columns="['reference_number', 'customer:personnel_name', 'quantity', 'gross_sales', 'vatable_sales', 'vat_amount', 'trucking_state']"
     :actionLinks="['show']"
     :hideCardToolbar="true"
 />
