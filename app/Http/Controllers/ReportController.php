@@ -100,11 +100,26 @@ class ReportController extends Controller
     {
         $filter = $request->filter;
 
-        $labels = Label::where('name', 'LIKE','%' . $request->searchLabel . '%')
+        $labels = Label::where('name', 'LIKE', '%' . $request->searchLabel . '%')
                        ->whereHas('medicines.cartItems')
                        ->filterByDate($filter)->paginate(15);
 
         return view('reports.sales_by_label', compact('labels', 'filter'));
+    }
+
+    /**
+     * Get details of sales of cart items by label.
+     *
+     * @param  \Illuminate\Http\Request $request
+     * @return void
+     */
+    public function salesByLabelDetails(Label $label, Request $request)
+    {
+        $filter = $request->filter;
+        
+        $medicines = $label->medicines()->whereHas('cartItems')->where('name', 'LIKE', '%' . $request->searchMedicine . '%')->paginate(15);
+        
+        return view('reports.details.sales_by_label_details', compact('filter', 'label', 'medicines'));
     }
 
     /**
