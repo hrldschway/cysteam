@@ -55,10 +55,19 @@
 
                             <tr>
                                 <td style="width: 25%;">
-                                    <span class="text-muted"> Effets</span>
+                                    <span class="text-muted"> Effects</span>
                                 </td>
                                 <td>
-                                    {{ $medicine->effects}}
+                                    {{ $medicine->effects }}
+                                </td>
+                            </tr>
+
+                            <tr>
+                                <td style="width: 25%;">
+                                    <span class="text-muted"> Item Price</span>
+                                </td>
+                                <td>
+                                    {{ $medicine->item_price }}
                                 </td>
                             </tr>
 
@@ -67,7 +76,7 @@
                                     <span class="text-muted"> Costing Method</span>
                                 </td>
                                 <td>
-                                    {{ $medicine->costing_method}}
+                                    {{ $medicine->costing_method }}
                                 </td>
                             </tr>
 
@@ -76,10 +85,10 @@
                                     <span class="text-muted"> Prescribed</span>
                                 </td>
                                 <td>
-                                    @if ($medicine->is_prescribed)
-                                        <label for="effects">Prescribed</label>
+                                    @if($medicine->is_prescribed)
+                                        <i class="la la-check text-success"></i>
                                     @else
-                                        <label for="effects">Not Prescribed</label>
+                                        <i class="la la-remove text-danger"></i>
                                     @endif
                                 </td>
                             </tr>
