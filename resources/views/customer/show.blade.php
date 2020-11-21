@@ -13,8 +13,8 @@
         <div class="card-toolbar">
             <!--begin::Button-->
             <a href="{{ route('customers.edit', $customer->id) }}" class="btn btn-primary font-weight-bolder m-2">
-                <i class="icon-xl la la-pencil" text-success mr-5></i> 
-            </a> 
+                <i class="icon-xl la la-pencil" text-success mr-5></i>
+            </a>
 
             <form class="d-inline" action="{{ route('customers.destroy', $customer->id)}}" method="post">
                 @csrf
@@ -39,7 +39,7 @@
                                     <span class="text-muted"> Personnel Name</span>
                                 </td>
                                 <td>
-                                    {{ $customer->personnel_name }} 
+                                    {{ $customer->personnel_name }}
                                 </td>
                             </tr>
 
@@ -48,7 +48,7 @@
                                     <span class="text-muted"> Company</span>
                                 </td>
                                 <td>
-                                    {{ $customer->company }} 
+                                    {{ $customer->company }}
                                 </td>
                             </tr>
 
@@ -57,7 +57,7 @@
                                     <span class="text-muted"> Details</span>
                                 </td>
                                 <td>
-                                    {{ $customer->details }} 
+                                    {{ $customer->details }}
                                 </td>
                             </tr>
 
@@ -66,7 +66,7 @@
                                     <span class="text-muted"> Address</span>
                                 </td>
                                 <td>
-                                    {{ $customer->address }} 
+                                    {{ $customer->address }}
                                 </td>
                             </tr>
 
@@ -75,7 +75,7 @@
                                     <span class="text-muted"> Contact Number</span>
                                 </td>
                                 <td>
-                                    {{ $customer->contact_number }} 
+                                    {{ $customer->contact_number }}
                                 </td>
                             </tr>
 
@@ -84,7 +84,7 @@
                                     <span class="text-muted"> Email</span>
                                 </td>
                                 <td>
-                                    {{ $customer->email }} 
+                                    {{ $customer->email }}
                                 </td>
                             </tr>
 
@@ -93,7 +93,7 @@
                                     <span class="text-muted"> Mode of Payment</span>
                                 </td>
                                 <td>
-                                    {{ $customer->mode_of_payment }} 
+                                    {{ $customer->mode_of_payment }}
                                 </td>
                             </tr>
 
@@ -102,7 +102,11 @@
                                     <span class="text-muted"> Credit Limit</span>
                                 </td>
                                 <td>
-                                    {{ $customer->credit_limit }} 
+                                    @if($customer->credit_limit === false)
+                                        <i class="la la-remove text-danger"></i>
+                                    @else
+                                        {{ $customer->credit_limit }}
+                                    @endif
                                 </td>
                             </tr>
 
