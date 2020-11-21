@@ -6,6 +6,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Optix\Media\HasMedia;
 use App\Enums\CostingMethod;
+use Illuminate\Support\Carbon;
 use Akaunting\Money\Money;
 
 class Medicine extends Model
