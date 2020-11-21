@@ -5,6 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Optix\Media\HasMedia;
+use Akaunting\Money\Money;
 
 class Customer extends Model
 {
@@ -28,14 +29,14 @@ class Customer extends Model
 
     /**
      * Accessor for credit limit attribute.
-     * 
+     *
      * @return void
      */
     public function getCreditLimitAttribute($value)
     {
         if ($this->mode_of_payment == 'Credit') {
-            if (!strpos(request()->route()->getName(), 'edit') !== false) {
-                return 'PHP ' . number_format($value, 2);
+            if((strpos(request()->route()->getName(), 'index') !== false) || (strpos(request()->route()->getName(), 'show') !== false)) {
+                return Money::PHP($value ?? 0)->format();
             }
 
             return $value;
@@ -46,7 +47,7 @@ class Customer extends Model
 
     /**
      * The purchase orders that belong to customer
-     * 
+     *
      * @param  string $searchQuery
      * @return void
      */
@@ -63,7 +64,7 @@ class Customer extends Model
 
     /**
      * Local scope for searching customers.
-     * 
+     *
      * @param $query
      * @param string $searchQuery
      * @return void
