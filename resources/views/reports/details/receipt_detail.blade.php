@@ -24,8 +24,11 @@
                         <h1 class="display-4 font-weight-boldest mb-10">RECEIPT DETAILS</h1>
                         <div class="d-flex flex-column align-items-md-end px-0">
                             <span class=" d-flex flex-column align-items-md-end opacity-70">
+                                <span>
+                                    <img src="{{ url('images/princemark-logo-blue.PNG') }}" style="height: 80px" alt="">
+                                </span>
                                 <span>Princemark Drugmark</span>
-                                <span>Princemark Drugmark Business Address</span>
+                                <span>32 Libis Rd., San Pedro, Puerto Princesa City</span>
                             </span>
                         </div>
                     </div>
