@@ -31,7 +31,7 @@
         <div class="card card-custom bg-radial-gradient-success gutter-b card-stretch">
             <!--begin::Header-->
             <div class="card-header border-0 py-5">
-                <h3 class="card-title font-weight-bolder text-white">Princemark Drugmark Sales by Payment</h3>
+                <h3 class="card-title font-weight-bolder text-white">Sales by Payment</h3>
             </div>
             <!--end::Header-->
             <!--begin::Body-->
