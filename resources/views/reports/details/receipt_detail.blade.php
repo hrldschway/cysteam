@@ -6,8 +6,8 @@
 
 <div class="card-toolbar text-right font-weight-bolder m-2 offset-md-4 d-flex justify-content-end">
     <!--begin::Button-->
-    <a href="{{ route('medias.show', ['carts', $cart->id]) }}" class="btn btn-info font-weight-bolder">
-        <i class="" text-success mr-5>View Documents</i>
+    <a href="{{ route('medias.show', ['carts', $cart->id]) }}" class="btn btn-primary font-weight-bolder no-printme">
+        View Documents
     </a>
     <!--end::Button-->
 </div>
