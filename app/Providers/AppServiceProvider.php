@@ -13,7 +13,10 @@ use Illuminate\Support\Collection;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Pagination\Paginator;
 use Illuminate\Support\ServiceProvider;
+use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Facades\Route;
+use Illuminate\Support\Str;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -35,6 +38,23 @@ class AppServiceProvider extends ServiceProvider
     public function boot()
     {
         /**
+         * @route custom blade directive for checking the 
+         * currently active route in side navigation.
+         * 
+         * @return void
+         */
+        Blade::if('route', function ($routes) {
+            if (is_array($routes)) {
+                foreach ($routes as $route) {
+                    if (Str::is($route, Route::currentRouteName()) === true) {
+                        return true;
+                    }
+                }
+            }
+            return Str::is($routes, Route::currentRouteName());
+        });
+
+        /**
          * Paginate a standard Laravel Collection.
          *
          * @param int $perPage
@@ -43,7 +63,7 @@ class AppServiceProvider extends ServiceProvider
          * @param string $pageName
          * @return array
          */
-        Collection::macro('paginate', function($perPage, $total = null, $page = null, $pageName = 'page') {
+        Collection::macro('paginate', function ($perPage, $total = null, $page = null, $pageName = 'page') {
             $page = $page ?: LengthAwarePaginator::resolveCurrentPage($pageName);
 
             return new LengthAwarePaginator(
@@ -77,6 +97,5 @@ class AppServiceProvider extends ServiceProvider
         view()->share('paginatedLabels', (Schema::hasTable('labels') ? collect(['ALL' => 'All'])->merge(Label::all('id', 'name')->sortBy('id')->pluck('name', 'id'))->paginate(10, null, null, 'labelsPage') : ['ALL' => 'All']));
 
         view()->share('cartPaymentTypes', array_combine(CartPaymentType::getKeys(), CartPaymentType::getValues()));
-
     }
 }
