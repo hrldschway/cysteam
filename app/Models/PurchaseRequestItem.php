@@ -4,11 +4,12 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Akaunting\Money\Money;
 
 class PurchaseRequestItem extends Model
 {
     use HasFactory;
-    
+
     /**
      * Set the fillable columns.
      *
@@ -20,10 +21,10 @@ class PurchaseRequestItem extends Model
         'medicine_id',
         'supplier_id',
     ];
-    
+
     /**
      * Appended attributes.
-     * 
+     *
      * @var array
      */
     protected $appends = [
@@ -32,7 +33,7 @@ class PurchaseRequestItem extends Model
 
     /**
      * Accessor for amount attribute.
-     * 
+     *
      * @return void
      */
     public function getAmountAttribute()
@@ -42,13 +43,13 @@ class PurchaseRequestItem extends Model
 
     /**
      * Accessor for price attribute.
-     * 
+     *
      * @return void
      */
     public function getPriceAttribute($value)
     {
-        if((!strpos(request()->route()->getName(), 'edit') !== false) && (request()->isMethod('GET'))) {
-            return 'PHP ' . number_format($value, 2);
+        if((strpos(request()->route()->getName(), 'index') !== false) || (strpos(request()->route()->getName(), 'show') !== false)) {
+            return Money::PHP($value ?? 0)->format();
         }
 
         return $value;

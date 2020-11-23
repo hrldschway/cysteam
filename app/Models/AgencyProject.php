@@ -5,6 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Optix\Media\HasMedia;
+use Akaunting\Money\Money;
 
 class AgencyProject extends Model
 {
@@ -29,13 +30,13 @@ class AgencyProject extends Model
 
     /**
      * Accessor for estimated_budget attribute.
-     * 
+     *
      * @return void
      */
     public function getEstimatedBudgetAttribute($value)
     {
-        if(!strpos(request()->route()->getName(), 'edit') !== false) {
-            return 'PHP ' . number_format($value, 2);
+        if((strpos(request()->route()->getName(), 'index') !== false) || (strpos(request()->route()->getName(), 'show') !== false)) {
+            return Money::PHP($value ?? 0)->format();
         }
 
         return $value;
@@ -43,7 +44,7 @@ class AgencyProject extends Model
 
     /**
      * Accessor for due_date attribute
-     * 
+     *
      * @return void
      */
     public function getDueDateAttribute($value)
@@ -57,17 +58,17 @@ class AgencyProject extends Model
 
     /**
      * Get the agency that owns the agency project.
-     * 
+     *
      * @return void
      */
-    public function agency() 
+    public function agency()
     {
         return $this->belongsTo(Agency::class);
     }
 
     /**
      * The purchase orders that belong to agency project.
-     * 
+     *
      * @param string $searchQuery
      * @return void
      */
@@ -85,7 +86,7 @@ class AgencyProject extends Model
 
     /**
      * Local scope for searching projects.
-     * 
+     *
      * @param $query
      * @param string $searchQuery
      * @return void

@@ -7,6 +7,7 @@ use Illuminate\Database\Eloquent\Model;
 use Optix\Media\HasMedia;
 use App\Enums\CostingMethod;
 use Illuminate\Support\Carbon;
+use Akaunting\Money\Money;
 
 class Medicine extends Model
 {
@@ -53,8 +54,8 @@ class Medicine extends Model
      */
     public function getItemPriceAttribute($value)
     {
-        if((!strpos(request()->route()->getName(), 'edit') !== false) && (request()->isMethod('GET'))) {
-            return number_format($value, 2);
+        if (((strpos(request()->route()->getName(), 'index') !== false) || (strpos(request()->route()->getName(), 'show') !== false)) && (request()->route()->getName() != 'pos.index')) {
+            return Money::PHP($value ?? 0)->format();
         }
 
         return $value;

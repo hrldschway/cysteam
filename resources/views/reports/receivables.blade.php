@@ -111,7 +111,7 @@
                                             <div class="d-flex align-items-center">
                                                 <div class="ml-3">
                                                     <span class="text-dark-75 line-height-sm d-block pb-2">
-                                                        PHP {{ number_format($cart->gross_sales, 2) }}
+                                                        @money($cart->gross_sales, 'PHP')
                                                     </span>
                                                 </div>
                                             </div>
@@ -135,7 +135,7 @@
                                         </td>
 
                                         <td>
-                                            <a href="" class="btn btn-sm btn-primary">
+                                            <a href="{{ route('reports.collectReceivableForm', $cart->id) }}" class="btn btn-sm btn-primary">
                                                 Collect
                                             </a>
                                         </td>

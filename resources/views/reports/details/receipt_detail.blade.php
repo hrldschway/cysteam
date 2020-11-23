@@ -3,6 +3,15 @@
 @section('title', "Receipt's Details")
 
 @section('content')
+
+<div class="card-toolbar text-right font-weight-bolder m-2 offset-md-4 d-flex justify-content-end">
+    <!--begin::Button-->
+    <a href="{{ route('medias.show', ['carts', $cart->id]) }}" class="btn btn-primary font-weight-bolder no-printme">
+        View Documents
+    </a>
+    <!--end::Button-->
+</div>
+
 <!--begin::Card-->
 <div class="card card-custom gutter-b">
     <div class="card-body p-0">
@@ -15,8 +24,11 @@
                         <h1 class="display-4 font-weight-boldest mb-10">RECEIPT DETAILS</h1>
                         <div class="d-flex flex-column align-items-md-end px-0">
                             <span class=" d-flex flex-column align-items-md-end opacity-70">
+                                <span>
+                                    <img src="{{ url('images/princemark-logo-blue.PNG') }}" style="height: 80px" alt="">
+                                </span>
                                 <span>Princemark Drugmark</span>
-                                <span>Princemark Drugmark Business Address</span>
+                                <span>32 Libis Rd., San Pedro, Puerto Princesa City</span>
                             </span>
                         </div>
                     </div>
@@ -57,27 +69,27 @@
                                 <tr class="font-weight-boldest">
                                     <td class="pt-7 d-flex align-items-center">{{ $cartItem->medicine->name }}</td>
                                     <td class="text-right pt-7 align-middle">{{ $cartItem->quantity }}x</td>
-                                    <td class="text-right pt-7 align-middle">Php {{ number_format($cartItem->price, 2) }}</td>
-                                    <td class="pr-0 pt-7 text-right align-middle"> Php {{ number_format($cartItem->quantity * $cartItem->price, 2) }}</td>
+                                    <td class="text-right pt-7 align-middle">@money($cartItem->price ?? 0, 'PHP')</td>
+                                    <td class="pr-0 pt-7 text-right align-middle">@money($cartItem->quantity * $cartItem->price ?? 0, 'PHP')</td>
                                 </tr>
                                 @endforeach
                                 <tr class="font-weight-boldest">
                                     <td class="pt-0 pt-7 d-flex align-items-center"></td>
                                     <td class="text-right pt-7 align-middle"></td>
                                     <td class="text-right pt-7 align-middle">Vatable Sales</td>
-                                    <td class="pr-0 pt-7 text-right align-middle"> Php {{ number_format($cart->vatable_sales, 2) }}</td>
+                                    <td class="pr-0 pt-7 text-right align-middle">@money($cart->vatable_sales ?? 0, 'PHP')</td>
                                 </tr>
                                 <tr class="font-weight-boldest border-0">
                                     <td class="border-0 pt-0 pt-7 d-flex align-items-center"></td>
                                     <td class="border-0 text-right pt-7 align-middle"></td>
                                     <td class="border-0 text-right pt-7 align-middle">Vat Amount</td>
-                                    <td class="border-0 pr-0 pt-7 text-right align-middle"> Php {{ number_format($cart->vat_amount, 2) }}</td>
+                                    <td class="border-0 pr-0 pt-7 text-right align-middle">@money($cart->vat_amount ?? 0, 'PHP')</td>
                                 </tr>
                                 <tr class="font-weight-boldest border-0">
                                     <td class="border-0 border-0 pt-0 pt-7 d-flex align-items-center"></td>
                                     <td class="border-0 text-right pt-7 align-middle"></td>
                                     <td class="border-0 text-right pt-7 align-middle">Discount</td>
-                                    <td class="border-0 pr-0 pt-7 text-right align-middle"> Php {{ number_format($cart->discount, 2) }}</td>
+                                    <td class="border-0 pr-0 pt-7 text-right align-middle">@money($cart->discount ?? 0, 'PHP')</td>
                                 </tr>
                             </tbody>
                         </table>
@@ -105,7 +117,7 @@
                                     <td>{{ $cart->payment_type }}</td>
                                     <td>Success</td>
                                     <td>{{ $cart->created_at }}</td>
-                                    <td class="text-primary font-size-h3 font-weight-boldest text-right">Php {{ $cart->gross_sales }}</td>
+                                    <td class="text-primary font-size-h3 font-weight-boldest text-right">@money($cart->gross_sales ?? 0, 'PHP')</td>
                                 </tr>
                             </tbody>
                         </table>
@@ -114,6 +126,16 @@
             </div>
             <!-- end: Invoice footer-->
         </div>
+
+        <div class="row justify-content-center py-8 px-8 py-md-10 px-md-0">
+            <div class="ml-4 col-md-6 mt-10">
+                <span class="font-weight-bolder mb-2">Deliverd by: </span>
+            </div>
+            <div class="col-md-4 mt-10 text-center font-weight-bolder inline-flex mb-2">
+                <span class="font-weight-bolder mb-2">Received by: </span>
+            </div>
+        </div>
+
         <!-- begin: Invoice action-->
         <div class="row justify-content-center py-8 px-8 py-md-10 px-md-0 no-printme">
             <div class="col-md-10">

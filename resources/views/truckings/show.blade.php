@@ -20,10 +20,10 @@
                         <tbody>
                             <tr>
                                 <td style="width: 25%;">
-                                    <span class="text-muted"> Trucking ID</span>
+                                    <span class="text-muted"> Reference Number</span>
                                 </td>
                                 <td>
-                                    {{ $cart->trucking_id }}
+                                    {{ $cart->reference_number }}
                                 </td>
                             </tr>
 
@@ -41,7 +41,7 @@
                                     <span class="text-muted"> Cash</span>
                                 </td>
                                 <td>
-                                    {{ $cart->cash }}
+                                    @money($cart->cash ?? 0, 'PHP')
                                 </td>
                             </tr>
 
@@ -50,7 +50,7 @@
                                     <span class="text-muted"> Change</span>
                                 </td>
                                 <td>
-                                    {{ $cart->change }}
+                                    @money($cart->change ?? 0, 'PHP')
                                 </td>
                             </tr>
 
@@ -59,7 +59,7 @@
                                     <span class="text-muted"> Discount</span>
                                 </td>
                                 <td>
-                                    {{ $cart->discount }}
+                                    @money($cart->discount ?? 0, 'PHP')
                                 </td>
                             </tr>
 
@@ -68,7 +68,7 @@
                                     <span class="text-muted"> Gross Sales</span>
                                 </td>
                                 <td>
-                                    {{ $cart->gross_sales }}
+                                    @money($cart->gross_sales ?? 0, 'PHP')
                                 </td>
                             </tr>
 
@@ -77,7 +77,7 @@
                                     <span class="text-muted"> Vatable Sales</span>
                                 </td>
                                 <td>
-                                    {{ $cart->vatable_sales }}
+                                    @money($cart->vatable_sales ?? 0, 'PHP')
                                 </td>
                             </tr>
 
@@ -86,7 +86,25 @@
                                     <span class="text-muted"> Vatable Amount</span>
                                 </td>
                                 <td>
-                                    {{ $cart->vat_amount }}
+                                    @money($cart->vat_amount ?? 0, 'PHP')
+                                </td>
+                            </tr>
+
+                            <tr>
+                                <td style="width: 25%;">
+                                    <span class="text-muted"> Gross Profit</span>
+                                </td>
+                                <td>
+                                    @money($cart->gross_profit ?? 0, 'PHP')
+                                </td>
+                            </tr>
+
+                            <tr>
+                                <td style="width: 25%;">
+                                    <span class="text-muted"> Cost of Sales</span>
+                                </td>
+                                <td>
+                                    @money($cart->cost_of_sales ?? 0, 'PHP')
                                 </td>
                             </tr>
 
@@ -105,6 +123,19 @@
                                 </td>
                                 <td>
                                     {{ $cart->trucking_state }}
+                                </td>
+                            </tr>
+
+                            <tr>
+                                <td style="width: 25%;">
+                                    <span class="text-muted"> Paid Status</span>
+                                </td>
+                                <td>
+                                    @if($cart->is_paid)
+                                        <i class="la la-check text-success"></i>
+                                    @else
+                                        <i class="la la-remove text-danger"></i>
+                                    @endif
                                 </td>
                             </tr>
 
@@ -131,7 +162,6 @@
                             @endisset
 
                         </tbody>
-
                     </table>
                     <!--end: Datatable-->
                 </div>
@@ -146,7 +176,7 @@
     <div class="card-header flex-wrap">
         <div class="card-title">
             <h3 class="card-label">Cart Items</h3>
-        </div>  
+        </div>
     </div>
 
     <div class="card-body">

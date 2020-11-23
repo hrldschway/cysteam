@@ -42,7 +42,7 @@ use App\Http\Controllers\ReportController;
 */
 
 Route::middleware(['auth:sanctum', 'verified'])->get('/dashboard', function () {
-    return view('dashboard');
+    return redirect()->route('dashboard');
 })->name('dashboard');
 
 Route::group(['middleware' => ['auth']], function () {
@@ -520,12 +520,17 @@ Route::group(['middleware' => ['auth']], function () {
         Route::get('reports/receipts', [ReportController::class, 'receipt'])->name('receipts');
         Route::get('reports/sales-summary', [ReportController::class, 'salesSummary'])->name('salesSummary');
         Route::get('reports/sales-by-label', [ReportController::class, 'salesByLabel'])->name('salesByLabel');
+        Route::get('reports/sales-by-label/{label}/sales-by-label-details', [ReportController::class, 'salesByLabelDetails'])->name('salesByLabelDetails');
         Route::get('reports/sales-by-item', [ReportController::class, 'salesByItem'])->name('salesByItem');
         Route::get('reports/cart/{cart}/receipt-detail', [ReportController::class, 'receiptDetail'])->name('receiptDetail');
         Route::get('reports/sales-by-employee', [ReportController::class, 'salesByEmployee'])->name('salesByEmployee');
         Route::get('reports/receivables/payment-type/{paymentType}', [ReportController::class, 'receivables'])->name('receivables');
         Route::get('reports/receivables/{cart}/receivable-detail', [ReportController::class, 'receivableDetail'])->name('receivableDetail');
+        Route::get('reports/receivables/{cart}/collect', [ReportController::class, 'collectReceivableForm'])->name('collectReceivableForm');
         Route::get('reports/discounts', [ReportController::class, 'discount'])->name('discounts');
+
+        Route::post('reports/receivables/{cart}/collect', [ReportController::class, 'collectReceivableStore'])->name('collectReceivableStore');
+
     });
 
     /**
