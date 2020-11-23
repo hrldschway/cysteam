@@ -1,20 +1,15 @@
-<!--begin::Header Menu-->
-<div id="kt_header_menu" class="header-menu header-menu-mobile  header-menu-layout-default ">
-    <!--begin::Header Nav-->
-    <ul class="menu-nav ">
-        <li class="menu-item  menu-item-submenu">
-            <a href="" class="menu-link">
-                <span class="menu-text">Replacement</span>
-                <i class="menu-arrow"></i>
-            </a>
-        </li>
-        <li class="menu-item  menu-item-submenu">
-            <a href="" class="menu-link">
-                <span class="menu-text">Refund</span>
-                <i class="menu-arrow"></i>
-            </a>
-        </li>
-    </ul>
-    <!--end::Header Nav-->
+<div class="w-500px pt-4">
+    <div class="">
+        <form action="{{ route('pos.searchReference') }}" method="post">
+            @csrf
+            <div class="form-group">
+                <div class="input-group">
+                    <input type="text" class="form-control" name="reference_number" placeholder="Type Reference Number">
+                    <div class="input-group-append">
+                        <button class="btn btn-primary" type="submit"><i class="flaticon-search"></i> Find</button>
+                    </div>
+                </div>
+            </div>
+        </form>
+    </div>
 </div>
-<!--end::Header Menu-->

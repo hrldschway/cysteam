@@ -97,6 +97,16 @@
                         @endif
 
                         <!-- Display the info status message. -->
+                        @if(session()->has('error'))
+                            <!-- Info alert -->
+                            <div class="alert alert-danger alert-styled-left alert-dismissible">
+                                <button type="button" class="close" data-dismiss="alert"><span>&times;</span></button>
+                                {{ session()->get('error') }}
+                            </div>
+                            <!-- Info alert -->
+                        @endif
+
+                        <!-- Display the info status message. -->
                         @yield('content')
                     </div>
                 </div>
