@@ -3,6 +3,15 @@
 @section('title', "Receipt's Details")
 
 @section('content')
+
+<div class="card-toolbar text-right font-weight-bolder m-2 offset-md-4 d-flex justify-content-end">
+    <!--begin::Button-->
+    <a href="{{ route('medias.show', ['carts', $cart->id]) }}" class="btn btn-info font-weight-bolder">
+        <i class="" text-success mr-5>View Documents</i>
+    </a>
+    <!--end::Button-->
+</div>
+
 <!--begin::Card-->
 <div class="card card-custom gutter-b">
     <div class="card-body p-0">
@@ -15,8 +24,11 @@
                         <h1 class="display-4 font-weight-boldest mb-10">RECEIPT DETAILS</h1>
                         <div class="d-flex flex-column align-items-md-end px-0">
                             <span class=" d-flex flex-column align-items-md-end opacity-70">
+                                <span>
+                                    <img src="{{ url('images/princemark-logo-blue.PNG') }}" style="height: 80px" alt="">
+                                </span>
                                 <span>Princemark Drugmark</span>
-                                <span>Princemark Drugmark Business Address</span>
+                                <span>32 Libis Rd., San Pedro, Puerto Princesa City</span>
                             </span>
                         </div>
                     </div>
@@ -114,6 +126,16 @@
             </div>
             <!-- end: Invoice footer-->
         </div>
+
+        <div class="row justify-content-center py-8 px-8 py-md-10 px-md-0">
+            <div class="ml-4 col-md-6 mt-10">
+                <span class="font-weight-bolder mb-2">Deliverd by: </span>
+            </div>
+            <div class="col-md-4 mt-10 text-center font-weight-bolder inline-flex mb-2">
+                <span class="font-weight-bolder mb-2">Received by: </span>
+            </div>
+        </div>
+
         <!-- begin: Invoice action-->
         <div class="row justify-content-center py-8 px-8 py-md-10 px-md-0 no-printme">
             <div class="col-md-10">

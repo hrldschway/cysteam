@@ -10,10 +10,11 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Carbon;
 use Akaunting\Money\Money;
+use Optix\Media\HasMedia;
 
 class Cart extends Model
 {
-    use HasFactory, CastsEnums;
+    use HasFactory, CastsEnums, HasMedia;
 
     /**
      * Set the fillable columns.
@@ -214,5 +215,15 @@ class Cart extends Model
                 $query->whereDate('created_at', Carbon::now());
                 break;
         }
+    }
+
+    /**
+     * Get all of the medias for the cart.
+     * 
+     * @return void
+     */
+    public function medias()
+    {
+        return $this->morphToMany(Media::class, 'mediable');
     }
 }

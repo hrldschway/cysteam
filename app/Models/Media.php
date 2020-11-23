@@ -48,4 +48,9 @@ class Media extends Model
     {
         return $this->morphToMany(Expense::class, 'mediable');
     }
+
+    public function carts()
+    {
+        return $this->morphToMany(Cart::class, 'mediable');
+    }
 }
