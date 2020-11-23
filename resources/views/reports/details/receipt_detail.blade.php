@@ -3,6 +3,15 @@
 @section('title', "Receipt's Details")
 
 @section('content')
+
+<div class="card-toolbar text-right font-weight-bolder m-2 offset-md-4 d-flex justify-content-end">
+    <!--begin::Button-->
+    <a href="{{ route('medias.show', ['carts', $cart->id]) }}" class="btn btn-info font-weight-bolder">
+        <i class="" text-success mr-5>View Documents</i>
+    </a>
+    <!--end::Button-->
+</div>
+
 <!--begin::Card-->
 <div class="card card-custom gutter-b">
     <div class="card-body p-0">
@@ -114,6 +123,16 @@
             </div>
             <!-- end: Invoice footer-->
         </div>
+
+        <div class="row justify-content-center py-8 px-8 py-md-10 px-md-0">
+            <div class="ml-4 col-md-6 mt-10">
+                <span class="font-weight-bolder mb-2">Deliverd by: </span>
+            </div>
+            <div class="col-md-4 mt-10 text-center font-weight-bolder inline-flex mb-2">
+                <span class="font-weight-bolder mb-2">Received by: </span>
+            </div>
+        </div>
+
         <!-- begin: Invoice action-->
         <div class="row justify-content-center py-8 px-8 py-md-10 px-md-0 no-printme">
             <div class="col-md-10">
