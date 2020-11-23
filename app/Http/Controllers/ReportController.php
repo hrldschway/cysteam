@@ -12,6 +12,7 @@ use App\Models\Label;
 use App\Models\Medicine;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
+use Validator;
 
 class ReportController extends Controller
 {
@@ -74,7 +75,7 @@ class ReportController extends Controller
             return abort(404);
         }
 
-        $carts = Cart::filterByPaymentType($paymentType)->filterByDate($filter)->orderByDesc('created_at')->paginate(15);
+        $carts = Cart::filterByPaymentType($paymentType)->whereIsPaid(false)->filterByDate($filter)->orderByDesc('created_at')->paginate(15);
 
         return view('reports.receivables', compact('carts', 'paymentType', 'filter'));
     }
@@ -88,6 +89,49 @@ class ReportController extends Controller
     public function receivableDetail(Cart $cart)
     {
         return view('reports.details.receivable_detail', compact('cart'));
+    }
+
+    /**
+     * Show the collect form collecting receivable.
+     *
+     * @param   \App\Models\Cart $cart
+     * @return void
+     */
+    public function collectReceivableForm(Cart $cart)
+    {
+        return view('reports.collect_receivable', compact('cart'));
+    }
+
+    /**
+     * Update the cart for collecting receivable.
+     *
+     * @param  \App\Models\Cart $cart
+     * @return void
+     */
+    public function collectReceivableStore(Request $request, Cart $cart)
+    {
+        $input = $request->all();
+
+        $rules = [
+            'cash' => ['bail', 'required', 'numeric', ['gt', $cart->gross_sales]],
+            'discount' => ['bail', 'nullable', 'numeric'],
+        ];
+
+        $messages = ['cash.gt' => "Please enter sufficient cash!"];
+
+        $validatedData = Validator::make($input, $rules, $messages)->validate();
+
+        $cart->cash = $validatedData['cash'];
+
+        $cart->change = $validatedData['cash'] - ($cart->gross_sales - $validatedData['discount'] ?? 0);
+
+        $cart->discount = $validatedData['discount'] ?? 0;
+
+        $cart->is_paid = true;
+
+        $cart->save();
+
+        return redirect()->route('reports.receivables', 'All')->withStatus('The receivable was collected.');
     }
 
     /**
@@ -116,9 +160,9 @@ class ReportController extends Controller
     public function salesByLabelDetails(Label $label, Request $request)
     {
         $filter = $request->filter;
-        
+
         $medicines = $label->medicines()->whereHas('cartItems')->where('name', 'LIKE', '%' . $request->searchMedicine . '%')->paginate(15);
-        
+
         return view('reports.details.sales_by_label_details', compact('filter', 'label', 'medicines'));
     }
 
@@ -148,11 +192,11 @@ class ReportController extends Controller
     public function discount(Request $request)
     {
         $filter = $request->filter;
-        
+
         $customers = Customer::where('personnel_name', 'LIKE', '%' . $request->searchCustomer . '%')
                             ->whereHas('carts')->paginate(15);
 
         return view('reports.discounts', compact('customers', 'filter'));
     }
-    
+
 }
