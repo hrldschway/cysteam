@@ -135,7 +135,7 @@
                                         </td>
 
                                         <td>
-                                            <a href="" class="btn btn-sm btn-primary">
+                                            <a href="{{ route('reports.collectReceivableForm', $cart->id) }}" class="btn btn-sm btn-primary">
                                                 Collect
                                             </a>
                                         </td>

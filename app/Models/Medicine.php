@@ -54,7 +54,7 @@ class Medicine extends Model
      */
     public function getItemPriceAttribute($value)
     {
-        if ((strpos(request()->route()->getName(), 'index') !== false) || (strpos(request()->route()->getName(), 'show') !== false)) {
+        if (((strpos(request()->route()->getName(), 'index') !== false) || (strpos(request()->route()->getName(), 'show') !== false)) && (request()->route()->getName() != 'pos.index')) {
             return Money::PHP($value ?? 0)->format();
         }
 

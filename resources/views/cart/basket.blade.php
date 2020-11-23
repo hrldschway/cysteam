@@ -65,8 +65,8 @@
                                 </td>
                                 <td class="text-right align-middle font-weight-bolder">
                                     <span class="jquery-cart-total-price">
-                                        ₱ {{ number_format($item->quantity * str_replace(',', '', $item->medicine->item_price), 2) }}
-                                        @php $subTotal = $subTotal + ($item->quantity * str_replace(',', '', $item->medicine->item_price)); @endphp
+                                        @money($item->quantity * $item->medicine->item_price, 'PHP')
+                                        @php $subTotal = $subTotal + ($item->quantity * $item->medicine->item_price); @endphp
                                     </span>
                                 </td>
                                 <td class="text-right align-middle font-weight-bolder">
