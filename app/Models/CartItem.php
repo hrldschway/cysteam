@@ -74,4 +74,9 @@ class CartItem extends Model
                         $query->whereQuantity($searchQuery);
                     });
     }
+
+    public function inventories()
+    {
+        return $this->belongsToMany(Inventory::class);
+    }
 }
