@@ -12,7 +12,7 @@ use App\Models\CartItem;
 use Illuminate\Support\Facades\Validator;
 use App\Models\Customer;
 use App\Enums\CostingMethod;
-use Illuminate\Support\Str;
+use App\Enums\CartItemState;
 
 class CartController extends Controller
 {
@@ -144,10 +144,10 @@ class CartController extends Controller
         $cart->gross_sales = $vatable_sales + ($vatable_sales * 0.12);
         $cart->vatable_sales = $vatable_sales;
         $cart->vat_amount = $vatable_sales * 0.12;
+        $cart->gross_profit = $grossProfit;
         $cart->cash = $request->cash;
         $cart->change = $request->cash - $cart->gross_sales;
         $cart->payment_type = $request->payment_type;
-        $cart->gross_profit = $grossProfit;
         $cart->cost_of_sales = $costOfSales;
         $cart->reference_number = $this->referenceNumber($cart->id);
         if ($request->payment_type == CartPaymentType::CASH()) $cart->is_paid = true;
@@ -273,6 +273,57 @@ class CartController extends Controller
     }
 
     /**
+     * Search the cart.
+     *
+     * @param  \Illuminate\Http\Request  $request
+     * @param  \App\Models\Cart $cart
+     * @return \Illuminate\Http\Response
+     */
+    public function searchReference(Request $request)
+    {
+        $cart = Cart::where('reference_number', $request->reference_number)->first();
+        
+        if (!$cart) {
+            return back()->with('error','Reference number "'.$request->reference_number.'" dos not exist.');
+        }
+
+        return redirect()->route('cart.details', $cart->id);
+    }
+
+    public function details(Cart $cart)
+    {
+        return view('cart.details', compact('cart'));
+    }
+
+    /**
+     * Search the cart.
+     *
+     * @param  \App\Models\Cart $cart
+     * @return \Illuminate\Http\Response
+     */
+    public function adjustment(Cart $cart, CartItem $cartItem)
+    {
+        $cartItemStates = array_values(CartItemState::asArray());
+        return view('cart.adjustment', compact('cart', 'cartItem', 'cartItemStates'));
+    }
+
+    public function adjustItem(Request $request, Cart $cart, CartItem $cartItem)
+    {
+
+        if ($cartItem->quantity > $request->adjust_quantity) {
+            return back()->with('error', 'Adjust quantity is invalid.');
+        }
+        
+        $message = "";
+        if ($request->state == CartItemState::DAMAGED) {
+            $request->quantity = "";
+        }
+        dd($request->adjust_quantity);
+
+        return back()->with('info', $message);
+    }
+
+    /**
      * The current basket of cart.
      *
      * @param  \Illuminate\Http\Request $request
@@ -308,7 +359,7 @@ class CartController extends Controller
      * @param  int    $cartId
      * @return string $referenceNumber
      */
-    public function referenceNumber($cartId)
+    private function referenceNumber($cartId)
     {
         return date('Y-m-d') . '-' . $cartId;
     }
