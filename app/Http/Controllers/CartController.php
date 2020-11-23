@@ -102,7 +102,11 @@ class CartController extends Controller
             $quantityToUseInGrossProfit = 0;
             $cartItemGrossProfit = 0;
             $cartItemCostOfSales = 0;
+
             foreach ($inventories as $inventory) {
+
+                $cartItem->inventories()->attach($inventory, ["quantity" => $quantity]);
+
                 if ($inventory->quantity >= $quantity) {
                     $quantityToUseInGrossProfit = $quantity;
                     $removeQuantity = $inventory->quantity - $quantity;
@@ -112,6 +116,9 @@ class CartController extends Controller
                     $quantityToUseInGrossProfit = $inventory->quantity;
                     $quantity = $quantity - $inventory->quantity;
                 }
+
+                $inventory->quantity = $removeQuantity;
+                $inventory->save();
 
                 $purchase_price = floatval($inventory->purchase_price);
                 $itemGrossSales = $quantityToUseInGrossProfit * $cartItem->medicine->item_price;
@@ -123,9 +130,6 @@ class CartController extends Controller
                 $cartItemCostOfSales = $cartItemCostOfSales + $itemCostOfSales;
 
                 $costOfSales = $costOfSales + $itemCostOfSales;
-
-                $inventory->quantity = $removeQuantity;
-                $inventory->save();
 
                 $grossProfit = $grossProfit + $inventoryGrossProfit;
 
