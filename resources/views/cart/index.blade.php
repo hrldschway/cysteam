@@ -73,7 +73,7 @@
                                     {{ $medicine->name }}
                                 </a>
                                 <span class="text-muted font-weight-bold font-size-lg">
-                                    <span class="text-dark-75">₱ {{ $medicine->item_price }}</span>
+                                    <span class="text-dark-75">@money($medicine->item_price, 'PHP')</span>
                                 </span>
                                 <span class="text-muted font-size-sm mb-3">
                                     Qty: {{ $medicine->inventories->sum('quantity') }}
@@ -86,9 +86,9 @@
                 <div class="d-flex justify-content-center"></div>
             </div>
             @if(method_exists($medicines, 'links'))
-                        <div class="d-flex justify-content-center">
-                            {{ $medicines->links() }}
-                        </div>
+                <div class="d-flex justify-content-center">
+                    {{ $medicines->links() }}
+                </div>
             @endif
         </div>
     </div>
