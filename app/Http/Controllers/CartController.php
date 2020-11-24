@@ -321,19 +321,21 @@ class CartController extends Controller
         // $cartItem->quantity > $request->adjust_quantity
         // error message
 
-        $totalReturnItemQuantity = $request->adjust_quantity; // 40
-
+        $totalReturnItem = $request->adjust_quantity;
+        
         foreach ($cartItem->inventories as $inventory) {
-            if ($inventory->pivot->quantity >= $totalReturnItemQuantity) { // 30 - 40
-                $inventory->quantity = $inventory->quantity + $totalReturnItemQuantity;
-                // $inventory->pivot->quantity = 20;
+            if ($inventory->pivot->quantity >= $totalReturnItem) {
+                $inventory->quantity = $inventory->quantity + $totalReturnItem;
                 $inventory->save();
                 break;
             }
 
-            $totalReturnItemQuantity; // 105
-
-
+            if ($totalReturnItem >= $inventory->pivot->quantity) {
+                $totalReturnItem = $totalReturnItem - $inventory->pivot->quantity;
+                
+                $inventory->quantity = $inventory->quantity + $inventory->pivot->quantity;
+                $inventory->save();
+            }
         }
 
         return back()->with('info', "success");
