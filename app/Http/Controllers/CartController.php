@@ -2,17 +2,18 @@
 
 namespace App\Http\Controllers;
 
-use Illuminate\Http\Request;
-use App\Enums\CartState;
+use App\Enums\CartItemState;
 use App\Enums\CartPaymentType;
-use App\Models\Label;
-use App\Models\Medicine;
+use App\Enums\CartState;
+use App\Enums\CostingMethod;
 use App\Models\Cart;
 use App\Models\CartItem;
-use Illuminate\Support\Facades\Validator;
 use App\Models\Customer;
-use App\Enums\CostingMethod;
-use App\Enums\CartItemState;
+use App\Models\Label;
+use App\Models\Medicine;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Validator;
+use Illuminate\Validation\Rule;
 
 class CartController extends Controller
 {
@@ -290,7 +291,7 @@ class CartController extends Controller
     public function searchReference(Request $request)
     {
         $cart = Cart::where('reference_number', $request->reference_number)->first();
-        
+
         if (!$cart) {
             return back()->with('error','Reference number "'.$request->reference_number.'" dos not exist.');
         }
@@ -317,26 +318,42 @@ class CartController extends Controller
 
     public function adjustItem(Request $request, Cart $cart, CartItem $cartItem)
     {
+        Validator::make($request->all(), [
+            'state' => ['bail', 'required', Rule::in(CartItemState::getValues())],
+            'notes' => ['bail', 'required'],
+            'adjust_quantity' => ['bail', 'required', 'numeric', 'lte:' . $cartItem->quantity],
+        ])->validate();
 
-        // $cartItem->quantity > $request->adjust_quantity
-        // error message
+        $totalReturnItemQuantity = $request->adjust_quantity;
 
-        $totalReturnItemQuantity = $request->adjust_quantity; // 40
-
-        foreach ($cartItem->inventories as $inventory) {
-            if ($inventory->pivot->quantity >= $totalReturnItemQuantity) { // 30 - 40
-                $inventory->quantity = $inventory->quantity + $totalReturnItemQuantity;
-                // $inventory->pivot->quantity = 20;
+        foreach($cartItem->inventories as $index => $inventory) {
+            if($inventory->pivot->quantity >= $totalReturnItemQuantity) {
+                $inventory->quantity += $totalReturnItemQuantity;
+                if($inventory->pivot->quantity - $totalReturnItemQuantity > 0) {
+                    $pivotQuantity = $inventory->pivot->quantity - $totalReturnItemQuantity;
+                    $cartItem->inventories()->attach($inventory->id, ['quantity' => $pivotQuantity]);
+                } else {
+                    $cartItem->inventories()->detach($inventory->id);
+                }
                 $inventory->save();
+
                 break;
             }
 
-            $totalReturnItemQuantity; // 105
-
-
+            if($totalReturnItemQuantity > $inventory->pivot->quantity) {
+                $totalReturnItemQuantity -= $inventory->pivot->quantity;
+                if($index === 0) {
+                    $inventory->quantity += $inventory->pivot->quantity;
+                    $cartItem->inventories()->detach($inventory->id);
+                } else {
+                    $inventory->quantity += $totalReturnItemQuantity;
+                    $cartItem->inventories()->detach($inventory->id);
+                }
+                $inventory->save();
+            }
         }
 
-        return back()->with('info', "success");
+        return redirect()->route('cart.details', $cart->id)->withStatus('The items was adjusted successfully!');
     }
 
     /**
