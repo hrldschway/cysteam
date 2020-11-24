@@ -105,13 +105,17 @@ class CartController extends Controller
 
             foreach ($inventories as $inventory) {
 
-                $cartItem->inventories()->attach($inventory, ["quantity" => $quantity]);
-
                 if ($inventory->quantity >= $quantity) {
+
+                    $cartItem->inventories()->attach($inventory, ["quantity" => $quantity]);
+
                     $quantityToUseInGrossProfit = $quantity;
                     $removeQuantity = $inventory->quantity - $quantity;
                     $quantity = 0;
                 } else {
+
+                    $cartItem->inventories()->attach($inventory, ["quantity" => $inventory->quantity]);
+
                     $removeQuantity = 0;
                     $quantityToUseInGrossProfit = $inventory->quantity;
                     $quantity = $quantity - $inventory->quantity;
@@ -314,17 +318,25 @@ class CartController extends Controller
     public function adjustItem(Request $request, Cart $cart, CartItem $cartItem)
     {
 
-        if ($cartItem->quantity > $request->adjust_quantity) {
-            return back()->with('error', 'Adjust quantity is invalid.');
-        }
-        
-        $message = "";
-        if ($request->state == CartItemState::DAMAGED) {
-            $request->quantity = "";
-        }
-        dd($request->adjust_quantity);
+        // $cartItem->quantity > $request->adjust_quantity
+        // error message
 
-        return back()->with('info', $message);
+        $totalReturnItemQuantity = $request->adjust_quantity; // 40
+
+        foreach ($cartItem->inventories as $inventory) {
+            if ($inventory->pivot->quantity >= $totalReturnItemQuantity) { // 30 - 40
+                $inventory->quantity = $inventory->quantity + $totalReturnItemQuantity;
+                // $inventory->pivot->quantity = 20;
+                $inventory->save();
+                break;
+            }
+
+            $totalReturnItemQuantity; // 105
+
+
+        }
+
+        return back()->with('info', "success");
     }
 
     /**
