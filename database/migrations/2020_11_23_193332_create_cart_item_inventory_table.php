@@ -14,12 +14,12 @@ class CreateCartItemInventoryTable extends Migration
     public function up()
     {
         Schema::create('cart_item_inventory', function (Blueprint $table) {
+            $table->bigIncrements('id');
             $table->unsignedBigInteger('cart_item_id');
             $table->unsignedBigInteger('inventory_id');
             $table->unsignedInteger('quantity');
             $table->timestamps();
 
-            $table->primary(['cart_item_id', 'inventory_id'], 'cart_item_id_inventory_id_primary');
             $table->foreign('cart_item_id')->references('id')->on('cart_items')->onDelete('cascade');
             $table->foreign('inventory_id')->references('id')->on('inventories')->onDelete('cascade');
         });
