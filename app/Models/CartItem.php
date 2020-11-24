@@ -31,7 +31,7 @@ class CartItem extends Model
 
     /**
      * Get the medicine that owns the cart item.
-     * 
+     *
      * @return void
      */
     public function medicine()
@@ -41,7 +41,7 @@ class CartItem extends Model
 
     /**
      * Get the user that owns the cart item.
-     * 
+     *
      * @return void
      */
     public function user()
@@ -51,7 +51,7 @@ class CartItem extends Model
 
     /**
      * Get the cart that owns the cart item.
-     * 
+     *
      * @return void
      */
     public function cart()
@@ -77,6 +77,6 @@ class CartItem extends Model
 
     public function inventories()
     {
-        return $this->belongsToMany(Inventory::class)->withPivot('inventory_id', 'quantity');;
+        return $this->belongsToMany(Inventory::class)->withPivot('inventory_id', 'quantity')->withTimestamps();
     }
 }
