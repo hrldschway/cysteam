@@ -77,6 +77,6 @@ class CartItem extends Model
 
     public function inventories()
     {
-        return $this->belongsToMany(Inventory::class);
+        return $this->belongsToMany(Inventory::class)->withPivot('inventory_id', 'quantity');;
     }
 }
