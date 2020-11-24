@@ -44,9 +44,11 @@
                                     <span class="text-muted">Customer</span>
                                 </td>
                                 <td>
+                                    @if($cart->customer)
                                     <a href="{{ route('customers.show', $cart->customer->id) }}">
                                         {{ $cart->customer->company }} 
                                     </a>
+                                    @endif
                                 </td>
                             </tr>
 
