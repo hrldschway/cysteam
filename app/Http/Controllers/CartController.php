@@ -342,6 +342,11 @@ class CartController extends Controller
                 } else {
                     $cartItem->inventories()->detach($inventory->id);
                 }
+                $cartItem->comments()->create([
+                    'comment' => $request->notes,
+                    'user_id' => $request->user()->id,
+                ]);
+                $inventory->state = $request->state;
                 $inventory->save();
                 break;
             }
@@ -355,6 +360,11 @@ class CartController extends Controller
                     $inventory->quantity += $totalReturnItemQuantity;
                     $cartItem->inventories()->detach($inventory->id);
                 }
+                $cartItem->comments()->create([
+                    'comment' => $request->notes,
+                    'user_id' => $request->user()->id,
+                ]);
+                $inventory->state = $request->state;
                 $inventory->save();
             }
         }
