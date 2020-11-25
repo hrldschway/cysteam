@@ -320,7 +320,6 @@ class CartController extends Controller
     {
         Validator::make($request->all(), [
             'state' => ['bail', 'required', Rule::in(CartItemState::getValues())],
-            'notes' => ['bail', 'required'],
             'adjust_quantity' => ['bail', 'required', 'numeric', 'lte:' . $cartItem->quantity],
         ])->validate();
 
@@ -336,7 +335,6 @@ class CartController extends Controller
                     $cartItem->inventories()->detach($inventory->id);
                 }
                 $inventory->save();
-
                 break;
             }
 
