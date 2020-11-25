@@ -316,6 +316,14 @@ class CartController extends Controller
         return view('cart.adjustment', compact('cart', 'cartItem', 'cartItemStates'));
     }
 
+    /**
+     * Adjust the item from cart item and inventory models.
+     *
+     * @param  \Illuminate\Http\Request $request
+     * @param  \App\Models\Cart $cart
+     * @param  \App\Models\CartItem $cartItem
+     * @return void
+     */
     public function adjustItem(Request $request, Cart $cart, CartItem $cartItem)
     {
         Validator::make($request->all(), [
