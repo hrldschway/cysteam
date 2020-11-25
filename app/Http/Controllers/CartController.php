@@ -151,7 +151,6 @@ class CartController extends Controller
             $cartItem->save();
         }
 
-
         $cart->gross_sales = $vatable_sales + ($vatable_sales * 0.12);
         $cart->vatable_sales = $vatable_sales;
         $cart->vat_amount = $vatable_sales * 0.12;
@@ -278,6 +277,7 @@ class CartController extends Controller
     public function addCustomer(Cart $cart, Customer $customer)
     {
         $cart->customer()->associate($customer);
+
         $cart->save();
 
         return $customer;
