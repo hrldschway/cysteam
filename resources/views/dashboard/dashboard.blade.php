@@ -138,6 +138,7 @@
             </div>
             <!--end::Header-->
 
+            @foreach ($inventories as $inventory)
             <!--begin::Body-->
             <div class="card-body pt-0">
                 <!--begin::Item-->
@@ -149,10 +150,10 @@
                             <i class="fa fa-genderless text-warning icon-xl mr-4"></i>
                             <div class="d-flex flex-column py-2 w-100">
                                 <span class="text-dark-75 font-weight-bold font-size-lg mb-1">
-                                    Paracetamol
+                                    {{ $inventory->medicine->name }}
                                 </span>
                                 <span class="text-muted font-weight-bold">
-                                    Due in 2 Days
+                                    {{ number_format(Carbon\Carbon::parse($inventory->lots->first()->expiration_date)->diffInDays(Carbon\Carbon::now())) }} days.
                                 </span>
                             </div>
                             <span class="label label-lg label-danger label-inline w-50 font-weight-bold py-4">
@@ -164,33 +165,9 @@
                     <!--end::Content-->
                 </div>
                 <!--end::Item-->
-
-                <!--begin::Item-->
-                <div class="mb-6">
-                    <!--begin::Content-->
-                    <div class="d-flex align-items-center flex-grow-1">
-                        <div class="d-flex align-items-center w-100">
-                            <!--begin::Info-->
-                            <i class="fa fa-genderless text-warning icon-xl mr-4"></i>
-                            <div class="d-flex flex-column py-2 w-100">
-                                <span class="text-dark-75 font-weight-bold font-size-lg mb-1">
-                                    Paracetamol
-                                </span>
-                                <span class="text-muted font-weight-bold">
-                                    Due in 2 Days
-                                </span>
-                            </div>
-                            <span class="label label-lg label-danger label-inline w-50 font-weight-bold py-4">
-                                Near Expire
-                            </span>
-                        </div>
-                        <!--end::Section-->
-                    </div>
-                    <!--end::Content-->
-                </div>
-                <!--end::Item-->
             </div>
             <!--end: Card Body-->
+            @endforeach
         </div>
         <!--end: Card-->
         <!--end: List Widget 10-->
