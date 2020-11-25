@@ -11,12 +11,14 @@ use App\Models\CartItem;
 use App\Models\Customer;
 use App\Models\Label;
 use App\Models\Medicine;
+use App\Traits\ItemAdjustmentTrait;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
-use Illuminate\Validation\Rule;
 
 class CartController extends Controller
 {
+    use ItemAdjustmentTrait;
+
     /**
      * Show the overview of POS.
      *
@@ -326,48 +328,7 @@ class CartController extends Controller
      */
     public function adjustItem(Request $request, Cart $cart, CartItem $cartItem)
     {
-        Validator::make($request->all(), [
-            'state' => ['bail', 'required', Rule::in(CartItemState::getValues())],
-            'adjust_quantity' => ['bail', 'required', 'numeric', 'lte:' . $cartItem->quantity],
-        ])->validate();
-
-        $totalReturnItemQuantity = $request->adjust_quantity;
-
-        foreach($cartItem->inventories as $index => $inventory) {
-            if($inventory->pivot->quantity >= $totalReturnItemQuantity) {
-                $inventory->quantity += $totalReturnItemQuantity;
-                if($inventory->pivot->quantity - $totalReturnItemQuantity > 0) {
-                    $pivotQuantity = $inventory->pivot->quantity - $totalReturnItemQuantity;
-                    $cartItem->inventories()->attach($inventory->id, ['quantity' => $pivotQuantity]);
-                } else {
-                    $cartItem->inventories()->detach($inventory->id);
-                }
-                $cartItem->comments()->create([
-                    'comment' => $request->notes,
-                    'user_id' => $request->user()->id,
-                ]);
-                $inventory->state = $request->state;
-                $inventory->save();
-                break;
-            }
-
-            if($totalReturnItemQuantity > $inventory->pivot->quantity) {
-                $totalReturnItemQuantity -= $inventory->pivot->quantity;
-                if($index === 0) {
-                    $inventory->quantity += $inventory->pivot->quantity;
-                    $cartItem->inventories()->detach($inventory->id);
-                } else {
-                    $inventory->quantity += $totalReturnItemQuantity;
-                    $cartItem->inventories()->detach($inventory->id);
-                }
-                $cartItem->comments()->create([
-                    'comment' => $request->notes,
-                    'user_id' => $request->user()->id,
-                ]);
-                $inventory->state = $request->state;
-                $inventory->save();
-            }
-        }
+        $this->adjust($request, $cartItem->inventories, $cartItem);
 
         return redirect()->route('cart.details', $cart->id)->withStatus('The items was adjusted successfully!');
     }
