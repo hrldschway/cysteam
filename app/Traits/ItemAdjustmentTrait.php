@@ -32,8 +32,12 @@ trait ItemAdjustmentTrait {
                 $inventory->quantity += $totalReturnItemQuantity;
                 if($inventory->pivot->quantity - $totalReturnItemQuantity > 0) {
                     $pivotQuantity = $inventory->pivot->quantity - $totalReturnItemQuantity;
+                    $cartItem->quantity = $pivotQuantity;
+                    $cartItem->save();
                     $cartItem->inventories()->updateExistingPivot($inventory->id, ['quantity' => $pivotQuantity]);
                 } else {
+                    $cartItem->quantity = 0;
+                    $cartItem->save();
                     $cartItem->inventories()->detach($inventory->id);
                 }
                 $inventory->save();
@@ -52,9 +56,6 @@ trait ItemAdjustmentTrait {
                 $inventory->save();
             }
         }
-
-        $cartItem->quantity -= $totalReturnItemQuantity;
-        $cartItem->save();
 
         if($request->notes) {
             $cartItem->comments()->create([
