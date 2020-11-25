@@ -1,0 +1,15 @@
+<div class="w-500px pt-4">
+    <div class="">
+        <form action="{{ route('pos.searchReference') }}" method="post">
+            @csrf
+            <div class="form-group">
+                <div class="input-group">
+                    <input type="text" class="form-control" name="reference_number" placeholder="Type Reference Number">
+                    <div class="input-group-append">
+                        <button class="btn btn-primary" type="submit"><i class="flaticon-search"></i> Find</button>
+                    </div>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>

@@ -36,6 +36,13 @@
 </div>
 @endif
 
+
+@error('reference_number')
+    <span class="invalid-feedback" role="alert">
+        <strong>{{ $message }}</strong>
+    </span>
+@enderror
+
 <div class="row">
     <div class="col-md-7">
         <div class="card">

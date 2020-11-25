@@ -34,7 +34,6 @@
     <!--end::Layout Themes-->
 
     <style>
-
         @media print {
             .no-printme  {
                 display: none;
@@ -43,7 +42,7 @@
                 display: block;
             }
         }
-        </style>
+    </style>
 
     <link rel="shortcut icon" href="{{ asset('metronic/media/logos/favicon.ico') }}" />
 
@@ -93,6 +92,16 @@
                             <div class="alert alert-info alert-styled-left alert-dismissible">
                                 <button type="button" class="close" data-dismiss="alert"><span>&times;</span></button>
                                 {{ session()->get('info') }}
+                            </div>
+                            <!-- Info alert -->
+                        @endif
+
+                        <!-- Display the info status message. -->
+                        @if(session()->has('error'))
+                            <!-- Info alert -->
+                            <div class="alert alert-danger alert-styled-left alert-dismissible">
+                                <button type="button" class="close" data-dismiss="alert"><span>&times;</span></button>
+                                {{ session()->get('error') }}
                             </div>
                             <!-- Info alert -->
                         @endif
