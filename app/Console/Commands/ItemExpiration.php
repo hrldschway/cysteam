@@ -49,14 +49,14 @@ class ItemExpiration extends Command
             $length = $end->diffInDays($now);
         }
 
-        $users = User::all();
+        // $users = User::all();
         
-        foreach ($users as $user) {
-            Mail::raw("{$inventory->medicine->name} will expire in {$length} days.", function ($mail) use ($user) {
-                $mail->from('sd@laravel.com');
-                $mail->to($user->email)->subject('Item expiration');
-            });
-        }
+        // foreach ($users as $user) {
+        //     Mail::raw("{$inventory->medicine->name} will expire in {$length} days.", function ($message) use ($user) {
+        //         $message->from(config('mail.mailers.smtp.host'));
+        //         $message->to($user->email)->subject('Item expiration');
+        //     });
+        // }
 
         $this->info('Expiration notification');
     }
