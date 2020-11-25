@@ -75,8 +75,23 @@ class CartItem extends Model
                     });
     }
 
+    /**
+     * Get the related inventories of cart item.
+     *
+     * @return void
+     */
     public function inventories()
     {
         return $this->belongsToMany(Inventory::class)->withPivot('inventory_id', 'quantity')->withTimestamps();
+    }
+
+    /**
+     * Get all of the purchase request's comments.
+     *
+     * @return void
+     */
+    public function comments()
+    {
+        return $this->morphMany(Comment::class, 'commentable');
     }
 }
