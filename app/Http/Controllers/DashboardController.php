@@ -9,6 +9,7 @@ use App\Models\Medicine;
 use App\Enums\CartState;
 use App\Models\CartItem;
 use App\Models\Inventory;
+use App\Models\Lot;
 use Illuminate\Support\Carbon;
 
 class DashboardController extends Controller
@@ -71,10 +72,9 @@ class DashboardController extends Controller
                 break;
         }
 
-        $inventories = Inventory::with('lots:id,expiration_date')->whereHas('lots', function($query) {
-            $query->whereMonth('expiration_date', '<=', Carbon::now()->subMonth(1)->month)
-             ->whereYear('expiration_date', '<=', Carbon::now()->subMonth(1)->year);
-        })->take(5)->get();
+
+        $lots = Lot::where('expiration_date', '>=', Carbon::now())
+                    ->whereHas('inventories')->orderBy('expiration_date')->take(5)->get();
 
         $topSellingItems = $items;
         $grossSales = $cart->sum('gross_sales');
@@ -86,6 +86,6 @@ class DashboardController extends Controller
         $credit = $cart->where('payment_type', CartPaymentType::CREDIT);
         $trucking = $cart->where('payment_type', CartPaymentType::TRUCKING);
 
-        return view('dashboard.dashboard', compact('grossSales', 'discount', 'grossProfit', 'netSales', 'filter', 'topSellingItems', 'cash', 'credit', 'trucking', 'inventories'));
+        return view('dashboard.dashboard', compact('grossSales', 'discount', 'grossProfit', 'netSales', 'filter', 'topSellingItems', 'cash', 'credit', 'trucking', 'lots'));
     }
 }
