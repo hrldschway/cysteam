@@ -12,12 +12,13 @@ use App\Models\Customer;
 use App\Models\Label;
 use App\Models\Medicine;
 use App\Traits\ItemAdjustmentTrait;
+use App\Traits\ComputeSaleTrait;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
 
 class CartController extends Controller
 {
-    use ItemAdjustmentTrait;
+    use ItemAdjustmentTrait, ComputeSaleTrait;
 
     /**
      * Show the overview of POS.
@@ -329,6 +330,9 @@ class CartController extends Controller
     public function adjustItem(Request $request, Cart $cart, CartItem $cartItem)
     {
         $this->adjust($request, $cartItem->inventories, $cartItem);
+
+        $this->computeSales($request, $cart);
+
 
         return redirect()->route('cart.details', $cart->id)->withStatus('The items was adjusted successfully!');
     }
