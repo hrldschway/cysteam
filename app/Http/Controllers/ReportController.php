@@ -200,4 +200,13 @@ class ReportController extends Controller
         return view('reports.discounts', compact('customers', 'filter'));
     }
 
+    public function taxes(Request $request)
+    {
+        $filter = $request->filter;
+
+        $carts = Cart::where('state', CartState::COMPLETED)->filterByDate($filter)->orderByDesc('id')->paginate(15);
+                            
+        return view('reports.taxes', compact('carts', 'filter'));
+    }
+
 }
