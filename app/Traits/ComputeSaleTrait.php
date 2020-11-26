@@ -28,15 +28,13 @@ trait ComputeSaleTrait {
                 $cartItem->cost = $inventory->purchase_price;
             }
 
-            $cartItemVatAmount = $cartItemVatableSales * 0.12;
-            $cartItemTotalSales = $cartItemVatableSales + $cartItemVatAmount;
+            $cartItemTotalSales += $cartItemVatableSales;
             $cartItemGrossProfit = $cartItemVatableSales - $cartItemCostOfSales;
 
             $vatableSales += $cartItemVatableSales;
             $totalSales += $cartItemTotalSales;
             $costOfSales += $cartItemCostOfSales;
             $grossProfit += $cartItemGrossProfit;
-            $vatAmount += $cartItemVatAmount;
 
             $cartItem->gross_profit = $cartItemGrossProfit;
             $cartItem->cost_of_sales = $cartItemCostOfSales;
@@ -48,6 +46,11 @@ trait ComputeSaleTrait {
         if(!empty($request->cash)) {
             $cart->cash = $request->cash ?? 0;
             $cart->change = ($request->cash - $totalSales) ?? 0;
+        }
+
+        if (env('VATABLE', 1) === 1) {
+            $vatableSales = $vatableSales + ($vatableSales * 0.12);
+            $vatAmount = $vatableSales * 0.12;
         }
 
         $cart->payment_type = ($request->payment_type) ? $request->payment_type : $cart->payment_type;

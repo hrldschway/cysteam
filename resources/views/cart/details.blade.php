@@ -74,7 +74,7 @@
                                     <span class="text-muted">Cash</span>
                                 </td>
                                 <td>
-                                    @money($cart->cash, 'PHP')
+                                    @money($cart->cash ?? 0, 'PHP')
                                 </td>
                             </tr>
 
@@ -83,7 +83,7 @@
                                     <span class="text-muted">Change</span>
                                 </td>
                                 <td>
-                                    @money($cart->change, 'PHP')
+                                    @money($cart->change ?? 0, 'PHP')
                                 </td>
                             </tr>
 
@@ -101,7 +101,7 @@
                                     <span class="text-muted">Total Sales</span>
                                 </td>
                                 <td>
-                                    @money($cart->total_sales, 'PHP')
+                                    @money($cart->total_sales ?? 0, 'PHP')
                                 </td>
                             </tr>
 

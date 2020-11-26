@@ -63,8 +63,15 @@
 
                     <tr>
                         <td></td>
-                        <td class="font-weight-bolder font-size-h4 text-right">Subtotal</td>
-                        <td class="font-weight-bolder font-size-h4 text-right">₱{{ number_format($subTotal + ($subTotal * 0.12), 2) }}</td>
+                        <td class="font-weight-bolder font-size-h4 text-right">Total Payable</td>
+                        <td class="font-weight-bolder font-size-h4 text-right">
+                            @if(env('VATABLE') == 1)
+                                ₱{{ number_format($subTotal + ($subTotal * 0.12), 2) }}
+                            @endif
+                            @if(env('VATABLE') == 0)
+                                ₱{{ number_format($subTotal, 2) }}
+                            @endif
+                        </td>
                         <td></td>
                     </tr>
                     <tr>
