@@ -100,8 +100,38 @@
         </div>
     </div>
 
-    <div class="col-md-5 basket-wrapper">
-        @include('cart.basket')
+    <div class="col-md-5">
+
+        <div class="card card-custom gutter-b">
+            <!--begin::Header-->
+            <div class="card-header border-0 pt-5 pl-5"  style="min-height:30px !important;">
+                <h3 class="card-title align-items-start flex-column mb-0 p-0">
+                    <span class="card-label font-weight-bolder text-dark mb-0">Customer</span>
+                </h3>
+            </div>
+            <!--end::Header-->
+            <!--begin::Body-->
+            <div class="card-body p-0">
+                <div class="p-5">
+                    <div class="col-xs-12">
+                        <select class="form-control jquery-select2-customer" name="param">
+                            @if (!$cart->customer_id)
+                                <option value=""></option>
+                            @endif
+        
+                            @foreach ($customers as $customer)
+                                <option value="{{ $customer->id }}" @if ($customer->id == $cart->customer_id) selected @endif>{{ $customer->company }}</option>
+                            @endforeach
+                        </select>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+
+        <div class="basket-wrapper">
+            @include('cart.basket')
+        </div>
     </div>
 
 </div>

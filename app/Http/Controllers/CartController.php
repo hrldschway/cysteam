@@ -274,9 +274,17 @@ class CartController extends Controller
      * @param  \App\Models\Customer $customer
      * @return object $customer
      */
-    public function addCustomer(Cart $cart, Customer $customer)
+    public function addCustomer(Cart $cart, Customer $customer, Request $request)
     {
-        $cart->customer()->associate($customer);
+        if ($request->attach === "1") {
+            
+            $cart->customer()->associate($customer);
+
+            $cart->save();
+            return $customer;
+        }
+        
+        $cart->customer_id = null;
 
         $cart->save();
 
