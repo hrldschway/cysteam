@@ -88,14 +88,7 @@ class CartController extends Controller
      */
     public function charge(Request $request, Cart $cart)
     {
-        $vatable_sales = 0;
-        $grossProfit = 0;
-        $costOfSales = 0;
         foreach ($cart->cartItems as $cartItem) {
-            $purchase_price = 0;
-
-            $vatable_sales = $vatable_sales + ($cartItem->quantity * $cartItem->medicine->item_price);
-
             if ($cartItem->medicine->costing_method == CostingMethod::FIFO) {
                 $inventories = $cartItem->medicine->inventories->sortBy('created_at');
             } else {
@@ -103,23 +96,15 @@ class CartController extends Controller
             }
 
             $quantity = $cartItem->quantity;
-            $quantityToUseInGrossProfit = 0;
-            $cartItemGrossProfit = 0;
-            $cartItemCostOfSales = 0;
 
             foreach ($inventories as $inventory) {
-
                 if ($inventory->quantity >= $quantity) {
-
                     $cartItem->inventories()->attach($inventory, ["quantity" => $quantity]);
-
                     $quantityToUseInGrossProfit = $quantity;
                     $removeQuantity = $inventory->quantity - $quantity;
                     $quantity = 0;
                 } else {
-
                     $cartItem->inventories()->attach($inventory, ["quantity" => $inventory->quantity]);
-
                     $removeQuantity = 0;
                     $quantityToUseInGrossProfit = $inventory->quantity;
                     $quantity = $quantity - $inventory->quantity;
@@ -128,48 +113,15 @@ class CartController extends Controller
                 $inventory->quantity = $removeQuantity;
                 $inventory->save();
 
-                $purchase_price = floatval($inventory->purchase_price);
-                $itemGrossSales = $quantityToUseInGrossProfit * $cartItem->medicine->item_price;
-                $itemCostOfSales = $quantityToUseInGrossProfit * $purchase_price;
-
-                $inventoryGrossProfit = $itemGrossSales - $itemCostOfSales;
-
-                $cartItemGrossProfit = $cartItemGrossProfit + $inventoryGrossProfit;
-                $cartItemCostOfSales = $cartItemCostOfSales + $itemCostOfSales;
-
-                $costOfSales = $costOfSales + $itemCostOfSales;
-
-                $grossProfit = $grossProfit + $inventoryGrossProfit;
-
                 if ($quantity === 0) {
                     continue;
                 }
             }
-
-            $cartItem->cost = $purchase_price;
-            $cartItem->gross_profit = $cartItemGrossProfit;
-            $cartItem->cost_of_sales = $cartItemCostOfSales;
-            $cartItem->save();
         }
 
-        $cart->gross_sales = $vatable_sales + ($vatable_sales * 0.12);
-        $cart->vatable_sales = $vatable_sales;
-        $cart->vat_amount = $vatable_sales * 0.12;
-        $cart->gross_profit = $grossProfit;
-        $cart->cash = $request->cash;
-        $cart->change = $request->cash - $cart->gross_sales;
-        $cart->payment_type = $request->payment_type;
-        $cart->cost_of_sales = $costOfSales;
-        $cart->reference_number = $this->referenceNumber($cart->id);
-        if ($request->payment_type == CartPaymentType::CASH()) $cart->is_paid = true;
+        $this->computeSales($request, $cart);
 
-        $cart->state = CartState::COMPLETED;
-
-        $cart->save();
-
-        return response()->json([
-            'message' => 'success'
-            ]);
+        return response()->json(['message' => 'success']);
     }
 
     /**
