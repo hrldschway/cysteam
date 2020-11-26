@@ -3,6 +3,14 @@
 @section('title', 'Show Cart Details')
 
 @section('content')
+<div class="card-toolbar text-right font-weight-bolder m-2 offset-md-4 d-flex justify-content-end">
+    <!--begin::Button-->
+    <a href="{{ route('reports.receiptDetail', $cart->id) }}" class="btn btn-primary font-weight-bolder no-printme m-1">
+        Open {{ $cart->is_paid && $cart->state == "Completed" ? "Receipt Details" : "Sales Invoice" }}
+    </a>
+    <!--end::Button-->
+</div>
+
 <!--begin::Card-->
 <div class="card card-custom mb-10">
     <div class="card-header flex-wrap">
@@ -230,7 +238,6 @@
                                 <td>{{ $cartItem->created_at }}</td>
                                 <td class="text-right">
                                     <a class="btn btn-primary" href="{{ route('cart.adjustment', [$cart->id, $cartItem->id]) }}">Adjustment</a>
-                                    <a class="btn btn-primary" href="">Refund</a>
                                 </td>
                             </tr>
                             @endforeach

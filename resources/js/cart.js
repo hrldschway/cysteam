@@ -23,11 +23,11 @@ $(function () {
     });
 
     $('.jquery-select2-customer').on('select2:select', function (e) {
-        addCutomer();
+        addCutomer(1);
     });
 
     $('.jquery-select2-customer').on('select2:clear', function (e) {
-        console.log('clear event');
+        addCutomer(0);
     });
 
     $(document).on('change', '#paymentType', function () {
@@ -212,6 +212,28 @@ function addToCart(__this)
     });
 }
 
+function addCutomer(attach)
+{
+    if ($('.jquery-cart-id').val().length <= 0) {
+        return;
+    }
+
+    $.ajax({
+        url: '/cart/' + $('.jquery-cart-id').val() + '/customer/' + $('.jquery-select2-customer').val(),
+        type: 'POST',
+        data: {
+            attach: attach
+        },
+        success:function() {
+            toastr.success("Customer has been attached to this basket.");
+        },
+        error: function (error) {
+            toastr.remove();
+            toastr.error("Something went wrong. Please try again.");
+        },
+    });
+}
+
 function cartItemQty(__this, qty)
 {
     var tempHtml = "";
@@ -303,25 +325,6 @@ function discount()
         error: function (error) {
             toastr.remove();
             toastr.error("Something went wrong. Please make sure your discount value is valid");
-        },
-    });
-}
-
-function addCutomer()
-{
-    if ($('.jquery-cart-id').val().length <= 0) {
-        return;
-    }
-
-    $.ajax({
-        url: '/cart/' + $('.jquery-cart-id').val() + '/customer/' + $('.jquery-select2-customer').val(),
-        type: 'POST',
-        success:function() {
-            toastr.success("Customer has been attached to this basket.");
-        },
-        error: function (error) {
-            toastr.remove();
-            toastr.error("Something went wrong. Please try again.");
         },
     });
 }
