@@ -18,7 +18,7 @@
                         <label for="cash" class="col-md-4 col-form-label text-md-right">Payable Amount:</label>
 
                         <div class="col-md-4 col-form-label">
-                            {{ $cart->gross_sales }}
+                            {{ $cart->total_sales }}
                         </div>
                     </div>
 
