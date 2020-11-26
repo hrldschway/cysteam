@@ -16,8 +16,8 @@ class LotController extends Controller
     public function index(Request $request)
     {
         // Get all lots.
-        $lots = Lot::searchLots($request->get('searchLot'))->paginate(15);
-
+        $lots = Lot::searchLots($request->get('searchLot'))->orderBy('expiration_date')->paginate(15);
+        // dd($lots);
         $lots->appends(['searchLot' => $request->get('searchLot')]);
 
         return view('lot.index', compact('lots'));
