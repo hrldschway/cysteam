@@ -306,7 +306,7 @@ class CartController extends Controller
             return back()->with('error','Reference number "'.$request->reference_number.'" dos not exist.');
         }
 
-        return redirect()->route('cart.details', $cart->id);
+        return redirect()->route('reports.receiptDetail', $cart->id);
     }
 
     public function details(Cart $cart)
