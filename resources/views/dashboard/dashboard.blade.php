@@ -135,37 +135,46 @@
             <!--begin::Header-->
             <div class="card-header border-0">
                 <h3 class="card-title font-weight-bolder text-dark">Notifications</h3>
+                <div class="card-header border-0">
+                    <a href="{{ route('lots.index') }}">
+                        See All
+                    </a>
+                </div>
             </div>
+            
             <!--end::Header-->
 
-            @foreach ($inventories as $inventory)
+            @foreach ($lots as $lot)
             <!--begin::Body-->
-            <div class="card-body pt-0">
-                <!--begin::Item-->
-                <div class="mb-6">
-                    <!--begin::Content-->
-                    <div class="d-flex align-items-center flex-grow-1">
-                        <div class="d-flex align-items-center w-100">
-                            <!--begin::Info-->
-                            <i class="fa fa-genderless text-warning icon-xl mr-4"></i>
-                            <div class="d-flex flex-column py-2 w-100">
-                                <span class="text-dark-75 font-weight-bold font-size-lg mb-1">
-                                    {{ $inventory->medicine->name }}
+                <div class="card-body pt-0">
+                    <!--begin::Item-->
+                    <div class="mb-6">
+                        <!--begin::Content-->
+                        <div class="d-flex align-items-center flex-grow-1">
+                            <div class="d-flex align-items-center w-100">
+                                <!--begin::Info-->
+                                <i class="fa fa-genderless text-warning icon-xl mr-4"></i>
+                                <div class="d-flex flex-column py-2 w-100">
+                                    <span class="text-dark-75 font-weight-bold font-size-lg mb-1">
+                                        {{ $lot->lot_number }}
+                                    </span>
+                                    <span class="text-muted font-weight-bold">
+                                            Expiration in {{ number_format(Carbon\Carbon::parse($lot->expiration_date)->diffInDays(Carbon\Carbon::now())) }} days.
+                                    </span>
+                                </div>
+                                <span class="label label-lg label-inline w-50 font-weight-bold py-4">
+                                    <a href="{{ route('lots.show', $lot->id) }}" class="button">
+                                        Lot Details
+                                    </a>
                                 </span>
-                                <span class="text-muted font-weight-bold">
-                                    {{ number_format(Carbon\Carbon::parse($inventory->lots->first()->expiration_date)->diffInDays(Carbon\Carbon::now())) }} days.
-                                </span>
+                                <!--end::Info-->
                             </div>
-                            <span class="label label-lg label-danger label-inline w-50 font-weight-bold py-4">
-                                Low Stock
-                            </span>
+                            <!--end::Section-->
                         </div>
-                        <!--end::Section-->
+                        <!--end::Content-->
                     </div>
-                    <!--end::Content-->
+                    <!--end::Item-->
                 </div>
-                <!--end::Item-->
-            </div>
             <!--end: Card Body-->
             @endforeach
         </div>
