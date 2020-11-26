@@ -54,7 +54,7 @@
                         <thead>
                             <tr>
                                 <th>Employee Name</th>
-                                <th>Gross Sales</th>
+                                <th>Total Sales</th>
                                 <th>Vatable Sales</th>
                                 <th>VAT Amount</th>
                                 <th>Gross Profit</th>
@@ -66,7 +66,7 @@
                             @foreach ($users as $user)
                             <tr>
                                 <td>{{ $user->name }}</td>
-                                <td>@money($user->carts()->filterByDate($filter)->sum('gross_sales'), 'PHP')</td>
+                                <td>@money($user->carts()->filterByDate($filter)->sum('total_sales'), 'PHP')</td>
                                 <td>@money($user->carts()->filterByDate($filter)->sum('vatable_sales'), 'PHP')</td>
                                 <td>@money($user->carts()->filterByDate($filter)->sum('vat_amount'), 'PHP')</td>
                                 <td>@money($user->carts()->filterByDate($filter)->sum('gross_profit'), 'PHP')</td>
