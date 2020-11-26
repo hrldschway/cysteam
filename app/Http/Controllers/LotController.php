@@ -54,9 +54,13 @@ class LotController extends Controller
      * @param  \App\Models\Lot  $lot
      * @return \Illuminate\Http\Response
      */
-    public function show(Lot $lot)
+    public function show(Lot $lot, Request $request)
     {
-        return view('lot.show', compact('lot'));
+        $inventories = $lot->inventories($request->get('searchInventory'))->paginate(15);
+
+        $inventories->appends(['searchInventory' => $request->get('searchInventory')]);
+
+        return view('lot.show', compact('lot', 'inventories'));
     }
 
     /**
