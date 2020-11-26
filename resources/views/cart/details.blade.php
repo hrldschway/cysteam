@@ -32,7 +32,7 @@
                                     <span class="text-muted">Reference Number</span>
                                 </td>
                                 <td>
-                                    {{ $cart->reference_number }} 
+                                    {{ $cart->reference_number }}
                                 </td>
                             </tr>
 
@@ -54,7 +54,7 @@
                                 <td>
                                     @if($cart->customer)
                                     <a href="{{ route('customers.show', $cart->customer->id) }}">
-                                        {{ $cart->customer->company }} 
+                                        {{ $cart->customer->company }}
                                     </a>
                                     @endif
                                 </td>
@@ -65,7 +65,7 @@
                                     <span class="text-muted">Payment Type</span>
                                 </td>
                                 <td>
-                                    {{ $cart->payment_type }} 
+                                    {{ $cart->payment_type }}
                                 </td>
                             </tr>
 
@@ -74,7 +74,7 @@
                                     <span class="text-muted">Cash</span>
                                 </td>
                                 <td>
-                                    {{ $cart->cash }} 
+                                    @money($cart->cash ?? 0, 'PHP')
                                 </td>
                             </tr>
 
@@ -83,7 +83,7 @@
                                     <span class="text-muted">Change</span>
                                 </td>
                                 <td>
-                                    {{ $cart->change }} 
+                                    @money($cart->change ?? 0, 'PHP')
                                 </td>
                             </tr>
 
@@ -92,18 +92,19 @@
                                     <span class="text-muted">Discount</span>
                                 </td>
                                 <td>
-                                    {{ $cart->discount }} 
+                                    @money($cart->discount ?? 0, 'PHP')
                                 </td>
                             </tr>
 
                             <tr>
                                 <td style="width: 25%;">
-                                    <span class="text-muted">Gross Sales</span>
+                                    <span class="text-muted">Total Sales</span>
                                 </td>
                                 <td>
-                                    {{ $cart->gross_sales }} 
+                                    @money($cart->total_sales ?? 0, 'PHP')
                                 </td>
                             </tr>
+
                         </tbody>
                     </table>
                     <!--end: Datatable-->
@@ -114,10 +115,14 @@
                         <tbody>
                             <tr>
                                 <td style="width: 25%;">
-                                    <span class="text-muted">Vatable Sales</span>
+                                    @if(env('VATABLE'))
+                                        <span class="text-muted">Vatable Sales</span>
+                                    @else
+                                        <span class="text-muted">Gross Sales</span>
+                                    @endif
                                 </td>
                                 <td>
-                                    {{ $cart->vatable_sales }} 
+                                    @money($cart->vatable_sales, 'PHP')
                                 </td>
                             </tr>
 
@@ -126,7 +131,7 @@
                                     <span class="text-muted">Vat Amount</span>
                                 </td>
                                 <td>
-                                    {{ $cart->vat_amount }} 
+                                    @money($cart->vat_amount, 'PHP')
                                 </td>
                             </tr>
 
@@ -135,7 +140,7 @@
                                     <span class="text-muted">Gross Profit</span>
                                 </td>
                                 <td>
-                                    {{ $cart->gross_profit }} 
+                                    @money($cart->gross_profit, 'PHP')
                                 </td>
                             </tr>
 
@@ -144,7 +149,7 @@
                                     <span class="text-muted">Cost of Sales</span>
                                 </td>
                                 <td>
-                                    {{ $cart->cost_of_sales }} 
+                                    @money($cart->cost_of_sales, 'PHP')
                                 </td>
                             </tr>
 
@@ -153,7 +158,11 @@
                                     <span class="text-muted">Is Paid</span>
                                 </td>
                                 <td>
-                                    {{ $cart->is_paid }} 
+                                    @if($cart->is_paid)
+                                        <i class="la la-check text-success"></i>
+                                    @else
+                                        <i class="la la-remove text-danger"></i>
+                                    @endif
                                 </td>
                             </tr>
 
@@ -162,7 +171,7 @@
                                     <span class="text-muted">Created At</span>
                                 </td>
                                 <td>
-                                    {{ $cart->created_at }} 
+                                    {{ date('F j, Y H:i:s A', strtotime($cart->created_at)) }}
                                 </td>
                             </tr>
 
@@ -171,7 +180,7 @@
                                     <span class="text-muted">Updated At</span>
                                 </td>
                                 <td>
-                                    {{ $cart->updated_at }} 
+                                    {{ date('F j, Y H:i:s A', strtotime($cart->updated_at)) }}
                                 </td>
                             </tr>
 

@@ -115,21 +115,6 @@ class Cart extends Model
         'trucking_state' => TruckingState::class,
     ];
 
-    
-    /**
-     * Accessor for created at date attribute.
-     * 
-     * @return void
-     */
-    public function getCreatedAtAttribute($value)
-    {
-        if (!strpos(request()->route()->getName(), 'edit') !== false) {
-            return date('F j, Y', strtotime($value));
-        }
-
-        return $value;
-    }
-
     /**
      * Get the customer that owns the cart.
      *
@@ -177,7 +162,7 @@ class Cart extends Model
     {
         return $query->when(in_array($paymentType, [CartPaymentType::TRUCKING(), CartPaymentType::CREDIT()]), function($query) use($paymentType) {
             $query->wherePaymentType($paymentType);
-        })->where('payment_type', '!=', CartPaymentType::CASH())->where('gross_sales', '!=', null);
+        })->where('payment_type', '!=', CartPaymentType::CASH())->where('total_sales', '!=', null);
     }
 
     /**
@@ -219,7 +204,7 @@ class Cart extends Model
 
     /**
      * Get all of the medias for the cart.
-     * 
+     *
      * @return void
      */
     public function medias()

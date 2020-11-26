@@ -58,7 +58,7 @@
                                 <th>Date</th>
                                 <th>Employee</th>
                                 <th>Customer</th>
-                                <th>Amount</th>
+                                <th>Total Sales</th>
                                 <th>Payment Type</th>
                                 <th></th>
                             </tr>
@@ -71,7 +71,7 @@
                                 <td>{{ $cart->created_at }}</td>
                                 <td>{{ $cart->user->name }}</td>
                                 <td>{{ $cart->customer ? $cart->customer->company : "" }}</td>
-                                <td>@money($cart->gross_sales, 'PHP')</td>
+                                <td>@money($cart->total_sales, 'PHP')</td>
                                 <td>{{ $cart->payment_type }}</td>
                                 <td nowrap="">
                                     <a href="{{ route('reports.receiptDetail', $cart->id) }}" class="btn btn-sm btn-clean btn-icon" title="Edit details">
