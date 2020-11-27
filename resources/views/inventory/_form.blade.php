@@ -3,7 +3,7 @@
     <label for="medicine" class="col-md-4 col-form-label text-md-right">Medicine:</label>
 
     <div class="col-md-6 d-inline">
-        <select name="medicine_id" class="form-control" id="medicine_id">
+        <select name="medicine_id" class="form-control" id="medicine_id" @if(session()->get('active')) {{ 'disabled' }} @endif>
             @forelse ($medicines as $medicine)
                 @if(session()->get('active'))
                     <option value="{{ $medicine->id }}" {{ session()->get('active') == $medicine->id ? 'selected' : null }}>
@@ -19,13 +19,17 @@
             @endforelse
         </select>
 
+        @if(session()->get('active'))
+            <input type="hidden" value="{{ session()->get('active') }}" name="medicine_id">
+        @endif
+
         @error('medicine_id')
             <span class="invalid-feedback" role="alert">
                 <strong>{{ $message }}</strong>
             </span>
          @enderror
     </div>
-            
+
     <a href="{{ route('medicines.create', ['from' => url()->current()]) }}" class="btn-sm btn-light font-weight-bolder">
         <i class="icon-xl la la-plus"></i>
     </a>
