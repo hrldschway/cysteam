@@ -80,9 +80,9 @@ class InventoryController extends Controller
 
         $inventory->user()->associate($request->user())->save();
 
-        return (!empty($request->from))
-            ? redirect()->route('inventories.index')->withStatus('Inventory was created!')
-            : redirect()->to(route('medicines.show', $request->medicine_id))->withStatus('Inventory was added!');;
+        session()->forget('active');
+
+        return redirect()->route('inventories.show', $inventory->id)->withStatus('Inventory was created!');
     }
 
     /**
