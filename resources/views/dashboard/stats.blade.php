@@ -1,5 +1,4 @@
 <div class="row">
-
     <div class="col-xl-3">
         <!--begin::Stats Widget 29-->
         <div class="card card-custom bgi-no-repeat card-stretch gutter-b"
@@ -64,36 +63,3 @@
         <!--end::Stats Widget 29-->
     </div>
 </div>
-
-
-<canvas id="myChart" width="400" height="100"></canvas>
-
-@section('scripts')
-<script>
-var ctx = document.getElementById('myChart').getContext('2d');
-var myChart = new Chart(ctx, {
-    type: 'bar',
-    data: {
-        labels: ['Nov. 1', 'Nov. 2', 'Nov. 3', 'Nov. 4', 'Nov. 5', 'Nov. 6',
-                'Nov. 7', 'Nov. 8', 'Nov. 9', 'Nov. 10', 'Nov. 11', 'Nov. 12',
-                'Nov. 7', 'Nov. 8', 'Nov. 9', 'Nov. 10', 'Nov. 11', 'Nov. 12'],
-        datasets: [{
-            label: 'Sales',
-            data: [12, 19, 3, 5, 9, 13, 12, 22, 13, 7, 4, 17, 12, 22, 13, 7, 4, 17],
-            backgroundColor: 'rgba(75, 192, 192, 0.2)',
-            borderColor: 'rgba(75, 192, 192, 1)',
-            borderWidth: 1
-        }]
-    },
-    options: {
-        scales: {
-            yAxes: [{
-                ticks: {
-                    beginAtZero: true
-                }
-            }]
-        }
-    }
-});
-</script>
-@endsection

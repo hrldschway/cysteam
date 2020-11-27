@@ -309,10 +309,33 @@
                 {{-- Label --}}
 
                 {{-- Lots --}}
-                <li class="menu-item menu-item-submenu @route('lots.*') menu-item-active @endroute" aria-haspopup="true" data-menu-toggle="hover">
-                    <a href="{{ route('lots.index') }}" class="menu-link menu-toggle">
+                <li class="menu-item menu-item-submenu @route('lots.*') menu-item-active menu-item-open @endroute" aria-haspopup="true" data-menu-toggle="hover">
+                    <a href="javascript:;" class="menu-link menu-toggle">
                         <span class="menu-text">Lots</span>
+                        <i class="menu-arrow"></i>
                     </a>
+                    <div class="menu-submenu ">
+                        <i class="menu-arrow"></i>
+                        <ul class="menu-subnav">
+                            <li class="menu-item menu-item-submenu @route('lots.index') menu-item-active @endroute" aria-haspopup="true" data-menu-toggle="hover">
+                                <a href="{{ route('lots.index') }}" class="menu-link menu-toggle">
+                                    <i class="menu-bullet menu-bullet-line">
+                                        <span></span>
+                                    </i>
+                                    <span class="menu-text">Index</span>
+                                </a>
+                            </li>
+
+                            <li class="menu-item menu-item-submenu @route('lots.expiration') menu-item-active @endroute" aria-haspopup="true" data-menu-toggle="hover">
+                                <a href="{{ route('lots.expiration') }}" class="menu-link menu-toggle">
+                                    <i class="menu-bullet menu-bullet-line">
+                                        <span></span>
+                                    </i>
+                                    <span class="menu-text">Expiration</span>
+                                </a>
+                            </li>
+                        </ul>
+                    </div>
                 </li>
                 {{-- Lots --}}
 

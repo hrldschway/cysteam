@@ -19,6 +19,15 @@ class Lot extends Model
         'expiration_date'
     ];
 
+    protected $appends = [
+        'quantity'
+    ];
+
+    public function getQuantityAttribute()
+    {
+        return $this->inventories->sum('quantity');
+    }
+
     /**
      * Accessor for expiration date attribute.
      * 
@@ -38,9 +47,18 @@ class Lot extends Model
      * 
      * @return void
      */
-    public function inventories()
+    public function inventories($searchQuery = '')
     {
-        return $this->belongsToMany(Inventory::class)->withTimestamps();
+        return $this->belongsToMany(Inventory::class)->withTimestamps()
+            ->where(function ($query) use ($searchQuery) {
+                $query->wherePurchasePrice('cost_price', 'LIKE', '%' . $searchQuery . '%')
+                    ->orWhere('cost_price', 'LIKE', '%' . $searchQuery . '%')
+                    ->orWhere('quantity', 'LIKE', '%' . $searchQuery . '%')
+                    ->orWhere('warehouse', 'LIKE', '%' . $searchQuery . '%')
+                    ->orWhereHas('medicine', function ($query) use ($searchQuery) {
+                        $query->where('name', 'LIKE', '%' . $searchQuery . '%');
+                    });
+        });
     }
 
     /**
@@ -56,6 +74,5 @@ class Lot extends Model
             return  $query->whereLotNumber($searchQuery)
                         ->orWhere('expiration_date', $searchQuery);
         }
-        
     }
 }
