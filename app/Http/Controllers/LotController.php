@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Http\Requests\LotRequest;
 use App\Models\Lot;
 use Illuminate\Http\Request;
+use Illuminate\Support\Carbon;
 
 class LotController extends Controller
 {
@@ -17,7 +18,7 @@ class LotController extends Controller
     {
         // Get all lots.
         $lots = Lot::searchLots($request->get('searchLot'))->orderBy('expiration_date')->paginate(15);
-        // dd($lots);
+
         $lots->appends(['searchLot' => $request->get('searchLot')]);
 
         return view('lot.index', compact('lots'));
@@ -99,5 +100,20 @@ class LotController extends Controller
         $lot->delete();
 
         return redirect()->route('lots.index')->withStatus('Lot was deleted!');
+    }
+
+    /**
+     * Display a listing lots that will be expired in 30 days.
+     *
+     * @return \Illuminate\Http\Response
+     */
+    public function expiration(Request $request)
+    {
+        $lots = Lot::searchLots($request->get('searchLot'))->where('expiration_date', '>=', Carbon::now())
+                    ->whereHas('inventories')->orderBy('expiration_date')->paginate(15);
+
+        $lots->appends(['searchLot' => $request->get('searchLot')]);
+
+        return view('lot.expiration', compact('lots'));
     }
 }
