@@ -54,6 +54,35 @@
                                     {{ $lot->expiration_date }}
                                 </td>
                             </tr>
+
+                            <tr>
+                                <td style="width: 25%;">
+                                    <span class="text-muted"> Days Remaining</span>
+                                </td>
+                                <td class="text-danger">
+                                    @if (Carbon\Carbon::parse($lot->expiration_date)->lt(Carbon\Carbon::now()))
+                                        @if (Carbon\Carbon::parse($lot->expiration_date)->diffInDays(Carbon\Carbon::now()) < 7)
+                                            Expired {{ number_format(Carbon\Carbon::parse($lot->expiration_date)->diffInDays(Carbon\Carbon::now())) }} days ago
+                                        @elseif (Carbon\Carbon::parse($lot->expiration_date)->diffInDays(Carbon\Carbon::now()) < 31)
+                                            Expired {{ number_format(Carbon\Carbon::parse($lot->expiration_date)->diffInWeeks(Carbon\Carbon::now())) }} weeks ago
+                                        @elseif (Carbon\Carbon::parse($lot->expiration_date)->diffInDays(Carbon\Carbon::now()) < 365)
+                                            Expired {{ number_format(Carbon\Carbon::parse($lot->expiration_date)->diffInMonths(Carbon\Carbon::now())) }} months ago
+                                        @else
+                                            Expired {{ number_format(Carbon\Carbon::parse($lot->expiration_date)->diffInYears(Carbon\Carbon::now())) }} years ago
+                                        @endif
+                                    @else
+                                        @if (Carbon\Carbon::parse($lot->expiration_date)->diffInDays(Carbon\Carbon::now()) < 7)
+                                            Expiration in {{ number_format(Carbon\Carbon::parse($lot->expiration_date)->diffInDays(Carbon\Carbon::now())) }} days
+                                        @elseif (Carbon\Carbon::parse($lot->expiration_date)->diffInDays(Carbon\Carbon::now()) < 31)
+                                            Expiration in {{ number_format(Carbon\Carbon::parse($lot->expiration_date)->diffInWeeks(Carbon\Carbon::now())) }} weeks
+                                        @elseif (Carbon\Carbon::parse($lot->expiration_date)->diffInDays(Carbon\Carbon::now()) < 365)
+                                            Expiration in {{ number_format(Carbon\Carbon::parse($lot->expiration_date)->diffInMonths(Carbon\Carbon::now())) }} months
+                                        @else
+                                            Expiration in {{ number_format(Carbon\Carbon::parse($lot->expiration_date)->diffInYears(Carbon\Carbon::now())) }} years
+                                        @endif 
+                                    @endif
+                                </td>
+                            </tr>
                         </tbody>
 
                     </table>
