@@ -67,7 +67,7 @@
                             <thead>
                                 <tr>
                                     <th style="width: 25%;">Customer</th>
-                                    <th>Amount</th>
+                                    <th>Total Sales</th>
                                     <th>Date of Transaction</th>
                                     <th></th>
                                     <th></th>
@@ -111,7 +111,7 @@
                                             <div class="d-flex align-items-center">
                                                 <div class="ml-3">
                                                     <span class="text-dark-75 line-height-sm d-block pb-2">
-                                                        @money($cart->gross_sales, 'PHP')
+                                                        @money($cart->total_sales, 'PHP')
                                                     </span>
                                                 </div>
                                             </div>

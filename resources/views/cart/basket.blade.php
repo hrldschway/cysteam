@@ -1,6 +1,6 @@
 <div class="card card-custom gutter-b">
     <!--begin::Header-->
-    <div class="card-header border-0 pt-5">
+    <div class="card-header border-0 pt-5 pl-5">
         <h3 class="card-title align-items-start flex-column mb-2">
             <span class="card-label font-weight-bolder text-dark mb-1">Cart</span>
             <span class="text-muted mt-2 font-weight-bold font-size-sm">Basket</span>
@@ -9,23 +9,6 @@
     <!--end::Header-->
     <!--begin::Body-->
     <div class="card-body p-0">
-
-        <div class="p-5">
-            <label>Customer</label>
-            <div class="col-xs-12">
-                <select class="form-control jquery-select2-customer" name="param">
-
-                    @if (!$cart->customer_id)
-                    <option value=""></option>
-                    @endif
-
-                    @foreach ($customers as $customer)
-                        <option value="{{ $customer->id }}" @if ($customer->id == $cart->customer_id) selected @endif>{{ $customer->company }}</option>
-                    @endforeach
-                </select>
-            </div>
-        </div>
-
         @if (isset($cart))
         <input type="hidden" value="{{ $cart->id }}" class="jquery-cart-id">
         <!--begin::Shopping Cart-->
@@ -80,8 +63,15 @@
 
                     <tr>
                         <td></td>
-                        <td class="font-weight-bolder font-size-h4 text-right">Subtotal</td>
-                        <td class="font-weight-bolder font-size-h4 text-right">₱{{ number_format($subTotal + ($subTotal * 0.12), 2) }}</td>
+                        <td class="font-weight-bolder font-size-h4 text-right">Total Payable</td>
+                        <td class="font-weight-bolder font-size-h4 text-right">
+                            @if(env('VATABLE') == 1)
+                                ₱{{ number_format($subTotal + ($subTotal * 0.12), 2) }}
+                            @endif
+                            @if(env('VATABLE') == 0)
+                                ₱{{ number_format($subTotal, 2) }}
+                            @endif
+                        </td>
                         <td></td>
                     </tr>
                     <tr>

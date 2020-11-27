@@ -441,20 +441,24 @@ Route::group(['middleware' => ['auth']], function () {
      */
     Route::name('pos.')->group(function () {
         Route::get('pos', [CartController::class, 'index'])->name('index');
+        Route::post('pos/search-reference', [CartController::class, 'searchReference'])->name('searchReference');
     });
 
     Route::name('cart.')->group(function () {
         Route::get('cart/{cart}/checkout', [CartController::class, 'checkout'])->name('checkout');
         Route::post('cart/{cart}/charge', [CartController::class, 'charge'])->name('charge');
-    });
+        Route::get('cart/{cart}/details', [CartController::class, 'details'])->name('details');
+        Route::get('cart/{cart}/cartItem/{cartItem}/adjustment', [CartController::class, 'adjustment'])->name('adjustment');
+        Route::post('cart/{cart}/cartItem/{cartItem}/adjustment', [CartController::class, 'adjustItem'])->name('adjustment');
 
-    // Ajax
-    Route::post('/cart/cartItem/{cartItem}', [CartController::class, 'cartItem'])->name('cart.cartItem');
-    Route::post('/cart/basket', [CartController::class, 'updateBasket'])->name('cart.basket');
-    Route::delete('/cart/cartItem/{cartItem}', [CartController::class, 'removeItem'])->name('cart.basket');
-    Route::post('/cart/{cart}/discount', [CartController::class, 'addDiscount'])->name('cart.discount');
-    Route::post('/cart/{cart}/customer/{customer}', [CartController::class, 'addCustomer'])->name('cart.customer');
-    Route::post('/cart/{cart}/medicine/{medicine}', [CartController::class, 'addToCart'])->name('cart.addToCart');
+        // Ajax
+        Route::post('/cart/cartItem/{cartItem}', [CartController::class, 'cartItem'])->name('cartItem');
+        Route::post('/cart/basket', [CartController::class, 'updateBasket'])->name('cart.basket');
+        Route::delete('/cart/cartItem/{cartItem}', [CartController::class, 'removeItem'])->name('basket');
+        Route::post('/cart/{cart}/discount', [CartController::class, 'addDiscount'])->name('discount');
+        Route::post('/cart/{cart}/customer/{customer}', [CartController::class, 'addCustomer'])->name('customer');
+        Route::post('/cart/{cart}/medicine/{medicine}', [CartController::class, 'addToCart'])->name('addToCart');
+    });
 
     /**
      * Routes for expenses
@@ -525,6 +529,7 @@ Route::group(['middleware' => ['auth']], function () {
         Route::get('reports/receivables/{cart}/receivable-detail', [ReportController::class, 'receivableDetail'])->name('receivableDetail');
         Route::get('reports/receivables/{cart}/collect', [ReportController::class, 'collectReceivableForm'])->name('collectReceivableForm');
         Route::get('reports/discounts', [ReportController::class, 'discount'])->name('discounts');
+        Route::get('reports/taxes', [ReportController::class, 'taxes'])->name('taxes');
 
         Route::post('reports/receivables/{cart}/collect', [ReportController::class, 'collectReceivableStore'])->name('collectReceivableStore');
 

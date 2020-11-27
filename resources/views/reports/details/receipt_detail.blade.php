@@ -6,7 +6,17 @@
 
 <div class="card-toolbar text-right font-weight-bolder m-2 offset-md-4 d-flex justify-content-end">
     <!--begin::Button-->
-    <a href="{{ route('medias.show', ['carts', $cart->id]) }}" class="btn btn-primary font-weight-bolder no-printme">
+    @if(!$cart->is_paid)
+    <a href="{{ route('reports.collectReceivableStore', $cart->id) }}" class="btn btn-warning font-weight-bolder no-printme m-1">
+        Collect Payment
+    </a>
+    @endif
+
+    <a href="{{ route('cart.details', $cart->id) }}" class="btn btn-primary font-weight-bolder no-printme m-1">
+        Details
+    </a>
+
+    <a href="{{ route('medias.show', ['carts', $cart->id]) }}" class="btn btn-white font-weight-bolder no-printme m-1">
         View Documents
     </a>
     <!--end::Button-->
@@ -21,7 +31,7 @@
             <div class="row justify-content-center py-8 px-8 py-md-27 px-md-0">
                 <div class="col-md-10">
                     <div class="d-flex justify-content-between pb-10 pb-md-20 flex-column flex-md-row">
-                        <h1 class="display-4 font-weight-boldest mb-10">RECEIPT DETAILS</h1>
+                        <h1 class="display-4 font-weight-boldest mb-10">{{ $cart->is_paid && $cart->state == "Completed" ? "RECEIPT DETAILS" : "SALES INVOICE" }}</h1>
                         <div class="d-flex flex-column align-items-md-end px-0">
                             <span class=" d-flex flex-column align-items-md-end opacity-70">
                                 <span>
@@ -117,7 +127,7 @@
                                     <td>{{ $cart->payment_type }}</td>
                                     <td>Success</td>
                                     <td>{{ $cart->created_at }}</td>
-                                    <td class="text-primary font-size-h3 font-weight-boldest text-right">@money($cart->gross_sales ?? 0, 'PHP')</td>
+                                    <td class="text-primary font-size-h3 font-weight-boldest text-right">@money($cart->vatable_sales + $cart->vat_amount, 'PHP')</td>
                                 </tr>
                             </tbody>
                         </table>

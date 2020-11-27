@@ -238,10 +238,10 @@ class Medicine extends Model
                                 ->orWhere('trade_type', $searchQuery)
                                 ->orWhere('warehouse', $searchQuery)
                                 ->orWhere('state', $searchQuery);
-                        });
+                        })->orderByDesc('purchase_date');
         }
 
-        return $this->hasMany(Inventory::class);
+        return $this->hasMany(Inventory::class)->orderByDesc('purchase_date');
     }
 
     /**
@@ -321,16 +321,31 @@ class Medicine extends Model
                 });
     }
 
+    /**
+     * Get the medias of medicine.
+     *
+     * @return void
+     */
     public function medias()
     {
         return $this->morphToMany(Media::class, 'mediable');
     }
 
+    /**
+     * Get the stock adjustments of medicine.
+     *
+     * @return void
+     */
     public function stockAdjustments()
     {
         return $this->hasMany(StockAdjustment::class);
     }
 
+    /**
+     * Get the cart items of medicine.
+     *
+     * @return void
+     */
     public function cartItems()
     {
         return $this->hasMany(CartItem::class);

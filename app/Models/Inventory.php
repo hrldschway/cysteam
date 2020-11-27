@@ -173,4 +173,9 @@ class Inventory extends Model
     {
         return $this->medicine->medias();
     }
+
+    public function cartItems()
+    {
+        return $this->belongsToMany(CartItem::class)->withTimestamps();
+    }
 }

@@ -2,20 +2,24 @@
 
 namespace App\Http\Controllers;
 
-use Illuminate\Http\Request;
-use App\Enums\CartState;
+use App\Enums\CartItemState;
 use App\Enums\CartPaymentType;
-use App\Models\Label;
-use App\Models\Medicine;
+use App\Enums\CartState;
+use App\Enums\CostingMethod;
 use App\Models\Cart;
 use App\Models\CartItem;
-use Illuminate\Support\Facades\Validator;
 use App\Models\Customer;
-use App\Enums\CostingMethod;
-use Illuminate\Support\Str;
+use App\Models\Label;
+use App\Models\Medicine;
+use App\Traits\ItemAdjustmentTrait;
+use App\Traits\ComputeSaleTrait;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Validator;
 
 class CartController extends Controller
 {
+    use ItemAdjustmentTrait, ComputeSaleTrait;
+
     /**
      * Show the overview of POS.
      *
@@ -84,14 +88,7 @@ class CartController extends Controller
      */
     public function charge(Request $request, Cart $cart)
     {
-        $vatable_sales = 0;
-        $grossProfit = 0;
-        $costOfSales = 0;
         foreach ($cart->cartItems as $cartItem) {
-            $purchase_price = 0;
-
-            $vatable_sales = $vatable_sales + ($cartItem->quantity * $cartItem->medicine->item_price);
-
             if ($cartItem->medicine->costing_method == CostingMethod::FIFO) {
                 $inventories = $cartItem->medicine->inventories->sortBy('created_at');
             } else {
@@ -99,66 +96,32 @@ class CartController extends Controller
             }
 
             $quantity = $cartItem->quantity;
-            $quantityToUseInGrossProfit = 0;
-            $cartItemGrossProfit = 0;
-            $cartItemCostOfSales = 0;
+
             foreach ($inventories as $inventory) {
                 if ($inventory->quantity >= $quantity) {
+                    $cartItem->inventories()->attach($inventory, ["quantity" => $quantity]);
                     $quantityToUseInGrossProfit = $quantity;
                     $removeQuantity = $inventory->quantity - $quantity;
                     $quantity = 0;
                 } else {
+                    $cartItem->inventories()->attach($inventory, ["quantity" => $inventory->quantity]);
                     $removeQuantity = 0;
                     $quantityToUseInGrossProfit = $inventory->quantity;
                     $quantity = $quantity - $inventory->quantity;
                 }
 
-                $purchase_price = floatval($inventory->purchase_price);
-                $itemGrossSales = $quantityToUseInGrossProfit * $cartItem->medicine->item_price;
-                $itemCostOfSales = $quantityToUseInGrossProfit * $purchase_price;
-
-                $inventoryGrossProfit = $itemGrossSales - $itemCostOfSales;
-
-                $cartItemGrossProfit = $cartItemGrossProfit + $inventoryGrossProfit;
-                $cartItemCostOfSales = $cartItemCostOfSales + $itemCostOfSales;
-
-                $costOfSales = $costOfSales + $itemCostOfSales;
-
                 $inventory->quantity = $removeQuantity;
                 $inventory->save();
-
-                $grossProfit = $grossProfit + $inventoryGrossProfit;
 
                 if ($quantity === 0) {
                     continue;
                 }
             }
-
-            $cartItem->cost = $purchase_price;
-            $cartItem->gross_profit = $cartItemGrossProfit;
-            $cartItem->cost_of_sales = $cartItemCostOfSales;
-            $cartItem->save();
         }
 
+        $this->computeSales($request, $cart);
 
-        $cart->gross_sales = $vatable_sales + ($vatable_sales * 0.12);
-        $cart->vatable_sales = $vatable_sales;
-        $cart->vat_amount = $vatable_sales * 0.12;
-        $cart->cash = $request->cash;
-        $cart->change = $request->cash - $cart->gross_sales;
-        $cart->payment_type = $request->payment_type;
-        $cart->gross_profit = $grossProfit;
-        $cart->cost_of_sales = $costOfSales;
-        $cart->reference_number = $this->referenceNumber($cart->id);
-        if ($request->payment_type == CartPaymentType::CASH()) $cart->is_paid = true;
-
-        $cart->state = CartState::COMPLETED;
-
-        $cart->save();
-
-        return response()->json([
-            'message' => 'success'
-            ]);
+        return response()->json(['message' => 'success']);
     }
 
     /**
@@ -264,12 +227,74 @@ class CartController extends Controller
      * @param  \App\Models\Customer $customer
      * @return object $customer
      */
-    public function addCustomer(Cart $cart, Customer $customer)
+    public function addCustomer(Cart $cart, Customer $customer, Request $request)
     {
-        $cart->customer()->associate($customer);
+        if ($request->attach === "1") {
+            
+            $cart->customer()->associate($customer);
+
+            $cart->save();
+            return $customer;
+        }
+        
+        $cart->customer_id = null;
+
         $cart->save();
 
         return $customer;
+    }
+
+    /**
+     * Search the cart.
+     *
+     * @param  \Illuminate\Http\Request  $request
+     * @param  \App\Models\Cart $cart
+     * @return \Illuminate\Http\Response
+     */
+    public function searchReference(Request $request)
+    {
+        $cart = Cart::where('reference_number', $request->reference_number)->first();
+
+        if (!$cart) {
+            return back()->with('error','Reference number "'.$request->reference_number.'" dos not exist.');
+        }
+
+        return redirect()->route('reports.receiptDetail', $cart->id);
+    }
+
+    public function details(Cart $cart)
+    {
+        return view('cart.details', compact('cart'));
+    }
+
+    /**
+     * Search the cart.
+     *
+     * @param  \App\Models\Cart $cart
+     * @return \Illuminate\Http\Response
+     */
+    public function adjustment(Cart $cart, CartItem $cartItem)
+    {
+        $cartItemStates = array_values(CartItemState::asArray());
+        return view('cart.adjustment', compact('cart', 'cartItem', 'cartItemStates'));
+    }
+
+    /**
+     * Adjust the item from cart item and inventory models.
+     *
+     * @param  \Illuminate\Http\Request $request
+     * @param  \App\Models\Cart $cart
+     * @param  \App\Models\CartItem $cartItem
+     * @return void
+     */
+    public function adjustItem(Request $request, Cart $cart, CartItem $cartItem)
+    {
+        $this->adjust($request, $cartItem->inventories, $cartItem);
+
+        $this->computeSales($request, $cart);
+
+
+        return redirect()->route('cart.details', $cart->id)->withStatus('The items was adjusted successfully!');
     }
 
     /**
@@ -308,7 +333,7 @@ class CartController extends Controller
      * @param  int    $cartId
      * @return string $referenceNumber
      */
-    public function referenceNumber($cartId)
+    private function referenceNumber($cartId)
     {
         return date('Y-m-d') . '-' . $cartId;
     }

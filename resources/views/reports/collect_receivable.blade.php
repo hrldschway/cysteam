@@ -15,6 +15,14 @@
                     @csrf
 
                     <div class="form-group row">
+                        <label for="cash" class="col-md-4 col-form-label text-md-right">Payable Amount:</label>
+
+                        <div class="col-md-4 col-form-label">
+                            {{ $cart->total_sales }}
+                        </div>
+                    </div>
+
+                    <div class="form-group row">
                         <label for="cash" class="col-md-4 col-form-label text-md-right">Cash:</label>
 
                         <div class="col-md-6">

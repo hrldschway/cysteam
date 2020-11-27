@@ -32,6 +32,13 @@ class InventoryController extends Controller
         return view('inventory.index', compact('inventories'));
     }
 
+    /**
+     * Get inventories of specified medicine.
+     *
+     * @param  Illuminate\Http\Request $request
+     * @param  App\Models\Medicine $medicine
+     * @return void
+     */
     public function medicine(Request $request, Medicine $medicine)
     {
         $inventories = $medicine->inventories()->relatedInventoriesOfMedicine($request->get('searchInventory'))->paginate(15);
@@ -48,19 +55,14 @@ class InventoryController extends Controller
      */
     public function create()
     {
-        // Get all medicines.
         $medicines = Medicine::all('id', 'name');
 
-        // Get all inventory states.
         $inventoryStates = array_values(InventoryState::asArray());
 
-        // Get all trade types.
         $tradeTypes = array_values(TradeType::asArray());
 
-        // Get all warehouses.
         $wareHouses = array_values(Warehouse::asArray());
 
-        // Get all waybills.
         $waybills = Waybill::all('id', 'transaction_number', 'consignee');
 
         return view('inventory.create', compact('medicines', 'inventoryStates', 'tradeTypes', 'wareHouses', 'waybills'));
@@ -78,7 +80,9 @@ class InventoryController extends Controller
 
         $inventory->user()->associate($request->user())->save();
 
-        return redirect()->route('inventories.index')->withStatus('Inventory was created!');
+        session()->forget('active');
+
+        return redirect()->route('inventories.show', $inventory->id)->withStatus('Inventory was created!');
     }
 
     /**
@@ -108,19 +112,14 @@ class InventoryController extends Controller
      */
     public function edit(Inventory $inventory)
     {
-        // Get all medicines.
         $medicines = Medicine::all('id', 'name');
 
-        // Get all inventory states.
         $inventoryStates = array_values(InventoryState::asArray());
 
-        // Get all trade types.
         $tradeTypes = array_values(TradeType::asArray());
 
-        // Get all warehouses.
         $wareHouses = array_values(Warehouse::asArray());
 
-        // Get all waybills.
         $waybills = Waybill::all('id', 'transaction_number', 'consignee');
 
         return view('inventory.edit', compact('inventory', 'medicines', 'inventoryStates', 'tradeTypes', 'wareHouses', 'waybills'));
@@ -135,10 +134,8 @@ class InventoryController extends Controller
      */
     public function update(InventoryRequest $request, Inventory $inventory)
     {
-        // Fill the inventory with the validated data.
         $inventory->fill($request->validated());
 
-        // Associate the current user and medicine model then save to the database.
         $inventory->user()->associate($request->user())->save();
 
         return redirect()->route('inventories.show', compact('inventory'))->withStatus('Inventory was updated!');
@@ -165,7 +162,6 @@ class InventoryController extends Controller
      */
     public function attachWaybillForm(Inventory $inventory)
     {
-        // Get all waybills.
         $waybills = Waybill::select('id')->selectRaw("CONCAT(transaction_number, ' - ', consignee) as name")->get();
 
         if (!$waybills->count()) {
@@ -209,7 +205,7 @@ class InventoryController extends Controller
 
     /**
      * Detach the waybill to the inventory.
-     * 
+     *
      * @param Request $request
      * @param Inventory $inventory
      * @return void
@@ -237,7 +233,7 @@ class InventoryController extends Controller
 
     /**
      * Detach the shelve to the inventory.
-     * 
+     *
      * @param Request $request
      * @param Inventory $inventory
      * @return void
@@ -251,7 +247,7 @@ class InventoryController extends Controller
 
     /**
      * Show the form for attaching the lot to inventory.
-     * 
+     *
      * @param \App\Models\Inventory $inventory
      * @return void
      */
@@ -264,7 +260,7 @@ class InventoryController extends Controller
 
     /**
      * Store the attached lot to the database.
-     * 
+     *
      * @param Request $request
      * @param \App\Models\Inventory $inventory
      * @return void
@@ -278,7 +274,7 @@ class InventoryController extends Controller
 
     /**
      * Detach the lot to the inventory.
-     * 
+     *
      * @param Request $request
      * @param \App\Models\Inventory $inventory
      * @param \App\Models\Lot $lot
@@ -291,14 +287,26 @@ class InventoryController extends Controller
         return redirect()->route('inventories.show', compact('inventory'))->withStatus('Lot was detached to the inventory!');
     }
 
+    /**
+     * Get inventory valuation.
+     *
+     * @return void
+     */
     public function valuation()
     {
         $medicines = Medicine::whereHas('inventories')->get();
+
         $inventories = Inventory::all();
 
         return view('inventory.valuation', compact('medicines', 'inventories'));
     }
 
+    /**
+     * Get inventory valuation details.
+     *
+     * @param  App\Models\Medicine $medicine
+     * @return void
+     */
     public function valuationDetails(Medicine $medicine)
     {
         $medicine->inventories;

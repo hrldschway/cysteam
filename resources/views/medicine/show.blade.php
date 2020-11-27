@@ -113,7 +113,7 @@
 <!--end::Card-->
 
 {{-- Items Table --}}
-<x-items-table :items="$inventories" :modelName="'Inventory'" :columns="['medicine:name', 'purchase_price', 'cost_price', 'quantity', 'trade_type', 'warehouse', 'purchase_date', 'state']" :header="['routeText' => 'Add Inventory']"/>
+@include('medicine.inventories')
 {{-- Items Table --}}
 
 <div class="row">
@@ -127,4 +127,5 @@
         <x-items-table :items="$manufacturers" :modelName="'Manufacturer'" :columns="['name']" :header="['routeText' => 'Attach Manufacturer', 'routeName' => 'medicines.attachManufacturerForm', 'routeParameters' => $medicine->id]" :actionLinks="['show', 'destroy']" :detachParameters="[$medicine->id]"/>
     </div>
 </div>
+
 @endsection

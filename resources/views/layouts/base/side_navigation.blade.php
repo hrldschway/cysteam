@@ -120,6 +120,14 @@
                                     <span class="menu-text">Discounts</span>
                                 </a>
                             </li>
+                            <li class="menu-item menu-item-submenu @route('reports.taxes') menu-item-active @endroute" aria-haspopup="true" data-menu-toggle="hover">
+                                <a href="{{ route('reports.taxes') }}" class="menu-link menu-toggle">
+                                    <i class="menu-bullet menu-bullet-line">
+                                        <span></span>
+                                    </i>
+                                    <span class="menu-text">Taxes</span>
+                                </a>
+                            </li>
                         </ul>
                     </div>
                 </li>

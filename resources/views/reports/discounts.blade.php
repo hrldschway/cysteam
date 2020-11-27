@@ -4,6 +4,25 @@
 
 @section('content')
 
+<div class="subheader py-2 py-lg-6  subheader-solid " id="kt_subheader">
+    <div class=" container-fluid  d-flex align-items-center justify-content-between flex-wrap flex-sm-nowrap">
+        <!--begin::Info-->
+        <div class="d-flex align-items-center flex-wrap mr-2">
+
+            <!--begin::Page Title-->
+            <h5 class="text-dark font-weight-bold mt-2 mb-2 mr-5">Filter</h5>
+            <!--end::Page Title-->
+
+            <!--begin::Action-->
+            <div class="subheader-separator subheader-separator-ver mt-2 mb-2 mr-4 bg-gray-200"></div>
+
+        </div>
+        <!--end::Info-->
+
+        <x-date-filter :filter="$filter"/>
+    </div>
+</div>
+
 <div class="card card-custom mb-10">
     <div class="card-header flex-wrap">
         <div class="card-title">
@@ -46,9 +65,9 @@
                                 </tr>
                             </thead>
 
-                            <tbody>
+                            <tbody> 
                                 @foreach($customers as $customer)
-                                    @if ($customer->carts->sum('discount') > 0)
+                                    @if (!empty($customer->discount))
                                         <tr>
                                             <td>
                                                 <div class="d-flex align-items-center">
@@ -57,14 +76,14 @@
                                                     @else
                                                         <div class="symbol symbol-60 symbol-light-success">
                                                             <div class="symbol-label font-size-h5">
-                                                                {{ strToUpper(substr($customer->personnel_name, 0, 3)) }}
+                                                                {{ strToUpper(substr($customer->company, 0, 3)) }}
                                                             </div>
                                                         </div>
                                                     @endif
 
                                                     <div class="ml-3">
                                                         <span class="text-dark-75 line-height-md d-block pb-2">
-                                                            {{ $customer->personnel_name }}
+                                                            {{ $customer->company }}
                                                         </span>
                                                     </div>
                                                 </div>
@@ -84,7 +103,7 @@
                                                 <div class="d-flex align-items-center">
                                                     <div class="ml-3">
                                                         <span class="text-dark-75 line-height-sm d-block pb-2">
-                                                            {{ $customer->carts->sum('discount') }}
+                                                            {{ $customer->discount }}
                                                         </span>
                                                     </div>
                                                 </div>

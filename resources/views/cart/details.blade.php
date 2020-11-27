@@ -1,0 +1,257 @@
+@extends('layouts.admin')
+
+@section('title', 'Show Cart Details')
+
+@section('content')
+<div class="card-toolbar text-right font-weight-bolder m-2 offset-md-4 d-flex justify-content-end">
+    <!--begin::Button-->
+    <a href="{{ route('reports.receiptDetail', $cart->id) }}" class="btn btn-primary font-weight-bolder no-printme m-1">
+        Open {{ $cart->is_paid && $cart->state == "Completed" ? "Receipt Details" : "Sales Invoice" }}
+    </a>
+    <!--end::Button-->
+</div>
+
+<!--begin::Card-->
+<div class="card card-custom mb-10">
+    <div class="card-header flex-wrap">
+        <div class="card-title">
+            <h3 class="card-label">
+                Cart Details
+            </h3>
+        </div>
+    </div>
+    <div class="card-body">
+        <div class="dataTables_wrapper dt-bootstrap4 no-footer">
+            <div class="row">
+                <div class="col-md-6">
+                    <!--begin: Datatable-->
+                    <table class="table table-separate table-head-custom table-checkable dataTable no-footer dtr-inline text-left border-bottom">
+                        <tbody>
+                            <tr>
+                                <td style="width: 25%;">
+                                    <span class="text-muted">Reference Number</span>
+                                </td>
+                                <td>
+                                    {{ $cart->reference_number }}
+                                </td>
+                            </tr>
+
+                            <tr>
+                                <td style="width: 25%;">
+                                    <span class="text-muted">User</span>
+                                </td>
+                                <td>
+                                    <a href="{{ route('users.show', $cart->user->id) }}">
+                                        {{ $cart->user->name }}
+                                    </a>
+                                </td>
+                            </tr>
+
+                            <tr>
+                                <td style="width: 25%;">
+                                    <span class="text-muted">Customer</span>
+                                </td>
+                                <td>
+                                    @if($cart->customer)
+                                    <a href="{{ route('customers.show', $cart->customer->id) }}">
+                                        {{ $cart->customer->company }}
+                                    </a>
+                                    @endif
+                                </td>
+                            </tr>
+
+                            <tr>
+                                <td style="width: 25%;">
+                                    <span class="text-muted">Payment Type</span>
+                                </td>
+                                <td>
+                                    {{ $cart->payment_type }}
+                                </td>
+                            </tr>
+
+                            <tr>
+                                <td style="width: 25%;">
+                                    <span class="text-muted">Cash</span>
+                                </td>
+                                <td>
+                                    @money($cart->cash ?? 0, 'PHP')
+                                </td>
+                            </tr>
+
+                            <tr>
+                                <td style="width: 25%;">
+                                    <span class="text-muted">Change</span>
+                                </td>
+                                <td>
+                                    @money($cart->change ?? 0, 'PHP')
+                                </td>
+                            </tr>
+
+                            <tr>
+                                <td style="width: 25%;">
+                                    <span class="text-muted">Discount</span>
+                                </td>
+                                <td>
+                                    @money($cart->discount ?? 0, 'PHP')
+                                </td>
+                            </tr>
+
+                            <tr>
+                                <td style="width: 25%;">
+                                    <span class="text-muted">Total Sales</span>
+                                </td>
+                                <td>
+                                    @money($cart->total_sales ?? 0, 'PHP')
+                                </td>
+                            </tr>
+
+                        </tbody>
+                    </table>
+                    <!--end: Datatable-->
+                </div>
+                <div class="col-md-6">
+                    <!--begin: Datatable-->
+                    <table class="table table-separate table-head-custom table-checkable dataTable no-footer dtr-inline text-left border-bottom">
+                        <tbody>
+                            <tr>
+                                <td style="width: 25%;">
+                                    @if(env('VATABLE'))
+                                        <span class="text-muted">Vatable Sales</span>
+                                    @else
+                                        <span class="text-muted">Gross Sales</span>
+                                    @endif
+                                </td>
+                                <td>
+                                    @money($cart->vatable_sales, 'PHP')
+                                </td>
+                            </tr>
+
+                            <tr>
+                                <td style="width: 25%;">
+                                    <span class="text-muted">Vat Amount</span>
+                                </td>
+                                <td>
+                                    @money($cart->vat_amount, 'PHP')
+                                </td>
+                            </tr>
+
+                            <tr>
+                                <td style="width: 25%;">
+                                    <span class="text-muted">Gross Profit</span>
+                                </td>
+                                <td>
+                                    @money($cart->gross_profit, 'PHP')
+                                </td>
+                            </tr>
+
+                            <tr>
+                                <td style="width: 25%;">
+                                    <span class="text-muted">Cost of Sales</span>
+                                </td>
+                                <td>
+                                    @money($cart->cost_of_sales, 'PHP')
+                                </td>
+                            </tr>
+
+                            <tr>
+                                <td style="width: 25%;">
+                                    <span class="text-muted">Is Paid</span>
+                                </td>
+                                <td>
+                                    @if($cart->is_paid)
+                                        <i class="la la-check text-success"></i>
+                                    @else
+                                        <i class="la la-remove text-danger"></i>
+                                    @endif
+                                </td>
+                            </tr>
+
+                            <tr>
+                                <td style="width: 25%;">
+                                    <span class="text-muted">Created At</span>
+                                </td>
+                                <td>
+                                    {{ date('F j, Y H:i:s A', strtotime($cart->created_at)) }}
+                                </td>
+                            </tr>
+
+                            <tr>
+                                <td style="width: 25%;">
+                                    <span class="text-muted">Updated At</span>
+                                </td>
+                                <td>
+                                    {{ date('F j, Y H:i:s A', strtotime($cart->updated_at)) }}
+                                </td>
+                            </tr>
+
+                            <tr>
+                                <td style="width: 25%;">
+                                    <span class="text-muted"> Documents: </span>
+                                </td>
+                                <td>
+                                    <a href="#" class="btn-link"> View Supporting Documents </a>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                    <!--end: Datatable-->
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<!--end::Card-->
+
+
+<!--begin::Card-->
+<div class="card card-custom mb-10">
+    <div class="card-header flex-wrap">
+        <div class="card-title">
+            <h3 class="card-label"> Items </h3>
+        </div>
+    </div>
+    <div class="card-body">
+        <div class="dataTables_wrapper dt-bootstrap4 no-footer">
+            <div class="row">
+                <div class="col-sm-12">
+                    <!--begin: Datatable-->
+                    <table class="table table-separate table-head-custom table-checkable dataTable no-footer dtr-inline"
+                        id="kt_datatable">
+                        <thead>
+                            <tr>
+                                <th>Item</th>
+                                <th>Quantity</th>
+                                <th>Price</th>
+                                <th>Gross Profit</th>
+                                <th>Created At</th>
+                                <th></th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            @foreach($cart->cartItems as $cartItem)
+                            <tr>
+                                <td>{{ $cartItem->medicine->name }}</td>
+                                <td>{{ $cartItem->quantity }}</td>
+                                <td>{{ $cartItem->price }}</td>
+                                <td>{{ $cartItem->gross_profit }}</td>
+                                <td>{{ $cartItem->created_at }}</td>
+                                <td class="text-right">
+                                    <a class="btn btn-primary" href="{{ route('cart.adjustment', [$cart->id, $cartItem->id]) }}">Adjustment</a>
+                                </td>
+                            </tr>
+                            @endforeach
+
+                        </tbody>
+
+                    </table>
+                    <!--end: Datatable-->
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<!--end::Card-->
+
+
+@endsection

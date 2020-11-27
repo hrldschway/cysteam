@@ -1,7 +1,7 @@
 <!--begin::Footer-->
-<div class="footer bg-white py-4 d-flex flex-lg-column no-printme" id="kt_footer">
+<div class="footer bg-white py-4 d-flex flex-lg-column" id="kt_footer">
     <!--begin::Container-->
-    <div class=" container-fluid  d-flex flex-column flex-md-row align-items-center justify-content-between">
+    <div class="container-fluid  d-flex flex-column flex-md-row align-items-center justify-content-between no-printme">
         <!--begin::Copyright-->
         <div class="text-dark order-2 order-md-1">
             <span class="text-muted font-weight-bold mr-2 no-printme">2020&copy;</span>

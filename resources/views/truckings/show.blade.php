@@ -63,30 +63,41 @@
                                 </td>
                             </tr>
 
-                            <tr>
-                                <td style="width: 25%;">
-                                    <span class="text-muted"> Gross Sales</span>
-                                </td>
-                                <td>
-                                    @money($cart->gross_sales ?? 0, 'PHP')
-                                </td>
-                            </tr>
+                            @if(env('VATABLE'))
+                                <tr>
+                                    <td style="width: 25%;">
+                                        <span class="text-muted"> Vatable Sales</span>
+                                    </td>
+                                    <td>
+                                        @money($cart->vatable_sales ?? 0, 'PHP')
+                                    </td>
+                                </tr>
+
+                                <tr>
+                                    <td style="width: 25%;">
+                                        <span class="text-muted"> Vatable Amount</span>
+                                    </td>
+                                    <td>
+                                        @money($cart->vat_amount ?? 0, 'PHP')
+                                    </td>
+                                </tr>
+                            @else
+                                <tr>
+                                    <td style="width: 25%;">
+                                        <span class="text-muted"> Gross Sales</span>
+                                    </td>
+                                    <td>
+                                        @money($cart->vatable_sales ?? 0, 'PHP')
+                                    </td>
+                                </tr>
+                            @endif
 
                             <tr>
                                 <td style="width: 25%;">
-                                    <span class="text-muted"> Vatable Sales</span>
+                                    <span class="text-muted"> Total Sales</span>
                                 </td>
                                 <td>
-                                    @money($cart->vatable_sales ?? 0, 'PHP')
-                                </td>
-                            </tr>
-
-                            <tr>
-                                <td style="width: 25%;">
-                                    <span class="text-muted"> Vatable Amount</span>
-                                </td>
-                                <td>
-                                    @money($cart->vat_amount ?? 0, 'PHP')
+                                    @money($cart->total_sales ?? 0, 'PHP')
                                 </td>
                             </tr>
 
