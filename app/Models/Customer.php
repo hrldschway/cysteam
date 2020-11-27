@@ -85,10 +85,10 @@ class Customer extends Model
     {
         switch($filter) {
             case "today":
-                $query->orWhereDate('created_at', Carbon::now());
+                $query->whereDate('created_at', Carbon::now());
                 break;
             case "yesterday":
-                $query->orWhere('created_at', Carbon::yesterday());
+                $query->where('created_at', Carbon::yesterday());
                 break;
             case "last7days":
                 $query->whereDate('created_at', '>=', Carbon::now()->subDays(7));
@@ -98,15 +98,15 @@ class Customer extends Model
                       ->whereYear('created_at', Carbon::now()->year);
                 break;
             case "lastmonth":
-                $query->orWhereMonth('created_at', Carbon::now()->subMonth(1)->month)
-                      ->orWhereYear('created_at', Carbon::now()->subMonth(1)->year);
+                $query->whereMonth('created_at', Carbon::now()->subMonth(1)->month)
+                      ->whereYear('created_at', Carbon::now()->subMonth(1)->year);
                 break;
             case "range":
                 $query->whereDate('created_at', '>=' , request()->start)
                       ->whereDate('created_at', '<=' , request()->end);
                 break;
             default:
-                $query->orWhereDate('created_at', Carbon::now());
+                $query->whereDate('created_at', Carbon::now());
                 break;
         }
     }
