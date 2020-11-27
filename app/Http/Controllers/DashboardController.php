@@ -71,8 +71,7 @@ class DashboardController extends Controller
                 })->orderByDesc('cart_items_count')->take(5)->get();
                 break;
         }
-
-
+        
         $lots = Lot::where('expiration_date', '>=', Carbon::now())
                     ->whereHas('inventories')->orderBy('expiration_date')->take(5)->get();
 
