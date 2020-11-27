@@ -134,49 +134,53 @@
         <div class="card card-custom  card-stretch gutter-b">
             <!--begin::Header-->
             <div class="card-header border-0">
-                <h3 class="card-title font-weight-bolder text-dark">Notifications</h3>
+                <h3 class="card-title font-weight-bolder text-dark">Expiry Watcher</h3>
                 <div class="card-header border-0">
-                    <a href="{{ route('lots.index') }}">
+                    <a href="{{ route('lots.expiration') }}">
                         See All
                     </a>
                 </div>
             </div>
-            
             <!--end::Header-->
 
-            @foreach ($lots as $lot)
             <!--begin::Body-->
-                <div class="card-body pt-0">
-                    <!--begin::Item-->
-                    <div class="mb-6">
-                        <!--begin::Content-->
-                        <div class="d-flex align-items-center flex-grow-1">
-                            <div class="d-flex align-items-center w-100">
-                                <!--begin::Info-->
-                                <i class="fa fa-genderless text-warning icon-xl mr-4"></i>
-                                <div class="d-flex flex-column py-2 w-100">
-                                    <span class="text-dark-75 font-weight-bold font-size-lg mb-1">
-                                        {{ $lot->lot_number }}
-                                    </span>
-                                    <span class="text-muted font-weight-bold">
-                                            Expiration in {{ number_format(Carbon\Carbon::parse($lot->expiration_date)->diffInDays(Carbon\Carbon::now())) }} days.
-                                    </span>
+            @foreach ($lots as $lot)
+                @if (Carbon\Carbon::parse($lot->expiration_date)->lt(Carbon\Carbon::now()->addMonths(6)))
+                        <div class="card-body pt-0">
+                            <!--begin::Item-->
+                            <div class="mb-6">
+                                <!--begin::Content-->
+                                <div class="d-flex align-items-center flex-grow-1">
+                                    <div class="d-flex align-items-center w-100">
+                                        <!--begin::Info-->
+                                        <i class="fa fa-genderless text-warning icon-xl mr-4"></i>
+                                        <div class="d-flex flex-column py-2 w-100">
+                                            <span class="text-dark-75 font-weight-bold font-size-lg mb-1">
+                                                {{ $lot->lot_number }}
+                                            </span>
+                                            <span class="text-danger font-weight-bold">
+                                                    Expiration in {{ number_format(Carbon\Carbon::parse($lot->expiration_date)->diffInDays(Carbon\Carbon::now())) }} days.
+                                            </span>
+                                            <span class="text-muted font-weight-bold font-size-md mb-1">
+                                                Quantity: {{ $lot->quantity }}
+                                            </span>
+                                        </div>
+                                        <span>
+                                            <a href="{{ route('lots.show', $lot->id) }}" class="btn btn-sm btn-clean btn-icon"> 
+                                                <i class="la la-eye"></i>
+                                            </a>
+                                        </span>
+                                        <!--end::Info-->
+                                    </div>
+                                    <!--end::Section-->
                                 </div>
-                                <span class="label label-lg label-inline w-50 font-weight-bold py-4">
-                                    <a href="{{ route('lots.show', $lot->id) }}" class="button">
-                                        Lot Details
-                                    </a>
-                                </span>
-                                <!--end::Info-->
+                                <!--end::Content-->
                             </div>
-                            <!--end::Section-->
+                            <!--end::Item-->
                         </div>
-                        <!--end::Content-->
-                    </div>
-                    <!--end::Item-->
-                </div>
-            <!--end: Card Body-->
+                @endif
             @endforeach
+            <!--end: Card Body-->
         </div>
         <!--end: Card-->
         <!--end: List Widget 10-->
