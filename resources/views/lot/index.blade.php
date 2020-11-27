@@ -73,9 +73,28 @@
                                         </td>
                                         <td>
                                             <div class="ml-3">
-                                                <span class="text-dark-75 line-height-sm d-block pb-2">
-                                                    {{-- {{ dd($lot->expiration_date < Carbon\Carbon::now()) }}
-                                                    Expiration in {{ number_format(Carbon\Carbon::parse($lot->expiration_date)->diffInDays(Carbon\Carbon::now())) }} days. --}}
+                                                <span class="text-danger line-height-sm d-block pb-2">
+                                                    @if (Carbon\Carbon::parse($lot->expiration_date)->lt(Carbon\Carbon::now()))
+                                                        @if (Carbon\Carbon::parse($lot->expiration_date)->diffInDays(Carbon\Carbon::now()) < 7)
+                                                            Expired {{ number_format(Carbon\Carbon::parse($lot->expiration_date)->diffInDays(Carbon\Carbon::now())) }} days ago
+                                                        @elseif (Carbon\Carbon::parse($lot->expiration_date)->diffInDays(Carbon\Carbon::now()) < 31)
+                                                            Expired {{ number_format(Carbon\Carbon::parse($lot->expiration_date)->diffInWeeks(Carbon\Carbon::now())) }} weeks ago
+                                                        @elseif (Carbon\Carbon::parse($lot->expiration_date)->diffInDays(Carbon\Carbon::now()) < 365)
+                                                            Expired {{ number_format(Carbon\Carbon::parse($lot->expiration_date)->diffInMonths(Carbon\Carbon::now())) }} months ago
+                                                        @else
+                                                            Expired {{ number_format(Carbon\Carbon::parse($lot->expiration_date)->diffInYears(Carbon\Carbon::now())) }} years ago
+                                                        @endif
+                                                    @else
+                                                        @if (Carbon\Carbon::parse($lot->expiration_date)->diffInDays(Carbon\Carbon::now()) < 7)
+                                                            Expiration in {{ number_format(Carbon\Carbon::parse($lot->expiration_date)->diffInDays(Carbon\Carbon::now())) }} days
+                                                        @elseif (Carbon\Carbon::parse($lot->expiration_date)->diffInDays(Carbon\Carbon::now()) < 31)
+                                                            Expiration in {{ number_format(Carbon\Carbon::parse($lot->expiration_date)->diffInWeeks(Carbon\Carbon::now())) }} weeks
+                                                        @elseif (Carbon\Carbon::parse($lot->expiration_date)->diffInDays(Carbon\Carbon::now()) < 365)
+                                                            Expiration in {{ number_format(Carbon\Carbon::parse($lot->expiration_date)->diffInMonths(Carbon\Carbon::now())) }} months
+                                                        @else
+                                                            Expiration in {{ number_format(Carbon\Carbon::parse($lot->expiration_date)->diffInYears(Carbon\Carbon::now())) }} years
+                                                        @endif 
+                                                    @endif
                                                 </span>
                                             </div>
                                         </td>
@@ -96,55 +115,17 @@
                                                 </button>
                                             </form>
                                         </td>
-    
                                     </tr>
                                 @endforeach
                             </tbody>
                         </table>
+                        <div class="d-flex justify-content-center">
+                            {{ $lots->links() }}
+                        </div>
                     @endif
                 </div>
             </div>
         </div>
-                {{-- <table class="table table-striped text-center">
-                    <thead>
-                        <tr>
-                            <td>Item</td>
-                            <td>Cost</td>
-                            <td>Date</td>
-                            <td>Reason</td>
-                            <td>Add Stock</td>
-                            <td>Total Stocks</td>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        @foreach($stockAdjustments as $stockAdjustment)
-                        <tr>
-                            <td>{{ $stockAdjustment->inventory->medicine->name }}</td>
-                            <td>{{ $stockAdjustment->cost }}</td>
-                            <td>{{ $stockAdjustment->date }}</td>
-                            <td>{{ $stockAdjustment->reason }}</td>
-                            <td>{{ $stockAdjustment->add_stock }}</td>
-                            <td>{{ $stockAdjustment->inventory->quantity }}</td>
-                            <td>
-                                <a href="{{ route('stock_adjustments.edit', $stockAdjustment->id) }}" class="btn btn-primary">Edit</a>
-                                <a href="{{ route('stock_adjustments.show', $stockAdjustment->id) }}" class="btn btn-primary">Show</a>
-                                <form class="d-inline" action="{{ route('stock_adjustments.destroy', $stockAdjustment->id) }}" method="post">
-                                    @csrf
-                                    @method('DELETE')
-                                    <button class="btn btn-danger" type="submit">Delete</button>
-                                </form>
-                            </td>
-                        </tr>
-                        @endforeach
-                    </tbody>
-                </table>
-            @else
-                <div class="text-center">
-                    <h1>No Stock Adjustment</h1>
-                    <a class="btn btn-primary" href="{{ route('stock_adjustments.create') }}">Add Stock Adjustment</a>
-                </div>
-            @endif --}}
-
     </div>
 </div
 
