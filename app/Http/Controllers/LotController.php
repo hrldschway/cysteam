@@ -109,8 +109,11 @@ class LotController extends Controller
      */
     public function expiration(Request $request)
     {
-        $lots = Lot::searchLots($request->get('searchLot'))->where('expiration_date', '>=', Carbon::now())
-                    ->whereHas('inventories')->orderBy('expiration_date')->paginate(15);
+        $lots = Lot::searchLots($request->get('searchLot'))
+            ->where('expiration_date', '>=', Carbon::now())
+            ->whereHas('inventories')
+            ->orderBy('expiration_date')
+            ->paginate(15);
 
         $lots->appends(['searchLot' => $request->get('searchLot')]);
 

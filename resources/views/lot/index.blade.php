@@ -86,13 +86,13 @@
                                                         @endif
                                                     @else
                                                         @if (Carbon\Carbon::parse($lot->expiration_date)->diffInDays(Carbon\Carbon::now()) < 7)
-                                                            Expiration in {{ number_format(Carbon\Carbon::parse($lot->expiration_date)->diffInDays(Carbon\Carbon::now())) }} days
+                                                            Expired in {{ number_format(Carbon\Carbon::parse($lot->expiration_date)->diffInDays(Carbon\Carbon::now())) }} days
                                                         @elseif (Carbon\Carbon::parse($lot->expiration_date)->diffInDays(Carbon\Carbon::now()) < 31)
-                                                            Expiration in {{ number_format(Carbon\Carbon::parse($lot->expiration_date)->diffInWeeks(Carbon\Carbon::now())) }} weeks
+                                                            Expired in {{ number_format(Carbon\Carbon::parse($lot->expiration_date)->diffInWeeks(Carbon\Carbon::now())) }} weeks
                                                         @elseif (Carbon\Carbon::parse($lot->expiration_date)->diffInDays(Carbon\Carbon::now()) < 365)
-                                                            Expiration in {{ number_format(Carbon\Carbon::parse($lot->expiration_date)->diffInMonths(Carbon\Carbon::now())) }} months
+                                                            Expired in {{ number_format(Carbon\Carbon::parse($lot->expiration_date)->diffInMonths(Carbon\Carbon::now())) }} months
                                                         @else
-                                                            Expiration in {{ number_format(Carbon\Carbon::parse($lot->expiration_date)->diffInYears(Carbon\Carbon::now())) }} years
+                                                            Expired in {{ number_format(Carbon\Carbon::parse($lot->expiration_date)->diffInYears(Carbon\Carbon::now())) }} years
                                                         @endif 
                                                     @endif
                                                 </span>

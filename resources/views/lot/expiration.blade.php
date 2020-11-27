@@ -19,23 +19,6 @@
         </div>
     </div>
     <div class="card-body">
-        @if ($lots->isNotEmpty())
-            <div class="row justify-content-end">
-                <div class="w-100">
-                    <form action="" method="GET">
-                        <div class="form-group">
-                            <div class="input-group">
-                                <input type="text" class="form-control" name="searchLots" value="{{ request()->get('searchLots') }}" placeholder="Search for..."/>
-
-                                <div class="input-group-append">
-                                    <button class="btn btn-secondary" type="submit">Search</button>
-                                </div>
-                            </div>
-                        </div>
-                    </form>
-                </div>
-            </div>
-        @endif
         <div class="dataTables_wrapper dt-bootstrap4 no-footer">
             <div class="row">
                 <div class="col-md-12">
@@ -46,6 +29,7 @@
                                     <th>Lot Number</th>
                                     <th>Expiration Date</th>
                                     <th>Days Remaining</th>
+                                    <th>Quantity</th>
                                     <th></th>
                                 </tr>
                             </thead>
@@ -65,26 +49,19 @@
                                                     </div>
                                                 </div>
                                             </td>
+                                            <td>{{ $lot->expiration_date }}</td>
                                             <td>
-                                                <div class="ml-3">
-                                                    <span class="text-dark-75 line-height-sm d-block pb-2">
-                                                        {{ $lot->expiration_date }}
-                                                    </span>
-                                                </div>
+                                                <span class="text-danger line-height-sm d-block">
+                                                    @if (Carbon\Carbon::parse($lot->expiration_date)->diffInDays(Carbon\Carbon::now()) < 7)
+                                                        Expiration in {{ number_format(Carbon\Carbon::parse($lot->expiration_date)->diffInDays(Carbon\Carbon::now())) }} days
+                                                    @elseif (Carbon\Carbon::parse($lot->expiration_date)->diffInDays(Carbon\Carbon::now()) < 31)
+                                                        Expiration in {{ number_format(Carbon\Carbon::parse($lot->expiration_date)->diffInWeeks(Carbon\Carbon::now())) }} weeks
+                                                    @else
+                                                        Expiration in {{ number_format(Carbon\Carbon::parse($lot->expiration_date)->diffInMonths(Carbon\Carbon::now())) }} months
+                                                    @endif
+                                                </span>
                                             </td>
-                                            <td>
-                                                <div class="ml-3">
-                                                    <span class="text-danger line-height-sm d-block pb-2">
-                                                            @if (Carbon\Carbon::parse($lot->expiration_date)->diffInDays(Carbon\Carbon::now()) < 7)
-                                                                Expiration in {{ number_format(Carbon\Carbon::parse($lot->expiration_date)->diffInDays(Carbon\Carbon::now())) }} days
-                                                            @elseif (Carbon\Carbon::parse($lot->expiration_date)->diffInDays(Carbon\Carbon::now()) < 31)
-                                                                Expiration in {{ number_format(Carbon\Carbon::parse($lot->expiration_date)->diffInWeeks(Carbon\Carbon::now())) }} weeks
-                                                            @else
-                                                                Expiration in {{ number_format(Carbon\Carbon::parse($lot->expiration_date)->diffInMonths(Carbon\Carbon::now())) }} months
-                                                            @endif
-                                                    </span>
-                                                </div>
-                                            </td>
+                                            <td>{{ $lot->quantity }}</td>
                                             <td class="text-right">
                                                 <a href="{{ route('lots.show', $lot->id) }}" class="btn btn-sm btn-clean btn-icon"> 
                                                     <i class="la la-eye"></i>
