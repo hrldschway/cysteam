@@ -19,6 +19,15 @@ class Lot extends Model
         'expiration_date'
     ];
 
+    protected $appends = [
+        'quantity'
+    ];
+
+    public function getQuantityAttribute()
+    {
+        return $this->inventories->sum('quantity');
+    }
+
     /**
      * Accessor for expiration date attribute.
      * 
@@ -65,6 +74,5 @@ class Lot extends Model
             return  $query->whereLotNumber($searchQuery)
                         ->orWhere('expiration_date', $searchQuery);
         }
-        
     }
 }
