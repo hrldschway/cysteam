@@ -242,6 +242,7 @@ Route::group(['middleware' => ['auth']], function () {
      */
     Route::name('lots.')->group(function () {
         Route::get('lots', [LotController::class, 'index'])->name('index');
+        Route::get('lots/expirations', [LotController::class, 'expiration'])->name('expiration');
         Route::get('lots/create', [LotController::class, 'create'])->name('create');
         Route::get('lots/edit/{lot}', [LotController::class, 'edit'])->name('edit');
         Route::get('lots/{lot}', [LotController::class, 'show'])->name('show');
