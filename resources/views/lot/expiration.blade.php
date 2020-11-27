@@ -51,7 +51,7 @@
                             </thead>
                             <tbody>
                                 @foreach ($lots as $lot)
-                                    @if (Carbon\Carbon::parse($lot->expiration_date)->lt(Carbon\Carbon::now()->addMonths(6)))
+                                    @if (Carbon\Carbon::parse($lot->expiration_date)->lt(Carbon\Carbon::now()->addMonths(7)))
                                         <tr>
                                             <td>
                                                 <div class="d-flex align-items-center">
