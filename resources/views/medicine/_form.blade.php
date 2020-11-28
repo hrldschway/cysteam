@@ -93,3 +93,17 @@
     </div>
 </div>
 {{-- Is Prescribed --}}
+
+<div class="form-group row">
+    <label for="reorder_point" class="col-md-4 col-form-label text-md-right">Reorder Point:</label>
+
+    <div class="col-md-6">
+        <input id="reorder_point" type="text" class="form-control @error('reorder_point') is-invalid @enderror" name="reorder_point" value="{{ old('reorder_point', $medicine->reorder_point ?? null) }}" placeholder="Reorder Point" required autofocus>
+
+        @error('reorder_point')
+            <span class="invalid-feedback mr-2" role="alert">
+                <strong>{{ $message }}</strong>
+            </span>
+        @enderror
+    </div>
+</div>
