@@ -8,6 +8,7 @@ use App\Enums\CartPaymentType;
 use App\Models\Cart;
 use App\Models\CartItem;
 use App\Models\Customer;
+use App\Models\Expense;
 use App\Models\Label;
 use App\Models\Medicine;
 use Illuminate\Http\Request;
@@ -207,10 +208,21 @@ class ReportController extends Controller
         $carts = Cart::where('state', CartState::COMPLETED)
                     ->whereHas('customer', function ($query) use ($request) {
                         $query->where('company', 'LIKE', '%' . $request->searchCustomer . '%');
-                    })
-                    ->filterByDate($filter)->orderByDesc('id')->paginate(15);
+                    })->filterByDate($filter)->orderByDesc('id')->paginate(15);
                             
         return view('reports.taxes', compact('carts', 'filter'));
     }
 
+    public function expenses(Request $request)
+    {
+        $filter = $request->filter;
+
+        $expenses = Expense::whereHas('user', function ($query) use ($request) {
+                            $query->where('name', 'LIKE', '%' . $request->searchUser . '%');
+                            })->filterByDate($filter)->orderBy('date_expense')->paginate(15);
+        
+        $expenses->appends(['filter' => $request->filter, 'searchUser' => $request->searchUser]);
+
+        return view('reports.expenses', compact('filter', 'expenses'));
+    }
 }

@@ -530,6 +530,7 @@ Route::group(['middleware' => ['auth']], function () {
         Route::get('reports/receivables/{cart}/collect', [ReportController::class, 'collectReceivableForm'])->name('collectReceivableForm');
         Route::get('reports/discounts', [ReportController::class, 'discount'])->name('discounts');
         Route::get('reports/taxes', [ReportController::class, 'taxes'])->name('taxes');
+        Route::get('reports/expenses', [ReportController::class, 'expenses'])->name('expenses');
 
         Route::post('reports/receivables/{cart}/collect', [ReportController::class, 'collectReceivableStore'])->name('collectReceivableStore');
 

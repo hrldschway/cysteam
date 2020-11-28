@@ -6,6 +6,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Optix\Media\HasMedia;
 use Akaunting\Money\Money;
+use Illuminate\Support\Carbon;
 
 class Expense extends Model
 {
@@ -61,6 +62,43 @@ class Expense extends Model
         }
 
         return $value;
+    }
+
+    /**
+     * Local scope for filtering expense by date.
+     *
+     * @param object $query
+     * @param string $filter
+     * @return void
+     */
+    public function scopeFilterByDate($query, $filter = null)
+    {
+        switch($filter) {
+            case "today":
+                $query->whereDate('date_expense', Carbon::now());
+                break;
+            case "yesterday":
+                $query->whereDate('date_expense', Carbon::yesterday());
+                break;
+            case "last7days":
+                $query->whereDate('date_expense', '>=', Carbon::now()->subDays(7));
+                break;
+            case "thismonth":
+                $query->whereMonth('date_expense', Carbon::now()->month)
+                      ->whereYear('date_expense', Carbon::now()->year);
+                break;
+            case "lastmonth":
+                $query->whereMonth('date_expense', Carbon::now()->subMonth(1)->month)
+                      ->whereYear('date_expense', Carbon::now()->subMonth(1)->year);
+                break;
+            case "range":
+                $query->whereDate('date_expense', '>=' , request()->start)
+                      ->whereDate('date_expense', '<=' , request()->end);
+                break;
+            default:
+                $query->whereDate('date_expense', Carbon::now());
+                break;
+        }
     }
 
     /**
