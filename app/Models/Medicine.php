@@ -25,6 +25,7 @@ class Medicine extends Model
         'item_price',
         'costing_method',
         'is_prescribed',
+        'reorder_point'
     ];
 
     protected $attributes = [

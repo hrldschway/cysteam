@@ -92,6 +92,16 @@
                                     @endif
                                 </td>
                             </tr>
+
+                            <tr>
+                                <td style="width: 25%;">
+                                    <span class="text-muted"> Reorder Point</span>
+                                </td>
+                                <td>
+                                    {{ $medicine->reorder_point }}
+                                </td>
+                            </tr>
+
                             <tr>
                                 <td style="width: 25%;">
                                     <span class="text-muted"> Documents: </span>

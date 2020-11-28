@@ -22,6 +22,7 @@ class MedicineRequest extends FormRequest
             'item_price' => ['bail', 'required', 'numeric'],
             'costing_method' => ['required', new EnumValue(CostingMethod::class)],
             'is_prescribed' => ['nullable'],
+            'reorder_point' => ['required']
         ];
     }
 }
