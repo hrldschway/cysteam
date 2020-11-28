@@ -85,16 +85,21 @@
         </div>
     </div>
     <div class="card-body">
-        <div class="row">
-            <div class="col-md-12">
-                <div class="form-group">
-                    <div class="input-group">
-                        <input type="text" class="form-control" placeholder="Search for..."/>
-                        <div class="input-group-append">
-                            <button class="btn btn-secondary" type="button">Search</button>
+        <div class="row justify-content-end">
+            <div class="w-100">
+                <form action="" method="GET">
+                    <div class="form-group">
+                        <div class="input-group">
+                            <input type="text" class="form-control" name="searchCustomer" value="{{ request()->searchCustomer }}" placeholder="Search for..."/>
+
+                            <input type="hidden" name="filter" value="{{ $filter }}">
+
+                            <div class="input-group-append">
+                                <button class="btn btn-secondary" type="submit">Search</button>
+                            </div>
                         </div>
                     </div>
-                </div>
+                </form>
             </div>
         </div>
 
