@@ -204,7 +204,11 @@ class ReportController extends Controller
     {
         $filter = $request->filter;
 
-        $carts = Cart::where('state', CartState::COMPLETED)->filterByDate($filter)->orderByDesc('id')->paginate(15);
+        $carts = Cart::where('state', CartState::COMPLETED)
+                    ->whereHas('customer', function ($query) use ($request) {
+                        $query->where('company', 'LIKE', '%' . $request->searchCustomer . '%');
+                    })
+                    ->filterByDate($filter)->orderByDesc('id')->paginate(15);
                             
         return view('reports.taxes', compact('carts', 'filter'));
     }
