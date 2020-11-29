@@ -351,4 +351,10 @@ class Medicine extends Model
     {
         return $this->hasMany(CartItem::class);
     }
+
+    public function scopeHasInventoryQuantity($query) {
+        return $query->whereHas('inventories', function($query) {
+            $query->where('quantity', '>', 0);
+        });
+    }
 }

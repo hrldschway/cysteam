@@ -452,7 +452,6 @@ Route::group(['middleware' => ['auth']], function () {
         Route::post('cart/{cart}/cartItem/{cartItem}/adjustment', [CartController::class, 'adjustItem'])->name('adjustment');
 
         // Ajax
-        Route::post('/cart/cartItem/{cartItem}', [CartController::class, 'cartItem'])->name('cartItem');
         Route::post('/cart/basket', [CartController::class, 'updateBasket'])->name('cart.basket');
         Route::delete('/cart/cartItem/{cartItem}', [CartController::class, 'removeItem'])->name('basket');
         Route::post('/cart/{cart}/discount', [CartController::class, 'addDiscount'])->name('discount');

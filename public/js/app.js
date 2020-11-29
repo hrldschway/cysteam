@@ -19450,13 +19450,13 @@ $(function () {
 
     qty = qty - 1;
     $(this).parents('.qty-wrapper').find('.jquery-qty-input').val(qty);
-    cartItemQty($(this), qty);
+    addToCart($(this), qty, 'decrease');
   });
   $(document).on('click', '.jquery-cart-qty-increase', function () {
     var qty = $(this).parents('.qty-wrapper').find('.jquery-qty-input').val();
     qty++;
     $(this).parents('.qty-wrapper').find('.jquery-qty-input').val(qty);
-    cartItemQty($(this), qty);
+    addToCart($(this), qty, 'increase');
   });
   $(document).on('keyup', '.jquery-qty-input', function () {
     var __this = $(this);
@@ -19464,7 +19464,7 @@ $(function () {
     setTimeout(function () {
       var qty = __this.val();
 
-      cartItemQty(__this, qty);
+      addToCart(__this, qty, 'manual');
     }, 1000);
   });
   $(document).on('keyup', '.jquery-discount', function () {
@@ -19495,7 +19495,7 @@ $(function () {
   });
   $(document).on('click', '.jquery-add-to-cart', function (event) {
     event.preventDefault();
-    addToCart($(this));
+    addToCart($(this), 1, 'increase');
   });
 });
 
@@ -19567,10 +19567,14 @@ function checkout(__this) {
   }, 300);
 }
 
-function addToCart(__this) {
+function addToCart(__this, qty, state) {
   $.ajax({
     url: '/cart/' + $('.jquery-cart-id').val() + '/medicine/' + __this.data('medicine'),
     type: 'POST',
+    data: {
+      qty: qty,
+      state: state
+    },
     beforeSend: function beforeSend() {
       __this.html('<i class="spinner-border spinner-border-sm mr-2"></i>').prop("disabled", true);
     },
@@ -19611,35 +19615,6 @@ function addCutomer(attach) {
   });
 }
 
-function cartItemQty(__this, qty) {
-  var tempHtml = "";
-  $.ajax({
-    url: '/cart/cartItem/' + __this.parents('.item-wrapper').data('cartitem'),
-    type: 'POST',
-    data: {
-      qty: qty,
-      cart_id: $('.jquery-cart-id').val()
-    },
-    beforeSend: function beforeSend() {
-      if (__this.data('element') == "button") {
-        tempHtml = __this.html();
-
-        __this.html('<i class="spinner-border spinner-border-sm mr-2"></i>').prop("disabled", true);
-      }
-    },
-    success: function success() {
-      basket();
-    },
-    error: function error(_error4) {
-      if (__this.data('element') == "button") {
-        __this.html(tempHtml).prop("disabled", false);
-      }
-
-      console.log('this is the error', _error4);
-    }
-  });
-}
-
 function cartItemRemove(__this) {
   var tempHtml = "";
   $.ajax({
@@ -19656,7 +19631,7 @@ function cartItemRemove(__this) {
     complete: function complete() {
       basket();
     },
-    error: function error(_error5) {
+    error: function error(_error4) {
       toastr.error("Something went wrong. Please try again.");
     }
   });
@@ -19677,8 +19652,8 @@ function basket() {
         allowClear: true
       });
     },
-    error: function error(_error6) {
-      console.log('this is the error', _error6);
+    error: function error(_error5) {
+      console.log('this is the error', _error5);
     }
   });
 }
@@ -19698,7 +19673,7 @@ function discount() {
       toastr.remove();
       toastr.success("Discount has been added to this basket.");
     },
-    error: function error(_error7) {
+    error: function error(_error6) {
       toastr.remove();
       toastr.error("Something went wrong. Please make sure your discount value is valid");
     }

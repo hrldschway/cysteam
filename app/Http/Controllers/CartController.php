@@ -34,18 +34,16 @@ class CartController extends Controller
 
         $label = Label::all();
 
-        $medicines = Medicine::searchMedicines($request->searchMedicine, $label)->paginate(15);
+        $medicines = Medicine::hasInventoryQuantity()->searchMedicines($request->searchMedicine, $label)->paginate(15);
 
-        $basket = $this->basket($request);
+        $customers = Customer::all();
 
-        $cart = $basket['cart'];
-
-        $customers = $basket['customers'];
+        $cart = $this->basket($request);
 
         $draftCarts = Cart::where('state', CartState::DRAFT)
                     ->where('user_id', $request->user()->id)
                     ->where('customer_id', '<>', null)
-                    ->where('id', '<>', $cart->id)
+                    ->where('id', '<>', $cart['id'])
                     ->get();
 
         return view('cart.index', compact('medicines', 'cart', 'customers', 'label', 'draftCarts'));
@@ -135,37 +133,43 @@ class CartController extends Controller
     {
         $cartItem = CartItem::where('cart_id', $cart->id)->where('medicine_id', $medicine->id)->first();
 
+        $productAvailable = false;
+
         if (!$cartItem) {
             $cartItem = new CartItem;
             $cartItem->cart()->associate($cart)->medicine()->associate($medicine);
+            $cartItem->price = $medicine->item_price;
         }
 
-        $cartItem->quantity = $cartItem->quantity + 1;
-        $cartItem->price = $medicine->item_price;
-        $cartItem->save();
+        if ($request->state == 'increase') {
+            if ($medicine->inventories->sum('quantity') > $cartItem->quantity) {
+                $cartItem->quantity += 1;
+                $productAvailable = true;
+                $cartItem->save();
+            }
+        }
+
+        if ($request->state == 'decrease') {
+            if ($cartItem->quantity > 0) {
+                $cartItem->quantity -= 1;
+                $productAvailable = true;
+                $cartItem->save();
+            }
+        }
+
+        if ($request->state == 'manual') {
+            if ($medicine->inventories->sum('quantity') >= $request->qty) {
+                $cartItem->quantity = $request->qty;
+                $productAvailable = true;
+                $cartItem->save();
+            }
+        }
 
         $request->cart_id = $cart->id;
 
-        $basket = $this->basket($request);
-        $cart = $basket['cart'];
-        $customers = $basket['customers'];
+        $cart = $this->basket($request);
 
-        return view('cart.basket', compact('cart', 'customers'));
-    }
-
-    /**
-     * Cart item of cart.
-     *
-     * @param  \Illuminate\Http\Request  $request
-     * @param  \App\Models\CartItem $cartItem
-     * @return object $cartItem
-     */
-    public function cartItem(CartItem $cartItem, Request $request)
-    {
-        $cartItem->quantity = $request->qty;
-        $cartItem->save();
-
-        return $cartItem;
+        return view('cart.basket', compact('cart', 'medicine', 'productAvailable'));
     }
 
     /**
@@ -176,11 +180,9 @@ class CartController extends Controller
      */
     public function updateBasket(Request $request)
     {
-        $basket = $this->basket($request);
-        $cart = $basket['cart'];
-        $customers = $basket['customers'];
+        $cart = $this->basket($request);
 
-        return view('cart.basket', compact('cart', 'customers'));
+        return view('cart.basket', compact('cart'));
     }
 
     /**
@@ -194,11 +196,9 @@ class CartController extends Controller
     {
         $cartItem->delete();
 
-        $basket = $this->basket($request);
-        $cart = $basket['cart'];
-        $customers = $basket['customers'];
+        $cart = $this->basket($request);
 
-        return view('cart.basket', compact('cart', 'customers'));
+        return view('cart.basket', compact('cart'));
     }
 
     /**
@@ -293,7 +293,6 @@ class CartController extends Controller
 
         $this->computeSales($request, $cart);
 
-
         return redirect()->route('cart.details', $cart->id)->withStatus('The items was adjusted successfully!');
     }
 
@@ -305,15 +304,18 @@ class CartController extends Controller
      */
     private function basket($request)
     {
-        $customers = Customer::all();
-
         if ($request->cart_id) {
-            $cart = Cart::with(['cartItems.medicine'])->where('user_id', $request->user()->id)
+            $cart = Cart::with(['cartItems.medicine'])
+                ->where('user_id', $request->user()->id)
                 ->where('id', $request->cart_id)
-                ->where('state', CartState::DRAFT)->first();
+                ->where('state', CartState::DRAFT)
+                ->first();
         }else{
-            $cart = Cart::with(['cartItems.medicine'])->where('user_id', $request->user()->id)
-                ->where('customer_id', null)->first();
+            $cart = Cart::with(['cartItems.medicine'])
+                ->where('user_id', $request->user()->id)
+                ->where('customer_id', null)
+                ->where('state', CartState::DRAFT)
+                ->first();
         }
 
         if (!$cart) {
@@ -321,10 +323,7 @@ class CartController extends Controller
             $cart->user()->associate($request->user())->save();
         }
 
-        return [
-            'cart' => $cart,
-            'customers' => $customers
-        ];
+        return $cart;
     }
 
     /**

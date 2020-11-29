@@ -55,7 +55,8 @@ $(function () {
         qty = qty - 1;
 
         $(this).parents('.qty-wrapper').find('.jquery-qty-input').val(qty);
-        cartItemQty($(this), qty);
+
+        addToCart($(this), qty, 'decrease');
     });
 
     $(document).on('click', '.jquery-cart-qty-increase', function () {
@@ -65,14 +66,14 @@ $(function () {
 
         $(this).parents('.qty-wrapper').find('.jquery-qty-input').val(qty);
 
-        cartItemQty($(this), qty);
+        addToCart($(this), qty, 'increase');
     });
 
     $(document).on('keyup', '.jquery-qty-input', function () {
         var __this = $(this);
         setTimeout(function(){
             var qty = __this.val();
-            cartItemQty(__this, qty);
+            addToCart(__this, qty, 'manual');
         }, 1000);
         
     });
@@ -111,7 +112,7 @@ $(function () {
     $(document).on('click', '.jquery-add-to-cart', function (event) {
         event.preventDefault();
 
-        addToCart($(this));
+        addToCart($(this), 1, 'increase');
     });
 });
 
@@ -188,11 +189,15 @@ function checkout(__this)
     }, 300);
 }
 
-function addToCart(__this)
+function addToCart(__this, qty, state)
 {
     $.ajax({
         url: '/cart/' + $('.jquery-cart-id').val() + '/medicine/' + __this.data('medicine'),
         type: 'POST',
+        data: {
+            qty: qty,
+            state: state
+        },
         beforeSend: function(){
             __this.html('<i class="spinner-border spinner-border-sm mr-2"></i>').prop( "disabled", true );
         },
@@ -230,34 +235,6 @@ function addCutomer(attach)
         error: function (error) {
             toastr.remove();
             toastr.error("Something went wrong. Please try again.");
-        },
-    });
-}
-
-function cartItemQty(__this, qty)
-{
-    var tempHtml = "";
-    $.ajax({
-        url: '/cart/cartItem/' + __this.parents('.item-wrapper').data('cartitem'),
-        type: 'POST',
-        data: {
-            qty: qty,
-            cart_id: $('.jquery-cart-id').val()
-        },
-        beforeSend: function(){
-            if (__this.data('element') == "button") {
-                tempHtml = __this.html();
-                __this.html('<i class="spinner-border spinner-border-sm mr-2"></i>').prop( "disabled", true );
-            }
-        },
-        success:function() {
-            basket();
-        },
-        error: function (error) {
-            if (__this.data('element') == "button") {
-                __this.html(tempHtml).prop( "disabled", false );
-            }
-            console.log('this is the error', error);
         },
     });
 }
