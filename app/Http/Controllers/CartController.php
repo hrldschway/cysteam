@@ -88,9 +88,9 @@ class CartController extends Controller
     {
         foreach ($cart->cartItems as $cartItem) {
             if ($cartItem->medicine->costing_method == CostingMethod::FIFO) {
-                $inventories = $cartItem->medicine->inventories->sortBy('created_at');
+                $inventories = $cartItem->medicine->inventories->sortBy('purchase_date');
             } else {
-                $inventories = $cartItem->medicine->inventories->sortByDesc('created_at');
+                $inventories = $cartItem->medicine->inventories->sortByDesc('purchase_date');
             }
 
             $quantity = $cartItem->quantity;
@@ -98,13 +98,11 @@ class CartController extends Controller
             foreach ($inventories as $inventory) {
                 if ($inventory->quantity >= $quantity) {
                     $cartItem->inventories()->attach($inventory, ["quantity" => $quantity]);
-                    $quantityToUseInGrossProfit = $quantity;
                     $removeQuantity = $inventory->quantity - $quantity;
                     $quantity = 0;
                 } else {
                     $cartItem->inventories()->attach($inventory, ["quantity" => $inventory->quantity]);
                     $removeQuantity = 0;
-                    $quantityToUseInGrossProfit = $inventory->quantity;
                     $quantity = $quantity - $inventory->quantity;
                 }
 

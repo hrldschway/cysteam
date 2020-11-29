@@ -239,10 +239,10 @@ class Medicine extends Model
                                 ->orWhere('trade_type', $searchQuery)
                                 ->orWhere('warehouse', $searchQuery)
                                 ->orWhere('state', $searchQuery);
-                        })->orderByDesc('purchase_date');
+                        })->orderBy('purchase_date');
         }
 
-        return $this->hasMany(Inventory::class)->orderByDesc('purchase_date');
+        return $this->hasMany(Inventory::class)->orderBy('purchase_date');
     }
 
     /**
