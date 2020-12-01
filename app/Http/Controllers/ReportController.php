@@ -27,7 +27,9 @@ class ReportController extends Controller
     {
         $filter = $request->filter;
 
-        $carts = Cart::where('state', CartState::COMPLETED)->filterByDate($filter)->orderByDesc('id')->paginate(15);
+        $carts = Cart::where('state', CartState::COMPLETED)->whereHas('user', function($query) use($request) {
+                        $query->where('name', 'LIKE', '%' . $request->searchUser . "%");
+                        })->filterByDate($filter)->orderByDesc('id')->paginate(15);
 
         return view('reports.receipts', compact('carts', 'filter'));
     }
@@ -52,8 +54,9 @@ class ReportController extends Controller
     public function salesByEmployee(Request $request)
     {
         $filter = $request->filter;
-
-        $users = User::whereHas('carts')->paginate(15);
+        
+        $users = User::where('name', 'LIKE', '%' . $request->searchUser . '%')
+                    ->whereHas('carts')->filterByDate($filter)->orderBy('id')->paginate(15);
 
         return view('reports.sales_by_employee', compact('users', 'filter'));
     }
@@ -76,7 +79,10 @@ class ReportController extends Controller
             return abort(404);
         }
 
-        $carts = Cart::filterByPaymentType($paymentType)->whereIsPaid(false)->filterByDate($filter)->orderByDesc('created_at')->paginate(15);
+        $carts = Cart::filterByPaymentType($paymentType)->whereIsPaid(false)
+                ->whereHas('customer', function($query) use($request) {
+                    $query->where('company', 'LIKE' , '%' . $request->searchCustomer . '%');
+                })->filterByDate($filter)->orderByDesc('created_at')->paginate(15);
 
         return view('reports.receivables', compact('carts', 'paymentType', 'filter'));
     }
@@ -177,11 +183,11 @@ class ReportController extends Controller
     {
         $filter = $request->filter;
 
-        $items = Medicine::where('name', 'LIKE', '%' . $request->searchLabel . '%')
+        $items = Medicine::where('name', 'LIKE', '%' . $request->searchMedicine . '%')
                         ->whereHas('cartItems')
                         ->filterByDate($filter)->paginate(15);
 
-        return view('reports.sales_by_item.index', compact('items', 'filter'));
+        return view('reports.sales_by_item', compact('items', 'filter'));
     }
 
     /**
@@ -197,7 +203,7 @@ class ReportController extends Controller
         $customers = Customer::where('company', 'LIKE', '%' . $request->searchCustomer . '%')
                             ->whereHas('carts')
                             ->filterByDate($filter)->paginate(15);
-                            
+        
         return view('reports.discounts', compact('customers', 'filter'));
     }
 
@@ -220,8 +226,6 @@ class ReportController extends Controller
         $expenses = Expense::whereHas('user', function ($query) use ($request) {
                             $query->where('name', 'LIKE', '%' . $request->searchUser . '%');
                             })->filterByDate($filter)->orderBy('date_expense')->paginate(15);
-        
-        $expenses->appends(['filter' => $request->filter, 'searchUser' => $request->searchUser]);
 
         return view('reports.expenses', compact('filter', 'expenses'));
     }

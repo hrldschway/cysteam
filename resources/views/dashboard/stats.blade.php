@@ -7,8 +7,8 @@
             <div class="card-body">
                 <i class="flaticon2-analytics-2 text-success"></i>
                 <span
-                    class="card-title font-weight-bolder text-dark-75 font-size-h2 mb-0 mt-6 d-block">@money($grossSales, 'PHP')</span>
-                <span class="font-weight-bold text-muted  font-size-sm">Gross Sales</span>
+                    class="card-title font-weight-bolder text-dark-75 font-size-h2 mb-0 mt-6 d-block">@money($totalSales, 'PHP')</span>
+                <span class="font-weight-bold text-muted  font-size-sm">Total Sales</span>
             </div>
             <!--end::Body-->
         </div>

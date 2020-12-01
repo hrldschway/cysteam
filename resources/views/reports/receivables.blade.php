@@ -30,6 +30,50 @@
     </div>
 </div>
 
+<div class="row">
+    <div class="col-xl-3">
+        <!--begin::Stats Widget 29-->
+        <div class="card card-custom bgi-no-repeat card-stretch gutter-b" style="background-position: right top; background-size: 30% auto; background-image: url({{ asset('metronic/media/svg/shapes/abstract-1.svg') }})">
+            <!--begin::Body-->
+            <div class="card-body">
+                <i class="fas fa-users icon-xl text-warning"></i>
+                <span class="card-title font-weight-bolder text-dark-75 font-size-h2 mb-0 mt-6 d-block">{{ $carts->unique('customer_id')->count() }}</span>
+                <span class="font-weight-bold text-muted  font-size-sm">Customers</span>
+            </div>
+            <!--end::Body-->
+        </div>
+        <!--end::Stats Widget 29-->
+    </div>
+
+    <div class="col-xl-3">
+        <!--begin::Stats Widget 29-->
+        <div class="card card-custom bgi-no-repeat card-stretch gutter-b" style="background-position: right top; background-size: 30% auto; background-image: url({{ asset('metronic/media/svg/shapes/abstract-1.svg') }})">
+            <!--begin::Body-->
+            <div class="card-body">
+                <i class="fas fa-chart-bar icon-xl text-warning"></i>
+                <span class="card-title font-weight-bolder text-dark-75 font-size-h2 mb-0 mt-6 d-block">{{ $carts->count() }}</span>
+                <span class="font-weight-bold text-muted  font-size-sm">Transactions</span>
+            </div>
+            <!--end::Body-->
+        </div>
+        <!--end::Stats Widget 29-->
+    </div>
+
+    <div class="col-xl-3">
+        <!--begin::Stats Widget 29-->
+        <div class="card card-custom bgi-no-repeat card-stretch gutter-b" style="background-position: right top; background-size: 30% auto; background-image: url({{ asset('metronic/media/svg/shapes/abstract-1.svg') }})">
+            <!--begin::Body-->
+            <div class="card-body">
+                <i class="fas fa-university icon-xl text-warning"></i>
+                <span class="card-title font-weight-bolder text-dark-75 font-size-h2 mb-0 mt-6 d-block">@money($carts->sum('total_sales'), 'PHP')</span>
+                <span class="font-weight-bold text-muted  font-size-sm">Total Sales</span>
+            </div>
+            <!--end::Body-->
+        </div>
+        <!--end::Stats Widget 29-->
+    </div>
+</div>
+
 <div class="card card-custom mb-10">
     <div class="card-header flex-wrap">
         <div class="card-title">
@@ -45,9 +89,9 @@
                 <form action="" method="GET">
                     <div class="form-group">
                         <div class="input-group">
-                            <input type="text" class="form-control" name="searchCart" value="{{ request()->searchCart }}" placeholder="Search for..."/>
+                            <input type="text" class="form-control" name="searchCustomer" value="{{ request()->searchCustomer }}" placeholder="Search for..."/>
 
-                            <input type="hidden" name="paymentType" value="{{ $paymentType }}">
+                            <input type="hidden" name="filter" value="{{ $filter }}">
 
                             <div class="input-group-append">
                                 <button class="btn btn-secondary" type="submit">Search</button>
@@ -85,14 +129,14 @@
                                                     @else
                                                         <div class="symbol symbol-60 symbol-light-success">
                                                             <div class="symbol-label font-size-h5">
-                                                                {{ strToUpper(substr($cart->customer->personnel_name, 0, 3)) }}
+                                                                {{ strToUpper(substr($cart->customer->company, 0, 3)) }}
                                                             </div>
                                                         </div>
                                                     @endif
 
                                                     <div class="ml-3">
                                                         <span class="text-dark-75 line-height-md d-block pb-2">
-                                                            {{ $cart->customer->personnel_name }}
+                                                            {{ $cart->customer->company }}
                                                         </span>
                                                     </div>
                                                 </div>
