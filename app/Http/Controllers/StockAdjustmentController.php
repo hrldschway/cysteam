@@ -21,10 +21,10 @@ class StockAdjustmentController extends Controller
      */
     public function index(Request $request, $transaction = 'all')
     {
-        // Convert the transaction to transaction value to be compared in StockAdjustmentTransaction enum value.
+        $this->authorize('viewAny', StockAdjustment::class);
+
         $transaction = ucwords(str_replace('-', ' ', $transaction));
 
-        // Get all stock adjustment transactions.
         $stockAdjustmentTransactions = StockAdjustmentTransaction::getValues();
 
         $stockAdjustments = StockAdjustment::stockAdjustments($transaction, $request->get('searchStockAdjustment'))->paginate(15);
@@ -41,7 +41,9 @@ class StockAdjustmentController extends Controller
      */
     public function create()
     {
-        $transactions = array_values(StockAdjustmentTransaction::asArray());
+        $this->authorize('create', StockAdjustment::class);
+
+        $transactions = StockAdjustmentTransaction::getValues();
 
         $medicines = Medicine::all('id', 'name');
 
@@ -56,8 +58,12 @@ class StockAdjustmentController extends Controller
      */
     public function store(StockAdjustmentRequest $request)
     {
+        $this->authorize('create', StockAdjustment::class);
+
         $stockAdjustment = new StockAdjustment($request->validated());
+
         $medicine = $stockAdjustment->medicine;
+
         $inventories = $medicine->inventories;
 
         if ($stockAdjustment->transaction == StockAdjustmentTransaction::RETURN || $stockAdjustment->transaction == StockAdjustmentTransaction::TRUCKING) {

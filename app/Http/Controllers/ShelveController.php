@@ -11,13 +11,17 @@ use App\Traits\AttachTrait;
 class ShelveController extends Controller
 {
     use AttachTrait;
+
     /**
      * Display a listing of the resource.
      *
+     * @param  \Illuminate\Http\Request  $request
      * @return \Illuminate\Http\Response
      */
     public function index(Request $request)
     {
+        $this->authorize('viewAny', Shelve::class);
+
         $shelves = Shelve::searchShelves($request->get('searchShelve'))->paginate(15);
 
         $shelves->appends(['searchShelve' => $request->get('searchShelve')]);
@@ -31,17 +35,21 @@ class ShelveController extends Controller
      */
     public function create()
     {
+        $this->authorize('create', Shelve::class);
+
         return view('shelve.create');
     }
 
     /**
      * Store a newly created resource in storage.
      *
-     * @param  \Illuminate\Http\Request  $request
+     * @param  \App\Http\Requests\ShelveRequest  $request
      * @return \Illuminate\Http\Response
      */
     public function store(ShelveRequest $request)
     {
+        $this->authorize('create', Shelve::class);
+
         $shelve = new Shelve($request->validated());
 
         $shelve->save();
@@ -52,15 +60,18 @@ class ShelveController extends Controller
     /**
      * Display the specified resource.
      *
+     * @param  \Illuminate\Http\Request  $request
      * @param  \App\Models\Shelve  $shelve
      * @return \Illuminate\Http\Response
      */
     public function show(Request $request, Shelve $shelve)
     {
+        $this->authorize('view', $shelve);
+
         $inventories = $shelve->inventories($request->get('searchInventory'))->paginate(15);
 
         $inventories->appends(['searchInventory' => $request->get('searchInventory')]);
-        
+
         return view('shelve.show', compact('shelve', 'inventories'));
     }
 
@@ -72,6 +83,8 @@ class ShelveController extends Controller
      */
     public function edit(Shelve $shelve)
     {
+        $this->authorize('update', $shelve);
+
         return view('shelve.edit', compact('shelve'));
     }
 
@@ -84,6 +97,8 @@ class ShelveController extends Controller
      */
     public function update(ShelveRequest $request, Shelve $shelve)
     {
+        $this->authorize('update', $shelve);
+
         $shelve->fill($request->validated())->save();
 
         return redirect()->route('shelves.show', compact('shelve'))->withStatus('Shelve was updated!');
@@ -97,6 +112,8 @@ class ShelveController extends Controller
      */
     public function destroy(Shelve $shelve)
     {
+        $this->authorize('forceDelete', $shelve);
+
         $shelve->delete();
 
         return redirect()->route('shelves.index')->withStatus('Shelve was deleted!');
@@ -105,17 +122,16 @@ class ShelveController extends Controller
     /**
      * Show the form for attaching a waybill.
      *
-     * @param Shelve $inventory
-     * @return void
+     * @param  \App\Models\Shelve $inventory
+     * @return \Illuminate\Http\Response
      */
     public function attachInventoryForm(Shelve $shelve)
     {
-        // Get the inventory id and medicine name
+        $this->authorize('update', $shelve);
+
         $inventories = Inventory::inventoryWithMedicineName()->get();
 
-        if (!$inventories->count()) {
-            return redirect()->route('inventories.create')->withStatus('Create a inventory first!');
-        }
+        if ($inventories->isEmpty()) return redirect()->route('inventories.create')->withStatus('Create an inventory first!');
 
         return view('shelve.inventory', compact('shelve', 'inventories'));
     }
@@ -123,12 +139,14 @@ class ShelveController extends Controller
     /**
      * Attach the validated inventory to the database.
      *
-     * @param Request $request
-     * @param Shelve $shelve
-     * @return void
+     * @param  \Illuminate\Http\Request  $request
+     * @param  \App\Models\Shelve  $shelve
+     * @return \Illuminate\Http\Response
      */
     public function attachInventoryStore(Request $request, Shelve $shelve)
     {
+        $this->authorize('update', $shelve);
+
         $this->attach($request, $shelve, 'inventory', 'multiple');
 
         return redirect()->route('shelves.show', compact('shelve'))->withStatus('Inventory was attached to the shelve!');
@@ -136,13 +154,15 @@ class ShelveController extends Controller
 
     /**
      * Detach the inventory to the shelve.
-     * 
-     * @param Shelve $shelve
-     * @param Inventory $inventory
-     * @return void
+     *
+     * @param  \App\Models\Shelve  $shelve
+     * @param  \App\Models\Inventory  $inventory
+     * @return \Illuminate\Http\Response
      */
     public function detachInventory(Shelve $shelve, Inventory $inventory)
     {
+        $this->authorize('update', $shelve);
+
         $this->detach($shelve, $inventory);
 
         return redirect()->route('shelves.show', compact('shelve'))->withStatus('Inventory was detached to the shelve!');

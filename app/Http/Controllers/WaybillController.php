@@ -13,10 +13,13 @@ class WaybillController extends Controller
     /**
      * Display a listing of the resource.
      *
+     * @param  \Illuminate\Http\Request  $request
      * @return \Illuminate\Http\Response
      */
     public function index(Request $request)
     {
+        $this->authorize('viewAny', Waybill::class);
+
         $waybills = Waybill::searchWaybills($request->get('searchWaybill'))->paginate(15);
 
         $waybills->appends(['searchWaybill' => $request->get('searchWaybill')]);
@@ -31,6 +34,8 @@ class WaybillController extends Controller
      */
     public function create()
     {
+        $this->authorize('create', Waybill::class);
+
         $locations = array_values(EnumsWaybill::asArray());
 
         $modeOfPayments = array_values(ModeOfPayment::asArray());
@@ -46,6 +51,8 @@ class WaybillController extends Controller
      */
     public function store(WaybillRequest $request)
     {
+        $this->authorize('create', Waybill::class);
+
         $waybill = new Waybill($request->validated());
 
         $waybill->save();
@@ -56,11 +63,14 @@ class WaybillController extends Controller
     /**
      * Display the specified resource.
      *
+     * @param  \Illuminate\Http\Request  $request
      * @param  \App\Models\Waybill  $waybill
      * @return \Illuminate\Http\Response
      */
     public function show(Request $request, Waybill $waybill)
     {
+        $this->authorize('view', $waybill);
+
         $packages = $waybill->packages($request->get('searchPackage'))->paginate(15);
 
         $packages->appends(['searchPackage' => $request->get('searchPackage')]);
@@ -76,6 +86,8 @@ class WaybillController extends Controller
      */
     public function edit(Waybill $waybill)
     {
+        $this->authorize('update', $waybill);
+
         $locations = array_values(EnumsWaybill::asArray());
 
         $modeOfPayments = array_values(ModeOfPayment::asArray());
@@ -86,12 +98,14 @@ class WaybillController extends Controller
     /**
      * Update the specified resource in storage.
      *
-     * @param  \Illuminate\Http\Request  $request
+     * @param  \App\Http\Requests\WaybillRequest  $request
      * @param  \App\Models\Waybill  $waybill
      * @return \Illuminate\Http\Response
      */
     public function update(WaybillRequest $request, Waybill $waybill)
     {
+        $this->authorize('update', $waybill);
+
         $waybill->fill($request->validated())->save();
 
         return redirect()->route('waybills.show', compact('waybill'))->withStatus('Waybill was updated!');
@@ -105,6 +119,8 @@ class WaybillController extends Controller
      */
     public function destroy(Waybill $waybill)
     {
+        $this->authorize('forceDelete', $waybill);
+
         $waybill->delete();
 
         return redirect()->route('waybills.index')->withStatus('Waybill was deleted!');

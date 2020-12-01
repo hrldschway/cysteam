@@ -12,10 +12,13 @@ class ExpenseController extends Controller
     /**
      * Display a listing of the resource.
      *
+     * @param  \Illuminate\Http\Request  $request
      * @return \Illuminate\Http\Response
      */
     public function index(Request $request)
     {
+        $this->authorize('viewAny', Expense::class);
+
         $expenses = Expense::searchExpenses($request->get('searchExpense'))->paginate(15);
 
         $expenses->appends(['searchExpense' => $request->get('searchExpense')]);
@@ -30,6 +33,8 @@ class ExpenseController extends Controller
      */
     public function create()
     {
+        $this->authorize('create', Expense::class);
+
         $users = User::all('id', 'name');
 
         return view('expense.create', compact('users'));
@@ -38,11 +43,13 @@ class ExpenseController extends Controller
     /**
      * Store a newly created resource in storage.
      *
-     * @param  \Illuminate\Http\Request  $request
+     * @param  \App\Http\Requests\ExpenseRequest  $request
      * @return \Illuminate\Http\Response
      */
     public function store(ExpenseRequest $request)
     {
+        $this->authorize('create', Expense::class);
+
         $expense = new Expense($request->validated());
 
         $expense->save();
@@ -58,6 +65,8 @@ class ExpenseController extends Controller
      */
     public function show(Expense $expense)
     {
+        $this->authorize('view', $expense);
+
         return view('expense.show', compact('expense'));
     }
 
@@ -69,6 +78,8 @@ class ExpenseController extends Controller
      */
     public function edit(Expense $expense)
     {
+        $this->authorize('update', $expense);
+
         $users = User::all('id', 'name');
 
         return view('expense.edit', compact('expense', 'users'));
@@ -77,12 +88,14 @@ class ExpenseController extends Controller
     /**
      * Update the specified resource in storage.
      *
-     * @param  \Illuminate\Http\Request  $request
+     * @param  \App\Http\Requests\ExpenseRequest  $request
      * @param  \App\Models\Expense  $expense
      * @return \Illuminate\Http\Response
      */
     public function update(ExpenseRequest $request, Expense $expense)
     {
+        $this->authorize('update', $expense);
+
         $expense->fill($request->validated())->save();
 
         return redirect()->route('expenses.index')->withStatus('Expense was updated!');
@@ -96,6 +109,8 @@ class ExpenseController extends Controller
      */
     public function destroy(Expense $expense)
     {
+        $this->authorize('forceDelete', $expense);
+
         $expense->delete();
 
         return redirect()->route('expenses.index')->withStatus('Expense was deleted!');

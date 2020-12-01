@@ -3,11 +3,12 @@
 namespace App\Http\Controllers;
 
 use App\Enums\ModeOfPayment;
-use App\Http\Requests\CustomerRequest;
 use App\Models\Customer;
+use App\Models\Supplier;
 use App\Models\PurchaseOrder;
-use Illuminate\Http\Request;
+use App\Http\Requests\CustomerRequest;
 use App\Traits\AttachTrait;
+use Illuminate\Http\Request;
 
 class CustomerController extends Controller
 {
@@ -16,13 +17,17 @@ class CustomerController extends Controller
     /**
      * Display a listing of the resource.
      *
+     * @param  \Illuminate\Http\Request  $request
      * @return \Illuminate\Http\Response
      */
     public function index(Request $request)
     {
+        $this->authorize('viewAny', Customer::class);
+
         $customers = Customer::searchCustomers($request->get('searchCustomer'))->paginate(15);
-        
+
         $customers->appends(['searchCustomer' => $request->get('searchCustomer')]);
+
         return view('customer.index', compact('customers'));
     }
 
@@ -33,20 +38,25 @@ class CustomerController extends Controller
      */
     public function create()
     {
+        $this->authorize('create', Customer::class);
+
         $modes = array_values(ModeOfPayment::asArray());
-        
+
         return view('customer.create', compact('modes'));
     }
 
     /**
      * Store a newly created resource in storage.
      *
-     * @param  \Illuminate\Http\Request  $request
+     * @param  \App\Http\Requests\CustomerRequest  $request
      * @return \Illuminate\Http\Response
      */
     public function store(CustomerRequest $request)
     {
+        $this->authorize('create', Customer::class);
+
         $customer = new Customer($request->validated());
+
         $customer->save();
 
         return redirect()->route('customers.index')->withStatus('Customer was added!');
@@ -55,11 +65,14 @@ class CustomerController extends Controller
     /**
      * Display the specified resource.
      *
+     * @param  \Illuminate\Http\Request  $request
      * @param  \App\Models\Customer  $customer
      * @return \Illuminate\Http\Response
      */
     public function show(Request $request, Customer $customer)
     {
+        $this->authorize('view', $customer);
+
         return view('customer.show', compact('customer'));
     }
 
@@ -71,7 +84,10 @@ class CustomerController extends Controller
      */
     public function edit(Customer $customer)
     {
-        $modes = array_values(ModeOfPayment::asArray());
+        $this->authorize('update', $customer);
+
+        $modes = ModeOfPayment::getValues();
+
         return view('customer.edit', compact('customer', 'modes'));
     }
 
@@ -84,6 +100,8 @@ class CustomerController extends Controller
      */
     public function update(CustomerRequest $request, Customer $customer)
     {
+        $this->authorize('update', $customer);
+
         $customer->fill($request->validated())->save();
 
         return redirect()->route('customers.show', compact('customer'))->withStatus('Customer was updated!');
@@ -97,6 +115,8 @@ class CustomerController extends Controller
      */
     public function destroy(Customer $customer)
     {
+        $this->authorize('forceDelete', $customer);
+
         $customer->delete();
 
         return redirect()->route('customers.index')->withStatus('Customer was deleted!');
@@ -104,13 +124,14 @@ class CustomerController extends Controller
 
     /**
      * Show the form for attaching purchase order.
-     * 
+     *
      * @param  \App\Models\Customer  $agencyProject
      * @return \Illuminate\Http\Response
      */
     public function attachPurchaseOrderForm(Customer $customer)
     {
-        // Get all purchase order.
+        $this->authorize('update', $customer);
+
         $purchaseOrders = PurchaseOrder::all('id', 'name');
 
         return view('customer.purchase_order', compact('customer', 'purchaseOrders'));
@@ -118,13 +139,15 @@ class CustomerController extends Controller
 
     /**
      * Store the attached purchase order to the database.
-     * 
+     *
      * @param  \Illuminate\Http\Request
      * @param  \App\Models\Customer $customer
      * @return \Illuminate\Http\Response
      */
     public function attachPurchaseOrderStore(Request $request, Customer $customer)
     {
+        $this->authorize('update', $customer);
+
         $attached = $this->attach($request, $customer, 'PurchaseOrder', 'multiple');
 
         return redirect()->route('customers.show', compact('customer'))->withStatus('Purchase order was attached to the customer!');
@@ -133,16 +156,17 @@ class CustomerController extends Controller
 
     /**
      * Detach the purchase order to the supplier.
-     * 
-     * @param Illuminate\Http\Request $request
-     * @param App\Models\Supplier $supplier
-     * @param App\Models\PurchaseOrder $purchaseOrder
-     * @return void
+     *
+     * @param  \App\Models\Supplier  $supplier
+     * @param  \App\Models\PurchaseOrder  $purchaseOrder
+     * @return \Illuminate\Http\Response
      */
-    public function detachPurchaseOrder(Supplier $supplier, PurchaseOrder $purchaseOrder)
+    public function detachPurchaseOrder(Customer $customer, PurchaseOrder $purchaseOrder)
     {
-        $this->detach($supplier, $purchaseOrder);
+        $this->authorize('update', $customer);
 
-        return redirect()->route('suppliers.show', compact('supplier'))->withStatus('Purchase order was detached to the supplier!');
+        $this->detach($customer, $purchaseOrder);
+
+        return redirect()->route('customers.show', compact('customer'))->withStatus('Purchase order was detached to the customer!');
     }
 }

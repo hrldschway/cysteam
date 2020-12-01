@@ -19,12 +19,15 @@ class InventoryController extends Controller
     use AttachTrait;
 
     /**
-     * Display a listing of the resource.
+     * Display the list of inventories.
      *
+     * @param  \Illuminate\Http\Request $request
      * @return \Illuminate\Http\Response
      */
     public function index(Request $request)
     {
+        $this->authorize('viewAny', Inventory::class);
+
         $inventories = Inventory::inventoriesGroupByMedicine($request->get('searchInventory'))->paginate(15);
 
         $inventories->appends(['searchInventory' => $request->get('searchInventory')]);
@@ -33,14 +36,16 @@ class InventoryController extends Controller
     }
 
     /**
-     * Get inventories of specified medicine.
+     * Display the related inventories of specified medicine.
      *
-     * @param  Illuminate\Http\Request $request
-     * @param  App\Models\Medicine $medicine
-     * @return void
+     * @param  \Illuminate\Http\Request $request
+     * @param  \App\Models\Medicine $medicine
+     * @return \Illuminate\Http\Response
      */
     public function medicine(Request $request, Medicine $medicine)
     {
+        $this->authorize('viewAny', $medicine);
+
         $inventories = $medicine->inventories()->relatedInventoriesOfMedicine($request->get('searchInventory'))->paginate(15);
 
         $inventories->appends(['searchInventory' => $request->get('searchInventory')]);
@@ -55,6 +60,8 @@ class InventoryController extends Controller
      */
     public function create()
     {
+        $this->authorize('create', Inventory::class);
+
         $medicines = Medicine::all('id', 'name');
 
         $inventoryStates = array_values(InventoryState::asArray());
@@ -71,11 +78,13 @@ class InventoryController extends Controller
     /**
      * Store a newly created resource in storage.
      *
-     * @param  \Illuminate\Http\Request  $request
+     * @param  \App\Http\Requests\InventoryRequest $request
      * @return \Illuminate\Http\Response
      */
     public function store(InventoryRequest $request)
     {
+        $this->authorize('create', Inventory::class);
+
         $inventory = new Inventory($request->validated());
 
         $inventory->user()->associate($request->user())->save();
@@ -86,13 +95,16 @@ class InventoryController extends Controller
     }
 
     /**
-     * Display the specified resource.
+     * Display the specified inventory.
      *
-     * @param  \App\Models\Inventory  $inventory
+     * @param  \Illuminate\Http\Request $request
+     * @param  \App\Models\Inventory $inventory
      * @return \Illuminate\Http\Response
      */
     public function show(Request $request, Inventory $inventory)
     {
+        $this->authorize('view', $inventory);
+
         $waybills = $inventory->waybills;
 
         $shelves = $inventory->shelves($request->get('searchShelve'))->paginate(15);
@@ -105,13 +117,15 @@ class InventoryController extends Controller
     }
 
     /**
-     * Show the form for editing the specified resource.
+     * Show the form for editing the specified inventory.
      *
-     * @param  \App\Models\Inventory  $inventory
+     * @param  \App\Models\Inventory $inventory
      * @return \Illuminate\Http\Response
      */
     public function edit(Inventory $inventory)
     {
+        $this->authorize('update', $inventory);
+
         $medicines = Medicine::all('id', 'name');
 
         $inventoryStates = array_values(InventoryState::asArray());
@@ -128,12 +142,14 @@ class InventoryController extends Controller
     /**
      * Update the specified resource in storage.
      *
-     * @param  \Illuminate\Http\Request  $request
-     * @param  \App\Models\Inventory  $inventory
+     * @param  \App\Http\Requests\InventoryRequest $request
+     * @param  \App\Models\Inventory $inventory
      * @return \Illuminate\Http\Response
      */
     public function update(InventoryRequest $request, Inventory $inventory)
     {
+        $this->authorize('update', $inventory);
+
         $inventory->fill($request->validated());
 
         $inventory->user()->associate($request->user())->save();
@@ -149,6 +165,8 @@ class InventoryController extends Controller
      */
     public function destroy(Inventory $inventory)
     {
+        $this->authorize('forceDelete', $inventory);
+
         $inventory->delete();
 
         return redirect()->route('inventories.index')->withStatus('Inventory was deleted!');
@@ -157,16 +175,16 @@ class InventoryController extends Controller
     /**
      * Show the form for attaching a waybill.
      *
-     * @param Inventory $inventory
-     * @return void
+     * @param  \App\Models\Inventory $inventory
+     * @return \Illuminate\Http\Response
      */
     public function attachWaybillForm(Inventory $inventory)
     {
+        $this->authorize('update', $inventory);
+
         $waybills = Waybill::select('id')->selectRaw("CONCAT(transaction_number, ' - ', consignee) as name")->get();
 
-        if (!$waybills->count()) {
-            return redirect()->route('waybills.create')->withStatus('Create a waybill first!');
-        }
+        if ($waybills->isEmpty()) return redirect()->route('waybills.create')->withStatus('Create a waybill first!');
 
         return view('inventory.waybill', compact('inventory', 'waybills'));
     }
@@ -174,17 +192,16 @@ class InventoryController extends Controller
     /**
      * Show the form for attaching shelve to inventory.
      *
-     * @param Inventory $inventory
-     * @return void
+     * @param  \App\Models\Inventory $inventory
+     * @return \Illuminate\Http\Response
      */
     public function attachShelveForm(Inventory $inventory)
     {
-        // Get all shelves.
+        $this->authorize('update', $inventory);
+
         $shelves = Shelve::all('id', 'name');
 
-        if (!$shelves->count()) {
-            return redirect()->route('shelves.create')->withStatus('Create a shelve first!');
-        }
+        if ($shelves->isEmpty()) return redirect()->route('shelves.create')->withStatus('Create a shelve first!');
 
         return view('inventory.shelve', compact('inventory', 'shelves'));
     }
@@ -192,12 +209,14 @@ class InventoryController extends Controller
     /**
      * Attach the validated waybill to the database.
      *
-     * @param Request $request
-     * @param Inventory $inventory
-     * @return void
+     * @param  \Illuminate\Http\Request $request
+     * @param  \App\Models\Inventory $inventory
+     * @return \Illuminate\Http\Response
      */
     public function attachWaybillStore(Request $request, Inventory $inventory)
     {
+        $this->authorize('update', $inventory);
+
         $this->attach($request, $inventory, 'waybill', 'single');
 
         return redirect()->route(($request->submit === 'Add' ? 'inventories.show' : 'inventories.attachWaybillForm'), compact('inventory'))->withStatus('Waybill was attached to the inventory!');
@@ -206,12 +225,14 @@ class InventoryController extends Controller
     /**
      * Detach the waybill to the inventory.
      *
-     * @param Request $request
-     * @param Inventory $inventory
-     * @return void
+     * @param  \Illuminate\Http\Request $request
+     * @param  \App\Models\Inventory $inventory
+     * @return \Illuminate\Http\Response
      */
     public function detachWaybill(Inventory $inventory, Waybill $waybill)
     {
+        $this->authorize('update', $inventory);
+
         $this->detach($inventory, $waybill);
 
         return redirect()->route('inventories.show', compact('inventory'))->withStatus('Waybill was detached to the inventory!');
@@ -220,12 +241,14 @@ class InventoryController extends Controller
     /**
      * Attach the validated shelve to the database
      *
-     * @param Request $request
-     * @param \App\Models\Inventory $inventory
-     * @return void
+     * @param  \Illuminate\Http\Request $request
+     * @param  \App\Models\Inventory $inventory
+     * @return \Illuminate\Http\Response
      */
     public function attachShelveStore(Request $request, Inventory $inventory)
     {
+        $this->authorize('update', $inventory);
+
         $this->attach($request, $inventory, 'shelve', 'multiple');
 
         return redirect()->route(($request->submit === 'Add' ? 'inventories.show' : 'inventories.attachShelveForm'), compact('inventory'))->withStatus('Shelve was attached to the inventory!');
@@ -234,12 +257,14 @@ class InventoryController extends Controller
     /**
      * Detach the shelve to the inventory.
      *
-     * @param Request $request
-     * @param Inventory $inventory
-     * @return void
+     * @param  \Illuminate\Http\Request $request
+     * @param  \App\Models\Inventory $inventory
+     * @return \Illuminate\Http\Response
      */
     public function detachShelve(Inventory $inventory, Shelve $shelve)
     {
+        $this->authorize('update', $inventory);
+
         $this->detach($inventory, $shelve);
 
         return redirect()->route('inventories.show', compact('inventory'))->withStatus('Shelve was detached to the inventory!');
@@ -248,11 +273,13 @@ class InventoryController extends Controller
     /**
      * Show the form for attaching the lot to inventory.
      *
-     * @param \App\Models\Inventory $inventory
-     * @return void
+     * @param  \App\Models\Inventory $inventory
+     * @return \Illuminate\Http\Response
      */
     public function attachLotForm(Inventory $inventory)
     {
+        $this->authorize('update', $inventory);
+
         $lots = Lot::all('id', 'lot_number as name');
 
         return view('inventory.lot', compact('inventory', 'lots'));
@@ -261,12 +288,14 @@ class InventoryController extends Controller
     /**
      * Store the attached lot to the database.
      *
-     * @param Request $request
-     * @param \App\Models\Inventory $inventory
-     * @return void
+     * @param  \Illuminate\Http\Request $request
+     * @param  \App\Models\Inventory $inventory
+     * @return \Illuminate\Http\Response
      */
     public function attachLotStore(Request $request, Inventory $inventory)
     {
+        $this->authorize('update', $inventory);
+
         $this->attach($request, $inventory, 'Lot', 'single');
 
         return redirect()->route(($request->submit === 'Add' ? 'inventories.show' : 'inventories.attachLotForm'), compact('inventory'))->withStatus('Lot was attached to the inventory!');
@@ -275,25 +304,28 @@ class InventoryController extends Controller
     /**
      * Detach the lot to the inventory.
      *
-     * @param Request $request
-     * @param \App\Models\Inventory $inventory
-     * @param \App\Models\Lot $lot
-     * @return void
+     * @param  \App\Models\Inventory $inventory
+     * @param  \App\Models\Lot $lot
+     * @return \Illuminate\Http\Response
      */
     public function detachLot(Inventory $inventory, Lot $lot)
     {
+        $this->authorize('update', $inventory);
+
         $this->detach($inventory, $lot);
 
         return redirect()->route('inventories.show', compact('inventory'))->withStatus('Lot was detached to the inventory!');
     }
 
     /**
-     * Get inventory valuation.
+     * Get medicine inventories valuation.
      *
-     * @return void
+     * @return \Illuminate\Http\Response
      */
     public function valuation()
     {
+        $this->authorize('viewAny', Inventory::class);
+
         $medicines = Medicine::whereHas('inventories')->get();
 
         $inventories = Inventory::all();
@@ -302,13 +334,15 @@ class InventoryController extends Controller
     }
 
     /**
-     * Get inventory valuation details.
+     * Get the specified medicine inventories valuation details.
      *
-     * @param  App\Models\Medicine $medicine
-     * @return void
+     * @param  \App\Models\Medicine $medicine
+     * @return \Illuminate\Http\Response
      */
     public function valuationDetails(Medicine $medicine)
     {
+        $this->authorize('view', $medicine);
+
         $medicine->inventories;
 
         return view('inventory.valuation_details', compact('medicine'));

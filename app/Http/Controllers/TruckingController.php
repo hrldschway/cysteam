@@ -11,11 +11,13 @@ class TruckingController extends Controller
     /**
      * Display a listing of the truckings.
      *
-     * @param  Illuminate\Http\Request $request
+     * @param  \Illuminate\Http\Request  $request
      * @return \Illuminate\Http\Response
      */
     public function index(Request $request)
     {
+        $this->authorize('viewAny', Cart::class);
+
         $truckings = Cart::wherePaymentType(CartPaymentType::getValue('TRUCKING'))->paginate(15);
 
         $truckings->appends(['searchTrucking' => $request->searchTrucking]);
@@ -32,6 +34,8 @@ class TruckingController extends Controller
      */
     public function show(Request $request, Cart $cart)
     {
+        $this->authorize('viewTrucking', $cart);
+
         $cartItems = $cart->cartItems($request->searchCartItem)->paginate(15);
 
         $cartItems->appends(['searchCartItem' => $request->searchCartItem]);

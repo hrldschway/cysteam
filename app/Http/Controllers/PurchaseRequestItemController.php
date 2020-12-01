@@ -14,11 +14,13 @@ class PurchaseRequestItemController extends Controller
     /**
      * Show the form for creating a new resource.
      *
+     * @param  \App\Models\PurchaseRequest  $purchaseRequest
      * @return \Illuminate\Http\Response
      */
     public function create(PurchaseRequest $purchaseRequest)
     {
-        // Get all the medicines.
+        $this->authorize('update', $purchaseRequest);
+
         $medicines = Medicine::all('id', 'name');
 
         return view('purchase_request_items.create', compact('purchaseRequest', 'medicines'));
@@ -27,28 +29,32 @@ class PurchaseRequestItemController extends Controller
     /**
      * Store a newly created resource in storage.
      *
-     * @param  \Illuminate\Http\Request  $request
+     * @param  \App\Http\Requests\PurchaseRequestItemRequest  $request
+     * @param  \App\Models\PurchaseRequest  $purchaseRequest
      * @return \Illuminate\Http\Response
      */
     public function store(PurchaseRequestItemRequest $request, PurchaseRequest $purchaseRequest)
     {
+        $this->authorize('update', $purchaseRequest);
+
         $purchaseRequestItem = new PurchaseRequestItem($request->validated());
 
         $purchaseRequestItem->purchaseRequest()->associate($purchaseRequest)->save();
-        
+
         return redirect()->route('purchaseRequests.show', compact('purchaseRequest'))->withStatus('Purchase request item was updated!');
     }
 
     /**
      * Show the form for editing the specified resource.
      *
-     * @param  \app\Models\PurchaseRequest     $purchaseRequest
-     * @param  \App\Models\PurchaseRequestItem $purchaseRequesItem
+     * @param  \app\Models\PurchaseRequest  $purchaseRequest
+     * @param  \App\Models\PurchaseRequestItem  $purchaseRequesItem
      * @return \Illuminate\Http\Response
      */
     public function edit(PurchaseRequest $purchaseRequest, PurchaseRequestItem $purchaseRequestItem)
     {
-        // Get all the id and name of medicines.
+        $this->authorize('update', $purchaseRequest);
+
         $medicines = Medicine::all('id', 'name');
 
         return view('purchase_request_items.edit', compact('purchaseRequest', 'purchaseRequestItem', 'medicines'));
@@ -57,18 +63,19 @@ class PurchaseRequestItemController extends Controller
     /**
      * Update the specified resource in storage.
      *
-     * @param  \Illuminate\Http\Request  $request
-     * @param  int  $id
+     * @param  \App\Http\Requests\PurchaseRequestItemRequest  $request
+     * @param  \App\Models\PurchaseRequest  $purchaseRequest
+     * @param  \App\Models\PurchaseRequestItem  $purchaseRequestItem
      * @return \Illuminate\Http\Response
      */
     public function update(PurchaseRequestItemRequest $request, PurchaseRequest $purchaseRequest, PurchaseRequestItem $purchaseRequestItem)
     {
-        // Fill the $purchaseRequestItem with the validated data.
+        $this->authorize('update', $purchaseRequest);
+
         $purchaseRequestItem = $purchaseRequestItem->fill($request->validated());
 
-        // Associate the related purchase request and save the purchase request item to the database.
         $purchaseRequestItem->purchaseRequest()->associate($purchaseRequest)->save();
-        
+
         return redirect()->route('purchaseRequests.show', compact('purchaseRequest'))->withStatus('Purchase request item was updated!');
     }
 
@@ -81,9 +88,10 @@ class PurchaseRequestItemController extends Controller
      */
     public function destroy(PurchaseRequest $purchaseRequest, PurchaseRequestItem $purchaseRequestItem)
     {
-        // Delete the purchase request item from the database.
+        $this->authorize('update', $purchaseRequest);
+
         $purchaseRequestItem->delete();
-        
+
         return redirect()->route('purchaseRequests.show', compact('purchaseRequest'))->withStatus('Purchase request item was removed!');
     }
 }
