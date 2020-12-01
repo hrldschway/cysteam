@@ -2,8 +2,33 @@
 
 namespace App\Providers;
 
+use App\Models\Cart;
+use App\Models\Customer;
+use App\Models\Expense;
+use App\Models\Inventory;
+use App\Models\Lot;
+use App\Models\Manufacturer;
+use App\Models\Medicine;
+use App\Models\PurchaseOrder;
+use App\Models\PurchaseRequest;
+use App\Models\Shelve;
+use App\Models\StockAdjustment;
+use App\Models\Supplier;
+use App\Models\Waybill;
+use App\Policies\CartPolicy;
+use App\Policies\CustomerPolicy;
+use App\Policies\ExpensePolicy;
+use App\Policies\InventoryPolicy;
+use App\Policies\LotPolicy;
+use App\Policies\ManufacturerPolicy;
+use App\Policies\MedicinePolicy;
+use App\Policies\PurchaseOrderPolicy;
+use App\Policies\PurchaseRequestPolicy;
+use App\Policies\ShelvePolicy;
+use App\Policies\StockAdjustmentPolicy;
+use App\Policies\SupplierPolicy;
+use App\Policies\WaybillPolicy;
 use Illuminate\Foundation\Support\Providers\AuthServiceProvider as ServiceProvider;
-use Illuminate\Support\Facades\Gate;
 use Laravel\Passport\Passport;
 
 class AuthServiceProvider extends ServiceProvider
@@ -15,6 +40,19 @@ class AuthServiceProvider extends ServiceProvider
      */
     protected $policies = [
         'App\Model' => 'App\Policies\ModelPolicy',
+        Cart::class => CartPolicy::class,
+        Customer::class => CustomerPolicy::class,
+        Expense::class => ExpensePolicy::class,
+        Inventory::class => InventoryPolicy::class,
+        Lot::class => LotPolicy::class,
+        Manufacturer::class => ManufacturerPolicy::class,
+        Medicine::class => MedicinePolicy::class,
+        PurchaseOrder::class => PurchaseOrderPolicy::class,
+        PurchaseRequest::class => PurchaseRequestPolicy::class,
+        Shelve::class => ShelvePolicy::class,
+        StockAdjustment::class => StockAdjustmentPolicy::class,
+        Supplier::class => SupplierPolicy::class,
+        Waybill::class => WaybillPolicy::class,
     ];
 
     /**
