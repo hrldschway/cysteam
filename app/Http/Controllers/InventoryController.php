@@ -26,8 +26,6 @@ class InventoryController extends Controller
      */
     public function index(Request $request)
     {
-        $this->authorize('viewAny', Inventory::class);
-
         $inventories = Inventory::inventoriesGroupByMedicine($request->get('searchInventory'))->paginate(15);
 
         $inventories->appends(['searchInventory' => $request->get('searchInventory')]);
@@ -44,8 +42,6 @@ class InventoryController extends Controller
      */
     public function medicine(Request $request, Medicine $medicine)
     {
-        $this->authorize('viewAny', $medicine);
-
         $inventories = $medicine->inventories()->relatedInventoriesOfMedicine($request->get('searchInventory'))->paginate(15);
 
         $inventories->appends(['searchInventory' => $request->get('searchInventory')]);
@@ -60,15 +56,13 @@ class InventoryController extends Controller
      */
     public function create()
     {
-        $this->authorize('create', Inventory::class);
-
         $medicines = Medicine::all('id', 'name');
 
-        $inventoryStates = array_values(InventoryState::asArray());
+        $inventoryStates = InventoryState::getValues();
 
-        $tradeTypes = array_values(TradeType::asArray());
+        $tradeTypes = TradeType::getValues();
 
-        $wareHouses = array_values(Warehouse::asArray());
+        $wareHouses = Warehouse::getValues();
 
         $waybills = Waybill::all('id', 'transaction_number', 'consignee');
 
@@ -83,8 +77,6 @@ class InventoryController extends Controller
      */
     public function store(InventoryRequest $request)
     {
-        $this->authorize('create', Inventory::class);
-
         $inventory = new Inventory($request->validated());
 
         $inventory->user()->associate($request->user())->save();
@@ -103,8 +95,6 @@ class InventoryController extends Controller
      */
     public function show(Request $request, Inventory $inventory)
     {
-        $this->authorize('view', $inventory);
-
         $waybills = $inventory->waybills;
 
         $shelves = $inventory->shelves($request->get('searchShelve'))->paginate(15);
@@ -124,15 +114,13 @@ class InventoryController extends Controller
      */
     public function edit(Inventory $inventory)
     {
-        $this->authorize('update', $inventory);
-
         $medicines = Medicine::all('id', 'name');
 
-        $inventoryStates = array_values(InventoryState::asArray());
+        $inventoryStates = InventoryState::getValues();
 
-        $tradeTypes = array_values(TradeType::asArray());
+        $tradeTypes = TradeType::getValues();
 
-        $wareHouses = array_values(Warehouse::asArray());
+        $wareHouses = Warehouse::getValues();
 
         $waybills = Waybill::all('id', 'transaction_number', 'consignee');
 
@@ -148,8 +136,6 @@ class InventoryController extends Controller
      */
     public function update(InventoryRequest $request, Inventory $inventory)
     {
-        $this->authorize('update', $inventory);
-
         $inventory->fill($request->validated());
 
         $inventory->user()->associate($request->user())->save();
@@ -165,8 +151,6 @@ class InventoryController extends Controller
      */
     public function destroy(Inventory $inventory)
     {
-        $this->authorize('forceDelete', $inventory);
-
         $inventory->delete();
 
         return redirect()->route('inventories.index')->withStatus('Inventory was deleted!');
@@ -180,8 +164,6 @@ class InventoryController extends Controller
      */
     public function attachWaybillForm(Inventory $inventory)
     {
-        $this->authorize('update', $inventory);
-
         $waybills = Waybill::select('id')->selectRaw("CONCAT(transaction_number, ' - ', consignee) as name")->get();
 
         if ($waybills->isEmpty()) return redirect()->route('waybills.create')->withStatus('Create a waybill first!');
@@ -197,8 +179,6 @@ class InventoryController extends Controller
      */
     public function attachShelveForm(Inventory $inventory)
     {
-        $this->authorize('update', $inventory);
-
         $shelves = Shelve::all('id', 'name');
 
         if ($shelves->isEmpty()) return redirect()->route('shelves.create')->withStatus('Create a shelve first!');
@@ -215,8 +195,6 @@ class InventoryController extends Controller
      */
     public function attachWaybillStore(Request $request, Inventory $inventory)
     {
-        $this->authorize('update', $inventory);
-
         $this->attach($request, $inventory, 'waybill', 'single');
 
         return redirect()->route(($request->submit === 'Add' ? 'inventories.show' : 'inventories.attachWaybillForm'), compact('inventory'))->withStatus('Waybill was attached to the inventory!');
@@ -231,8 +209,6 @@ class InventoryController extends Controller
      */
     public function detachWaybill(Inventory $inventory, Waybill $waybill)
     {
-        $this->authorize('update', $inventory);
-
         $this->detach($inventory, $waybill);
 
         return redirect()->route('inventories.show', compact('inventory'))->withStatus('Waybill was detached to the inventory!');
@@ -247,8 +223,6 @@ class InventoryController extends Controller
      */
     public function attachShelveStore(Request $request, Inventory $inventory)
     {
-        $this->authorize('update', $inventory);
-
         $this->attach($request, $inventory, 'shelve', 'multiple');
 
         return redirect()->route(($request->submit === 'Add' ? 'inventories.show' : 'inventories.attachShelveForm'), compact('inventory'))->withStatus('Shelve was attached to the inventory!');
@@ -263,8 +237,6 @@ class InventoryController extends Controller
      */
     public function detachShelve(Inventory $inventory, Shelve $shelve)
     {
-        $this->authorize('update', $inventory);
-
         $this->detach($inventory, $shelve);
 
         return redirect()->route('inventories.show', compact('inventory'))->withStatus('Shelve was detached to the inventory!');
@@ -278,8 +250,6 @@ class InventoryController extends Controller
      */
     public function attachLotForm(Inventory $inventory)
     {
-        $this->authorize('update', $inventory);
-
         $lots = Lot::all('id', 'lot_number as name');
 
         return view('inventory.lot', compact('inventory', 'lots'));
@@ -294,8 +264,6 @@ class InventoryController extends Controller
      */
     public function attachLotStore(Request $request, Inventory $inventory)
     {
-        $this->authorize('update', $inventory);
-
         $this->attach($request, $inventory, 'Lot', 'single');
 
         return redirect()->route(($request->submit === 'Add' ? 'inventories.show' : 'inventories.attachLotForm'), compact('inventory'))->withStatus('Lot was attached to the inventory!');
@@ -310,8 +278,6 @@ class InventoryController extends Controller
      */
     public function detachLot(Inventory $inventory, Lot $lot)
     {
-        $this->authorize('update', $inventory);
-
         $this->detach($inventory, $lot);
 
         return redirect()->route('inventories.show', compact('inventory'))->withStatus('Lot was detached to the inventory!');
@@ -324,8 +290,6 @@ class InventoryController extends Controller
      */
     public function valuation()
     {
-        $this->authorize('viewAny', Inventory::class);
-
         $medicines = Medicine::whereHas('inventories')->get();
 
         $inventories = Inventory::all();
@@ -341,8 +305,6 @@ class InventoryController extends Controller
      */
     public function valuationDetails(Medicine $medicine)
     {
-        $this->authorize('view', $medicine);
-
         $medicine->inventories;
 
         return view('inventory.valuation_details', compact('medicine'));
