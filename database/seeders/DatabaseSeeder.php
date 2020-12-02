@@ -27,6 +27,7 @@ class DatabaseSeeder extends Seeder
             PurchaseRequestItemSeeder::class,
             PurchaseOrderSeeder::class,
             PurchaseOrderItemSeeder::class,
+            MunicipalitySeeder::class,
             ManufacturerSeeder::class,
             ManufacturerMedicineSeeder::class,
             LotSeeder::class,
