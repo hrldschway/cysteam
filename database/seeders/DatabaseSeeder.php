@@ -20,7 +20,6 @@ class DatabaseSeeder extends Seeder
             SupplierSeeder::class,
             ShelveSeeder::class,
             PackageSeeder::class,
-            MunicipalitySeeder::class,
             MedicineSeeder::class,
             MedicineSupplierSeeder::class,
             SupplierItemSeeder::class,
@@ -39,8 +38,6 @@ class DatabaseSeeder extends Seeder
             InventoryLotSeeder::class,
             ExpenseSeeder::class,
             CustomerSeeder::class,
-            AgencySeeder::class,
-            AgencyProjectSeeder::class,
         ]);
     }
 }
