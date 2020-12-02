@@ -17,8 +17,6 @@ class LotController extends Controller
      */
     public function index(Request $request)
     {
-        $this->authorize('viewAny', Lot::class);
-
         $lots = Lot::searchLots($request->get('searchLot'))->orderBy('expiration_date')->paginate(15);
 
         $lots->appends(['searchLot' => $request->get('searchLot')]);
@@ -33,8 +31,6 @@ class LotController extends Controller
      */
     public function create()
     {
-        $this->authorize('create', Lot::class);
-
         return view('lot.create');
     }
 
@@ -46,8 +42,6 @@ class LotController extends Controller
      */
     public function store(LotRequest $request)
     {
-        $this->authorize('create', Lot::class);
-
         $lot = new Lot($request->validated());
 
         $lot->save();
@@ -64,8 +58,6 @@ class LotController extends Controller
      */
     public function show(Request $request, Lot $lot)
     {
-        $this->authorize('view', $lot);
-
         $inventories = $lot->inventories($request->get('searchInventory'))->paginate(15);
 
         $inventories->appends(['searchInventory' => $request->get('searchInventory')]);
@@ -81,8 +73,6 @@ class LotController extends Controller
      */
     public function edit(Lot $lot)
     {
-        $this->authorize('update', $lot);
-
         return view('lot.edit', compact('lot'));
     }
 
@@ -95,8 +85,6 @@ class LotController extends Controller
      */
     public function update(LotRequest $request, Lot $lot)
     {
-        $this->authorize('update', $lot);
-
         $lot->fill($request->validated())->save();
 
         return redirect()->route('lots.show', compact('lot'))->withStatus('Lot was updated!');
@@ -110,8 +98,6 @@ class LotController extends Controller
      */
     public function destroy(Lot $lot)
     {
-        $this->authorize('forceDelete', $lot);
-
         $lot->delete();
 
         return redirect()->route('lots.index')->withStatus('Lot was deleted!');
@@ -125,8 +111,6 @@ class LotController extends Controller
      */
     public function expiration(Request $request)
     {
-        $this->authorize('viewAny', Lot::class);
-
         $lots = Lot::searchLots($request->get('searchLot'))
             ->where('expiration_date', '>=', Carbon::now())
             ->whereHas('inventories')

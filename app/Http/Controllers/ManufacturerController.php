@@ -20,8 +20,6 @@ class ManufacturerController extends Controller
      */
     public function index(Request $request)
     {
-        $this->authorize('viewAny', Manufacturer::class);
-
         $manufacturers = Manufacturer::searchManufacturers($request->get('searchManufacturer'))->paginate(15);
 
         $manufacturers->appends(['searchManufacturer' => $request->get('searchManufacturer')]);
@@ -36,8 +34,6 @@ class ManufacturerController extends Controller
      */
     public function create()
     {
-        $this->authorize('create', Manufacturer::class);
-
         return view('manufacturer.create');
     }
 
@@ -49,8 +45,6 @@ class ManufacturerController extends Controller
      */
     public function store(ManufacturerRequest $request)
     {
-        $this->authorize('create', Manufacturer::class);
-
         $manufacturer = new Manufacturer($request->validated());
 
         $manufacturer->save();
@@ -67,8 +61,6 @@ class ManufacturerController extends Controller
      */
     public function show(Request $request, Manufacturer $manufacturer)
     {
-        $this->authorize('view', $manufacturer);
-
         $medicines = $manufacturer->medicines($request->get('searchMedicine'))->paginate(15);
 
         $medicines->appends(['searchMedicine' => $request->get('searchMedicine')]);
@@ -84,8 +76,6 @@ class ManufacturerController extends Controller
      */
     public function edit(Manufacturer $manufacturer)
     {
-        $this->authorize('update', $manufacturer);
-
         return view('manufacturer.edit', compact('manufacturer'));
     }
 
@@ -98,8 +88,6 @@ class ManufacturerController extends Controller
      */
     public function update(ManufacturerRequest $request, Manufacturer $manufacturer)
     {
-        $this->authorize('update', $manufacturer);
-
         $manufacturer->fill($request->validated())->save();
 
         return redirect()->route('manufacturers.show', compact('manufacturer'))->withStatus('Manufacturer was updated!');
@@ -113,8 +101,6 @@ class ManufacturerController extends Controller
      */
     public function destroy(Manufacturer $manufacturer)
     {
-        $this->authorize('forceDelete', $manufacturer);
-
         $manufacturer->delete();
 
         return redirect()->route('manufacturers.index')->withStatus('Manufacturer was deleted!');
@@ -128,8 +114,6 @@ class ManufacturerController extends Controller
      */
     public function attachMedicineForm(Manufacturer $manufacturer)
     {
-        $this->authorize('update', $manufacturer);
-
         $medicines = Medicine::all('id', 'name');
 
         if ($medicines->isEmpty()) return redirect()->route('medicines.create')->withStatus('Create a medicine first!');
@@ -146,8 +130,6 @@ class ManufacturerController extends Controller
      */
     public function attachMedicineStore(Request $request, Manufacturer $manufacturer)
     {
-        $this->authorize('update', $manufacturer);
-
         $this->attach($request, $manufacturer, 'medicine', 'multiple');
 
         return redirect()->route(($request->submit === 'Add' ? 'manufacturers.show' : 'manufacturers.attachMedicineForm'), compact('manufacturer'))->withStatus('Medicine was attached to the manufacturer!');
@@ -163,8 +145,6 @@ class ManufacturerController extends Controller
      */
     public function detachMedicine(Manufacturer $manufacturer, Medicine $medicine)
     {
-        $this->authorize('update', $manufacturer);
-
         $this->detach($manufacturer, $medicine);
 
         return redirect()->route('manufacturers.show', compact('manufacturer'))->withStatus('Medicine was detached to the manufacturer!');

@@ -20,8 +20,6 @@ class PurchaseOrderController extends Controller
      */
     public function index(Request $request, $state = 'All')
     {
-        $this->authorize('viewAny', PurchaseOrder::class);
-
         $state = ucwords(str_replace('-', ' ', $state));
 
         $purchaseOrders = PurchaseOrder::purchaseOrders($state, $request->get('searchPurchaseOrder'))->orderbyDesc('created_at')->paginate(15);
@@ -40,8 +38,6 @@ class PurchaseOrderController extends Controller
      */
     public function show(Request $request, PurchaseOrder $purchaseOrder)
     {
-        $this->authorize('view', $purchaseOrder);
-
         $purchaseOrderItems = $purchaseOrder->purchaseOrderItems($request->get('searchPurchaseOrderItem'))->paginate(15, ['*'], 'purchaseOrderItemPage');
 
         $purchaseOrderItems->appends(['searchPurchaseOrderItem' => $request->get('searchPurchaseOrderItem')]);
@@ -57,8 +53,6 @@ class PurchaseOrderController extends Controller
      */
     public function inProgress(PurchaseOrder $purchaseOrder)
     {
-        $this->authorize('update', $purchaseOrder);
-
         $purchaseOrder->state = PurchaseOrderState::getValue('IN_PROGRESS');
 
         $purchaseOrder->save();

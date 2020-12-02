@@ -19,8 +19,6 @@ class PurchaseRequestItemController extends Controller
      */
     public function create(PurchaseRequest $purchaseRequest)
     {
-        $this->authorize('update', $purchaseRequest);
-
         $medicines = Medicine::all('id', 'name');
 
         return view('purchase_request_items.create', compact('purchaseRequest', 'medicines'));
@@ -35,8 +33,6 @@ class PurchaseRequestItemController extends Controller
      */
     public function store(PurchaseRequestItemRequest $request, PurchaseRequest $purchaseRequest)
     {
-        $this->authorize('update', $purchaseRequest);
-
         $purchaseRequestItem = new PurchaseRequestItem($request->validated());
 
         $purchaseRequestItem->purchaseRequest()->associate($purchaseRequest)->save();
@@ -53,8 +49,6 @@ class PurchaseRequestItemController extends Controller
      */
     public function edit(PurchaseRequest $purchaseRequest, PurchaseRequestItem $purchaseRequestItem)
     {
-        $this->authorize('update', $purchaseRequest);
-
         $medicines = Medicine::all('id', 'name');
 
         return view('purchase_request_items.edit', compact('purchaseRequest', 'purchaseRequestItem', 'medicines'));
@@ -70,8 +64,6 @@ class PurchaseRequestItemController extends Controller
      */
     public function update(PurchaseRequestItemRequest $request, PurchaseRequest $purchaseRequest, PurchaseRequestItem $purchaseRequestItem)
     {
-        $this->authorize('update', $purchaseRequest);
-
         $purchaseRequestItem = $purchaseRequestItem->fill($request->validated());
 
         $purchaseRequestItem->purchaseRequest()->associate($purchaseRequest)->save();
@@ -88,8 +80,6 @@ class PurchaseRequestItemController extends Controller
      */
     public function destroy(PurchaseRequest $purchaseRequest, PurchaseRequestItem $purchaseRequestItem)
     {
-        $this->authorize('update', $purchaseRequest);
-
         $purchaseRequestItem->delete();
 
         return redirect()->route('purchaseRequests.show', compact('purchaseRequest'))->withStatus('Purchase request item was removed!');

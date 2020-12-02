@@ -16,8 +16,6 @@ class TruckingController extends Controller
      */
     public function index(Request $request)
     {
-        $this->authorize('viewAny', Cart::class);
-
         $truckings = Cart::wherePaymentType(CartPaymentType::getValue('TRUCKING'))->paginate(15);
 
         $truckings->appends(['searchTrucking' => $request->searchTrucking]);
@@ -34,8 +32,6 @@ class TruckingController extends Controller
      */
     public function show(Request $request, Cart $cart)
     {
-        $this->authorize('viewTrucking', $cart);
-
         $cartItems = $cart->cartItems($request->searchCartItem)->paginate(15);
 
         $cartItems->appends(['searchCartItem' => $request->searchCartItem]);

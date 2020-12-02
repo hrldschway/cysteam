@@ -21,8 +21,6 @@ class StockAdjustmentController extends Controller
      */
     public function index(Request $request, $transaction = 'all')
     {
-        $this->authorize('viewAny', StockAdjustment::class);
-
         $transaction = ucwords(str_replace('-', ' ', $transaction));
 
         $stockAdjustmentTransactions = StockAdjustmentTransaction::getValues();
@@ -41,8 +39,6 @@ class StockAdjustmentController extends Controller
      */
     public function create()
     {
-        $this->authorize('create', StockAdjustment::class);
-
         $transactions = StockAdjustmentTransaction::getValues();
 
         $medicines = Medicine::all('id', 'name');
@@ -58,8 +54,6 @@ class StockAdjustmentController extends Controller
      */
     public function store(StockAdjustmentRequest $request)
     {
-        $this->authorize('create', StockAdjustment::class);
-
         $stockAdjustment = new StockAdjustment($request->validated());
 
         $medicine = $stockAdjustment->medicine;

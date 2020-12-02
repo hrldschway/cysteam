@@ -18,8 +18,6 @@ class WaybillController extends Controller
      */
     public function index(Request $request)
     {
-        $this->authorize('viewAny', Waybill::class);
-
         $waybills = Waybill::searchWaybills($request->get('searchWaybill'))->paginate(15);
 
         $waybills->appends(['searchWaybill' => $request->get('searchWaybill')]);
@@ -34,11 +32,9 @@ class WaybillController extends Controller
      */
     public function create()
     {
-        $this->authorize('create', Waybill::class);
+        $locations = EnumsWaybill::getValues();
 
-        $locations = array_values(EnumsWaybill::asArray());
-
-        $modeOfPayments = array_values(ModeOfPayment::asArray());
+        $modeOfPayments = ModeOfPayment::getValues();
 
         return view('waybill.create', compact('locations', 'modeOfPayments'));
     }
@@ -51,8 +47,6 @@ class WaybillController extends Controller
      */
     public function store(WaybillRequest $request)
     {
-        $this->authorize('create', Waybill::class);
-
         $waybill = new Waybill($request->validated());
 
         $waybill->save();
@@ -69,8 +63,6 @@ class WaybillController extends Controller
      */
     public function show(Request $request, Waybill $waybill)
     {
-        $this->authorize('view', $waybill);
-
         $packages = $waybill->packages($request->get('searchPackage'))->paginate(15);
 
         $packages->appends(['searchPackage' => $request->get('searchPackage')]);
@@ -86,11 +78,9 @@ class WaybillController extends Controller
      */
     public function edit(Waybill $waybill)
     {
-        $this->authorize('update', $waybill);
+        $locations = EnumsWaybill::getValues();
 
-        $locations = array_values(EnumsWaybill::asArray());
-
-        $modeOfPayments = array_values(ModeOfPayment::asArray());
+        $modeOfPayments = ModeOfPayment::getValues();
 
         return view('waybill.edit', compact('waybill', 'locations', 'modeOfPayments'));
     }
@@ -104,8 +94,6 @@ class WaybillController extends Controller
      */
     public function update(WaybillRequest $request, Waybill $waybill)
     {
-        $this->authorize('update', $waybill);
-
         $waybill->fill($request->validated())->save();
 
         return redirect()->route('waybills.show', compact('waybill'))->withStatus('Waybill was updated!');
@@ -119,8 +107,6 @@ class WaybillController extends Controller
      */
     public function destroy(Waybill $waybill)
     {
-        $this->authorize('forceDelete', $waybill);
-
         $waybill->delete();
 
         return redirect()->route('waybills.index')->withStatus('Waybill was deleted!');

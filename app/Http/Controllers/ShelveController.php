@@ -20,8 +20,6 @@ class ShelveController extends Controller
      */
     public function index(Request $request)
     {
-        $this->authorize('viewAny', Shelve::class);
-
         $shelves = Shelve::searchShelves($request->get('searchShelve'))->paginate(15);
 
         $shelves->appends(['searchShelve' => $request->get('searchShelve')]);
@@ -35,8 +33,6 @@ class ShelveController extends Controller
      */
     public function create()
     {
-        $this->authorize('create', Shelve::class);
-
         return view('shelve.create');
     }
 
@@ -48,8 +44,6 @@ class ShelveController extends Controller
      */
     public function store(ShelveRequest $request)
     {
-        $this->authorize('create', Shelve::class);
-
         $shelve = new Shelve($request->validated());
 
         $shelve->save();
@@ -66,8 +60,6 @@ class ShelveController extends Controller
      */
     public function show(Request $request, Shelve $shelve)
     {
-        $this->authorize('view', $shelve);
-
         $inventories = $shelve->inventories($request->get('searchInventory'))->paginate(15);
 
         $inventories->appends(['searchInventory' => $request->get('searchInventory')]);
@@ -83,8 +75,6 @@ class ShelveController extends Controller
      */
     public function edit(Shelve $shelve)
     {
-        $this->authorize('update', $shelve);
-
         return view('shelve.edit', compact('shelve'));
     }
 
@@ -97,8 +87,6 @@ class ShelveController extends Controller
      */
     public function update(ShelveRequest $request, Shelve $shelve)
     {
-        $this->authorize('update', $shelve);
-
         $shelve->fill($request->validated())->save();
 
         return redirect()->route('shelves.show', compact('shelve'))->withStatus('Shelve was updated!');
@@ -112,8 +100,6 @@ class ShelveController extends Controller
      */
     public function destroy(Shelve $shelve)
     {
-        $this->authorize('forceDelete', $shelve);
-
         $shelve->delete();
 
         return redirect()->route('shelves.index')->withStatus('Shelve was deleted!');
@@ -127,8 +113,6 @@ class ShelveController extends Controller
      */
     public function attachInventoryForm(Shelve $shelve)
     {
-        $this->authorize('update', $shelve);
-
         $inventories = Inventory::inventoryWithMedicineName()->get();
 
         if ($inventories->isEmpty()) return redirect()->route('inventories.create')->withStatus('Create an inventory first!');
@@ -145,8 +129,6 @@ class ShelveController extends Controller
      */
     public function attachInventoryStore(Request $request, Shelve $shelve)
     {
-        $this->authorize('update', $shelve);
-
         $this->attach($request, $shelve, 'inventory', 'multiple');
 
         return redirect()->route('shelves.show', compact('shelve'))->withStatus('Inventory was attached to the shelve!');
@@ -161,8 +143,6 @@ class ShelveController extends Controller
      */
     public function detachInventory(Shelve $shelve, Inventory $inventory)
     {
-        $this->authorize('update', $shelve);
-
         $this->detach($shelve, $inventory);
 
         return redirect()->route('shelves.show', compact('shelve'))->withStatus('Inventory was detached to the shelve!');

@@ -24,15 +24,11 @@ class PurchaseRequestController extends Controller
      */
     public function index(Request $request, $state = 'all')
     {
-        $this->authorize('viewAny', PurchaseRequest::class);
-
         $state = ucwords(str_replace('-', ' ', $state));
 
         $purchaseRequestStates = PurchaseRequestState::getValues();
 
-        if(!in_array($state, array_merge(['All'], $purchaseRequestStates))) {
-            return abort(404);
-        }
+        if(!in_array($state, array_merge(['All'], $purchaseRequestStates))) return abort(404);
 
         $purchaseRequests = PurchaseRequest::purchaseRequests($state, $request->get('searchPurchaseRequest'))
                                 ->orderByDesc('created_at')->paginate(15);
@@ -49,8 +45,6 @@ class PurchaseRequestController extends Controller
      */
     public function create()
     {
-        $this->authorize('create', PurchaseRequest::class);
-
         return view('purchase_requests.create');
     }
 
@@ -62,8 +56,6 @@ class PurchaseRequestController extends Controller
      */
     public function store(PurchaseRequestRequest $request)
     {
-        $this->authorize('create', PurchaseRequest::class);
-
         $purchaseRequest = new PurchaseRequest($request->validated());
 
         $purchaseRequest->state = PurchaseRequestState::getValue('IN_PROGRESS');
@@ -82,8 +74,6 @@ class PurchaseRequestController extends Controller
      */
     public function show(Request $request, PurchaseRequest $purchaseRequest)
     {
-        $this->authorize('view', $purchaseRequest);
-
         $purchaseRequestItems = $purchaseRequest->purchaseRequestItems($request->get('searchPurchaseRequestItem'))->paginate(15, ['*'], 'purchaseRequestItemPage');
 
         $purchaseRequestItems->appends(['searchPurchaseRequestItem' => $request->get('searchPurchaseRequestItem')]);
@@ -99,8 +89,6 @@ class PurchaseRequestController extends Controller
      */
     public function edit(PurchaseRequest $purchaseRequest)
     {
-        $this->authorize('update', $purchaseRequest);
-
         return view('purchase_requests.edit', compact('purchaseRequest'));
     }
 
@@ -113,8 +101,6 @@ class PurchaseRequestController extends Controller
      */
     public function update(PurchaseRequestRequest $request, PurchaseRequest $purchaseRequest)
     {
-        $this->authorize('update', $purchaseRequest);
-
         $purchaseRequest->fill($request->validated())->save();
 
         return redirect()->route('purchaseRequests.show', compact('purchaseRequest'))->withStatus("Purchase request was updated!");
@@ -128,8 +114,6 @@ class PurchaseRequestController extends Controller
      */
     public function destroy(PurchaseRequest $purchaseRequest)
     {
-        $this->authorize('forceDelete', $purchaseRequest);
-
         $purchaseRequest->delete();
 
         return redirect()->route('purchaseRequests.index')->withStatus('Purchase request was deleted!');
@@ -143,8 +127,6 @@ class PurchaseRequestController extends Controller
      */
     public function approve(PurchaseRequest $purchaseRequest)
     {
-        $this->authorize('update', $purchaseRequest);
-
         $purchaseRequest->state = PurchaseRequestState::getValue('APPROVED');
 
         $purchaseRequest->save();
@@ -187,8 +169,6 @@ class PurchaseRequestController extends Controller
      */
     public function review(PurchaseRequest $purchaseRequest)
     {
-        $this->authorize('update', $purchaseRequest);
-
         $purchaseRequest->state = PurchaseRequestState::getValue('REVIEW');
 
         $purchaseRequest->save();
@@ -204,8 +184,6 @@ class PurchaseRequestController extends Controller
      */
     public function comment(PurchaseRequest $purchaseRequest)
     {
-        $this->authorize('update', $purchaseRequest);
-
         return view('purchase_requests.comments', compact('purchaseRequest'));
     }
 
@@ -218,8 +196,6 @@ class PurchaseRequestController extends Controller
      */
     public function reject(Request $request, PurchaseRequest $purchaseRequest)
     {
-        $this->authorize('update', $purchaseRequest);
-
         $purchaseRequest->state = PurchaseRequestState::getValue('REJECTED');
 
         $purchaseRequest->save();

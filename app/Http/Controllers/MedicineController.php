@@ -24,8 +24,6 @@ class MedicineController extends Controller
      */
     public function index(Request $request)
     {
-        $this->authorize('viewAny', Medicine::class);
-
         $medicines = Medicine::searchMedicines($request->get('searchMedicine'))->paginate(15);
 
         $medicines->appends(['searchMedicine' => $request->get('searchMedicine')]);
@@ -41,8 +39,6 @@ class MedicineController extends Controller
      */
     public function create()
     {
-        $this->authorize('create', Medicine::class);
-
         $costingMethods = CostingMethod::getValues();
 
         return view('medicine.create', compact('costingMethods'));
@@ -56,8 +52,6 @@ class MedicineController extends Controller
      */
     public function store(MedicineRequest $request)
     {
-        $this->authorize('create', Medicine::class);
-
         $medicine = new Medicine($request->validated());
 
         $medicine->save();
@@ -77,8 +71,6 @@ class MedicineController extends Controller
      */
     public function show(Request $request, Medicine $medicine)
     {
-        $this->authorize('view', $medicine);
-
         $inventories = $medicine->inventories($request->get('searchInventory'))->paginate(15, ['*'], 'inventories_page');
 
         $inventories->appends(['searchInventory' => $request->get('searchInventory')]);
@@ -106,8 +98,6 @@ class MedicineController extends Controller
      */
     public function edit(Medicine $medicine)
     {
-        $this->authorize('update', $medicine);
-
         $costingMethods = CostingMethod::getValues();
 
         return view('medicine.edit', compact('medicine', 'costingMethods'));
@@ -122,8 +112,6 @@ class MedicineController extends Controller
      */
     public function update(MedicineRequest $request, Medicine $medicine)
     {
-        $this->authorize('update', $medicine);
-
         $medicine->fill($request->validated());
 
         $medicine->save();
@@ -139,8 +127,6 @@ class MedicineController extends Controller
      */
     public function destroy(Medicine $medicine)
     {
-        $this->authorize('forceDelete', $medicine);
-
         $medicine->delete();
 
         return redirect()->route('medicines.index')->withStatus('Medicine was deleted');
@@ -154,13 +140,9 @@ class MedicineController extends Controller
      */
     public function attachLabelForm(Medicine $medicine)
     {
-        $this->authorize('update', $medicine);
-
         $labels = Label::all('id', 'name');
 
-        if (!$labels->count()) {
-            return redirect()->route('labels.create')->withStatus('Create a label first!');
-        }
+        if ($labels->isEmpty()) return redirect()->route('labels.create')->withStatus('Create a label first!');
 
         return view('medicine.label', compact('medicine', 'labels'));
     }
@@ -174,8 +156,6 @@ class MedicineController extends Controller
      */
     public function attachLabelStore(Request $request, Medicine $medicine)
     {
-        $this->authorize('update', $medicine);
-
         $this->attach($request, $medicine, 'label', 'multiple');
 
         return redirect()->route(($request->submit === 'Add' ? 'medicines.show' : 'medicines.attachLabelForm'), compact('medicine'))->withStatus('Label was attached to the medicine!');
@@ -190,8 +170,6 @@ class MedicineController extends Controller
      */
     public function detachLabel(Medicine $medicine, Label $label)
     {
-        $this->authorize('update', $medicine);
-
         $this->detach($medicine, $label);
 
         return redirect()->route('medicines.show', compact('medicine'))->withStatus('Label was detached to the medicine!');
@@ -205,14 +183,9 @@ class MedicineController extends Controller
      */
     public function attachSupplierForm(Medicine $medicine)
     {
-        $this->authorize('update', $medicine);
-
-        // Get all suppliers.
         $suppliers = Supplier::all('id', 'name');
 
-        if (!$suppliers->count()) {
-            return redirect()->route('suppliers.create')->withStatus('Create a supplier first!');
-        }
+        if ($suppliers->isEmpty()) return redirect()->route('suppliers.create')->withStatus('Create a supplier first!');
 
         return view('medicine.supplier', compact('medicine', 'suppliers'));
     }
@@ -226,8 +199,6 @@ class MedicineController extends Controller
      */
     public function attachSupplierStore(Request $request, Medicine $medicine)
     {
-        $this->authorize('update', $medicine);
-
         $this->attach($request, $medicine, 'supplier', 'multiple');
 
         return redirect()->route(($request->submit === 'Add' ? 'medicines.show' : 'medicines.attachSupplierForm'), compact('medicine'))->withStatus('Supplier was attached to the medicine!');
@@ -242,8 +213,6 @@ class MedicineController extends Controller
      */
     public function detachSupplier(Medicine $medicine, Supplier $supplier)
     {
-        $this->authorize('update', $medicine);
-
         $this->detach($medicine, $supplier);
 
         return redirect()->route('medicines.show', compact('medicine'))->withStatus('Supplier was detached to the medicine!');
@@ -257,8 +226,6 @@ class MedicineController extends Controller
      */
     public function attachManufacturerForm(Medicine $medicine)
     {
-        $this->authorize('update', $medicine);
-
         $manufacturers = Manufacturer::all('id', 'name');
 
         if ($manufacturers->isEmpty()) return redirect()->route('manufacturers.create')->withStatus('Create a manufacturer first!');
@@ -275,8 +242,6 @@ class MedicineController extends Controller
      */
     public function attachManufacturerStore(Request $request, Medicine $medicine)
     {
-        $this->authorize('update', $medicine);
-
         $this->attach($request, $medicine, 'manufacturer', 'multiple');
 
         return redirect()->route(($request->submit === 'Add' ? 'medicines.show' : 'medicines.attachManufacturerForm'), compact('medicine'))->withStatus('Manufacturer was attached to the medicine!');
@@ -291,8 +256,6 @@ class MedicineController extends Controller
      */
     public function detachManufacturer(Medicine $medicine, Manufacturer $manufacturer)
     {
-        $this->authorize('update', $medicine);
-
         $this->detach($medicine, $manufacturer);
 
         return redirect()->route('medicines.show', compact('medicine'))->withStatus('Manufacturer was detached to the medicine!');
