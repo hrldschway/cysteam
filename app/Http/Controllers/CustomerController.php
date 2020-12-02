@@ -22,8 +22,6 @@ class CustomerController extends Controller
      */
     public function index(Request $request)
     {
-        $this->authorize('viewAny', Customer::class);
-
         $customers = Customer::searchCustomers($request->get('searchCustomer'))->paginate(15);
 
         $customers->appends(['searchCustomer' => $request->get('searchCustomer')]);
@@ -38,8 +36,6 @@ class CustomerController extends Controller
      */
     public function create()
     {
-        $this->authorize('create', Customer::class);
-
         $modes = array_values(ModeOfPayment::asArray());
 
         return view('customer.create', compact('modes'));
@@ -53,8 +49,6 @@ class CustomerController extends Controller
      */
     public function store(CustomerRequest $request)
     {
-        $this->authorize('create', Customer::class);
-
         $customer = new Customer($request->validated());
 
         $customer->save();
@@ -71,8 +65,6 @@ class CustomerController extends Controller
      */
     public function show(Request $request, Customer $customer)
     {
-        $this->authorize('view', $customer);
-
         return view('customer.show', compact('customer'));
     }
 
@@ -84,8 +76,6 @@ class CustomerController extends Controller
      */
     public function edit(Customer $customer)
     {
-        $this->authorize('update', $customer);
-
         $modes = ModeOfPayment::getValues();
 
         return view('customer.edit', compact('customer', 'modes'));
@@ -100,8 +90,6 @@ class CustomerController extends Controller
      */
     public function update(CustomerRequest $request, Customer $customer)
     {
-        $this->authorize('update', $customer);
-
         $customer->fill($request->validated())->save();
 
         return redirect()->route('customers.show', compact('customer'))->withStatus('Customer was updated!');
@@ -115,8 +103,6 @@ class CustomerController extends Controller
      */
     public function destroy(Customer $customer)
     {
-        $this->authorize('forceDelete', $customer);
-
         $customer->delete();
 
         return redirect()->route('customers.index')->withStatus('Customer was deleted!');
@@ -130,8 +116,6 @@ class CustomerController extends Controller
      */
     public function attachPurchaseOrderForm(Customer $customer)
     {
-        $this->authorize('update', $customer);
-
         $purchaseOrders = PurchaseOrder::all('id', 'name');
 
         return view('customer.purchase_order', compact('customer', 'purchaseOrders'));
@@ -146,8 +130,6 @@ class CustomerController extends Controller
      */
     public function attachPurchaseOrderStore(Request $request, Customer $customer)
     {
-        $this->authorize('update', $customer);
-
         $attached = $this->attach($request, $customer, 'PurchaseOrder', 'multiple');
 
         return redirect()->route('customers.show', compact('customer'))->withStatus('Purchase order was attached to the customer!');
@@ -163,8 +145,6 @@ class CustomerController extends Controller
      */
     public function detachPurchaseOrder(Customer $customer, PurchaseOrder $purchaseOrder)
     {
-        $this->authorize('update', $customer);
-
         $this->detach($customer, $purchaseOrder);
 
         return redirect()->route('customers.show', compact('customer'))->withStatus('Purchase order was detached to the customer!');
