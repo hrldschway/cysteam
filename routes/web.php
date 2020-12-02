@@ -24,6 +24,7 @@ use App\Http\Controllers\MediaController;
 use App\Http\Controllers\StockAdjustmentController;
 use App\Http\Controllers\UserController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\MunicipalityController;
 use App\Http\Controllers\ReportController;
 
 /*
@@ -122,6 +123,24 @@ Route::group(['middleware' => ['auth']], function () {
 
         Route::delete('manufacturers/{manufacturer}', [ManufacturerController::class, 'destroy'])->name('destroy');
         Route::delete('manufacturers/{manufacturer}/medicine/{medicine}/detach', [ManufacturerController::class, 'detachMedicine'])->name('detachMedicine');
+    });
+
+    /**
+     * Routes for municipalities.
+     *
+     * @return route
+     */
+    Route::name('municipalities.')->group(function () {
+        Route::get('municipalities', [MunicipalityController::class, 'index'])->name('index');
+        Route::get('municipalities/create', [MunicipalityController::class, 'create'])->name('create');
+        Route::get('municipalities/edit/{municipality}', [MunicipalityController::class, 'edit'])->name('edit');
+        Route::get('municipalities/{municipality}', [MunicipalityController::class, 'show'])->name('show');
+
+        Route::post('municipalities', [MunicipalityController::class, 'store'])->name('store');
+
+        Route::put('municipalities/{municipality}', [MunicipalityController::class, 'update'])->name('update');
+
+        Route::delete('municipalities/{municipality}', [MunicipalityController::class, 'destroy'])->name('destroy');
     });
 
     /**
