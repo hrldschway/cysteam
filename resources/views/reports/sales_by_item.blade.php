@@ -2,27 +2,85 @@
 
 @section('title', 'Sales By Item')
 
-@section('header')
-<!--begin::Subheader-->
-<div class="subheader py-2 py-lg-4  subheader-solid " id="kt_subheader">
+@section('content')
+
+<div class="subheader py-2 py-lg-6  subheader-solid " id="kt_subheader">
     <div class=" container-fluid  d-flex align-items-center justify-content-between flex-wrap flex-sm-nowrap">
         <!--begin::Info-->
         <div class="d-flex align-items-center flex-wrap mr-2">
 
             <!--begin::Page Title-->
-            <h5 class="text-dark font-weight-bold mt-2 mb-2 mr-5">
-                Filter </h5>
+            <h5 class="text-dark font-weight-bold mt-2 mb-2 mr-5">Filter</h5>
             <!--end::Page Title-->
+
+            <!--begin::Action-->
+            <div class="subheader-separator subheader-separator-ver mt-2 mb-2 mr-4 bg-gray-200"></div>
+
         </div>
         <!--end::Info-->
 
-        @include('reports.sales_by_item._filter')
+        <x-date-filter :filter="$filter"/>
+
     </div>
 </div>
-<!--end::Subheader-->
-@endsection
 
-@section('content')
+<div class="row">
+    <div class="col-xl-3">
+        <!--begin::Stats Widget 29-->
+        <div class="card card-custom bgi-no-repeat card-stretch gutter-b" style="background-position: right top; background-size: 30% auto; background-image: url({{ asset('metronic/media/svg/shapes/abstract-1.svg') }})">
+            <!--begin::Body-->
+            <div class="card-body">
+                <i class="fas fa-users icon-xl text-warning"></i>
+                <span class="card-title font-weight-bolder text-dark-75 font-size-h2 mb-0 mt-6 d-block">{{ $items->unique('id')->count() }}</span>
+                <span class="font-weight-bold text-muted  font-size-sm">Medicine</span>
+            </div>
+            <!--end::Body-->
+        </div>
+        <!--end::Stats Widget 29-->
+    </div>
+
+    <div class="col-xl-3">
+        <!--begin::Stats Widget 29-->
+        <div class="card card-custom bgi-no-repeat card-stretch gutter-b" style="background-position: right top; background-size: 30% auto; background-image: url({{ asset('metronic/media/svg/shapes/abstract-1.svg') }})">
+            <!--begin::Body-->
+            <div class="card-body">
+                <i class="fas fa-chart-bar icon-xl text-warning"></i>
+                <span class="card-title font-weight-bolder text-dark-75 font-size-h2 mb-0 mt-6 d-block">{{ $items->sum('quantity') }}</span>
+                <span class="font-weight-bold text-muted  font-size-sm">Quantity</span>
+            </div>
+            <!--end::Body-->
+        </div>
+        <!--end::Stats Widget 29-->
+    </div>
+
+    <div class="col-xl-3">
+        <!--begin::Stats Widget 29-->
+        <div class="card card-custom bgi-no-repeat card-stretch gutter-b" style="background-position: right top; background-size: 30% auto; background-image: url({{ asset('metronic/media/svg/shapes/abstract-1.svg') }})">
+            <!--begin::Body-->
+            <div class="card-body">
+                <i class="fas fa-university icon-xl text-warning"></i>
+                <span class="card-title font-weight-bolder text-dark-75 font-size-h2 mb-0 mt-6 d-block">@money($items->sum('cost_of_sales'), 'PHP')</span>
+                <span class="font-weight-bold text-muted  font-size-sm">Cost Of Sales</span>
+            </div>
+            <!--end::Body-->
+        </div>
+        <!--end::Stats Widget 29-->
+    </div>
+
+    <div class="col-xl-3">
+        <!--begin::Stats Widget 29-->
+        <div class="card card-custom bgi-no-repeat card-stretch gutter-b" style="background-position: right top; background-size: 30% auto; background-image: url({{ asset('metronic/media/svg/shapes/abstract-1.svg') }})">
+            <!--begin::Body-->
+            <div class="card-body">
+                <i class="fas fa-university icon-xl text-warning"></i>
+                <span class="card-title font-weight-bolder text-dark-75 font-size-h2 mb-0 mt-6 d-block">@money($items->sum('gross_profit'), 'PHP')</span>
+                <span class="font-weight-bold text-muted  font-size-sm">Gross Profit</span>
+            </div>
+            <!--end::Body-->
+        </div>
+        <!--end::Stats Widget 29-->
+    </div>
+</div>
 
 <div class="card card-custom mb-10">
     <div class="card-header flex-wrap">
@@ -39,7 +97,7 @@
                 <form action="" method="GET">
                     <div class="form-group">
                         <div class="input-group">
-                            <input type="text" class="form-control" name="searchLabel" value="{{ request()->searchLabel }}" placeholder="Search for..."/>
+                            <input type="text" class="form-control" name="searchMedicine" value="{{ request()->searchMedicine }}" placeholder="Search for..."/>
 
                             <input type="hidden" name="filter" value="{{ $filter }}">
 
@@ -57,7 +115,7 @@
                 <div class="col-md-12">
                     @if($items->isNotEmpty())
                         <!--begin: Datatable-->
-                        <table class="table table-responsive-md table-separate table-head-custom table-checkable dataTable no-footer dtr-inline">
+                        <table class="table table-separate table-head-custom table-checkable dataTable no-footer dtr-inline" id="kt_datatable">
                             <thead>
                                 <tr>
                                     <th style="width: 25%;">Medicine</th>
@@ -125,9 +183,9 @@
                         </table>
                     @endif
 
-                    @if(method_exists($labels, 'links'))
+                    @if(method_exists($items, 'links'))
                         <div class="d-flex justify-content-center">
-                            {{ $labels->links() }}
+                            {{ $items->links() }}
                         </div>
                     @endif
                 </div>

@@ -80,11 +80,12 @@ class DashboardController extends Controller
         $discount = $cart->sum('discount');
         $grossProfit = $cart->sum('gross_profit');
         $netSales = $grossSales - $discount;
+        $totalSales = $cart->sum('total_sales');
 
         $cash = $cart->where('payment_type', CartPaymentType::CASH);
         $credit = $cart->where('payment_type', CartPaymentType::CREDIT);
         $trucking = $cart->where('payment_type', CartPaymentType::TRUCKING);
 
-        return view('dashboard.dashboard', compact('grossSales', 'discount', 'grossProfit', 'netSales', 'filter', 'topSellingItems', 'cash', 'credit', 'trucking', 'lots'));
+        return view('dashboard.dashboard', compact('grossSales', 'discount', 'grossProfit', 'netSales', 'filter', 'topSellingItems', 'cash', 'credit', 'trucking', 'lots', 'totalSales'));
     }
 }

@@ -23,6 +23,50 @@
     </div>
 </div>
 
+<div class="row">
+    <div class="col-xl-3">
+        <!--begin::Stats Widget 29-->
+        <div class="card card-custom bgi-no-repeat card-stretch gutter-b" style="background-position: right top; background-size: 30% auto; background-image: url({{ asset('metronic/media/svg/shapes/abstract-1.svg') }})">
+            <!--begin::Body-->
+            <div class="card-body">
+                <i class="fas fa-users icon-xl text-warning"></i>
+                <span class="card-title font-weight-bolder text-dark-75 font-size-h2 mb-0 mt-6 d-block">{{ $labels->unique('id')->count() }}</span>
+                <span class="font-weight-bold text-muted  font-size-sm">Labels</span>
+            </div>
+            <!--end::Body-->
+        </div>
+        <!--end::Stats Widget 29-->
+    </div>
+
+    <div class="col-xl-3">
+        <!--begin::Stats Widget 29-->
+        <div class="card card-custom bgi-no-repeat card-stretch gutter-b" style="background-position: right top; background-size: 30% auto; background-image: url({{ asset('metronic/media/svg/shapes/abstract-1.svg') }})">
+            <!--begin::Body-->
+            <div class="card-body">
+                <i class="fas fa-university icon-xl text-warning"></i>
+                <span class="card-title font-weight-bolder text-dark-75 font-size-h2 mb-0 mt-6 d-block">@money($labels->sum('gross_profit'), 'PHP')</span>
+                <span class="font-weight-bold text-muted  font-size-sm">Gross Profit</span>
+            </div>
+            <!--end::Body-->
+        </div>
+        <!--end::Stats Widget 29-->
+    </div>
+
+    <div class="col-xl-3">
+        <!--begin::Stats Widget 29-->
+        <div class="card card-custom bgi-no-repeat card-stretch gutter-b" style="background-position: right top; background-size: 30% auto; background-image: url({{ asset('metronic/media/svg/shapes/abstract-1.svg') }})">
+            <!--begin::Body-->
+            <div class="card-body">
+                <i class="fas fa-university icon-xl text-warning"></i>
+                <span class="card-title font-weight-bolder text-dark-75 font-size-h2 mb-0 mt-6 d-block">@money($labels->sum('sum_cost_of_sales'), 'PHP')</span>
+                <span class="font-weight-bold text-muted  font-size-sm">Cost Of Sales</span>
+            </div>
+            <!--end::Body-->
+        </div>
+        <!--end::Stats Widget 29-->
+    </div>
+</div>
+
 <div class="card card-custom mb-10">
     <div class="card-header flex-wrap">
         <div class="card-title">
@@ -93,7 +137,7 @@
                                             <div class="d-flex align-items-center">
                                                 <div class="ml-3">
                                                     <span class="text-dark-75 line-height-sm d-block pb-2">
-                                                        @money($label->sum_gross_profit ?? 0, 'PHP')
+                                                        @money($label->gross_profit ?? 0, 'PHP')
                                                     </span>
                                                 </div>
                                             </div>
