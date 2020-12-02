@@ -20,6 +20,7 @@ class Supplier extends Model
         'email',
         'address',
         'contacts',
+        'tin',
         'mode_of_payment'
     ];
     
