@@ -25,11 +25,12 @@ class CustomerRequest extends FormRequest
     {
         return [
             'personnel_name' => ['required'],
-            'company' => ['required'],
+            'company' => ['nullable'],
             'details' => ['nullable'],
             'address' => ['nullable'],
             'contact_number' => ['required', 'digits_between:11,13'],
             'email' => ['nullable'],
+            'tin' => ['required', 'min:9', 'max:12'],
             'mode_of_payment' => ['required'],
             'credit_limit' => ['nullable', 'numeric']
         ];
