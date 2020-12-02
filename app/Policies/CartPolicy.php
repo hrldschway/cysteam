@@ -31,9 +31,18 @@ class CartPolicy
      */
     public function view(User $user, Cart $cart)
     {
-        return $user->isSuperAdmin() && $cart->payment_type == CartPaymentType::TRUCKING()
-            || $user->isManager() && $cart->payment_type == CartPaymentType::TRUCKING()
-            || $user->isAdmin() && $cart->payment_type == CartPaymentType::TRUCKING();
+        return $user->isSuperAdmin() || $user->isManager() || $user->isAdmin();
+    }
+
+    /**
+     * Determine whether the user can view the model.
+     *
+     * @param  \App\Models\User  $user
+     * @return mixed
+     */
+    public function viewReports(User $user)
+    {
+        return $user->isSuperAdmin() || $user->isManager();
     }
 
     /**
