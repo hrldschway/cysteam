@@ -91,4 +91,16 @@ class PurchaseOrderPolicy
     {
         return $user->isSuperAdmin() || $user->isManager() || $user->isAdmin();
     }
+
+    /**
+     * Determine whether the user can set the state of purchase order to in progress.
+     *
+     * @param  \App\Models\User  $user
+     * @param  \App\Models\PurchaseOrder  $purchaseOrder
+     * @return mixed
+     */
+    public function setToInProgress(User $user, PurchaseOrder $purchaseOrder)
+    {
+        return $user->isSuperAdmin() || $user->isManager() || $user->isAdmin();
+    }
 }
