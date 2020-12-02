@@ -31,11 +31,9 @@ class PurchaseRequestPolicy
      */
     public function view(User $user, PurchaseRequest $purchaseRequest)
     {
-        if($purchaseRequest->state == PurchaseRequestState::APPROVED() || $purchaseRequest->state == PurchaseRequestState::REJECTED()) {
-            return $user->isSuperAdmin() || $user->isManager();
-        } else {
-            return $user->isSuperAdmin() || $user->isManager() || $user->isAdmin();
-        }
+        return $purchaseRequest->state == PurchaseRequestState::APPROVED() || $purchaseRequest->state == PurchaseRequestState::REJECTED()
+                ? $user->isSuperAdmin() || $user->isManager()
+                : $user->isSuperAdmin() || $user->isManager() || $user->isAdmin();
     }
 
     /**
@@ -95,5 +93,41 @@ class PurchaseRequestPolicy
     public function forceDelete(User $user, PurchaseRequest $purchaseRequest)
     {
         return $user->isSuperAdmin() || $user->isManager() || $user->isAdmin();
+    }
+
+    /**
+     * Determine whether the user can review the purchase request.
+     *
+     * @param  \App\Models\User  $user
+     * @param  \App\Models\PurchaseRequest  $purchaseRequest
+     * @return mixed
+     */
+    public function review(User $user, PurchaseRequest $purchaseRequest)
+    {
+        return $user->isSuperAdmin() || $user->isManager() || $user->isAdmin();
+    }
+
+    /**
+     * Determine whether the user can approve the purchase request.
+     *
+     * @param  \App\Models\User  $user
+     * @param  \App\Models\PurchaseRequest  $purchaseRequest
+     * @return mixed
+     */
+    public function approve(User $user, PurchaseRequest $purchaseRequest)
+    {
+        return $user->isSuperAdmin() || $user->isManager();
+    }
+
+    /**
+     * Determine whether the user can reject the purchase request.
+     *
+     * @param  \App\Models\User  $user
+     * @param  \App\Models\PurchaseRequest  $purchaseRequest
+     * @return mixed
+     */
+    public function reject(User $user, PurchaseRequest $purchaseRequest)
+    {
+        return $user->isSuperAdmin() || $user->isManager();
     }
 }
