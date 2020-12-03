@@ -8,6 +8,7 @@ use App\Models\Cart;
 use App\Models\Medicine;
 use App\Enums\CartState;
 use App\Models\CartItem;
+use App\Models\Expense;
 use App\Models\Inventory;
 use App\Models\Lot;
 use Illuminate\Support\Carbon;
@@ -25,6 +26,8 @@ class DashboardController extends Controller
                 $items = Medicine::withCount('cartItems')->whereHas('cartItems', function($query) {
                     $query->whereDate('created_at', Carbon::yesterday());
                 })->orderByDesc('cart_items_count')->take(5)->get();
+
+                $expenses = Expense::whereDate('created_at', Carbon::yesterday())->get();
                 break;
             case "last7days":
                 $cart = Cart::where('state', CartState::COMPLETED)->whereDate('updated_at', '>=', Carbon::now()->subDays(7))->get();
@@ -32,6 +35,8 @@ class DashboardController extends Controller
                 $items = Medicine::withCount('cartItems')->whereHas('cartItems', function($query) {
                             $query->whereDate('created_at', '>=', Carbon::now()->subDays(7));
                 })->orderByDesc('cart_items_count')->take(5)->get();
+
+                $expenses = Expense::whereDate('created_at', '>=', Carbon::now()->subDays(7))->get();
                 break;
             case "thismonth":
                 $cart = Cart::where('state', CartState::COMPLETED)
@@ -43,6 +48,9 @@ class DashboardController extends Controller
                     $query->whereMonth('created_at', Carbon::now()->month)
                             ->whereYear('created_at', Carbon::now()->year);
                 })->orderByDesc('cart_items_count')->take(5)->get();
+
+                $expenses = Expense::whereMonth('created_at', Carbon::now()->month)
+                ->whereYear('created_at', Carbon::now()->year)->get();
                 break;
             case "lastmonth":
                 $cart = Cart::where('state', CartState::COMPLETED)
@@ -54,6 +62,9 @@ class DashboardController extends Controller
                     $query->whereMonth('created_at', Carbon::now()->subMonth(1)->month)
                         ->whereYear('created_at', Carbon::now()->subMonth(1)->year);
                 })->orderByDesc('cart_items_count')->take(5)->get();
+
+                $expenses = Expense::whereMonth('created_at', Carbon::now()->subMonth(1)->month)
+                ->whereYear('created_at', Carbon::now()->subMonth(1)->year)->get();
                 break;
             case "range":
                 $cart = Cart::where('state', CartState::COMPLETED)->whereDate('updated_at', '>=' , $request->start)->whereDate('updated_at', '<=' , $request->end)->get();
@@ -62,6 +73,9 @@ class DashboardController extends Controller
                     $query->whereDate('created_at', '>=' , $request->start)
                     ->whereDate('created_at', '<=' , $request->end);
                 })->orderByDesc('cart_items_count')->take(5)->get();
+
+                $expenses = Expense::whereDate('created_at', '>=' , request()->start)
+                ->whereDate('created_at', '<=' , request()->end)->get();
                 break;
             default:
                 $cart = Cart::where('state', CartState::COMPLETED)->whereDate('updated_at', Carbon::now())->get();
@@ -69,6 +83,8 @@ class DashboardController extends Controller
                 $items = Medicine::withCount('cartItems')->whereHas('cartItems', function($query) {
                     $query->whereDate('created_at', Carbon::now());
                 })->orderByDesc('cart_items_count')->take(5)->get();
+
+                $expenses = Expense::whereDate('created_at', Carbon::now())->get();
                 break;
         }
         
@@ -86,6 +102,6 @@ class DashboardController extends Controller
         $credit = $cart->where('payment_type', CartPaymentType::CREDIT);
         $trucking = $cart->where('payment_type', CartPaymentType::TRUCKING);
 
-        return view('dashboard.dashboard', compact('grossSales', 'discount', 'grossProfit', 'netSales', 'filter', 'topSellingItems', 'cash', 'credit', 'trucking', 'lots', 'totalSales'));
+        return view('dashboard.dashboard', compact('grossSales', 'discount', 'grossProfit', 'netSales', 'filter', 'topSellingItems', 'cash', 'credit', 'trucking', 'lots', 'totalSales', 'expenses'));
     }
 }
