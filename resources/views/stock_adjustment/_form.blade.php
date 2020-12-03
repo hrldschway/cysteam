@@ -41,7 +41,7 @@
     <label for="receipt_number" class="col-md-4 col-form-label text-md-right">Receipt Number:</label>
 
     <div class="col-md-7">
-        <input id="receipt_number" type="text" class="form-control @error('receipt_number') is-invalid @enderror" name="receipt_number" value="{{ old('receipt_number', $stockAdjustment->receipt_number ?? null) }}" placeholder="Receipt Number (Optional)" required autofocus>
+        <input id="receipt_number" type="text" class="form-control @error('receipt_number') is-invalid @enderror" name="receipt_number" value="{{ old('receipt_number', $stockAdjustment->receipt_number ?? null) }}" placeholder="Receipt Number (Optional)" autofocus>
         @error('receipt_number')
             <span class="invalid-feedback" role="alert">
                 <strong>{{ $message }}</strong>
