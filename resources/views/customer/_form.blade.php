@@ -16,7 +16,7 @@
     <label for="company" class="col-md-4 col-form-label text-md-right">Company:</label>
 
     <div class="col-md-6">
-        <input id="company" type="text" class="form-control @error('company') is-invalid @enderror" name="company" value="{{ old('company', $customer->company ?? null) }}" placeholder="Company (OPTIONAL)" autofocus>
+        <input id="company" type="text" class="form-control @error('company') is-invalid @enderror" name="company" value="{{ old('company', $customer->company ?? null) }}" placeholder="Company" required autofocus>
 
         @error('company')
             <span class="invalid-feedback" role="alert">

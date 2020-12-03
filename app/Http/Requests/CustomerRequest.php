@@ -25,7 +25,7 @@ class CustomerRequest extends FormRequest
     {
         return [
             'personnel_name' => ['required'],
-            'company' => ['nullable'],
+            'company' => ['required'],
             'details' => ['nullable'],
             'address' => ['nullable'],
             'contact_number' => ['required', 'digits_between:11,13'],
