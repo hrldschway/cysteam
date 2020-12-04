@@ -85,6 +85,8 @@ Route::group(['middleware' => ['auth']], function () {
     Route::name('medicines.')->group(function () {
         Route::get('medicines', [MedicineController::class, 'index'])->name('index');
         Route::get('medicines/create', [MedicineController::class, 'create'])->name('create');
+        Route::get('medicines/export', [MedicineController::class, 'export'])->name('export');
+        Route::get('medicines/import', [MedicineController::class, 'importForm'])->name('importForm');
         Route::get('medicines/edit/{medicine}', [MedicineController::class, 'edit'])->name('edit');
         Route::get('medicines/{medicine}', [MedicineController::class, 'show'])->name('show');
         Route::get('medicines/{medicine}/label/attach', [MedicineController::class, 'attachLabelForm'])->name('attachLabelForm');
@@ -92,6 +94,7 @@ Route::group(['middleware' => ['auth']], function () {
         Route::get('medicines/{medicine}/manufacturer/attach', [MedicineController::class, 'attachManufacturerForm'])->name('attachManufacturerForm');
 
         Route::post('medicines', [MedicineController::class, 'store'])->name('store');
+        Route::post('medicines/import', [MedicineController::class, 'import'])->name('import');
         Route::post('medicines/{medicine}/label', [MedicineController::class, 'attachLabelStore'])->name('attachLabelStore');
         Route::post('medicines/{medicine}/supplier', [MedicineController::class, 'attachSupplierStore'])->name('attachSupplierStore');
         Route::post('medicines/{medicine}/manufacturer', [MedicineController::class, 'attachManufacturerStore'])->name('attachManufacturerStore');
