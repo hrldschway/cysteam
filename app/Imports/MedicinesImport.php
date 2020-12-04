@@ -16,8 +16,13 @@ class MedicinesImport implements ToModel, WithHeadingRow
      */
     public function model(array $row)
     {
-        $medicine = Medicine::find($row['id']);
+        $isMedicine = Medicine::where('id', $row['id'])->exists();
 
-        return $medicine ? $medicine->fill($row) : new Medicine($row);
+        if($isMedicine) {
+            $medicine = Medicine::find($row['id']);
+            return $medicine->fill($row);
+        } else {
+            return new Medicine($row);
+        }
     }
 }
