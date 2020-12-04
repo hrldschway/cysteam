@@ -127,7 +127,7 @@
                                     <td>{{ $cart->payment_type }}</td>
                                     <td>Success</td>
                                     <td>{{ $cart->created_at }}</td>
-                                    <td class="text-primary font-size-h3 font-weight-boldest text-right">@money($cart->vatable_sales + $cart->vat_amount, 'PHP')</td>
+                                    <td class="text-primary font-size-h3 font-weight-boldest text-right">@money($cart->vatable_sales + $cart->vat_amount ?? 0, 'PHP')</td>
                                 </tr>
                             </tbody>
                         </table>

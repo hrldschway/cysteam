@@ -52,7 +52,7 @@
             <!--begin::Body-->
             <div class="card-body">
                 <i class="fas fa-university icon-xl text-white"></i>
-                <span class="card-title font-weight-bolder text-white font-size-h2 mb-0 mt-6 d-block">@money($carts->sum('vatable_sales'), 'PHP')</span>
+                <span class="card-title font-weight-bolder text-white font-size-h2 mb-0 mt-6 d-block">@money($carts->sum('vatable_sales') ?? 0, 'PHP')</span>
                 <span class="font-weight-bold text-white  font-size-sm">Total Vatable Sales</span>
             </div>
             <!--end::Body-->
@@ -66,7 +66,7 @@
             <!--begin::Body-->
             <div class="card-body">
                 <i class="fas fa-university icon-xl text-white"></i>
-                <span class="card-title font-weight-bolder text-white font-size-h2 mb-0 mt-6 d-block">@money($carts->sum('vat_amount'), 'PHP')</span>
+                <span class="card-title font-weight-bolder text-white font-size-h2 mb-0 mt-6 d-block">@money($carts->sum('vat_amount') ?? 0, 'PHP')</span>
                 <span class="font-weight-bold text-white  font-size-sm">Total Vat Amount</span>
             </div>
             <!--end::Body-->
@@ -125,8 +125,8 @@
                                 <td>{{ $cart->reference_number }}
                                 </td>
                                 <td>{{ $cart->customer ? $cart->customer->company : "" }}</td>
-                                <td>@money($cart->vatable_sales, 'PHP')</td>
-                                <td>@money($cart->vat_amount, 'PHP')</td>
+                                <td>@money($cart->vatable_sales ?? 0, 'PHP')</td>
+                                <td>@money($cart->vat_amount ?? 0, 'PHP')</td>
                                 <td>{{ $cart->created_at }}</td>
                                 <td nowrap="">
                                     <a href="{{ route('reports.receiptDetail', $cart->id) }}" class="btn btn-sm btn-clean btn-icon" title="Edit details">

@@ -73,7 +73,7 @@
                                             <span class="text-muted"> Total Amount</span>
                                         </td>
                                         <td>
-                                            @money($cart->gross_sales, 'PHP')
+                                            @money($cart->gross_sales ?? 0, 'PHP')
                                         </td>
                                     </tr>
                                     {{-- Total Amount --}}

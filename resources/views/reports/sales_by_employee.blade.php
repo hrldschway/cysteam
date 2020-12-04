@@ -45,7 +45,7 @@
             <!--begin::Body-->
             <div class="card-body">
                 <i class="fas fa-university icon-xl text-warning"></i>
-                <span class="card-title font-weight-bolder text-dark-75 font-size-h2 mb-0 mt-6 d-block">@money($users->sum('total_sales'), 'PHP')</span>
+                <span class="card-title font-weight-bolder text-dark-75 font-size-h2 mb-0 mt-6 d-block">@money($users->sum('total_sales') ?? 0, 'PHP')</span>
                 <span class="font-weight-bold text-muted  font-size-sm">Total Sales</span>
             </div>
             <!--end::Body-->
@@ -59,7 +59,7 @@
             <!--begin::Body-->
             <div class="card-body">
                 <i class="fas fa-university icon-xl text-warning"></i>
-                <span class="card-title font-weight-bolder text-dark-75 font-size-h2 mb-0 mt-6 d-block">@money($users->sum('vatable_sales'), 'PHP')</span>
+                <span class="card-title font-weight-bolder text-dark-75 font-size-h2 mb-0 mt-6 d-block">@money($users->sum('vatable_sales') ?? 0, 'PHP')</span>
                 <span class="font-weight-bold text-muted  font-size-sm">Vatable Sales</span>
             </div>
             <!--end::Body-->
@@ -73,7 +73,7 @@
             <!--begin::Body-->
             <div class="card-body">
                 <i class="fas fa-university icon-xl text-warning"></i>
-                <span class="card-title font-weight-bolder text-dark-75 font-size-h2 mb-0 mt-6 d-block">@money($users->sum('vat_amount'), 'PHP')</span>
+                <span class="card-title font-weight-bolder text-dark-75 font-size-h2 mb-0 mt-6 d-block">@money($users->sum('vat_amount') ?? 0, 'PHP')</span>
                 <span class="font-weight-bold text-muted  font-size-sm">Vat Amount</span>
             </div>
             <!--end::Body-->
@@ -87,7 +87,7 @@
             <!--begin::Body-->
             <div class="card-body">
                 <i class="fas fa-university icon-xl text-warning"></i>
-                <span class="card-title font-weight-bolder text-dark-75 font-size-h2 mb-0 mt-6 d-block">@money($users->sum('gross_profit'), 'PHP')</span>
+                <span class="card-title font-weight-bolder text-dark-75 font-size-h2 mb-0 mt-6 d-block">@money($users->sum('gross_profit') ?? 0, 'PHP')</span>
                 <span class="font-weight-bold text-muted  font-size-sm">Gross Profit</span>
             </div>
             <!--end::Body-->
@@ -101,7 +101,7 @@
             <!--begin::Body-->
             <div class="card-body">
                 <i class="fas fa-university icon-xl text-warning"></i>
-                <span class="card-title font-weight-bolder text-dark-75 font-size-h2 mb-0 mt-6 d-block">@money($users->sum('cost_of_sales'), 'PHP')</span>
+                <span class="card-title font-weight-bolder text-dark-75 font-size-h2 mb-0 mt-6 d-block">@money($users->sum('cost_of_sales') ?? 0, 'PHP')</span>
                 <span class="font-weight-bold text-muted  font-size-sm">Cost Of Sales</span>
             </div>
             <!--end::Body-->
@@ -158,11 +158,11 @@
                             @foreach ($users as $user)
                             <tr>
                                 <td>{{ $user->name }}</td>
-                                <td>@money($user->carts()->filterByDate($filter)->sum('total_sales'), 'PHP')</td>
-                                <td>@money($user->carts()->filterByDate($filter)->sum('vatable_sales'), 'PHP')</td>
-                                <td>@money($user->carts()->filterByDate($filter)->sum('vat_amount'), 'PHP')</td>
-                                <td>@money($user->carts()->filterByDate($filter)->sum('gross_profit'), 'PHP')</td>
-                                <td>@money($user->carts()->filterByDate($filter)->sum('cost_of_sales'), 'PHP')</td>
+                                <td>@money($user->carts()->filterByDate($filter)->sum('total_sales') ?? 0, 'PHP')</td>
+                                <td>@money($user->carts()->filterByDate($filter)->sum('vatable_sales') ?? 0, 'PHP')</td>
+                                <td>@money($user->carts()->filterByDate($filter)->sum('vat_amount') ?? 0, 'PHP')</td>
+                                <td>@money($user->carts()->filterByDate($filter)->sum('gross_profit') ?? 0, 'PHP')</td>
+                                <td>@money($user->carts()->filterByDate($filter)->sum('cost_of_sales') ?? 0, 'PHP')</td>
                             </tr>
                             @endforeach
                         </tbody>
