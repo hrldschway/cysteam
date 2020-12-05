@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Enums\ModeOfPayment;
 use App\Http\Requests\CustomerRequest;
 use App\Models\Customer;
+use App\Models\Municipality;
 use App\Models\PurchaseOrder;
 use Illuminate\Http\Request;
 use App\Traits\AttachTrait;
@@ -33,9 +34,10 @@ class CustomerController extends Controller
      */
     public function create()
     {
+        $municipalities = Municipality::all('id', 'name');
         $modes = array_values(ModeOfPayment::asArray());
         
-        return view('customer.create', compact('modes'));
+        return view('customer.create', compact('modes', 'municipalities'));
     }
 
     /**
@@ -71,8 +73,9 @@ class CustomerController extends Controller
      */
     public function edit(Customer $customer)
     {
+        $municipalities = Municipality::all('id', 'name');
         $modes = array_values(ModeOfPayment::asArray());
-        return view('customer.edit', compact('customer', 'modes'));
+        return view('customer.edit', compact('customer', 'modes', 'municipalities'));
     }
 
     /**
