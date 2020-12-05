@@ -68,7 +68,7 @@
     <label for="details" class="col-md-4 col-form-label text-md-right">Company Details:</label>
 
     <div class="col-md-6">
-        <input id="details" type="text" class="form-control @error('details') is-invalid @enderror" name="details" value="{{ old('details', $customer->details ?? null) }}"  placeholder="Company Details" required autofocus>
+        <input id="details" type="text" class="form-control @error('details') is-invalid @enderror" name="details" value="{{ old('details', $customer->details ?? null) }}"  placeholder="Company Details (OPTIONAL)" autofocus>
 
         @error('details')
             <span class="invalid-feedback" role="alert">
@@ -82,7 +82,7 @@
     <label for="address" class="col-md-4 col-form-label text-md-right">Address:</label>
 
     <div class="col-md-6">
-        <input id="address" type="text" class="form-control @error('address') is-invalid @enderror" name="address" value="{{ old('address', $customer->address ?? null) }}"  placeholder="Company Address" required autofocus>
+        <input id="address" type="text" class="form-control @error('address') is-invalid @enderror" name="address" value="{{ old('address', $customer->address ?? null) }}"  placeholder="Company Address (OPTIONAL)" autofocus>
 
         @error('address')
             <span class="invalid-feedback" role="alert">
@@ -110,9 +110,23 @@
     <label for="email" class="col-md-4 col-form-label text-md-right">Email:</label>
 
     <div class="col-md-6">
-        <input id="email" type="text" class="form-control @error('email') is-invalid @enderror" name="email" value="{{ old('email', $customer->email ?? null) }}"  placeholder="Email" required autofocus>
+        <input id="email" type="text" class="form-control @error('email') is-invalid @enderror" name="email" value="{{ old('email', $customer->email ?? null) }}"  placeholder="Email (OPTIONAL)" autofocus>
 
         @error('email')
+            <span class="invalid-feedback" role="alert">
+                <strong>{{ $message }}</strong>
+            </span>
+         @enderror
+    </div>
+</div>
+
+<div class="form-group row">
+    <label for="tin" class="col-md-4 col-form-label text-md-right">TIN:</label>
+
+    <div class="col-md-6">
+        <input id="tin" type="text" class="form-control @error('address') is-invalid @enderror" name="tin" value="{{ old('tin', $customer->tin ?? null) }}"  placeholder="TIN" required autofocus>
+
+        @error('tin')
             <span class="invalid-feedback" role="alert">
                 <strong>{{ $message }}</strong>
             </span>

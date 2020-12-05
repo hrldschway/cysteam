@@ -24,6 +24,7 @@ class Customer extends Model
         'address',
         'contact_number',
         'email',
+        'tin',
         'mode_of_payment',
         'credit_limit',
         'municipality_id'

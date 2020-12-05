@@ -28,6 +28,7 @@ class SupplierRequest extends FormRequest
             'email' => ['nullable'],
             'address' => ['nullable'],
             'contacts' => 'required|digits_between:11,13',
+            'tin' => ['required', 'min:9', 'max:12'],
             'mode_of_payment' => ['required']
         ];
     }
