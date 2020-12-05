@@ -31,7 +31,8 @@ class CustomerRequest extends FormRequest
             'contact_number' => ['required', 'digits_between:11,13'],
             'email' => ['nullable'],
             'mode_of_payment' => ['required'],
-            'credit_limit' => ['nullable', 'numeric']
+            'credit_limit' => ['nullable', 'numeric'],
+            'municipality_id' => ['nullable', 'exists:municipalities,id']
         ];
     }
 }

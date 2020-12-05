@@ -12,6 +12,44 @@
     </div>
 </div>
 
+{{-- Municipality --}}
+<div class="form-group row">
+    <label for="municipality_id" class="col-md-4 col-form-label text-md-right">Municipality:</label>
+
+    <div class="col-md-6 d-inline">
+        <select name="municipality_id" class="form-control" id="municipality_id" @if(session()->get('active')) {{ 'disabled' }} @endif>
+            @forelse ($municipalities as $municipality)
+                @if(session()->get('active'))
+                    <option value="{{ $municipality->id }}" {{ session()->get('active') == $municipality->id ? 'selected' : null }}>
+                        {{ ucwords($municipality->name) }}
+                    </option>
+                    @continue
+                @endif
+                <option value="{{ $municipality->id }}" {{ (isset($customer) && $customer->municipality_id == $municipality->id ? 'selected' : null) }}>
+                    {{ ucwords($municipality->name) }}
+                </option>
+            @empty
+                <option selected="selected" disabled>No Municipality.</option>
+            @endforelse
+        </select>
+
+        @if(session()->get('active'))
+            <input type="hidden" value="{{ session()->get('active') }}" name="municipality_id">
+        @endif
+
+        @error('municipality_id')
+            <span class="invalid-feedback" role="alert">
+                <strong>{{ $message }}</strong>
+            </span>
+         @enderror
+    </div>
+
+    <a href="{{ route('municipalities.create', ['from' => url()->current()]) }}" class="btn-sm btn-light font-weight-bolder">
+        <i class="icon-xl la la-plus"></i>
+    </a>
+</div>
+{{-- Municipality --}}
+
 <div class="form-group row">
     <label for="company" class="col-md-4 col-form-label text-md-right">Company:</label>
 
