@@ -25,12 +25,9 @@ class DropAgenciesTable extends Migration
     {
         Schema::create('agencies', function (Blueprint $table) {
             $table->bigIncrements('id');
-            $table->unsignedBigInteger('municipality_id');
             $table->string('name');
             $table->string('address');
             $table->timestamps();
-
-            $table->foreign('municipality_id')->references('id')->on('municipalities')->onDelete('cascade');
         });
     }
 }

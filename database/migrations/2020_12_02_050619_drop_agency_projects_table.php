@@ -26,7 +26,6 @@ class DropAgencyProjectsTable extends Migration
     {
         Schema::create('agency_projects', function (Blueprint $table) {
             $table->bigIncrements('id');
-            $table->unsignedBigInteger('agency_id');
             $table->string('name');
             $table->string('contact_person');
             $table->string('contact_number');
@@ -35,8 +34,6 @@ class DropAgencyProjectsTable extends Migration
             $table->string('state')->default(ProjectState::DRAFT);
             $table->date('due_date');
             $table->timestamps();
-            
-            $table->foreign('agency_id')->references('id')->on('agencies')->onDelete('cascade');
         });
     }
 }
