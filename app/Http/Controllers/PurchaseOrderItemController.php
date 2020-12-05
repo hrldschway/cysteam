@@ -22,11 +22,8 @@ class PurchaseOrderItemController extends Controller
     {
         $medicines = Medicine::all('id', 'name');
 
-        if(!$medicines->count()) {
-            return redirect()->route('medicines.index')->withStatus('Create a medicine first!');
-        }
+        if($medicines->isEmpty()) return redirect()->route('medicines.index')->withStatus('Create a medicine first!');
 
-        // Get the value of PurchaseOrderItemState enum class.
         $purchaseOrderItemStates = array_values(PurchaseOrderItemState::asArray());
 
         return view('purchaseOrderItem.create', compact('purchaseOrder', 'medicines', 'purchaseOrderItemStates'));
@@ -35,7 +32,7 @@ class PurchaseOrderItemController extends Controller
     /**
      * Store a newly created resource in storage.
      *
-     * @param  \Illuminate\Http\Request  $request
+     * @param  \App\Http\Requests\PurchaseOrderItemRequest  $request
      * @return \Illuminate\Http\Response
      */
     public function store(PurchaseOrderItemRequest $request, PurchaseOrder $purchaseOrder)
@@ -48,11 +45,11 @@ class PurchaseOrderItemController extends Controller
             return redirect()->route('purchaseRequests.show', compact('purchaseOrder'))->withStatus('Purchase request item was updated!');
 
         }
-        
+
         return redirect()->route('purchaseOrders.show', compact('purchaseOrder'))->withStatus('Purchase order item was updated!');
     }
 
-    
+
     /**
      * Display the specified resource.
      *
@@ -111,7 +108,7 @@ class PurchaseOrderItemController extends Controller
             return redirect()->route('purchaseRequests.show', compact('purchaseOrder'))->withStatus('Purchase request item was updated!');
 
         }
-        
+
         return redirect()->route('purchaseOrders.show', compact('purchaseOrder'))->withStatus('Purchase order item was updated!');
     }
 
@@ -126,18 +123,17 @@ class PurchaseOrderItemController extends Controller
     {
         $purchaseOrderItem->delete();
 
-
         if(in_array($purchaseOrder->state, array_values(PurchaseRequestState::asArray())) && $purchaseOrder->state != 'Approved') {
             return redirect()->route('purchaseRequests.show', compact('purchaseOrder'))->withStatus('Purchase request item was removed!');
 
         }
-        
+
         return redirect()->route('purchaseOrders.show', compact('purchaseOrder'))->withStatus('Purchase order item was removed!');
     }
 
     /**
      * Show the comment form before changing the state of purchase order item to 'Pending'.
-     * 
+     *
      * @param  \App\Models\PurchaseOrder      $purchaseOrder
      * @param  \App\Models\PurchaseOrderItem  $purchaseOrderItem
      * @return \Illuminate\Http\Response
@@ -149,7 +145,7 @@ class PurchaseOrderItemController extends Controller
 
     /**
      * Store the related comment to the database.
-     * 
+     *
      * @param  \Illuminate\Http\Request       $request
      * @param  \App\Models\PurchaseOrder      $purchaseOrder
      * @param  \App\Models\PurchaseOrderItem  $purchaseOrderItem
@@ -168,7 +164,7 @@ class PurchaseOrderItemController extends Controller
 
     /**
      * Change the purchase order item state to 'Pending'
-     * 
+     *
      * @param  \Illuminate\Http\Request       $request
      * @param  \App\Models\PurchaseOrder      $purchaseOrder
      * @param  \App\Models\PurchaseOrderItem  $purchaseOrderItem
@@ -193,7 +189,7 @@ class PurchaseOrderItemController extends Controller
 
     /**
      * Change the purchase order item state to 'Completed'
-     * 
+     *
      * @param  \Illuminate\Http\Request       $request
      * @param  \App\Models\PurchaseOrder      $purchaseOrder
      * @param  \App\Models\PurchaseOrderItem  $purchaseOrderItem

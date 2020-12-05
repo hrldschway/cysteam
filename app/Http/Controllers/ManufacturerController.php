@@ -15,6 +15,7 @@ class ManufacturerController extends Controller
     /**
      * Display a listing of the resource.
      *
+     * @param  \Illuminate\Http\Request  $request
      * @return \Illuminate\Http\Response
      */
     public function index(Request $request)
@@ -54,6 +55,7 @@ class ManufacturerController extends Controller
     /**
      * Display the specified resource.
      *
+     * @param  \Illuminate\Http\Request  $request
      * @param  \App\Models\Manufacturer  $manufacturer
      * @return \Illuminate\Http\Response
      */
@@ -80,7 +82,7 @@ class ManufacturerController extends Controller
     /**
      * Update the specified resource in storage.
      *
-     * @param  \Illuminate\Http\Request  $request
+     * @param  \App\Http\Requests\ManufacturerRequest  $request
      * @param  \App\Models\Manufacturer  $manufacturer
      * @return \Illuminate\Http\Response
      */
@@ -107,17 +109,14 @@ class ManufacturerController extends Controller
     /**
      * Show the form for attaching a medicine.
      *
-     * @param Manufacturer $manufacturer
-     * @return void
+     * @param  \App\Models\Manufacturer $manufacturer
+     * @return \Illuminate\Http\Response
      */
     public function attachMedicineForm(Manufacturer $manufacturer)
     {
-        // Get the all medicine
         $medicines = Medicine::all('id', 'name');
 
-        if (!$medicines->count()) {
-            return redirect()->route('medicines.create')->withStatus('Create a medicine first!');
-        }
+        if ($medicines->isEmpty()) return redirect()->route('medicines.create')->withStatus('Create a medicine first!');
 
         return view('manufacturer.medicine', compact('manufacturer', 'medicines'));
     }
@@ -125,9 +124,9 @@ class ManufacturerController extends Controller
     /**
      * Store the attached medicine to the database
      *
-     * @param Request $request
-     * @param Manufacturer $manufacturer
-     * @return void
+     * @param  \Illuminate\Http\Request  $request
+     * @param  \App\Models\Manufacturer  $manufacturer
+     * @return \Illuminate\Http\Response
      */
     public function attachMedicineStore(Request $request, Manufacturer $manufacturer)
     {
@@ -139,10 +138,10 @@ class ManufacturerController extends Controller
 
     /**
      * Detach the medicine to the manufacturer.
-     * 
-     * @param Manufacturer $manufacturer
-     * @param Medicine $medicine
-     * @return void
+     *
+     * @param  \App\Models\Manufacturer  $manufacturer
+     * @param  \App\Models\Medicine $medicine
+     * @return \Illuminate\Http\Response
      */
     public function detachMedicine(Manufacturer $manufacturer, Medicine $medicine)
     {

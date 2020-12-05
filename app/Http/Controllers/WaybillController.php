@@ -13,6 +13,7 @@ class WaybillController extends Controller
     /**
      * Display a listing of the resource.
      *
+     * @param  \Illuminate\Http\Request  $request
      * @return \Illuminate\Http\Response
      */
     public function index(Request $request)
@@ -31,9 +32,9 @@ class WaybillController extends Controller
      */
     public function create()
     {
-        $locations = array_values(EnumsWaybill::asArray());
+        $locations = EnumsWaybill::getValues();
 
-        $modeOfPayments = array_values(ModeOfPayment::asArray());
+        $modeOfPayments = ModeOfPayment::getValues();
 
         return view('waybill.create', compact('locations', 'modeOfPayments'));
     }
@@ -56,6 +57,7 @@ class WaybillController extends Controller
     /**
      * Display the specified resource.
      *
+     * @param  \Illuminate\Http\Request  $request
      * @param  \App\Models\Waybill  $waybill
      * @return \Illuminate\Http\Response
      */
@@ -76,9 +78,9 @@ class WaybillController extends Controller
      */
     public function edit(Waybill $waybill)
     {
-        $locations = array_values(EnumsWaybill::asArray());
+        $locations = EnumsWaybill::getValues();
 
-        $modeOfPayments = array_values(ModeOfPayment::asArray());
+        $modeOfPayments = ModeOfPayment::getValues();
 
         return view('waybill.edit', compact('waybill', 'locations', 'modeOfPayments'));
     }
@@ -86,7 +88,7 @@ class WaybillController extends Controller
     /**
      * Update the specified resource in storage.
      *
-     * @param  \Illuminate\Http\Request  $request
+     * @param  \App\Http\Requests\WaybillRequest  $request
      * @param  \App\Models\Waybill  $waybill
      * @return \Illuminate\Http\Response
      */

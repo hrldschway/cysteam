@@ -32,7 +32,8 @@ class CustomerRequest extends FormRequest
             'email' => ['nullable'],
             'tin' => ['required', 'min:9', 'max:12'],
             'mode_of_payment' => ['required'],
-            'credit_limit' => ['nullable', 'numeric']
+            'credit_limit' => ['nullable', 'numeric'],
+            'municipality_id' => ['nullable', 'exists:municipalities,id']
         ];
     }
 }

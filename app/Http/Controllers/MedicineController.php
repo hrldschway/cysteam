@@ -2,6 +2,9 @@
 
 namespace App\Http\Controllers;
 
+use App\Enums\CostingMethod;
+use App\Exports\MedicinesExport;
+use App\Imports\MedicinesImport;
 use App\Http\Requests\MedicineRequest;
 use App\Models\Medicine;
 use App\Models\Label;
@@ -9,16 +12,17 @@ use App\Models\Supplier;
 use App\Models\Manufacturer;
 use App\Traits\AttachTrait;
 use Illuminate\Http\Request;
-use App\Enums\CostingMethod;
-
+use Illuminate\Support\Facades\Validator;
+use Maatwebsite\Excel\Facades\Excel;
 
 class MedicineController extends Controller
 {
     use AttachTrait;
 
     /**
-     * Display a listing of the resource.
+     * Display a listing of the medicines.
      *
+     * @param  \Illuminate\Http\Request  $request
      * @return \Illuminate\Http\Response
      */
     public function index(Request $request)
@@ -31,7 +35,7 @@ class MedicineController extends Controller
     }
 
     /**
-     * Show the form for creating a new resource.
+     * Show the form for creating a new medicine.
      *
      * @param  \Illuminate\Http\Request  $request
      * @return \Illuminate\Http\Response
@@ -54,7 +58,7 @@ class MedicineController extends Controller
         $medicine = new Medicine($request->validated());
 
         $medicine->save();
-        
+
         if($request->from) {
             return redirect($request->from)->with(['active' => $medicine->id, 'status' => 'Medicine was added!']);
         }
@@ -134,17 +138,14 @@ class MedicineController extends Controller
     /**
      * Show the form for attaching label.
      *
-     * @param Medicine $medicine
-     * @return void
+     * @param  \App\Models\Medicine  $medicine
+     * @return \Illuminate\Http\Response
      */
     public function attachLabelForm(Medicine $medicine)
     {
-        // Get all labels.
         $labels = Label::all('id', 'name');
 
-        if (!$labels->count()) {
-            return redirect()->route('labels.create')->withStatus('Create a label first!');
-        }
+        if ($labels->isEmpty()) return redirect()->route('labels.create')->withStatus('Create a label first!');
 
         return view('medicine.label', compact('medicine', 'labels'));
     }
@@ -152,9 +153,9 @@ class MedicineController extends Controller
     /**
      * Store the attached label to database.
      *
-     * @param Request $request
-     * @param Medicine $medicine
-     * @return void
+     * @param  \Illuminate\Http\Request  $request
+     * @param  \App\Models\Medicine  $medicine
+     * @return \Illuminate\Http\Response
      */
     public function attachLabelStore(Request $request, Medicine $medicine)
     {
@@ -165,10 +166,10 @@ class MedicineController extends Controller
 
     /**
      * Detach the label to the medicine.
-     * 
-     * @param Medicine $medicine
-     * @param Label $label
-     * @return void
+     *
+     * @param  \App\Models\Medicine  $medicine
+     * @param  \App\Models\Label  $label
+     * @return \Illuminate\Http\Response
      */
     public function detachLabel(Medicine $medicine, Label $label)
     {
@@ -180,17 +181,14 @@ class MedicineController extends Controller
     /**
      * Show the form for attaching supplier.
      *
-     * @param Medicine $medicine
-     * @return void
+     * @param  \App\Models\Medicine  $medicine
+     * @return \Illuminate\Http\Response
      */
     public function attachSupplierForm(Medicine $medicine)
     {
-        // Get all suppliers.
         $suppliers = Supplier::all('id', 'name');
 
-        if (!$suppliers->count()) {
-            return redirect()->route('suppliers.create')->withStatus('Create a supplier first!');
-        }
+        if ($suppliers->isEmpty()) return redirect()->route('suppliers.create')->withStatus('Create a supplier first!');
 
         return view('medicine.supplier', compact('medicine', 'suppliers'));
     }
@@ -198,9 +196,9 @@ class MedicineController extends Controller
     /**
      * Store the attached supplier to database.
      *
-     * @param Request $request
-     * @param Medicine $medicine
-     * @return void
+     * @param  \Illuminate\Http\Request  $request
+     * @param  \App\Models\Medicine  $medicine
+     * @return \Illuminate\Http\Response
      */
     public function attachSupplierStore(Request $request, Medicine $medicine)
     {
@@ -211,10 +209,10 @@ class MedicineController extends Controller
 
     /**
      * Detach the supplier to the medicine.
-     * 
-     * @param Medicine $medicine
-     * @param Supplier $supplier
-     * @return void
+     *
+     * @param  \App\Models\Medicine  $medicine
+     * @param  \App\Models\Supplier  $supplier
+     * @return \Illuminate\Http\Response
      */
     public function detachSupplier(Medicine $medicine, Supplier $supplier)
     {
@@ -226,17 +224,14 @@ class MedicineController extends Controller
     /**
      * Show the form for attaching a manufacturer to medicine.
      *
-     * @param Medicine $medicine
-     * @return void
+     * @param  \App\Models\Medicine  $medicine
+     * @return \Illuminate\Http\Response
      */
     public function attachManufacturerForm(Medicine $medicine)
     {
-        // Get all manufacturers.
         $manufacturers = Manufacturer::all('id', 'name');
 
-        if (!$manufacturers->count()) {
-            return redirect()->route('manufacturers.create')->withStatus('Create a manufacturer first!');
-        }
+        if ($manufacturers->isEmpty()) return redirect()->route('manufacturers.create')->withStatus('Create a manufacturer first!');
 
         return view('medicine.manufacturer', compact('medicine', 'manufacturers'));
     }
@@ -244,9 +239,9 @@ class MedicineController extends Controller
     /**
      * Store the attached manufacturer to the database.
      *
-     * @param Request $request
-     * @param Medicine $medicine
-     * @return void
+     * @param  \Illuminate\Http\Request  $request
+     * @param  \App\Models\Medicine  $medicine
+     * @return \Illuminate\Http\Response
      */
     public function attachManufacturerStore(Request $request, Medicine $medicine)
     {
@@ -257,15 +252,55 @@ class MedicineController extends Controller
 
     /**
      * Detach the manufacturer to the medicine.
-     * 
-     * @param Medicine $medicine
-     * @param Manufacturer $manufacturer
-     * @return void
+     *
+     * @param  \App\Models\Medicine $medicine
+     * @param  \App\Models\Manufacturer $manufacturer
+     * @return \Illuminate\Http\Response
      */
     public function detachManufacturer(Medicine $medicine, Manufacturer $manufacturer)
     {
         $this->detach($medicine, $manufacturer);
 
         return redirect()->route('medicines.show', compact('medicine'))->withStatus('Manufacturer was detached to the medicine!');
+    }
+
+    /**
+     * Export to excel file the list of medicines from the database.
+     *
+     * @return void
+     */
+    public function export() {
+        return Excel::download(new MedicinesExport, 'medicines.xlsx');
+    }
+
+    /**
+     * Show the form for importing medicines.
+     *
+     * @return void
+     */
+    public function importForm() {
+        return view('medicine.import');
+    }
+
+    /**
+     * Import the value of excel file to the database.
+     *
+     * @param  \Illuminate\Http\Request  $request
+     * @return void
+     */
+    public function import(Request $request) {
+        $validatedData = Validator::make(
+            $request->all(),
+            [
+                'file' => ['bail', 'required', 'mimes:xlsx']
+            ],
+            [
+                'file.mimes' => 'Please upload an excel file.'
+            ]
+        )->validated();
+
+        Excel::import(new MedicinesImport, $validatedData['file']);
+
+        return redirect()->route('medicines.index')->withStatus('Medicines was imported!');
     }
 }
