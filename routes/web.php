@@ -99,6 +99,8 @@ Route::group(['middleware' => ['auth']], function () {
     Route::name('medicines.')->group(function () {
         Route::get('medicines', [MedicineController::class, 'index'])->middleware('can:viewAny,' . Medicine::class)->name('index');
         Route::get('medicines/create', [MedicineController::class, 'create'])->middleware('can:create,' . Medicine::class)->name('create');
+        Route::get('medicines/export', [MedicineController::class, 'export'])->middleware('can:viewAny,' . Medicine::class)->name('export');
+        Route::get('medicines/import', [MedicineController::class, 'importForm'])->middleware('can:viewAny,' . Medicine::class)->name('importForm');
         Route::get('medicines/edit/{medicine}', [MedicineController::class, 'edit'])->middleware('can:update,medicine')->name('edit');
         Route::get('medicines/{medicine}', [MedicineController::class, 'show'])->middleware('can:view,medicine')->name('show');
         Route::get('medicines/{medicine}/label/attach', [MedicineController::class, 'attachLabelForm'])->middleware('can:update,medicine')->name('attachLabelForm');
@@ -106,6 +108,7 @@ Route::group(['middleware' => ['auth']], function () {
         Route::get('medicines/{medicine}/manufacturer/attach', [MedicineController::class, 'attachManufacturerForm'])->middleware('can:update,medicine')->name('attachManufacturerForm');
 
         Route::post('medicines', [MedicineController::class, 'store'])->middleware('can:create,' . Medicine::class)->name('store');
+        Route::post('medicines/import', [MedicineController::class, 'import'])->middleware('can:create,' . Medicine::class)->name('import');
         Route::post('medicines/{medicine}/label', [MedicineController::class, 'attachLabelStore'])->middleware('can:update,medicine')->name('attachLabelStore');
         Route::post('medicines/{medicine}/supplier', [MedicineController::class, 'attachSupplierStore'])->middleware('can:update,medicine')->name('attachSupplierStore');
         Route::post('medicines/{medicine}/manufacturer', [MedicineController::class, 'attachManufacturerStore'])->middleware('can:update,medicine')->name('attachManufacturerStore');
