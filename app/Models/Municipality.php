@@ -45,4 +45,9 @@ class Municipality extends Model
     {
         return $query->where('name', 'LIKE', '%' . $searchQuery . '%');
     }
+
+    public function customers()
+    {
+        return $this->hasMany(Customer::class);
+    }
 }
