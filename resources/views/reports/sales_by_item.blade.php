@@ -59,7 +59,7 @@
             <!--begin::Body-->
             <div class="card-body">
                 <i class="fas fa-university icon-xl text-warning"></i>
-                <span class="card-title font-weight-bolder text-dark-75 font-size-h2 mb-0 mt-6 d-block">@money($items->sum('cost_of_sales'), 'PHP')</span>
+                <span class="card-title font-weight-bolder text-dark-75 font-size-h2 mb-0 mt-6 d-block">@money($items->sum('cost_of_sales') ?? 0, 'PHP')</span>
                 <span class="font-weight-bold text-muted  font-size-sm">Cost Of Sales</span>
             </div>
             <!--end::Body-->
@@ -73,7 +73,7 @@
             <!--begin::Body-->
             <div class="card-body">
                 <i class="fas fa-university icon-xl text-warning"></i>
-                <span class="card-title font-weight-bolder text-dark-75 font-size-h2 mb-0 mt-6 d-block">@money($items->sum('gross_profit'), 'PHP')</span>
+                <span class="card-title font-weight-bolder text-dark-75 font-size-h2 mb-0 mt-6 d-block">@money($items->sum('gross_profit') ?? 0, 'PHP')</span>
                 <span class="font-weight-bold text-muted  font-size-sm">Gross Profit</span>
             </div>
             <!--end::Body-->

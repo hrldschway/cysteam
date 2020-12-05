@@ -65,7 +65,7 @@
             <!--begin::Body-->
             <div class="card-body">
                 <i class="fas fa-university icon-xl text-warning"></i>
-                <span class="card-title font-weight-bolder text-dark-75 font-size-h2 mb-0 mt-6 d-block">@money($carts->sum('total_sales'), 'PHP')</span>
+                <span class="card-title font-weight-bolder text-dark-75 font-size-h2 mb-0 mt-6 d-block">@money($carts->sum('total_sales') ?? 0, 'PHP')</span>
                 <span class="font-weight-bold text-muted  font-size-sm">Total Sales</span>
             </div>
             <!--end::Body-->
@@ -155,7 +155,7 @@
                                             <div class="d-flex align-items-center">
                                                 <div class="ml-3">
                                                     <span class="text-dark-75 line-height-sm d-block pb-2">
-                                                        @money($cart->total_sales, 'PHP')
+                                                        @money($cart->total_sales ?? 0, 'PHP')
                                                     </span>
                                                 </div>
                                             </div>

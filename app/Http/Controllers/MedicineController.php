@@ -2,6 +2,9 @@
 
 namespace App\Http\Controllers;
 
+use App\Enums\CostingMethod;
+use App\Exports\MedicinesExport;
+use App\Imports\MedicinesImport;
 use App\Http\Requests\MedicineRequest;
 use App\Models\Medicine;
 use App\Models\Label;
@@ -9,8 +12,8 @@ use App\Models\Supplier;
 use App\Models\Manufacturer;
 use App\Traits\AttachTrait;
 use Illuminate\Http\Request;
-use App\Enums\CostingMethod;
-
+use Illuminate\Support\Facades\Validator;
+use Maatwebsite\Excel\Facades\Excel;
 
 class MedicineController extends Controller
 {
@@ -259,5 +262,45 @@ class MedicineController extends Controller
         $this->detach($medicine, $manufacturer);
 
         return redirect()->route('medicines.show', compact('medicine'))->withStatus('Manufacturer was detached to the medicine!');
+    }
+
+    /**
+     * Export to excel file the list of medicines from the database.
+     *
+     * @return void
+     */
+    public function export() {
+        return Excel::download(new MedicinesExport, 'medicines.xlsx');
+    }
+
+    /**
+     * Show the form for importing medicines.
+     *
+     * @return void
+     */
+    public function importForm() {
+        return view('medicine.import');
+    }
+
+    /**
+     * Import the value of excel file to the database.
+     *
+     * @param  \Illuminate\Http\Request  $request
+     * @return void
+     */
+    public function import(Request $request) {
+        $validatedData = Validator::make(
+            $request->all(),
+            [
+                'file' => ['bail', 'required', 'mimes:xlsx']
+            ],
+            [
+                'file.mimes' => 'Please upload an excel file.'
+            ]
+        )->validated();
+
+        Excel::import(new MedicinesImport, $validatedData['file']);
+
+        return redirect()->route('medicines.index')->withStatus('Medicines was imported!');
     }
 }
