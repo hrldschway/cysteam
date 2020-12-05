@@ -27,7 +27,7 @@ class DashboardController extends Controller
                     $query->whereDate('created_at', Carbon::yesterday());
                 })->orderByDesc('cart_items_count')->take(5)->get();
 
-                $expenses = Expense::whereDate('created_at', Carbon::yesterday())->get();
+                $expenses = Expense::whereDate('created_at', Carbon::yesterday())->sum('amount');
                 break;
             case "last7days":
                 $cart = Cart::where('state', CartState::COMPLETED)->whereDate('updated_at', '>=', Carbon::now()->subDays(7))->get();
@@ -36,7 +36,7 @@ class DashboardController extends Controller
                             $query->whereDate('created_at', '>=', Carbon::now()->subDays(7));
                 })->orderByDesc('cart_items_count')->take(5)->get();
 
-                $expenses = Expense::whereDate('created_at', '>=', Carbon::now()->subDays(7))->get();
+                $expenses = Expense::whereDate('created_at', '>=', Carbon::now()->subDays(7))->sum('amount');
                 break;
             case "thismonth":
                 $cart = Cart::where('state', CartState::COMPLETED)
@@ -50,7 +50,7 @@ class DashboardController extends Controller
                 })->orderByDesc('cart_items_count')->take(5)->get();
 
                 $expenses = Expense::whereMonth('created_at', Carbon::now()->month)
-                ->whereYear('created_at', Carbon::now()->year)->get();
+                ->whereYear('created_at', Carbon::now()->year)->sum('amount');
                 break;
             case "lastmonth":
                 $cart = Cart::where('state', CartState::COMPLETED)
@@ -64,7 +64,7 @@ class DashboardController extends Controller
                 })->orderByDesc('cart_items_count')->take(5)->get();
 
                 $expenses = Expense::whereMonth('created_at', Carbon::now()->subMonth(1)->month)
-                ->whereYear('created_at', Carbon::now()->subMonth(1)->year)->get();
+                ->whereYear('created_at', Carbon::now()->subMonth(1)->year)->sum('amount');
                 break;
             case "range":
                 $cart = Cart::where('state', CartState::COMPLETED)->whereDate('updated_at', '>=' , $request->start)->whereDate('updated_at', '<=' , $request->end)->get();
@@ -75,7 +75,7 @@ class DashboardController extends Controller
                 })->orderByDesc('cart_items_count')->take(5)->get();
 
                 $expenses = Expense::whereDate('created_at', '>=' , request()->start)
-                ->whereDate('created_at', '<=' , request()->end)->get();
+                ->whereDate('created_at', '<=' , request()->end)->sum('amount');
                 break;
             default:
                 $cart = Cart::where('state', CartState::COMPLETED)->whereDate('updated_at', Carbon::now())->get();
@@ -84,7 +84,7 @@ class DashboardController extends Controller
                     $query->whereDate('created_at', Carbon::now());
                 })->orderByDesc('cart_items_count')->take(5)->get();
 
-                $expenses = Expense::whereDate('created_at', Carbon::now())->get();
+                $expenses = Expense::whereDate('created_at', Carbon::now())->sum('amount');
                 break;
         }
         
