@@ -15,6 +15,7 @@ class LabelController extends Controller
     /**
      * Display a listing of the resource.
      *
+     * @param  \Illuminate\Http\Request  $request
      * @return \Illuminate\Http\Response
      */
     public function index(Request $request)
@@ -45,6 +46,7 @@ class LabelController extends Controller
     public function store(LabelRequest $request)
     {
         $label = new Label($request->validated());
+
         $label->save();
 
         return redirect()->route('labels.index')->withStatus('Label was added!');
@@ -53,6 +55,7 @@ class LabelController extends Controller
     /**
      * Display the specified resource.
      *
+     * @param  \Illuminate\Http\Request  $request
      * @param  \App\Models\Label  $label
      * @return \Illuminate\Http\Response
      */
@@ -104,17 +107,14 @@ class LabelController extends Controller
     /**
      * Show the form for attaching a medicine.
      *
-     * @param Label $label
-     * @return void
+     * @param  \App\Models\Label  $label
+     * @return \Illuminate\Http\Response
      */
     public function attachMedicineForm(Label $label)
     {
-        // Get all medicines.
         $medicines = Medicine::all('id', 'name');
 
-        if (!$medicines->count()) {
-            return redirect()->route('medicines.create')->withStatus('Create a medicine first!');
-        }
+        if ($medicines->isEmpty()) return redirect()->route('medicines.create')->withStatus('Create a medicine first!');
 
         return view('label.medicine', compact('label', 'medicines'));
     }
@@ -122,9 +122,9 @@ class LabelController extends Controller
     /**
      * Attach the validated medicine to the database.
      *
-     * @param Request $request
-     * @param Label $label
-     * @return void
+     * @param  \Illuminate\Http\Request $request
+     * @param  \App\Models\Label $label
+     * @return \Illuminate\Http\Response
      */
     public function attachMedicineStore(Request $request, Label $label)
     {
@@ -135,11 +135,10 @@ class LabelController extends Controller
 
     /**
      * Detach the waybill to the inventory.
-     * 
-     * @param Request $request
+     *
      * @param \App\Models\Label     $label
      * @param \App\Models\Medicine  $medicine
-     * @return void
+     * @return \Illuminate\Http\Response
      */
     public function detachMedicine(Label $label, Medicine $medicine)
     {
@@ -147,6 +146,4 @@ class LabelController extends Controller
 
         return redirect()->route('labels.show', compact('label'))->withStatus('Medicine was detached to the label!');
     }
-
-
 }

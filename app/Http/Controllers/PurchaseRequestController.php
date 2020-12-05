@@ -8,7 +8,6 @@ use App\Enums\PurchaseRequestState;
 use App\Models\PurchaseOrder;
 use App\Models\PurchaseRequest;
 use App\Models\PurchaseOrderItem;
-use App\Models\Supplier;
 use App\Traits\AttachTrait;
 use App\Http\Requests\PurchaseRequestRequest;
 use Illuminate\Http\Request;
@@ -25,22 +24,15 @@ class PurchaseRequestController extends Controller
      */
     public function index(Request $request, $state = 'all')
     {
-        // Convert the state to state value to be compared in PuchaseRequestState enum value.
         $state = ucwords(str_replace('-', ' ', $state));
-        
-        // Get all purchase request states.
+
         $purchaseRequestStates = PurchaseRequestState::getValues();
 
-        // Check if state is in $purchaseRequestState array.
-        if(!in_array($state, array_merge(['All'], $purchaseRequestStates))) {
-            return abort(404);
-        }
+        if(!in_array($state, array_merge(['All'], $purchaseRequestStates))) return abort(404);
 
-        // Get all purchase requests.
         $purchaseRequests = PurchaseRequest::purchaseRequests($state, $request->get('searchPurchaseRequest'))
                                 ->orderByDesc('created_at')->paginate(15);
 
-        // Append searchPurchaseRequest from $request response.
         $purchaseRequests->appends(['state' => $state, 'searchPurchaseRequest' => $request->get('searchPurchaseRequest')]);
 
         return view('purchase_requests.index', compact('purchaseRequests', 'state'));
@@ -64,13 +56,10 @@ class PurchaseRequestController extends Controller
      */
     public function store(PurchaseRequestRequest $request)
     {
-        // Instantiate the PurchaseRequest model with the validated data.
         $purchaseRequest = new PurchaseRequest($request->validated());
 
-        //Set the state to 'In Progress'
         $purchaseRequest->state = PurchaseRequestState::getValue('IN_PROGRESS');
 
-        // Save the purchase order to the database.
         $purchaseRequest->save();
 
         return redirect()->route('purchaseRequests.show', $purchaseRequest)->withStatus('Purchase request was added!');
@@ -85,10 +74,8 @@ class PurchaseRequestController extends Controller
      */
     public function show(Request $request, PurchaseRequest $purchaseRequest)
     {
-        // Get the related purchase order items.
         $purchaseRequestItems = $purchaseRequest->purchaseRequestItems($request->get('searchPurchaseRequestItem'))->paginate(15, ['*'], 'purchaseRequestItemPage');
 
-        // Append the search query for purchase order item.
         $purchaseRequestItems->appends(['searchPurchaseRequestItem' => $request->get('searchPurchaseRequestItem')]);
 
         return view('purchase_requests.show', compact('purchaseRequest', 'purchaseRequestItems'));
@@ -114,7 +101,6 @@ class PurchaseRequestController extends Controller
      */
     public function update(PurchaseRequestRequest $request, PurchaseRequest $purchaseRequest)
     {
-        // Fill the purchase request with the validated data then save to the database.
         $purchaseRequest->fill($request->validated())->save();
 
         return redirect()->route('purchaseRequests.show', compact('purchaseRequest'))->withStatus("Purchase request was updated!");
@@ -128,7 +114,6 @@ class PurchaseRequestController extends Controller
      */
     public function destroy(PurchaseRequest $purchaseRequest)
     {
-        // Delete the purchase request to the database.
         $purchaseRequest->delete();
 
         return redirect()->route('purchaseRequests.index')->withStatus('Purchase request was deleted!');
@@ -142,13 +127,10 @@ class PurchaseRequestController extends Controller
      */
     public function approve(PurchaseRequest $purchaseRequest)
     {
-        // Set the state to 'APPROVED'.
         $purchaseRequest->state = PurchaseRequestState::getValue('APPROVED');
 
-        // Save the purchase request to database.
         $purchaseRequest->save();
 
-        // Group the purchase request item by supplier.
         $itemsBySupplier = $purchaseRequest->purchaseRequestItems->groupBy('supplier_id');
 
         foreach($itemsBySupplier as $itemBySupplier) {
@@ -187,10 +169,8 @@ class PurchaseRequestController extends Controller
      */
     public function review(PurchaseRequest $purchaseRequest)
     {
-        // Set the state to review.
         $purchaseRequest->state = PurchaseRequestState::getValue('REVIEW');
 
-        // Save the updated purchaseRequest to the database.
         $purchaseRequest->save();
 
         return redirect()->route('purchaseRequests.show', compact('purchaseRequest'))->withStatus('Purchase request is ready for review!');
@@ -216,10 +196,8 @@ class PurchaseRequestController extends Controller
      */
     public function reject(Request $request, PurchaseRequest $purchaseRequest)
     {
-        // Set the state to rejected.
         $purchaseRequest->state = PurchaseRequestState::getValue('REJECTED');
 
-        // Save the updated purchaseRequest to the database.
         $purchaseRequest->save();
 
         $purchaseRequest->comments()->create([

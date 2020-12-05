@@ -120,7 +120,7 @@ class ReportController extends Controller
         $input = $request->all();
 
         $rules = [
-            'cash' => ['bail', 'required', 'numeric', ['gt', $cart->gross_sales]],
+            'cash' => ['bail', 'required', 'numeric', ['gte', $cart->total_sales]],
             'discount' => ['bail', 'nullable', 'numeric'],
         ];
 
@@ -177,7 +177,7 @@ class ReportController extends Controller
      * Get sales of cart items by item.
      *
      * @param  \Illuminate\Http\Request $request
-     * @return void
+     * @return \Illuminate\Http\Response
      */
     public function salesByItem(Request $request)
     {
@@ -203,7 +203,7 @@ class ReportController extends Controller
         $customers = Customer::where('company', 'LIKE', '%' . $request->searchCustomer . '%')
                             ->whereHas('carts')
                             ->filterByDate($filter)->paginate(15);
-        
+
         return view('reports.discounts', compact('customers', 'filter'));
     }
 
@@ -215,7 +215,7 @@ class ReportController extends Controller
                     ->whereHas('customer', function ($query) use ($request) {
                         $query->where('company', 'LIKE', '%' . $request->searchCustomer . '%');
                     })->filterByDate($filter)->orderByDesc('id')->paginate(15);
-                            
+
         return view('reports.taxes', compact('carts', 'filter'));
     }
 
@@ -226,6 +226,8 @@ class ReportController extends Controller
         $expenses = Expense::whereHas('user', function ($query) use ($request) {
                             $query->where('name', 'LIKE', '%' . $request->searchUser . '%');
                             })->filterByDate($filter)->orderBy('date_expense')->paginate(15);
+
+        $expenses->appends(['filter' => $request->filter, 'searchUser' => $request->searchUser]);
 
         return view('reports.expenses', compact('filter', 'expenses'));
     }

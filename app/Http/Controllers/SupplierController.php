@@ -16,6 +16,7 @@ class SupplierController extends Controller
     /**
      * Display a listing of the resource.
      *
+     * @param  \Illuminate\Http\Request  $request
      * @return \Illuminate\Http\Response
      */
     public function index(Request $request)
@@ -57,7 +58,7 @@ class SupplierController extends Controller
     /**
      * Display the specified resource.
      *
-     * @param  \Illuminate\Http\Request $request
+     * @param  \Illuminate\Http\Request  $request
      * @param  \App\Models\Supplier  $supplier
      * @return \Illuminate\Http\Response
      */
@@ -78,14 +79,15 @@ class SupplierController extends Controller
      */
     public function edit(Supplier $supplier)
     {
-        $modes = array_values(ModeOfPayment::asArray());
+        $modes = ModeOfPayment::getValues();
+
         return view('supplier.edit', compact('supplier', 'modes'));
     }
 
     /**
      * Update the specified resource in storage.
      *
-     * @param  \Illuminate\Http\Request  $request
+     * @param  \App\Http\Requests\SupplierRequest  $request
      * @param  \App\Models\Supplier  $supplier
      * @return \Illuminate\Http\Response
      */
@@ -109,14 +111,27 @@ class SupplierController extends Controller
         return redirect()->route('suppliers.index')->withStatus('Supplier was deleted!');
     }
 
+    /**
+     * Show the form for attaching purchase order.
+     *
+     * @param  \App\Models\Request  $request
+     * @param  \App\Models\Supplier  $supplier
+     * @return \Illuminate\Http\Response
+     */
     public function attachPurchaseOrderForm(Request $request, Supplier $supplier)
     {
-        // Get all purchase order.
         $purchaseOrders = PurchaseOrder::all('id', 'name');
 
         return view('supplier.purchase_order', compact('supplier', 'purchaseOrders'));
     }
 
+    /**
+     * Store the attached purchase order.
+     *
+     * @param  \Illuminate\Http\Request  $request
+     * @param  \App\Models\Supplier  $supplier
+     * @return \Illuminate\Http\Response
+     */
     public function attachPurchaseOrderStore(Request $request, Supplier $supplier)
     {
         $this->attach($request, $supplier, 'PurchaseOrder', 'multiple');
@@ -126,11 +141,10 @@ class SupplierController extends Controller
 
     /**
      * Detach the waybill to the inventory.
-     * 
-     * @param Illuminate\Http\Request $request
-     * @param App\Models\Supplier $supplier
-     * @param App\Models\PurchaseOrder $purchaseOrder
-     * @return void
+     *
+     * @param  \App\Models\Supplier  $supplier
+     * @param  \App\Models\PurchaseOrder  $purchaseOrder
+     * @return \Illuminate\Http\Response
      */
     public function detachPurchaseOrder(Supplier $supplier, PurchaseOrder $purchaseOrder)
     {

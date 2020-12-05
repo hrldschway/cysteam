@@ -17,7 +17,6 @@ class SupplierItemController extends Controller
      */
     public function create(Supplier $supplier)
     {
-        // Get the list of medicines.
         $medicines = Medicine::all('id', 'name');
 
         return view('supplierItem.create', compact('medicines', 'supplier'));
@@ -26,17 +25,16 @@ class SupplierItemController extends Controller
     /**
      * Store a newly created resource in storage.
      *
-     * @param  \Illuminate\Http\Request  $request
+     * @param  \App\Http\Requests\SupplierItemRequest  $request
+     * @param  \App\Models\Supplier  $supplier
      * @return \Illuminate\Http\Response
      */
     public function store(SupplierItemRequest $request, Supplier $supplier)
     {
         $supplierItem = new SupplierItem($request->validated());
 
-        // Get the medicine that owns the supplier item.
         $medicine = Medicine::find($request->validated()['medicine']);
 
-        // Associate the medicine and supplier the save the supplier item.
         $supplierItem->medicine()->associate($medicine)->supplier()->associate($supplier)->save();
 
         return redirect()->route('suppliers.show', compact('supplier'))->withStatus('Supplier item was added to the supplier!');
@@ -45,24 +43,16 @@ class SupplierItemController extends Controller
     /**
      * Show the form for editing the specified resource.
      *
-     * @param  int  $id
+     * @param  \App\Models\Supplier  $supplier
+     * @param  \App\Models\SupplierItem  $supplierItem
      * @return \Illuminate\Http\Response
      */
     public function edit(Supplier $supplier, SupplierItem $supplierItem)
     {
-        if(!$supplier->count()) {
-            return redirect()->route('suppliers.index')->withStatus('Create a supplier first!');
-        }
-
-        // Get the list of medicines.
         $medicines = Medicine::all('id', 'name');
 
-        if(!$medicines->count())
-        {
-            return redirect()->route('medicines.index')->withStatus('Create a medicine first!');
-        }
+        if($medicines->isEmpty()) return redirect()->route('medicines.index')->withStatus('Create a medicine first!');
 
-        // Get the list of suppliers.
         $suppliers = Supplier::all('id', 'name');
 
         return view('supplierItem.edit', compact('medicines', 'suppliers', 'supplier', 'supplierItem'));
@@ -72,7 +62,7 @@ class SupplierItemController extends Controller
      * Update the specified resource in storage.
      *
      * @param  \Illuminate\Http\Request  $request
-     * @param  int  $id
+     * @param  \App\Models\Supplier  $supplier
      * @return \Illuminate\Http\Response
      */
     public function update(SupplierItemRequest $request, Supplier $supplier, SupplierItem $supplierItem)
@@ -89,7 +79,8 @@ class SupplierItemController extends Controller
     /**
      * Remove the specified resource from storage.
      *
-     * @param  int  $id
+     * @param  \App\Models\Supplier  $supplier
+     * @param  \App\Models\SupplierItem  $supplierItem
      * @return \Illuminate\Http\Response
      */
     public function destroy(Supplier $supplier, SupplierItem $supplierItem)
@@ -99,6 +90,12 @@ class SupplierItemController extends Controller
         return redirect()->route('suppliers.show', compact('supplier'));
     }
 
+    /**
+     * Get the supplier item filtered by medicine.
+     *
+     * @param  \Illuminate\Http\Request  $request
+     * @return \Illuminate\Http\Response
+     */
     public function filterSupplier(Request $request)
     {
         $items = SupplierItem::where('medicine_id', $request->get('medicine'))->with('supplier')->get()->sortBy('price');

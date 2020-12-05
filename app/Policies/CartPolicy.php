@@ -1,0 +1,128 @@
+<?php
+
+namespace App\Policies;
+
+use App\Enums\CartPaymentType;
+use App\Models\Cart;
+use App\Models\User;
+use Illuminate\Auth\Access\HandlesAuthorization;
+
+class CartPolicy
+{
+    use HandlesAuthorization;
+
+    /**
+     * Determine whether the user can view any models.
+     *
+     * @param  \App\Models\User  $user
+     * @return mixed
+     */
+    public function viewAny(User $user)
+    {
+        return $user->isSuperAdmin() || $user->isManager() || $user->isAdmin();
+    }
+
+    /**
+     * Determine whether the user can view the model.
+     *
+     * @param  \App\Models\User  $user
+     * @param  \App\Models\Cart  $cart
+     * @return mixed
+     */
+    public function view(User $user, Cart $cart)
+    {
+        return $user->isSuperAdmin() || $user->isManager() || $user->isAdmin();
+    }
+
+    /**
+     * Determine whether the user can view the model.
+     *
+     * @param  \App\Models\User  $user
+     * @return mixed
+     */
+    public function viewReports(User $user)
+    {
+        return $user->isSuperAdmin() || $user->isManager();
+    }
+
+    /**
+     * Determine whether the user can view the model.
+     *
+     * @param  \App\Models\User  $user
+     * @param  \App\Models\Cart  $cart
+     * @return mixed
+     */
+    public function viewTrucking(User $user, Cart $cart)
+    {
+        return $user->isSuperAdmin() && $cart->payment_type == CartPaymentType::TRUCKING()
+            || $user->isManager() && $cart->payment_type == CartPaymentType::TRUCKING()
+            || $user->isAdmin() && $cart->payment_type == CartPaymentType::TRUCKING();
+    }
+
+    /**
+     * Determine whether the user can create models.
+     *
+     * @param  \App\Models\User  $user
+     * @return mixed
+     */
+    public function create(User $user)
+    {
+        return $user->isSuperAdmin() || $user->isManager() || $user->isAdmin();
+    }
+
+    /**
+     * Determine whether the user can update the model.
+     *
+     * @param  \App\Models\User  $user
+     * @param  \App\Models\Cart  $cart
+     * @return mixed
+     */
+    public function update(User $user, Cart $cart)
+    {
+        return $user->isSuperAdmin() && $cart->payment_type == CartPaymentType::TRUCKING()
+            || $user->isManager() && $cart->payment_type == CartPaymentType::TRUCKING()
+            || $user->isAdmin() && $cart->payment_type == CartPaymentType::TRUCKING();
+    }
+
+    /**
+     * Determine whether the user can delete the model.
+     *
+     * @param  \App\Models\User  $user
+     * @param  \App\Models\Cart  $cart
+     * @return mixed
+     */
+    public function delete(User $user, Cart $cart)
+    {
+        return $user->isSuperAdmin() && $cart->payment_type == CartPaymentType::TRUCKING()
+            || $user->isManager() && $cart->payment_type == CartPaymentType::TRUCKING()
+            || $user->isAdmin() && $cart->payment_type == CartPaymentType::TRUCKING();
+    }
+
+    /**
+     * Determine whether the user can restore the model.
+     *
+     * @param  \App\Models\User  $user
+     * @param  \App\Models\Cart  $cart
+     * @return mixed
+     */
+    public function restore(User $user, Cart $cart)
+    {
+        return $user->isSuperAdmin() && $cart->payment_type == CartPaymentType::TRUCKING()
+            || $user->isManager() && $cart->payment_type == CartPaymentType::TRUCKING()
+            || $user->isAdmin() && $cart->payment_type == CartPaymentType::TRUCKING();
+    }
+
+    /**
+     * Determine whether the user can permanently delete the model.
+     *
+     * @param  \App\Models\User  $user
+     * @param  \App\Models\Cart  $cart
+     * @return mixed
+     */
+    public function forceDelete(User $user, Cart $cart)
+    {
+        return $user->isSuperAdmin() && $cart->payment_type == CartPaymentType::TRUCKING()
+            || $user->isManager() && $cart->payment_type == CartPaymentType::TRUCKING()
+            || $user->isAdmin() && $cart->payment_type == CartPaymentType::TRUCKING();
+    }
+}

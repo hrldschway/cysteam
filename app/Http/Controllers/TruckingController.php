@@ -11,7 +11,7 @@ class TruckingController extends Controller
     /**
      * Display a listing of the truckings.
      *
-     * @param  Illuminate\Http\Request $request
+     * @param  \Illuminate\Http\Request  $request
      * @return \Illuminate\Http\Response
      */
     public function index(Request $request)
