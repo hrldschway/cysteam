@@ -12,11 +12,11 @@ class LotController extends Controller
     /**
      * Display a listing of the resource.
      *
+     * @param  \Illuminate\Http\Request  $request
      * @return \Illuminate\Http\Response
      */
     public function index(Request $request)
     {
-        // Get all lots.
         $lots = Lot::searchLots($request->get('searchLot'))->orderBy('expiration_date')->paginate(15);
 
         $lots->appends(['searchLot' => $request->get('searchLot')]);
@@ -45,17 +45,18 @@ class LotController extends Controller
         $lot = new Lot($request->validated());
 
         $lot->save();
-    
+
         return redirect()->route('lots.index')->withStatus('Lot was added!');
     }
 
     /**
      * Display the specified resource.
      *
+     * @param  \Illuminate\Http\Request  $request
      * @param  \App\Models\Lot  $lot
      * @return \Illuminate\Http\Response
      */
-    public function show(Lot $lot, Request $request)
+    public function show(Request $request, Lot $lot)
     {
         $inventories = $lot->inventories($request->get('searchInventory'))->paginate(15);
 
@@ -78,7 +79,7 @@ class LotController extends Controller
     /**
      * Update the specified resource in storage.
      *
-     * @param  \Illuminate\Http\Request  $request
+     * @param  \App\Http\Requests\LotRequest  $request
      * @param  \App\Models\Lot  $lot
      * @return \Illuminate\Http\Response
      */
@@ -105,6 +106,7 @@ class LotController extends Controller
     /**
      * Display a listing lots that will be expired in 30 days.
      *
+     * @param  \Illuminate\Http\Request  $request
      * @return \Illuminate\Http\Response
      */
     public function expiration(Request $request)

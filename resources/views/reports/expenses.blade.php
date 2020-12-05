@@ -45,7 +45,7 @@
             <!--begin::Body-->
             <div class="card-body">
                 <i class="fas fa-university icon-xl text-warning"></i>
-                <span class="card-title font-weight-bolder text-dark-75 font-size-h2 mb-0 mt-6 d-block">@money($expenses->sum('amount'), 'PHP')</span>
+                <span class="card-title font-weight-bolder text-dark-75 font-size-h2 mb-0 mt-6 d-block">@money($expenses->sum('amount') ?? 0, 'PHP')</span>
                 <span class="font-weight-bold text-muted  font-size-sm">Expenses</span>
             </div>
             <!--end::Body-->
@@ -101,7 +101,7 @@
                                 <tr>
                                     <td>{{ $expense->user->name }}</td>
                                     <td>{{ $expense->date_expense }}</td>
-                                    <td>@money($expense->amount, 'PHP')</td>
+                                    <td>@money($expense->amount ?? 0, 'PHP')</td>
                                 </tr>
                                 @endforeach
                             </tbody>

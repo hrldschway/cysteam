@@ -122,7 +122,7 @@
                                     @endif
                                 </td>
                                 <td>
-                                    @money($cart->vatable_sales, 'PHP')
+                                    @money($cart->vatable_sales ?? 0, 'PHP')
                                 </td>
                             </tr>
 
@@ -131,7 +131,7 @@
                                     <span class="text-muted">Vat Amount</span>
                                 </td>
                                 <td>
-                                    @money($cart->vat_amount, 'PHP')
+                                    @money($cart->vat_amount ?? 0, 'PHP')
                                 </td>
                             </tr>
 
@@ -140,7 +140,7 @@
                                     <span class="text-muted">Gross Profit</span>
                                 </td>
                                 <td>
-                                    @money($cart->gross_profit, 'PHP')
+                                    @money($cart->gross_profit ?? 0, 'PHP')
                                 </td>
                             </tr>
 
@@ -149,7 +149,7 @@
                                     <span class="text-muted">Cost of Sales</span>
                                 </td>
                                 <td>
-                                    @money($cart->cost_of_sales, 'PHP')
+                                    @money($cart->cost_of_sales ?? 0, 'PHP')
                                 </td>
                             </tr>
 

@@ -19,8 +19,9 @@ class InventoryController extends Controller
     use AttachTrait;
 
     /**
-     * Display a listing of the resource.
+     * Display the list of inventories.
      *
+     * @param  \Illuminate\Http\Request $request
      * @return \Illuminate\Http\Response
      */
     public function index(Request $request)
@@ -33,11 +34,11 @@ class InventoryController extends Controller
     }
 
     /**
-     * Get inventories of specified medicine.
+     * Display the related inventories of specified medicine.
      *
-     * @param  Illuminate\Http\Request $request
-     * @param  App\Models\Medicine $medicine
-     * @return void
+     * @param  \Illuminate\Http\Request $request
+     * @param  \App\Models\Medicine $medicine
+     * @return \Illuminate\Http\Response
      */
     public function medicine(Request $request, Medicine $medicine)
     {
@@ -57,11 +58,11 @@ class InventoryController extends Controller
     {
         $medicines = Medicine::all('id', 'name');
 
-        $inventoryStates = array_values(InventoryState::asArray());
+        $inventoryStates = InventoryState::getValues();
 
-        $tradeTypes = array_values(TradeType::asArray());
+        $tradeTypes = TradeType::getValues();
 
-        $wareHouses = array_values(Warehouse::asArray());
+        $wareHouses = Warehouse::getValues();
 
         $waybills = Waybill::all('id', 'transaction_number', 'consignee');
 
@@ -71,7 +72,7 @@ class InventoryController extends Controller
     /**
      * Store a newly created resource in storage.
      *
-     * @param  \Illuminate\Http\Request  $request
+     * @param  \App\Http\Requests\InventoryRequest $request
      * @return \Illuminate\Http\Response
      */
     public function store(InventoryRequest $request)
@@ -86,9 +87,10 @@ class InventoryController extends Controller
     }
 
     /**
-     * Display the specified resource.
+     * Display the specified inventory.
      *
-     * @param  \App\Models\Inventory  $inventory
+     * @param  \Illuminate\Http\Request $request
+     * @param  \App\Models\Inventory $inventory
      * @return \Illuminate\Http\Response
      */
     public function show(Request $request, Inventory $inventory)
@@ -105,20 +107,20 @@ class InventoryController extends Controller
     }
 
     /**
-     * Show the form for editing the specified resource.
+     * Show the form for editing the specified inventory.
      *
-     * @param  \App\Models\Inventory  $inventory
+     * @param  \App\Models\Inventory $inventory
      * @return \Illuminate\Http\Response
      */
     public function edit(Inventory $inventory)
     {
         $medicines = Medicine::all('id', 'name');
 
-        $inventoryStates = array_values(InventoryState::asArray());
+        $inventoryStates = InventoryState::getValues();
 
-        $tradeTypes = array_values(TradeType::asArray());
+        $tradeTypes = TradeType::getValues();
 
-        $wareHouses = array_values(Warehouse::asArray());
+        $wareHouses = Warehouse::getValues();
 
         $waybills = Waybill::all('id', 'transaction_number', 'consignee');
 
@@ -128,8 +130,8 @@ class InventoryController extends Controller
     /**
      * Update the specified resource in storage.
      *
-     * @param  \Illuminate\Http\Request  $request
-     * @param  \App\Models\Inventory  $inventory
+     * @param  \App\Http\Requests\InventoryRequest $request
+     * @param  \App\Models\Inventory $inventory
      * @return \Illuminate\Http\Response
      */
     public function update(InventoryRequest $request, Inventory $inventory)
@@ -157,16 +159,14 @@ class InventoryController extends Controller
     /**
      * Show the form for attaching a waybill.
      *
-     * @param Inventory $inventory
-     * @return void
+     * @param  \App\Models\Inventory $inventory
+     * @return \Illuminate\Http\Response
      */
     public function attachWaybillForm(Inventory $inventory)
     {
         $waybills = Waybill::select('id')->selectRaw("CONCAT(transaction_number, ' - ', consignee) as name")->get();
 
-        if (!$waybills->count()) {
-            return redirect()->route('waybills.create')->withStatus('Create a waybill first!');
-        }
+        if ($waybills->isEmpty()) return redirect()->route('waybills.create')->withStatus('Create a waybill first!');
 
         return view('inventory.waybill', compact('inventory', 'waybills'));
     }
@@ -174,17 +174,14 @@ class InventoryController extends Controller
     /**
      * Show the form for attaching shelve to inventory.
      *
-     * @param Inventory $inventory
-     * @return void
+     * @param  \App\Models\Inventory $inventory
+     * @return \Illuminate\Http\Response
      */
     public function attachShelveForm(Inventory $inventory)
     {
-        // Get all shelves.
         $shelves = Shelve::all('id', 'name');
 
-        if (!$shelves->count()) {
-            return redirect()->route('shelves.create')->withStatus('Create a shelve first!');
-        }
+        if ($shelves->isEmpty()) return redirect()->route('shelves.create')->withStatus('Create a shelve first!');
 
         return view('inventory.shelve', compact('inventory', 'shelves'));
     }
@@ -192,9 +189,9 @@ class InventoryController extends Controller
     /**
      * Attach the validated waybill to the database.
      *
-     * @param Request $request
-     * @param Inventory $inventory
-     * @return void
+     * @param  \Illuminate\Http\Request $request
+     * @param  \App\Models\Inventory $inventory
+     * @return \Illuminate\Http\Response
      */
     public function attachWaybillStore(Request $request, Inventory $inventory)
     {
@@ -206,9 +203,9 @@ class InventoryController extends Controller
     /**
      * Detach the waybill to the inventory.
      *
-     * @param Request $request
-     * @param Inventory $inventory
-     * @return void
+     * @param  \Illuminate\Http\Request $request
+     * @param  \App\Models\Inventory $inventory
+     * @return \Illuminate\Http\Response
      */
     public function detachWaybill(Inventory $inventory, Waybill $waybill)
     {
@@ -220,9 +217,9 @@ class InventoryController extends Controller
     /**
      * Attach the validated shelve to the database
      *
-     * @param Request $request
-     * @param \App\Models\Inventory $inventory
-     * @return void
+     * @param  \Illuminate\Http\Request $request
+     * @param  \App\Models\Inventory $inventory
+     * @return \Illuminate\Http\Response
      */
     public function attachShelveStore(Request $request, Inventory $inventory)
     {
@@ -234,9 +231,9 @@ class InventoryController extends Controller
     /**
      * Detach the shelve to the inventory.
      *
-     * @param Request $request
-     * @param Inventory $inventory
-     * @return void
+     * @param  \Illuminate\Http\Request $request
+     * @param  \App\Models\Inventory $inventory
+     * @return \Illuminate\Http\Response
      */
     public function detachShelve(Inventory $inventory, Shelve $shelve)
     {
@@ -248,8 +245,8 @@ class InventoryController extends Controller
     /**
      * Show the form for attaching the lot to inventory.
      *
-     * @param \App\Models\Inventory $inventory
-     * @return void
+     * @param  \App\Models\Inventory $inventory
+     * @return \Illuminate\Http\Response
      */
     public function attachLotForm(Inventory $inventory)
     {
@@ -261,9 +258,9 @@ class InventoryController extends Controller
     /**
      * Store the attached lot to the database.
      *
-     * @param Request $request
-     * @param \App\Models\Inventory $inventory
-     * @return void
+     * @param  \Illuminate\Http\Request $request
+     * @param  \App\Models\Inventory $inventory
+     * @return \Illuminate\Http\Response
      */
     public function attachLotStore(Request $request, Inventory $inventory)
     {
@@ -275,10 +272,9 @@ class InventoryController extends Controller
     /**
      * Detach the lot to the inventory.
      *
-     * @param Request $request
-     * @param \App\Models\Inventory $inventory
-     * @param \App\Models\Lot $lot
-     * @return void
+     * @param  \App\Models\Inventory $inventory
+     * @param  \App\Models\Lot $lot
+     * @return \Illuminate\Http\Response
      */
     public function detachLot(Inventory $inventory, Lot $lot)
     {
@@ -288,9 +284,9 @@ class InventoryController extends Controller
     }
 
     /**
-     * Get inventory valuation.
+     * Get medicine inventories valuation.
      *
-     * @return void
+     * @return \Illuminate\Http\Response
      */
     public function valuation()
     {
@@ -302,10 +298,10 @@ class InventoryController extends Controller
     }
 
     /**
-     * Get inventory valuation details.
+     * Get the specified medicine inventories valuation details.
      *
-     * @param  App\Models\Medicine $medicine
-     * @return void
+     * @param  \App\Models\Medicine $medicine
+     * @return \Illuminate\Http\Response
      */
     public function valuationDetails(Medicine $medicine)
     {
