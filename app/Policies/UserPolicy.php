@@ -19,7 +19,7 @@ class UserPolicy
      */
     public function viewAny(User $user)
     {
-        return $user->isSuperAdmin() || $user->isAdmin() || $user->isManager();
+        return $user->isSuperAdmin() || $user->isManager();
     }
 
     /**
@@ -29,9 +29,9 @@ class UserPolicy
      * @param  \App\Models\User  $model
      * @return mixed
      */
-    public function view(User $user, User $model)
+    public function view(User $user)
     {
-        return $user->isSuperAdmin() || $user->isAdmin() || $user->isManager();
+        return $user->isSuperAdmin() || $user->isManager();
     }
 
     /**
@@ -42,7 +42,19 @@ class UserPolicy
      */
     public function create(User $user)
     {
-        return $user->isSuperAdmin() || $user->isAdmin() || $user->isManager();
+        return $user->isSuperAdmin() || $user->isManager();
+    }
+
+    /**
+     * Determine whether the user can view edit form.
+     *
+     * @param  \App\Models\User  $user
+     * @param  \App\Models\User  $model
+     * @return mixed
+     */
+    public function edit(User $user)
+    {
+        return $user->isSuperAdmin() || ($user->isManager());
     }
 
     /**
@@ -54,7 +66,7 @@ class UserPolicy
      */
     public function update(User $user, User $model)
     {
-        return $user->isSuperAdmin() || ($user->isAdmin() && $user->id === $model->id);
+        return $user->isSuperAdmin() || ($user->isManager() && $user->id === $model->id);
     }
 
     /**
@@ -101,10 +113,9 @@ class UserPolicy
      * @param \App\Models\Role $role
      * @return mixed
      */
-    public function attachRole(User $user, User $model, Role $role)
+    public function attachRole(User $user)
     {
-        // Admins can not assign super admins
-        return $user->isSuperAdmin() || ($user->isAdmin() && !$role->name->is(UserRole::SUPER_ADMIN()));
+        return $user->isSuperAdmin() || $user->isManager();
     }
 
     /**
@@ -116,6 +127,6 @@ class UserPolicy
      */
     public function attachAnyRole(User $user, User $model)
     {
-        return $user->isSuperAdmin() || $user->isAdmin();
+        return $user->isSuperAdmin() || $user->isManager();
     }
 }

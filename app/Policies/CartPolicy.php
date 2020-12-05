@@ -19,7 +19,7 @@ class CartPolicy
      */
     public function viewAny(User $user)
     {
-        return $user->isSuperAdmin() || $user->isManager() || $user->isAdmin();
+        return $user->isSuperAdmin() || $user->isManager() || $user->isAdmin() || $user->isCashier();
     }
 
     /**
@@ -31,7 +31,7 @@ class CartPolicy
      */
     public function view(User $user, Cart $cart)
     {
-        return $user->isSuperAdmin() || $user->isManager() || $user->isAdmin();
+        return $user->isSuperAdmin() || $user->isManager() || $user->isAdmin() || $user->isCashier();
     }
 
     /**
@@ -56,7 +56,8 @@ class CartPolicy
     {
         return $user->isSuperAdmin() && $cart->payment_type == CartPaymentType::TRUCKING()
             || $user->isManager() && $cart->payment_type == CartPaymentType::TRUCKING()
-            || $user->isAdmin() && $cart->payment_type == CartPaymentType::TRUCKING();
+            || $user->isAdmin() && $cart->payment_type == CartPaymentType::TRUCKING()
+            || $user->isCashier() && $cart->payment_type == CartPaymentType::TRUCKING();
     }
 
     /**
@@ -67,7 +68,7 @@ class CartPolicy
      */
     public function create(User $user)
     {
-        return $user->isSuperAdmin() || $user->isManager() || $user->isAdmin();
+        return $user->isSuperAdmin() || $user->isManager() || $user->isAdmin() || $user->isCashier();
     }
 
     /**
@@ -81,7 +82,8 @@ class CartPolicy
     {
         return $user->isSuperAdmin() && $cart->payment_type == CartPaymentType::TRUCKING()
             || $user->isManager() && $cart->payment_type == CartPaymentType::TRUCKING()
-            || $user->isAdmin() && $cart->payment_type == CartPaymentType::TRUCKING();
+            || $user->isAdmin() && $cart->payment_type == CartPaymentType::TRUCKING()
+            || $user->isCashier() && $cart->payment_type == CartPaymentType::TRUCKING();
     }
 
     /**
@@ -95,7 +97,8 @@ class CartPolicy
     {
         return $user->isSuperAdmin() && $cart->payment_type == CartPaymentType::TRUCKING()
             || $user->isManager() && $cart->payment_type == CartPaymentType::TRUCKING()
-            || $user->isAdmin() && $cart->payment_type == CartPaymentType::TRUCKING();
+            || $user->isAdmin() && $cart->payment_type == CartPaymentType::TRUCKING()
+            || $user->isCashier() && $cart->payment_type == CartPaymentType::TRUCKING();
     }
 
     /**
@@ -109,7 +112,8 @@ class CartPolicy
     {
         return $user->isSuperAdmin() && $cart->payment_type == CartPaymentType::TRUCKING()
             || $user->isManager() && $cart->payment_type == CartPaymentType::TRUCKING()
-            || $user->isAdmin() && $cart->payment_type == CartPaymentType::TRUCKING();
+            || $user->isAdmin() && $cart->payment_type == CartPaymentType::TRUCKING()
+            || $user->isCashier() && $cart->payment_type == CartPaymentType::TRUCKING();
     }
 
     /**
@@ -123,6 +127,7 @@ class CartPolicy
     {
         return $user->isSuperAdmin() && $cart->payment_type == CartPaymentType::TRUCKING()
             || $user->isManager() && $cart->payment_type == CartPaymentType::TRUCKING()
-            || $user->isAdmin() && $cart->payment_type == CartPaymentType::TRUCKING();
+            || $user->isAdmin() && $cart->payment_type == CartPaymentType::TRUCKING()
+            || $user->isCashier() && $cart->payment_type == CartPaymentType::TRUCKING();
     }
 }
