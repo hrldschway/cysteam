@@ -28,9 +28,9 @@ class CustomerRequest extends FormRequest
             'company' => ['required'],
             'details' => ['nullable'],
             'address' => ['nullable'],
-            'contact_number' => ['required', 'digits_between:11,13'],
+            'contact_number' => ['required'],
             'email' => ['nullable'],
-            'tin' => ['required', 'min:9', 'max:12'],
+            'tin' => ['required'],
             'mode_of_payment' => ['required'],
             'credit_limit' => ['nullable', 'numeric'],
             'municipality_id' => ['nullable', 'exists:municipalities,id']
