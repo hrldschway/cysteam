@@ -45,6 +45,15 @@
 
                             <tr>
                                 <td style="width: 25%;">
+                                    <span class="text-muted"> Municipality</span>
+                                </td>
+                                <td>
+                                    {{ $customer->municipality->name }}
+                                </td>
+                            </tr>
+
+                            <tr>
+                                <td style="width: 25%;">
                                     <span class="text-muted"> Company</span>
                                 </td>
                                 <td>
