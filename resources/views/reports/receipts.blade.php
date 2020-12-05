@@ -73,7 +73,7 @@
             <!--begin::Body-->
             <div class="card-body">
                 <i class="fas fa-university icon-xl text-warning"></i>
-                <span class="card-title font-weight-bolder text-dark-75 font-size-h2 mb-0 mt-6 d-block">@money($carts->sum('total_sales'), 'PHP')</span>
+                <span class="card-title font-weight-bolder text-dark-75 font-size-h2 mb-0 mt-6 d-block">@money($carts->sum('total_sales') ?? 0, 'PHP')</span>
                 <span class="font-weight-bold text-muted  font-size-sm">Total Sales</span>
             </div>
             <!--end::Body-->
@@ -134,7 +134,7 @@
                                 <td>{{ $cart->created_at }}</td>
                                 <td>{{ $cart->user->name }}</td>
                                 <td>{{ $cart->customer ? $cart->customer->company : "" }}</td>
-                                <td>@money($cart->total_sales, 'PHP')</td>
+                                <td>@money($cart->total_sales ?? 0, 'PHP')</td>
                                 <td>{{ $cart->payment_type }}</td>
                                 <td nowrap="">
                                     <a href="{{ route('reports.receiptDetail', $cart->id) }}" class="btn btn-sm btn-clean btn-icon" title="Edit details">

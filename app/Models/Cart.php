@@ -47,7 +47,7 @@ class Cart extends Model
     public function getGrossSalesAttribute($value)
     {
         if (strpos(request()->route()->getName(), 'index') !== false) {
-            return Money::PHP($value)->format();
+            return Money::PHP($value ?? 0)->format();
         }
 
         return $value;
@@ -62,7 +62,7 @@ class Cart extends Model
     public function getVatableSalesAttribute($value)
     {
         if (strpos(request()->route()->getName(), 'index') !== false) {
-            return Money::PHP($value)->format();
+            return Money::PHP($value ?? 0)->format();
         }
 
         return $value;

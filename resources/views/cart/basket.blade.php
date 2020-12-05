@@ -60,7 +60,7 @@
                                     </td>
                                     <td class="text-right align-middle font-weight-bolder">
                                         <span class="jquery-cart-total-price">
-                                            @money($item->quantity * $item->medicine->item_price, 'PHP')
+                                            @money($item->quantity * $item->medicine->item_price ?? 0, 'PHP')
                                             @php $subTotal = $subTotal + ($item->quantity * $item->medicine->item_price); @endphp
                                         </span>
                                     </td>

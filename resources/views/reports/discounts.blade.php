@@ -44,7 +44,7 @@
             <!--begin::Body-->
             <div class="card-body">
                 <i class="fas fa-university icon-xl text-warning"></i>
-                <span class="card-title font-weight-bolder text-dark-75 font-size-h2 mb-0 mt-6 d-block">@money($customers->sum('discount'), 'PHP')</span>
+                <span class="card-title font-weight-bolder text-dark-75 font-size-h2 mb-0 mt-6 d-block">@money($customers->sum('discount') ?? 0, 'PHP')</span>
                 <span class="font-weight-bold text-muted  font-size-sm">Discounts</span>
             </div>
             <!--end::Body-->
