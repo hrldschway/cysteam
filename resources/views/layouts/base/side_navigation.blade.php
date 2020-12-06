@@ -199,7 +199,7 @@
 
                 <li class="menu-item menu-item-submenu @route('purchaseRequests.*') menu-item-active menu-item-open @endroute @route('purchaseOrders.*') menu-item-active menu-item-open @endroute" aria-haspopup="true" data-menu-toggle="hover">
                     <a href="javascript:;" class="menu-link menu-toggle">
-                        <span class="menu-text">Orders</span>
+                        <span class="menu-text">Purchases</span>
                         <i class="menu-arrow"></i>
                     </a>
 
