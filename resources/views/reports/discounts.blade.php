@@ -25,31 +25,23 @@
 
 <div class="row">
     <div class="col-xl-3">
-        <!--begin::Stats Widget 29-->
         <div class="card card-custom bgi-no-repeat card-stretch gutter-b" style="background-position: right top; background-size: 30% auto; background-image: url({{ asset('metronic/media/svg/shapes/abstract-1.svg') }})">
-            <!--begin::Body-->
             <div class="card-body">
                 <i class="fas fa-users icon-xl text-warning"></i>
-                <span class="card-title font-weight-bolder text-dark-75 font-size-h2 mb-0 mt-6 d-block">{{ $customers->unique('id')->count() }}</span>
+                <span class="card-title font-weight-bolder text-dark-75 font-size-h2 mb-0 mt-6 d-block">{{ $carts->unique('customer_id')->count() }}</span>
                 <span class="font-weight-bold text-muted  font-size-sm">Customers</span>
             </div>
-            <!--end::Body-->
         </div>
-        <!--end::Stats Widget 29-->
     </div>
 
     <div class="col-xl-3">
-        <!--begin::Stats Widget 29-->
         <div class="card card-custom bgi-no-repeat card-stretch gutter-b" style="background-position: right top; background-size: 30% auto; background-image: url({{ asset('metronic/media/svg/shapes/abstract-1.svg') }})">
-            <!--begin::Body-->
             <div class="card-body">
                 <i class="fas fa-university icon-xl text-warning"></i>
-                <span class="card-title font-weight-bolder text-dark-75 font-size-h2 mb-0 mt-6 d-block">@money($customers->sum('discount') ?? 0, 'PHP')</span>
+                <span class="card-title font-weight-bolder text-dark-75 font-size-h2 mb-0 mt-6 d-block">@money($carts->sum('discount') ?? 0, 'PHP')</span>
                 <span class="font-weight-bold text-muted  font-size-sm">Discounts</span>
             </div>
-            <!--end::Body-->
         </div>
-        <!--end::Stats Widget 29-->
     </div> 
 </div>
 
@@ -68,7 +60,7 @@
                 <form action="" method="GET">
                     <div class="form-group">
                         <div class="input-group">
-                            <input type="text" class="form-control" name="searchCustomer" value="{{ request()->searchCustomer }}" placeholder="Search for..."/>
+                            <input type="text" class="form-control" name="search" value="{{ request()->search }}" placeholder="Search by receipt number"/>
 
                             <input type="hidden" name="filter" value="{{ $filter }}">
 
@@ -84,70 +76,79 @@
         <div class="dataTables_wrapper dt-bootstrap4 no-footer">
             <div class="row">
                 <div class="col-md-12">
-                    @if($customers->isNotEmpty())
-                        <!--begin: Datatable-->
-                        <table class="table table-responsive-md table-separate table-head-custom table-checkable dataTable no-footer dtr-inline">
-                            <thead>
-                                <tr>
-                                    <th style="width: 25%;">Customer</th>
-                                    <th>Date</th>
-                                    <th>Amount</th>
-                                </tr>
-                            </thead>
+                    <!--begin: Datatable-->
+                    <table class="table table-responsive-md table-separate table-head-custom table-checkable dataTable no-footer dtr-inline">
+                        <thead>
+                            <tr>
+                                <th>Receipt Number</th>
+                                <th>Customer</th>
+                                <th>Employee</th>
+                                <th>Amount</th>
+                                <th>Date</th>
+                            </tr>
+                        </thead>
 
-                            <tbody> 
-                                @foreach($customers as $customer)
-                                    @if (!empty($customer->discount))
-                                        <tr>
-                                            <td>
+                        <tbody> 
+                            @foreach($carts as $cart)
+                                    <tr>
+                                        <td>
+                                            <div class="d-flex align-items-center">
+                                                <div class="ml-3">
+                                                    <span class="text-dark-75 line-height-sm d-block pb-2">
+                                                        {{ $cart->reference_number }}
+                                                    </span>
+                                                </div>
+                                            </div>
+                                        </td>
+                                        <td>
+                                            @if(isset($cart->customer))
                                                 <div class="d-flex align-items-center">
-                                                    @if (isset($customer->medias) && $customer->medias->isNotEmpty())
-                                                        <img src="{{ Storage::url('/' . $customer->medias()->first()->id . '/' . $customer->medias()->first()->file_name) }}" class="img-thumbnail text-center"  style="height: 60px" alt="">
-                                                    @else
-                                                        <div class="symbol symbol-60 symbol-light-success">
-                                                            <div class="symbol-label font-size-h5">
-                                                                {{ strToUpper(substr($customer->company, 0, 3)) }}
-                                                            </div>
-                                                        </div>
-                                                    @endif
-
                                                     <div class="ml-3">
                                                         <span class="text-dark-75 line-height-md d-block pb-2">
-                                                            {{ $customer->company }}
+                                                            {{ $cart->customer->company }}
                                                         </span>
                                                     </div>
                                                 </div>
-                                            </td>
+                                            @endif
+                                        </td>
 
-                                            <td>
-                                                <div class="d-flex align-items-center">
-                                                    <div class="ml-3">
-                                                        <span class="text-dark-75 line-height-sm d-block pb-2">
-                                                            {{ $customer->carts->last()->created_at }}
-                                                        </span>
-                                                    </div>
+                                        <td>
+                                            <div class="d-flex align-items-center">
+                                                <div class="ml-3">
+                                                    <span class="text-dark-75 line-height-md d-block pb-2">
+                                                        {{ $cart->user->name }}
+                                                    </span>
                                                 </div>
-                                            </td>
+                                            </div>
+                                        </td>
 
-                                            <td>
-                                                <div class="d-flex align-items-center">
-                                                    <div class="ml-3">
-                                                        <span class="text-dark-75 line-height-sm d-block pb-2">
-                                                            {{ $customer->discount }}
-                                                        </span>
-                                                    </div>
+                                        <td>
+                                            <div class="d-flex align-items-center">
+                                                <div class="ml-3">
+                                                    <span class="text-dark-75 line-height-sm d-block pb-2">
+                                                        {{ $cart->discount }}
+                                                    </span>
                                                 </div>
-                                            </td>
-                                        </tr>
-                                    @endif
-                                @endforeach
-                            </tbody>
-                        </table>
-                    @endif
+                                            </div>
+                                        </td>
 
-                    @if(method_exists($customers, 'links'))
+                                        <td>
+                                            <div class="d-flex align-items-center">
+                                                <div class="ml-3">
+                                                    <span class="text-dark-75 line-height-sm d-block pb-2">
+                                                        {{ $cart->created_at }}
+                                                    </span>
+                                                </div>
+                                            </div>
+                                        </td>
+                                    </tr>
+                            @endforeach
+                        </tbody>
+                    </table>
+
+                    @if(method_exists($carts, 'links'))
                         <div class="d-flex justify-content-center">
-                            {{ $customers->links() }}
+                            {{ $carts->links() }}
                         </div>
                     @endif
                 </div>

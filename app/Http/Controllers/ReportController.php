@@ -79,10 +79,13 @@ class ReportController extends Controller
             return abort(404);
         }
 
-        $carts = Cart::filterByPaymentType($paymentType)->whereIsPaid(false)
-                ->whereHas('customer', function($query) use($request) {
-                    $query->where('company', 'LIKE' , '%' . $request->searchCustomer . '%');
-                })->filterByDate($filter)->orderByDesc('created_at')->paginate(15);
+        $carts = Cart::filterByPaymentType($paymentType)
+                    ->whereIsPaid(false)
+                    ->whereHas('customer', function($query) use($request) {
+                        $query->where('company', 'LIKE' , '%' . $request->searchCustomer . '%');
+                    })->filterByDate($filter)
+                    ->orderByDesc('created_at')
+                    ->paginate(15);
 
         return view('reports.receivables', compact('carts', 'paymentType', 'filter'));
     }
@@ -200,11 +203,9 @@ class ReportController extends Controller
     {
         $filter = $request->filter;
 
-        $customers = Customer::where('company', 'LIKE', '%' . $request->searchCustomer . '%')
-                            ->whereHas('carts')
-                            ->filterByDate($filter)->paginate(15);
+        $carts = Cart::where('reference_number', 'LIKE', '%' . $request->search . '%')->where('discount', '<>', null)->filterByDate($filter)->paginate(15);
 
-        return view('reports.discounts', compact('customers', 'filter'));
+        return view('reports.discounts', compact('carts', 'filter'));
     }
 
     public function taxes(Request $request)

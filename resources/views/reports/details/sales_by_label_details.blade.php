@@ -41,9 +41,6 @@
                             <thead>
                                 <tr>
                                     <th style="width: 25%;">Medicine</th>
-                                    <th>Gross Profit</th>
-                                    <th>Cost of Sales</th>
-                                    <th></th>
                                 </tr>
                             </thead>
 
@@ -65,26 +62,6 @@
                                                 <div class="ml-3">
                                                     <span class="text-dark-75 line-height-md d-block pb-2">
                                                         {{ $medicine->name }}
-                                                    </span>
-                                                </div>
-                                            </div>
-                                        </td>
-
-                                        <td>
-                                            <div class="d-flex align-items-center">
-                                                <div class="ml-3">
-                                                    <span class="text-dark-75 line-height-sm d-block pb-2">
-                                                        PHP {{ number_format($medicine->gross_profit, 2) }}
-                                                    </span>
-                                                </div>
-                                            </div>
-                                        </td>
-
-                                        <td>
-                                            <div class="d-flex align-items-center">
-                                                <div class="ml-3">
-                                                    <span class="text-dark-75 line-height-sm d-block pb-2">
-                                                        PHP {{ number_format($medicine->cost_of_sales, 2) }}
                                                     </span>
                                                 </div>
                                             </div>

@@ -91,7 +91,7 @@
                                 </a>
                             </li>
                         </ul>
-                        <ul class="menu-subnav">
+                        {{-- <ul class="menu-subnav">
                             <li class="menu-item menu-item-submenu @route('reports.salesByLabel') menu-item-active @endroute" aria-haspopup="true" data-menu-toggle="hover">
                                 <a href="{{ route('reports.salesByLabel') }}" class="menu-link menu-toggle">
                                     <i class="menu-bullet menu-bullet-line">
@@ -100,7 +100,7 @@
                                     <span class="menu-text">Sales By Label</span>
                                 </a>
                             </li>
-                        </ul>
+                        </ul> --}}
                         <ul class="menu-subnav">
                             <li class="menu-item menu-item-submenu @route('reports.salesByEmployee') menu-item-active @endroute" aria-haspopup="true" data-menu-toggle="hover">
                                 <a href="{{ route('reports.salesByEmployee') }}" class="menu-link menu-toggle">

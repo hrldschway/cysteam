@@ -66,7 +66,7 @@
             <div class="card-body">
                 <i class="fas fa-university icon-xl text-warning"></i>
                 <span class="card-title font-weight-bolder text-dark-75 font-size-h2 mb-0 mt-6 d-block">@money($carts->sum('total_sales') ?? 0, 'PHP')</span>
-                <span class="font-weight-bold text-muted  font-size-sm">Total Sales</span>
+                <span class="font-weight-bold text-muted  font-size-sm">Total Payable</span>
             </div>
             <!--end::Body-->
         </div>
@@ -110,8 +110,9 @@
                         <table class="table table-responsive-md table-separate table-head-custom table-checkable dataTable no-footer dtr-inline">
                             <thead>
                                 <tr>
+                                    <th>Receipt Number</th>
                                     <th style="width: 25%;">Customer</th>
-                                    <th>Total Sales</th>
+                                    <th>Total Payable</th>
                                     <th>Date of Transaction</th>
                                     <th></th>
                                     <th></th>
@@ -122,18 +123,17 @@
                                 @foreach($carts as $cart)
                                     <tr>
                                         <td>
+                                            <div class="d-flex align-items-center">
+                                                <div class="ml-3">
+                                                    <span class="text-dark-75 line-height-sm d-block pb-2">
+                                                       {{ $cart->reference_number  }}
+                                                    </span>
+                                                </div>
+                                            </div>
+                                        </td>
+                                        <td>
                                             @if($cart->customer)
                                                 <div class="d-flex align-items-center">
-                                                    @if (isset($cart->customer->medias) && $cart->customer->medias->isNotEmpty())
-                                                        <img src="{{ Storage::url('/' . $cart->customer->medias()->first()->id . '/' . $cart->customer->medias()->first()->file_name) }}" class="img-thumbnail text-center"  style="height: 60px" alt="">
-                                                    @else
-                                                        <div class="symbol symbol-60 symbol-light-success">
-                                                            <div class="symbol-label font-size-h5">
-                                                                {{ strToUpper(substr($cart->customer->company, 0, 3)) }}
-                                                            </div>
-                                                        </div>
-                                                    @endif
-
                                                     <div class="ml-3">
                                                         <span class="text-dark-75 line-height-md d-block pb-2">
                                                             {{ $cart->customer->company }}
