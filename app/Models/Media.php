@@ -38,11 +38,6 @@ class Media extends Model
     {
         return $this->morphToMany(Shelve::class, 'mediable');
     }
-    
-    public function agencyProjects()
-    {
-        return $this->morphToMany(AgencyProject::class, 'mediable');
-    }
 
     public function expenses()
     {

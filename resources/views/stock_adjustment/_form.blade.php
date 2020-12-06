@@ -22,7 +22,7 @@
     <div class="col-md-7">
         <select name="medicine_id" class="form-control @error('medicine_id') is-invalid @enderror" id="medicine_id">
             @foreach ($medicines as $medicine)
-                <option value="{{ $medicine->id }}" {{ (isset($stockAdjustment) && $stockAdjustment->medicine_id == $municipality->id ? 'selected' : null) }}>{{ ucwords($medicine->name) }}</option>
+                <option value="{{ $medicine->id }}" {{ (isset($stockAdjustment) && $stockAdjustment->medicine_id == $medicine->id ? 'selected' : null) }}>{{ ucwords($medicine->name) }}</option>
             @endforeach
         </select>
 

@@ -25,7 +25,6 @@ use App\Http\Controllers\LotController;
 use App\Http\Controllers\ManufacturerController;
 use App\Http\Controllers\MedicineController;
 use App\Http\Controllers\ShelveController;
-use App\Http\Controllers\MunicipalityController;
 use App\Http\Controllers\SupplierController;
 use App\Http\Controllers\SupplierItemController;
 use App\Http\Controllers\PurchaseOrderController;
@@ -33,7 +32,6 @@ use App\Http\Controllers\PurchaseOrderItemController;
 use App\Http\Controllers\PurchaseRequestController;
 use App\Http\Controllers\PurchaseRequestItemController;
 use App\Http\Controllers\WaybillController;
-use App\Http\Controllers\AgencyProjectController;
 use App\Http\Controllers\PackageController;
 use App\Http\Controllers\CartController;
 use App\Http\Controllers\ExpenseController;
@@ -41,6 +39,7 @@ use App\Http\Controllers\MediaController;
 use App\Http\Controllers\StockAdjustmentController;
 use App\Http\Controllers\UserController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\MunicipalityController;
 use App\Http\Controllers\ReportController;
 use Illuminate\Support\Facades\Route;
 
@@ -164,6 +163,24 @@ Route::group(['middleware' => ['auth']], function () {
     });
 
     /**
+     * Routes for municipalities.
+     *
+     * @return route
+     */
+    Route::name('municipalities.')->group(function () {
+        Route::get('municipalities', [MunicipalityController::class, 'index'])->name('index');
+        Route::get('municipalities/create', [MunicipalityController::class, 'create'])->name('create');
+        Route::get('municipalities/edit/{municipality}', [MunicipalityController::class, 'edit'])->name('edit');
+        Route::get('municipalities/{municipality}', [MunicipalityController::class, 'show'])->name('show');
+
+        Route::post('municipalities', [MunicipalityController::class, 'store'])->name('store');
+
+        Route::put('municipalities/{municipality}', [MunicipalityController::class, 'update'])->name('update');
+
+        Route::delete('municipalities/{municipality}', [MunicipalityController::class, 'destroy'])->name('destroy');
+    });
+
+    /**
      * Routes for customers.
      *
      * @return route
@@ -202,24 +219,6 @@ Route::group(['middleware' => ['auth']], function () {
 
         Route::delete('suppliers/{supplier}', [SupplierController::class, 'destroy'])->middleware('can:forceDelete,supplier')->name('destroy');
         Route::delete('suppliers/{supplier}/purchase-order/{purchaseOrder}/detach', [SupplierController::class, 'detachPurchaseOrder'])->middleware('can:update,supplier')->name('detachPurchaseOrder');
-    });
-
-    /**
-     * Routes for agencies.
-     *
-     * @return route
-     */
-    Route::name('agencies.')->group(function () {
-        Route::get('agencies', [AgencyController::class, 'index'])->name('index');
-        Route::get('agencies/create', [AgencyController::class, 'create'])->name('create');
-        Route::get('agencies/edit/{agency}', [AgencyController::class, 'edit'])->name('edit');
-        Route::get('agencies/{agency}', [AgencyController::class, 'show'])->name('show');
-
-        Route::post('agencies', [AgencyController::class, 'store'])->name('store');
-
-        Route::put('agencies/{agency}', [AgencyController::class, 'update'])->name('update');
-
-        Route::delete('agencies/{agency}', [AgencyController::class, 'destroy'])->name('destroy');
     });
 
     /**
@@ -408,28 +407,6 @@ Route::group(['middleware' => ['auth']], function () {
         Route::delete('waybills/{waybill}', [WaybillController::class, 'destroy'])->middleware('can:forceDelete,waybill')->name('destroy');
     });
 
-    /**
-     * Routes for agency projects.
-     *
-     * @return route
-     */
-    Route::name('agencyProjects.')->group(function () {
-        Route::get('agency-projects', [AgencyProjectController::class, 'index'])->name('index');
-        Route::get('agency-projects/create', [AgencyProjectController::class, 'create'])->name('create');
-        Route::get('agency-projects/filterAgencies', [AgencyProjectController::class, 'filterAgencies'])->name('filterAgencies');
-        Route::get('agency-projects/addPurchaseOrder', [MedicineController::class, 'addPurchaseOrder'])->name('addPurchaseOrder');
-        Route::get('agency-projects/edit/{agencyProject}', [AgencyProjectController::class, 'edit'])->name('edit');
-        Route::get('agency-projects/{agencyProject}', [AgencyProjectController::class, 'show'])->name('show');
-        Route::get('agency-projects/{agencyProject}/purchase-order/attach', [AgencyProjectController::class, 'attachPurchaseOrderForm'])->name('attachPurchaseOrderForm');
-
-        Route::post('agency-projects', [AgencyProjectController::class, 'store'])->name('store');
-        Route::post('agency-projects/{agencyProject}/purchase-order', [AgencyProjectController::class, 'attachPurchaseOrderStore'])->name('attachPurchaseOrderStore');
-
-        Route::put('agency-projects/{agencyProject}', [AgencyProjectController::class, 'update'])->name('update');
-
-        Route::delete('agency-projects/{agencyProject}', [AgencyProjectController::class, 'destroy'])->name('destroy');
-        Route::delete('agency-projects/{agencyProject}/purchase-order/{purchaserOrder}/detach', [AgencyProjectController::class, 'detachPurchaseOrder'])->name('detachPurchaseOrder');
-    });
 
     /**
      * Routes for packages

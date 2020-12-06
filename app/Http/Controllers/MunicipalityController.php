@@ -60,11 +60,7 @@ class MunicipalityController extends Controller
      */
     public function show(Request $request, Municipality $municipality)
     {
-        $agencies = $municipality->agencies($request->get('searchAgency'))->paginate(15);
-
-        $agencies->appends(['searchAgency' => $request->get('searchAgency')]);
-
-        return view('municipality.show', compact('municipality', 'agencies'));
+        return view('municipality.show', compact('municipality'));
     }
 
     /**

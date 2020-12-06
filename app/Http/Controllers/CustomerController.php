@@ -112,8 +112,8 @@ class CustomerController extends Controller
 
     /**
      * Show the form for attaching purchase order.
-     *
-     * @param  \App\Models\Customer  $agencyProject
+     * 
+     * @param  \App\Models\Customer  $customer
      * @return \Illuminate\Http\Response
      */
     public function attachPurchaseOrderForm(Customer $customer)
