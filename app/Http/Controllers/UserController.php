@@ -123,7 +123,7 @@ class UserController extends Controller
      */
     public function attachRoleStore(Request $request, User $user)
     {
-        $this->attach($request, $user, 'Role', 'single');
+        $this->attach($request, $user, 'Role', 'multiple');
 
         return redirect()->route(($request->submit === 'Add' ? 'users.show' : 'users.attachRoleForm'), compact('user'))->withStatus('Role was attached to the user!');
     }

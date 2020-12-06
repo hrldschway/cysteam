@@ -206,13 +206,13 @@ Route::group(['middleware' => ['auth']], function () {
      * @return route
      */
     Route::name('suppliers.')->group(function () {
-        Route::get('suppliers', [SupplierController::class, 'index'])->middleware('can:viewAny,' . Supplier::class)->name('index');
-        Route::get('suppliers/create', [SupplierController::class, 'create'])->middleware('can:create,' . Supplier::class)->name('create');
+        Route::get('suppliers', [SupplierController::class, 'index'])->middleware('can:viewAny,' . User::class)->name('index');
+        Route::get('suppliers/create', [SupplierController::class, 'create'])->middleware('can:create,' . User::class)->name('create');
         Route::get('suppliers/edit/{supplier}', [SupplierController::class, 'edit'])->middleware('can:update,supplier')->name('edit');
         Route::get('suppliers/{supplier}', [SupplierController::class, 'show'])->middleware('can:view,supplier')->name('show');
         Route::get('suppliers/{supplier}/purchase-orders/attach', [SupplierController::class, 'attachPurchaseOrderForm'])->middleware('can:update,supplier')->name('attachPurchaseOrderForm');
 
-        Route::post('suppliers', [SupplierController::class, 'store'])->middleware('can:create,', Supplier::class)->name('store');
+        Route::post('suppliers', [SupplierController::class, 'store'])->middleware('can:create,', User::class)->name('store');
         Route::post('suppliers/{supplier}/purchase-orders/attach', [SupplierController::class, 'attachPurchaseOrderStore'])->middleware('can:update,supplier')->name('attachPurchaseOrderStore');
 
         Route::put('suppliers/{supplier}', [SupplierController::class, 'update'])->middleware('can:update,supplier')->name('update');
@@ -232,7 +232,7 @@ Route::group(['middleware' => ['auth']], function () {
         Route::get('inventories/valuation/{medicine}', [InventoryController::class, 'valuationDetails'])->middleware('can:viewAny,' . Inventory::class)->name('valuationDetails');
         Route::get('inventories/create', [InventoryController::class, 'create'])->middleware('can:create,' . Inventory::class)->name('create');
         Route::get('inventories/edit/{inventory}', [InventoryController::class, 'edit'])->middleware('can:update,inventory')->name('edit');
-        Route::get('inventories/medicine/{medicine}', [InventoryController::class, 'medicine'])->middleware('can:view,' . Inventory::class)->name('medicine');
+        Route::get('inventories/medicine/{medicine}', [InventoryController::class, 'medicine'])->middleware('can:view,' . User::class)->name('medicine');
         Route::get('inventories/{inventory}', [InventoryController::class, 'show'])->middleware('can:view,inventory')->name('show');
         Route::get('inventories/{inventory}/lot/attach', [InventoryController::class, 'attachLotForm'])->middleware('can:update,inventory')->name('attachLotForm');
         Route::get('inventories/{inventory}/shelve/attach', [InventoryController::class, 'attachShelveForm'])->middleware('can:update,inventory')->name('attachShelveForm');
@@ -488,18 +488,18 @@ Route::group(['middleware' => ['auth']], function () {
      * @return route
      */
     Route::name('users.')->group(function () {
-        Route::get('users', [UserController::class, 'index'])->name('index');
-        Route::get('users/create', [UserController::class, 'create'])->name('create');
-        Route::get('users/edit/{user}', [UserController::class, 'edit'])->name('edit');
-        Route::get('users/{user}', [UserController::class, 'show'])->name('show');
-        Route::get('users/{user}/role/attach', [UserController::class, 'attachRoleForm'])->name('attachRoleForm');
+        Route::get('users', [UserController::class, 'index'])->middleware('can:viewAny,' . User::class)->name('index');
+        Route::get('users/create', [UserController::class, 'create'])->middleware('can:create,' . User::class)->name('create');
+        Route::get('users/edit/{user}', [UserController::class, 'edit'])->middleware('can:edit,' . User::class)->name('edit');
+        Route::get('users/{user}', [UserController::class, 'show'])->middleware('can:view,' . User::class)->name('show');
+        Route::get('users/{user}/role/attach', [UserController::class, 'attachRoleForm'])->middleware('can:attachRole,' . User::class)->name('attachRoleForm');
 
         Route::post('users', [UserController::class, 'store'])->name('store');
-        Route::post('users/{user}/role', [UserController::class, 'attachRoleStore'])->name('attachRoleStore');
+        Route::post('users/{user}/role', [UserController::class, 'attachRoleStore'])->middleware('can:attachRole,' . User::class)->name('attachRoleStore');
 
-        Route::put('users/{user}', [UserController::class, 'update'])->name('update');
+        Route::put('users/{user}', [UserController::class, 'update'])->middleware('can:update,' . User::class)->name('update');
 
-        Route::delete('users/{user}', [UserController::class, 'destroy'])->name('destroy');
+        Route::delete('users/{user}', [UserController::class, 'destroy'])->middleware('can:delete,' . User::class)->name('destroy');
         Route::delete('users/{user}/roles/{role}/detach', [UserController::class, 'detachRole'])->name('detachRole');
     });
 

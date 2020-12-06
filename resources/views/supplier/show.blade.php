@@ -72,6 +72,15 @@
 
                             <tr>
                                 <td style="width: 25%;">
+                                    <span class="text-muted"> TIN</span>
+                                </td>
+                                <td>
+                                    {{ $supplier->tin }}
+                                </td>
+                            </tr>
+
+                            <tr>
+                                <td style="width: 25%;">
                                     <span class="text-muted"> Mode of Payment</span>
                                 </td>
                                 <td>
