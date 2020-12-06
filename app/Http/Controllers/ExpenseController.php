@@ -17,7 +17,7 @@ class ExpenseController extends Controller
      */
     public function index(Request $request)
     {
-        $expenses = Expense::searchExpenses($request->get('searchExpense'))->paginate(15);
+        $expenses = Expense::searchExpenses($request->get('searchExpense'))->orderBy('date_expense', 'desc')->paginate(15);
 
         $expenses->appends(['searchExpense' => $request->get('searchExpense')]);
 
