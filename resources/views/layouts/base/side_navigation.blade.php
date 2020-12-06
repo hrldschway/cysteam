@@ -197,22 +197,34 @@
                 </li>
                 {{-- Medicine --}}
 
-                {{-- Purchase Request --}}
-                <li class="menu-item menu-item-submenu @route('purchaseRequests.*') menu-item-active @endroute" aria-haspopup="true" data-menu-toggle="hover">
-                    <a href="{{ route('purchaseRequests.index', strtolower(str_replace(' ', '-', $purchaseRequestStates['ALL']))) }}" class="menu-link menu-toggle">
-                        <span class="menu-text">Purchase Request</span>
+                <li class="menu-item menu-item-submenu @route('purchaseRequests.*') menu-item-active menu-item-open @endroute @route('purchaseOrders.*') menu-item-active menu-item-open @endroute" aria-haspopup="true" data-menu-toggle="hover">
+                    <a href="javascript:;" class="menu-link menu-toggle">
+                        <span class="menu-text">Orders</span>
+                        <i class="menu-arrow"></i>
                     </a>
-                </li>
-                {{-- Purchase Request --}}
 
-                {{-- Purchase Order --}}
-                <li class="menu-item menu-item-submenu @route('purchaseOrders.*') menu-item-active @endroute" aria-haspopup="true" data-menu-toggle="hover">
-                    <a href="{{ route('purchaseOrders.index', strtolower(str_replace(' ', '-', $purchaseOrderStates['ALL']))) }}" class="menu-link menu-toggle">
-                        <span class="menu-text">Purchase Order</span>
-                    </a>
-                </li>
-                {{-- Purchase Order --}}
+                    <div class="menu-submenu ">
+                        <i class="menu-arrow"></i>
+                        <ul class="menu-subnav">
+                            {{-- Purchase Request --}}
+                            <li class="menu-item menu-item-submenu @route('purchaseRequests.*') menu-item-active @endroute" aria-haspopup="true" data-menu-toggle="hover">
+                                <a href="{{ route('purchaseRequests.index', strtolower(str_replace(' ', '-', $purchaseRequestStates['ALL']))) }}" class="menu-link menu-toggle">
+                                    <span class="menu-text">Purchase Request</span>
+                                </a>
+                            </li>
+                            {{-- Purchase Request --}}
 
+                            {{-- Purchase Order --}}
+                            <li class="menu-item menu-item-submenu @route('purchaseOrders.*') menu-item-active @endroute" aria-haspopup="true" data-menu-toggle="hover">
+                                <a href="{{ route('purchaseOrders.index', strtolower(str_replace(' ', '-', $purchaseOrderStates['ALL']))) }}" class="menu-link menu-toggle">
+                                    <span class="menu-text">Purchase Order</span>
+                                </a>
+                            </li>
+                            {{-- Purchase Order --}}
+                        </ul>
+                    </div>
+                </li>
+                
                 {{-- Projects --}}
                 <li class="menu-item menu-item-submenu @route(['agencyProjects.*', 'municipalities.*']) menu-item-active menu-item-open @endroute" aria-haspopup="true" data-menu-toggle="hover">
                     <a href="javascript:;" class="menu-link menu-toggle">
