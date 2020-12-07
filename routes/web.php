@@ -11,12 +11,11 @@ use App\Models\Medicine;
 use App\Models\Municipality;
 use App\Models\PurchaseOrder;
 use App\Models\PurchaseRequest;
-use App\Models\Role;
 use App\Models\Shelve;
 use App\Models\StockAdjustment;
+use App\Models\Supplier;
 use App\Models\User;
 use App\Models\Waybill;
-use App\Http\Controllers\AgencyController;
 use App\Http\Controllers\InventoryController;
 use App\Http\Controllers\TruckingController;
 use App\Http\Controllers\CustomerController;
@@ -209,13 +208,16 @@ Route::group(['middleware' => ['auth']], function () {
      * @return route
      */
     Route::name('suppliers.')->group(function () {
-        Route::get('suppliers', [SupplierController::class, 'index'])->middleware('can:viewAny,' . User::class)->name('index');
-        Route::get('suppliers/create', [SupplierController::class, 'create'])->middleware('can:create,' . User::class)->name('create');
+        Route::get('suppliers', [SupplierController::class, 'index'])->middleware('can:viewAny,' . Supplier::class)->name('index');
+        Route::get('suppliers/create', [SupplierController::class, 'create'])->middleware('can:create,' . Supplier::class)->name('create');
+        Route::get('suppliers/export', [SupplierController::class, 'export'])->middleware('can:viewAny,' . Supplier::class)->name('export');
+        Route::get('suppliers/importForm', [SupplierController::class, 'importForm'])->middleware('can:create,' . Supplier::class)->name('importForm');
         Route::get('suppliers/edit/{supplier}', [SupplierController::class, 'edit'])->middleware('can:update,supplier')->name('edit');
         Route::get('suppliers/{supplier}', [SupplierController::class, 'show'])->middleware('can:view,supplier')->name('show');
         Route::get('suppliers/{supplier}/purchase-orders/attach', [SupplierController::class, 'attachPurchaseOrderForm'])->middleware('can:update,supplier')->name('attachPurchaseOrderForm');
 
-        Route::post('suppliers', [SupplierController::class, 'store'])->middleware('can:create,', User::class)->name('store');
+        Route::post('suppliers', [SupplierController::class, 'store'])->middleware('can:create,', Supplier::class)->name('store');
+        Route::post('suppliers/import', [SupplierController::class, 'import'])->middleware('can:create,' . Supplier::class)->name('import');
         Route::post('suppliers/{supplier}/purchase-orders/attach', [SupplierController::class, 'attachPurchaseOrderStore'])->middleware('can:update,supplier')->name('attachPurchaseOrderStore');
 
         Route::put('suppliers/{supplier}', [SupplierController::class, 'update'])->middleware('can:update,supplier')->name('update');

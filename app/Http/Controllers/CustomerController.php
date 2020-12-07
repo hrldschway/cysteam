@@ -180,12 +180,8 @@ class CustomerController extends Controller
     public function import(Request $request) {
         Validator::make(
             $request->all(),
-            [
-                'file' => ['bail', 'required', 'mimes:xlsx']
-            ],
-            [
-                'file.mimes' => 'Please upload an excel file.'
-            ]
+            ['file' => ['bail', 'required', 'mimes:xlsx']],
+            ['file.mimes' => 'Please upload an excel file.']
         )->validate();
 
         (new CustomersImport)->import($request->file('file'));

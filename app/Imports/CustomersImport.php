@@ -35,7 +35,7 @@ class CustomersImport implements ToModel, WithHeadingRow, WithValidation
     public function rules(): array
     {
         return [
-            '*.id' => ['bail', 'nullable', 'integer'],
+            '*.id' => ['bail', 'nullable', 'exists:customers,id'],
             '*.company' => ['bail', 'required'],
             '*.personnel_name' => ['bail', 'required'],
             '*.details' => ['bail', 'required'],

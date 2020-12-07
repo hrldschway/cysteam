@@ -14,9 +14,10 @@ class CustomersExport implements FromQuery, Responsable, WithHeadings, WithMappi
     use Exportable;
 
     /**
-    * It's required to define the fileName within
-    * the export class when making use of Responsable.
-    */
+     * The name of file to be exported.
+     *
+     * @return string
+     */
     private $fileName = 'customers.xlsx';
 
     /**
