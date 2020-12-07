@@ -4,7 +4,9 @@
     <div class="col-md-7">
         <select name="transaction" class="form-control" id="transaction">
             @foreach ($transactions as $transaction)
-                <option value="{{ $transaction }}" {{ (isset($stockAdjustment) && $stockAdjustment->transaction == $mode ? 'selected' : null) }}>{{ ucwords($transaction) }}</option>
+                @if (($transaction == 'Damage' || $transaction == 'Loss'))
+                    <option value="{{ $transaction }}" {{ (isset($stockAdjustment) && $stockAdjustment->transaction == $mode ? 'selected' : null) }}>{{ ucwords($transaction) }}</option>
+                @endif
             @endforeach
         </select>
 
