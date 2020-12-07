@@ -31,7 +31,7 @@
             <!--begin::Body-->
             <div class="card-body">
                 <i class="fas fa-users icon-xl text-warning"></i>
-                <span class="card-title font-weight-bolder text-dark-75 font-size-h2 mb-0 mt-6 d-block">{{ $items->unique('id')->count() }}</span>
+                <span class="card-title font-weight-bolder text-dark-75 font-size-h2 mb-0 mt-6 d-block">{{ $items->unique('medicine_id')->count() }}</span>
                 <span class="font-weight-bold text-muted  font-size-sm">Medicine</span>
             </div>
             <!--end::Body-->
@@ -135,14 +135,14 @@
                                                 @else
                                                     <div class="symbol symbol-60 symbol-light-success">
                                                         <div class="symbol-label font-size-h5">
-                                                            {{ strToUpper(substr($item->name, 0, 3)) }}
+                                                            {{ strToUpper(substr($item->medicine->name, 0, 3)) }}
                                                         </div>
                                                     </div>
                                                 @endif
 
                                                 <div class="ml-3">
                                                     <span class="text-dark-75 line-height-md d-block pb-2">
-                                                        {{ $item->name }}
+                                                        {{ $item->medicine->name }}
                                                     </span>
                                                 </div>
                                             </div>
