@@ -29,9 +29,9 @@ class UserPolicy
      * @param  \App\Models\User  $model
      * @return mixed
      */
-    public function view(User $user)
+    public function view(User $user, User $model)
     {
-        return $user->isSuperAdmin() || $user->isManager();
+        return $user->isSuperAdmin() || $user->isManager() || $user->id === $model->id;
     }
 
     /**
@@ -52,9 +52,9 @@ class UserPolicy
      * @param  \App\Models\User  $model
      * @return mixed
      */
-    public function edit(User $user)
+    public function edit(User $user, User $model)
     {
-        return $user->isSuperAdmin() || ($user->isManager());
+        return $user->isSuperAdmin() || ($user->isManager()) || $user->id === $model->id;
     }
 
     /**
@@ -90,7 +90,7 @@ class UserPolicy
      */
     public function restore(User $user, User $model)
     {
-        return $user->isSuperAdmin();
+        return $user->isSuperAdmin() || $user->id === $model->id;
     }
 
     /**
@@ -102,7 +102,7 @@ class UserPolicy
      */
     public function forceDelete(User $user, User $model)
     {
-        return $user->isSuperAdmin();
+        return $user->isSuperAdmin() || $user->id === $model->id;
     }
 
     /**
@@ -110,12 +110,11 @@ class UserPolicy
      *
      * @param \App\Models\User $user
      * @param \App\Models\User $model
-     * @param \App\Models\Role $role
      * @return mixed
      */
-    public function attachRole(User $user)
+    public function attachRole(User $user, User $model)
     {
-        return $user->isSuperAdmin() || $user->isManager();
+        return $user->isSuperAdmin() || $user->isManager() || $user->id === $model->id;
     }
 
     /**
@@ -127,6 +126,6 @@ class UserPolicy
      */
     public function attachAnyRole(User $user, User $model)
     {
-        return $user->isSuperAdmin() || $user->isManager();
+        return $user->isSuperAdmin() || $user->isManager() || $user->id === $model->id;
     }
 }
