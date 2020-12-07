@@ -115,7 +115,7 @@ class PurchaseRequestController extends Controller
     {
         $purchaseRequest->delete();
 
-        return redirect()->route('purchaseRequests.index')->withStatus('Purchase request was deleted!');
+        return redirect()->route('purchaseRequests.index', ['state' => 'All'])->withStatus('Purchase request was deleted!');
     }
 
     /**
