@@ -16,11 +16,11 @@
             <div class="row m-0">
                 <div class="col px-8 py-6 mr-8">
                     <div class="font-size-sm text-muted font-weight-bold">Cash</div>
-                    <div class="font-size-h5 font-weight-bolder">@money($cash->sum('gross_sales') ?? 0, 'PHP')</div>
+                    <div class="font-size-h5 font-weight-bolder">@money($cash->sum('total_sales') ?? 0, 'PHP')</div>
                 </div>
                 <div class="col px-8 py-6">
                     <div class="font-size-sm text-muted font-weight-bold">Credit</div>
-                    <div class="font-size-h5 font-weight-bolder">@money($credit->sum('gross_sales') ?? 0, 'PHP')</div>
+                    <div class="font-size-h5 font-weight-bolder">@money($credit->sum('total_sales') ?? 0, 'PHP')</div>
                 </div>
             </div>
             <!--end::Row-->
@@ -28,11 +28,11 @@
             <div class="row m-0">
                 <div class="col px-8 py-6 mr-8">
                     <div class="font-size-sm text-muted font-weight-bold">Trucking</div>
-                    <div class="font-size-h5 font-weight-bolder">@money($trucking->sum('gross_sales') ?? 0, 'PHP')</div>
+                    <div class="font-size-h5 font-weight-bolder">@money($trucking->sum('total_sales') ?? 0, 'PHP')</div>
                 </div>
                 <div class="col px-8 py-6">
                     <div class="font-size-sm text-muted font-weight-bold">Total Gross Sales</div>
-                    <div class="font-size-h5 font-weight-bolder">@money($grossSales ?? 0, 'PHP')</div>
+                    <div class="font-size-h5 font-weight-bolder">@money($totalSales ?? 0, 'PHP')</div>
                 </div>
             </div>
             <!--end::Row-->

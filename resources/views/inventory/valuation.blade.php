@@ -25,7 +25,7 @@
                                     <td>
                                         <div class="ml-3">
                                             <span class="text-dark-75 font-weight-bold line-height-sm d-block pb-2">
-                                                {{ number_format($inventories->sum('quantity') * $inventories->sum('cost_price'), 2) }}
+                                                {{ number_format($inventories->sum('quantity') * $inventories->sum('purchase_price'), 2) }}
                                             </span>
                                         </div>
                                     </td>
@@ -39,14 +39,14 @@
                                     <td>
                                         <div class="ml-3">
                                             <span class="text-dark-75 font-weight-bold line-height-sm d-block pb-2">
-                                                {{ number_format(($inventories->sum('quantity') * $medicines->sum('item_price')) - ($inventories->sum('quantity') * $inventories->sum('cost_price')), 2) }}
+                                                {{ number_format(($inventories->sum('quantity') * $medicines->sum('item_price')) - ($inventories->sum('quantity') * $inventories->sum('purchase_price')), 2) }}
                                             </span>
                                         </div>
                                     </td>
                                     <td>
                                         <div class="ml-3">
                                             <span class="text-dark-75 font-weight-bold line-height-sm d-block pb-2">
-                                                {{ number_format(((($inventories->sum('quantity') * $medicines->sum('item_price')) - ($inventories->sum('quantity') * $inventories->sum('cost_price'))) / ($inventories->sum('quantity') * $medicines->sum('item_price'))) * 100, 2) }}%
+                                                {{ number_format(((($inventories->sum('quantity') * $medicines->sum('item_price')) - ($inventories->sum('quantity') * $inventories->sum('purchase_price'))) / ($inventories->sum('quantity') * $medicines->sum('item_price'))) * 100, 2) }}%
                                             </span>
                                         </div>
                                     </td>
@@ -108,14 +108,14 @@
                                     <td>
                                         <div class="ml-3">
                                             <span class="text-dark-75 font-weight-bold line-height-sm d-block pb-2">
-                                                {{ number_format($medicine->cost_price, 2) }}
+                                                {{ number_format($medicine->purchase_price, 2) }}
                                             </span>
                                         </div>
                                     </td>
                                     <td>
                                         <div class="ml-3">
                                             <span class="text-dark-75 font-weight-bold line-height-sm d-block pb-2">
-                                                {{ number_format($medicine->inventories->sum('quantity') * $medicine->cost_price, 2) }}
+                                                {{ number_format($medicine->inventories->sum('quantity') * $medicine->purchase_price, 2) }}
                                             </span>
                                         </div>
                                     </td>
@@ -129,7 +129,7 @@
                                     <td>
                                         <div class="ml-3">
                                             <span class="text-dark-75 font-weight-bold line-height-sm d-block pb-2">
-                                                {{ number_format(($medicine->inventories->sum('quantity') * $medicine->item_price) - ($medicine->inventories->sum('quantity') * $medicine->cost_price), 2) }}
+                                                {{ number_format(($medicine->inventories->sum('quantity') * $medicine->item_price) - ($medicine->inventories->sum('quantity') * $medicine->purchase_price), 2) }}
                                             </span>
                                         </div>
                                     </td>
@@ -139,7 +139,7 @@
 
                                                 <?php
                                                     $retailValue = $medicine->inventories->sum('quantity') * $medicine->item_price;
-                                                    $itemCost = $medicine->inventories->sum('quantity') * $medicine->cost_price;
+                                                    $itemCost = $medicine->inventories->sum('quantity') * $medicine->purchase_price;
                                                     $salesLessCost = $retailValue - $itemCost;
                                                     $margin = ($salesLessCost / max($retailValue, 1)) * 100;
                                                 ?>
