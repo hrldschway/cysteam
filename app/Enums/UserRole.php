@@ -16,10 +16,8 @@ use BenSampo\Enum\Enum;
 final class UserRole extends Enum
 {
     const SUPER_ADMIN = "Super Admin";
-    const BOSS = "Boss";
     const MANAGER = "Manager";
-    const ACCOUNTANT = "Accountant";
-    const CASHIER = "Cashier";
     const ADMIN = "Admin";
+    const CASHIER = "Cashier";
     const TRUCKING = "Trucking";
 }
