@@ -119,6 +119,7 @@
                             <thead>
                                 <tr>
                                     <th style="width: 25%;">Medicine</th>
+                                    <th>Item Price</th>
                                     <th>Receipt Number</th>
                                     <th>Quantity</th>
                                     <th>Cost of Sale</th>
@@ -153,7 +154,17 @@
                                             <div class="d-flex align-items-center">
                                                 <div class="ml-3">
                                                     <span class="text-dark-75 line-height-sm d-block pb-2">
-                                                        {{ $item->cart->reference_number }}
+                                                        {{ $item->medicine->item_price }}
+                                                    </span>
+                                                </div>
+                                            </div>
+                                        </td>
+
+                                        <td>
+                                            <div class="d-flex align-items-center">
+                                                <div class="ml-3">
+                                                    <span class="text-dark-75 line-height-sm d-block pb-2">
+                                                        <a href="{{ route('reports.receiptDetail', $item->cart->id) }}">{{ $item->cart->reference_number }}</a>
                                                     </span>
                                                 </div>
                                             </div>
