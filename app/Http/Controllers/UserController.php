@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Enums\UserRole;
 use App\Http\Requests\UserRequest;
 use App\Models\Role;
 use App\Models\User;
@@ -11,6 +12,7 @@ use App\Traits\AttachTrait;
 class UserController extends Controller
 {
     use AttachTrait;
+
     /**
      * Display a listing of the resource.
      *
@@ -104,8 +106,8 @@ class UserController extends Controller
     /**
      * Show the form for attaching role to user.
      *
-     * @param User $user
-     * @return void
+     * @param  \App\Models\User $user
+     * @return \Illuminate\Http\Response
      */
     public function attachRoleForm(User $user)
     {
@@ -116,10 +118,10 @@ class UserController extends Controller
 
     /**
      * Store the attached role to the database.
-     * 
-     * @param Request $request
-     * @param \App\Models\User $user
-     * @return void
+     *
+     * @param  \Illuminate\Http\Request $request
+     * @param  \App\Models\User $user
+     * @return \Illuminate\Http\Response
      */
     public function attachRoleStore(Request $request, User $user)
     {
@@ -128,12 +130,12 @@ class UserController extends Controller
         return redirect()->route(($request->submit === 'Add' ? 'users.show' : 'users.attachRoleForm'), compact('user'))->withStatus('Role was attached to the user!');
     }
 
-        /**
+    /**
      * Detach the shelve to the inventory.
-     * 
-     * @param Request $request
-     * @param User $user
-     * @return void
+     *
+     * @param  \Illuminate\Http\Request $request
+     * @param  \App\Models\User $user
+     * @return \Illuminate\Http\Response
      */
     public function detachRole(User $user, Role $role)
     {
