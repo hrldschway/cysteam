@@ -35,7 +35,7 @@
                         <div class="d-flex flex-column align-items-md-end px-0">
                             <span class=" d-flex flex-column align-items-md-end opacity-70">
                                 <span>
-                                    <img src="{{ url('images/princemark-logo-blue.PNG') }}" style="height: 80px" alt="">
+                                    <img src="{{ url('images/logo-2.png') }}" style="height: 80px"alt="">
                                 </span>
                                 <span>Princemark Drugmark</span>
                                 <span>32 Libis Rd., San Pedro, Puerto Princesa City</span>
