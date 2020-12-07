@@ -42,8 +42,9 @@
                             <thead>
                                 <tr>
                                     <th style="width: 25%;">Name</th>
-                                    <th>Description</th>
                                     <th>State</th>
+                                    <th>Date Created</th>
+                                    <th>Date Updated</th>
                                     <th style="width: 15%;"></th>
                                 </tr>
                             </thead>
@@ -80,7 +81,7 @@
                                             <div class="d-flex align-items-center">
                                                 <div class="ml-3">
                                                     <span class="text-dark-75 line-height-sm d-block pb-2">
-                                                        {{ $purchaseRequest->description }}
+                                                        {{ $purchaseRequest->state }}
                                                     </span>
                                                 </div>
                                             </div>
@@ -90,7 +91,17 @@
                                             <div class="d-flex align-items-center">
                                                 <div class="ml-3">
                                                     <span class="text-dark-75 line-height-sm d-block pb-2">
-                                                        {{ $purchaseRequest->state }}
+                                                        {{ date_format($purchaseRequest->created_at, 'Y-m-d')  }}
+                                                    </span>
+                                                </div>
+                                            </div>
+                                        </td>
+
+                                        <td>
+                                            <div class="d-flex align-items-center">
+                                                <div class="ml-3">
+                                                    <span class="text-dark-75 line-height-sm d-block pb-2">
+                                                        {{ date_format($purchaseRequest->updated_at, 'Y-m-d') }}
                                                     </span>
                                                 </div>
                                             </div>
