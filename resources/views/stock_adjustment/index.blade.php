@@ -17,9 +17,11 @@
             <div class="subheader-separator subheader-separator-ver mt-2 mb-2 mr-4 bg-gray-200"></div>
 
             @foreach($stockAdjustmentTransactions as $stockAdjustmentTransaction)
-                <a href="{{ route('stockAdjustments.index', strtolower(str_replace(' ', '-', $stockAdjustmentTransaction))) }}" class="@if($transaction == $stockAdjustmentTransaction) btn btn-success @else text-muted @endif font-weight-bold mr-4">
-                    {{ $stockAdjustmentTransaction }}
-                </a>
+                @if (!($stockAdjustmentTransaction == 'Return' || $stockAdjustmentTransaction == 'Trucking'))
+                    <a href="{{ route('stockAdjustments.index', strtolower(str_replace(' ', '-', $stockAdjustmentTransaction))) }}" class="@if($transaction == $stockAdjustmentTransaction) btn btn-success @else text-muted @endif font-weight-bold mr-4">
+                        {{ $stockAdjustmentTransaction }}
+                    </a>
+                @endif
             @endforeach
 
         </div>
