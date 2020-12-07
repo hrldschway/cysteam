@@ -114,6 +114,7 @@
                                     <th style="width: 25%;">Customer</th>
                                     <th>Total Payable</th>
                                     <th>Date of Transaction</th>
+                                    <th>Payment Type</th>
                                     <th></th>
                                     <th></th>
                                 </tr>
@@ -172,6 +173,16 @@
                                         </td>
 
                                         <td>
+                                            <div class="d-flex align-items-center">
+                                                <div class="ml-3">
+                                                    <span class="text-dark-75 line-height-sm d-block pb-2">
+                                                       {{ $cart->payment_type  }}
+                                                    </span>
+                                                </div>
+                                            </div>
+                                        </td>
+
+                                        <td>
                                             <a href="{{ route('reports.receivableDetail', $cart->id) }}"
                                                 class="btn btn-sm btn-clean btn-icon">
                                                 <i class="la la-eye"></i>
@@ -183,6 +194,13 @@
                                                 Collect
                                             </a>
                                         </td>
+
+                                        <td>
+                                            <a href="{{ route('reports.receiptDetail', $cart->id) }}" class="btn btn-sm btn-primary">
+                                                Receipt
+                                            </a>
+                                        </td>
+
                                     </tr>
                                 @endforeach
                             </tbody>
