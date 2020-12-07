@@ -69,7 +69,7 @@
                             <div class="symbol symbol-50 symbol-2by3 flex-shrink-0 mr-2">
                                 <div class="d-flex flex-column">
                                     <div class="symbol-label mb-3"
-                                        style="background-image: url({{ asset('images/prescription_medicine_bottles.jpg') }})">
+                                        style="background-image: url(@if($medicine->medias()->first()) {{ Storage::url('/' . $medicine->medias()->first()->id . '/' . $medicine->medias()->first()->file_name) }} @else {{ asset('images/no_image.png') }} @endif)">
                                     </div>
                                     <a href="#" class="btn btn-light-primary font-weight-bolder py-2 font-size-sm jquery-add-to-cart" data-medicine="{{ $medicine->id }}"><i class="ki ki-plus icon-xs"></i> Cart</a>
                                 </div>
