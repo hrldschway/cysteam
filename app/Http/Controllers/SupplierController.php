@@ -3,11 +3,14 @@
 namespace App\Http\Controllers;
 
 use App\Enums\ModeOfPayment;
+use App\Exports\SuppliersExport;
+use App\Imports\SuppliersImport;
 use App\Http\Requests\SupplierRequest;
 use App\Models\Supplier;
 use App\Models\PurchaseOrder;
 use App\Traits\AttachTrait;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Validator;
 
 class SupplierController extends Controller
 {
@@ -153,4 +156,39 @@ class SupplierController extends Controller
         return redirect()->route('suppliers.show', compact('supplier'))->withStatus('Purchase order was detached to the supplier!');
     }
 
+    /**
+     * Export to excel file the list of customers from the database.
+     *
+     * @return void
+     */
+    public function export() {
+        return new SuppliersExport();
+    }
+
+    /**
+     * Show the form for importing medicines.
+     *
+     * @return void
+     */
+    public function importForm() {
+        return view('supplier.import');
+    }
+
+    /**
+     * Import the value of excel file to the database.
+     *
+     * @param  \Illuminate\Http\Request  $request
+     * @return void
+     */
+    public function import(Request $request) {
+        Validator::make(
+            $request->all(),
+            ['file' => ['bail', 'required', 'mimes:xlsx']],
+            ['file.mimes' => 'Please upload an excel file.']
+        )->validate();
+
+        (new SuppliersImport)->import($request->file('file'));
+
+        return redirect()->route('suppliers.index')->withStatus('Suppliers was imported!');
+    }
 }
