@@ -4,12 +4,14 @@ namespace App\Http\Controllers;
 
 use App\Enums\ModeOfPayment;
 use App\Models\Customer;
-use App\Models\Supplier;
 use App\Models\Municipality;
 use App\Models\PurchaseOrder;
+use App\Exports\CustomersExport;
+use App\Imports\CustomersImport;
 use App\Http\Requests\CustomerRequest;
 use App\Traits\AttachTrait;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Validator;
 
 class CustomerController extends Controller
 {
@@ -39,7 +41,7 @@ class CustomerController extends Controller
     {
         $municipalities = Municipality::all('id', 'name');
         $modes = array_values(ModeOfPayment::asArray());
-        
+
         return view('customer.create', compact('modes', 'municipalities'));
     }
 
@@ -112,7 +114,7 @@ class CustomerController extends Controller
 
     /**
      * Show the form for attaching purchase order.
-     * 
+     *
      * @param  \App\Models\Customer  $customer
      * @return \Illuminate\Http\Response
      */
@@ -137,7 +139,6 @@ class CustomerController extends Controller
         return redirect()->route('customers.show', compact('customer'))->withStatus('Purchase order was attached to the customer!');
     }
 
-
     /**
      * Detach the purchase order to the supplier.
      *
@@ -150,5 +151,45 @@ class CustomerController extends Controller
         $this->detach($customer, $purchaseOrder);
 
         return redirect()->route('customers.show', compact('customer'))->withStatus('Purchase order was detached to the customer!');
+    }
+
+    /**
+     * Export to excel file the list of customers from the database.
+     *
+     * @return void
+     */
+    public function export() {
+        return new CustomersExport();
+    }
+
+    /**
+     * Show the form for importing medicines.
+     *
+     * @return void
+     */
+    public function importForm() {
+        return view('customer.import');
+    }
+
+    /**
+     * Import the value of excel file to the database.
+     *
+     * @param  \Illuminate\Http\Request  $request
+     * @return void
+     */
+    public function import(Request $request) {
+        Validator::make(
+            $request->all(),
+            [
+                'file' => ['bail', 'required', 'mimes:xlsx']
+            ],
+            [
+                'file.mimes' => 'Please upload an excel file.'
+            ]
+        )->validate();
+
+        (new CustomersImport)->import($request->file('file'));
+
+        return redirect()->route('customers.index')->withStatus('Customers was imported!');
     }
 }
