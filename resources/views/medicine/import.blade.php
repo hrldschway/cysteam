@@ -12,6 +12,14 @@
                 <form method="POST" action="{{ route('medicines.import') }}" enctype="multipart/form-data">
                     @csrf
 
+                    @foreach($errors->all() as $error)
+                        <div class="text-center">
+                            <div class="alert alert-danger" role="alert">
+                                {{ $error }}
+                            </div>
+                        </div>
+                    @endforeach
+
                     {{-- Excel file --}}
                     <div class="form-group row">
                         <label for="file" class="col-md-4 col-form-label text-md-right">Upload File:</label>
