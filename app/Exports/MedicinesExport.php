@@ -3,14 +3,22 @@
 namespace App\Exports;
 
 use App\Models\Medicine;
+use Illuminate\Contracts\Support\Responsable;
 use Maatwebsite\Excel\Concerns\Exportable;
 use Maatwebsite\Excel\Concerns\FromQuery;
 use Maatwebsite\Excel\Concerns\WithHeadings;
 use Maatwebsite\Excel\Concerns\WithMapping;
 
-class MedicinesExport implements FromQuery, WithHeadings, WithMapping
+class MedicinesExport implements FromQuery, Responsable, WithHeadings, WithMapping
 {
     use Exportable;
+
+    /**
+     * The name of file to be exported.
+     *
+     * @return string
+     */
+    private $fileName = 'medicines.xlsx';
 
     /**
      * Prepare the medicine model for querying.
