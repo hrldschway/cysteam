@@ -13,7 +13,6 @@ use App\Models\Manufacturer;
 use App\Traits\AttachTrait;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
-use Maatwebsite\Excel\Facades\Excel;
 
 class MedicineController extends Controller
 {
@@ -270,7 +269,7 @@ class MedicineController extends Controller
      * @return void
      */
     public function export() {
-        return Excel::download(new MedicinesExport, 'medicines.xlsx');
+        return new MedicinesExport();
     }
 
     /**
@@ -289,17 +288,13 @@ class MedicineController extends Controller
      * @return void
      */
     public function import(Request $request) {
-        $validatedData = Validator::make(
+        Validator::make(
             $request->all(),
-            [
-                'file' => ['bail', 'required', 'mimes:xlsx']
-            ],
-            [
-                'file.mimes' => 'Please upload an excel file.'
-            ]
-        )->validated();
+            ['file' => ['bail', 'required', 'mimes:xlsx']],
+            ['file.mimes' => 'Please upload an excel file.']
+        )->validate();
 
-        Excel::import(new MedicinesImport, $validatedData['file']);
+        (new MedicinesImport)->import($request->file('file'));
 
         return redirect()->route('medicines.index')->withStatus('Medicines was imported!');
     }
