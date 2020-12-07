@@ -11,6 +11,8 @@ class RoleService
     {
         $userRoles = UserRole::getValues();
 
+        Role::whereNotIn('name', $userRoles)->delete();
+
         foreach ($userRoles as $userRole) {
             Role::firstOrCreate([
                 'name' => $userRole
