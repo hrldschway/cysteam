@@ -60,16 +60,7 @@ class StockAdjustmentController extends Controller
 
         $inventories = $medicine->inventories;
 
-        if ($stockAdjustment->transaction == StockAdjustmentTransaction::RETURN || $stockAdjustment->transaction == StockAdjustmentTransaction::TRUCKING) {
-            $inventory = new Inventory;
-            $inventory->medicine_id = $request->medicine_id;
-            $inventory->purchase_price = 0;
-            $inventory->trade_type = TradeType::WHOLESALE;
-            $inventory->quantity = $request->quantity;
-            $inventory->warehouse = Warehouse::PUERTO_PRINCESA;
-            $inventory->purchase_date = Carbon::now();
-            $inventory->user()->associate($request->user())->save();
-        } elseif (($stockAdjustment->transaction == StockAdjustmentTransaction::DAMAGE || $stockAdjustment->transaction == StockAdjustmentTransaction::LOSS)) {
+        if (($stockAdjustment->transaction == StockAdjustmentTransaction::DAMAGE || $stockAdjustment->transaction == StockAdjustmentTransaction::LOSS)) {
             $quantity = $stockAdjustment->quantity;
 
             foreach ($inventories as $inventory) {
