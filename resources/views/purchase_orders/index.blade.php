@@ -32,7 +32,7 @@
 <x-items-table 
     :items="$purchaseOrders"
     :modelName="'PurchaseOrder'"
-    :columns="['supplier:name', 'name', 'description', 'state']"
+    :columns="['supplier:name', 'name', 'created_at', 'updated_at', 'state']"
     :actionLinks="['show']"
     :hideCardToolbar="true"
 />
