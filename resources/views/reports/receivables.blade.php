@@ -89,7 +89,7 @@
                 <form action="" method="GET">
                     <div class="form-group">
                         <div class="input-group">
-                            <input type="text" class="form-control" name="searchCustomer" value="{{ request()->searchCustomer }}" placeholder="Search for..."/>
+                            <input type="text" class="form-control" name="searchCart" value="{{ request()->searchCart }}" placeholder="Search for..."/>
 
                             <input type="hidden" name="filter" value="{{ $filter }}">
 
