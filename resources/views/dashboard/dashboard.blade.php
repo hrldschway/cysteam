@@ -14,7 +14,7 @@
         </div>
         <!--end::Info-->
 
-        @include('dashboard.filter')
+        <x-date-filter :filter="$filter"/>
     </div>
 </div>
 <!--end::Subheader-->
