@@ -132,8 +132,12 @@
                             <tr>
                                 <td>{{ $cart->reference_number }}</td>
                                 <td>{{ $cart->created_at }}</td>
-                                <td>{{ $cart->user->name }}</td>
-                                <td>{{ $cart->customer ? $cart->customer->company : "" }}</td>
+                                <td><a href="{{ route('users.show', $cart->user->id) }}">{{ $cart->user->name }}</a></td>
+                                <td>
+                                    @if($cart->customer)
+                                    <a href="{{ route('customers.show', $cart->customer->id) }}">{{ $cart->customer ? $cart->customer->company : "" }}</a>
+                                    @endif
+                                </td>
                                 <td>@money($cart->total_sales ?? 0, 'PHP')</td>
                                 <td>{{ $cart->payment_type }}</td>
                                 <td nowrap="">

@@ -144,7 +144,7 @@
 
                                                 <div class="ml-3">
                                                     <span class="text-dark-75 line-height-md d-block pb-2">
-                                                        {{ $item->medicine->name }}
+                                                        <a href="{{ route('medicines.show', $item->medicine->id) }}">{{ $item->medicine->name }}</a>
                                                     </span>
                                                 </div>
                                             </div>

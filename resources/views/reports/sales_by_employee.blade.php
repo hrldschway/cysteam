@@ -157,7 +157,7 @@
                         <tbody>
                             @foreach ($users as $user)
                             <tr>
-                                <td>{{ $user->name }}</td>
+                                <td><a href="{{ route('users.show', $user->id) }}">{{ $user->name }}</a></td>
                                 <td>@money($user->carts()->filterByDate($filter)->sum('total_sales') ?? 0, 'PHP')</td>
                                 <td>@money($user->carts()->filterByDate($filter)->sum('vatable_sales') ?? 0, 'PHP')</td>
                                 <td>@money($user->carts()->filterByDate($filter)->sum('vat_amount') ?? 0, 'PHP')</td>

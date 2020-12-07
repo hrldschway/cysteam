@@ -137,7 +137,7 @@
                                                 <div class="d-flex align-items-center">
                                                     <div class="ml-3">
                                                         <span class="text-dark-75 line-height-md d-block pb-2">
-                                                            {{ $cart->customer->company }}
+                                                            <a href="{{ route('customers.show', $cart->customer->id) }}">{{ $cart->customer->company }}</a>
                                                         </span>
                                                     </div>
                                                 </div>
