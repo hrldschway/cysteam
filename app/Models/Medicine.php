@@ -37,15 +37,15 @@ class Medicine extends Model
     ];
 
     protected $appends = [
-        'cost_price',
+        'purchase_price',
         'quantity',
         'cost_of_sales',
         'gross_profit'
     ];
 
-    public function getCostPriceAttribute()
+    public function getPurchasePriceAttribute()
     {
-        return $this->inventories->avg('cost_price');
+        return $this->inventories->avg('purchase_price');
     }
 
     /**
@@ -234,7 +234,6 @@ class Medicine extends Model
             return $this->hasMany(Inventory::class)
                         ->where(function ($query) use ($searchQuery) {
                             $query->wherePurchasePrice($searchQuery)
-                                ->orWhere('cost_price', $searchQuery)
                                 ->orWhere('quantity', $searchQuery)
                                 ->orWhere('trade_type', $searchQuery)
                                 ->orWhere('warehouse', $searchQuery)
