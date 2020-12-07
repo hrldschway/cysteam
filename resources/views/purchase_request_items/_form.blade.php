@@ -40,22 +40,6 @@
 </div>
 {{-- Quantity --}}
 
-{{-- Price --}}
-<div class="form-group row">
-    <label for="price" class="col-md-4 col-form-label text-md-right">Price:</label>
-
-    <div class="col-md-6">
-        <input id="price" type="text" class="form-control @error('price') is-invalid @enderror" name="price" value="{{ old('price', $purchaseRequestItem->price ?? null) }}" placeholder="Enter the price." required>
-
-        @error('price')
-            <span class="invalid-feedback mr-2" role="alert">
-                <strong>{{ $message }}</strong>
-            </span>
-        @enderror
-    </div>
-</div>
-{{-- Price --}}
-
 {{-- Todo: Move to js file next week. --}}
 <script>
 
