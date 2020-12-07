@@ -2,7 +2,9 @@
 
 @section('title', 'Show Customer')
 
-@section('content')<!--begin::Card-->
+@section('content')
+
+<!--begin::Card-->
 <div class="card card-custom mb-10">
     <div class="card-header flex-wrap">
         <div class="card-title">
@@ -27,6 +29,7 @@
             <!--end::Button-->
         </div>
     </div>
+
     <div class="card-body">
         <div class="dataTables_wrapper dt-bootstrap4 no-footer">
             <div class="row">
@@ -40,15 +43,6 @@
                                 </td>
                                 <td>
                                     {{ $customer->personnel_name }}
-                                </td>
-                            </tr>
-
-                            <tr>
-                                <td style="width: 25%;">
-                                    <span class="text-muted"> Municipality</span>
-                                </td>
-                                <td>
-                                    {{ $customer->municipality->name }}
                                 </td>
                             </tr>
 
@@ -128,6 +122,16 @@
                                 </td>
                             </tr>
 
+                            @if($customer->municipality)
+                                <tr>
+                                    <td style="width: 25%;">
+                                        <span class="text-muted"> Municipality</span>
+                                    </td>
+                                    <td>
+                                        <a href="{{ route('municipalities.show', $customer->municipality->id) }}">{{ $customer->municipality->name }}</a>
+                                    </td>
+                                </tr>
+                            @endif
 
                             <tr>
                                 <td style="width: 25%;">
