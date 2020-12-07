@@ -53,6 +53,24 @@
 
                                     <tr>
                                         <td style="width: 25%;">
+                                            <span class="text-muted"> Created at</span>
+                                        </td>
+                                        <td>
+                                            {{ $purchaseOrder->created_at }}
+                                        </td>
+                                    </tr>
+
+                                    <tr>
+                                        <td style="width: 25%;">
+                                            <span class="text-muted"> Updated at</span>
+                                        </td>
+                                        <td>
+                                            {{ $purchaseOrder->updated_at }}
+                                        </td>
+                                    </tr>
+
+                                    <tr>
+                                        <td style="width: 25%;">
                                             <span class="text-muted"> State</span>
                                         </td>
                                         <td>
