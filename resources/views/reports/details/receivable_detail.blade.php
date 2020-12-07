@@ -34,11 +34,7 @@
                                             <span class="text-muted"> Customer</span>
                                         </td>
                                         <td>
-                                            @if($cart->customer)
-                                                <a href="{{ route('customers.show', $cart->customer->id) }}">{{ $cart->customer->company }}</a>
-                                            @else
-                                                No customer.
-                                            @endif
+                                            <a href="{{ route('customers.show', $cart->customer->id) }}">{{ $cart->customer->company }}</a>
                                         </td>
                                     </tr>
                                     {{-- Name --}}
