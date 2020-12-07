@@ -2,7 +2,10 @@
 
 namespace App\Console\Commands;
 
+use App\Models\Inventory;
+use App\Models\User;
 use Illuminate\Console\Command;
+use Illuminate\Support\Facades\Mail;
 
 class ItemStocks extends Command
 {
@@ -37,6 +40,20 @@ class ItemStocks extends Command
      */
     public function handle()
     {
-        return 0;
+        $inventories = Inventory::whereHas('medicine')->get();
+        foreach ($inventories as $inventory) {
+            if($inventory->quantity <= $inventory->medicine->reorder_point) {
+                // $users = User::all();
+        
+                // foreach ($users as $user) {
+                //     Mail::raw("{$inventory->quantity} stocks left on {$inventory->medicine->name}", function ($message) use ($user) {
+                //         $message->from(config('mail.mailers.smtp.host'));
+                //         $message->to($user->email)->subject('Item expiration');
+                //     });
+                // }
+            }
+        }
+
+        $this->info('Stocks notification');
     }
 }
