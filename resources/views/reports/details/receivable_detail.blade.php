@@ -35,7 +35,7 @@
                                         </td>
                                         <td>
                                             @if($cart->customer)
-                                                <a href="{{ route('customers.show', $cart->customer->id) }}">{{ $cart->customer->personnel_name }}</a>
+                                                <a href="{{ route('customers.show', $cart->customer->id) }}">{{ $cart->customer ? $cart->customer->company : "" }}</a>
                                             @endif
                                         </td>
                                     </tr>
@@ -48,7 +48,7 @@
                                             <span class="text-muted"> Reference Number</span>
                                         </td>
                                         <td>
-                                            {{ $cart->reference_number }}
+                                            <a href="{{ route('reports.receiptDetail', $cart->id) }}">{{ $cart->reference_number }}</a>
                                         </td>
                                     </tr>
                                     {{-- Reference Number --}}

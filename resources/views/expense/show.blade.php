@@ -39,7 +39,7 @@
                                     <span class="text-muted">User</span>
                                 </td>
                                 <td>
-                                    {{ $expense->user->name }} 
+                                    <a href="{{ route('users.show', $expense->user->id) }}">{{ $expense->user->name }}</a> 
                                 </td>
                             </tr>
 

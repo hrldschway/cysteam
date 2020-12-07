@@ -36,7 +36,7 @@
                                     <td>    
                                         <div class="ml-3">
                                             <span class="text-dark-75 font-weight-bold line-height-sm d-block pb-2">
-                                                {{ $inventory->medicine->name }}
+                                                <a href="{{ route('medicines.show', $inventory->medicine->id) }}">{{ $inventory->medicine->name }}</a>
                                             </span>
                                         </div>
                                     </td>

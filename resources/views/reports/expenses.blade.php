@@ -99,7 +99,7 @@
                             <tbody>
                                 @foreach ($expenses as $expense)
                                 <tr>
-                                    <td>{{ $expense->user->name }}</td>
+                                    <td><a href="{{ route('users.show', $expense->user->id) }}">{{ $expense->user->name }}</a></td>
                                     <td>{{ $expense->date_expense }}</td>
                                     <td>@money($expense->amount ?? 0, 'PHP')</td>
                                 </tr>

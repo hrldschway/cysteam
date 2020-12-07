@@ -44,7 +44,7 @@
                                     <span class="text-muted"> Medicine Name:</span>
                                 </td>
                                 <td>
-                                    {{ $inventory->medicine->name }}
+                                    <a href="{{ route('medicines.show', $inventory->medicine->id) }}">{{ $inventory->medicine->name }}</a>
                                 </td>
                             </tr>
 
@@ -53,7 +53,7 @@
                                     <span class="text-muted"> User:</span>
                                 </td>
                                 <td>
-                                    {{ $inventory->user->name }}
+                                    <a href="{{ route('users.show', $inventory->user->id) }}">{{ $inventory->user->name }}</a>
                                 </td>
                             </tr>
 
