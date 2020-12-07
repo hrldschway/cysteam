@@ -51,8 +51,7 @@ class Lot extends Model
     {
         return $this->belongsToMany(Inventory::class)->withTimestamps()
             ->where(function ($query) use ($searchQuery) {
-                $query->wherePurchasePrice('cost_price', 'LIKE', '%' . $searchQuery . '%')
-                    ->orWhere('cost_price', 'LIKE', '%' . $searchQuery . '%')
+                $query->where('purchase_price', 'LIKE', '%' . $searchQuery . '%')
                     ->orWhere('quantity', 'LIKE', '%' . $searchQuery . '%')
                     ->orWhere('warehouse', 'LIKE', '%' . $searchQuery . '%')
                     ->orWhereHas('medicine', function ($query) use ($searchQuery) {

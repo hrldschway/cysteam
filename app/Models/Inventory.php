@@ -16,7 +16,6 @@ class Inventory extends Model
      */
     protected $fillable = [
         'purchase_price',
-        'cost_price',
         'quantity',
         'trade_type',
         'warehouse',
@@ -119,7 +118,6 @@ class Inventory extends Model
     {
         return $query->where(function ($query) use ($searchQuery) {
             $query->wherePurchasePrice($searchQuery)
-                ->orWhere('cost_price', $searchQuery)
                 ->orWhere('quantity', $searchQuery)
                 ->orWhere('warehouse', $searchQuery)
                 ->orWhereHas('medicine', function ($query) use ($searchQuery) {

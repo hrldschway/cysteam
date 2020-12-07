@@ -64,7 +64,6 @@ class StockAdjustmentController extends Controller
             $inventory = new Inventory;
             $inventory->medicine_id = $request->medicine_id;
             $inventory->purchase_price = 0;
-            $inventory->cost_price = 0;
             $inventory->trade_type = TradeType::WHOLESALE;
             $inventory->quantity = $request->quantity;
             $inventory->warehouse = Warehouse::PUERTO_PRINCESA;

@@ -68,15 +68,6 @@
 
                             <tr>
                                 <td style="width: 25%;">
-                                    <span class="text-muted"> Cost Price:</span>
-                                </td>
-                                <td>
-                                    {{ $inventory->cost_price }}
-                                </td>
-                            </tr>
-
-                            <tr>
-                                <td style="width: 25%;">
                                     <span class="text-muted"> Quantity:</span>
                                 </td>
                                 <td>
