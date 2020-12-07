@@ -1,12 +1,12 @@
 @extends('layouts.admin')
 
-@section('title', 'Add Medicine')
+@section('title', 'Import Medicines')
 
 @section('content')
 <div class="row">
     <div class="col-md-8">
         <div class="card">
-            <div class="card-header">Add Medicine</div>
+            <div class="card-header">Import Medicines</div>
 
             <div class="card-body">
                 <form method="POST" action="{{ route('medicines.import') }}" enctype="multipart/form-data">
