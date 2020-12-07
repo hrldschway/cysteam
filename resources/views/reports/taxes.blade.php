@@ -122,9 +122,16 @@
                         <tbody>
                             @foreach ($carts as $cart)
                             <tr>
-                                <td>{{ $cart->reference_number }}
+                                
+                                <td>
+                                    <a href="{{ route('reports.receiptDetail', $cart->id) }}">{{ $cart->reference_number }}</a>
                                 </td>
-                                <td>{{ $cart->customer ? $cart->customer->company : "" }}</td>
+                                
+                                <td> 
+                                    @if($cart->customer)
+                                    <a href="{{ route('customers.show', $cart->customer->id) }}">{{ $cart->customer ? $cart->customer->company : "" }}</a>
+                                    @endif
+                                </td>
                                 <td>@money($cart->vatable_sales ?? 0, 'PHP')</td>
                                 <td>@money($cart->vat_amount ?? 0, 'PHP')</td>
                                 <td>{{ $cart->created_at }}</td>

@@ -157,14 +157,9 @@
                         <tbody>
                             @foreach ($carts as $cart)
                             <tr>
-                                {{-- <td>{{ $user->name }}</td>
-                                <td>@money($user->carts()->filterByDate($filter)->sum('total_sales') ?? 0, 'PHP')</td>
-                                <td>@money($user->carts()->filterByDate($filter)->sum('vatable_sales') ?? 0, 'PHP')</td>
-                                <td>@money($user->carts()->filterByDate($filter)->sum('vat_amount') ?? 0, 'PHP')</td>
-                                <td>@money($user->carts()->filterByDate($filter)->sum('gross_profit') ?? 0, 'PHP')</td>
-                                <td>@money($user->carts()->filterByDate($filter)->sum('cost_of_sales') ?? 0, 'PHP')</td> --}}
-
-                                <td>{{ $cart->user->name }}</td>
+                                <td>
+                                    <a href="{{ route('users.show', $cart->user->id) }}">{{ $cart->user->name }}</a>
+                                </td>
                                 <td>@money($cart->total_sales ?? 0, 'PHP')</td>
                                 <td>@money($cart->vatable_sales ?? 0, 'PHP')</td>
                                 <td>@money($cart->vat_amount ?? 0, 'PHP')</td>
