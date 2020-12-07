@@ -35,7 +35,7 @@
                                         </td>
                                         <td>
                                             @if($cart->customer)
-                                                <a href="{{ route('customers.show', $cart->customer->id) }}">{{ $cart->customer->personnel_name }}</a>
+                                                <a href="{{ route('customers.show', $cart->customer->id) }}">{{ $cart->customer->company }}</a>
                                             @else
                                                 No customer.
                                             @endif
