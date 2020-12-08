@@ -31,7 +31,7 @@
             <!--begin::Body-->
             <div class="card-body">
                 <i class="fas fa-users icon-xl text-warning"></i>
-                <span class="card-title font-weight-bolder text-dark-75 font-size-h2 mb-0 mt-6 d-block">{{ $carts->unique('user_id')->count() }}</span>
+                <span class="card-title font-weight-bolder text-dark-75 font-size-h2 mb-0 mt-6 d-block">{{ $users->unique('id')->count() }}</span>
                 <span class="font-weight-bold text-muted  font-size-sm">Employees</span>
             </div>
             <!--end::Body-->
@@ -45,7 +45,7 @@
             <!--begin::Body-->
             <div class="card-body">
                 <i class="fas fa-university icon-xl text-warning"></i>
-                <span class="card-title font-weight-bolder text-dark-75 font-size-h2 mb-0 mt-6 d-block">@money($carts->sum('total_sales') ?? 0, 'PHP')</span>
+                <span class="card-title font-weight-bolder text-dark-75 font-size-h2 mb-0 mt-6 d-block">@money($users->sum('total_sales') ?? 0, 'PHP')</span>
                 <span class="font-weight-bold text-muted  font-size-sm">Total Sales</span>
             </div>
             <!--end::Body-->
@@ -59,7 +59,7 @@
             <!--begin::Body-->
             <div class="card-body">
                 <i class="fas fa-university icon-xl text-warning"></i>
-                <span class="card-title font-weight-bolder text-dark-75 font-size-h2 mb-0 mt-6 d-block">@money($carts->sum('vatable_sales') ?? 0, 'PHP')</span>
+                <span class="card-title font-weight-bolder text-dark-75 font-size-h2 mb-0 mt-6 d-block">@money($users->sum('vatable_sales') ?? 0, 'PHP')</span>
                 <span class="font-weight-bold text-muted  font-size-sm">Vatable Sales</span>
             </div>
             <!--end::Body-->
@@ -73,7 +73,7 @@
             <!--begin::Body-->
             <div class="card-body">
                 <i class="fas fa-university icon-xl text-warning"></i>
-                <span class="card-title font-weight-bolder text-dark-75 font-size-h2 mb-0 mt-6 d-block">@money($carts->sum('vat_amount') ?? 0, 'PHP')</span>
+                <span class="card-title font-weight-bolder text-dark-75 font-size-h2 mb-0 mt-6 d-block">@money($users->sum('vat_amount') ?? 0, 'PHP')</span>
                 <span class="font-weight-bold text-muted  font-size-sm">Vat Amount</span>
             </div>
             <!--end::Body-->
@@ -87,7 +87,7 @@
             <!--begin::Body-->
             <div class="card-body">
                 <i class="fas fa-university icon-xl text-warning"></i>
-                <span class="card-title font-weight-bolder text-dark-75 font-size-h2 mb-0 mt-6 d-block">@money($carts->sum('gross_profit') ?? 0, 'PHP')</span>
+                <span class="card-title font-weight-bolder text-dark-75 font-size-h2 mb-0 mt-6 d-block">@money($users->sum('gross_profit') ?? 0, 'PHP')</span>
                 <span class="font-weight-bold text-muted  font-size-sm">Gross Profit</span>
             </div>
             <!--end::Body-->
@@ -101,7 +101,7 @@
             <!--begin::Body-->
             <div class="card-body">
                 <i class="fas fa-university icon-xl text-warning"></i>
-                <span class="card-title font-weight-bolder text-dark-75 font-size-h2 mb-0 mt-6 d-block">@money($carts->sum('cost_of_sales') ?? 0, 'PHP')</span>
+                <span class="card-title font-weight-bolder text-dark-75 font-size-h2 mb-0 mt-6 d-block">@money($users->sum('cost_of_sales') ?? 0, 'PHP')</span>
                 <span class="font-weight-bold text-muted  font-size-sm">Cost Of Sales</span>
             </div>
             <!--end::Body-->
@@ -155,16 +155,16 @@
                         </thead>
 
                         <tbody>
-                            @foreach ($carts as $cart)
+                            @foreach ($users as $user)
                             <tr>
                                 <td>
-                                    <a href="{{ route('users.show', $cart->user->id) }}">{{ $cart->user->name }}</a>
+                                    <a href="{{ route('users.show', $user->id) }}">{{ $user->name }}</a>
                                 </td>
-                                <td>@money($cart->total_sales ?? 0, 'PHP')</td>
-                                <td>@money($cart->vatable_sales ?? 0, 'PHP')</td>
-                                <td>@money($cart->vat_amount ?? 0, 'PHP')</td>
-                                <td>@money($cart->gross_profit?? 0, 'PHP')</td>
-                                <td>@money($cart->cost_of_sales ?? 0, 'PHP')</td>
+                                <td>@money($user->total_sales ?? 0, 'PHP')</td>
+                                <td>@money($user->vatable_sales ?? 0, 'PHP')</td>
+                                <td>@money($user->vat_amount ?? 0, 'PHP')</td>
+                                <td>@money($user->gross_profit ?? 0, 'PHP')</td>
+                                <td>@money($user->cost_of_sales ?? 0, 'PHP')</td>
                             </tr>
                             @endforeach
                         </tbody>
