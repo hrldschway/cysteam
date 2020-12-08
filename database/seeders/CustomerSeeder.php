@@ -23,7 +23,7 @@ class CustomerSeeder extends Seeder
             'email' => 'princemark@drugmark.com',
             'tin' => 123456789,
             'mode_of_payment' => 'Cash',
-            'credit_limit',
+            'credit_limit' => '500',
         ]);
 
         Customer::factory()->times(20)->create();
