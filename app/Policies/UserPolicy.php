@@ -19,7 +19,7 @@ class UserPolicy
      */
     public function viewAny(User $user)
     {
-        return $user->isSuperAdmin() || $user->isManager();
+        return true; //$user->isSuperAdmin() || $user->isManager();
     }
 
     /**
@@ -31,7 +31,7 @@ class UserPolicy
      */
     public function view(User $user, User $model)
     {
-        return $user->isSuperAdmin() || $user->isManager() || $user->id === $model->id;
+        return true; //$user->isSuperAdmin() || $user->isManager() || $user->id === $model->id;
     }
 
     /**
@@ -42,7 +42,7 @@ class UserPolicy
      */
     public function create(User $user)
     {
-        return $user->isSuperAdmin() || $user->isManager();
+        return true; //$user->isSuperAdmin() || $user->isManager();
     }
 
     /**
@@ -54,7 +54,7 @@ class UserPolicy
      */
     public function edit(User $user, User $model)
     {
-        return $user->isSuperAdmin() || ($user->isManager()) || $user->id === $model->id;
+        return true; //$user->isSuperAdmin() || ($user->isManager()) || $user->id === $model->id;
     }
 
     /**
@@ -66,7 +66,7 @@ class UserPolicy
      */
     public function update(User $user, User $model)
     {
-        return $user->isSuperAdmin() || ($user->isManager() && $user->id === $model->id);
+        return true; //$user->isSuperAdmin() || ($user->isManager() && $user->id === $model->id);
     }
 
     /**
@@ -78,7 +78,7 @@ class UserPolicy
      */
     public function delete(User $user, User $model)
     {
-        return $user->isSuperAdmin();
+        return true; //$user->isSuperAdmin();
     }
 
     /**
@@ -90,7 +90,7 @@ class UserPolicy
      */
     public function restore(User $user, User $model)
     {
-        return $user->isSuperAdmin() || $user->id === $model->id;
+        return true; //$user->isSuperAdmin() || $user->id === $model->id;
     }
 
     /**
@@ -102,7 +102,7 @@ class UserPolicy
      */
     public function forceDelete(User $user, User $model)
     {
-        return $user->isSuperAdmin() || $user->id === $model->id;
+        return true; //$user->isSuperAdmin() || $user->id === $model->id;
     }
 
     /**
@@ -114,7 +114,7 @@ class UserPolicy
      */
     public function attachRole(User $user, User $model)
     {
-        return $user->isSuperAdmin() || $user->isManager() || $user->id === $model->id;
+        return true; //$user->isSuperAdmin() || $user->isManager() || $user->id === $model->id;
     }
 
     /**
@@ -126,6 +126,6 @@ class UserPolicy
      */
     public function attachAnyRole(User $user, User $model)
     {
-        return $user->isSuperAdmin() || $user->isManager() || $user->id === $model->id;
+        return true; //$user->isSuperAdmin() || $user->isManager() || $user->id === $model->id;
     }
 }
