@@ -8,6 +8,7 @@ use App\Models\Role;
 use App\Models\User;
 use Illuminate\Http\Request;
 use App\Traits\AttachTrait;
+use Illuminate\Support\Facades\Hash;
 
 class UserController extends Controller
 {
@@ -47,6 +48,8 @@ class UserController extends Controller
     {
         $user = new User($request->validated());
 
+        $user->password = Hash::make($request->password);
+
         $user->save();
 
         return redirect()->route('users.index')->withStatus('User was created!');
@@ -85,7 +88,11 @@ class UserController extends Controller
      */
     public function update(UserRequest $request, User $user)
     {
-        $user->fill($request->validated())->save();
+        $user->fill($request->validated());
+
+        $user->password = Hash::make($request->password);
+
+        $user->save();
 
         return redirect()->route('users.index')->withStatus('User was updated!');
     }
