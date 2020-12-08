@@ -237,7 +237,7 @@ Route::group(['middleware' => ['auth']], function () {
         Route::get('inventories/valuation/{medicine}', [InventoryController::class, 'valuationDetails'])->middleware('can:viewAny,' . Inventory::class)->name('valuationDetails');
         Route::get('inventories/create', [InventoryController::class, 'create'])->middleware('can:create,' . Inventory::class)->name('create');
         Route::get('inventories/edit/{inventory}', [InventoryController::class, 'edit'])->middleware('can:update,inventory')->name('edit');
-        Route::get('inventories/medicine/{medicine}', [InventoryController::class, 'medicine'])->middleware('can:view,' . User::class)->name('medicine');
+        Route::get('inventories/medicine/{medicine}', [InventoryController::class, 'medicine'])->middleware('can:viewAny,' . Inventory::class)->name('medicine');
         Route::get('inventories/{inventory}', [InventoryController::class, 'show'])->middleware('can:view,inventory')->name('show');
         Route::get('inventories/{inventory}/lot/attach', [InventoryController::class, 'attachLotForm'])->middleware('can:update,inventory')->name('attachLotForm');
         Route::get('inventories/{inventory}/shelve/attach', [InventoryController::class, 'attachShelveForm'])->middleware('can:update,inventory')->name('attachShelveForm');
@@ -300,7 +300,7 @@ Route::group(['middleware' => ['auth']], function () {
     Route::name('purchaseRequests.')->group(function () {
         Route::get('purchase-requests/create', [PurchaseRequestController::class, 'create'])->middleware('can:create,' . PurchaseRequest::class)->name('create');
         Route::get('purchase-requests/edit/{purchaseRequest}', [PurchaseRequestController::class, 'edit'])->middleware('can:update,purchaseRequest')->name('edit');
-        Route::get('purchase-requests/state/{state}', [PurchaseRequestController::class, 'index'])->middleware('can:viewAny,' . User::class)->name('index');
+        Route::get('purchase-requests/state/{state}', [PurchaseRequestController::class, 'index'])->middleware('can:viewAny,' . PurchaseRequest::class)->name('index');
         Route::get('purchase-requests/{purchaseRequest}/comment', [PurchaseRequestController::class, 'comment'])->middleware('can:update,purchaseRequest')->name('comment');
         Route::get('purchase-requests/{purchaseRequest}', [PurchaseRequestController::class, 'show'])->middleware('can:view,purchaseRequest')->name('show');
 
