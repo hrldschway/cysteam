@@ -274,9 +274,9 @@
                                             </div>
                                         </td>
 
-                                        <td>
+                                        <td class="text-center">
                                             <div class="d-flex align-items-center">
-                                                <div class="ml-3">
+                                                <div class="ml-10">
                                                     <span class="text-dark-75 line-height-sm d-block pb-2">
                                                         {{ $purchaseRequestItem->quantity }}
                                                     </span>
@@ -328,21 +328,5 @@
         </div>
     </div>
 </div>
-
-
-@if($purchaseRequest->state == $purchaseRequestStates['APPROVED'])
-{{-- Items table --}}
-<x-items-table :items="$purchaseRequestItems" :modelName="'PurchaseRequestItem'"
-    :columns="['medicine:name', 'supplier:name', 'quantity', 'price']"
-    :header="['routeParameters' => $purchaseRequest->id]" :actionLinks="['none']" :hideCardToolbar="true" />
-{{-- Items table --}}
-@else
-{{-- Items table --}}
-<x-items-table :items="$purchaseRequestItems" :modelName="'PurchaseRequestItem'"
-    :columns="['medicine:name', 'supplier:name', 'quantity', 'price']"
-    :header="['routeParameters' => $purchaseRequest->id]" :actionLinks="['edit', 'destroy']"
-    :actionLinkParameters="[$purchaseRequest->id]" />
-{{-- Items table --}}
-@endif
 
 @endsection
