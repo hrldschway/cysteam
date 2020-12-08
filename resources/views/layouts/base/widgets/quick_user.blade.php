@@ -21,12 +21,15 @@
                 <i class="symbol-badge bg-success"></i>
             </div>
             <div class="d-flex flex-column">
+                @auth
                 <a href="{{ route('users.show', Auth::user()->id) }}" class="font-weight-bold font-size-h5 text-dark-75 text-hover-primary">
                     {{ Auth::user()->name }}
                 </a>
+                
                 <div class="text-muted mt-1">
-                    {{ Auth::user()->roles->first()->name }}
+                    {{ Auth::user()->name }}
                 </div>
+                @endauth
                 <div class="navi mt-2">
                     <a href="#" class="navi-item">
                         <span class="navi-link p-0 pb-2">
