@@ -25,7 +25,6 @@ class TruckingResource extends JsonResource
             "cash" => $this->cash,
             "change" => $this->change,
             "discount" => $this->discount,
-            "gross_sales" => $this->gross_sales,
             "vatable_sales" => $this->vatable_sales,
             "vat_amount" => $this->vat_amount,
             "state" => $this->state,

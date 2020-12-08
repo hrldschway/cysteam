@@ -39,21 +39,6 @@ class Cart extends Model
     ];
 
     /**
-     * Accessor for gross sales attribute.
-     *
-     * @param [type] $value
-     * @return void
-     */
-    public function getGrossSalesAttribute($value)
-    {
-        if (strpos(request()->route()->getName(), 'index') !== false) {
-            return Money::PHP($value ?? 0)->format();
-        }
-
-        return $value;
-    }
-
-    /**
      * Accessor for vatable sales attribute.
      *
      * @param [type] $value
