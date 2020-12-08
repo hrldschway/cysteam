@@ -188,7 +188,7 @@ class ReportController extends Controller
 
         $items = CartItem::whereHas('medicine', function ($query) use ($request) {
                         $query->where('name', 'LIKE', '%' . $request->searchMedicine . '%');
-                        })->filterByDate($filter)->paginate(15);
+                        })->filterByDate($filter)->orderByDesc('created_at')->paginate(15);
 
         return view('reports.sales_by_item', compact('items', 'filter'));
     }
