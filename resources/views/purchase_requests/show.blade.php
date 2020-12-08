@@ -101,7 +101,7 @@
                                             <span class="text-muted"> Date Created</span>
                                         </td>
                                         <td>
-                                            {{ $purchaseRequest->created_at }}
+                                            {{ date('F j, Y H:i:s A', strtotime($purchaseRequest->created_at)) }}
                                         </td>
                                     </tr>
                                     {{-- Date Created --}}
@@ -112,7 +112,7 @@
                                             <span class="text-muted"> Date Updated</span>
                                         </td>
                                         <td>
-                                            {{ $purchaseRequest->updated_at }}
+                                            {{ date('F j, Y H:i:s A', strtotime($purchaseRequest->updated_at)) }}
                                         </td>
                                     </tr>
                                     {{-- Date Updated --}}
@@ -185,19 +185,148 @@
 
 </div>
 
-@if($purchaseRequest->state == $purchaseRequestStates['APPROVED'])
-{{-- Items table --}}
-<x-items-table :items="$purchaseRequestItems" :modelName="'PurchaseRequestItem'"
-    :columns="['medicine:name', 'supplier:name', 'quantity', 'price']"
-    :header="['routeParameters' => $purchaseRequest->id]" :actionLinks="['none']" :hideCardToolbar="true" />
-{{-- Items table --}}
-@else
-{{-- Items table --}}
-<x-items-table :items="$purchaseRequestItems" :modelName="'PurchaseRequestItem'"
-    :columns="['medicine:name', 'supplier:name', 'quantity', 'price']"
-    :header="['routeParameters' => $purchaseRequest->id]" :actionLinks="['edit', 'destroy']"
-    :actionLinkParameters="[$purchaseRequest->id]" />
-{{-- Items table --}}
-@endif
+<div class="card card-custom mb-10">
+    <div class="card-header flex-wrap">
+        <div class="card-title">
+            <h3 class="card-label">
+                Purchase Request Item
+            </h3>
+        </div>
+    </div>
+
+    <div class="card-body">
+        <div class="row justify-content-end">
+            <div class="w-100">
+                <form action="{{ route('purchaseRequests.show', $purchaseRequest->id) }}" method="GET">
+                    <div class="form-group">
+                        <div class="input-group">
+                            <input type="text" class="form-control" name="searchPurchaseRequestItem" value="{{ request()->searchPurchaseRequestItem }}" placeholder="Search for..."/>
+
+                            <div class="input-group-append">
+                                <button class="btn btn-secondary" type="submit">Search</button>
+                            </div>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <div class="dataTables_wrapper dt-bootstrap4 no-footer">
+            <div class="row">
+                <div class="col-md-12">
+                    @if($purchaseRequestItems->isNotEmpty())
+                        {{-- Purchase Request Items Table --}}
+                        <table class="table table-responsive-md table-separate table-head-custom table-checkable dataTable no-footer dtr-inline">
+                            <thead>
+                                <tr>
+                                    <th>Medicine</th>
+                                    <th>Supplier</th>
+                                    <th>Price</th>
+                                    <th>Quantity</th>
+                                    <th>Total</th>
+                                    <th></th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach($purchaseRequestItems as $purchaseRequestItem)
+                                    <tr>
+                                        <td>
+                                            <div class="d-flex align-items-center">
+                                                @if (isset($purchaseRequestItem->medicine->medias) && $purchaseRequestItem->medicine->medias->isNotEmpty())
+                                                    <img src="{{ Storage::url('/' . $purchaseRequestItem->medicine->medias()->first()->id . '/' . $purchaseRequestItem->medicine->medias()->first()->file_name) }}" class="img-thumbnail text-center"  style="height: 50px" alt="">
+                                                @else
+                                                    <div class="symbol symbol-50 symbol-light-success">
+                                                        <div class="symbol-label font-size-h5">
+                                                            {{ strToUpper(substr($purchaseRequestItem->medicine->name, 0, 3)) }}
+                                                        </div>
+                                                    </div>
+                                                @endif
+
+                                                <div class="ml-3">
+                                                    <span class="text-dark-75 line-height-sm d-block pb-2">
+                                                        <a href="{{ route('medicines.show', $purchaseRequestItem->medicine->id) }}">
+                                                            {{ $purchaseRequestItem->medicine->name }}
+                                                        </a>
+                                                    </span>
+                                                </div>
+                                            </div>
+                                        </td>
+
+                                        <td>
+                                            <div class="d-flex align-items-center">
+                                                <div class="ml-3">
+                                                    <span class="text-dark-75 line-height-sm d-block pb-2">
+                                                        <a href="{{ route('suppliers.show', $purchaseRequestItem->supplier->id) }}">
+                                                            {{ $purchaseRequestItem->supplier->name }}
+                                                        </a>
+                                                    </span>
+                                                </div>
+                                            </div>
+                                        </td>
+
+                                        <td>
+                                            <div class="d-flex align-items-center">
+                                                <div class="ml-3">
+                                                    <span class="text-dark-75 line-height-sm d-block pb-2">
+                                                        @money($purchaseRequestItem->supplier_price, 'PHP')
+                                                    </span>
+                                                </div>
+                                            </div>
+                                        </td>
+
+                                        <td class="text-center">
+                                            <div class="d-flex align-items-center">
+                                                <div class="ml-10">
+                                                    <span class="text-dark-75 line-height-sm d-block pb-2">
+                                                        {{ $purchaseRequestItem->quantity }}
+                                                    </span>
+                                                </div>
+                                            </div>
+                                        </td>
+
+                                        <td>
+                                            <div class="d-flex align-items-center">
+                                                <div class="ml-3">
+                                                    <span class="text-dark-75 line-height-sm d-block pb-2">
+                                                        {{ $purchaseRequestItem->price }}
+                                                    </span>
+                                                </div>
+                                            </div>
+                                        </td>
+
+                                        <td>
+                                            @if($purchaseRequest->state !== $purchaseRequestStates['APPROVED'])
+                                                <a href="{{ route('purchaseRequestItems.edit', [$purchaseRequest->id, $purchaseRequestItem->id]) }}"
+                                                    class="btn btn-sm btn-clean btn-icon">
+                                                    <i class="la la-edit"></i>
+                                                </a>
+
+                                                <form class="d-inline" action="{{ route('purchaseRequestItems.destroy', [$purchaseRequest->id, $purchaseRequestItem->id]) }}"
+                                                    method="post">
+                                                    @csrf
+                                                    @method('DELETE')
+                                                    <button class="btn btn-sm btn-clean btn-icon" type="submit">
+                                                        <i class="la la-trash"></i>
+                                                    </button>
+                                                </form>
+                                            @endif
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            @endforeach
+                        </table>
+                        {{-- Purchase Request Items Table --}}
+                    @endif
+
+                    @if(method_exists($purchaseRequestItems, 'links'))
+                        <div class="d-flex justify-content-center">
+                            {{ $purchaseRequestItems->links() }}
+                        </div>
+                    @endif
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
 
 @endsection

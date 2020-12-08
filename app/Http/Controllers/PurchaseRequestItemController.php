@@ -5,8 +5,8 @@ namespace App\Http\Controllers;
 use App\Models\Medicine;
 use App\Models\PurchaseRequest;
 use App\Models\PurchaseRequestItem;
+use App\Models\SupplierItem;
 use App\Http\Requests\PurchaseRequestItemRequest;
-use Illuminate\Http\Request;
 
 class PurchaseRequestItemController extends Controller
 {
@@ -19,7 +19,7 @@ class PurchaseRequestItemController extends Controller
      */
     public function create(PurchaseRequest $purchaseRequest)
     {
-        $medicines = Medicine::all('id', 'name');
+        $medicines = Medicine::select('id', 'name')->orderBy('name')->get();
 
         return view('purchase_request_items.create', compact('purchaseRequest', 'medicines'));
     }
@@ -33,7 +33,11 @@ class PurchaseRequestItemController extends Controller
      */
     public function store(PurchaseRequestItemRequest $request, PurchaseRequest $purchaseRequest)
     {
+        $itemPrice = SupplierItem::select('price')->whereMedicineId($request->medicine_id)->whereSupplierId($request->supplier_id)->first();
+
         $purchaseRequestItem = new PurchaseRequestItem($request->validated());
+
+        $purchaseRequestItem->price = $itemPrice->price * $request->quantity;
 
         $purchaseRequestItem->purchaseRequest()->associate($purchaseRequest)->save();
 
@@ -49,7 +53,7 @@ class PurchaseRequestItemController extends Controller
      */
     public function edit(PurchaseRequest $purchaseRequest, PurchaseRequestItem $purchaseRequestItem)
     {
-        $medicines = Medicine::all('id', 'name');
+        $medicines = Medicine::select('id', 'name')->orderBy('name')->get();
 
         return view('purchase_request_items.edit', compact('purchaseRequest', 'purchaseRequestItem', 'medicines'));
     }
@@ -64,7 +68,11 @@ class PurchaseRequestItemController extends Controller
      */
     public function update(PurchaseRequestItemRequest $request, PurchaseRequest $purchaseRequest, PurchaseRequestItem $purchaseRequestItem)
     {
+        $itemPrice = SupplierItem::select('price')->whereMedicineId($request->medicine_id)->whereSupplierId($request->supplier_id)->first();
+
         $purchaseRequestItem = $purchaseRequestItem->fill($request->validated());
+
+        $purchaseRequestItem->price = $itemPrice->price * $request->quantity;
 
         $purchaseRequestItem->purchaseRequest()->associate($purchaseRequest)->save();
 

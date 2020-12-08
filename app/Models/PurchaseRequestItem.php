@@ -29,7 +29,18 @@ class PurchaseRequestItem extends Model
      */
     protected $appends = [
         'amount',
+        'supplier_price',
     ];
+
+    /**
+     * Accessor for amount attribute.
+     *
+     * @return void
+     */
+    public function getSupplierPriceAttribute()
+    {
+        return str_replace(',', '', strrchr($this->supplier->supplierItems()->select('price')->where('medicine_id', $this->medicine_id)->first()->price, ' '));
+    }
 
     /**
      * Accessor for amount attribute.
