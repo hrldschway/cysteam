@@ -113,21 +113,25 @@
             <!--begin::Body-->
             <div class="card-body p-0">
                 <div class="p-5">
-                    <div class="col-xs-12">
-                        <select class="form-control jquery-select2-customer" name="param">
+                    <div class="form-group row justify-content-center">
+                        <select class="jquery-select2-customer col-md-10" name="param">
                             @if (!$cart->customer_id)
                                 <option value=""></option>
                             @endif
-        
+
                             @foreach ($customers as $customer)
                                 <option value="{{ $customer->id }}" @if ($customer->id == $cart->customer_id) selected @endif>{{ $customer->company }}</option>
                             @endforeach
                         </select>
+
+                        <a href="{{ route('customers.create') }}" class="ml-4 btn-sm btn-light font-weight-bolder">
+                            <i class="icon-xl la la-plus float-right"></i>
+                        </a>
                     </div>
                 </div>
             </div>
         </div>
-        
+
 
         <div class="basket-wrapper">
             @include('cart.basket')
