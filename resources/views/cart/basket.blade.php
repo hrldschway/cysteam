@@ -74,17 +74,33 @@
                         @endif
 
                         <tr>
-                            <td></td>
-                            <td class="font-weight-bolder font-size-h4 text-right">Total Payable</td>
-                            <td class="font-weight-bolder font-size-h4 text-right">
+                            <td class="font-weight-bolder font-size-h4 text-left border-bottom-0" colspan="2">
                                 @if(env('VATABLE') == 1)
-                                    ₱{{ number_format($subTotal + ($subTotal * 0.12), 2) }}
-                                @endif
-                                @if(env('VATABLE') == 0)
-                                    ₱{{ number_format($subTotal, 2) }}
+                                    Vatable Sales
+                                @else
+                                    Gross Sales
                                 @endif
                             </td>
-                            <td></td>
+                            <td class="font-weight-bolder font-size-h4 text-right border-bottom-0" colspan="2">@money($subTotal ?? 0, 'PHP')</td>
+                        </tr>
+
+                        @if(env('VATABLE') == 1)
+                            <tr>
+                                <td class="font-weight-bolder font-size-h4 text-left border-0" colspan="2">Vat Amount</td>
+                                <td class="font-weight-bolder font-size-h4 text-right border-0" colspan="2">@money(($subTotal * 0.12) ?? 0, 'PHP')</td>
+                            </tr>
+                        @endif
+
+                        <tr>
+                            <td class="font-weight-bolder font-size-h4 text-left border-0" colspan="2">Total Sales</td>
+                            <td class="font-weight-bolder font-size-h4 text-right border-0" colspan="2">
+                                @if(env('VATABLE') == 1)
+                                    @money(($subTotal + ($subTotal * 0.12)) ?? 0, 'PHP')
+                                @endif
+                                @if(env('VATABLE') == 0)
+                                    @money($subTotal ?? 0, 'PHP')
+                                @endif
+                            </td>
                         </tr>
                         <tr>
                             <td colspan="2" class="border-0 pt-10">
