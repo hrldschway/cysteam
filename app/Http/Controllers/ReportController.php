@@ -54,10 +54,12 @@ class ReportController extends Controller
     public function salesByEmployee(Request $request)
     {
         $filter = $request->filter;
-        
-        $users = User::where('name', 'LIKE', '%' . $request->searchUser . '%')
-                    ->whereHas('carts')->filterByDate($filter)->orderBy('id')->paginate(15);
 
+        $users = User::where('name', 'LIKE', '%' . $request->searchUser . '%')
+                    ->whereHas('carts', function($query) use($filter) {
+                        $query->filterByDate($filter);
+                    })->paginate(15);
+        
         return view('reports.sales_by_employee', compact('users', 'filter'));
     }
     /**

@@ -157,12 +157,14 @@
                         <tbody>
                             @foreach ($users as $user)
                             <tr>
-                                <td><a href="{{ route('users.show', $user->id) }}">{{ $user->name }}</a></td>
-                                <td>@money($user->carts()->filterByDate($filter)->sum('total_sales') ?? 0, 'PHP')</td>
-                                <td>@money($user->carts()->filterByDate($filter)->sum('vatable_sales') ?? 0, 'PHP')</td>
-                                <td>@money($user->carts()->filterByDate($filter)->sum('vat_amount') ?? 0, 'PHP')</td>
-                                <td>@money($user->carts()->filterByDate($filter)->sum('gross_profit') ?? 0, 'PHP')</td>
-                                <td>@money($user->carts()->filterByDate($filter)->sum('cost_of_sales') ?? 0, 'PHP')</td>
+                                <td>
+                                    <a href="{{ route('users.show', $user->id) }}">{{ $user->name }}</a>
+                                </td>
+                                <td>@money($user->total_sales ?? 0, 'PHP')</td>
+                                <td>@money($user->vatable_sales ?? 0, 'PHP')</td>
+                                <td>@money($user->vat_amount ?? 0, 'PHP')</td>
+                                <td>@money($user->gross_profit ?? 0, 'PHP')</td>
+                                <td>@money($user->cost_of_sales ?? 0, 'PHP')</td>
                             </tr>
                             @endforeach
                         </tbody>

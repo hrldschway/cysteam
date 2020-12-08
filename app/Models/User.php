@@ -256,6 +256,9 @@ class User extends Authenticatable
         $total = 0;
 
         switch(request()->filter) {
+            case "today":
+                    $total = $this->carts()->whereDate('created_at', Carbon::now())->sum('total_sales');
+                break;
             case "yesterday":
                     $total = $this->carts()->whereDate('created_at', Carbon::yesterday())->sum('total_sales');
                 break;
@@ -292,6 +295,9 @@ class User extends Authenticatable
         $total = 0;
 
         switch(request()->filter) {
+            case "today":
+                    $total = $this->carts()->whereDate('created_at', Carbon::now())->sum('vatable_sales');
+                break;
             case "yesterday":
                     $total = $this->carts()->whereDate('created_at', Carbon::yesterday())->sum('vatable_sales');
                 break;
@@ -328,6 +334,9 @@ class User extends Authenticatable
         $total = 0;
 
         switch(request()->filter) {
+            case "today":
+                    $total = $this->carts()->whereDate('created_at', Carbon::now())->sum('vat_amount');
+                break;
             case "yesterday":
                     $total = $this->carts()->whereDate('created_at', Carbon::yesterday())->sum('vat_amount');
                 break;
@@ -364,6 +373,9 @@ class User extends Authenticatable
         $total = 0;
 
         switch(request()->filter) {
+            case "today":
+                    $total = $this->carts()->whereDate('created_at', Carbon::now())->sum('gross_profit');
+                break;
             case "yesterday":
                     $total = $this->carts()->whereDate('created_at', Carbon::yesterday())->sum('gross_profit');
                 break;
@@ -400,6 +412,9 @@ class User extends Authenticatable
         $total = 0;
 
         switch(request()->filter) {
+            case "today":
+                    $total = $this->carts()->whereDate('created_at', Carbon::now())->sum('cost_of_sales');
+                break;
             case "yesterday":
                     $total = $this->carts()->whereDate('created_at', Carbon::yesterday())->sum('cost_of_sales');
                 break;
