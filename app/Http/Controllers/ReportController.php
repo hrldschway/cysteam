@@ -55,11 +55,12 @@ class ReportController extends Controller
     {
         $filter = $request->filter;
 
-        $carts = Cart::whereHas('user', function ($query) use ($request) {
-                    $query->where('name', 'LIKE', '%' . $request->serchUser . '%');
-                    })->filterByDate($filter)->orderByDesc('id')->paginate(15);
-
-        return view('reports.sales_by_employee', compact('carts', 'filter'));
+        $users = User::where('name', 'LIKE', '%' . $request->searchUser . '%')
+                    ->whereHas('carts', function($query) use($filter) {
+                        $query->filterByDate($filter);
+                    })->paginate(15);
+        
+        return view('reports.sales_by_employee', compact('users', 'filter'));
     }
     /**
      * Get the receivables of carts.
