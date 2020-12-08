@@ -51,7 +51,7 @@ $(function () {
         if (qty <= 0) {
             return;
         }
-        
+
         qty = qty - 1;
 
         $(this).parents('.qty-wrapper').find('.jquery-qty-input').val(qty);
@@ -75,7 +75,7 @@ $(function () {
             var qty = __this.val();
             addToCart(__this, qty, 'manual');
         }, 1000);
-        
+
     });
 
     $(document).on('keyup', '.jquery-discount', function () {
@@ -95,7 +95,7 @@ $(function () {
         }else{
             $('.jquery-change').html('00.00');
         }
-        
+
     });
 
     $(document).on('click', '.jquery-cart-item-remove', function () {
@@ -117,7 +117,7 @@ $(function () {
 });
 
 function getCart(__this)
-{  
+{
     $.getJSON( __this.data('route'), function(data) {
         $('.jquery-payable').html(data.payable);
     })
@@ -160,24 +160,9 @@ function checkout(__this)
             beforeSend: function(){
                 __this.html('<i class="spinner-border spinner-border-sm mr-2"></i>').prop( "disabled", true );
             },
-            success:function(html) {
+            success:function(data) {
                 $('#cash').val('');
-                
-                Swal.fire({
-                    title: "Success",
-                    text: "Page will refresh in 3 seconds",
-                    icon: "success",
-                    buttonsStyling: false,
-                    confirmButtonText: "Close",
-                    customClass: {
-                        confirmButton: "btn btn-success"
-                    },
-                    timer: 3000
-                }).then(function(result) {
-                    if (result.value || result.dismiss === "timer") {
-                        location.reload();
-                    }
-                });
+                window.location.href = '/reports/cart/' + data.cartId + '/receipt-detail';
             },
             complete:function(){
                 __this.html('Checkout').prop( "disabled", false );
@@ -240,7 +225,7 @@ function addCutomer(attach)
 }
 
 function cartItemRemove(__this)
-{   
+{
     var tempHtml = "";
     $.ajax({
         url: '/cart/cartItem/' + __this.parents('.item-wrapper').data('cartitem'),
@@ -262,7 +247,7 @@ function cartItemRemove(__this)
 }
 
 function basket()
-{   
+{
     var customer_id = $('.jquery-select2-customer').val().length > 0 ? $('.jquery-select2-customer').val() : null;
     $.ajax({
         url: '/cart/basket',
