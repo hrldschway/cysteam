@@ -19539,23 +19539,9 @@ function checkout(__this) {
       beforeSend: function beforeSend() {
         __this.html('<i class="spinner-border spinner-border-sm mr-2"></i>').prop("disabled", true);
       },
-      success: function success(html) {
+      success: function success(data) {
         $('#cash').val('');
-        Swal.fire({
-          title: "Success",
-          text: "Page will refresh in 3 seconds",
-          icon: "success",
-          buttonsStyling: false,
-          confirmButtonText: "Close",
-          customClass: {
-            confirmButton: "btn btn-success"
-          },
-          timer: 3000
-        }).then(function (result) {
-          if (result.value || result.dismiss === "timer") {
-            location.reload();
-          }
-        });
+        window.location.href = '/reports/cart/' + data.cartId + '/receipt-detail';
       },
       complete: function complete() {
         __this.html('Checkout').prop("disabled", false);
@@ -19711,11 +19697,11 @@ function discount() {
 /*! no static exports found */
 /***/ (function(module, exports, __webpack_require__) {
 
-__webpack_require__(/*! /Users/cyrusjayson/Documents/Apps/sprinty-coders/pharmacy/princemark-backend/resources/js/app.js */"./resources/js/app.js");
-__webpack_require__(/*! /Users/cyrusjayson/Documents/Apps/sprinty-coders/pharmacy/princemark-backend/resources/js/cart.js */"./resources/js/cart.js");
-__webpack_require__(/*! /Users/cyrusjayson/Documents/Apps/sprinty-coders/pharmacy/princemark-backend/resources/sass/app.scss */"./resources/sass/app.scss");
-__webpack_require__(/*! /Users/cyrusjayson/Documents/Apps/sprinty-coders/pharmacy/princemark-backend/resources/sass/main.scss */"./resources/sass/main.scss");
-module.exports = __webpack_require__(/*! /Users/cyrusjayson/Documents/Apps/sprinty-coders/pharmacy/princemark-backend/resources/css/app.css */"./resources/css/app.css");
+__webpack_require__(/*! /Users/devph/Desktop/princemark/princemark-backend/resources/js/app.js */"./resources/js/app.js");
+__webpack_require__(/*! /Users/devph/Desktop/princemark/princemark-backend/resources/js/cart.js */"./resources/js/cart.js");
+__webpack_require__(/*! /Users/devph/Desktop/princemark/princemark-backend/resources/sass/app.scss */"./resources/sass/app.scss");
+__webpack_require__(/*! /Users/devph/Desktop/princemark/princemark-backend/resources/sass/main.scss */"./resources/sass/main.scss");
+module.exports = __webpack_require__(/*! /Users/devph/Desktop/princemark/princemark-backend/resources/css/app.css */"./resources/css/app.css");
 
 
 /***/ })

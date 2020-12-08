@@ -117,7 +117,7 @@ class CartController extends Controller
 
         $this->computeSales($request, $cart);
 
-        return response()->json(['message' => 'success']);
+        return response()->json(['message' => 'success', 'cartId' => $cart->id]);
     }
 
     /**
@@ -228,13 +228,13 @@ class CartController extends Controller
     public function addCustomer(Cart $cart, Customer $customer, Request $request)
     {
         if ($request->attach === "1") {
-            
+
             $cart->customer()->associate($customer);
 
             $cart->save();
             return $customer;
         }
-        
+
         $cart->customer_id = null;
 
         $cart->save();
