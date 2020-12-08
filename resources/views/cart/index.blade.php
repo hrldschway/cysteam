@@ -4,12 +4,12 @@
 
 @section('content')
 
-<div class="subheader py-2 py-lg-6 subheader-solid" id="kt_subheader">
+{{-- <div class="subheader py-2 py-lg-6 subheader-solid" id="kt_subheader">
     <div class="container-fluid d-flex align-items-center justify-content-between flex-wrap flex-sm-nowrap">
         <div class="d-flex align-items-center flex-wrap mr-2">
 
             <h5 class="text-dark font-weight-bold mt-2 mb-2 mr-5">Filter</h5>
-            <div class="subheader-separator subheader-separator-ver mt-2 mb-2 mr-4 bg-gray-200"></div>
+            <div class="subheader-separator subheader-separator-ver mt-2 mb-2 mr-4 bg-gray-200"></div> --}}
 
                 {{-- @foreach($paginatedLabels as $paginatedLabel)
                     <a href="{{ route('pos.index'), 'labelsPage' => $paginatedLabels->currentPage()]) }}" class="@if($label == $paginatedLabel) btn btn-success @else text-muted @endif font-weight-bold mr-4">
@@ -19,9 +19,9 @@
 
                 {{-- <div class="mt-4">{{ $paginatedLabels->appends(['labelsPage' => $paginatedLabels->currentPage()])->links() }}</div> --}}
 
-        </div>
+        {{-- </div>
     </div>
-</div>
+</div> --}}
 
 @if ($draftCarts)
 <div class="row">
