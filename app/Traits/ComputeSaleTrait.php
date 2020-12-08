@@ -64,6 +64,7 @@ trait ComputeSaleTrait {
         $cart->gross_profit = $grossProfit;
         $cart->cost_of_sales = $costOfSales;
         $cart->net_amount = $netAmount;
+        $cart->customer_id = $cart->customer_id ?? 1; // Default id if no customer attached to cart
         $cart->save();
     }
 

@@ -10,7 +10,6 @@ use App\Enums\StockAdjustmentTransaction;
 use App\Enums\UserRole;
 use App\Models\Cart;
 use App\Models\Label;
-use App\Observers\CartObserver;
 use Illuminate\Support\Collection;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Pagination\Paginator;
@@ -99,7 +98,5 @@ class AppServiceProvider extends ServiceProvider
         view()->share('paginatedLabels', (Schema::hasTable('labels') ? collect(['ALL' => 'All'])->merge(Label::all('id', 'name')->sortBy('id')->pluck('name', 'id'))->paginate(10, null, null, 'labelsPage') : ['ALL' => 'All']));
 
         view()->share('cartPaymentTypes', array_combine(CartPaymentType::getKeys(), CartPaymentType::getValues()));
-
-        Cart::observe(CartObserver::class);
     }
 }
