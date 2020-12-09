@@ -42,10 +42,10 @@ class MedicineController extends Controller
      */
     public function create()
     {
-        $costingMethods = CostingMethod::getValues();
-
         $brands = Brand::select('id', 'name')->orderBy('name')->get();
 
+        $costingMethods = CostingMethod::getValues();
+        
         return view('medicine.create', compact('costingMethods', 'brands'));
     }
 
@@ -58,7 +58,7 @@ class MedicineController extends Controller
     public function store(MedicineRequest $request)
     {
         $medicine = new Medicine($request->validated());
-        dd($medicine);
+        
         $medicine->save();
 
         if($request->from) {
@@ -103,9 +103,9 @@ class MedicineController extends Controller
      */
     public function edit(Medicine $medicine)
     {
-        $costingMethods = CostingMethod::getValues();
-
         $brands = Brand::select('id', 'name')->orderBy('name')->get();
+
+        $costingMethods = CostingMethod::getValues();
 
         return view('medicine.edit', compact('medicine', 'costingMethods', 'brands'));
     }
