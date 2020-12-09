@@ -6,6 +6,7 @@ use App\Enums\CostingMethod;
 use App\Exports\MedicinesExport;
 use App\Imports\MedicinesImport;
 use App\Http\Requests\MedicineRequest;
+use App\Models\Brand;
 use App\Models\Medicine;
 use App\Models\Label;
 use App\Models\Supplier;
@@ -43,7 +44,9 @@ class MedicineController extends Controller
     {
         $costingMethods = CostingMethod::getValues();
 
-        return view('medicine.create', compact('costingMethods'));
+        $brands = Brand::select('id', 'name')->orderBy('name')->get();
+
+        return view('medicine.create', compact('costingMethods', 'brands'));
     }
 
     /**
@@ -55,7 +58,7 @@ class MedicineController extends Controller
     public function store(MedicineRequest $request)
     {
         $medicine = new Medicine($request->validated());
-
+        dd($medicine);
         $medicine->save();
 
         if($request->from) {
@@ -102,7 +105,9 @@ class MedicineController extends Controller
     {
         $costingMethods = CostingMethod::getValues();
 
-        return view('medicine.edit', compact('medicine', 'costingMethods'));
+        $brands = Brand::select('id', 'name')->orderBy('name')->get();
+
+        return view('medicine.edit', compact('medicine', 'costingMethods', 'brands'));
     }
 
     /**
