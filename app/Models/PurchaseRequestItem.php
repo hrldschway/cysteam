@@ -39,7 +39,9 @@ class PurchaseRequestItem extends Model
      */
     public function getSupplierPriceAttribute()
     {
-        return str_replace(',', '', strrchr($this->supplier->supplierItems()->select('price')->where('medicine_id', $this->medicine_id)->first()->price, ' '));
+        $supplierPrice = str_replace(',', '', $this->supplier->supplierItems()->select('price')->where('medicine_id', $this->medicine_id)->first());
+
+        return $supplierPrice ? trim(str_replace(',', '', strrchr($this->supplier->supplierItems()->select('price')->where('medicine_id', $this->medicine_id)->first()->price, ' '))) : '00.00';
     }
 
     /**
