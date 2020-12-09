@@ -33,7 +33,7 @@ class CustomerRequest extends FormRequest
             'tin' => ['required'],
             'mode_of_payment' => ['required'],
             'credit_limit' => ['nullable', 'numeric'],
-            'municipality_id' => ['nullable', 'exists:municipalities,id']
+            'municipality_id' => ['bail', 'nullable', 'exists:municipalities,id']
         ];
     }
 }
