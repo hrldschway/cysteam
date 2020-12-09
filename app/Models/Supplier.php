@@ -23,10 +23,10 @@ class Supplier extends Model
         'tin',
         'mode_of_payment'
     ];
-    
+
     /**
      * Local scope for searching suppliers.
-     * 
+     *
      * @param  $query
      * @param  string $searchQuery
      * @return void
@@ -60,7 +60,7 @@ class Supplier extends Model
 
     /**
      * The medicines that belongs to supplier.
-     * 
+     *
      * @return void
      */
     public function medicines()
@@ -70,21 +70,41 @@ class Supplier extends Model
 
     /**
      * Get the purchase orders for the supplier.
-     * 
+     *
      * @return void
      */
     public function purchaseOrders()
     {
         return $this->hasMany(PurchaseOrder::class);
     }
-    
+
     /**
-     * Get all of the medias for the supplier.
-     * 
+     * Register thumbnails media group.
+     *
      * @return void
      */
-    public function medias()
+    public function registerMediaGroups()
     {
-        return $this->morphToMany(Media::class, 'mediable');
+        $this->addMediaGroup('thumbnails')->performConversions('thumbnail');
+    }
+
+    /**
+     * Get the images of medicine.
+     *
+     * @return void
+     */
+    public function images()
+    {
+        return $this->getMedia('images');
+    }
+
+    /**
+     * Get the thumbnails of medicine.
+     *
+     * @return void
+     */
+    public function thumbnails()
+    {
+        return $this->getMedia('thumbnails');
     }
 }
