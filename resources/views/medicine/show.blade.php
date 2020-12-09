@@ -108,7 +108,7 @@
                                 </td>
                                 <td>
                                     @if ($medicine->brand)
-                                    {{ $medicine->brand->name }}
+                                    <a href="{{ route('brands.show', $medicine->brand->id) }}">{{ $medicine->brand->name }}</a>
                                     @endif
                                 </td> 
                             </tr>
