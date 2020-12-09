@@ -18,6 +18,11 @@
                 Customers
             </h3>
         </div>
+        <div class="card-toolbar">
+            <a href="{{ route('customers.create') }}" class="btn btn-primary font-weight-bolder">
+                <i class="icon-xl la la-plus" text-success mr-5></i> New Record
+            </a>
+        </div>
     </div>
 
     <div class="card-body">
