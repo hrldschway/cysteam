@@ -188,12 +188,32 @@ class Cart extends Model
     }
 
     /**
-     * Get all of the medias for the cart.
+     * Register thumbnails media group.
      *
      * @return void
      */
-    public function medias()
+    public function registerMediaGroups()
     {
-        return $this->morphToMany(Media::class, 'mediable');
+        $this->addMediaGroup('thumbnails')->performConversions('thumbnail');
+    }
+
+    /**
+     * Get the images of medicine.
+     *
+     * @return void
+     */
+    public function images()
+    {
+        return $this->getMedia('images');
+    }
+
+    /**
+     * Get the thumbnails of medicine.
+     *
+     * @return void
+     */
+    public function thumbnails()
+    {
+        return $this->getMedia('thumbnails');
     }
 }
