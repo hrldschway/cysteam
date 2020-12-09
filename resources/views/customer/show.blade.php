@@ -122,16 +122,16 @@
                                 </td>
                             </tr>
 
-                            @if($customer->municipality)
-                                <tr>
-                                    <td style="width: 25%;">
-                                        <span class="text-muted"> Municipality</span>
-                                    </td>
-                                    <td>
+                            <tr>
+                                <td style="width: 25%;">
+                                    <span class="text-muted"> Municipality</span>
+                                </td>
+                                <td>
+                                    @if($customer->municipality)
                                         <a href="{{ route('municipalities.show', $customer->municipality->id) }}">{{ $customer->municipality->name }}</a>
-                                    </td>
-                                </tr>
-                            @endif
+                                    @endif
+                                </td>
+                            </tr>
 
                             <tr>
                                 <td style="width: 25%;">
