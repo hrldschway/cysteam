@@ -10,8 +10,13 @@ use Illuminate\Support\Carbon;
 
 class Expense extends Model
 {
-    use HasFactory,HasMedia;
+    use HasFactory, HasMedia;
 
+    /**
+     * Set the fillable columns.
+     *
+     * @var array
+     */
     protected $fillable = [
         'user_id',
         'operating_expense',
@@ -20,11 +25,23 @@ class Expense extends Model
         'date_expense'
     ];
 
+    /**
+     * Get the user that owns the expense.
+     *
+     * @return void
+     */
     public function user()
     {
         return $this->belongsTo(User::class);
     }
 
+    /**
+     * Local scope for filtering expense.
+     *
+     * @param  object $query
+     * @param  string $searchQuery
+     * @return void
+     */
     public function scopeSearchExpenses($query, $searchQuery)
     {
         return $query->where(function ($query) use ($searchQuery) {
@@ -102,12 +119,32 @@ class Expense extends Model
     }
 
     /**
-     * Get the medias of the expense.
+     * Register thumbnails media group.
      *
      * @return void
      */
-    public function medias()
+    public function registerMediaGroups()
     {
-        return $this->morphToMany(Media::class, 'mediable');
+        $this->addMediaGroup('thumbnails')->performConversions('thumbnail');
+    }
+
+    /**
+     * Get the images of medicine.
+     *
+     * @return void
+     */
+    public function images()
+    {
+        return $this->getMedia('images');
+    }
+
+    /**
+     * Get the thumbnails of medicine.
+     *
+     * @return void
+     */
+    public function thumbnails()
+    {
+        return $this->getMedia('thumbnails');
     }
 }

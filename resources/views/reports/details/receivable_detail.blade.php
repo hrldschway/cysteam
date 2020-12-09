@@ -143,8 +143,8 @@
                                                 <td>
                                                     @if($cartItem->medicine)
                                                         <div class="d-flex align-items-center">
-                                                            @if (isset($cartItem->medicine->medias) && $cartItem->medicine->medias->isNotEmpty())
-                                                                <img src="{{ Storage::url('/' . $cartItem->medicine->medias()->first()->id . '/' . $cartItem->medicine->medias()->first()->file_name) }}" class="img-thumbnail text-center"  style="height: 60px" alt="">
+                                                            @if ($cartItem->medicine->thumbnails()->isNotEmpty())
+                                                                <img src="{{ Storage::url($cartItem->medicine->thumbnails()->first()->id . '/conversions/thumbnail/' . $cartItem->medicine->thumbnails()->first()->file_name) }}" class="img-thumbnail text-center"  style="height: 60px" alt="">
                                                             @else
                                                                 <div class="symbol symbol-60 symbol-light-success">
                                                                     <div class="symbol-label font-size-h5">

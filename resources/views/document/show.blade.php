@@ -16,7 +16,7 @@
             <a href="{{ route('medias.attachDocumentForm', [$route, $id]) }}" class="btn btn-primary font-weight-bolder m-2">
                 <i class="icon-xl la la-plus" text-success="" mr-5=""></i>
                 Attach Document
-            </a> 
+            </a>
             <!--end::Button-->
         </div>
     </div>
@@ -24,18 +24,26 @@
         <div class="dataTables_wrapper dt-bootstrap4 no-footer">
             <div class="row">
                 <div class="col-sm-12">
-                    <!--begin: Datatable-->
-                    @if($model->getMedia()->count())
+                    @if($model->images()->isNotEmpty())
+                        <h3 class="text-center mb-4">Images</h3>
+
                         <div class="row">
-                            @foreach($images as $image)
-                                    <div class="col-md-3">
-                                        <img src="{{ Storage::url('/' . $image->id . '/' . $image->file_name) }}" class="img-thumbnail img-fluid" style="height: 200px" alt="">
-                                        <a class="d-inline" href="{{ route('medias.detachDocument', [$route, $model->id, $image->id])}}">Remove</a>
+                            @foreach($model->images() as $image)
+                                <div class="col-md-3">
+                                    <div class="card">
+                                        <img class="card-img-top" style="max-height: 200px; min-height: 200px; object-fit: cover;" src="{{ Storage::url('/' . $image->id . '/' . $image->file_name) }}" alt="{{ class_basename($model) . ' ' . $model->id }} image.">
+
+                                        <div class="card-body text-center">
+                                            <a href="{{ route('medias.detachDocument', [$route, $model->id, $image->id])}}" class="btn btn-sm btn-danger font-weight-bolder m-2">
+                                                <i class="icon-xl la la-remove"></i>
+                                                Remove
+                                            </a>
+                                        </div>
                                     </div>
+                                </div>
                             @endforeach
                         </div>
                     @endif
-                    <!--end: Datatable-->
                 </div>
             </div>
         </div>

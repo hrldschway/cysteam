@@ -64,30 +64,30 @@
                 </div>
                 <div class="row">
                     @foreach ($medicines as $medicine)
-                    <div class="col-md-4">
-                        <div class="d-flex mb-10">
-                            <div class="symbol symbol-50 symbol-2by3 flex-shrink-0 mr-2">
-                                <div class="d-flex flex-column">
-                                    <div class="symbol-label mb-3"
-                                        style="background-image: url(@if($medicine->medias()->first()) {{ Storage::url('/' . $medicine->medias()->first()->id . '/' . $medicine->medias()->first()->file_name) }} @else {{ asset('images/no_image.png') }} @endif)">
+                        <div class="col-md-4">
+                            <div class="d-flex mb-10">
+                                <div class="symbol symbol-50 symbol-2by3 flex-shrink-0 mr-2">
+                                    <div class="d-flex flex-column">
+                                        <div class="symbol-label mb-3"
+                                            style="background-image: url(@if($medicine->thumbnails()->first()) {{ Storage::url($medicine->thumbnails()->first()->id . '/conversions/thumbnail/' . $medicine->thumbnails()->first()->file_name) }} @else {{ asset('images/no_image.png') }} @endif)">
+                                        </div>
+                                        <a href="#" class="btn btn-light-primary font-weight-bolder py-2 font-size-sm jquery-add-to-cart" data-medicine="{{ $medicine->id }}"><i class="ki ki-plus icon-xs"></i> Cart</a>
                                     </div>
-                                    <a href="#" class="btn btn-light-primary font-weight-bolder py-2 font-size-sm jquery-add-to-cart" data-medicine="{{ $medicine->id }}"><i class="ki ki-plus icon-xs"></i> Cart</a>
+                                </div>
+                                <div class="d-flex flex-column flex-grow-1 my-lg-0 m-1 pr-1">
+                                    <a href="{{ route('medicines.show', [$medicine->id]) }}"
+                                        class="text-dark-75 font-weight-bolder text-hover-primary font-size-lg">
+                                        {{ $medicine->name }}
+                                    </a>
+                                    <span class="text-muted font-weight-bold font-size-lg">
+                                        <span class="text-dark-75">@money($medicine->item_price ?? 0, 'PHP')</span>
+                                    </span>
+                                    <span class="text-muted font-size-sm mb-3">
+                                        Qty: {{ $medicine->inventories->sum('quantity') }}
+                                    </span>
                                 </div>
                             </div>
-                            <div class="d-flex flex-column flex-grow-1 my-lg-0 m-1 pr-1">
-                                <a href="{{ route('medicines.show', [$medicine->id]) }}"
-                                    class="text-dark-75 font-weight-bolder text-hover-primary font-size-lg">
-                                    {{ $medicine->name }}
-                                </a>
-                                <span class="text-muted font-weight-bold font-size-lg">
-                                    <span class="text-dark-75">@money($medicine->item_price ?? 0, 'PHP')</span>
-                                </span>
-                                <span class="text-muted font-size-sm mb-3">
-                                    Qty: {{ $medicine->inventories->sum('quantity') }}
-                                </span>
-                            </div>
                         </div>
-                    </div>
                     @endforeach
                 </div>
                 <div class="d-flex justify-content-center"></div>

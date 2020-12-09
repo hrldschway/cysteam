@@ -232,8 +232,8 @@
                                     <tr>
                                         <td>
                                             <div class="d-flex align-items-center">
-                                                @if (isset($purchaseRequestItem->medicine->medias) && $purchaseRequestItem->medicine->medias->isNotEmpty())
-                                                    <img src="{{ Storage::url('/' . $purchaseRequestItem->medicine->medias()->first()->id . '/' . $purchaseRequestItem->medicine->medias()->first()->file_name) }}" class="img-thumbnail text-center"  style="height: 50px" alt="">
+                                                @if ($purchaseRequestItem->medicine->thumbnails()->isNotEmpty())
+                                                    <img src="{{ Storage::url('/' . $purchaseRequestItem->medicine->thumbnails()->first()->id . '/conversions/thumbnail/' . $purchaseRequestItem->medicine->thumbnails()->first()->file_name) }}" class="img-thumbnail text-center"  style="height: 50px" alt="{{ $purchaseRequest->medicine->name }} medicine.">
                                                 @else
                                                     <div class="symbol symbol-50 symbol-light-success">
                                                         <div class="symbol-label font-size-h5">
