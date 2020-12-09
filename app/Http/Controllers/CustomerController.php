@@ -25,7 +25,7 @@ class CustomerController extends Controller
      */
     public function index(Request $request)
     {
-        $customers = Customer::searchCustomers($request->get('searchCustomer'))->paginate(15);
+        $customers = Customer::searchCustomers($request->get('searchCustomer'))->orderByDesc('created_at')->paginate(15);
 
         $customers->appends(['searchCustomer' => $request->get('searchCustomer')]);
 
@@ -39,8 +39,9 @@ class CustomerController extends Controller
      */
     public function create()
     {
-        $municipalities = Municipality::all('id', 'name');
-        $modes = array_values(ModeOfPayment::asArray());
+        $municipalities = Municipality::select('id', 'name')->orderBy('name')->get();
+
+        $modes = ModeOfPayment::getValues();
 
         return view('customer.create', compact('modes', 'municipalities'));
     }
@@ -80,8 +81,10 @@ class CustomerController extends Controller
      */
     public function edit(Customer $customer)
     {
-        $municipalities = Municipality::all('id', 'name');
-        $modes = array_values(ModeOfPayment::asArray());
+        $municipalities = Municipality::select('id', 'name')->orderBy('name')->get();
+
+        $modes = ModeOfPayment::getValues();
+
         return view('customer.edit', compact('customer', 'modes', 'municipalities'));
     }
 
