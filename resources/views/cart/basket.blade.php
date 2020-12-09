@@ -29,8 +29,8 @@
                     <!--begin::Cart Header-->
                     <thead>
                         <tr>
-                            <th style="width: 40%">Item</th>
-                            <th class="text-center" style="width: 30%">Qty</th>
+                            <th style="width: 30%">Item</th>
+                            <th class="text-center" style="width: 40%">Qty</th>
                             <th class="text-right"  style="width: 25%">Price</th>
                             <th class="text-right"  style="width: 5%"></th>
                         </tr>

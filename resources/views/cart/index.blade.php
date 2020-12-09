@@ -43,8 +43,19 @@
     </span>
 @enderror
 
+<div class="form-group d-flex flex-row d-lg-none d-sm-block">
+    <div class="input-group">
+        <input type="text" class="form-control" name="reference_number" placeholder="Type Reference Number">
+        <div class="input-group-append">
+            <button class="btn btn-primary" type="submit"><i class="flaticon-search"></i> Find</button>
+        </div>
+    </div>
+    <a href="#cart" target="_self"><i class="flaticon-shopping-basket mr-10 primary" style="font-size: 30px;">
+    </i></a>
+</div>
+
 <div class="row">
-    <div class="col-md-7">
+    <div class="col-md-7 gutter-b">
         <div class="card">
             <div class="card-body">
                 <div class="row justify-content-end">
@@ -113,7 +124,7 @@
             <!--begin::Body-->
             <div class="card-body p-0">
                 <div class="p-5">
-                    <div class="form-group row justify-content-center">
+                    <div class="form-group d-flex flex-row justify-content-center">
                         <select class="jquery-select2-customer col-md-10" name="param">
                             @if (!$cart->customer_id)
                                 <option value=""></option>
@@ -133,7 +144,7 @@
         </div>
 
 
-        <div class="basket-wrapper">
+        <div class="basket-wrapper" id="cart">
             @include('cart.basket')
         </div>
     </div>

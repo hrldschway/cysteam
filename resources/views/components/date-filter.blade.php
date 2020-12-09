@@ -1,5 +1,5 @@
 <!--begin::Toolbar-->
-<div class="d-flex align-items-center">
+<div class="d-flex align-items-center justify-content-center flex-wrap">
     <!--begin::Actions-->
     <a href="{{ route(request()->route()->getName(), array_merge(['filter' => 'today'], Route::current()->parameters())) }}" class="btn btn-clean {{ $filter === null || $filter == "today" ? "btn-light" : "" }} btn-sm font-weight-bold font-size-base mr-1">
         Today
