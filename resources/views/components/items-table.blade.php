@@ -70,7 +70,6 @@
                                 @foreach($items as $item)
                                     <tr>
                                         @foreach($columns as $column)
-
                                             @if (strpos($column, ':'))
                                                 @isset($item->{strtok($column, ':')}->{str_replace(':', '', strrchr($column, ':'))})
                                                     @if ($item->{strtok($column, ':')}->{str_replace(':', '', strrchr($column, ':'))} === true)
@@ -86,8 +85,12 @@
                                                             <div class="d-flex align-items-center">
 
                                                                 @if($loop->first)
-                                                                    @if (isset($item->medias) && $item->medias->isNotEmpty())
-                                                                        <img src="{{ Storage::url('/' . $item->medias()->first()->id . '/' . $item->medias()->first()->file_name) }}" class="img-thumbnail text-center"  style="height: 50px" alt="">
+                                                                    @if ((method_exists($item, 'thumbnails') && $item->thumbnails()->isNotEmpty()) || (method_exists($item->{strtok($column, ':')}, 'thumbnails') && $item->{strtok($column, ':')}->thumbnails()->isNotEmpty()))
+                                                                        @if (strpos($column, ':'))
+                                                                            <img src="{{ Storage::url($item->{strtok($column, ':')}->thumbnails()->first()->id . '/conversions/thumbnail/' . $item->{strtok($column, ':')}->thumbnails()->first()->file_name) }}" class="img-thumbnail text-center" style="height: 50px">
+                                                                        @else
+                                                                            <img src="{{ Storage::url($item->thumbnails()->first()->id . '/conversions/thumbnail/' . $item->thumbnails()->first()->file_name) }}" class="img-thumbnail text-center" style="height: 50px">
+                                                                        @endif
                                                                     @else
                                                                         <div class="symbol symbol-50 symbol-light-success">
                                                                             <div class="symbol-label font-size-h5">
@@ -100,7 +103,6 @@
                                                                         </div>
                                                                     @endif
                                                                 @endif
-
                                                                 <div class="ml-3">
                                                                     <span class="text-dark-75 line-height-sm d-block pb-2">
                                                                         @if(Route::has(Str::plural(strtok($column, ':')) . '.show'))
@@ -131,10 +133,13 @@
                                                     @else
                                                         <td>
                                                             <div class="d-flex align-items-center">
-
                                                                 @if($loop->first)
-                                                                    @if (isset($item->medias) && $item->medias->isNotEmpty())
-                                                                        <img class="img-thumbnail text-center" src="{{ $item->getFirstMediaUrl() }}" style="height: 50px" alt="">
+                                                                    @if ((method_exists($item, 'thumbnails') && $item->thumbnails()->isNotEmpty()) || (method_exists($item->{strtok($column, ':')}, 'thumbnails') && $item->{strtok($column, ':')}->thumbnails()->isNotEmpty()))
+                                                                        @if (strpos($column, ':'))
+                                                                            <img src="{{ Storage::url($item->{strtok($column, ':')}->thumbnails()->first()->id . '/conversions/thumbnail/' . $item->{strtok($column, ':')}->thumbnails()->first()->file_name) }}" class="img-thumbnail text-center" style="height: 50px">
+                                                                        @else
+                                                                            <img src="{{ Storage::url($item->thumbnails()->first()->id . '/conversions/thumbnail/' . $item->thumbnails()->first()->file_name) }}" class="img-thumbnail text-center" style="height: 50px">
+                                                                        @endif
                                                                     @else
                                                                         <div class="symbol symbol-50 symbol-light-success">
                                                                             <div class="symbol-label font-size-h5">
