@@ -43,14 +43,14 @@
     </span>
 @enderror
 
-<div class="form-group d-flex flex-row d-lg-none d-sm-block">
-    <div class="input-group">
+<div class="form-group d-flex flex-row justify-content-between align-items-center d-lg-none d-sm-block">
+    <div class="input-group mr-2">
         <input type="text" class="form-control" name="reference_number" placeholder="Type Reference Number">
         <div class="input-group-append">
-            <button class="btn btn-primary" type="submit"><i class="flaticon-search"></i> Find</button>
+            <button class="btn btn-primary h-12" type="submit"><i class="flaticon-search"></i> Find</button>
         </div>
     </div>
-    <a href="#cart" target="_self"><i class="flaticon-shopping-basket mr-10 primary" style="font-size: 30px;">
+    <a href="#cart" target="_self"><i class="flaticon-shopping-basket color-warning" style="font-size: 30px;">
     </i></a>
 </div>
 
