@@ -132,8 +132,8 @@
                                     <tr>
                                         <td>
                                             <div class="d-flex align-items-center">
-                                                @if (isset($item->medias) && $item->medias->isNotEmpty())
-                                                    <img src="{{ Storage::url('/' . $item->medias()->first()->id . '/' . $item->medias()->first()->file_name) }}" class="img-thumbnail text-center"  style="height: 60px" alt="">
+                                                @if ($item->medicine->thumbnails()->isNotEmpty())
+                                                    <img src="{{ Storage::url($item->medicine->thumbnails()->first()->id . '/conversions/thumbnail/' . $item->medicine->thumbnails()->first()->file_name) }}" class="img-thumbnail text-center"  style="height: 60px" alt="{{ $item->medicine->name }} image.">
                                                 @else
                                                     <div class="symbol symbol-60 symbol-light-success">
                                                         <div class="symbol-label font-size-h5">
@@ -189,7 +189,7 @@
                                                 </div>
                                             </div>
                                         </td>
-                                        
+
                                         <td>
                                             <div class="d-flex align-items-center">
                                                 <div class="ml-3">

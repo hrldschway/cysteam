@@ -115,15 +115,11 @@
                                     <tr>
                                         <td>
                                             <div class="d-flex align-items-center">
-                                                @if (isset($label->medias) && $label->medias->isNotEmpty())
-                                                    <img src="{{ Storage::url('/' . $label->medias()->first()->id . '/' . $label->medias()->first()->file_name) }}" class="img-thumbnail text-center"  style="height: 60px" alt="">
-                                                @else
-                                                    <div class="symbol symbol-60 symbol-light-success">
-                                                        <div class="symbol-label font-size-h5">
-                                                            {{ strToUpper(substr($label->name, 0, 3)) }}
-                                                        </div>
+                                                <div class="symbol symbol-60 symbol-light-success">
+                                                    <div class="symbol-label font-size-h5">
+                                                        {{ strToUpper(substr($label->name, 0, 3)) }}
                                                     </div>
-                                                @endif
+                                                </div>
 
                                                 <div class="ml-3">
                                                     <span class="text-dark-75 line-height-md d-block pb-2">
