@@ -29,8 +29,8 @@
                     <!--begin::Cart Header-->
                     <thead>
                         <tr>
-                            <th style="width: 40%">Item</th>
-                            <th class="text-center" style="width: 30%">Qty</th>
+                            <th style="width: 30%">Item</th>
+                            <th class="text-center" style="width: 40%">Qty</th>
                             <th class="text-right"  style="width: 25%">Price</th>
                             <th class="text-right"  style="width: 5%"></th>
                         </tr>
@@ -43,9 +43,7 @@
                             @foreach ($cart->cartItems as $item)
                                 <tr class="item-wrapper" data-price="{{ $item->medicine->item_price }}"  data-cartitem="{{ $item->id }}">
                                     <td class="d-flex align-items-center">
-                                        <a href="{{ route('medicines.show', [$item->medicine->id]) }}" class="text-dark text-hover-primary jquery-product-name">
-                                            {{ $item->medicine->name }}
-                                        </a>
+                                        {{ $item->medicine->name }}
                                     </td>
                                     <td class="text-center align-middle qty-wrapper">
                                         <button class="btn btn-xs btn-light-success btn-icon mr-2 jquery-cart-qty-decrease" data-element="button" data-medicine="{{ $item->medicine_id }}">
@@ -74,7 +72,7 @@
                         @endif
 
                         <tr>
-                            <td class="font-weight-bolder font-size-h4 text-left border-bottom-0" colspan="2">
+                            <td class="font-weight-bolder text-right border-bottom-0" colspan="2">
                                 @if(env('VATABLE') == 1)
                                     Vatable Sales
                                 @else
@@ -86,13 +84,13 @@
 
                         @if(env('VATABLE') == 1)
                             <tr>
-                                <td class="font-weight-bolder font-size-h4 text-left border-0" colspan="2">Vat Amount</td>
+                                <td class="font-weight-bolder text-right border-0" colspan="2">Vat Amount</td>
                                 <td class="font-weight-bolder font-size-h4 text-right border-0" colspan="2">@money(($subTotal * 0.12) ?? 0, 'PHP')</td>
                             </tr>
                         @endif
 
                         <tr>
-                            <td class="font-weight-bolder font-size-h4 text-left border-0" colspan="2">Total Sales</td>
+                            <td class="font-weight-bolder text-right border-0" colspan="2">Total Sales</td>
                             <td class="font-weight-bolder font-size-h4 text-right border-0" colspan="2">
                                 @if(env('VATABLE') == 1)
                                     @money(($subTotal + ($subTotal * 0.12)) ?? 0, 'PHP')
