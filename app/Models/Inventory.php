@@ -139,11 +139,11 @@ class Inventory extends Model
             ->select('inventories.id', 'medicines.name');
     }
 
-    public function medias()
-    {
-        return $this->medicine->medias();
-    }
-
+    /**
+     * Get the cart items that own the inventory.
+     *
+     * @return void
+     */
     public function cartItems()
     {
         return $this->belongsToMany(CartItem::class)->withTimestamps();
