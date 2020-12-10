@@ -109,6 +109,7 @@
 </div>
 {{-- Costing Method --}}
 
+@if(env('PRODUCT_CATEGORY') == 1)
 {{-- Category --}}
 <div class="form-group row">
     <label for="category" class="col-md-4 col-form-label text-md-right">Category:</label>
@@ -128,6 +129,7 @@
     </div>
 </div>
 {{-- Category --}}
+@endif
 
 {{-- Reorder Point --}}
 <div class="form-group row">
