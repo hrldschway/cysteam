@@ -192,6 +192,11 @@
                 Purchase Request Item
             </h3>
         </div>
+        <div class="card-toolbar">
+            <a href="{{ route('purchaseRequestItems.create', [$purchaseRequest->id]) }}" class="btn btn-primary font-weight-bolder">
+                <i class="icon-xl la la-plus" text-success mr-5></i> Add Item
+            </a>
+        </div>
     </div>
 
     <div class="card-body">
