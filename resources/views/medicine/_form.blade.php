@@ -36,21 +36,13 @@
 
     <div class="col-md-6 d-inline">
         <select name="brand_id" class="form-control" id="brand_id">
-            <option value="">
-                No Selected Brand
-            </option>
+            <option value="" name="brand_id">No Selected Brand</option>
             @forelse ($brands as $brand)
                 <option value="{{ $brand->id }}" {{ isset($medicine) && $medicine->brand_id == $brand->id ? 'selected' : null }}>
                     {{ ucwords($brand->name) }}
                 </option>
-            @empty
-                <option value="selected" disabled>No Brand.</option>
-            @endforelse
+            @endforeach
         </select>
-
-        @if(session()->get('active'))
-            <input type="hidden" value="{{ session()->get('active') }}" name="brand_id">
-        @endif
 
         @error('brand_id')
             <span class="invalid-feedback" role="alert">
