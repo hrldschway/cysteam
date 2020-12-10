@@ -218,7 +218,7 @@ Route::group(['middleware' => ['auth']], function () {
         Route::get('suppliers/{supplier}', [SupplierController::class, 'show'])->middleware('can:view,supplier')->name('show');
         Route::get('suppliers/{supplier}/purchase-orders/attach', [SupplierController::class, 'attachPurchaseOrderForm'])->middleware('can:update,supplier')->name('attachPurchaseOrderForm');
 
-        Route::post('suppliers', [SupplierController::class, 'store'])->middleware('can:create,', Supplier::class)->name('store');
+        Route::post('suppliers', [SupplierController::class, 'store'])->middleware('can:create,' . Supplier::class)->name('store');
         Route::post('suppliers/import', [SupplierController::class, 'import'])->middleware('can:create,' . Supplier::class)->name('import');
         Route::post('suppliers/{supplier}/purchase-orders/attach', [SupplierController::class, 'attachPurchaseOrderStore'])->middleware('can:update,supplier')->name('attachPurchaseOrderStore');
 
