@@ -104,6 +104,17 @@
 
                             <tr>
                                 <td style="width: 25%;">
+                                    <span class="text-muted"> Brand</span>
+                                </td>
+                                <td>
+                                    @if ($medicine->brand)
+                                        <a href="{{ route('brands.show', $medicine->brand->id) }}">{{ $medicine->brand->name }}</a>
+                                    @endif
+                                </td> 
+                            </tr>
+
+                            <tr>
+                                <td style="width: 25%;">
                                     <span class="text-muted"> Documents: </span>
                                 </td>
                                 <td>

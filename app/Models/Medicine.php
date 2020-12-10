@@ -25,7 +25,8 @@ class Medicine extends Model
         'item_price',
         'costing_method',
         'is_prescribed',
-        'reorder_point'
+        'reorder_point',
+        'brand_id'
     ];
 
     protected $attributes = [
@@ -375,5 +376,10 @@ class Medicine extends Model
         return $query->whereHas('inventories', function($query) {
             $query->where('quantity', '>', 0);
         });
+    }
+
+    public function brand()
+    {
+        return $this->belongsTo(Brand::class);
     }
 }
