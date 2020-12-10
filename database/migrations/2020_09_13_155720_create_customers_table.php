@@ -22,7 +22,7 @@ class CreateCustomersTable extends Migration
             $table->string('contact_number');
             $table->string('email')->nullable();
             $table->string('mode_of_payment');
-            $table->decimal('credit_limit');
+            $table->decimal('credit_limit')->default(0);
             $table->timestamps();
         });
     }
