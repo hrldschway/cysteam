@@ -82,7 +82,7 @@
     </div>
 </div>
 
-<div class="card card-custom mb-10">
+<div class="card  table-responsive card-custom mb-10">
     <div class="card-header flex-wrap">
         <div class="card-title">
             <h3 class="card-label">
