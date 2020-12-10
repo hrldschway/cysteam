@@ -104,6 +104,15 @@
 
                             <tr>
                                 <td style="width: 25%;">
+                                    <span class="text-muted"> Category</span>
+                                </td>
+                                <td>
+                                    {{ $medicine->category }}
+                                </td>
+                            </tr>
+
+                            <tr>
+                                <td style="width: 25%;">
                                     <span class="text-muted"> Documents: </span>
                                 </td>
                                 <td>
