@@ -20,7 +20,7 @@ class ManufacturerController extends Controller
      */
     public function index(Request $request)
     {
-        $manufacturers = Manufacturer::searchManufacturers($request->get('searchManufacturer'))->sortByDesc('created_at')->paginate(15);
+        $manufacturers = Manufacturer::searchManufacturers($request->get('searchManufacturer'))->orderBy('name')->paginate(15);
 
         $manufacturers->appends(['searchManufacturer' => $request->get('searchManufacturer')]);
 
