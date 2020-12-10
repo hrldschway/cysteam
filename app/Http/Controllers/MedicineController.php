@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Enums\Category;
 use App\Enums\CostingMethod;
 use App\Exports\MedicinesExport;
 use App\Imports\MedicinesImport;
@@ -26,7 +27,7 @@ class MedicineController extends Controller
      */
     public function index(Request $request)
     {
-        $medicines = Medicine::searchMedicines($request->get('searchMedicine'))->paginate(15);
+        $medicines = Medicine::searchMedicines($request->get('searchMedicine'))->orderBy('name')->paginate(15);
 
         $medicines->appends(['searchMedicine' => $request->get('searchMedicine')]);
 
@@ -43,7 +44,9 @@ class MedicineController extends Controller
     {
         $costingMethods = CostingMethod::getValues();
 
-        return view('medicine.create', compact('costingMethods'));
+        $categories = Category::getValues();
+
+        return view('medicine.create', compact('costingMethods', 'categories'));
     }
 
     /**
@@ -55,6 +58,8 @@ class MedicineController extends Controller
     public function store(MedicineRequest $request)
     {
         $medicine = new Medicine($request->validated());
+
+        $medicine->reorder_point = $request->reorder_point ?? 0;
 
         $medicine->save();
 
@@ -102,7 +107,9 @@ class MedicineController extends Controller
     {
         $costingMethods = CostingMethod::getValues();
 
-        return view('medicine.edit', compact('medicine', 'costingMethods'));
+        $categories = Category::getValues();
+
+        return view('medicine.edit', compact('medicine', 'costingMethods', 'categories'));
     }
 
     /**
@@ -115,6 +122,8 @@ class MedicineController extends Controller
     public function update(MedicineRequest $request, Medicine $medicine)
     {
         $medicine->fill($request->validated());
+
+        $medicine->reorder_point = $request->reorder_point ?? 0;
 
         $medicine->save();
 
