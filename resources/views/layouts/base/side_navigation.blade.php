@@ -352,6 +352,14 @@
                 </li>
                 {{-- Lots --}}
 
+                {{-- Brand --}}
+                <li class="menu-item menu-item-submenu @route('brands.*') menu-item-active @endroute" aria-haspopup="true" data-menu-toggle="hover">
+                    <a href="{{ route('brands.index') }}" class="menu-link menu-toggle">
+                        <span class="menu-text">Brand</span>
+                    </a>
+                </li>
+                {{-- Brand --}}
+
                 {{-- User --}}
                 <li class="menu-item menu-item-submenu @route('users.*') menu-item-active @endroute" aria-haspopup="true" data-menu-toggle="hover">
                     <a href="{{ route('users.index') }}" class="menu-link menu-toggle">
