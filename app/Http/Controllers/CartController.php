@@ -34,7 +34,9 @@ class CartController extends Controller
 
         $label = Label::all();
 
-        $medicines = Medicine::hasInventoryQuantity()->searchMedicines($request->searchMedicine, $label)->paginate(15);
+        $search = $request->search;
+        
+        $medicines = Medicine::hasInventoryQuantity()->searchMedicines($request->search, $label)->paginate(15);
 
         $customers = Customer::all();
 
@@ -46,7 +48,7 @@ class CartController extends Controller
                     ->where('id', '<>', $cart['id'])
                     ->get();
 
-        return view('cart.index', compact('medicines', 'cart', 'customers', 'label', 'draftCarts'));
+        return view('cart.index', compact('medicines', 'cart', 'customers', 'label', 'draftCarts', 'search'));
     }
 
     /**

@@ -3,10 +3,10 @@
     <label for="medicine" class="col-md-4 col-form-label text-md-right">Medicine:</label>
 
     <div class="col-md-6 d-inline">
-        <select name="medicine_id" class="form-control" id="medicine_id" @if(session()->get('active')) {{ 'disabled' }} @endif>
+        <select name="medicine_id" class="form-control jquery-select2-customer" id="medicine_id" @if(request()->segment(3)) {{ 'disabled' }} @endif>
             @forelse ($medicines as $medicine)
-                @if(session()->get('active'))
-                    <option value="{{ $medicine->id }}" {{ session()->get('active') == $medicine->id ? 'selected' : null }}>
+                @if(request()->segment(3))
+                    <option value="{{ $medicine->id }}" {{ request()->segment(3) == $medicine->id ? 'selected' : null }}>
                         {{ ucwords($medicine->name) }}
                     </option>
                     @continue
@@ -19,8 +19,8 @@
             @endforelse
         </select>
 
-        @if(session()->get('active'))
-            <input type="hidden" value="{{ session()->get('active') }}" name="medicine_id">
+        @if(request()->segment(3))
+            <input type="hidden" value="{{ request()->segment(3) }}" name="medicine_id">
         @endif
 
         @error('medicine_id')

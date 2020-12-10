@@ -1,27 +1,8 @@
-@extends('layouts.admin')
+@extends('layouts.admin_noside')
 
 @section('title', 'Create Shelve')
 
 @section('content')
-
-{{-- <div class="subheader py-2 py-lg-6 subheader-solid" id="kt_subheader">
-    <div class="container-fluid d-flex align-items-center justify-content-between flex-wrap flex-sm-nowrap">
-        <div class="d-flex align-items-center flex-wrap mr-2">
-
-            <h5 class="text-dark font-weight-bold mt-2 mb-2 mr-5">Filter</h5>
-            <div class="subheader-separator subheader-separator-ver mt-2 mb-2 mr-4 bg-gray-200"></div> --}}
-
-                {{-- @foreach($paginatedLabels as $paginatedLabel)
-                    <a href="{{ route('pos.index'), 'labelsPage' => $paginatedLabels->currentPage()]) }}" class="@if($label == $paginatedLabel) btn btn-success @else text-muted @endif font-weight-bold mr-4">
-                        {{ $paginatedLabel }}
-                    </a>
-                @endforeach --}}
-
-                {{-- <div class="mt-4">{{ $paginatedLabels->appends(['labelsPage' => $paginatedLabels->currentPage()])->links() }}</div> --}}
-
-        {{-- </div>
-    </div>
-</div> --}}
 
 @if ($draftCarts)
 <div class="row">
@@ -36,13 +17,6 @@
 </div>
 @endif
 
-
-@error('reference_number')
-    <span class="invalid-feedback" role="alert">
-        <strong>{{ $message }}</strong>
-    </span>
-@enderror
-
 <div class="form-group d-flex flex-row justify-content-between align-items-center d-lg-none d-sm-block">
     <div class="input-group mr-2">
         <input type="text" class="form-control" name="reference_number" placeholder="Type Reference Number">
@@ -51,11 +25,18 @@
         </div>
     </div>
     <a href="#cart" target="_self"><i class="flaticon-shopping-basket color-warning" style="font-size: 30px;">
-    </i></a>
+        </i>
+    </a>
 </div>
 
+@error('reference_number')
+    <span class="invalid-feedback" role="alert">
+        <strong>{{ $message }}</strong>
+    </span>
+@enderror
+
 <div class="row">
-    <div class="col-md-7 gutter-b">
+    <div class="col-md-8">
         <div class="card">
             <div class="card-body">
                 <div class="row justify-content-end">
@@ -63,8 +44,7 @@
                         <form action="" method="GET">
                             <div class="form-group">
                                 <div class="input-group">
-                                    <input type="text" class="form-control" name="searchMedicine" placeholder="Search for..."/>
-
+                                    <input type="text" class="form-control" name="search" placeholder="Search for..." value="{{ $search }}"/>
                                     <div class="input-group-append">
                                         <button class="btn btn-secondary" type="submit">Search</button>
                                     </div>
@@ -111,8 +91,7 @@
         </div>
     </div>
 
-    <div class="col-md-5">
-
+    <div class="col-md-4">
         <div class="card card-custom gutter-b">
             <!--begin::Header-->
             <div class="card-header border-0 pt-5 pl-5"  style="min-height:30px !important;">
