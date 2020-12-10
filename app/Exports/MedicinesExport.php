@@ -39,6 +39,7 @@ class MedicinesExport implements FromQuery, Responsable, WithHeadings, WithMappi
     {
         return [
             'id',
+            'brand',
             'name',
             'generic_name',
             'effects',
@@ -58,6 +59,7 @@ class MedicinesExport implements FromQuery, Responsable, WithHeadings, WithMappi
     {
         return [
             $medicine->id,
+            $medicine->brand->name,
             $medicine->name,
             $medicine->generic_name,
             $medicine->effects,
