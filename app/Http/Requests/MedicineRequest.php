@@ -2,9 +2,10 @@
 
 namespace App\Http\Requests;
 
-use Illuminate\Foundation\Http\FormRequest;
-use BenSampo\Enum\Rules\EnumValue;
+use App\Enums\Category;
 use App\Enums\CostingMethod;
+use BenSampo\Enum\Rules\EnumValue;
+use Illuminate\Foundation\Http\FormRequest;
 
 class MedicineRequest extends FormRequest
 {
@@ -18,11 +19,12 @@ class MedicineRequest extends FormRequest
         return [
             'name' => ['bail', 'required'],
             'generic_name' => ['bail', 'required'],
-            'effects' => ['bail', 'required'],
+            'effects' => ['bail', 'nullable'],
             'item_price' => ['bail', 'required', 'numeric'],
-            'costing_method' => ['required', new EnumValue(CostingMethod::class)],
-            'is_prescribed' => ['nullable'],
-            'reorder_point' => ['required']
+            'costing_method' => ['bail', 'required', new EnumValue(CostingMethod::class)],
+            'is_prescribed' => ['bail', 'nullable'],
+            'reorder_point' => ['bail', 'nullable'],
+            'category' => ['bail', 'required', new EnumValue(Category::class)],
         ];
     }
 }
