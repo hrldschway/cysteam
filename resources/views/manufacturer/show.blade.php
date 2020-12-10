@@ -13,8 +13,8 @@
         <div class="card-toolbar">
             <!--begin::Button-->
             <a href="{{ route('manufacturers.edit', $manufacturer->id) }}" class="btn btn-primary font-weight-bolder m-2">
-                <i class="icon-xl la la-pencil" text-success mr-5></i> 
-            </a> 
+                <i class="icon-xl la la-pencil" text-success mr-5></i>
+            </a>
 
             <form class="d-inline" action="{{ route('manufacturers.destroy', $manufacturer->id)}}" method="post">
                 @csrf
@@ -39,11 +39,10 @@
                                     <span class="text-muted"> Name</span>
                                 </td>
                                 <td>
-                                    {{ $manufacturer->name }} 
+                                    {{ $manufacturer->name }}
                                 </td>
                             </tr>
                         </tbody>
-
                     </table>
                     <!--end: Datatable-->
                 </div>
@@ -55,14 +54,14 @@
 <div class="row">
     <div class="col-sm-12">
         {{-- Items Table --}}
-        <x-items-table 
-            :items="$medicines" 
-            :modelName="'Medicine'" 
-            :columns="['name', 'generic_name', 'effects', 'item_price']" 
-            :actionLinks="['show', 'destroy']" 
+        <x-items-table
+            :items="$medicines"
+            :modelName="'Medicine'"
+            :columns="['name', 'generic_name', 'effects', 'item_price']"
+            :actionLinks="['show', 'destroy']"
             :header="[
-                'routeName' => 'manufacturers.attachMedicineForm', 
-                'routeParameters' => $manufacturer->id, 
+                'routeName' => 'manufacturers.attachMedicineForm',
+                'routeParameters' => $manufacturer->id,
                 'routeText' => 'Attach Medicine']"
             :detachParameters="[$manufacturer->id]" />
         {{-- Items Table --}}

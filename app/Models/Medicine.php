@@ -2,12 +2,13 @@
 
 namespace App\Models;
 
+use Akaunting\Money\Money;
+use App\Enums\Category;
+use App\Enums\CostingMethod;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
-use Optix\Media\HasMedia;
-use App\Enums\CostingMethod;
 use Illuminate\Support\Carbon;
-use Akaunting\Money\Money;
+use Optix\Media\HasMedia;
 
 class Medicine extends Model
 {
@@ -26,17 +27,36 @@ class Medicine extends Model
         'costing_method',
         'is_prescribed',
         'reorder_point',
+        'category',
         'brand_id'
     ];
 
+    /**
+     * Set the default value of specified attributes.
+     *
+     * @var array
+     */
     protected $attributes = [
-        'costing_method' => CostingMethod::FIFO
+        'category' => Category::PHARMACY,
+        'costing_method' => CostingMethod::FIFO,
+        'reorder_point' => 0,
     ];
 
+    /**
+     * Cast the attributes in enum.
+     *
+     * @var array
+     */
     protected $enumCasts = [
+        'category' => Category::class,
         'costing_method' => CostingMethod::class,
     ];
 
+    /**
+     * Append the attributes when retrieving the model.
+     *
+     * @var array
+     */
     protected $appends = [
         'purchase_price',
         'quantity',
@@ -44,6 +64,11 @@ class Medicine extends Model
         'gross_profit'
     ];
 
+    /**
+     * Accessor for purchase price attribute.
+     *
+     * @return void
+     */
     public function getPurchasePriceAttribute()
     {
         return $this->inventories->avg('purchase_price');
