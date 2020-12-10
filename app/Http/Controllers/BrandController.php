@@ -41,8 +41,12 @@ class BrandController extends Controller
     public function store(BrandRequest $request)
     {
         $brand = new Brand($request->validated());
-
+        
         $brand->save();
+
+        if($request->from) {
+            return redirect($request->from)->with(['active' => $brand->id, 'status' => 'Brand was added!']);
+        }
 
         return redirect()->route('brands.index')->withStatus('Brand was added!');
     }
