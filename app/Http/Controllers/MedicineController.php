@@ -7,6 +7,7 @@ use App\Enums\CostingMethod;
 use App\Exports\MedicinesExport;
 use App\Imports\MedicinesImport;
 use App\Http\Requests\MedicineRequest;
+use App\Models\Brand;
 use App\Models\Medicine;
 use App\Models\Label;
 use App\Models\Supplier;
@@ -42,11 +43,13 @@ class MedicineController extends Controller
      */
     public function create()
     {
-        $costingMethods = CostingMethod::getValues();
+        $brands = Brand::select('id', 'name')->orderBy('name')->get();
 
         $categories = Category::getValues();
 
-        return view('medicine.create', compact('costingMethods', 'categories'));
+        $costingMethods = CostingMethod::getValues();
+        
+        return view('medicine.create', compact('categories', 'costingMethods', 'brands'));
     }
 
     /**
@@ -63,9 +66,7 @@ class MedicineController extends Controller
 
         $medicine->save();
 
-        if($request->from) {
-            return redirect($request->from)->with(['active' => $medicine->id, 'status' => 'Medicine was added!']);
-        }
+        if($request->from) return redirect($request->from)->with(['active' => $medicine->id, 'status' => 'Medicine was added!']);
 
         return redirect()->route('medicines.index')->withStatus('Medicine was added!');
     }
@@ -105,11 +106,13 @@ class MedicineController extends Controller
      */
     public function edit(Medicine $medicine)
     {
-        $costingMethods = CostingMethod::getValues();
+        $brands = Brand::select('id', 'name')->orderBy('name')->get();
 
         $categories = Category::getValues();
 
-        return view('medicine.edit', compact('medicine', 'costingMethods', 'categories'));
+        $costingMethods = CostingMethod::getValues();
+
+        return view('medicine.edit', compact('medicine', 'costingMethods', 'brands', 'categories'));
     }
 
     /**

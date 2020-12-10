@@ -30,6 +30,47 @@
 </div>
 {{-- Generic Name --}}
 
+{{-- Brand --}}
+<div class="form-group row">
+    <label for="brand_id" class="col-md-4 col-form-label text-md-right">Brand:</label>
+
+    <div class="col-md-6 d-inline">
+        <select name="brand_id" class="form-control" id="brand_id" @if(session()->get('active')) {{ 'disabled' }} @endif>
+            <option value="">
+                No Selected Brand
+            </option>
+            @forelse ($brands as $brand)
+                @if (session()->get('active'))
+                    <option value="{{ $brand->id }}" {{ session()->get('active') == $brand->id ? 'selected' : null }}>
+                        {{ ucwords($brand->name) }}
+                    </option>
+                    @continue
+                @endif
+                <option value="{{ $brand->id }}" {{ isset($medicine) && $medicine->brand_id == $brand->id ? 'selected' : null }}>
+                    {{ ucwords($brand->name) }}
+                </option>
+            @empty
+                <option value="selected" disabled>No Brand.</option>
+            @endforelse
+        </select>
+
+        @if(session()->get('active'))
+            <input type="hidden" value="{{ session()->get('active') }}" name="brand_id">
+        @endif
+
+        @error('brand_id')
+            <span class="invalid-feedback" role="alert">
+                <strong>{{ $message }}</strong>
+            </span>
+        @enderror
+    </div>
+
+    <a href="{{ route('brands.create', ['from' => url()->current()]) }}" class="btn-sm btn-light font-weight-bolder">
+        <i class="icon-xl la la-plus"></i>
+    </a>
+</div>
+{{-- Brand --}}
+
 {{-- Effects --}}
 <div class="form-group row">
     <label for="effects" class="col-md-4 col-form-label text-md-right">Effects:</label>

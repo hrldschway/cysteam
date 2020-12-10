@@ -25,6 +25,7 @@ class MedicineRequest extends FormRequest
             'is_prescribed' => ['bail', 'nullable'],
             'reorder_point' => ['bail', 'nullable'],
             'category' => ['bail', 'required', new EnumValue(Category::class)],
+            'brand_id' => ['nullable', 'exists:brands,id'],
         ];
     }
 }
