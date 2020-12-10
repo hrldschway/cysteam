@@ -62,12 +62,12 @@
                                         <div class="symbol-label mb-3"
                                             style="background-image: url(@if($medicine->thumbnails()->first()) {{ Storage::url($medicine->thumbnails()->first()->id . '/conversions/thumbnail/' . $medicine->thumbnails()->first()->file_name) }} @else {{ asset('images/no_image.png') }} @endif)">
                                         </div>
-                                        <a href="#" class="btn btn-light-primary font-weight-bolder py-2 font-size-sm jquery-add-to-cart" data-medicine="{{ $medicine->id }}"><i class="ki ki-plus icon-xs"></i> Cart</a>
+                                        <a href="#" class="btn btn-light-primary py-2 font-size-sm jquery-add-to-cart" data-medicine="{{ $medicine->id }}"><i class="ki ki-plus icon-xs"></i> Cart</a>
                                     </div>
                                 </div>
                                 <div class="d-flex flex-column flex-grow-1 my-lg-0 m-1 pr-1">
                                     <a href="{{ route('medicines.show', [$medicine->id]) }}"
-                                        class="text-dark-75 font-weight-bolder text-hover-primary font-size-lg">
+                                        class="text-dark-75 text-hover-primary font-size-lg">
                                         {{ $medicine->name }}
                                     </a>
                                     <span class="text-muted font-weight-bold font-size-lg">

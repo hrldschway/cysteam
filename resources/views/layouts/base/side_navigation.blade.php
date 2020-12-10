@@ -4,7 +4,7 @@
     <div class="brand flex-column-auto " id="kt_brand">
         <!--begin::Logo-->
         <a href="{{ route('dashboard') }}" class="brand-logo">
-            <img src="{{ url('images/PRINCEMARK DRUGMARK (3).png') }}" style="height: 80px"alt="">
+            <img src="{{ env('APP_LOGO') }}" style="height: 80px"alt="">
         </a>
         <!--end::Logo-->
 
