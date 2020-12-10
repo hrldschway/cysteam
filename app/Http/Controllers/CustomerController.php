@@ -37,8 +37,10 @@ class CustomerController extends Controller
      *
      * @return \Illuminate\Http\Response
      */
-    public function create()
+    public function create(Request $request)
     {
+        $request->session()->keep(['from']);
+
         $municipalities = Municipality::select('id', 'name')->orderBy('name')->get();
 
         $modes = ModeOfPayment::getValues();
@@ -54,11 +56,15 @@ class CustomerController extends Controller
      */
     public function store(CustomerRequest $request)
     {
+        $from = $request->session()->get('from');
+
         $customer = new Customer($request->validated());
 
         $customer->save();
 
-        return redirect()->route('customers.index')->withStatus('Customer was added!');
+        return $from
+            ? redirect()->route($from)->withStatus('Customer was added!')
+            : redirect()->route('customers.index')->withStatus('Customer was added!');
     }
 
     /**
