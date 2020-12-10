@@ -38,11 +38,11 @@ class MedicinesImport implements ToModel, WithHeadingRow, WithValidation
             '*.id' => ['bail', 'nullable', 'exists:medicines,id'],
             '*.name' => ['bail', 'required'],
             '*.generic_name' => ['bail', 'required'],
-            '*.effects' => ['bail', 'required'],
+            '*.effects' => ['bail', 'nullable'],
             '*.item_price' => ['bail', 'required', 'numeric'],
             '*.costing_method' => ['bail', 'required', new EnumValue(CostingMethod::class)],
             '*.is_prescribed' => ['bail', 'nullable'],
-            '*.reorder_point' => ['bail', 'required', 'numeric']
+            '*.reorder_point' => ['bail', 'nullable', 'numeric']
         ];
     }
 }
