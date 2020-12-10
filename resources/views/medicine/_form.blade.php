@@ -35,17 +35,11 @@
     <label for="brand_id" class="col-md-4 col-form-label text-md-right">Brand:</label>
 
     <div class="col-md-6 d-inline">
-        <select name="brand_id" class="form-control" id="brand_id" @if(session()->get('active')) {{ 'disabled' }} @endif>
+        <select name="brand_id" class="form-control" id="brand_id">
             <option value="">
                 No Selected Brand
             </option>
             @forelse ($brands as $brand)
-                @if (session()->get('active'))
-                    <option value="{{ $brand->id }}" {{ session()->get('active') == $brand->id ? 'selected' : null }}>
-                        {{ ucwords($brand->name) }}
-                    </option>
-                    @continue
-                @endif
                 <option value="{{ $brand->id }}" {{ isset($medicine) && $medicine->brand_id == $brand->id ? 'selected' : null }}>
                     {{ ucwords($brand->name) }}
                 </option>
