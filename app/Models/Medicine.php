@@ -397,12 +397,23 @@ class Medicine extends Model
         return $this->hasMany(CartItem::class);
     }
 
+    /**
+     * Local scope for checking inventory with quantity.
+     *
+     * @param  string $query
+     * @return void
+     */
     public function scopeHasInventoryQuantity($query) {
         return $query->whereHas('inventories', function($query) {
             $query->where('quantity', '>', 0);
         });
     }
 
+    /**
+     * Get the brand that owns the medicine.
+     *
+     * @return void
+     */
     public function brand()
     {
         return $this->belongsTo(Brand::class);

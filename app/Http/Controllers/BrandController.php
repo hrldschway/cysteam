@@ -15,7 +15,7 @@ class BrandController extends Controller
      */
     public function index(Request $request)
     {
-        $brands = Brand::searchBrands($request->get('searchBrand'))->paginate(15);
+        $brands = Brand::searchBrands($request->get('searchBrand'))->orderBy('name')->paginate(15);
 
         $brands->appends(['searchBrand' => $request->get('searchBrand')]);
 
@@ -41,7 +41,7 @@ class BrandController extends Controller
     public function store(BrandRequest $request)
     {
         $brand = new Brand($request->validated());
-        
+
         $brand->save();
 
         if($request->from) {
