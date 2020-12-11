@@ -332,18 +332,14 @@ class Medicine extends Model
      * Local scope for searching medicines.
      *
      * @param  $query
-     * @param  string $searchQuery
+     * @param  string $search
      * @return void
      */
-    public function scopeSearchMedicines($query, $searchQuery = '', $label = 'All')
+    public function scopeSearchMedicines($query, $search = '')
     {
-        return $query->when(in_array($label, Label::all('id', 'name')->sortBy('id')->pluck('name', 'id')->toArray()), function ($query) use($label) {
-                    $query->whereHas('labels', function($query) use($label) {
-                        $query->whereName($label);
-                    });
-                })->where(function($query) use($searchQuery) {
-                    $query->where('name', 'LIKE', '%' . $searchQuery . '%')
-                        ->orWhere('generic_name', 'LIKE', '%' . $searchQuery . '%');
+        return $query->where(function($query) use($search) {
+                    $query->where('name', 'LIKE', '%' . $search . '%')
+                        ->orWhere('generic_name', 'LIKE', '%' . $search . '%');
                 });
     }
 
