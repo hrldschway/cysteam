@@ -243,11 +243,14 @@ class InventoryController extends Controller
     /**
      * Show the form for attaching the lot to inventory.
      *
+     * @param  \Illuminate\Http\Request  $request
      * @param  \App\Models\Inventory $inventory
      * @return \Illuminate\Http\Response
      */
-    public function attachLotForm(Inventory $inventory)
+    public function attachLotForm(Request $request, Inventory $inventory)
     {
+        $request->session()->keep(['active']);
+
         $lots = Lot::all('id', 'lot_number as name');
 
         return view('inventory.lot', compact('inventory', 'lots'));
