@@ -6,6 +6,7 @@ use App\Http\Requests\LotRequest;
 use App\Models\Lot;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Route;
 
 class LotController extends Controller
 {
@@ -27,10 +28,13 @@ class LotController extends Controller
     /**
      * Show the form for creating a new resource.
      *
+     * @param  \Illuminate\Http\Request  $request
      * @return \Illuminate\Http\Response
      */
-    public function create()
+    public function create(Request $request)
     {
+        $request->session()->keep(['from', 'parentModelId']);
+
         return view('lot.create');
     }
 
@@ -42,11 +46,17 @@ class LotController extends Controller
      */
     public function store(LotRequest $request)
     {
+        $from = $request->session()->get('from');
+
+        $parentModelId = $request->session()->get('parentModelId');
+
         $lot = new Lot($request->validated());
 
         $lot->save();
 
-        return redirect()->route('lots.index')->withStatus('Lot was added!');
+        return $from
+            ? redirect()->route($from, $parentModelId)->withStatus('Lot was added!')->withActive($lot->id)
+            : redirect()->route('lots.index')->withStatus('Lot was added!');
     }
 
     /**
