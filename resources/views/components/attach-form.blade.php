@@ -16,7 +16,7 @@
                         <div class="col-md-8">
                             <select name="{{ strtolower(preg_replace('/(?<!\ )[A-Z]/', '_$0', lcfirst($modelName))) }}" class="form-control @error(strtolower(preg_replace('/(?<!\ )[A-Z]/', '_$0', lcfirst($modelName)))) is-invalid @enderror" id="{{ strtolower(preg_replace('/(?<!\ )[A-Z]/', '_$0', lcfirst($modelName))) }}">
                                 @foreach ($items as $item)
-                                    <option value="{{ $item->id }}">{{ $item->name }}</option>
+                                    <option value="{{ $item->id }}" @if(session()->get('active') == $item->id) {{ 'selected' }} @endif>{{ $item->name }}</option>
                                 @endforeach
                             </select>
 
