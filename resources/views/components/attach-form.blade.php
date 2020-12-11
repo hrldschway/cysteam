@@ -11,7 +11,7 @@
 
                     {{-- Items --}}
                     <div class="form-group row">
-                        <label for="{{ strtolower(preg_replace('/(?<!\ )[A-Z]/', '_$0', lcfirst($modelName))) }}" class="col-md-3 col-form-label text-md-right">{{ preg_replace('/(?<!\ )[A-Z]/', ' $0', $modelName) }}:</label>
+                        <label for="{{ strtolower(preg_replace('/(?<!\ )[A-Z]/', '_$0', lcfirst($modelName))) }}" class="col-md-2 col-form-label text-md-right">{{ preg_replace('/(?<!\ )[A-Z]/', ' $0', $modelName) }}:</label>
 
                         <div class="col-md-8">
                             <select name="{{ strtolower(preg_replace('/(?<!\ )[A-Z]/', '_$0', lcfirst($modelName))) }}" class="form-control @error(strtolower(preg_replace('/(?<!\ )[A-Z]/', '_$0', lcfirst($modelName)))) is-invalid @enderror" id="{{ strtolower(preg_replace('/(?<!\ )[A-Z]/', '_$0', lcfirst($modelName))) }}">
@@ -26,11 +26,15 @@
                                 </span>
                             @enderror
                         </div>
+
+                        <a href="{{ route(Str::plural(Str::lower($modelName)) . '.create', [Session::flash('from', request()->route()->getName()), Session::flash('parentModelId', $parentModel->id)]) }}" class="btn-sm btn-light font-weight-bolder">
+                            <i class="icon-xl la la-plus"></i>
+                        </a>
                     </div>
                     {{-- Items --}}
 
                     <div class="form-group row mb-0">
-                        <div class="col-md-8 offset-md-3 d-flex justify-content-end">
+                        <div class="col-md-8 offset-md-2 d-flex justify-content-end">
                             <a href="{{ route(Str::plural(lcfirst(class_basename($parentModel))) . '.show', $parentModel->id) }}" class="btn btn-primary mr-3">Cancel</a>
 
                             @if($attachMode != 'single')
