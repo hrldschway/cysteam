@@ -2,6 +2,12 @@
 
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\Api\Auth\AuthenticationController;
+use App\Http\Controllers\Api\CustomerController;
+use App\Http\Controllers\Api\MedicineController;
+use App\Http\Controllers\Api\TruckingController;
+use App\Http\Controllers\Api\PurchaseRequestController;
+use App\Http\Controllers\Api\ExpenseController;
 
 /*
 |--------------------------------------------------------------------------
@@ -14,6 +20,62 @@ use Illuminate\Support\Facades\Route;
 |
 */
 
-Route::middleware('auth:sanctum')->get('/user', function (Request $request) {
-    return $request->user();
+Route::name('api.auth.')->prefix('auth')->group(function () {
+    Route::post('login', [AuthenticationController::class, 'login'])->name('login');
+    Route::post('register', [AuthenticationController::class, 'register'])->name('register');
+
+    Route::group([
+      'middleware' => 'auth:api'
+    ], function() {
+        Route::get('logout', [AuthenticationController::class, 'logout'])->name('logout');
+        Route::get('user', [AuthenticationController::class, 'user'])->name('user');
+    });
+});
+
+Route::name('api.')->middleware('auth:api')->group( function () {
+
+    /**
+     * Routes for Truckings.
+     * 
+     * @return route
+     */
+    Route::name('truckings.')->group(function() {
+        Route::get('truckings', [TruckingController::class, 'index'])->name('index');
+    });
+
+    /**
+     * Routes for Customers.
+     * 
+     * @return route
+     */
+    Route::name('customers.')->group(function() {
+        Route::get('customers', [CustomerController::class, 'index'])->name('index');
+    });
+    
+    /**
+     * Routes for Medicines.
+     * 
+     * @return route
+     */
+    Route::name('medicines.')->group(function() {
+        Route::get('medicines', [MedicineController::class, 'index'])->name('index');
+    });
+        
+    /**
+     * Routes for Purchase Requests.
+     * 
+     * @return route
+     */
+    Route::name('purchaseRequests.')->group(function() {
+        Route::post('purchase-requests', [PurchaseRequestController::class, 'store'])->name('store');
+    });
+
+    /**
+     * Routes for Expenses
+     * 
+     * @return route
+     */
+    Route::name('expenses.')->group(function() {
+        Route::get('expenses', [ExpenseController::class, 'index'])->name('index');
+    });
 });

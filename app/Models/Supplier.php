@@ -4,10 +4,11 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Optix\Media\HasMedia;
 
 class Supplier extends Model
 {
-    use HasFactory;
+    use HasFactory, HasMedia;
 
     /**
      * Set the fillable columns.
@@ -19,16 +20,91 @@ class Supplier extends Model
         'email',
         'address',
         'contacts',
+        'tin',
         'mode_of_payment'
     ];
 
     /**
-     * Get the supplier products for the supplier.
+     * Local scope for searching suppliers.
+     *
+     * @param  $query
+     * @param  string $searchQuery
+     * @return void
+     */
+    public function scopeSuppliers($query, $searchQuery = '')
+    {
+        return  $query->where(function($query) use($searchQuery) {
+                    $query->where('name', 'LIKE', '%' . $searchQuery . '%')
+                        ->orWhere('email', $searchQuery)
+                        ->orWhere('address', 'LIKE', '%' . $searchQuery . '%')
+                        ->orWhere('contacts', $searchQuery);
+                });
+    }
+
+    /**
+     * Get the supplier items for the supplier.
      *
      * @return void
      */
-    public function supplierProducts()
+    public function supplierItems($searchQuery = '')
     {
-        return $this->hasMany(SupplierProduct::class);
+        return $this->hasMany(SupplierItem::class)
+                    ->where(function($query) use ($searchQuery) {
+                        $query->where('price', 'LIKE', '%' . $searchQuery . '%')
+                            ->orWhere('remarks', 'LIKE', '%' . $searchQuery . '%')
+                            ->orWhereHas('medicine', function($query) use($searchQuery) {
+                                $query->where('name', 'LIKE', '%' . $searchQuery . '%');
+                            });
+                    });
+    }
+
+    /**
+     * The medicines that belongs to supplier.
+     *
+     * @return void
+     */
+    public function medicines()
+    {
+        return $this->belongsToMany(Medicine::class)->withTimestamps();
+    }
+
+    /**
+     * Get the purchase orders for the supplier.
+     *
+     * @return void
+     */
+    public function purchaseOrders()
+    {
+        return $this->hasMany(PurchaseOrder::class);
+    }
+
+    /**
+     * Register thumbnails media group.
+     *
+     * @return void
+     */
+    public function registerMediaGroups()
+    {
+        $this->addMediaGroup('thumbnails')->performConversions('thumbnail');
+    }
+
+    /**
+     * Get the images of medicine.
+     *
+     * @return void
+     */
+    public function images()
+    {
+        return $this->getMedia('images');
+    }
+
+    /**
+     * Get the thumbnails of medicine.
+     *
+     * @return void
+     */
+    public function thumbnails()
+    {
+        return $this->getMedia('thumbnails');
     }
 }

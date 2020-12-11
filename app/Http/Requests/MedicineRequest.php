@@ -2,20 +2,13 @@
 
 namespace App\Http\Requests;
 
+use App\Enums\Category;
+use App\Enums\CostingMethod;
+use BenSampo\Enum\Rules\EnumValue;
 use Illuminate\Foundation\Http\FormRequest;
 
 class MedicineRequest extends FormRequest
 {
-    /**
-     * Determine if the user is authorized to make this request.
-     *
-     * @return bool
-     */
-    public function authorize()
-    {
-        return true;
-    }
-
     /**
      * Get the validation rules that apply to the request.
      *
@@ -24,10 +17,15 @@ class MedicineRequest extends FormRequest
     public function rules()
     {
         return [
-            'name' => ['required'],
-            'generic_name' => ['required'],
-            'effects' => ['required'],
-            'is_prescribed' => ['nullable'],
+            'name' => ['bail', 'required'],
+            'generic_name' => ['bail', 'required'],
+            'effects' => ['bail', 'nullable'],
+            'item_price' => ['bail', 'required', 'numeric'],
+            'costing_method' => ['bail', 'required', new EnumValue(CostingMethod::class)],
+            'is_prescribed' => ['bail', 'nullable'],
+            'reorder_point' => ['bail', 'nullable'],
+            'category' => ['bail', 'sometimes', new EnumValue(Category::class)],
+            'brand_id' => ['bail', 'nullable', 'exists:brands,id'],
         ];
     }
 }

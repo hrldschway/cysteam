@@ -4,10 +4,11 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Optix\Media\HasMedia;
 
 class Shelve extends Model
 {
-    use HasFactory;
+    use HasFactory, HasMedia;
 
     /**
      * Set the fillable columns.
@@ -23,8 +24,54 @@ class Shelve extends Model
      *
      * @return void
      */
-    public function inventories()
+    public function inventories($searchQuery = '')
     {
-        return $this->belongsToMany(Inventory::class)->withTimestamps();
+        return $this->belongsToMany(Inventory::class)
+                    ->withTimestamps()
+                    ->whereHas('medicine', function ($query) use ($searchQuery) {
+                        $query->where('name', 'LIKE', '%' . $searchQuery . '%');
+                    });
+    }
+
+    /**
+     * Local scope for searching shelves.
+     *
+     * @param  $query
+     * @param  string $searchQuery
+     * @return void
+     */
+    public function scopeSearchShelves($query, $searchQuery = '')
+    {
+        return $query->where('name', 'LIKE', '%' . $searchQuery . '%');
+    }
+
+    /**
+     * Register thumbnails media group.
+     *
+     * @return void
+     */
+    public function registerMediaGroups()
+    {
+        $this->addMediaGroup('thumbnails')->performConversions('thumbnail');
+    }
+
+    /**
+     * Get the images of medicine.
+     *
+     * @return void
+     */
+    public function images()
+    {
+        return $this->getMedia('images');
+    }
+
+    /**
+     * Get the thumbnails of medicine.
+     *
+     * @return void
+     */
+    public function thumbnails()
+    {
+        return $this->getMedia('thumbnails');
     }
 }

@@ -1,0 +1,155 @@
+@extends('layouts.admin')
+
+@section('title', 'Show Customer')
+
+@section('content')
+
+<!--begin::Card-->
+<div class="card card-custom mb-10">
+    <div class="card-header flex-wrap">
+        <div class="card-title">
+            <h3 class="card-label">
+                Customer Details
+            </h3>
+        </div>
+        <div class="card-toolbar">
+            <!--begin::Button-->
+            <a href="{{ route('customers.edit', $customer->id) }}" class="btn btn-primary font-weight-bolder m-2">
+                <i class="icon-xl la la-pencil" text-success mr-5></i>
+            </a>
+
+            <form class="d-inline" action="{{ route('customers.destroy', $customer->id)}}" method="post">
+                @csrf
+                @method('DELETE')
+                <button class="btn btn-danger font-weight-bolder m-2"
+                    type="submit">
+                    <i class="icon-xl la la-trash"></i>
+                </button>
+            </form>
+            <!--end::Button-->
+        </div>
+    </div>
+
+    <div class="card-body">
+        <div class="dataTables_wrapper dt-bootstrap4 no-footer">
+            <div class="row">
+                <div class="col-sm-12">
+                    <!--begin: Datatable-->
+                    <table class="table table-separate table-head-custom table-checkable dataTable no-footer dtr-inline text-left border-bottom">
+                        <tbody>
+                            <tr>
+                                <td style="width: 25%;">
+                                    <span class="text-muted"> Personnel Name</span>
+                                </td>
+                                <td>
+                                    {{ $customer->personnel_name }}
+                                </td>
+                            </tr>
+
+                            <tr>
+                                <td style="width: 25%;">
+                                    <span class="text-muted"> Company</span>
+                                </td>
+                                <td>
+                                    {{ $customer->company }}
+                                </td>
+                            </tr>
+
+                            <tr>
+                                <td style="width: 25%;">
+                                    <span class="text-muted"> Details</span>
+                                </td>
+                                <td>
+                                    {{ $customer->details }}
+                                </td>
+                            </tr>
+
+                            <tr>
+                                <td style="width: 25%;">
+                                    <span class="text-muted"> Address</span>
+                                </td>
+                                <td>
+                                    {{ $customer->address }}
+                                </td>
+                            </tr>
+
+                            <tr>
+                                <td style="width: 25%;">
+                                    <span class="text-muted"> Contact Number</span>
+                                </td>
+                                <td>
+                                    {{ $customer->contact_number }}
+                                </td>
+                            </tr>
+
+                            <tr>
+                                <td style="width: 25%;">
+                                    <span class="text-muted"> Email</span>
+                                </td>
+                                <td>
+                                    {{ $customer->email }}
+                                </td>
+                            </tr>
+
+                            <tr>
+                                <td style="width: 25%;">
+                                    <span class="text-muted"> TIN</span>
+                                </td>
+                                <td>
+                                    {{ $customer->tin }}
+                                </td>
+                            </tr>
+
+                            <tr>
+                                <td style="width: 25%;">
+                                    <span class="text-muted"> Mode of Payment</span>
+                                </td>
+                                <td>
+                                    {{ $customer->mode_of_payment }}
+                                </td>
+                            </tr>
+
+                            <tr>
+                                <td style="width: 25%;">
+                                    <span class="text-muted"> Credit Limit</span>
+                                </td>
+                                <td>
+                                    @if($customer->credit_limit === false)
+                                        <i class="la la-remove text-danger"></i>
+                                    @else
+                                        {{ $customer->credit_limit }}
+                                    @endif
+                                </td>
+                            </tr>
+
+                            <tr>
+                                <td style="width: 25%;">
+                                    <span class="text-muted"> Municipality</span>
+                                </td>
+                                <td>
+                                    @if($customer->municipality)
+                                        <a href="{{ route('municipalities.show', $customer->municipality->id) }}">{{ $customer->municipality->name }}</a>
+                                    @endif
+                                </td>
+                            </tr>
+
+                            <tr>
+                                <td style="width: 25%;">
+                                    <span class="text-muted"> Documents: </span>
+                                </td>
+                                <td>
+                                    <a href="{{ route('medias.show', ['customers', $customer->id]) }}" class="btn-link"> View Supporting Documents </a>
+                                </td>
+                            </tr>
+                        </tbody>
+
+                    </table>
+                    <!--end: Datatable-->
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<!--end::Card-->
+
+@endsection

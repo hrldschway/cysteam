@@ -4,18 +4,26 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\ManufacturerRequest;
 use App\Models\Manufacturer;
+use App\Models\Medicine;
 use Illuminate\Http\Request;
+
+use App\Traits\AttachTrait;
 
 class ManufacturerController extends Controller
 {
+    use AttachTrait;
     /**
      * Display a listing of the resource.
      *
+     * @param  \Illuminate\Http\Request  $request
      * @return \Illuminate\Http\Response
      */
-    public function index()
+    public function index(Request $request)
     {
-        $manufacturers = Manufacturer::all()->sortByDesc('created_at');
+        $manufacturers = Manufacturer::searchManufacturers($request->get('searchManufacturer'))->orderBy('name')->paginate(15);
+
+        $manufacturers->appends(['searchManufacturer' => $request->get('searchManufacturer')]);
+
         return view('manufacturer.index', compact('manufacturers'));
     }
 
@@ -38,6 +46,7 @@ class ManufacturerController extends Controller
     public function store(ManufacturerRequest $request)
     {
         $manufacturer = new Manufacturer($request->validated());
+
         $manufacturer->save();
 
         return redirect()->route('manufacturers.index')->withStatus('Manufacturer was added!');
@@ -46,12 +55,17 @@ class ManufacturerController extends Controller
     /**
      * Display the specified resource.
      *
+     * @param  \Illuminate\Http\Request  $request
      * @param  \App\Models\Manufacturer  $manufacturer
      * @return \Illuminate\Http\Response
      */
-    public function show(Manufacturer $manufacturer)
+    public function show(Request $request, Manufacturer $manufacturer)
     {
-        return view('manufacturer.show', compact('manufacturer'));
+        $medicines = $manufacturer->medicines($request->get('searchMedicine'))->paginate(15);
+
+        $medicines->appends(['searchMedicine' => $request->get('searchMedicine')]);
+
+        return view('manufacturer.show', compact('manufacturer', 'medicines'));
     }
 
     /**
@@ -68,7 +82,7 @@ class ManufacturerController extends Controller
     /**
      * Update the specified resource in storage.
      *
-     * @param  \Illuminate\Http\Request  $request
+     * @param  \App\Http\Requests\ManufacturerRequest  $request
      * @param  \App\Models\Manufacturer  $manufacturer
      * @return \Illuminate\Http\Response
      */
@@ -76,7 +90,7 @@ class ManufacturerController extends Controller
     {
         $manufacturer->fill($request->validated())->save();
 
-        return redirect()->route('manufacturers.index')->withStatus('Manufacturer was updated');
+        return redirect()->route('manufacturers.show', compact('manufacturer'))->withStatus('Manufacturer was updated!');
     }
 
     /**
@@ -89,6 +103,50 @@ class ManufacturerController extends Controller
     {
         $manufacturer->delete();
 
-        return redirect()->route('manufacturers.index')->withStatus('Manufacturer was deleted');
+        return redirect()->route('manufacturers.index')->withStatus('Manufacturer was deleted!');
+    }
+
+    /**
+     * Show the form for attaching a medicine.
+     *
+     * @param  \App\Models\Manufacturer $manufacturer
+     * @return \Illuminate\Http\Response
+     */
+    public function attachMedicineForm(Manufacturer $manufacturer)
+    {
+        $medicines = Medicine::all('id', 'name');
+
+        if ($medicines->isEmpty()) return redirect()->route('medicines.create')->withStatus('Create a medicine first!');
+
+        return view('manufacturer.medicine', compact('manufacturer', 'medicines'));
+    }
+
+    /**
+     * Store the attached medicine to the database
+     *
+     * @param  \Illuminate\Http\Request  $request
+     * @param  \App\Models\Manufacturer  $manufacturer
+     * @return \Illuminate\Http\Response
+     */
+    public function attachMedicineStore(Request $request, Manufacturer $manufacturer)
+    {
+        $this->attach($request, $manufacturer, 'medicine', 'multiple');
+
+        return redirect()->route(($request->submit === 'Add' ? 'manufacturers.show' : 'manufacturers.attachMedicineForm'), compact('manufacturer'))->withStatus('Medicine was attached to the manufacturer!');
+    }
+
+
+    /**
+     * Detach the medicine to the manufacturer.
+     *
+     * @param  \App\Models\Manufacturer  $manufacturer
+     * @param  \App\Models\Medicine $medicine
+     * @return \Illuminate\Http\Response
+     */
+    public function detachMedicine(Manufacturer $manufacturer, Medicine $medicine)
+    {
+        $this->detach($manufacturer, $medicine);
+
+        return redirect()->route('manufacturers.show', compact('manufacturer'))->withStatus('Medicine was detached to the manufacturer!');
     }
 }

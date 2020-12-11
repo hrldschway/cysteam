@@ -1,0 +1,150 @@
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+use Optix\Media\HasMedia;
+use Akaunting\Money\Money;
+use Illuminate\Support\Carbon;
+
+class Expense extends Model
+{
+    use HasFactory, HasMedia;
+
+    /**
+     * Set the fillable columns.
+     *
+     * @var array
+     */
+    protected $fillable = [
+        'user_id',
+        'operating_expense',
+        'payee',
+        'amount',
+        'date_expense'
+    ];
+
+    /**
+     * Get the user that owns the expense.
+     *
+     * @return void
+     */
+    public function user()
+    {
+        return $this->belongsTo(User::class);
+    }
+
+    /**
+     * Local scope for filtering expense.
+     *
+     * @param  object $query
+     * @param  string $searchQuery
+     * @return void
+     */
+    public function scopeSearchExpenses($query, $searchQuery)
+    {
+        return $query->where(function ($query) use ($searchQuery) {
+            $query->where('operating_expense', 'LIKE' , '%' . $searchQuery . '%')
+                ->orWhere('payee', 'LIKE' , '%' . $searchQuery . '%')
+                ->orWhereHas('user', function ($query) use ($searchQuery) {
+                    $query->where('name', 'LIKE', '%' . $searchQuery . '%');
+                });
+        });
+    }
+
+    /**
+     * Accessor for amount attribute.
+     *
+     * @return void
+     */
+    public function getAmountAttribute($value)
+    {
+        if((strpos(request()->route()->getName(), 'index') !== false) || (strpos(request()->route()->getName(), 'show') !== false)) {
+            return Money::PHP($value ?? 0)->format();
+        }
+
+        return $value;
+    }
+
+    /**
+     * Accessor for date expense attribute.
+     *
+     * @return void
+     */
+    public function getDateExpenseAttribute($value)
+    {
+        if (!strpos(request()->route()->getName(), 'edit') !== false) {
+            return date('F j, Y', strtotime($value));
+        }
+
+        return $value;
+    }
+
+    /**
+     * Local scope for filtering expense by date.
+     *
+     * @param object $query
+     * @param string $filter
+     * @return void
+     */
+    public function scopeFilterByDate($query, $filter = null)
+    {
+        switch($filter) {
+            case "today":
+                $query->whereDate('date_expense', Carbon::now());
+                break;
+            case "yesterday":
+                $query->whereDate('date_expense', Carbon::yesterday());
+                break;
+            case "last7days":
+                $query->whereDate('date_expense', '>=', Carbon::now()->subDays(7));
+                break;
+            case "thismonth":
+                $query->whereMonth('date_expense', Carbon::now()->month)
+                      ->whereYear('date_expense', Carbon::now()->year);
+                break;
+            case "lastmonth":
+                $query->whereMonth('date_expense', Carbon::now()->subMonth(1)->month)
+                      ->whereYear('date_expense', Carbon::now()->subMonth(1)->year);
+                break;
+            case "range":
+                $query->whereDate('date_expense', '>=' , request()->start)
+                      ->whereDate('date_expense', '<=' , request()->end);
+                break;
+            default:
+                $query->whereDate('date_expense', Carbon::now());
+                break;
+        }
+    }
+
+    /**
+     * Register thumbnails media group.
+     *
+     * @return void
+     */
+    public function registerMediaGroups()
+    {
+        $this->addMediaGroup('thumbnails')->performConversions('thumbnail');
+    }
+
+    /**
+     * Get the images of medicine.
+     *
+     * @return void
+     */
+    public function images()
+    {
+        return $this->getMedia('images');
+    }
+
+    /**
+     * Get the thumbnails of medicine.
+     *
+     * @return void
+     */
+    public function thumbnails()
+    {
+        return $this->getMedia('thumbnails');
+    }
+}

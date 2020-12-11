@@ -16,14 +16,37 @@ class Inventory extends Model
      */
     protected $fillable = [
         'purchase_price',
-        'cost_price',
-        'item_price',
         'quantity',
         'trade_type',
         'warehouse',
         'purchase_date',
-        'state'
+        'state',
+        'medicine_id',
+        'user_id'
     ];
+
+    protected $appends = [
+        'brand'
+    ];
+
+    public function getBrandAttribute()
+    {
+        return $this->medicine->brand;
+    }
+
+    /**
+     * Accessor for purchase date attribute.
+     *
+     * @return void
+     */
+    public function getPurchaseDateAttribute($value)
+    {
+        if (!strpos(request()->route()->getName(), 'edit') !== false) {
+            return date('F j, Y', strtotime($value));
+        }
+
+        return $value;
+    }
 
     /**
      * Get the medicine that owns the inventory.
@@ -50,8 +73,88 @@ class Inventory extends Model
      *
      * @return void
      */
-    public function shelves()
+    public function shelves($searchQuery = '')
     {
-        return $this->belongsToMany(Shelve::class)->withTimestamps();
+        return $this->belongsToMany(Shelve::class)->withTimestamps()->where('name', 'LIKE', '%' . $searchQuery . '%');
+    }
+
+    /**
+     * The lots that belongs to inventory.
+     *
+     * @return void
+     */
+    public function lots()
+    {
+        return $this->belongsToMany(Lot::class)->withTimestamps();
+    }
+
+    /**
+     * The waybills that belong to the inventory.
+     *
+     * @return void
+     */
+    public function waybills()
+    {
+        return $this->belongsToMany(Waybill::class)->withTimestamps();
+    }
+
+    /**
+     * Local scope of inventories grouped by medicine.
+     *
+     * @param  $query
+     * @param  string $searchQuery
+     * @return void
+     */
+    public function scopeInventoriesGroupByMedicine($query, $searchQuery)
+    {
+        return $query->select('medicine_id')->selectRaw('sum(quantity) as quantity')
+            ->where(function ($query) use ($searchQuery) {
+                $query->whereQuantity($searchQuery)
+                    ->orWhereHas('medicine', function ($query) use ($searchQuery) {
+                        $query->where('name', 'LIKE', '%' . $searchQuery . '%');
+                    });
+            })->groupBy('medicine_id');
+    }
+
+    /**
+     * Local scope of related inventories of medicine.
+     *
+     * @param  $query
+     * @param  string $searchQuery
+     * @return void
+     */
+    public function scopeRelatedInventoriesOfMedicine($query, $searchQuery)
+    {
+        return $query->where(function ($query) use ($searchQuery) {
+            $query->wherePurchasePrice($searchQuery)
+                ->orWhere('quantity', $searchQuery)
+                ->orWhere('warehouse', $searchQuery)
+                ->orWhereHas('medicine', function ($query) use ($searchQuery) {
+                    $query->where('name', 'LIKE', '%' . $searchQuery . '%');
+                });
+        });
+    }
+
+    /**
+     * Local scope for fetching inventories with medicine name.
+     *
+     * @param  $query
+     * @return void
+     */
+    public function scopeInventoryWithMedicineName($query)
+    {
+        return $query->select('inventories.*')
+            ->join('medicines', 'inventories.medicine_id', 'medicines.id')
+            ->select('inventories.id', 'medicines.name');
+    }
+
+    /**
+     * Get the cart items that own the inventory.
+     *
+     * @return void
+     */
+    public function cartItems()
+    {
+        return $this->belongsToMany(CartItem::class)->withTimestamps();
     }
 }

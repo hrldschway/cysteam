@@ -1,0 +1,181 @@
+@extends('layouts.admin')
+
+@section('title', 'Show Inventory')
+
+@section('content')
+<!--begin::Card-->
+<div class="card card-custom mb-10">
+    <div class="card-header flex-wrap">
+        <div class="card-title">
+            <h3 class="card-label">
+                Inventory Details
+            </h3>
+        </div>
+        <div class="card-toolbar">
+
+            {{-- Edit Button --}}
+            <a href="{{ route('inventories.edit', $inventory->id) }}" class="btn btn-primary font-weight-bolder m-2">
+                <i class="icon-xl la la-pencil" text-success mr-5></i>
+            </a>
+            {{-- Edit Button --}}
+
+            {{-- Delete Button --}}
+            <form class="d-inline" action="{{ route('inventories.destroy', $inventory->id)}}" method="post">
+                @csrf
+                @method('DELETE')
+                <button class="btn btn-danger font-weight-bolder m-2"
+                    type="submit">
+                    <i class="icon-xl la la-trash"></i>
+                </button>
+            </form>
+            {{-- Delete Button --}}
+
+        </div>
+    </div>
+    <div class="card-body">
+        <div class="dataTables_wrapper dt-bootstrap4 no-footer">
+            <div class="row">
+                <div class="col-sm-12">
+                    <!--begin: Datatable-->
+                    <table class="table table-separate table-head-custom table-checkable dataTable no-footer dtr-inline text-left border-bottom">
+                        <tbody>
+                            <tr>
+                                <td style="width: 25%;">
+                                    <span class="text-muted"> Medicine Name:</span>
+                                </td>
+                                <td>
+                                    <a href="{{ route('medicines.show', $inventory->medicine->id) }}">{{ $inventory->medicine->name }}</a>
+                                </td>
+                            </tr>
+
+                            <tr>
+                                <td style="width: 25%;">
+                                    <span class="text-muted"> Brand:</span>
+                                </td>
+                                <td>
+                                    <a href="{{ route('brands.show', $inventory->brand->id) }}">{{ $inventory->brand->name }}</a>
+                                </td>
+                            </tr>
+
+                            <tr>
+                                <td style="width: 25%;">
+                                    <span class="text-muted"> User:</span>
+                                </td>
+                                <td>
+                                    <a href="{{ route('users.show', $inventory->user->id) }}">{{ $inventory->user->name }}</a>
+                                </td>
+                            </tr>
+
+                            <tr>
+                                <td style="width: 25%;">
+                                    <span class="text-muted"> Purchase Price:</span>
+                                </td>
+                                <td>
+                                    {{ $inventory->purchase_price }}
+                                </td>
+                            </tr>
+
+                            <tr>
+                                <td style="width: 25%;">
+                                    <span class="text-muted"> Quantity:</span>
+                                </td>
+                                <td>
+                                    {{ $inventory->quantity }}
+                                </td>
+                            </tr>
+
+                            <tr>
+                                <td style="width: 25%;">
+                                    <span class="text-muted"> Trade Type:</span>
+                                </td>
+                                <td>
+                                    {{ $inventory->trade_type }}
+                                </td>
+                            </tr>
+
+                            <tr>
+                                <td style="width: 25%;">
+                                    <span class="text-muted"> Warehouse:</span>
+                                </td>
+                                <td>
+                                    {{ $inventory->warehouse }}
+                                </td>
+                            </tr>
+
+                            <tr>
+                                <td style="width: 25%;">
+                                    <span class="text-muted"> Purchase Date:</span>
+                                </td>
+                                <td>
+                                    {{ $inventory->purchase_date }}
+                                </td>
+                            </tr>
+
+                            <tr>
+                                <td style="width: 25%;">
+                                    <span class="text-muted"> Inventory State:</span>
+                                </td>
+                                <td>
+                                    {{ $inventory->state }}
+                                </td>
+                            </tr>
+                        </tbody>
+
+                    </table>
+                    <!--end: Datatable-->
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<!--end::Card-->
+
+<div class="row">
+    {{-- Waybills Items Table --}}
+    <div class="col-md-8">
+        <x-items-table 
+            :items="$waybills" 
+            :modelName="'Waybill'" 
+            :columns="['transaction_number', 'carrier', 'shipper', 'consignee']" 
+            :listMode="'single'" 
+            :header="['routeName' => 'inventories.attachWaybillForm', 
+                    'routeParameters' => ['inventory' => $inventory->id], 
+                    'routeText' => 'Attach Waybill']" 
+            :actionLinks="['show', 'destroy']" 
+            :detachParameters="[$inventory->id]"
+        />
+    </div>
+    {{-- Waybills Items Table --}}
+
+    {{-- Lot Items Table --}}
+    <div class="col-md-4">
+        <x-items-table 
+            :items="$lots" 
+            :modelName="'Lot'" 
+            :columns="['lot_number']" 
+            :header="['routeName' => 'inventories.attachLotForm', 
+                    'routeParameters' => ['inventory' => $inventory->id], 
+                    'routeText' => 'Attach Lot']" 
+            :listMode="'single'" 
+            :actionLinks="['show', 'destroy']" 
+            :detachParameters="[$inventory->id]" 
+        />
+    </div>
+    {{-- Lot Items Table --}}
+
+    {{-- Shelve Items Table --}}
+    <div class="col-md-12">
+        <x-items-table 
+            :items="$shelves" 
+            :modelName="'Shelve'" 
+            :columns="['name']" 
+            :header="['routeName' => 'inventories.attachShelveForm', 
+                    'routeParameters' => ['inventory' => $inventory->id], 
+                    'routeText' => 'Attach Shelve']" 
+            :actionLinks="['show', 'destroy']" 
+            :detachParameters="[$inventory->id]" />
+    </div>
+    {{-- Shelve Items Table --}}
+</div>
+
+@endsection

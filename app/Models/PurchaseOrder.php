@@ -1,0 +1,78 @@
+<?php
+
+namespace App\Models;
+
+use App\Enums\PurchaseOrderState;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+
+class PurchaseOrder extends Model
+{
+    use HasFactory;
+
+    /**
+     * Set the fillable columns.
+     *
+     * @var array
+     */
+    protected $fillable = [
+        'name',
+        'description',
+        'state',
+        'purchase_request_id',
+        'supplier_id',
+    ];
+
+    /**
+     * Get all purchase orders.
+     * 
+     * @return void
+     */
+    public function scopePurchaseOrders($query, $state = 'All', $searchQuery = '')
+    {
+        return $query->when(in_array($state, PurchaseOrderState::getValues()), function ($query) use ($state) {
+            $query->whereState($state);
+        })->where(function ($query) use ($searchQuery) {
+            $query->where('name', 'LIKE', '%' . $searchQuery . '%')
+                ->orWhere('description', 'LIKE', '%' . $searchQuery . '%');
+        })->orderBy('state');
+    }
+
+    /**
+     * Get the purchase order items for the purchase order.
+     *
+     * @param  string $searchQuery
+     * @return void
+     */
+    public function purchaseOrderItems($searchQuery = '')
+    {
+        return $this->hasMany(PurchaseOrderItem::class)
+            ->where(function ($query) use ($searchQuery) {
+                $query->where('quantity', 'LIKE', '%' . $searchQuery . '%')
+                    ->orWhere('price', 'LIKE', '%' . $searchQuery . '%')
+                    ->orWhereHas('medicine', function ($query) use ($searchQuery) {
+                        $query->where('name', 'LIKE', '%' . $searchQuery . '%');
+                    });
+            });
+    }
+
+    /**
+     * Get the purchase request that owns the purchase order.
+     * 
+     * @return void
+     */
+    public function purchaseRequest()
+    {
+        return $this->belongsTo(PurchaseRequest::class);
+    }
+
+    /**
+     * Get the supplier that owns the purchase order.
+     * 
+     * @return void
+     */
+    public function supplier()
+    {
+        return $this->belongsTo(Supplier::class);
+    }
+}

@@ -3,13 +3,16 @@
 <head>
     <base href="">
     <meta charset="utf-8" />
-    <title>Metronic | Dashboard</title>
-    <meta name="description" content="Updates and statistics" />
+    <title>{{ env('APP_NAME') }}</title>
+    <meta name="description" content="Pharmacy Retail/Whole Seller POS | Medical Store Chemist Billing Software| Inventory | Business Monitoring" />
     <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no" />
+    <meta name="csrf-token" content="{{ csrf_token() }}" />
 
     <!--begin::Fonts-->
     <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Poppins:300,400,500,600,700" />
     <!--end::Fonts-->
+    <link rel="stylesheet" href="{{ asset('css/main.css') }}">
+    <link rel="stylesheet" href="{{ asset('css/app.css') }}">
 
     <!--begin::Page Vendors Styles(used by this page)-->
     <link href="{{ asset('metronic/plugins/custom/fullcalendar/fullcalendar.bundle.css') }}" rel="stylesheet" type="text/css" />
@@ -30,8 +33,26 @@
     <link href="{{ asset('metronic/css/themes/layout/aside/dark.css') }}" rel="stylesheet" type="text/css" />
     <!--end::Layout Themes-->
 
+    <style>
+        @media print {
+            .no-printme  {
+                display: none;
+            }
+            .printme  {
+                display: block;
+            }
+        }
+    </style>
+
     <link rel="shortcut icon" href="{{ asset('metronic/media/logos/favicon.ico') }}" />
 
+    <script src="{{ asset('js/jquery-3.5.1.min.js') }}"></script>
+    <script src="{{ asset('js/app.js') }}"></script>
+
+    <script src="{{ asset('js/alpine.min.js') }}" defer></script>
+
+
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
 </head>
 <!--end::Head-->
 
@@ -45,35 +66,49 @@
         <!--begin::Page-->
         <div class="d-flex flex-row flex-column-fluid page">
             @include('layouts.base.side_navigation')
-    
+
             <!--begin::Wrapper-->
             <div class="d-flex flex-column flex-row-fluid wrapper" id="kt_wrapper">
                 <!--begin::Content-->
-                <div class="content  d-flex flex-column flex-column-fluid" id="kt_content">
+                <div class="content d-flex flex-column flex-column-fluid" id="kt_content">
                     @include('layouts.base.top_header')
                     @yield('header')
-                    <!-- Display the status session message. -->
-                    @if(session()->has('status'))
-                        <!-- Status alert -->
-                        <div class="alert alert-success alert-styled-left alert-dismissible">
-                            <button type="button" class="close" data-dismiss="alert"><span>&times;</span></button>
-                            {{ session()->get('status') }}
-                        </div>
-                        <!-- Status alert -->
-                    @endif
-                    <!-- Display the status session message. -->
 
-                    <!-- Display the info status message. -->
-                    @if(session()->has('info'))
-                        <!-- Info alert -->
-                        <div class="alert alert-info alert-styled-left alert-dismissible">
-                            <button type="button" class="close" data-dismiss="alert"><span>&times;</span></button>
-                            {{ session()->get('info') }}
-                        </div>
-                        <!-- Info alert -->
-                    @endif
-                    <!-- Display the info status message. -->
-                    @yield('content')
+                    <div class="container">
+                        <!-- Display the status session message. -->
+                        @if(session()->has('status'))
+                            <!-- Status alert -->
+                            <div class="alert alert-success alert-styled-left alert-dismissible">
+                                <button type="button" class="close" data-dismiss="alert"><span>&times;</span></button>
+                                {{ session()->get('status') }}
+                            </div>
+                            <!-- Status alert -->
+                        @endif
+                        <!-- Display the status session message. -->
+
+                        <!-- Display the info status message. -->
+                        @if(session()->has('info'))
+                            <!-- Info alert -->
+                            <div class="alert alert-info alert-styled-left alert-dismissible">
+                                <button type="button" class="close" data-dismiss="alert"><span>&times;</span></button>
+                                {{ session()->get('info') }}
+                            </div>
+                            <!-- Info alert -->
+                        @endif
+
+                        <!-- Display the info status message. -->
+                        @if(session()->has('error'))
+                            <!-- Info alert -->
+                            <div class="alert alert-danger alert-styled-left alert-dismissible">
+                                <button type="button" class="close" data-dismiss="alert"><span>&times;</span></button>
+                                {{ session()->get('error') }}
+                            </div>
+                            <!-- Info alert -->
+                        @endif
+
+                        <!-- Display the info status message. -->
+                        @yield('content')
+                    </div>
                 </div>
                 <!--end::Content-->
                 @include('layouts.base.footer')
@@ -84,10 +119,6 @@
     </div>
     <!--end::Main-->
 
-
-    <script>
-        var HOST_URL = "https://preview.keenthemes.com/metronic/theme/html/tools/preview";
-    </script>
     <!--begin::Global Config(global config for global JS scripts)-->
     <script>
         var KTAppSettings = {
@@ -150,7 +181,7 @@
         };
     </script>
     <!--end::Global Config-->
-    
+
     <!--begin::Global Theme Bundle(used by all pages)-->
     <script src="{{ asset('metronic/plugins/global/plugins.bundle.js') }}"></script>
     <script src="{{ asset('metronic/plugins/custom/prismjs/prismjs.bundle.js') }}"></script>
@@ -162,8 +193,12 @@
     <!--end::Page Vendors-->
 
     <!--begin::Page Scripts(used by this page)-->
-    <script src="{{ asset('metronic/js/pages/widgets.js') }}"></script>
+    {{-- <script src="{{ asset('metronic/js/pages/widgets.js') }}"></script> --}}
     <!--end::Page Scripts-->
+
+    <script src="{{ asset('js/Chart.min.js') }}" defer></script>
+    @yield('scripts')
+    @yield('script1')
 </body>
 <!--end::Body-->
 

@@ -1,0 +1,48 @@
+<?php
+
+namespace App\Http\Requests;
+
+use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Contracts\Validation\Validator;
+use Illuminate\Validation\ValidationException;
+
+class CustomerRequest extends FormRequest
+{
+    /**
+     * Get the validation rules that apply to the request.
+     *
+     * @return array
+     */
+    public function rules()
+    {
+        return [
+            'personnel_name' => ['bail', 'required'],
+            'company' => ['bail', 'required'],
+            'details' => ['bail', 'nullable'],
+            'address' => ['bail', 'nullable'],
+            'contact_number' => ['bail', 'required'],
+            'email' => ['bail', 'nullable'],
+            'tin' => ['bail', 'required'],
+            'mode_of_payment' => ['bail', 'required'],
+            'credit_limit' => ['bail', 'nullable', 'numeric'],
+            'municipality_id' => ['bail', 'nullable', 'exists:municipalities,id']
+        ];
+    }
+
+    /**
+     * Handle a failed validation attempt.
+     *
+     * @param  \Illuminate\Contracts\Validation\Validator  $validator
+     * @return void
+     *
+     * @throws \Illuminate\Validation\ValidationException
+     */
+    protected function failedValidation(Validator $validator)
+    {
+        $this->session()->keep(['from']);
+
+        throw (new ValidationException($validator))
+                    ->errorBag($this->errorBag)
+                    ->redirectTo($this->getRedirectUrl());
+    }
+}

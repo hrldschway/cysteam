@@ -1,7 +1,7 @@
 <x-guest-layout>
     <x-jet-authentication-card>
         <x-slot name="logo">
-            <x-jet-authentication-card-logo />
+            <img src="{{ env('APP_LOGO') }}" style="height: 80px"alt="">
         </x-slot>
 
         <x-jet-validation-errors class="mb-4" />

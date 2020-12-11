@@ -1,0 +1,292 @@
+$(function () {
+    toastr.options = {
+        "closeButton": false,
+        "debug": false,
+        "newestOnTop": false,
+        "progressBar": false,
+        "positionClass": "toast-top-right",
+        "preventDuplicates": false,
+        "onclick": null,
+        "showDuration": "300",
+        "hideDuration": "1000",
+        "timeOut": "5000",
+        "extendedTimeOut": "1000",
+        "showEasing": "swing",
+        "hideEasing": "linear",
+        "showMethod": "fadeIn",
+        "hideMethod": "fadeOut"
+    };
+
+    $('.jquery-select2-customer').select2({
+        placeholder: 'Select a customer',
+        allowClear: true
+    });
+
+    $('.jquery-select2-customer').on('select2:select', function (e) {
+        addCutomer(1);
+    });
+
+    $('.jquery-select2-customer').on('select2:clear', function (e) {
+        addCutomer(0);
+    });
+
+    $(document).on('change', '#paymentType', function () {
+        if ($(this).val() == "Credit" || $(this).val() == "Trucking") {
+            $('.cash-form-wrapper').hide();
+        }else{
+            $('.cash-form-wrapper').show();
+        }
+    });
+
+    // AJAX
+    $.ajaxSetup({
+        headers: {
+            'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+        }
+    });
+
+    $(document).on('click', '.jquery-cart-qty-decrease', function () {
+        var qty = $(this).parents('.qty-wrapper').find('.jquery-qty-input').val();
+
+        if (qty <= 0) {
+            return;
+        }
+
+        qty = qty - 1;
+
+        $(this).parents('.qty-wrapper').find('.jquery-qty-input').val(qty);
+
+        addToCart($(this), qty, 'decrease');
+    });
+
+    $(document).on('click', '.jquery-cart-qty-increase', function () {
+        var qty = $(this).parents('.qty-wrapper').find('.jquery-qty-input').val();
+
+        qty++;
+
+        $(this).parents('.qty-wrapper').find('.jquery-qty-input').val(qty);
+
+        addToCart($(this), qty, 'increase');
+    });
+
+    $(document).on('keyup', '.jquery-qty-input', function () {
+        var __this = $(this);
+        setTimeout(function(){
+            var qty = __this.val();
+            addToCart(__this, qty, 'manual');
+        }, 1000);
+
+    });
+
+    $(document).on('keyup', '.jquery-discount', function () {
+        setTimeout(function(){
+            discount();
+        }, 1500);
+    });
+
+    $(document).on('keyup', '.jquery-cash', function () {
+        var total_payable = parseFloat($('.jquery-payable').text());
+        var cash = parseFloat($('#cash').val());
+
+        if (cash) {
+            var change = parseFloat(cash - total_payable).toFixed(2);
+            console.log('change', change);
+            $('.jquery-change').html(change);
+        }else{
+            $('.jquery-change').html('00.00');
+        }
+
+    });
+
+    $(document).on('click', '.jquery-cart-item-remove', function () {
+        cartItemRemove($(this));
+    });
+
+    $(document).on('click', '.jquery-open-checkout-modal', function () {
+        getCart($(this));
+    });
+    $(document).on('click', '.jquery-checkout', function () {
+        checkout($(this));
+    });
+
+    $(document).on('click', '.jquery-add-to-cart', function (event) {
+        event.preventDefault();
+
+        addToCart($(this), 1, 'increase');
+    });
+});
+
+function getCart(__this)
+{
+    $.getJSON( __this.data('route'), function(data) {
+        $('.jquery-payable').html(data.payable);
+    })
+    .done(function() {
+        console.log( "second success" );
+    })
+    .fail(function() {
+        console.log( "error" );
+    })
+    .always(function() {
+        console.log( "complete" );
+    });
+}
+
+function checkout(__this)
+{
+    if ($('#paymentType').val() == "Credit") {
+        $('#cash').val('');
+        if ($('.jquery-select2-customer').val().length <= 0) {
+            Swal.fire('Please add customer to this basket.');
+            return;
+        }
+    }
+
+    if ($('#paymentType').val() == "Cash") {
+        if (parseFloat($('.jquery-payable').text()) > parseFloat($('#cash').val()) || $('#cash').val().length <= 0) {
+            Swal.fire('Cash must greater than or equal to payable.');
+            return;
+        }
+    }
+
+    setTimeout(function(){
+        $.ajax({
+            url: __this.data('route'),
+            type: 'POST',
+            data: {
+                payment_type: $('#paymentType').val(),
+                cash: $('#cash').val()
+            },
+            beforeSend: function(){
+                __this.html('<i class="spinner-border spinner-border-sm mr-2"></i>').prop( "disabled", true );
+            },
+            success:function(data) {
+                $('#cash').val('');
+                window.location.href = '/reports/cart/' + data.cartId + '/receipt-detail';
+            },
+            complete:function(){
+                __this.html('Checkout').prop( "disabled", false );
+            },
+            error: function (error) {
+                Swal.fire('Something went wrong. Please try again or contact your system administrator.');
+            },
+        });
+    }, 300);
+}
+
+function addToCart(__this, qty, state)
+{
+    $.ajax({
+        url: '/cart/' + $('.jquery-cart-id').val() + '/medicine/' + __this.data('medicine'),
+        type: 'POST',
+        data: {
+            qty: qty,
+            state: state
+        },
+        beforeSend: function(){
+            __this.html('<i class="spinner-border spinner-border-sm mr-2"></i>').prop( "disabled", true );
+        },
+        success:function(html) {
+            $('.basket-wrapper').html(html);
+            $('.jquery-select2-customer').select2({
+                placeholder: 'Select a customer',
+                allowClear: true
+            });
+        },
+        complete:function(){
+            __this.html('<i class="ki ki-plus icon-xs"></i> Cart').prop( "disabled", false );
+        },
+        error: function (error) {
+            console.log('this is the error', error);
+        },
+    });
+}
+
+function addCutomer(attach)
+{
+    if ($('.jquery-cart-id').val().length <= 0) {
+        return;
+    }
+
+    $.ajax({
+        url: '/cart/' + $('.jquery-cart-id').val() + '/customer/' + $('.jquery-select2-customer').val(),
+        type: 'POST',
+        data: {
+            attach: attach
+        },
+        success:function() {
+            toastr.success("Customer has been attached to this basket.");
+        },
+        error: function (error) {
+            toastr.remove();
+            toastr.error("Something went wrong. Please try again.");
+        },
+    });
+}
+
+function cartItemRemove(__this)
+{
+    var tempHtml = "";
+    $.ajax({
+        url: '/cart/cartItem/' + __this.parents('.item-wrapper').data('cartitem'),
+        type: 'DELETE',
+        beforeSend: function(){
+            tempHtml = __this.html();
+            __this.html('<i class="spinner-border spinner-border-sm mr-2"></i>').prop( "disabled", true );
+        },
+        success:function() {
+            toastr.success(__this.parents('.item-wrapper').find('.jquery-product-name').text() + ' is removed from the basket.');
+        },
+        complete:function(){
+            basket();
+        },
+        error: function (error) {
+            toastr.error("Something went wrong. Please try again.");
+        },
+    });
+}
+
+function basket()
+{
+    var customer_id = $('.jquery-select2-customer').val().length > 0 ? $('.jquery-select2-customer').val() : null;
+    $.ajax({
+        url: '/cart/basket',
+        type: 'POST',
+        data: {
+            cart_id: $('.jquery-cart-id').val()
+        },
+        success:function(html) {
+            $('.basket-wrapper').html(html);
+            $('.jquery-select2-customer').select2({
+                placeholder: 'Select a customer',
+                allowClear: true
+            });
+        },
+        error: function (error) {
+            console.log('this is the error', error);
+        },
+    });
+}
+
+function discount()
+{
+    if ($('.jquery-cart-id').val().length <= 0) {
+        return;
+    }
+
+    $.ajax({
+        url: '/cart/' + $('.jquery-cart-id').val() + '/discount',
+        type: 'POST',
+        data: {
+            discount: $('.jquery-discount').val()
+        },
+        success:function(html) {
+            toastr.remove();
+            toastr.success("Discount has been added to this basket.");
+        },
+        error: function (error) {
+            toastr.remove();
+            toastr.error("Something went wrong. Please make sure your discount value is valid");
+        },
+    });
+}

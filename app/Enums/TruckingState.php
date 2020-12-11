@@ -1,0 +1,15 @@
+<?php
+
+namespace App\Enums;
+
+use BenSampo\Enum\Enum;
+
+/**
+ * @method static static IN_PROGRESS()
+ * @method static static COMPLETED()
+ */
+final class TruckingState extends Enum
+{
+    const IN_PROGRESS = 'In Progress';
+    const COMPLETED = 'Completed';
+}

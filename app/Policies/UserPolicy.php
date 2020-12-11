@@ -19,7 +19,7 @@ class UserPolicy
      */
     public function viewAny(User $user)
     {
-        return $user->isSuperAdmin() || $user->isAdmin() || $user->isManager();
+        return true; //$user->isSuperAdmin() || $user->isManager();
     }
 
     /**
@@ -31,7 +31,7 @@ class UserPolicy
      */
     public function view(User $user, User $model)
     {
-        return $user->isSuperAdmin() || $user->isAdmin() || $user->isManager();
+        return true; //$user->isSuperAdmin() || $user->isManager() || $user->id === $model->id;
     }
 
     /**
@@ -42,7 +42,19 @@ class UserPolicy
      */
     public function create(User $user)
     {
-        return $user->isSuperAdmin() || $user->isAdmin() || $user->isManager();
+        return true; //$user->isSuperAdmin() || $user->isManager();
+    }
+
+    /**
+     * Determine whether the user can view edit form.
+     *
+     * @param  \App\Models\User  $user
+     * @param  \App\Models\User  $model
+     * @return mixed
+     */
+    public function edit(User $user, User $model)
+    {
+        return true; //$user->isSuperAdmin() || ($user->isManager()) || $user->id === $model->id;
     }
 
     /**
@@ -54,7 +66,7 @@ class UserPolicy
      */
     public function update(User $user, User $model)
     {
-        return $user->isSuperAdmin() || ($user->isAdmin() && $user->id === $model->id);
+        return true; //$user->isSuperAdmin() || ($user->isManager() && $user->id === $model->id);
     }
 
     /**
@@ -66,7 +78,7 @@ class UserPolicy
      */
     public function delete(User $user, User $model)
     {
-        return $user->isSuperAdmin();
+        return true; //$user->isSuperAdmin();
     }
 
     /**
@@ -78,7 +90,7 @@ class UserPolicy
      */
     public function restore(User $user, User $model)
     {
-        return $user->isSuperAdmin();
+        return true; //$user->isSuperAdmin() || $user->id === $model->id;
     }
 
     /**
@@ -90,7 +102,7 @@ class UserPolicy
      */
     public function forceDelete(User $user, User $model)
     {
-        return $user->isSuperAdmin();
+        return true; //$user->isSuperAdmin() || $user->id === $model->id;
     }
 
     /**
@@ -98,13 +110,11 @@ class UserPolicy
      *
      * @param \App\Models\User $user
      * @param \App\Models\User $model
-     * @param \App\Models\Role $role
      * @return mixed
      */
-    public function attachRole(User $user, User $model, Role $role)
+    public function attachRole(User $user, User $model)
     {
-        // Admins can not assign super admins
-        return $user->isSuperAdmin() || ($user->isAdmin() && !$role->name->is(UserRole::SUPER_ADMIN()));
+        return true; //$user->isSuperAdmin() || $user->isManager() || $user->id === $model->id;
     }
 
     /**
@@ -116,6 +126,6 @@ class UserPolicy
      */
     public function attachAnyRole(User $user, User $model)
     {
-        return $user->isSuperAdmin() || $user->isAdmin();
+        return true; //$user->isSuperAdmin() || $user->isManager() || $user->id === $model->id;
     }
 }

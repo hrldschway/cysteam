@@ -1,0 +1,71 @@
+<?php
+
+namespace App\Traits;
+
+use App\Enums\CartPaymentType;
+use App\Enums\CartState;
+use App\Models\Cart;
+use Illuminate\Http\Request;
+
+trait ComputeSaleTrait {
+
+    public function computeSales(Request $request, Cart $cart) {
+        $vatableSales = 0;
+        $vatAmount = 0;
+        $totalSales = 0;
+        $vatableSales = 0;
+        $costOfSales = 0;
+        $grossProfit = 0;
+
+        foreach($cart->cartItems as $cartItem) {
+            $cartItemVatableSales = 0;
+            $cartItemTotalSales = 0;
+            $cartItemCostOfSales = 0;
+
+            foreach($cartItem->inventories as $inventory) {
+                $cartItemVatableSales += ($inventory->pivot->quantity * $inventory->medicine->item_price);
+                $cartItemCostOfSales += ($inventory->pivot->quantity * $inventory->purchase_price);
+                $cartItem->cost = $inventory->purchase_price;
+            }
+
+            $cartItemTotalSales += $cartItemVatableSales;
+            $cartItemGrossProfit = $cartItemVatableSales - $cartItemCostOfSales;
+
+            $vatableSales += $cartItemVatableSales;
+            $costOfSales += $cartItemCostOfSales;
+            $grossProfit += $cartItemGrossProfit;
+
+            $cartItem->gross_profit = $cartItemGrossProfit;
+            $cartItem->cost_of_sales = $cartItemCostOfSales;
+            $cartItem->save();
+        }
+
+        $totalSales = $vatableSales;
+
+        if (env('VATABLE', 1) == 1) {
+            $vatAmount = $vatableSales * 0.12;
+            $totalSales = $vatableSales + $vatAmount;
+        }
+
+        $netAmount = $vatableSales - $cart->discount ?? 0;
+
+        if(!empty($request->cash)) {
+            $cart->cash = $request->cash ?? 0;
+            $cart->change = ($request->cash - $totalSales) ?? 0;
+        }
+
+        $cart->payment_type = ($request->payment_type) ? $request->payment_type : $cart->payment_type;
+        $cart->is_paid = ($request->payment_type == CartPaymentType::CASH()) ? true : false;
+        $cart->reference_number = $this->referenceNumber($cart->id);
+        $cart->state = CartState::COMPLETED;
+        $cart->vatable_sales = $vatableSales;
+        $cart->vat_amount = $vatAmount;
+        $cart->total_sales = $totalSales;
+        $cart->gross_profit = $grossProfit;
+        $cart->cost_of_sales = $costOfSales;
+        $cart->net_amount = $netAmount;
+        $cart->customer_id = $cart->customer_id ?? 1; // Default id if no customer attached to cart
+        $cart->save();
+    }
+
+}

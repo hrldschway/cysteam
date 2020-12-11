@@ -12,7 +12,7 @@ use BenSampo\Enum\Enum;
  */
 final class InventoryState extends Enum
 {
-    const DRAFT =                "Draft";
-    const PUBLISHED =            "Published";
-    const EXPIRED =              "Expired";
+    const DRAFT     = "Draft";
+    const PUBLISHED = "Published";
+    const EXPIRED   = "Expired";
 }

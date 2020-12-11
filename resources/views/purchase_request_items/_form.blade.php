@@ -1,0 +1,78 @@
+{{-- Medicine --}}
+<div class="form-group row">
+    <label for="medicine_id" class="col-md-4 col-form-label text-md-right">Medicine:</label>
+
+    <div class="col-md-6">
+        <select name="medicine_id" class="form-control @error('medicine_id') is-invalid @enderror" id="medicine">
+            @foreach ($medicines as $medicine)
+                <option value="{{ $medicine->id }}" 
+                    {{ isset($purchaseRequestItem) && $purchaseRequestItem->medicine_id == $medicine->id ? 'selected' : null }}
+                >
+                    {{ ucwords($medicine->name) }}
+                </option>
+            @endforeach
+        </select>
+
+        @error('medicine_id')
+            <span class="invalid-feedback" role="alert">
+                <strong>{{ $message }}</strong>
+            </span>
+        @enderror
+    </div>
+</div>
+{{-- Medicine --}}
+
+@include('purchase_request_items._suppliers')
+
+{{-- Quantity --}}
+<div class="form-group row">
+    <label for="quantity" class="col-md-4 col-form-label text-md-right">Quantity:</label>
+
+    <div class="col-md-6">
+        <input id="quantity" type="text" class="form-control @error('quantity') is-invalid @enderror" name="quantity" value="{{ old('quantity', $purchaseRequestItem->quantity ?? null) }}" placeholder="Enter the quantity." required>
+
+        @error('quantity')
+            <span class="invalid-feedback mr-2" role="alert">
+                <strong>{{ $message }}</strong>
+            </span>
+        @enderror
+    </div>
+</div>
+{{-- Quantity --}}
+
+{{-- Todo: Move to js file next week. --}}
+<script>
+
+    $("#medicine").change(function() {
+        let medicine = $("#medicine option:selected").val();
+
+        fetch_data(medicine);
+    })
+
+    fetch_data();
+
+    $(document).on('change', '#supplier', function() {
+        console.log('changed supplier');
+        setTimeout(function() {
+            $('#price').val($('#supplier option:selected').text().trim().split(" ").pop().replace(',', ''));
+        }, 100);
+    });
+
+    function fetch_data(medicine = 1) {
+
+        $.ajax({
+            url:"{{ route('supplierItems.filterSuppliers') }}",
+            method:"GET",
+            data:{
+                medicine, medicine
+            },
+            success:function(data) {
+                $('#suppliers').html(data);
+
+                setTimeout(function() {
+                    $('#price').val($('#supplier option:selected').text().trim().split(" ").pop().replace(',', ''));
+                }, 100);
+            }
+        })
+    }
+</script>
