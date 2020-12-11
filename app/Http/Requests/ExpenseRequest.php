@@ -2,6 +2,8 @@
 
 namespace App\Http\Requests;
 
+use App\Enums\ExpenseCategory;
+use BenSampo\Enum\Rules\EnumValue;
 use Illuminate\Foundation\Http\FormRequest;
 
 class ExpenseRequest extends FormRequest
@@ -28,7 +30,11 @@ class ExpenseRequest extends FormRequest
             'operating_expense' => ['required'],
             'payee' => ['required'],
             'amount' => ['required', 'numeric'],
-            'date_expense' => ['required', 'date']
+            'date_expense' => ['required', 'date'],
+            'expense_category' => [
+                'required', 
+                new EnumValue(ExpenseCategory::class)
+            ]
         ];
     }
 }
