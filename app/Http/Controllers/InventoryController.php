@@ -52,10 +52,13 @@ class InventoryController extends Controller
     /**
      * Show the form for creating a new resource.
      *
+     * @param  \Illuminate\Http\Request  $request
      * @return \Illuminate\Http\Response
      */
-    public function create()
+    public function create(Request $request)
     {
+        $request->session()->keep(['from', 'fromModelId']);
+
         $medicines = Medicine::whereHas('brand')->get();
 
         $inventoryStates = InventoryState::getValues();
@@ -77,11 +80,17 @@ class InventoryController extends Controller
      */
     public function store(InventoryRequest $request)
     {
+        $from = $request->session()->get('from');
+
+        $fromModelId = $request->session()->get('fromModelId');
+
         $inventory = new Inventory($request->validated());
 
         $inventory->user()->associate($request->user())->save();
 
-        return redirect()->route('inventories.show', $inventory->id)->withStatus('Inventory was created!');
+        return $from
+            ? redirect()->route($from, $fromModelId)->withStatus('Inventory was attached!')
+            : redirect()->route('inventories.show', $inventory->id)->withStatus('Inventory was created!');
     }
 
     /**
