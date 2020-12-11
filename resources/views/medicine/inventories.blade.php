@@ -4,7 +4,7 @@
             <h3 class="card-label">Inventories</h3>
         </div>
         <div class="card-toolbar">
-            <a href="{{ route('inventories.create', [session()->put('active', $medicine->id)]) }}" class="btn btn-primary font-weight-bolder">
+            <a href="{{ route('inventories.create', [Session::flash('from', request()->route()->getName()), Session::flash('fromModelId', $medicine->id)]) }}" class="btn btn-primary font-weight-bolder">
                 <i class="icon-xl la la-plus" text-success mr-5></i> Add Inventory
             </a>
         </div>

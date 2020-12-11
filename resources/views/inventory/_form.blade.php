@@ -1,17 +1,19 @@
 {{-- Medicine --}}
 <div class="form-group row">
     <label for="medicine" class="col-md-4 col-form-label text-md-right">Medicine:</label>
-
-    <div class="col-md-6 d-inline">
-        <select name="medicine_id" class="form-control jquery-select2-customer" id="medicine_id" @if(request()->segment(3)) {{ 'disabled' }} @endif>
+    @foreach($errors->all() as $error)
+        {{ dump($error) }}
+    @endforeach
+    <div class="col-md-6">
+        <select name="medicine_id" class="form-control jquery-select2-customer" id="medicine_id" @if(Session::has('fromModelId')) {{ 'disabled' }} @endif>
             @forelse ($medicines as $medicine)
-                @if(request()->segment(3))
-                    <option value="{{ $medicine->id }}" {{ request()->segment(3) == $medicine->id ? 'selected' : null }}>
+                @if(Session::has('fromModelId'))
+                    <option value="{{ $medicine->id }}" {{ Session::get('fromModelId') == $medicine->id ? 'selected' : null }}>
                         {{ ucwords($medicine->name) }}
                     </option>
                     @continue
                 @endif
-                <option value="{{ $medicine->id }}" {{ (isset($supplierItem) && $supplierItem->medicine_id == $medicine->id ? 'selected' : null) }}>
+                <option value="{{ $medicine->id }}" {{ (isset($inventory) && $inventory->medicine_id == $medicine->id ? 'selected' : null) }}>
                     {{ ucwords($medicine->name) }} - ({{ $medicine->brand->name }})
                 </option>
             @empty
@@ -19,8 +21,8 @@
             @endforelse
         </select>
 
-        @if(request()->segment(3))
-            <input type="hidden" value="{{ request()->segment(3) }}" name="medicine_id">
+        @if(Session::has('fromModelId'))
+            <input type="hidden" name="medicine_id" value="{{ Session::get('fromModelId') }}">
         @endif
 
         @error('medicine_id')
@@ -30,9 +32,11 @@
          @enderror
     </div>
 
-    <a href="{{ route('medicines.create', ['from' => url()->current()]) }}" class="btn-sm btn-light font-weight-bolder">
-        <i class="icon-xl la la-plus"></i>
-    </a>
+    @if(!Session::has('fromModelId'))
+        <a href="{{ route('medicines.create', ['from' => url()->current()]) }}" class="btn-sm btn-light font-weight-bolder">
+            <i class="icon-xl la la-plus"></i>
+        </a>
+    @endif
 </div>
 {{-- Medicine --}}
 
