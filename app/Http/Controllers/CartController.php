@@ -29,14 +29,9 @@ class CartController extends Controller
      */
     public function index(Request $request)
     {
-        // TODO: need to fix the label
-        $label = ucwords(str_replace('-', ' ', $request->label));
-
-        $label = Label::all();
-
         $search = $request->search;
         
-        $medicines = Medicine::hasInventoryQuantity()->searchMedicines($request->search, $label)->paginate(15);
+        $medicines = Medicine::hasInventoryQuantity()->searchMedicines($request->search)->paginate(15);
 
         $customers = Customer::all();
 
@@ -48,7 +43,7 @@ class CartController extends Controller
                     ->where('id', '<>', $cart['id'])
                     ->get();
 
-        return view('cart.index', compact('medicines', 'cart', 'customers', 'label', 'draftCarts', 'search'));
+        return view('cart.index', compact('medicines', 'cart', 'customers','draftCarts', 'search'));
     }
 
     /**

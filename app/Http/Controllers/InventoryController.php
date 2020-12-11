@@ -88,6 +88,21 @@ class InventoryController extends Controller
 
         $inventory->user()->associate($request->user())->save();
 
+        if ($request->lot_number && $request->lot_expiration_date) {
+            
+            $lot = Lot::where('lot_number', $request->lot_number)->first();
+
+            if (!$lot) {
+                $lot = new Lot();
+                $lot->lot_number = $request->lot_number;
+                $lot->expiration_date = $request->lot_expiration_date;
+    
+                $lot->save();
+            }
+
+            $lot->inventories()->attach($inventory);
+        }
+
         return $from
             ? redirect()->route($from, $fromModelId)->withStatus('Inventory was attached!')
             : redirect()->route('inventories.show', $inventory->id)->withStatus('Inventory was created!');

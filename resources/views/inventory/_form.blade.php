@@ -61,7 +61,7 @@
     <label for="quantity" class="col-md-4 col-form-label text-md-right">Quantity:</label>
 
     <div class="col-md-6">
-        <input id="quantity" type="text" class="form-control @error('quantity') is-invalid @enderror" name="quantity" value="{{ old('quantity', $inventory->quantity ?? null) }}" placeholder="Quantity" required autofocus>
+        <input id="quantity" type="number" class="form-control @error('quantity') is-invalid @enderror" name="quantity" value="{{ old('quantity', $inventory->quantity ?? null) }}" placeholder="Quantity" required autofocus>
 
         @error('quantity')
             <span class="invalid-feedback" role="alert">
@@ -127,6 +127,38 @@
     </div>
 </div>
 {{-- Purchase Date --}}
+
+{{-- Lot number --}}
+<div class="form-group row">
+    <label for="lot_number" class="col-md-4 col-form-label text-md-right">Lot Number:</label>
+
+    <div class="col-md-6">
+        <input id="lot_number" type="text" class="form-control @error('lot_number') is-invalid @enderror" name="lot_number" value="" placeholder="Lot Number" autofocus>
+
+        @error('lot_number')
+            <span class="invalid-feedback" role="alert">
+                <strong>{{ $message }}</strong>
+            </span>
+         @enderror
+    </div>
+</div>
+{{-- Lot number --}}
+
+{{-- Lot expiration date --}}
+<div class="form-group row">
+    <label for="quantity" class="col-md-4 col-form-label text-md-right">Lot Expiration Date:</label>
+
+    <div class="col-md-6">
+        <input id="lot_expiration_date" type="date" class="form-control @error('lot_expiration_date') is-invalid @enderror" name="lot_expiration_date" value="" placeholder="Lot Expiration Date:" autofocus>
+
+        @error('lot_expiration_date')
+            <span class="invalid-feedback" role="alert">
+                <strong>{{ $message }}</strong>
+            </span>
+         @enderror
+    </div>
+</div>
+{{-- Lot expiration date --}}
 
 {{-- Inventory State --}}
 <div class="form-group row">
