@@ -291,7 +291,7 @@ class InventoryController extends Controller
      */
     public function valuation()
     {
-        $medicines = Medicine::whereHas('inventories')->get();
+        $medicines = Medicine::whereHas('inventories')->paginate(15);
 
         $inventories = Inventory::all();
 

@@ -160,6 +160,11 @@
 
                     </table>
                     <!--end: Datatable-->
+                    @if(method_exists($medicines, 'links'))
+                        <div class="d-flex justify-content-center">
+                            {{ $medicines->links() }}
+                        </div>
+                    @endif
                 </div>
             </div>
         </div>
