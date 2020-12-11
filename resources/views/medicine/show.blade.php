@@ -147,13 +147,13 @@
 {{-- Items Table --}}
 
 <div class="row">
-    <div class="col-4">
+    <div class="col-sm-4 table-responsive">
         <x-items-table :items="$labels" :modelName="'Label'" :columns="['name']" :header="['routeText' => 'Attach Label', 'routeName' => 'medicines.attachLabelForm', 'routeParameters' => $medicine->id]" :actionLinks="['show', 'destroy']" :detachParameters="[$medicine->id]" />
     </div>
-    <div class="col-4">
+    <div class="col-sm-4 table-responsive">
         <x-items-table :items="$suppliers" :modelName="'Supplier'" :columns="['name']" :header="['routeText' => 'Attach Supplier', 'routeName' => 'medicines.attachSupplierForm', 'routeParameters' => $medicine->id]" :actionLinks="['show', 'destroy']" :detachParameters="[$medicine->id]"/>
     </div>
-    <div class="col-4">
+    <div class="col-sm-4 table-responsive">
         <x-items-table :items="$manufacturers" :modelName="'Manufacturer'" :columns="['name']" :header="['routeText' => 'Attach Manufacturer', 'routeName' => 'medicines.attachManufacturerForm', 'routeParameters' => $medicine->id]" :actionLinks="['show', 'destroy']" :detachParameters="[$medicine->id]"/>
     </div>
 </div>
