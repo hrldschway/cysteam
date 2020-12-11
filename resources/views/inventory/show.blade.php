@@ -50,6 +50,15 @@
 
                             <tr>
                                 <td style="width: 25%;">
+                                    <span class="text-muted"> Brand:</span>
+                                </td>
+                                <td>
+                                    <a href="{{ route('brands.show', $inventory->brand->id) }}">{{ $inventory->brand->name }}</a>
+                                </td>
+                            </tr>
+
+                            <tr>
+                                <td style="width: 25%;">
                                     <span class="text-muted"> User:</span>
                                 </td>
                                 <td>

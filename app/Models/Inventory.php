@@ -25,6 +25,15 @@ class Inventory extends Model
         'user_id'
     ];
 
+    protected $appends = [
+        'brand'
+    ];
+
+    public function getBrandAttribute()
+    {
+        return $this->medicine->brand;
+    }
+
     /**
      * Accessor for purchase date attribute.
      *
