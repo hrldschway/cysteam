@@ -18,6 +18,26 @@
 </div>
 {{-- User --}}
 
+{{-- Expense Category --}}
+<div class="form-group row">
+    <label for="expense_category" class="col-md-4 col-form-label text-md-right">Expense Category:</label>
+
+    <div class="col-md-6">
+        <select name="expense_category" class="form-control" id="expense_category">
+            @foreach ($expenseCategories as $expenseCategory)
+                <option value="{{ $expenseCategory }}" {{ (isset($expense) && $expense->expense_category == $expenseCategory ? 'selected' : null) }}>{{ ucwords($expenseCategory) }}</option>
+            @endforeach
+        </select>
+
+        @error('expense_category')
+            <span class="invalid-feedback" role="alert">
+                <strong>{{ $message }}</strong>
+            </span>
+         @enderror
+    </div>
+</div>
+{{-- Expense Category --}}
+
 {{-- Operating Expense --}}
 <div class="form-group row">
     <label for="operating_expense" class="col-md-4 col-form-label text-md-right">Operating Expense:</label>
