@@ -30,7 +30,7 @@ class Waybill extends Model
 
     /**
      * Accessor for shipped_date attribute.
-     * 
+     *
      * @return void
      */
     public function getShippedDateAttribute($value)
@@ -44,7 +44,7 @@ class Waybill extends Model
 
     /**
      * Accessor for received_date attribute.
-     * 
+     *
      * @return void
      */
     public function getReceivedDateAttribute($value)
@@ -85,7 +85,7 @@ class Waybill extends Model
 
     /**
      * Local scope for searching waybills.
-     * 
+     *
      * @var $query
      * @var string $searchQuery
      */
@@ -102,8 +102,33 @@ class Waybill extends Model
         });
     }
 
-    public function medias()
+    /**
+     * Register thumbnails media group.
+     *
+     * @return void
+     */
+    public function registerMediaGroups()
     {
-        return $this->morphToMany(Media::class, 'mediable');
+        $this->addMediaGroup('thumbnails')->performConversions('thumbnail');
+    }
+
+    /**
+     * Get the images of medicine.
+     *
+     * @return void
+     */
+    public function images()
+    {
+        return $this->getMedia('images');
+    }
+
+    /**
+     * Get the thumbnails of medicine.
+     *
+     * @return void
+     */
+    public function thumbnails()
+    {
+        return $this->getMedia('thumbnails');
     }
 }

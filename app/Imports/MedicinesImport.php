@@ -4,6 +4,7 @@ namespace App\Imports;
 
 use App\Enums\CostingMethod;
 use App\Models\Medicine;
+use App\Models\Brand;
 use BenSampo\Enum\Rules\EnumValue;
 use Maatwebsite\Excel\Concerns\Importable;
 use Maatwebsite\Excel\Concerns\ToModel;
@@ -24,7 +25,19 @@ class MedicinesImport implements ToModel, WithHeadingRow, WithValidation
     {
         $medicine = Medicine::find($row['id']);
 
-        return $medicine ? $medicine->fill($row) : new Medicine($row);
+        $brand = Brand::where('name', $row['brand'])->first();
+
+        if($brand) {
+            $row['brand'] = $brand->id;
+        } else {
+            $brand = new Brand(['name' => $row['brand']]);
+            $brand->save();
+            $row['brand'] = $brand->id;
+        }
+
+        return $medicine
+            ? $medicine->fill(array_merge($row, ['brand_id' => $row['brand']]))
+            : new Medicine(array_merge($row, ['brand_id' => $row['brand']]));
     }
 
     /**
@@ -38,11 +51,11 @@ class MedicinesImport implements ToModel, WithHeadingRow, WithValidation
             '*.id' => ['bail', 'nullable', 'exists:medicines,id'],
             '*.name' => ['bail', 'required'],
             '*.generic_name' => ['bail', 'required'],
-            '*.effects' => ['bail', 'required'],
+            '*.effects' => ['bail', 'nullable'],
             '*.item_price' => ['bail', 'required', 'numeric'],
             '*.costing_method' => ['bail', 'required', new EnumValue(CostingMethod::class)],
             '*.is_prescribed' => ['bail', 'nullable'],
-            '*.reorder_point' => ['bail', 'required', 'numeric']
+            '*.reorder_point' => ['bail', 'nullable', 'numeric']
         ];
     }
 }

@@ -2,10 +2,12 @@
 
 namespace App\Http\Controllers;
 
+use App\Enums\Category;
 use App\Enums\CostingMethod;
 use App\Exports\MedicinesExport;
 use App\Imports\MedicinesImport;
 use App\Http\Requests\MedicineRequest;
+use App\Models\Brand;
 use App\Models\Medicine;
 use App\Models\Label;
 use App\Models\Supplier;
@@ -26,7 +28,7 @@ class MedicineController extends Controller
      */
     public function index(Request $request)
     {
-        $medicines = Medicine::searchMedicines($request->get('searchMedicine'))->paginate(15);
+        $medicines = Medicine::searchMedicines($request->get('searchMedicine'))->orderBy('name')->paginate(15);
 
         $medicines->appends(['searchMedicine' => $request->get('searchMedicine')]);
 
@@ -41,9 +43,13 @@ class MedicineController extends Controller
      */
     public function create()
     {
-        $costingMethods = CostingMethod::getValues();
+        $brands = Brand::select('id', 'name')->orderBy('name')->get();
 
-        return view('medicine.create', compact('costingMethods'));
+        $categories = Category::getValues();
+
+        $costingMethods = CostingMethod::getValues();
+        
+        return view('medicine.create', compact('categories', 'costingMethods', 'brands'));
     }
 
     /**
@@ -56,11 +62,11 @@ class MedicineController extends Controller
     {
         $medicine = new Medicine($request->validated());
 
+        $medicine->reorder_point = $request->reorder_point ?? 0;
+
         $medicine->save();
 
-        if($request->from) {
-            return redirect($request->from)->with(['active' => $medicine->id, 'status' => 'Medicine was added!']);
-        }
+        if($request->from) return redirect($request->from)->with(['active' => $medicine->id, 'status' => 'Medicine was added!']);
 
         return redirect()->route('medicines.index')->withStatus('Medicine was added!');
     }
@@ -100,9 +106,13 @@ class MedicineController extends Controller
      */
     public function edit(Medicine $medicine)
     {
+        $brands = Brand::select('id', 'name')->orderBy('name')->get();
+
+        $categories = Category::getValues();
+
         $costingMethods = CostingMethod::getValues();
 
-        return view('medicine.edit', compact('medicine', 'costingMethods'));
+        return view('medicine.edit', compact('medicine', 'costingMethods', 'brands', 'categories'));
     }
 
     /**
@@ -115,6 +125,8 @@ class MedicineController extends Controller
     public function update(MedicineRequest $request, Medicine $medicine)
     {
         $medicine->fill($request->validated());
+
+        $medicine->reorder_point = $request->reorder_point ?? 0;
 
         $medicine->save();
 

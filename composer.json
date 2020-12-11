@@ -11,7 +11,7 @@
         "php": "^7.3",
         "akaunting/money": "^1.2",
         "bensampo/laravel-enum": "^3.0",
-        "doctrine/dbal": "^2.11",
+        "doctrine/dbal": "2.12",
         "fideloper/proxy": "^4.2",
         "fruitcake/laravel-cors": "^2.0",
         "guzzlehttp/guzzle": "^7.0.1",

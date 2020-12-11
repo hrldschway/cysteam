@@ -25,7 +25,7 @@ class CustomerController extends Controller
      */
     public function index(Request $request)
     {
-        $customers = Customer::searchCustomers($request->get('searchCustomer'))->paginate(15);
+        $customers = Customer::searchCustomers($request->get('searchCustomer'))->orderByDesc('created_at')->paginate(15);
 
         $customers->appends(['searchCustomer' => $request->get('searchCustomer')]);
 
@@ -37,10 +37,13 @@ class CustomerController extends Controller
      *
      * @return \Illuminate\Http\Response
      */
-    public function create()
+    public function create(Request $request)
     {
-        $municipalities = Municipality::all('id', 'name');
-        $modes = array_values(ModeOfPayment::asArray());
+        $request->session()->keep(['from']);
+
+        $municipalities = Municipality::select('id', 'name')->orderBy('name')->get();
+
+        $modes = ModeOfPayment::getValues();
 
         return view('customer.create', compact('modes', 'municipalities'));
     }
@@ -53,11 +56,15 @@ class CustomerController extends Controller
      */
     public function store(CustomerRequest $request)
     {
+        $from = $request->session()->get('from');
+
         $customer = new Customer($request->validated());
 
         $customer->save();
 
-        return redirect()->route('customers.index')->withStatus('Customer was added!');
+        return $from
+            ? redirect()->route($from)->withStatus('Customer was added!')
+            : redirect()->route('customers.index')->withStatus('Customer was added!');
     }
 
     /**
@@ -80,8 +87,10 @@ class CustomerController extends Controller
      */
     public function edit(Customer $customer)
     {
-        $municipalities = Municipality::all('id', 'name');
-        $modes = array_values(ModeOfPayment::asArray());
+        $municipalities = Municipality::select('id', 'name')->orderBy('name')->get();
+
+        $modes = ModeOfPayment::getValues();
+
         return view('customer.edit', compact('customer', 'modes', 'municipalities'));
     }
 

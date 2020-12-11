@@ -38,7 +38,7 @@ class SupplierController extends Controller
      */
     public function create()
     {
-        $modes = array_values(ModeOfPayment::asArray());
+        $modes = ModeOfPayment::getValues();
 
         return view('supplier.create', compact('modes'));
     }

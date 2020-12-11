@@ -2,12 +2,13 @@
 
 namespace App\Models;
 
+use Akaunting\Money\Money;
+use App\Enums\Category;
+use App\Enums\CostingMethod;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
-use Optix\Media\HasMedia;
-use App\Enums\CostingMethod;
 use Illuminate\Support\Carbon;
-use Akaunting\Money\Money;
+use Optix\Media\HasMedia;
 
 class Medicine extends Model
 {
@@ -25,17 +26,37 @@ class Medicine extends Model
         'item_price',
         'costing_method',
         'is_prescribed',
-        'reorder_point'
+        'reorder_point',
+        'category',
+        'brand_id'
     ];
 
+    /**
+     * Set the default value of specified attributes.
+     *
+     * @var array
+     */
     protected $attributes = [
-        'costing_method' => CostingMethod::FIFO
+        'category' => Category::PHARMACY,
+        'costing_method' => CostingMethod::FIFO,
+        'reorder_point' => 0,
     ];
 
+    /**
+     * Cast the attributes in enum.
+     *
+     * @var array
+     */
     protected $enumCasts = [
+        'category' => Category::class,
         'costing_method' => CostingMethod::class,
     ];
 
+    /**
+     * Append the attributes when retrieving the model.
+     *
+     * @var array
+     */
     protected $appends = [
         'purchase_price',
         'quantity',
@@ -43,6 +64,11 @@ class Medicine extends Model
         'gross_profit'
     ];
 
+    /**
+     * Accessor for purchase price attribute.
+     *
+     * @return void
+     */
     public function getPurchasePriceAttribute()
     {
         return $this->inventories->avg('purchase_price');
@@ -322,13 +348,33 @@ class Medicine extends Model
     }
 
     /**
-     * Get the medias of medicine.
+     * Register thumbnails media group.
      *
      * @return void
      */
-    public function medias()
+    public function registerMediaGroups()
     {
-        return $this->morphToMany(Media::class, 'mediable');
+        $this->addMediaGroup('thumbnails')->performConversions('thumbnail');
+    }
+
+    /**
+     * Get the images of medicine.
+     *
+     * @return void
+     */
+    public function images()
+    {
+        return $this->getMedia('images');
+    }
+
+    /**
+     * Get the thumbnails of medicine.
+     *
+     * @return void
+     */
+    public function thumbnails()
+    {
+        return $this->getMedia('thumbnails');
     }
 
     /**
@@ -351,9 +397,25 @@ class Medicine extends Model
         return $this->hasMany(CartItem::class);
     }
 
+    /**
+     * Local scope for checking inventory with quantity.
+     *
+     * @param  string $query
+     * @return void
+     */
     public function scopeHasInventoryQuantity($query) {
         return $query->whereHas('inventories', function($query) {
             $query->where('quantity', '>', 0);
         });
+    }
+
+    /**
+     * Get the brand that owns the medicine.
+     *
+     * @return void
+     */
+    public function brand()
+    {
+        return $this->belongsTo(Brand::class);
     }
 }

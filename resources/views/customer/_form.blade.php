@@ -18,6 +18,9 @@
 
     <div class="col-md-6 d-inline">
         <select name="municipality_id" class="form-control" id="municipality_id" @if(session()->get('active')) {{ 'disabled' }} @endif>
+            <option value="">
+                No Selected Municipality
+            </option>
             @forelse ($municipalities as $municipality)
                 @if(session()->get('active'))
                     <option value="{{ $municipality->id }}" {{ session()->get('active') == $municipality->id ? 'selected' : null }}>

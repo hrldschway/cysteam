@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\BrandController;
 use App\Models\Cart;
 use App\Models\Customer;
 use App\Models\Expense;
@@ -40,6 +41,7 @@ use App\Http\Controllers\UserController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\MunicipalityController;
 use App\Http\Controllers\ReportController;
+use App\Models\Brand;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -216,7 +218,7 @@ Route::group(['middleware' => ['auth']], function () {
         Route::get('suppliers/{supplier}', [SupplierController::class, 'show'])->middleware('can:view,supplier')->name('show');
         Route::get('suppliers/{supplier}/purchase-orders/attach', [SupplierController::class, 'attachPurchaseOrderForm'])->middleware('can:update,supplier')->name('attachPurchaseOrderForm');
 
-        Route::post('suppliers', [SupplierController::class, 'store'])->middleware('can:create,', Supplier::class)->name('store');
+        Route::post('suppliers', [SupplierController::class, 'store'])->middleware('can:create,' . Supplier::class)->name('store');
         Route::post('suppliers/import', [SupplierController::class, 'import'])->middleware('can:create,' . Supplier::class)->name('import');
         Route::post('suppliers/{supplier}/purchase-orders/attach', [SupplierController::class, 'attachPurchaseOrderStore'])->middleware('can:update,supplier')->name('attachPurchaseOrderStore');
 
@@ -530,6 +532,24 @@ Route::group(['middleware' => ['auth']], function () {
 
         Route::post('reports/receivables/{cart}/collect', [ReportController::class, 'collectReceivableStore'])->middleware('can:viewReports,' . Cart::class)->name('collectReceivableStore');
 
+    });
+
+    /**
+     * Routes for brands.
+     *
+     * @return route
+     */
+    Route::name('brands.')->group(function () {
+        Route::get('brands', [BrandController::class, 'index'])->middleware('can:viewAny,' . Brand::class)->name('index');
+        Route::get('brands/create', [BrandController::class, 'create'])->middleware('can:create,' . Brand::class)->name('create');
+        Route::get('brands/edit/{brand}', [BrandController::class, 'edit'])->middleware('can:update,brand')->name('edit');
+        Route::get('brands/{brand}', [BrandController::class, 'show'])->middleware('can:view,brand')->name('show');
+
+        Route::post('brands', [BrandController::class, 'store'])->middleware('can:create,' . Brand::class)->name('store');
+
+        Route::put('brands/{brand}', [BrandController::class, 'update'])->middleware('can:update,brand')->name('update');
+
+        Route::delete('brands/{brand}', [BrandController::class, 'destroy'])->middleware('can:forceDelete,brand')->name('destroy');
     });
 
     /**

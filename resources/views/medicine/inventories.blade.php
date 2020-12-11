@@ -51,8 +51,8 @@
                                     <tr>
                                         <td>
                                             <div class="d-flex align-items-center">
-                                                @if (isset($medicine->medias) && $medicine->medias->isNotEmpty())
-                                                    <img src="{{ Storage::url('/' . $medicine->medias()->first()->id . '/' . $medicine->medias()->first()->file_name) }}" class="img-thumbnail text-center" style="height: 50px" alt="{{ $medicine->name }} photo.">
+                                                @if ($medicine->thumbnails()->isNotEmpty())
+                                                    <img src="{{ Storage::url('/' . $medicine->thumbnails()->first()->id . '/conversions/thumbnail/' . $medicine->thumbnails()->first()->file_name) }}" class="img-thumbnail text-center" style="height: 50px" alt="{{ $medicine->name }} photo.">
                                                 @else
                                                     <div class="symbol symbol-50 symbol-light-success">
                                                         <div class="symbol-label font-size-h5">

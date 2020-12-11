@@ -25,7 +25,7 @@ class CustomerResource extends JsonResource
             'mode_of_payment' => $this->mode_of_payment,
             'credit_limit' => $this->credit_limit,
             'purchaseOrders' => $this->whenLoaded('purchaseOrders'),
-            'medias' => $this->whenLoaded('medias')
+            'images' => $this->whenLoaded('images')
         ];
     }
 }

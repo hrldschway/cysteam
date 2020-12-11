@@ -10,7 +10,7 @@
         <div class="d-flex align-items-center flex-wrap mr-2">
 
             <!--begin::Page Title-->
-            <h5 class="text-dark font-weight-bold mt-2 mb-2 mr-5">Filter</h5>
+            <h5 class="text-dark font-weight-bold mt-2 mb-2 mr-5"></h5>
             <!--end::Page Title-->
 
             <!--begin::Action-->

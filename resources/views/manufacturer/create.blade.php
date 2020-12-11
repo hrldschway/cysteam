@@ -13,6 +13,7 @@
             <div class="card-body">
                 <form method="POST" action="{{ route('manufacturers.store') }}">
                     @csrf
+
                     @include('manufacturer._form')
 
                     <div class="form-group row mb-0">
@@ -22,7 +23,6 @@
                             </button>
                         </div>
                     </div>
-
                 </form>
             </div>
         </div>

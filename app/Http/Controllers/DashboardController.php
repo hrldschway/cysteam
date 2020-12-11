@@ -87,21 +87,24 @@ class DashboardController extends Controller
                 $expenses = Expense::whereDate('date_expense', Carbon::now())->sum('amount');
                 break;
         }
-        
+
         $lots = Lot::where('expiration_date', '>=', Carbon::now())
-                    ->whereHas('inventories')->orderBy('expiration_date')->take(5)->get();
+                    ->whereHas('inventories')
+                    ->orderBy('expiration_date')
+                    ->take(5)->get();
 
         $topSellingItems = $items;
+        $totalSales = $cart->sum('total_sales');
+        $costOfSales = $cart->sum('cost_of_sales');
+        $grossProfit = $cart->sum('gross_profit');
         $vatableSales = $cart->sum('vatable_sales');
         $discount = $cart->sum('discount');
-        $grossProfit = $cart->sum('gross_profit');
-        $netSales = $vatableSales - $discount;
-        $totalSales = $cart->sum('total_sales');
-
+        $netSales = $vatableSales - $discount ?? 0;
+        $vatAmount = $cart->sum('vat_amount');
         $cash = $cart->where('payment_type', CartPaymentType::CASH);
         $credit = $cart->where('payment_type', CartPaymentType::CREDIT);
         $trucking = $cart->where('payment_type', CartPaymentType::TRUCKING);
 
-        return view('dashboard.dashboard', compact('vatableSales', 'discount', 'grossProfit', 'netSales', 'filter', 'topSellingItems', 'cash', 'credit', 'trucking', 'lots', 'totalSales', 'expenses'));
+        return view('dashboard.dashboard', compact('topSellingItems', 'totalSales', 'costOfSales', 'grossProfit', 'expenses', 'vatableSales', 'discount', 'netSales', 'vatAmount', 'filter', 'cash', 'credit', 'trucking', 'lots'));
     }
 }

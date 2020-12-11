@@ -56,7 +56,7 @@ class InventoryController extends Controller
      */
     public function create()
     {
-        $medicines = Medicine::all('id', 'name');
+        $medicines = Medicine::whereHas('brand')->get();
 
         $inventoryStates = InventoryState::getValues();
 
@@ -80,8 +80,6 @@ class InventoryController extends Controller
         $inventory = new Inventory($request->validated());
 
         $inventory->user()->associate($request->user())->save();
-
-        session()->forget('active');
 
         return redirect()->route('inventories.show', $inventory->id)->withStatus('Inventory was created!');
     }
@@ -114,7 +112,7 @@ class InventoryController extends Controller
      */
     public function edit(Inventory $inventory)
     {
-        $medicines = Medicine::all('id', 'name');
+        $medicines = Medicine::whereHas('brand')->get();
 
         $inventoryStates = InventoryState::getValues();
 

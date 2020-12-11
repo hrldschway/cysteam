@@ -25,6 +25,15 @@ class Inventory extends Model
         'user_id'
     ];
 
+    protected $appends = [
+        'brand'
+    ];
+
+    public function getBrandAttribute()
+    {
+        return $this->medicine->brand;
+    }
+
     /**
      * Accessor for purchase date attribute.
      *
@@ -139,11 +148,11 @@ class Inventory extends Model
             ->select('inventories.id', 'medicines.name');
     }
 
-    public function medias()
-    {
-        return $this->medicine->medias();
-    }
-
+    /**
+     * Get the cart items that own the inventory.
+     *
+     * @return void
+     */
     public function cartItems()
     {
         return $this->belongsToMany(CartItem::class)->withTimestamps();

@@ -18,6 +18,8 @@ use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Str;
+use Intervention\Image\Image;
+use Optix\Media\Facades\Conversion;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -39,9 +41,18 @@ class AppServiceProvider extends ServiceProvider
     public function boot()
     {
         /**
-         * @route custom blade directive for checking the 
+         * Change the size of uploaded image.
+         *
+         * @return \Intervention\Image\Image $image
+         */
+        Conversion::register('thumbnail', function (Image $image) {
+            return $image->fit(150, 150);
+        });
+
+        /**
+         * @route custom blade directive for checking the
          * currently active route in side navigation.
-         * 
+         *
          * @return void
          */
         Blade::if('route', function ($routes) {

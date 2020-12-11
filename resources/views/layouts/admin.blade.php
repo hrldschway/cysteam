@@ -3,8 +3,8 @@
 <head>
     <base href="">
     <meta charset="utf-8" />
-    <title>Princemark Drugmark</title>
-    <meta name="description" content="Updates and statistics" />
+    <title>{{ env('APP_NAME') }}</title>
+    <meta name="description" content="Pharmacy Retail/Whole Seller POS | Medical Store Chemist Billing Software| Inventory | Business Monitoring" />
     <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no" />
     <meta name="csrf-token" content="{{ csrf_token() }}" />
 
