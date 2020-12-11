@@ -8,7 +8,7 @@
 <x-items-table 
     :items="$expenses"
     :modelName="'Expense'" 
-    :columns="['user:name', 'operating_expense', 'payee', 'amount', 'date_expense']"/>
+    :columns="['user:name', 'expense_category', 'operating_expense', 'payee', 'amount', 'date_expense']"/>
 {{-- Items Table --}}
 
 @endsection
