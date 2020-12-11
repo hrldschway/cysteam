@@ -55,7 +55,7 @@ class LotController extends Controller
         $lot->save();
 
         return $from
-            ? redirect()->route($from, $parentModelId)->withStatus('Lot was added!')
+            ? redirect()->route($from, $parentModelId)->withStatus('Lot was added!')->withActive($lot->id)
             : redirect()->route('lots.index')->withStatus('Lot was added!');
     }
 
