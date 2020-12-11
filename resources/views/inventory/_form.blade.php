@@ -12,7 +12,7 @@
                     @continue
                 @endif
                 <option value="{{ $medicine->id }}" {{ (isset($supplierItem) && $supplierItem->medicine_id == $medicine->id ? 'selected' : null) }}>
-                    {{ ucwords($medicine->name) }}
+                    {{ ucwords($medicine->name) }} - ({{ $medicine->brand->name }})
                 </option>
             @empty
                 <option selected="selected" disabled>No medicine.</option>
