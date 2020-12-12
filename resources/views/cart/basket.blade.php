@@ -153,7 +153,7 @@
                 </div>
 
                 <div class="form-group">
-                    <label>Total Payment</label>
+                    <label>Total Payable</label>
                     <p class="form-control-plaintext font-weight-bold p-0">Php <span class="jquery-payable">00.00</span></p>
                 </div>
 
