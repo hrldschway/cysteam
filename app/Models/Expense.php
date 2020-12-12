@@ -24,8 +24,7 @@ class Expense extends Model
         'reference',
         'payee',
         'amount',
-        'date_expense',
-        'expense_category'
+        'date_expense'
     ];
 
     /**
