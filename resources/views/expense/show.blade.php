@@ -45,6 +45,15 @@
 
                             <tr>
                                 <td style="width: 25%;">
+                                    <span class="text-muted">Expense Category</span>
+                                </td>
+                                <td>
+                                    {{ $expense->expense_category }} 
+                                </td>
+                            </tr>
+
+                            <tr>
+                                <td style="width: 25%;">
                                     <span class="text-muted">Operating Expense</span>
                                 </td>
                                 <td>

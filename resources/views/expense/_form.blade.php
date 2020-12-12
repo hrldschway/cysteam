@@ -18,21 +18,57 @@
 </div>
 {{-- User --}}
 
-{{-- Operating Expense --}}
+{{-- Expense Category --}}
 <div class="form-group row">
-    <label for="operating_expense" class="col-md-4 col-form-label text-md-right">Operating Expense:</label>
+    <label for="expense_category" class="col-md-4 col-form-label text-md-right">Expense Category:</label>
 
     <div class="col-md-6">
-        <input id="operating_expense" type="text" class="form-control @error('operating_expense') is-invalid @enderror" name="operating_expense" value="{{ old('operating_expense', $expense->operating_expense ?? null) }}" placeholder="Operating Expense" required autofocus>
+        <select name="expense_category" class="form-control" id="expense_category">
+            @foreach ($expenseCategories as $expenseCategory)
+                <option value="{{ $expenseCategory }}" {{ (isset($expense) && $expense->expense_category == $expenseCategory ? 'selected' : null) }}>{{ ucwords($expenseCategory) }}</option>
+            @endforeach
+        </select>
 
-        @error('operating_expense')
+        @error('expense_category')
             <span class="invalid-feedback" role="alert">
                 <strong>{{ $message }}</strong>
             </span>
          @enderror
     </div>
 </div>
-{{-- Operating Expense --}}
+{{-- Expense Category --}}
+
+{{-- Particulars --}}
+<div class="form-group row">
+    <label for="particulars" class="col-md-4 col-form-label text-md-right">Particulars:</label>
+
+    <div class="col-md-6">
+        <input id="particulars" type="text" class="form-control @error('particulars') is-invalid @enderror" name="particulars" value="{{ old('particulars', $expense->particulars ?? null) }}" placeholder="Particulars" required autofocus>
+
+        @error('particulars')
+            <span class="invalid-feedback" role="alert">
+                <strong>{{ $message }}</strong>
+            </span>
+         @enderror
+    </div>
+</div>
+{{-- Particulars --}}
+
+{{-- Reference --}}
+<div class="form-group row">
+    <label for="reference" class="col-md-4 col-form-label text-md-right">Reference:</label>
+
+    <div class="col-md-6">
+        <input id="reference" type="text" class="form-control @error('reference') is-invalid @enderror" name="reference" value="{{ old('reference', $expense->reference ?? null) }}" placeholder="Reference" required autofocus>
+
+        @error('reference')
+            <span class="invalid-feedback" role="alert">
+                <strong>{{ $message }}</strong>
+            </span>
+         @enderror
+    </div>
+</div>
+{{-- Reference --}}
 
 {{-- Payee --}}
 <div class="form-group row">
