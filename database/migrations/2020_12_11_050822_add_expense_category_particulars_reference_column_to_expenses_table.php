@@ -5,7 +5,7 @@ use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
-class AddExpenseCategoryColumnToExpensesTable extends Migration
+class AddExpenseCategoryParticularsReferenceColumnToExpensesTable extends Migration
 {
     /**
      * Run the migrations.
@@ -15,7 +15,10 @@ class AddExpenseCategoryColumnToExpensesTable extends Migration
     public function up()
     {
         Schema::table('expenses', function (Blueprint $table) {
+            $table->dropColumn('operating_expense');
             $table->string('expense_category')->after('user_id')->default(ExpenseCategory::MISCELLANEOUS_EXPENSE());
+            $table->string('particulars')->after('expense_category');
+            $table->string('reference')->after('particulars');
         });
     }
 
@@ -28,6 +31,8 @@ class AddExpenseCategoryColumnToExpensesTable extends Migration
     {
         Schema::table('expenses', function (Blueprint $table) {
             $table->dropColumn('expense_category');
+            $table->string('operating_expense');
+            $table->dropColumn('particulars');
         });
     }
 }
