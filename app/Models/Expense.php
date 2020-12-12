@@ -19,7 +19,9 @@ class Expense extends Model
      */
     protected $fillable = [
         'user_id',
-        'operating_expense',
+        'expense_category',
+        'particulars',
+        'reference',
         'payee',
         'amount',
         'date_expense',
@@ -47,7 +49,8 @@ class Expense extends Model
     {
         return $query->where(function ($query) use ($searchQuery) {
             $query->where('expense_category', 'LIKE', '%' . $searchQuery . '%')
-                ->orWhere('operating_expense', 'LIKE' , '%' . $searchQuery . '%')
+                ->orWhere('particulars', 'LIKE' , '%' . $searchQuery . '%')
+                ->orWhere('reference', 'LIKE' , '%' . $searchQuery . '%')
                 ->orWhere('payee', 'LIKE' , '%' . $searchQuery . '%')
                 ->orWhereHas('user', function ($query) use ($searchQuery) {
                     $query->where('name', 'LIKE', '%' . $searchQuery . '%');

@@ -15,7 +15,8 @@ use BenSampo\Enum\Enum;
  * @method static static DEPRECIATION()
  * @method static static DIRECTOR_FEES()
  * @method static static FRINGE_BENEFITS()
- * @method static static FUEL_AND_OIL_INSURANCE()
+ * @method static static FUEL_OIL_LUBRICANTS()
+ * @method static INSURANCE()
  * @method static static INTEREST()
  * @method static static JANITORIAL_AND_MESSENGERIAL_SERVICES()
  * @method static static LOSSES()
@@ -51,7 +52,8 @@ final class ExpenseCategory extends Enum
     const DEPRECIATION = 'Depreciation';
     const DIRECTOR_FEES = 'Director’s Fees';
     const FRINGE_BENEFITS = 'Fringe Benefits';
-    const FUEL_AND_OIL_INSURANCE = 'Fuel and Oil Insurance';
+    const FUEL_OIL_LUBRICANTS = 'Fuel, Oil and Lubcricants';
+    const INSURANCE = 'Insurance';
     const INTEREST = 'Interest';
     const JANITORIAL_AND_MESSENGERIAL_SERVICES = 'Janitorial and Messengerial Services';
     const LOSSES = 'Losses';

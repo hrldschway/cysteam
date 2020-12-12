@@ -27,7 +27,8 @@ class ExpenseRequest extends FormRequest
     {
         return [
             'user_id' => ['required', 'exists:users,id'],
-            'operating_expense' => ['required'],
+            'particulars' => ['required'],
+            'reference' => ['required'],
             'payee' => ['required'],
             'amount' => ['required', 'numeric'],
             'date_expense' => ['required', 'date'],
