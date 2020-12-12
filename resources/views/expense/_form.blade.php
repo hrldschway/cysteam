@@ -23,7 +23,7 @@
     <label for="expense_category" class="col-md-4 col-form-label text-md-right">Expense Category:</label>
 
     <div class="col-md-6">
-        <select name="expense_category" class="form-control" id="expense_category">
+        <select name="expense_category" class="form-control jquery-select2-customer" id="expense_category">
             @foreach ($expenseCategories as $expenseCategory)
                 <option value="{{ $expenseCategory }}" {{ (isset($expense) && $expense->expense_category == $expenseCategory ? 'selected' : null) }}>{{ ucwords($expenseCategory) }}</option>
             @endforeach
