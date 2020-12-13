@@ -103,7 +103,7 @@ $(function () {
     });
 
     $(document).on('click', '.jquery-open-checkout-modal', function () {
-        getCart($(this));
+        openChargeModal($(this));
     });
     $(document).on('click', '.jquery-checkout', function () {
         checkout($(this));
@@ -116,19 +116,23 @@ $(function () {
     });
 });
 
-function getCart(__this)
+function openChargeModal(__this)
 {
-    $.getJSON( __this.data('route'), function(data) {
-        $('.jquery-payable').html(data.payable);
-    })
-    .done(function() {
-        console.log( "second success" );
-    })
-    .fail(function() {
-        console.log( "error" );
-    })
-    .always(function() {
-        console.log( "complete" );
+    $.ajax({
+        url: __this.data('route'),
+        type: 'GET',
+        beforeSend: function(){
+            $('.jquery-modal-checkout-body').html('<i class="spinner-border spinner-border-sm mr-2"></i> Opening checkout form.');
+        },
+        success:function(html) {
+            $('.jquery-modal-checkout-body').html(html);
+        },
+        complete:function(){
+            __this.html('Checkout').prop( "disabled", false );
+        },
+        error: function (error) {
+            Swal.fire('Something went wrong. Please try again or contact your system administrator.');
+        },
     });
 }
 
@@ -281,6 +285,8 @@ function discount()
             discount: $('.jquery-discount').val()
         },
         success:function(html) {
+            basket();
+
             toastr.remove();
             toastr.success("Discount has been added to this basket.");
         },

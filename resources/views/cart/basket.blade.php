@@ -132,36 +132,12 @@
     <div class="modal-dialog modal-dialog-centered" role="document">
         <div class="modal-content">
             <div class="modal-header">
-                <h5 class="modal-title" id="exampleModalLabel">Checkout</h5>
+                <h5 class="modal-title">Checkout</h5>
                 <button type="button" class="close" data-dismiss="modal" aria-label="Close">
                     <i aria-hidden="true" class="ki ki-close"></i>
                 </button>
             </div>
-            <div class="modal-body jquery-modal-body">
-                <div class="form-group">
-                    <label for="paymentType">Payment Type <span class="text-danger">*</span></label>
-                    <select class="form-control" id="paymentType" name="payment_type">
-                        @foreach($cartPaymentTypes as $paymentType)
-                            <option value="{{ $paymentType }}">{{ $paymentType }}</option>
-                        @endforeach
-                    </select>
-                </div>
-
-                <div class="form-group cash-form-wrapper">
-                    <label>Cash Received <span class="text-danger">*</span></label>
-                    <input type="text" class="form-control jquery-cash" id="cash" name="cash" placeholder="Enter cash received" value=""/>
-                </div>
-
-                <div class="form-group">
-                    <label>Total Payable</label>
-                    <p class="form-control-plaintext font-weight-bold p-0">Php <span class="jquery-payable">00.00</span></p>
-                </div>
-
-                <div class="form-group cash-form-wrapper">
-                    <label>Change</label>
-                    <p class="form-control-plaintext font-weight-bold p-0">Php <span class="jquery-change">00.00</span></p>
-                </div>
-            </div>
+            <div class="modal-body jquery-modal-body jquery-modal-checkout-body"><i class="spinner-border spinner-border-sm mr-2"></i> Opening checkout form.</div>
             <div class="modal-footer">
                 <button type="button" class="btn btn-light-primary font-weight-bold" data-dismiss="modal">Close</button>
                 <button type="button" class="btn btn-primary font-weight-bold jquery-checkout" data-route="{{ route('cart.charge', $cart->id) }}">Charge</button>

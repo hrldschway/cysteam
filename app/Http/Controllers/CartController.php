@@ -61,17 +61,15 @@ class CartController extends Controller
             $vatable_sales = $vatable_sales + ($cartItem->quantity * str_replace(',', '', $cartItem->medicine->item_price));
         }
 
-        $gross_sales = $vatable_sales + ($vatable_sales * 0.12);
-        $vatable_sales = $vatable_sales;
-        $vat_amount = $vatable_sales * 0.12;
+        $total_sales = $vatable_sales;
 
-        return response()->json([
-            'cart' => $cart,
-            'gross_sales' => $gross_sales,
-            'vatable_sales' => $vatable_sales,
-            'vat_amount' => $vat_amount,
-            "payable" =>  $gross_sales - $cart->discount
-            ]);
+        if (env('VATABLE', 1) == 1) {
+            $total_sales = $vatable_sales + ($vatable_sales * 0.12);
+        }
+
+        $payable = $total_sales - $cart->discount;
+        
+        return view('cart.checkout', compact('cart', 'payable'));
     }
 
     /**
