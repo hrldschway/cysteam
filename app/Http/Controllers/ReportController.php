@@ -7,13 +7,10 @@ use App\Models\User;
 use App\Enums\CartPaymentType;
 use App\Models\Cart;
 use App\Models\CartItem;
-use App\Models\Customer;
 use App\Models\Expense;
 use App\Models\Label;
-use App\Models\Medicine;
 use Illuminate\Http\Request;
-use Illuminate\Support\Carbon;
-use Validator;
+use Illuminate\Support\Facades\Validator;
 
 class ReportController extends Controller
 {
@@ -59,7 +56,7 @@ class ReportController extends Controller
                     ->whereHas('carts', function($query) use($filter) {
                         $query->filterByDate($filter);
                     })->paginate(15);
-        
+
         return view('reports.sales_by_employee', compact('users', 'filter'));
     }
     /**
@@ -125,25 +122,28 @@ class ReportController extends Controller
         $input = $request->all();
 
         $rules = [
-            'cash' => ['bail', 'required', 'numeric', ['gte', $cart->total_sales]],
+            'cash' => ['bail', 'required', 'numeric'],
             'discount' => ['bail', 'nullable', 'numeric'],
+            'change' => ['bail', 'required', 'gte:0']
         ];
 
-        $messages = ['cash.gt' => "Please enter sufficient cash!"];
+        $messages = ['change.gte' => "Please enter sufficient cash!"];
 
         $validatedData = Validator::make($input, $rules, $messages)->validate();
 
         $cart->cash = $validatedData['cash'];
 
-        $cart->change = $validatedData['cash'] - ($cart->gross_sales - $validatedData['discount'] ?? 0);
+        $cart->change = $validatedData['change'];
 
         $cart->discount = $validatedData['discount'] ?? 0;
+
+        $cart->state = CartState::COMPLETED();
 
         $cart->is_paid = true;
 
         $cart->save();
 
-        return redirect()->route('reports.receivables', 'All')->withStatus('The receivable was collected.');
+        return redirect()->route('reports.receiptDetail', compact('cart'))->withStatus('The receivable was collected.');
     }
 
     /**

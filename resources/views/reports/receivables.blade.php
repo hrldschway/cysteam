@@ -116,7 +116,7 @@
                                     <th>Date of Transaction</th>
                                     <th>Payment Type</th>
                                     <th></th>
-                                    <th></th>
+                                    <th style="width: 15%"></th>
                                 </tr>
                             </thead>
 
@@ -189,16 +189,18 @@
                                             </a>
                                         </td>
 
-                                        <td>
-                                            <a href="{{ route('reports.collectReceivableForm', $cart->id) }}" class="btn btn-sm btn-primary">
-                                                Collect
-                                            </a>
-                                        </td>
+                                        <td class="text-center">
+                                            <div class="d-flex align-items-center d-inline">
+                                                <div class="ml-3">
+                                                    <a href="{{ route('reports.collectReceivableForm', $cart->id) }}" class="btn btn-sm btn-primary">
+                                                        Collect
+                                                    </a>
 
-                                        <td>
-                                            <a href="{{ route('reports.receiptDetail', $cart->id) }}" class="btn btn-sm btn-primary">
-                                                Receipt
-                                            </a>
+                                                    <a href="{{ route('reports.receiptDetail', $cart->id) }}" class="btn btn-sm btn-primary">
+                                                        Receipt
+                                                    </a>
+                                                </div>
+                                            </div>
                                         </td>
 
                                     </tr>

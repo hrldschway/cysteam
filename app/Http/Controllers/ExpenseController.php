@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Enums\ExpenseCategory;
 use App\Http\Requests\ExpenseRequest;
 use App\Models\Expense;
 use App\Models\User;
@@ -33,7 +34,9 @@ class ExpenseController extends Controller
     {
         $users = User::all('id', 'name');
 
-        return view('expense.create', compact('users'));
+        $expenseCategories = ExpenseCategory::getValues();
+
+        return view('expense.create', compact('users', 'expenseCategories'));
     }
 
     /**
@@ -72,7 +75,9 @@ class ExpenseController extends Controller
     {
         $users = User::all('id', 'name');
 
-        return view('expense.edit', compact('expense', 'users'));
+        $expenseCategories = ExpenseCategory::getValues();
+
+        return view('expense.edit', compact('expense', 'users', 'expenseCategories'));
     }
 
     /**
