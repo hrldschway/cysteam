@@ -25,28 +25,28 @@
                                     <td>
                                         <div class="ml-3">
                                             <span class="text-dark-75 font-weight-bold line-height-sm d-block pb-2">
-                                                {{ $total_inventory_value }}
+                                                {{ number_format($total_inventory_value, 2) }}
                                             </span>
                                         </div>
                                     </td>
                                     <td>
                                         <div class="ml-3">
                                             <span class="text-dark-75 font-weight-bold line-height-sm d-block pb-2">
-                                                {{ $total_retail_value }}
+                                                {{ number_format($total_retail_value, 2) }}
                                             </span>
                                         </div>
                                     </td>
                                     <td>
                                         <div class="ml-3">
                                             <span class="text-dark-75 font-weight-bold line-height-sm d-block pb-2">
-                                                {{ $potential_profit }}
+                                                {{ number_format($potential_profit, 2) }}
                                             </span>
                                         </div>
                                     </td>
                                     <td>
                                         <div class="ml-3">
                                             <span class="text-dark-75 font-weight-bold line-height-sm d-block pb-2">
-                                                {{ $margin }}%
+                                                {{ number_format($margin, 2) }}%
                                             </span>
                                         </div>
                                     </td>
@@ -139,9 +139,14 @@
 
                                                 <?php
                                                     $retailValue = $medicine->inventories->sum('quantity') * $medicine->item_price;
-                                                    $itemCost = $medicine->inventories->sum('quantity') * $medicine->purchase_price;
+                                                    $itemCost = 0; 
+                                                    foreach ($medicine->inventories as $inventory) {
+                                                        $itemCost += $inventory->quantity * $medicine->purchase_price;
+                                                    }
                                                     $salesLessCost = $retailValue - $itemCost;
-                                                    $margin = ($salesLessCost / max($retailValue, 1)) * 100;
+                                                    if ($salesLessCost) {
+                                                        $margin =  (($retailValue - $itemCost) / $retailValue) * 100;
+                                                    }
                                                 ?>
 
                                                 {{ number_format($margin, 2) }}%

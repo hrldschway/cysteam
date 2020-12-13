@@ -258,6 +258,7 @@ class Medicine extends Model
     {
         if(!empty($searchQuery)) {
             return $this->hasMany(Inventory::class)
+                        ->where('quantity', '>', 0)
                         ->where(function ($query) use ($searchQuery) {
                             $query->wherePurchasePrice($searchQuery)
                                 ->orWhere('quantity', $searchQuery)
@@ -267,7 +268,9 @@ class Medicine extends Model
                         })->orderBy('purchase_date');
         }
 
-        return $this->hasMany(Inventory::class)->orderBy('purchase_date');
+        return $this->hasMany(Inventory::class)
+            ->where('quantity', '>', 0)
+            ->orderBy('purchase_date');
     }
 
     /**
