@@ -315,17 +315,23 @@ class InventoryController extends Controller
      */
     public function valuation()
     {
-        $medicines = Medicine::whereHas('inventories')->paginate(15);
+        $medicines = Medicine::whereHas('inventories', function($query){
+            return $query->where('quantity', '>' , 0);
+        })->paginate(15);
 
-        $inventories = Inventory::all();
+        $inventories = Inventory::where('quantity', '>', 0)->get();
         
-        $total_inventory_value = 0;
         /**
-         * number_format(((($inventories->sum('quantity') * $medicines->sum('item_price')) - ($inventories->sum('quantity') * $inventories->sum('purchase_price'))) 
+         * number_format((
+         * (
+         * ($inventories->sum('quantity') * $medicines->sum('item_price')) - 
+         * ($inventories->sum('quantity') * $inventories->sum('purchase_price')
+         * )
+         * ) 
          * / ($inventories->sum('quantity') * $medicines->sum('item_price'))) * 100, 2);
          */
         
-
+        $total_inventory_value = 0;
         $total_retail_value = 0;
         $potential_profit = 0;
         $margin = 0;
@@ -342,6 +348,8 @@ class InventoryController extends Controller
             $total_retail_value += $value;
             $potential_profit += $value - $cost;
         }
+
+        $margin = (($total_retail_value - $total_inventory_value) / $total_retail_value) * 100;
 
         return view('inventory.valuation', compact('medicines', 'inventories', 'total_inventory_value', 'total_retail_value', 'potential_profit', 'margin'));
     }
