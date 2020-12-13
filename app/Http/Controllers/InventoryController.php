@@ -318,8 +318,32 @@ class InventoryController extends Controller
         $medicines = Medicine::whereHas('inventories')->paginate(15);
 
         $inventories = Inventory::all();
+        
+        $total_inventory_value = 0;
+        /**
+         * number_format(((($inventories->sum('quantity') * $medicines->sum('item_price')) - ($inventories->sum('quantity') * $inventories->sum('purchase_price'))) 
+         * / ($inventories->sum('quantity') * $medicines->sum('item_price'))) * 100, 2);
+         */
+        
 
-        return view('inventory.valuation', compact('medicines', 'inventories'));
+        $total_retail_value = 0;
+        $potential_profit = 0;
+        $margin = 0;
+
+        foreach ($medicines as $medicine) {
+            $cost = 0;
+            $value = $medicine->inventories->sum('quantity') * $medicine->item_price;
+
+            foreach ($medicine->inventories as $inventory) {
+                $cost += $inventory->quantity * $inventory->purchase_price;
+            }
+
+            $total_inventory_value += $cost;
+            $total_retail_value += $value;
+            $potential_profit += $value - $cost;
+        }
+
+        return view('inventory.valuation', compact('medicines', 'inventories', 'total_inventory_value', 'total_retail_value', 'potential_profit', 'margin'));
     }
 
     /**
