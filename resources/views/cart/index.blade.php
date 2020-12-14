@@ -9,9 +9,17 @@
     <div class="col-md-12 mb-5">
         @foreach($draftCarts as $draftCart)
             <a href="{{ route('pos.index', ['cart_id' => $draftCart->id]) }}" class="btn btn-secondary btn-success m-2">
-                <i class="flaticon-shopping-basket"></i>
+                <i class="lg-flaticon-shopping-basket"></i>
                 {{ $draftCart->customer->company }} (#{{ $draftCart->id }})
             </a>
+
+            <form class="d-inline" action="{{ route('cart.removeDraftCart', ['cart' => $draftCart->id]) }}" method="post">
+                @csrf
+                @method('DELETE')
+                <button class="btn btn-sm btn-clean btn-icon mr-5" type="submit">
+                    <i class="la la-close"></i>
+                </button>
+            </form>
         @endforeach
     </div>
 </div>
@@ -24,7 +32,7 @@
             <button class="btn btn-primary h-12" type="submit"><i class="flaticon-search"></i> Find</button>
         </div>
     </div>
-    <a href="#cart" target="_self"><i class="flaticon-shopping-basket color-warning" style="font-size: 30px;">
+    <a href="#cart" target="_self"><i class="flaticon-shopping-basket" style="font-size: 30px;">
         </i>
     </a>
 </div>
