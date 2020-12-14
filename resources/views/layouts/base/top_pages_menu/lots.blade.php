@@ -25,6 +25,12 @@
                 <i class="menu-arrow"></i>
             </a>
         </li>
+        <li class="menu-item  menu-item-submenu">
+            <a href="{{ route('warehouses.index') }}" class="menu-link">
+                <span class="menu-text">Warehouses</span>
+                <i class="menu-arrow"></i>
+            </a>
+        </li>
         <li class="menu-item">
             <a href="{{ route('lots.expiration') }}" class="menu-link">
                 <span class="menu-text">Monitor Medicines Expiration</span>
