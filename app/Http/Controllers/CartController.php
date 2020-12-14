@@ -194,6 +194,13 @@ class CartController extends Controller
         return view('cart.basket', compact('cart'));
     }
 
+    public function removeDraftCart(Request $request, Cart $cart)
+    {
+        $cart->delete();
+
+        return redirect()->route('pos.index')->withStatus('Basket was deleted!');
+    }
+
     /**
      * Discount to be deducted to checkout.
      *
