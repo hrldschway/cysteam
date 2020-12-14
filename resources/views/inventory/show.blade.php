@@ -98,7 +98,9 @@
                                     <span class="text-muted"> Warehouse:</span>
                                 </td>
                                 <td>
-                                    {{ $inventory->warehouse }}
+                                    @if ($inventory->warehouse)
+                                        <a href="{{ route('warehouses.show', $inventory->warehouse->id) }}">{{ $inventory->warehouse->name }}</a>
+                                    @endif
                                 </td>
                             </tr>
 

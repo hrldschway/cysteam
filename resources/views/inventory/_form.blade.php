@@ -94,21 +94,42 @@
 
 {{-- Warehouse --}}
 <div class="form-group row">
-    <label for="warehouse" class="col-md-4 col-form-label text-md-right">Warehouse:</label>
+    <label for="warehouse_id" class="col-md-4 col-form-label text-md-right">Warehouse:</label>
 
-    <div class="col-md-6">
-        <select name="warehouse" class="form-control" id="warehouse">
-                @foreach ($wareHouses as $wareHouse)
-                    <option value="{{ $wareHouse }}" {{ (isset($inventory) && $inventory->warehouse == $wareHouse ? 'selected' : null) }}>{{ ucwords($wareHouse) }}</option>
-                @endforeach
+    <div class="col-md-6 d-inline">
+        <select name="warehouse_id" class="form-control" id="warehouse_id" @if(session()->get('active')) {{ 'disabled' }} @endif>
+            <option value="">
+                No Selected Warehouse
+            </option>
+            @forelse ($warehouses as $warehouse)
+                @if(session()->get('active'))
+                    <option value="{{ $warehouse->id }}" {{ session()->get('active') == $warehouse->id ? 'selected' : null }}>
+                        {{ ucwords($warehouse->name) }}
+                    </option>
+                    @continue
+                @endif
+                <option value="{{ $warehouse->id }}" {{ (isset($customer) && $customer->warehouse_id == $warehouse->id ? 'selected' : null) }}>
+                    {{ ucwords($warehouse->name) }}
+                </option>
+            @empty
+                <option selected="selected" disabled>No Warehouse.</option>
+            @endforelse
         </select>
 
-        @error('warehouse')
+        @if(session()->get('active'))
+            <input type="hidden" value="{{ session()->get('active') }}" name="warehouse_id">
+        @endif
+
+        @error('warehouse_id')
             <span class="invalid-feedback" role="alert">
                 <strong>{{ $message }}</strong>
             </span>
          @enderror
     </div>
+
+    <a href="{{ route('warehouses.create', ['from' => url()->current()]) }}" class="btn-sm btn-light font-weight-bolder">
+        <i class="icon-xl la la-plus"></i>
+    </a>
 </div>
 {{-- Warehouse --}}
 

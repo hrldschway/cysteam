@@ -41,6 +41,7 @@ use App\Http\Controllers\UserController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\MunicipalityController;
 use App\Http\Controllers\ReportController;
+use App\Http\Controllers\WarehouseController;
 use App\Models\Brand;
 use Illuminate\Support\Facades\Route;
 
@@ -552,6 +553,25 @@ Route::group(['middleware' => ['auth']], function () {
         Route::put('brands/{brand}', [BrandController::class, 'update'])->middleware('can:update,brand')->name('update');
 
         Route::delete('brands/{brand}', [BrandController::class, 'destroy'])->middleware('can:forceDelete,brand')->name('destroy');
+    });
+
+
+    /**
+     * Routes for warehouses.
+     *
+     * @return route
+     */
+    Route::name('warehouses.')->group(function () {
+        Route::get('warehouses', [WarehouseController::class, 'index'])->middleware('can:viewAny,' . Brand::class)->name('index');
+        Route::get('warehouses/create', [WarehouseController::class, 'create'])->middleware('can:create,' . Brand::class)->name('create');
+        Route::get('warehouses/edit/{warehouse}', [WarehouseController::class, 'edit'])->middleware('can:update,warehouse')->name('edit');
+        Route::get('warehouses/{warehouse}', [WarehouseController::class, 'show'])->middleware('can:view,warehouse')->name('show');
+
+        Route::post('warehouses', [WarehouseController::class, 'store'])->middleware('can:create,' . Brand::class)->name('store');
+
+        Route::put('warehouses/{warehouse}', [WarehouseController::class, 'update'])->middleware('can:update,warehouse')->name('update');
+
+        Route::delete('warehouses/{warehouse}', [WarehouseController::class, 'destroy'])->middleware('can:forceDelete,warehouse')->name('destroy');
     });
 
     /**

@@ -53,7 +53,6 @@ class Lot extends Model
             ->where(function ($query) use ($searchQuery) {
                 $query->where('purchase_price', 'LIKE', '%' . $searchQuery . '%')
                     ->orWhere('quantity', 'LIKE', '%' . $searchQuery . '%')
-                    ->orWhere('warehouse', 'LIKE', '%' . $searchQuery . '%')
                     ->orWhereHas('medicine', function ($query) use ($searchQuery) {
                         $query->where('name', 'LIKE', '%' . $searchQuery . '%');
                     });
