@@ -51,6 +51,7 @@
 
     <script src="{{ asset('js/alpine.min.js') }}" defer></script>
 
+    @livewireStyles
 
     <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
 </head>
@@ -64,7 +65,7 @@
 
     <div class="d-flex flex-row flex-column-fluid page">
         <!--begin::Page-->
-     
+
             <!--begin::Wrapper-->
             <div class="d-flex flex-column flex-row-fluid wrapper" id="kt_wrapper">
                 <!--begin::Content-->
@@ -84,7 +85,7 @@
                             </div>
                             <!-- Status alert -->
                         @endif
-                        
+
                         @if(session()->has('info'))
                             <!-- Info alert -->
                             <div class="alert alert-info alert-styled-left alert-dismissible">
@@ -93,7 +94,7 @@
                             </div>
                             <!-- Info alert -->
                         @endif
-                        
+
                         @if(session()->has('error'))
                             <!-- Info alert -->
                             <div class="alert alert-danger alert-styled-left alert-dismissible">
@@ -102,7 +103,7 @@
                             </div>
                             <!-- Info alert -->
                         @endif
-                        
+
                         @yield('content')
                     </div>
                 </div>
@@ -110,7 +111,7 @@
                 @include('layouts.base.footer')
             </div>
             <!--end::Wrapper-->
-        
+
         <!--end::Page-->
     </div>
     <!--end::Main-->
@@ -195,6 +196,7 @@
     <script src="{{ asset('js/Chart.min.js') }}" defer></script>
     @yield('scripts')
     @yield('script1')
+    @livewireScripts
 </body>
 <!--end::Body-->
 

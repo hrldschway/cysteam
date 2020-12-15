@@ -14,6 +14,7 @@
         <!-- Styles -->
         <link rel="stylesheet" href="{{ asset('css/app.css') }}">
         <link rel="stylesheet" href="{{ asset('css/main.css') }}">
+        @livewireStyles
 
         <!-- Scripts -->
         <script src="https://cdn.jsdelivr.net/gh/alpinejs/alpine@v2.2.1/dist/alpine.js" defer></script>
@@ -22,5 +23,7 @@
         <div class="font-sans text-gray-900 antialiased">
             {{ $slot }}
         </div>
+    @livewireScripts
+
     </body>
 </html>
