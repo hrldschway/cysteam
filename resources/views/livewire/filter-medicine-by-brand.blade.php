@@ -22,7 +22,7 @@
                             <select wire:model="selectedBrand" name="brands" class="form-control js-example-basic-single">
                                 <option value="0" selected>Choose a brand.</option>
                                 @foreach($brands as $brand)
-                                    <option value="{{ $brand->id }}" key="{{ $brand->id }}" @if($selectedBrand == $brand->key) {{ 'selected' }} @endif>{{ $brand->name }}</option>
+                                    <option value="{{ $brand->id }}" key="{{ $brand->id }}">{{ $brand->name }}</option>
                                 @endforeach
                             </select>
                         </div>
