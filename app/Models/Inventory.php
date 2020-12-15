@@ -155,6 +155,6 @@ class Inventory extends Model
      */
     public function cartItems()
     {
-        return $this->belongsToMany(CartItem::class)->withTimestamps();
+        return $this->belongsToMany(CartItem::class)->withPivot('cart_item_id')->withTimestamps();
     }
 }
