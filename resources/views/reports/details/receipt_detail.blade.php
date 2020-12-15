@@ -77,7 +77,16 @@
                             <tbody>
                                 @foreach ($cart->cartItems as $cartItem)
                                 <tr class="font-weight-boldest">
-                                    <td class="pt-7 d-flex align-items-center">{{ $cartItem->medicine->name }}</td>
+                                    <td class="pt-7 d-flex align-items-center">
+                                        <ul>
+                                            <li>{{ $cartItem->medicine->name }}</li>
+                                            @foreach ($cartItem->medicine->inventories as $inventory)
+                                                    @foreach ($inventory->lots as $lot)
+                                                        <li class="opacity-70">Lot No.:{{ $lot->lot_number }} Expiry Date:{{ $lot->expiration_date }}</li>
+                                                    @endforeach
+                                            @endforeach
+                                        </ul>
+                                    </td>
                                     <td class="text-right pt-7 align-middle">{{ $cartItem->quantity }}x</td>
                                     <td class="text-right pt-7 align-middle">@money($cartItem->price ?? 0, 'PHP')</td>
                                     <td class="pr-0 pt-7 text-right align-middle">@money($cartItem->quantity * $cartItem->price ?? 0, 'PHP')</td>
