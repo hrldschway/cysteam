@@ -80,11 +80,20 @@
                                     <td class="pt-7 d-flex align-items-center">
                                         <ul>
                                             <li>{{ $cartItem->medicine->name }}</li>
-                                            @foreach ($cartItem->medicine->inventories as $inventory)
-                                                    @foreach ($inventory->lots as $lot)
-                                                        <li class="opacity-70">Lot No.:{{ $lot->lot_number }} Expiry Date:{{ $lot->expiration_date }}</li>
-                                                    @endforeach
-                                            @endforeach
+                                            <li class="opacity-70 mb-2">
+                                                @foreach ($cartItem->inventories as $inventory)
+                                                    @if ($inventory->pivot->quantity != 0)
+                                                        {{ $inventory->pivot->quantity }} pcs
+                                                        @php
+                                                            $inventory = $inventory->find($inventory->pivot->inventory_id)
+                                                        @endphp
+                                                        
+                                                        @foreach ($inventory->lots as $lot)
+                                                            <div>Lot No.: {{  $lot->lot_number }} | Expiry Date: {{ $lot->expiration_date }}</div>
+                                                        @endforeach
+                                                    @endif
+                                                @endforeach
+                                            </li>
                                         </ul>
                                     </td>
                                     <td class="text-right pt-7 align-middle">{{ $cartItem->quantity }}x</td>
