@@ -9,8 +9,8 @@ use App\Models\Shelve;
 use App\Models\Waybill;
 use App\Enums\InventoryState;
 use App\Enums\TradeType;
-use App\Enums\Warehouse;
 use App\Http\Requests\InventoryRequest;
+use App\Models\Warehouse;
 use App\Traits\AttachTrait;
 use Illuminate\Http\Request;
 
@@ -65,11 +65,11 @@ class InventoryController extends Controller
 
         $tradeTypes = TradeType::getValues();
 
-        $wareHouses = Warehouse::getValues();
+        $warehouses = Warehouse::select('id', 'name')->orderBy('name')->get();
 
         $waybills = Waybill::all('id', 'transaction_number', 'consignee');
 
-        return view('inventory.create', compact('medicines', 'inventoryStates', 'tradeTypes', 'wareHouses', 'waybills'));
+        return view('inventory.create', compact('medicines', 'inventoryStates', 'tradeTypes', 'warehouses', 'waybills'));
     }
 
     /**
@@ -142,11 +142,11 @@ class InventoryController extends Controller
 
         $tradeTypes = TradeType::getValues();
 
-        $wareHouses = Warehouse::getValues();
+        $warehouses = Warehouse::select('id', 'name')->orderBy('name')->get();
 
         $waybills = Waybill::all('id', 'transaction_number', 'consignee');
 
-        return view('inventory.edit', compact('inventory', 'medicines', 'inventoryStates', 'tradeTypes', 'wareHouses', 'waybills'));
+        return view('inventory.edit', compact('inventory', 'medicines', 'inventoryStates', 'tradeTypes', 'warehouses', 'waybills'));
     }
 
     /**

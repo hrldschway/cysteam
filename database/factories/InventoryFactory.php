@@ -4,7 +4,6 @@ namespace Database\Factories;
 
 use App\Enums\InventoryState;
 use App\Enums\TradeType;
-use App\Enums\Warehouse;
 use App\Models\Inventory;
 use App\Models\Medicine;
 use App\Models\User;
@@ -27,7 +26,6 @@ class InventoryFactory extends Factory
     public function definition()
     {
         $tradeTypes = array_values(TradeType::asArray());
-        $wareHouses = array_values(Warehouse::asArray());
         $states = array_values(InventoryState::asArray());
 
         return [
@@ -36,7 +34,6 @@ class InventoryFactory extends Factory
             'purchase_price' => $this->faker->numberBetween(1, 19),
             'quantity' => $this->faker->numberBetween(5, 100),
             'trade_type' => $this->faker->randomElement($tradeTypes),
-            'warehouse' => $this->faker->randomElement($wareHouses),
             'purchase_date' => $this->faker->date,
             'state' => $this->faker->randomElement($states)
         ];

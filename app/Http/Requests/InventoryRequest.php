@@ -27,9 +27,10 @@ class InventoryRequest extends FormRequest
                 'required',
                 new EnumValue(TradeType::class)
             ],
-            'warehouse' => [
-                'required',
-                new EnumValue(Warehouse::class)
+            'warehouse_id' => [
+                'bail',
+                'nullable',
+                'exists:warehouses,id'
             ],
             'purchase_date' => ['required', 'date'],
             'state' => [
