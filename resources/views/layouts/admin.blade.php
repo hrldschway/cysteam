@@ -53,6 +53,7 @@
 
 
     <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+    @livewireStyles
 </head>
 <!--end::Head-->
 
@@ -199,6 +200,8 @@
     <script src="{{ asset('js/Chart.min.js') }}" defer></script>
     @yield('scripts')
     @yield('script1')
+    @livewireScripts
+    @stack('scripts')
 </body>
 <!--end::Body-->
 
