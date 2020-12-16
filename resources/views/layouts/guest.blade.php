@@ -23,7 +23,8 @@
         <div class="font-sans text-gray-900 antialiased">
             {{ $slot }}
         </div>
-    @livewireScripts
 
+        @livewireScripts
+        @stack('scripts')
     </body>
 </html>

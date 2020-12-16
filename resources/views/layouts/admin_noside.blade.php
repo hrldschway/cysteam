@@ -197,6 +197,7 @@
     @yield('scripts')
     @yield('script1')
     @livewireScripts
+    @stack('scripts')
 </body>
 <!--end::Body-->
 
