@@ -39,35 +39,6 @@ class ReportController extends Controller
      */
     public function receiptDetail(Cart $cart)
     {
-        // $cartItems = $cart->cartItems()->whereHas('medicine.inventories.lots')->get();
-        // $cartItems = $cart->cartItems->each(function($cartItem) {
-        //     $cartItem->medicine->inventories->each(function($inventory) {
-        //         $inventory->lots;
-        //     });
-        // });
-        // dd($cartItems);
-
-        // $cartItems = $cart->cartItems()->with([
-        //     'medicine',
-        //     'inventories.medicine',
-        //     'lots.inventories'
-        // ])->get();
-
-        // dd($cartItems);
-
-        // foreach($cart->cartItems as $cartItem) {
-        //     // dump($cartItem->medicine);
-        //     if($cartItem->medicine) {
-        //         foreach($cartItem->medicine->inventories as $inventory) {
-        //             // dump($inventory->lots);
-        //             foreach($inventory as $lot) {
-        //                 dump($lot->lot_number . '       ' . 'Expiration:' . $lot->expiration_date);
-        //             }
-        //         }
-        //     }
-        // }
-        // return;
-
         return view('reports.details.receipt_detail', compact('cart'));
     }
 
