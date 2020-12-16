@@ -3,9 +3,9 @@
 namespace App\Http\Controllers;
 
 use App\Enums\CartItemState;
-use App\Enums\CartPaymentType;
 use App\Enums\CartState;
 use App\Enums\CostingMethod;
+use App\Models\Brand;
 use App\Models\Cart;
 use App\Models\CartItem;
 use App\Models\Customer;
@@ -29,10 +29,6 @@ class CartController extends Controller
      */
     public function index(Request $request)
     {
-        $search = $request->search;
-        
-        $medicines = Medicine::hasInventoryQuantity()->searchMedicines($request->search)->paginate(15);
-
         $customers = Customer::all();
 
         $cart = $this->basket($request);
@@ -43,7 +39,7 @@ class CartController extends Controller
                     ->where('id', '<>', $cart['id'])
                     ->get();
 
-        return view('cart.index', compact('medicines', 'cart', 'customers','draftCarts', 'search'));
+        return view('cart.index', compact('cart', 'customers', 'draftCarts'));
     }
 
     /**
@@ -68,7 +64,7 @@ class CartController extends Controller
         }
 
         $payable = $total_sales - $cart->discount;
-        
+
         return view('cart.checkout', compact('cart', 'payable'));
     }
 
