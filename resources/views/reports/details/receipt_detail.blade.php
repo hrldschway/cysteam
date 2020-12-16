@@ -76,23 +76,27 @@
                             </thead>
                             <tbody>
                                 @foreach ($cart->cartItems as $cartItem)
-                                <tr class="font-weight-boldest">
+                                <tr>
                                     <td class="pt-7 d-flex align-items-center">
                                         <ul>
-                                            <li>{{ $cartItem->medicine->name }}</li>
+                                            <li>
+                                                <span class="font-weight-boldest">
+                                                    {{ $cartItem->medicine->name }}
+                                                </span>
+                                            </li>
                                             <li class="opacity-70 mb-2">
                                                 @foreach ($cartItem->inventories as $inventory)
                                                     @if ($inventory->pivot->quantity != 0)
-                                                    <div>
-                                                        {{ $inventory->pivot->quantity }}pcs | 
-                                                        @php
-                                                            $inventory = $inventory->find($inventory->pivot->inventory_id)
-                                                        @endphp
-                                                        
-                                                        @foreach ($inventory->lots as $lot)
-                                                            Lot No.:{{  $lot->lot_number }} | Expiry Date:{{ $lot->expiration_date }}
-                                                        @endforeach
-                                                    </div>
+                                                        <div>
+                                                            {{ $inventory->pivot->quantity }}pcs | 
+                                                            @php
+                                                                $inventory = $inventory->find($inventory->pivot->inventory_id)
+                                                            @endphp
+                                                            
+                                                            @foreach ($inventory->lots as $lot)
+                                                                Lot No.: {{  $lot->lot_number }} | Expiry Date: {{ $lot->expiration_date }}
+                                                            @endforeach
+                                                        </div>
                                                     @endif
                                                 @endforeach
                                             </li>
