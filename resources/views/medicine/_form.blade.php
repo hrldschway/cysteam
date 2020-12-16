@@ -35,7 +35,7 @@
     <label for="brand_id" class="col-md-4 col-form-label text-md-right">Brand:</label>
 
     <div class="col-md-6 d-inline">
-        <select name="brand_id" class="form-control" id="brand_id">
+        <select name="brand_id" class="form-control jquery-select2-customer" id="brand_id">
             <option value="" name="brand_id">No Selected Brand</option>
             @forelse ($brands as $brand)
                 <option value="{{ $brand->id }}" {{ isset($medicine) && $medicine->brand_id == $brand->id ? 'selected' : null }}>

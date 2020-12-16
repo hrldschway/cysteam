@@ -57,9 +57,15 @@ class BrandController extends Controller
      * @param  \App\Models\Brand  $brand
      * @return \Illuminate\Http\Response
      */
-    public function show(Brand $brand)
+    public function show(Brand $brand, Request $request)
     {
-        return view('brand.show', compact('brand'));
+        $filter = $request->filter;
+
+        $medicines = $brand->medicines()->searchMedicines($request->get('searchMedicine'))->paginate(15);
+
+        $medicines->appends(['searchMedicine' => $request->get('searchMedicine')]);
+        
+        return view('brand.show', compact('brand', 'medicines', 'filter'));
     }
 
     /**

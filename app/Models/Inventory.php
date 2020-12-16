@@ -18,7 +18,7 @@ class Inventory extends Model
         'purchase_price',
         'quantity',
         'trade_type',
-        'warehouse',
+        'warehouse_id',
         'purchase_date',
         'state',
         'medicine_id',
@@ -128,8 +128,9 @@ class Inventory extends Model
         return $query->where(function ($query) use ($searchQuery) {
             $query->wherePurchasePrice($searchQuery)
                 ->orWhere('quantity', $searchQuery)
-                ->orWhere('warehouse', $searchQuery)
-                ->orWhereHas('medicine', function ($query) use ($searchQuery) {
+                ->orWhereHas('warehouse', function ($query) use ($searchQuery) {
+                    $query->where('name', 'LIKE', '%' . $searchQuery . '%');
+                })->orWhereHas('medicine', function ($query) use ($searchQuery) {
                     $query->where('name', 'LIKE', '%' . $searchQuery . '%');
                 });
         });
@@ -155,6 +156,16 @@ class Inventory extends Model
      */
     public function cartItems()
     {
-        return $this->belongsToMany(CartItem::class)->withTimestamps();
+        return $this->belongsToMany(CartItem::class)->withPivot('cart_item_id')->withTimestamps();
+    }
+
+    /**
+     * Get the warehouse that has the inventory
+     * 
+     * @return void
+     */
+    public function warehouse()
+    {
+        return $this->belongsTo(Warehouse::class);
     }
 }

@@ -9,8 +9,8 @@ use App\Models\Shelve;
 use App\Models\Waybill;
 use App\Enums\InventoryState;
 use App\Enums\TradeType;
-use App\Enums\Warehouse;
 use App\Http\Requests\InventoryRequest;
+use App\Models\Warehouse;
 use App\Traits\AttachTrait;
 use Illuminate\Http\Request;
 
@@ -52,21 +52,24 @@ class InventoryController extends Controller
     /**
      * Show the form for creating a new resource.
      *
+     * @param  \Illuminate\Http\Request  $request
      * @return \Illuminate\Http\Response
      */
-    public function create()
+    public function create(Request $request)
     {
+        $request->session()->keep(['from', 'fromModelId']);
+
         $medicines = Medicine::whereHas('brand')->get();
 
         $inventoryStates = InventoryState::getValues();
 
         $tradeTypes = TradeType::getValues();
 
-        $wareHouses = Warehouse::getValues();
+        $warehouses = Warehouse::select('id', 'name')->orderBy('name')->get();
 
         $waybills = Waybill::all('id', 'transaction_number', 'consignee');
 
-        return view('inventory.create', compact('medicines', 'inventoryStates', 'tradeTypes', 'wareHouses', 'waybills'));
+        return view('inventory.create', compact('medicines', 'inventoryStates', 'tradeTypes', 'warehouses', 'waybills'));
     }
 
     /**
@@ -77,11 +80,32 @@ class InventoryController extends Controller
      */
     public function store(InventoryRequest $request)
     {
+        $from = $request->session()->get('from');
+
+        $fromModelId = $request->session()->get('fromModelId');
+
         $inventory = new Inventory($request->validated());
 
         $inventory->user()->associate($request->user())->save();
 
-        return redirect()->route('inventories.show', $inventory->id)->withStatus('Inventory was created!');
+        if ($request->lot_number && $request->lot_expiration_date) {
+            
+            $lot = Lot::where('lot_number', $request->lot_number)->first();
+
+            if (!$lot) {
+                $lot = new Lot();
+                $lot->lot_number = $request->lot_number;
+                $lot->expiration_date = $request->lot_expiration_date;
+    
+                $lot->save();
+            }
+
+            $lot->inventories()->attach($inventory);
+        }
+
+        return $from
+            ? redirect()->route($from, $fromModelId)->withStatus('Inventory was attached!')
+            : redirect()->route('inventories.show', $inventory->id)->withStatus('Inventory was created!');
     }
 
     /**
@@ -118,11 +142,11 @@ class InventoryController extends Controller
 
         $tradeTypes = TradeType::getValues();
 
-        $wareHouses = Warehouse::getValues();
+        $warehouses = Warehouse::select('id', 'name')->orderBy('name')->get();
 
         $waybills = Waybill::all('id', 'transaction_number', 'consignee');
 
-        return view('inventory.edit', compact('inventory', 'medicines', 'inventoryStates', 'tradeTypes', 'wareHouses', 'waybills'));
+        return view('inventory.edit', compact('inventory', 'medicines', 'inventoryStates', 'tradeTypes', 'warehouses', 'waybills'));
     }
 
     /**
@@ -243,11 +267,14 @@ class InventoryController extends Controller
     /**
      * Show the form for attaching the lot to inventory.
      *
+     * @param  \Illuminate\Http\Request  $request
      * @param  \App\Models\Inventory $inventory
      * @return \Illuminate\Http\Response
      */
-    public function attachLotForm(Inventory $inventory)
+    public function attachLotForm(Request $request, Inventory $inventory)
     {
+        $request->session()->keep(['active']);
+
         $lots = Lot::all('id', 'lot_number as name');
 
         return view('inventory.lot', compact('inventory', 'lots'));
@@ -288,11 +315,43 @@ class InventoryController extends Controller
      */
     public function valuation()
     {
-        $medicines = Medicine::whereHas('inventories')->get();
+        $medicines = Medicine::whereHas('inventories', function($query){
+            return $query->where('quantity', '>' , 0);
+        })->paginate(15);
 
-        $inventories = Inventory::all();
+        $inventories = Inventory::where('quantity', '>', 0)->get();
+        
+        /**
+         * number_format((
+         * (
+         * ($inventories->sum('quantity') * $medicines->sum('item_price')) - 
+         * ($inventories->sum('quantity') * $inventories->sum('purchase_price')
+         * )
+         * ) 
+         * / ($inventories->sum('quantity') * $medicines->sum('item_price'))) * 100, 2);
+         */
+        
+        $total_inventory_value = 0;
+        $total_retail_value = 0;
+        $potential_profit = 0;
+        $margin = 0;
 
-        return view('inventory.valuation', compact('medicines', 'inventories'));
+        foreach ($medicines as $medicine) {
+            $cost = 0;
+            $value = $medicine->inventories->sum('quantity') * $medicine->item_price;
+
+            foreach ($medicine->inventories as $inventory) {
+                $cost += $inventory->quantity * $inventory->purchase_price;
+            }
+
+            $total_inventory_value += $cost;
+            $total_retail_value += $value;
+            $potential_profit += $value - $cost;
+        }
+
+        $margin = (($total_retail_value - $total_inventory_value) / $total_retail_value) * 100;
+
+        return view('inventory.valuation', compact('medicines', 'inventories', 'total_inventory_value', 'total_retail_value', 'potential_profit', 'margin'));
     }
 
     /**

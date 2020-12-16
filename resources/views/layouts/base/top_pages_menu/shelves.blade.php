@@ -25,6 +25,12 @@
                 <i class="menu-arrow"></i>
             </a>
         </li>
+        <li class="menu-item  menu-item-submenu">
+            <a href="{{ route('warehouses.index') }}" class="menu-link">
+                <span class="menu-text">Warehouses</span>
+                <i class="menu-arrow"></i>
+            </a>
+        </li>
     </ul>
 </div>
 <!--end::Header Menu-->

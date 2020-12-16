@@ -9,9 +9,17 @@
     <div class="col-md-12 mb-5">
         @foreach($draftCarts as $draftCart)
             <a href="{{ route('pos.index', ['cart_id' => $draftCart->id]) }}" class="btn btn-secondary btn-success m-2">
-                <i class="flaticon-shopping-basket"></i>
+                <i class="lg-flaticon-shopping-basket"></i>
                 {{ $draftCart->customer->company }} (#{{ $draftCart->id }})
             </a>
+
+            <form class="d-inline" action="{{ route('cart.removeDraftCart', ['cart' => $draftCart->id]) }}" method="post">
+                @csrf
+                @method('DELETE')
+                <button class="btn btn-sm btn-clean btn-icon mr-5" type="submit">
+                    <i class="la la-close"></i>
+                </button>
+            </form>
         @endforeach
     </div>
 </div>
@@ -24,7 +32,7 @@
             <button class="btn btn-primary h-12" type="submit"><i class="flaticon-search"></i> Find</button>
         </div>
     </div>
-    <a href="#cart" target="_self"><i class="flaticon-shopping-basket color-warning" style="font-size: 30px;">
+    <a href="#cart" target="_self"><i class="flaticon-shopping-basket" style="font-size: 30px;">
         </i>
     </a>
 </div>
@@ -36,60 +44,7 @@
 @enderror
 
 <div class="row">
-    <div class="col-md-8">
-        <div class="card">
-            <div class="card-body">
-                <div class="row justify-content-end">
-                    <div class="w-100">
-                        <form action="" method="GET">
-                            <div class="form-group">
-                                <div class="input-group">
-                                    <input type="text" class="form-control" name="search" placeholder="Search for..." value="{{ $search }}"/>
-                                    <div class="input-group-append">
-                                        <button class="btn btn-secondary" type="submit">Search</button>
-                                    </div>
-                                </div>
-                            </div>
-                        </form>
-                    </div>
-                </div>
-                <div class="row">
-                    @foreach ($medicines as $medicine)
-                        <div class="col-md-4">
-                            <div class="d-flex mb-10">
-                                <div class="symbol symbol-50 symbol-2by3 flex-shrink-0 mr-2">
-                                    <div class="d-flex flex-column">
-                                        <div class="symbol-label mb-3"
-                                            style="background-image: url(@if($medicine->thumbnails()->first()) {{ Storage::url($medicine->thumbnails()->first()->id . '/conversions/thumbnail/' . $medicine->thumbnails()->first()->file_name) }} @else {{ asset('images/no_image.png') }} @endif)">
-                                        </div>
-                                        <a href="#" class="btn btn-light-primary py-2 font-size-sm jquery-add-to-cart" data-medicine="{{ $medicine->id }}"><i class="ki ki-plus icon-xs"></i> Cart</a>
-                                    </div>
-                                </div>
-                                <div class="d-flex flex-column flex-grow-1 my-lg-0 m-1 pr-1">
-                                    <a href="{{ route('medicines.show', [$medicine->id]) }}"
-                                        class="text-dark-75 text-hover-primary font-size-lg">
-                                        {{ $medicine->name }}
-                                    </a>
-                                    <span class="text-muted font-weight-bold font-size-lg">
-                                        <span class="text-dark-75">@money($medicine->item_price ?? 0, 'PHP')</span>
-                                    </span>
-                                    <span class="text-muted font-size-sm mb-3">
-                                        Qty: {{ $medicine->inventories->sum('quantity') }}
-                                    </span>
-                                </div>
-                            </div>
-                        </div>
-                    @endforeach
-                </div>
-                <div class="d-flex justify-content-center"></div>
-            </div>
-            @if(method_exists($medicines, 'links'))
-                <div class="d-flex justify-content-center">
-                    {{ $medicines->links() }}
-                </div>
-            @endif
-        </div>
-    </div>
+    <livewire:filter-medicine-by-brand />
 
     <div class="col-md-4">
         <div class="card card-custom gutter-b">

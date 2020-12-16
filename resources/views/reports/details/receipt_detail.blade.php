@@ -76,8 +76,32 @@
                             </thead>
                             <tbody>
                                 @foreach ($cart->cartItems as $cartItem)
-                                <tr class="font-weight-boldest">
-                                    <td class="pt-7 d-flex align-items-center">{{ $cartItem->medicine->name }}</td>
+                                <tr>
+                                    <td class="pt-7 d-flex align-items-center">
+                                        <ul>
+                                            <li>
+                                                <span class="font-weight-boldest">
+                                                    {{ $cartItem->medicine->name }}
+                                                </span>
+                                            </li>
+                                            <li class="opacity-70 mb-2">
+                                                @foreach ($cartItem->inventories as $inventory)
+                                                    @if ($inventory->pivot->quantity != 0)
+                                                        <div>
+                                                            {{ $inventory->pivot->quantity }}pcs | 
+                                                            @php
+                                                                $inventory = $inventory->find($inventory->pivot->inventory_id)
+                                                            @endphp
+                                                            
+                                                            @foreach ($inventory->lots as $lot)
+                                                                Lot No.: {{  $lot->lot_number }} | Expiry Date: {{ $lot->expiration_date }}
+                                                            @endforeach
+                                                        </div>
+                                                    @endif
+                                                @endforeach
+                                            </li>
+                                        </ul>
+                                    </td>
                                     <td class="text-right pt-7 align-middle">{{ $cartItem->quantity }}x</td>
                                     <td class="text-right pt-7 align-middle">@money($cartItem->price ?? 0, 'PHP')</td>
                                     <td class="pr-0 pt-7 text-right align-middle">@money($cartItem->quantity * $cartItem->price ?? 0, 'PHP')</td>
@@ -127,7 +151,7 @@
                                     <td>{{ $cart->payment_type }}</td>
                                     <td>Success</td>
                                     <td>{{ $cart->created_at }}</td>
-                                    <td class="text-primary font-size-h3 font-weight-boldest text-right">@money($cart->vatable_sales + $cart->vat_amount ?? 0, 'PHP')</td>
+                                    <td class="text-primary font-size-h3 font-weight-boldest text-right">@money((($cart->vatable_sales + $cart->vat_amount) - $cart->discount) ?? 0, 'PHP')</td>
                                 </tr>
                             </tbody>
                         </table>

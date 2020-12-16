@@ -6,7 +6,7 @@
 
 <div class="row">
     <div class="col-lg-12">
-        <a class="btn btn-primary font-weight-bolder m-2 float-right" href="#">
+        <a class="btn btn-primary font-weight-bolder m-2 float-right" href="{{ route('reports.collectReceivableForm', $cart->id) }}">
             <i class="icon-xl la la-remove"></i> Collect
         </a>
     </div>
@@ -71,7 +71,7 @@
                                             <span class="text-muted"> Total Amount</span>
                                         </td>
                                         <td>
-                                            @money($cart->gross_sales ?? 0, 'PHP')
+                                            @money($cart->total_sales ?? 0, 'PHP')
                                         </td>
                                     </tr>
                                     {{-- Total Amount --}}
@@ -94,9 +94,9 @@
                                         </td>
                                         <td>
                                             @if($cart->is_paid)
-                                                <i class="la la-check"></i>
+                                                <i class="la la-check text-success"></i>
                                             @else
-                                                <i class="la la-remove"></i>
+                                                <i class="la la-remove text-danger"></i>
                                             @endif
                                         </td>
                                     </tr>
@@ -140,7 +140,7 @@
                                     <tbody>
                                         @foreach($cart->cartItems()->paginate(15) as $cartItem)
                                             <tr>
-                                                <td>
+                                                <td style="width: 50%">
                                                     @if($cartItem->medicine)
                                                         <div class="d-flex align-items-center">
                                                             @if ($cartItem->medicine->thumbnails()->isNotEmpty())
@@ -170,7 +170,7 @@
                                                     @endif
                                                 </td>
 
-                                                <td>
+                                                <td style="width: 25%">
                                                     <div class="d-flex align-items-center">
                                                         <div class="ml-3">
                                                             <span class="text-dark-75 line-height-sm d-block pb-2">
@@ -180,7 +180,7 @@
                                                     </div>
                                                 </td>
 
-                                                <td>
+                                                <td style="width: 25%">
                                                     <div class="d-flex align-items-center">
                                                         <div class="ml-3">
                                                             <span class="text-dark-75 line-height-sm d-block pb-2">

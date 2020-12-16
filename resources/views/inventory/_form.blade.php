@@ -1,17 +1,19 @@
 {{-- Medicine --}}
 <div class="form-group row">
     <label for="medicine" class="col-md-4 col-form-label text-md-right">Medicine:</label>
-
-    <div class="col-md-6 d-inline">
-        <select name="medicine_id" class="form-control jquery-select2-customer" id="medicine_id" @if(request()->segment(3)) {{ 'disabled' }} @endif>
+    @foreach($errors->all() as $error)
+        {{ dump($error) }}
+    @endforeach
+    <div class="col-md-6">
+        <select name="medicine_id" class="form-control jquery-select2-customer" id="medicine_id" @if(Session::has('fromModelId')) {{ 'disabled' }} @endif>
             @forelse ($medicines as $medicine)
-                @if(request()->segment(3))
-                    <option value="{{ $medicine->id }}" {{ request()->segment(3) == $medicine->id ? 'selected' : null }}>
+                @if(Session::has('fromModelId'))
+                    <option value="{{ $medicine->id }}" {{ Session::get('fromModelId') == $medicine->id ? 'selected' : null }}>
                         {{ ucwords($medicine->name) }}
                     </option>
                     @continue
                 @endif
-                <option value="{{ $medicine->id }}" {{ (isset($supplierItem) && $supplierItem->medicine_id == $medicine->id ? 'selected' : null) }}>
+                <option value="{{ $medicine->id }}" {{ (isset($inventory) && $inventory->medicine_id == $medicine->id ? 'selected' : null) }}>
                     {{ ucwords($medicine->name) }} - ({{ $medicine->brand->name }})
                 </option>
             @empty
@@ -19,8 +21,8 @@
             @endforelse
         </select>
 
-        @if(request()->segment(3))
-            <input type="hidden" value="{{ request()->segment(3) }}" name="medicine_id">
+        @if(Session::has('fromModelId'))
+            <input type="hidden" name="medicine_id" value="{{ Session::get('fromModelId') }}">
         @endif
 
         @error('medicine_id')
@@ -30,9 +32,11 @@
          @enderror
     </div>
 
-    <a href="{{ route('medicines.create', ['from' => url()->current()]) }}" class="btn-sm btn-light font-weight-bolder">
-        <i class="icon-xl la la-plus"></i>
-    </a>
+    @if(!Session::has('fromModelId'))
+        <a href="{{ route('medicines.create', ['from' => url()->current()]) }}" class="btn-sm btn-light font-weight-bolder">
+            <i class="icon-xl la la-plus"></i>
+        </a>
+    @endif
 </div>
 {{-- Medicine --}}
 
@@ -57,7 +61,7 @@
     <label for="quantity" class="col-md-4 col-form-label text-md-right">Quantity:</label>
 
     <div class="col-md-6">
-        <input id="quantity" type="text" class="form-control @error('quantity') is-invalid @enderror" name="quantity" value="{{ old('quantity', $inventory->quantity ?? null) }}" placeholder="Quantity" required autofocus>
+        <input id="quantity" type="number" class="form-control @error('quantity') is-invalid @enderror" name="quantity" value="{{ old('quantity', $inventory->quantity ?? null) }}" placeholder="Quantity" required autofocus>
 
         @error('quantity')
             <span class="invalid-feedback" role="alert">
@@ -90,21 +94,42 @@
 
 {{-- Warehouse --}}
 <div class="form-group row">
-    <label for="warehouse" class="col-md-4 col-form-label text-md-right">Warehouse:</label>
+    <label for="warehouse_id" class="col-md-4 col-form-label text-md-right">Warehouse:</label>
 
-    <div class="col-md-6">
-        <select name="warehouse" class="form-control" id="warehouse">
-                @foreach ($wareHouses as $wareHouse)
-                    <option value="{{ $wareHouse }}" {{ (isset($inventory) && $inventory->warehouse == $wareHouse ? 'selected' : null) }}>{{ ucwords($wareHouse) }}</option>
-                @endforeach
+    <div class="col-md-6 d-inline">
+        <select name="warehouse_id" class="form-control" id="warehouse_id" @if(session()->get('active')) {{ 'disabled' }} @endif>
+            <option value="">
+                No Selected Warehouse
+            </option>
+            @forelse ($warehouses as $warehouse)
+                @if(session()->get('active'))
+                    <option value="{{ $warehouse->id }}" {{ session()->get('active') == $warehouse->id ? 'selected' : null }}>
+                        {{ ucwords($warehouse->name) }}
+                    </option>
+                    @continue
+                @endif
+                <option value="{{ $warehouse->id }}" {{ (isset($customer) && $customer->warehouse_id == $warehouse->id ? 'selected' : null) }}>
+                    {{ ucwords($warehouse->name) }}
+                </option>
+            @empty
+                <option selected="selected" disabled>No Warehouse.</option>
+            @endforelse
         </select>
 
-        @error('warehouse')
+        @if(session()->get('active'))
+            <input type="hidden" value="{{ session()->get('active') }}" name="warehouse_id">
+        @endif
+
+        @error('warehouse_id')
             <span class="invalid-feedback" role="alert">
                 <strong>{{ $message }}</strong>
             </span>
          @enderror
     </div>
+
+    <a href="{{ route('warehouses.create', ['from' => url()->current()]) }}" class="btn-sm btn-light font-weight-bolder">
+        <i class="icon-xl la la-plus"></i>
+    </a>
 </div>
 {{-- Warehouse --}}
 
@@ -123,6 +148,38 @@
     </div>
 </div>
 {{-- Purchase Date --}}
+
+{{-- Lot number --}}
+<div class="form-group row">
+    <label for="lot_number" class="col-md-4 col-form-label text-md-right">Lot Number:</label>
+
+    <div class="col-md-6">
+        <input id="lot_number" type="text" class="form-control @error('lot_number') is-invalid @enderror" name="lot_number" value="" placeholder="Lot Number" autofocus>
+
+        @error('lot_number')
+            <span class="invalid-feedback" role="alert">
+                <strong>{{ $message }}</strong>
+            </span>
+         @enderror
+    </div>
+</div>
+{{-- Lot number --}}
+
+{{-- Lot expiration date --}}
+<div class="form-group row">
+    <label for="quantity" class="col-md-4 col-form-label text-md-right">Lot Expiration Date:</label>
+
+    <div class="col-md-6">
+        <input id="lot_expiration_date" type="date" class="form-control @error('lot_expiration_date') is-invalid @enderror" name="lot_expiration_date" value="" placeholder="Lot Expiration Date:" autofocus>
+
+        @error('lot_expiration_date')
+            <span class="invalid-feedback" role="alert">
+                <strong>{{ $message }}</strong>
+            </span>
+         @enderror
+    </div>
+</div>
+{{-- Lot expiration date --}}
 
 {{-- Inventory State --}}
 <div class="form-group row">

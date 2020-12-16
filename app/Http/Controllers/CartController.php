@@ -3,9 +3,9 @@
 namespace App\Http\Controllers;
 
 use App\Enums\CartItemState;
-use App\Enums\CartPaymentType;
 use App\Enums\CartState;
 use App\Enums\CostingMethod;
+use App\Models\Brand;
 use App\Models\Cart;
 use App\Models\CartItem;
 use App\Models\Customer;
@@ -29,15 +29,6 @@ class CartController extends Controller
      */
     public function index(Request $request)
     {
-        // TODO: need to fix the label
-        $label = ucwords(str_replace('-', ' ', $request->label));
-
-        $label = Label::all();
-
-        $search = $request->search;
-        
-        $medicines = Medicine::hasInventoryQuantity()->searchMedicines($request->search, $label)->paginate(15);
-
         $customers = Customer::all();
 
         $cart = $this->basket($request);
@@ -48,7 +39,7 @@ class CartController extends Controller
                     ->where('id', '<>', $cart['id'])
                     ->get();
 
-        return view('cart.index', compact('medicines', 'cart', 'customers', 'label', 'draftCarts', 'search'));
+        return view('cart.index', compact('cart', 'customers', 'draftCarts'));
     }
 
     /**
@@ -66,17 +57,15 @@ class CartController extends Controller
             $vatable_sales = $vatable_sales + ($cartItem->quantity * str_replace(',', '', $cartItem->medicine->item_price));
         }
 
-        $gross_sales = $vatable_sales + ($vatable_sales * 0.12);
-        $vatable_sales = $vatable_sales;
-        $vat_amount = $vatable_sales * 0.12;
+        $total_sales = $vatable_sales;
 
-        return response()->json([
-            'cart' => $cart,
-            'gross_sales' => $gross_sales,
-            'vatable_sales' => $vatable_sales,
-            'vat_amount' => $vat_amount,
-            "payable" =>  $gross_sales - $cart->discount
-            ]);
+        if (env('VATABLE', 1) == 1) {
+            $total_sales = $vatable_sales + ($vatable_sales * 0.12);
+        }
+
+        $payable = $total_sales - $cart->discount;
+
+        return view('cart.checkout', compact('cart', 'payable'));
     }
 
     /**
@@ -199,6 +188,13 @@ class CartController extends Controller
         $cart = $this->basket($request);
 
         return view('cart.basket', compact('cart'));
+    }
+
+    public function removeDraftCart(Request $request, Cart $cart)
+    {
+        $cart->delete();
+
+        return redirect()->route('pos.index')->withStatus('Basket was deleted!');
     }
 
     /**
