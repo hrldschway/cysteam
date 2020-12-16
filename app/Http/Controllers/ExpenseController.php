@@ -18,15 +18,11 @@ class ExpenseController extends Controller
      */
     public function index(Request $request)
     {
-        $totalExpenses = Expense::sum('amount');
-
-        $expenses = Expense::where('expense_category', 'LIKE', '%' . $request->searchExpense . '%')
-            ->select('expense_category')->selectRaw('SUM(amount) as amount')
-            ->groupBy('expense_category')->paginate(15);
+        $expenses = Expense::searchExpenses($request->get('searchExpense'))->orderBy('date_expense', 'desc')->paginate(15);
 
         $expenses->appends(['searchExpense' => $request->get('searchExpense')]);
 
-        return view('expense.index', compact('expenses', 'totalExpenses'));
+        return view('expense.index', compact('expenses'));
     }
 
     /**

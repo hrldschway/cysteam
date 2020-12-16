@@ -226,11 +226,10 @@ class ReportController extends Controller
     {
         $filter = $request->filter;
 
-        $expenses = Expense::whereHas('user', function ($query) use ($request) {
-                            $query->where('name', 'LIKE', '%' . $request->searchUser . '%');
-                            })->filterByDate($filter)->orderBy('date_expense')->paginate(15);
-
-        $expenses->appends(['filter' => $request->filter, 'searchUser' => $request->searchUser]);
+        $expenses = Expense::where('expense_category', 'LIKE', '%' . $request->searchExpense . '%')
+            ->select('expense_category')->selectRaw('SUM(amount) as amount')
+            ->filterByDate($filter)
+            ->groupBy('expense_category')->get();
 
         return view('reports.expenses', compact('filter', 'expenses'));
     }
