@@ -83,14 +83,16 @@
                                             <li class="opacity-70 mb-2">
                                                 @foreach ($cartItem->inventories as $inventory)
                                                     @if ($inventory->pivot->quantity != 0)
-                                                        {{ $inventory->pivot->quantity }} pcs
+                                                    <div>
+                                                        {{ $inventory->pivot->quantity }}pcs | 
                                                         @php
                                                             $inventory = $inventory->find($inventory->pivot->inventory_id)
                                                         @endphp
                                                         
                                                         @foreach ($inventory->lots as $lot)
-                                                            <div>Lot No.: {{  $lot->lot_number }} | Expiry Date: {{ $lot->expiration_date }}</div>
+                                                            Lot No.:{{  $lot->lot_number }} | Expiry Date:{{ $lot->expiration_date }}
                                                         @endforeach
+                                                    </div>
                                                     @endif
                                                 @endforeach
                                             </li>
