@@ -2,33 +2,38 @@
     <div class="card">
         <div class="card-body">
             <div class="row justify-content-end">
-                <div class="col-md-6">
-                    <form action="" method="GET">
-                        <div class="form-group">
-                            <div class="input-group">
-                                <input wire:model="search" type="text" class="form-control" name="search" placeholder="Search for..." value="{{ $search }}"/>
-                                <div class="input-group-append">
-                                    <button class="btn btn-secondary" type="submit">Search</button>
-                                </div>
-                            </div>
-                        </div>
-                    </form>
-                </div>
-
-                <div class="col-md-6">
+                {{-- Brand Searchable Select Filter --}}
+                <div class="col-md-5">
                     <div class="form-group">
                         <div class="input-group">
-                            <label class="col-form-label mr-4" for="items">Filter By Brand</label>
-                            <select wire:model="selectedBrand" name="brands" class="form-control js-example-basic-single">
-                                <option value="0" selected>Choose a brand.</option>
-                                @foreach($brands as $brand)
-                                    <option value="{{ $brand->id }}" key="{{ $brand->id }}">{{ $brand->name }}</option>
-                                @endforeach
-                            </select>
+                            <label class="col-form-label mr-4" for="brands">Filter By Brand</label>
+                            <div wire:ignore>
+                                <select wire:model="selectedBrand" name="brands" id="brands" class="w-100 form-control">
+                                    <option></option>
+                                    @foreach($brands as $brand)
+                                        <option value="{{ $brand->id }}" key="{{ $brand->id }}">{{ $brand->name }}</option>
+                                    @endforeach
+                                </select>
+                            </div>
                         </div>
                     </div>
                 </div>
+                {{-- Brand Searchable Select Filter --}}
+
+                {{-- Medicine Search Filter --}}
+                <div class="col-md-7">
+                    <div class="form-group">
+                        <div class="input-group">
+                            <input wire:model="search" type="text" class="form-control" name="search" placeholder="Search for..." value="{{ $search }}"/>
+                            <div class="input-group-append">
+                                <button class="btn btn-secondary" type="submit">Search</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                {{-- Medicine Search Filter --}}
             </div>
+
             <div class="row">
                 @foreach ($medicines as $medicine)
                     <div class="col-md-4">
@@ -58,6 +63,7 @@
             </div>
             <div class="d-flex justify-content-center"></div>
         </div>
+
         @if(method_exists($medicines, 'links'))
             <div class="d-flex justify-content-center">
                 {{ $medicines->links() }}
@@ -65,3 +71,26 @@
         @endif
     </div>
 </div>
+
+@push('scripts')
+    <script>
+        $(document).ready(function() {
+            $('#brands').select2({
+                placeholder: 'Select a brand.',
+                allowClear: true
+            });
+        });
+
+        $('#brands').on('change', function (e) {
+            @this.set('selectedBrand', e.target.value);
+        });
+
+        document.addEventListener("livewire:load", function (event) {
+            window.livewire.hook('afterDomUpdate', () => {
+                $('#brands').select2({
+                    placeholder: 'Select an option',
+                });
+            });
+        });
+    </script>
+@endpush
