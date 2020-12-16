@@ -65,6 +65,15 @@ class ExpenseController extends Controller
         return view('expense.show', compact('expense'));
     }
 
+    public function details($expenseCategory)
+    {
+        $totalExpenses = Expense::where('expense_category', $expenseCategory)->sum('amount');
+
+        $expenses = Expense::where('expense_category', $expenseCategory)->get();
+
+        return view('expense.expenseDetails', compact('expenses', 'totalExpenses'));
+    }
+
     /**
      * Show the form for editing the specified resource.
      *
