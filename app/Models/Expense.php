@@ -64,7 +64,7 @@ class Expense extends Model
      */
     public function getAmountAttribute($value)
     {
-        if((strpos(request()->route()->getName(), 'index') !== false) || (strpos(request()->route()->getName(), 'show') !== false)) {
+        if((strpos(request()->route()->getName(), 'index') !== false) || (strpos(request()->route()->getName(), 'show') !== false) || (strpos(request()->route()->getName(), 'details') !== false)) {
             return Money::PHP($value ?? 0)->format();
         }
 
