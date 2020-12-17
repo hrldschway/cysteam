@@ -54,19 +54,29 @@
             <div class="row">
                 <div class="col-sm-12">
                     <table class="table table-separate table-head-custom table-checkable dataTable no-footer dtr-inline" id="kt_datatable">
+                        <thead>
+                            <tr>
+                                <th>Expense Category</th>
+                                <th>Amount</th>
+                                <th></th>
+                            </tr>
+                        </thead>
+                        
                         <tbody>
                             @foreach ($expenses as $expense)
                                 <tr>
                                     <td>{{ $expense->expense_category }}</td>
                                     <td>@money($expense->amount ?? 0, 'PHP')</td>
+                                    
                                     <td nowrap="">
-                                        <a href="{{ route('expenses.details', $expense->expense_category) }}" class="btn btn-sm btn-clean btn-icon" title="Edit details">
+                                        <a href="{{ route('expenses.details', ['expenseCategory' => $expense->expense_category, 'date' => $filter, 'start' => request()->start, 'end' => request()->end]) }}" class="btn btn-sm btn-clean btn-icon" title="Edit details">
                                             <i class="la la-eye"></i>
                                         </a>
                                     </td>
                                 </tr>
                             @endforeach
                         </tbody>
+
                     </table>
                 </div>
             </div>
