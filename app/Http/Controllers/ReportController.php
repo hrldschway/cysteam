@@ -224,7 +224,7 @@ class ReportController extends Controller
 
     public function expenses(Request $request)
     {
-        $filter = $request->filter;
+        $filter = $request->filter ?? "today";
 
         $expenses = Expense::where('expense_category', 'LIKE', '%' . $request->searchExpense . '%')
             ->select('expense_category')->selectRaw('SUM(amount) as amount')
