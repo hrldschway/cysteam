@@ -51,7 +51,7 @@
                                     @if(isset($medicine->brand)) <span class="label label-sm label-light-success label-inline"> {{ $medicine->brand->name }} </span> @endif
                                 </a>
                                 <span class="text-muted font-weight-bold font-size-lg">
-                                    <span class="text-dark-75">@money($medicine->item_price ?? 0, 'PHP')</span>
+                                    <span class="text-dark-75">@money(($medicine->item_price * 0.12) ?? 0, 'PHP')</span>
                                 </span>
                                 <span class="text-muted font-size-sm mb-3">
                                     Qty: {{ $medicine->inventories->sum('quantity') }}
