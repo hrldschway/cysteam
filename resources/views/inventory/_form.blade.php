@@ -108,7 +108,7 @@
                     </option>
                     @continue
                 @endif
-                <option value="{{ $warehouse->id }}" {{ (isset($customer) && $customer->warehouse_id == $warehouse->id ? 'selected' : null) }}>
+                <option value="{{ $warehouse->id }}" {{ ($inventory->warehouse->id == $warehouse->id ? 'selected' : null) }}>
                     {{ ucwords($warehouse->name) }}
                 </option>
             @empty
