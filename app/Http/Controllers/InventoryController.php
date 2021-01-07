@@ -146,7 +146,9 @@ class InventoryController extends Controller
 
         $waybills = Waybill::all('id', 'transaction_number', 'consignee');
 
-        return view('inventory.edit', compact('inventory', 'medicines', 'inventoryStates', 'tradeTypes', 'warehouses', 'waybills'));
+        $lot = $inventory->lots->first();
+
+        return view('inventory.edit', compact('inventory', 'medicines', 'inventoryStates', 'tradeTypes', 'warehouses', 'waybills', 'lot'));
     }
 
     /**
@@ -161,6 +163,13 @@ class InventoryController extends Controller
         $inventory->fill($request->validated());
 
         $inventory->user()->associate($request->user())->save();
+
+        if ($request->lot_number && $request->lot_expiration_date) {
+            $lot = $inventory->lots->first();
+            $lot->lot_number = $request->lot_number;
+            $lot->expiration_date = $request->lot_expiration_date;
+            $lot->save();
+        }
 
         return redirect()->route('inventories.show', compact('inventory'))->withStatus('Inventory was updated!');
     }

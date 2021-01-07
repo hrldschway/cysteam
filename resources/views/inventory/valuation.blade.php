@@ -142,6 +142,7 @@
                                     <td>
                                         <div class="ml-3">
                                             <span class="text-dark-75 font-weight-bold line-height-sm d-block pb-2">
+
                                                 @php
                                                     $retailValue = $medicine->inventories->sum('quantity') * $medicine->item_price;
                                                     $itemCost = 0;
@@ -149,8 +150,9 @@
                                                         $itemCost += $inventory->quantity * $medicine->purchase_price;
                                                     }
                                                     $salesLessCost = $retailValue - $itemCost;
-                                                    if ($salesLessCost && $itemCost) {
-                                                        $margin =  ($salesLessCost / $retailValue) * 100;
+
+                                                    if ($salesLessCost && $retailValue) {
+                                                        $margin = ($salesLessCost / $retailValue) * 100;
                                                     } else {
                                                         $margin = 0;
                                                     }
