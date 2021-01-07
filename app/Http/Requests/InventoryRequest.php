@@ -27,8 +27,8 @@ class InventoryRequest extends FormRequest
             'warehouse_id' => ['bail', 'nullable', 'exists:warehouses,id'],
             'purchase_date' => ['required', 'date'],
             'state' => ['bail', 'required', new EnumValue(InventoryState::class)],
-            'lot_number' => ['bail', 'required'],
-            'lot_expiration_date' => ['bail', 'required', 'date']
+            'lot_number' => ['bail', 'nullable'],
+            'lot_expiration_date' => ['bail', 'nullable', 'date']
         ];
     }
 
