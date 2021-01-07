@@ -98,7 +98,7 @@
                                             </span>
                                         </div>
                                     </td>
-                                    
+
                                     <td>    
                                         <div class="ml-3">
                                             <span class="text-dark-75 font-weight-bold line-height-sm d-block pb-2">
@@ -151,6 +151,8 @@
                                                     $salesLessCost = $retailValue - $itemCost;
                                                     if ($salesLessCost && $itemCost) {
                                                         $margin =  ($salesLessCost / $retailValue) * 100;
+                                                    } else {
+                                                        $margin = 0;
                                                     }
                                                 @endphp
 
