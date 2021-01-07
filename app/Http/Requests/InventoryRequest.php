@@ -20,23 +20,15 @@ class InventoryRequest extends FormRequest
     public function rules()
     {
         return [
-            'medicine_id' => ['required', 'exists:medicines,id'],
-            'purchase_price' => ['required', 'numeric'],
-            'quantity' => ['required', 'numeric'],
-            'trade_type' => [
-                'required',
-                new EnumValue(TradeType::class)
-            ],
-            'warehouse_id' => [
-                'bail',
-                'nullable',
-                'exists:warehouses,id'
-            ],
+            'medicine_id' => ['bail', 'required', 'exists:medicines,id'],
+            'purchase_price' => ['bail', 'required', 'numeric'],
+            'quantity' => ['bail', 'required', 'numeric'],
+            'trade_type' => ['bail', 'required', new EnumValue(TradeType::class)],
+            'warehouse_id' => ['bail', 'nullable', 'exists:warehouses,id'],
             'purchase_date' => ['required', 'date'],
-            'state' => [
-                'required',
-                new EnumValue(InventoryState::class)
-            ],
+            'state' => ['bail', 'required', new EnumValue(InventoryState::class)],
+            'lot_number' => ['bail', 'required'],
+            'lot_expiration_date' => ['bail', 'required', 'date']
         ];
     }
 
