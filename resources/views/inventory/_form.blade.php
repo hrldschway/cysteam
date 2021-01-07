@@ -154,7 +154,7 @@
     <label for="lot_number" class="col-md-4 col-form-label text-md-right">Lot Number:</label>
 
     <div class="col-md-6">
-        <input id="lot_number" type="text" class="form-control @error('lot_number') is-invalid @enderror" name="lot_number" value="" placeholder="Lot Number" autofocus>
+        <input id="lot_number" type="text" class="form-control @error('lot_number') is-invalid @enderror" name="lot_number" value="@isset($lot) {{ $lot->number }} @endisset" placeholder="Lot Number" autofocus>
 
         @error('lot_number')
             <span class="invalid-feedback" role="alert">
@@ -168,9 +168,8 @@
 {{-- Lot expiration date --}}
 <div class="form-group row">
     <label for="quantity" class="col-md-4 col-form-label text-md-right">Lot Expiration Date:</label>
-
     <div class="col-md-6">
-        <input id="lot_expiration_date" type="date" class="form-control @error('lot_expiration_date') is-invalid @enderror" name="lot_expiration_date" value="" placeholder="Lot Expiration Date:" autofocus>
+        <input id="lot_expiration_date" type="date" class="form-control @error('lot_expiration_date') is-invalid @enderror" name="lot_expiration_date" value="{{ old('lot_expiration_date', $lot->expiration_date ?? date('Y-m-d')) }}" placeholder="Lot Expiration Date:" autofocus>
 
         @error('lot_expiration_date')
             <span class="invalid-feedback" role="alert">
