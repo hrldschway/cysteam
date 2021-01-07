@@ -25,21 +25,21 @@
                                     <td>
                                         <div class="ml-3">
                                             <span class="text-dark-75 font-weight-bold line-height-sm d-block pb-2">
-                                                {{ number_format($total_inventory_value, 2) }}
+                                                @money($total_inventory_value, 'PHP')
                                             </span>
                                         </div>
                                     </td>
                                     <td>
                                         <div class="ml-3">
                                             <span class="text-dark-75 font-weight-bold line-height-sm d-block pb-2">
-                                                {{ number_format($total_retail_value, 2) }}
+                                                @money($total_retail_value, 'PHP')
                                             </span>
                                         </div>
                                     </td>
                                     <td>
                                         <div class="ml-3">
                                             <span class="text-dark-75 font-weight-bold line-height-sm d-block pb-2">
-                                                {{ number_format($potential_profit, 2) }}
+                                                @money($potential_profit, 'PHP')
                                             </span>
                                         </div>
                                     </td>
@@ -98,6 +98,7 @@
                                             </span>
                                         </div>
                                     </td>
+
                                     <td>    
                                         <div class="ml-3">
                                             <span class="text-dark-75 font-weight-bold line-height-sm d-block pb-2">
@@ -105,54 +106,61 @@
                                             </span>
                                         </div>
                                     </td>
-                                    <td>
-                                        <div class="ml-3">
-                                            <span class="text-dark-75 font-weight-bold line-height-sm d-block pb-2">
-                                                {{ number_format($medicine->purchase_price, 2) }}
-                                            </span>
-                                        </div>
-                                    </td>
-                                    <td>
-                                        <div class="ml-3">
-                                            <span class="text-dark-75 font-weight-bold line-height-sm d-block pb-2">
-                                                {{ number_format($medicine->inventories->sum('quantity') * $medicine->purchase_price, 2) }}
-                                            </span>
-                                        </div>
-                                    </td>
-                                    <td>
-                                        <div class="ml-3">
-                                            <span class="text-dark-75 font-weight-bold line-height-sm d-block pb-2">
-                                                {{ number_format($medicine->inventories->sum('quantity') * $medicine->item_price, 2) }}
-                                            </span>
-                                        </div>
-                                    </td>
-                                    <td>
-                                        <div class="ml-3">
-                                            <span class="text-dark-75 font-weight-bold line-height-sm d-block pb-2">
-                                                {{ number_format(($medicine->inventories->sum('quantity') * $medicine->item_price) - ($medicine->inventories->sum('quantity') * $medicine->purchase_price), 2) }}
-                                            </span>
-                                        </div>
-                                    </td>
-                                    <td>
-                                        <div class="ml-3">
-                                            <span class="text-dark-75 font-weight-bold line-height-sm d-block pb-2">
 
-                                                <?php
+                                    <td>
+                                        <div class="ml-3">
+                                            <span class="text-dark-75 font-weight-bold line-height-sm d-block pb-2">
+                                                @money($medicine->purchase_price, 'PHP')
+                                            </span>
+                                        </div>
+                                    </td>
+
+                                    <td>
+                                        <div class="ml-3">
+                                            <span class="text-dark-75 font-weight-bold line-height-sm d-block pb-2">
+                                                @money($medicine->inventories->sum('quantity') * $medicine->purchase_price, 'PHP')
+                                            </span>
+                                        </div>
+                                    </td>
+
+                                    <td>
+                                        <div class="ml-3">
+                                            <span class="text-dark-75 font-weight-bold line-height-sm d-block pb-2">
+                                                @money($medicine->inventories->sum('quantity') * $medicine->item_price, 'PHP')
+                                            </span>
+                                        </div>
+                                    </td>
+
+                                    <td>
+                                        <div class="ml-3">
+                                            <span class="text-dark-75 font-weight-bold line-height-sm d-block pb-2">
+                                                @money(($medicine->inventories->sum('quantity') * $medicine->item_price) - ($medicine->inventories->sum('quantity') * $medicine->purchase_price), 'PHP')
+                                            </span>
+                                        </div>
+                                    </td>
+
+                                    <td>
+                                        <div class="ml-3">
+                                            <span class="text-dark-75 font-weight-bold line-height-sm d-block pb-2">
+                                                @php
                                                     $retailValue = $medicine->inventories->sum('quantity') * $medicine->item_price;
-                                                    $itemCost = 0; 
+                                                    $itemCost = 0;
                                                     foreach ($medicine->inventories as $inventory) {
                                                         $itemCost += $inventory->quantity * $medicine->purchase_price;
                                                     }
                                                     $salesLessCost = $retailValue - $itemCost;
-                                                    if ($salesLessCost) {
-                                                        $margin =  (($retailValue - $itemCost) / $retailValue) * 100;
+                                                    if ($salesLessCost && $itemCost) {
+                                                        $margin =  ($salesLessCost / $retailValue) * 100;
+                                                    } else {
+                                                        $margin = 0;
                                                     }
-                                                ?>
+                                                @endphp
 
                                                 {{ number_format($margin, 2) }}%
                                             </span>
                                         </div>
                                     </td>
+
                                     <td>
                                         <a href="{{ route('inventories.valuationDetails', $medicine->id) }}"
                                             class="btn btn-sm btn-clean btn-icon">
