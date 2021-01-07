@@ -154,7 +154,7 @@
     <label for="lot_number" class="col-md-4 col-form-label text-md-right">Lot Number:</label>
 
     <div class="col-md-6">
-        <input id="lot_number" type="text" class="form-control @error('lot_number') is-invalid @enderror" name="lot_number" value="@isset($lot) {{ $lot->number }} @endisset" placeholder="Lot Number" autofocus>
+        <input id="lot_number" type="text" class="form-control @error('lot_number') is-invalid @enderror" name="lot_number" value="@isset($lot) {{ $lot->lot_number }} @endisset" placeholder="Lot Number" autofocus>
 
         @error('lot_number')
             <span class="invalid-feedback" role="alert">
