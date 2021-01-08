@@ -31,9 +31,26 @@
         <div class="dataTables_wrapper dt-bootstrap4 no-footer">
             <div class="row">
                 <div class="col-sm-12">
+                    @if($user->profilePhoto()->first())
+                        <img src="{{ Storage::url($user->profilePhoto()->first()->id . '/' . $user->profilePhoto()->first()->file_name) }}" class="rounded mb-4 mx-auto d-block img-thumbnail text-center" style="width: 300px">
+
+                        <div class="col-4 offset-4 d-flex justify-content-around">
+                            <a href="{{ route('medias.attachProfilePhotoForm', ['users', $user->id]) }}" class="btn btn-sm btn-primary"><i class="icon-xl la la-refresh"></i>Update</a>
+
+                            <a href="{{ route('medias.detachDocument', ['users', $user->id, $user->profilePhoto()->first()->id]) }}" class="btn btn-sm btn-danger"><i class="icon-xl la la-remove"></i>Remove</a>
+                        </div>
+                    @else
+                        <img src="{{ asset('images/avatar.jpg') }}" class="rounded mb-4 mx-auto d-block img-thumbnail text-center" style="width: 300px">
+
+                        <div class="col-4 offset-4 d-flex justify-content-around">
+                            <a href="{{ route('medias.attachProfilePhotoForm', ['users', $user->id]) }}" class="btn btn-sm btn-primary"><i class="icon-xl la la-plus"></i>Upload</a>
+                        </div>
+                    @endif
+
                     <!--begin: Datatable-->
                     <table class="table table-separate table-head-custom table-checkable dataTable no-footer dtr-inline text-left border-bottom">
                         <tbody>
+                    
                             <tr>
                                 <td style="width: 25%;">
                                     <span class="text-muted"> Name</span>
