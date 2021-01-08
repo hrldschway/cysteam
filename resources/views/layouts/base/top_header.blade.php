@@ -22,17 +22,21 @@
                         {{ Auth::user()->name }}
                         @endauth
                     </span>
-                    <span class="symbol symbol-lg-35 symbol-25 symbol-light-success">
-                        <span class="symbol-label font-size-h5 font-weight-bold">
-                            <div class="symbol symbol-60 symbol-light-success">
-                                <div class="symbol-label font-size-h5">
-                                    @auth
-                                    {{ strToUpper(substr(Auth::user()->name, 0, 3)) }}
-                                    @endauth
+                    @if(Auth::user()->profilePhoto()->first())
+                        <img src="{{ Storage::url(Auth::user()->profilePhoto()->first()->id . '/conversions/thumbnail/' . Auth::user()->profilePhoto()->first()->file_name) }}" class="rounded mx-auto d-block img-thumbnail text-center" style="height: 35px">
+                    @else
+                        <span class="symbol symbol-lg-35 symbol-25 symbol-light-success">
+                            <span class="symbol-label font-size-h5 font-weight-bold">
+                                <div class="symbol symbol-60 symbol-light-success">
+                                    <div class="symbol-label font-size-h5">
+                                        @auth
+                                        {{ strToUpper(substr(Auth::user()->name, 0, 3)) }}
+                                        @endauth
+                                    </div>
                                 </div>
-                            </div>
+                            </span>
                         </span>
-                    </span>
+                    @endif
                 </div>
             </div>
             <!--end::User-->
