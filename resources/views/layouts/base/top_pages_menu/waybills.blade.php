@@ -31,6 +31,12 @@
                 <i class="menu-arrow"></i>
             </a>
         </li>
+        <li class="menu-item  menu-item-submenu">
+            <a href="{{ route('packages.index') }}" class="menu-link">
+                <span class="menu-text">Packages</span>
+                <i class="menu-arrow"></i>
+            </a>
+        </li>
     </ul>
 </div>
 <!--end::Header Menu-->
