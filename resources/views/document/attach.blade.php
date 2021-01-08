@@ -19,12 +19,13 @@
                         <label for="image" class="col-md-4 col-form-label text-md-right">Image:</label>
 
                         <div class="col-md-6">
+                            <input class="form-control-file @error('image') is-invalid @enderror" type="file" name="image" accept="image/*">
+
                             @error('image')
                                 <span class="invalid-feedback" role="alert">
                                     <strong>{{ $message }}</strong>
                                 </span>
                             @enderror
-                            <input class="form-control-file" type="file" name="image" accept="image/*">
                         </div>
                     </div>
                     {{-- Image Input Field --}}
