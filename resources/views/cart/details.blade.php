@@ -189,7 +189,7 @@
                                     <span class="text-muted"> Documents: </span>
                                 </td>
                                 <td>
-                                    <a href="#" class="btn-link"> View Supporting Documents </a>
+                                    <a href="{{ route('medias.show', ['carts', $cart->id]) }}" class="btn-link"> View Supporting Documents </a>
                                 </td>
                             </tr>
                         </tbody>
@@ -220,6 +220,7 @@
                         <thead>
                             <tr>
                                 <th>Item</th>
+                                <th>Brand</th>
                                 <th>Quantity</th>
                                 <th>Price</th>
                                 <th>Gross Profit</th>
@@ -232,6 +233,13 @@
                             @foreach($cart->cartItems as $cartItem)
                             <tr>
                                 <td>{{ $cartItem->medicine->name }}</td>
+                                @if ($cartItem->medicine->brand)
+                                    <td>
+                                        <a href="{{ route('brands.show', $cartItem->medicine->brand->id) }}">{{ $cartItem->medicine->brand->name }}</a>
+                                    </td>
+                                @else
+                                    <td>No Brand</td>
+                                @endif
                                 <td>{{ $cartItem->quantity }}</td>
                                 <td>{{ $cartItem->price }}</td>
                                 <td>{{ $cartItem->gross_profit }}</td>
