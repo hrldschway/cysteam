@@ -590,6 +590,9 @@ Route::group(['middleware' => ['auth']], function () {
     Route::get('{route}/{id}/documents', [MediaController::class, 'show'])->name('medias.show');
     Route::get('{route}/{id}/document/attach', [MediaController::class, 'attachDocumentForm'])->name('medias.attachDocumentForm');
     Route::post('{route}/{id}/document', [MediaController::class, 'attachDocumentStore'])->name('medias.attachDocumentStore');
-
     Route::get('{route}/{id}/documents/{document}/detach', [MediaController::class, 'detachDocument'])->name('medias.detachDocument');
+
+    Route::get('{route}/{id}/document/attachProfilePhotoForm', [MediaController::class, 'attachProfilePhotoForm'])->name('medias.attachProfilePhotoForm');
+    Route::post('{route}/{id}/profile-photo', [MediaController::class, 'attachProfilePhotoStore'])->name('medias.attachProfilePhotoStore');
+    Route::get('{route}/{id}/profile-photo/{profilePhoto}/detachProfile', [MediaController::class, 'detachProfilePhoto'])->name('medias.detachProfilePhoto');
 });

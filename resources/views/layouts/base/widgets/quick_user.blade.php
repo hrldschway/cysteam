@@ -15,9 +15,17 @@
     <!--begin::Content-->
     <div class="offcanvas-content pr-5 mr-n5">
         <!--begin::Header-->
+                     
+                    {{-- @endif --}}
+
         <div class="d-flex align-items-center mt-5">
             <div class="symbol symbol-100 mr-5">
-                <div class="symbol-label" style="background-image:url('{{ asset('images/avatar.jpg') }}')"></div>
+                <div class="symbol-label" style="background-image:url(
+                    @if(Auth::user()->profilePhoto()->first()) 
+                        '{{ Storage::url(Auth::user()->profilePhoto()->first()->id . '/' . Auth::user()->profilePhoto()->first()->file_name) }}'
+                    @else
+                        '{{ asset('images/avatar.jpg') }}'
+                    @endif)"></div>
                 <i class="symbol-badge bg-success"></i>
             </div>
             <div class="d-flex flex-column">
