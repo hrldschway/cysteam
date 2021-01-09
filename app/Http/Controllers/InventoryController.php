@@ -89,14 +89,14 @@ class InventoryController extends Controller
         $inventory->user()->associate($request->user())->save();
 
         if ($request->lot_number && $request->lot_expiration_date) {
-            
+
             $lot = Lot::where('lot_number', $request->lot_number)->first();
 
             if (!$lot) {
                 $lot = new Lot();
                 $lot->lot_number = $request->lot_number;
                 $lot->expiration_date = $request->lot_expiration_date;
-    
+
                 $lot->save();
             }
 
@@ -324,12 +324,16 @@ class InventoryController extends Controller
      */
     public function valuation()
     {
-        $medicines = Medicine::whereHas('inventories', function($query){
-            return $query->where('quantity', '>' , 0);
+        $allMedicines = Medicine::whereHas('inventories', function ($query) {
+            return $query->where('quantity', '>', 0);
+        })->get();
+
+        $medicines = Medicine::whereHas('inventories', function ($query) {
+            return $query->where('quantity', '>', 0);
         })->paginate(15);
 
         $inventories = Inventory::where('quantity', '>', 0)->get();
-        
+
         /**
          * number_format((
          * (
@@ -339,13 +343,13 @@ class InventoryController extends Controller
          * ) 
          * / ($inventories->sum('quantity') * $medicines->sum('item_price'))) * 100, 2);
          */
-        
+
         $total_inventory_value = 0;
         $total_retail_value = 0;
         $potential_profit = 0;
         $margin = 0;
 
-        foreach ($medicines as $medicine) {
+        foreach ($allMedicines as $medicine) {
             $cost = 0;
             $value = $medicine->inventories->sum('quantity') * $medicine->item_price;
 
