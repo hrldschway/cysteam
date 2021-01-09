@@ -132,6 +132,7 @@
                                     <thead>
                                         <tr>
                                             <th style="width: 25%;">Medicine</th>
+                                            <th>Brand</th>
                                             <th>Quantity</th>
                                             <th>Price</th>
                                         </tr>
@@ -168,6 +169,26 @@
                                                             </div>
                                                         </div>
                                                     @endif
+                                                </td>
+
+                                                <td style="width: 25%">
+                                                    <div class="d-flex align-items-center">
+                                                        @if ($cartItem->medicine->brand)
+                                                            <div class="ml-3">
+                                                                <span class="text-dark-75 line-height-sm d-block pb-2">
+                                                                    <a href="{{ route('brands.show', $cartItem->medicine->brand->id) }}">{{ $cartItem->medicine->brand->name }}</a>
+                                                                </span>
+                                                            </div>
+                                                        @else
+                                                            <div class="d-flex align-items-center">
+                                                                <div class="ml-3">
+                                                                    <span class="text-dark-75 line-height-md d-block pb-2">
+                                                                        No Brand
+                                                                    </span>
+                                                                </div>
+                                                            </div>
+                                                        @endif
+                                                    </div>
                                                 </td>
 
                                                 <td style="width: 25%">
