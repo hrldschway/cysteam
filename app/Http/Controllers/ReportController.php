@@ -24,11 +24,27 @@ class ReportController extends Controller
     {
         $filter = $request->filter;
 
-        $carts = Cart::where('state', CartState::COMPLETED)->whereHas('user', function ($query) use ($request) {
-            $query->where('name', 'LIKE', '%' . $request->searchUser . "%");
-        })->filterByDate($filter)->orderByDesc('id')->paginate(15);
+        $totalCartsCount = Cart::whereState(CartState::COMPLETED)->filterByDate($filter)->count();
 
-        return view('reports.receipts', compact('carts', 'filter'));
+        $totalCustomersCount = Cart::whereState(CartState::COMPLETED)->whereHas('user')
+                                    ->filterByDate($filter)->distinct('customer_id')->count();
+
+        $totalEmployeesCount = Cart::whereState(CartState::COMPLETED)->whereHas('user')
+                                    ->filterByDate($filter)->distinct('customer_id')->count();
+
+        $totalSales = Cart::whereState(CartState::COMPLETED)->whereHas('user')
+                                    ->filterByDate($filter)->sum('total_sales');
+
+        $carts = Cart::whereState(CartState::COMPLETED)->where(function($query) use($request) {
+            $query->where('reference_number', 'LIKE', '%' . $request->searchQuery . '%')
+                ->orWhereHas('user', function ($query) use ($request) {
+                    $query->where('name', 'LIKE', '%' . $request->searchQuery . "%");
+                });
+        })->filterByDate($filter)->orderByDesc('id')->paginate(15);
+        
+        $carts->appends(['filter' => $request->filter, 'searchQuery' => $request->searchQuery]);
+
+        return view('reports.receipts', compact('totalCartsCount', 'totalCustomersCount', 'totalEmployeesCount', 'totalSales', 'carts', 'filter'));
     }
 
     /**
@@ -52,10 +68,20 @@ class ReportController extends Controller
     {
         $filter = $request->filter;
 
+        $totalEmployeesCount = User::whereHas('carts', function ($query) use ($filter) {
+                $query->filterByDate($filter);
+            })->count();
+
+        $totalSales = User::whereHas('carts', function ($query) use ($filter) {
+            $query->filterByDate($filter);
+        })->get();
+
         $users = User::where('name', 'LIKE', '%' . $request->searchUser . '%')
             ->whereHas('carts', function ($query) use ($filter) {
                 $query->filterByDate($filter);
             })->paginate(15);
+
+        dd($totalSales);
 
         return view('reports.sales_by_employee', compact('users', 'filter'));
     }
@@ -188,11 +214,21 @@ class ReportController extends Controller
     {
         $filter = $request->filter;
 
+        $totalMedicineCount = CartItem::whereHas('medicine')->filterByDate($filter)->distinct('medicine_id')->count();
+
+        $totalQuantityCount = CartItem::whereHas('medicine')->filterByDate($filter)->sum('quantity');
+
+        $totalCostOfSaleCount = CartItem::whereHas('medicine')->filterByDate($filter)->sum('cost_of_sales');
+
+        $totalGrossProfit = CartItem::whereHas('medicine')->filterByDate($filter)->sum('gross_profit');
+
         $items = CartItem::whereHas('medicine', function ($query) use ($request) {
-            $query->where('name', 'LIKE', '%' . $request->searchMedicine . '%');
+            $query->where('name', 'LIKE', '%' . $request->searchCartItem . '%');
         })->filterByDate($filter)->orderByDesc('created_at')->paginate(15);
 
-        return view('reports.sales_by_item', compact('items', 'filter'));
+        $items->appends(['filter' => $request->filter, 'searchCartItem' => $request->searchCartItem]);
+
+        return view('reports.sales_by_item', compact('totalMedicineCount', 'totalQuantityCount', 'totalCostOfSaleCount', 'totalGrossProfit', 'items', 'filter'));
     }
 
     /**
@@ -205,9 +241,15 @@ class ReportController extends Controller
     {
         $filter = $request->filter;
 
+        $totalCustomer = Cart::filterByDate($filter)->distinct('customer_id')->count();
+
+        $totalDiscount = Cart::filterByDate($filter)->sum('discount');
+
         $carts = Cart::where('reference_number', 'LIKE', '%' . $request->search . '%')->where('discount', '>', 0)->filterByDate($filter)->paginate(15);
 
-        return view('reports.discounts', compact('carts', 'filter'));
+        $carts->appends(['filter' => $request->filter, 'search' => $request->search]);
+
+        return view('reports.discounts', compact('totalCustomer', 'totalDiscount', 'carts', 'filter'));
     }
 
     public function taxes(Request $request)

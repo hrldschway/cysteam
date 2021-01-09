@@ -9,7 +9,7 @@
                 <i class="flaticon2-analytics-2 text-success"></i>
                 <span
                     class="card-title font-weight-bolder text-dark-75 font-size-h2 mb-0 mt-6 d-block">@money($totalSales ?? 0, 'PHP')</span>
-                <span class="font-weight-bold text-muted  font-size-sm">Total Sales</span>
+                <span class="font-weight-bold text-muted font-size-sm"><a href="{{ route('reports.receipts', ['filter' => request()->filter]) }}">Total Sales</a></span>
             </div>
             <!--end::Body-->
         </div>
@@ -27,7 +27,7 @@
                 <i class="flaticon2-analytics-2 text-success"></i>
                 <span
                     class="card-title font-weight-bolder text-dark-75 font-size-h2 mb-0 mt-6 d-block">@money($costOfSales ?? 0, 'PHP')</span>
-                <span class="font-weight-bold text-muted  font-size-sm">Cost Of Sales</span>
+                <span class="font-weight-bold text-muted  font-size-sm"><a href="{{ route('reports.salesByItem', ['filter' => request()->filter]) }}">Cost Of Sales</a></span>
             </div>
             <!--end::Body-->
         </div>
@@ -63,7 +63,7 @@
                 <i class="flaticon2-analytics-2 text-success"></i>
                 <span
                     class="card-title font-weight-bolder text-dark-75 font-size-h2 mb-0 mt-6 d-block">@money($expenses ?? 0, 'PHP')</span>
-                <span class="font-weight-bold text-muted  font-size-sm">Expenses</span>
+                <span class="font-weight-bold text-muted  font-size-sm"><a href="{{ route('reports.expenses', ['filter' => request()->filter]) }}">Expenses</a></span>
             </div>
             <!--end::Body-->
         </div>
@@ -81,7 +81,7 @@
                 <i class="flaticon2-analytics-2 text-success"></i>
                 <span
                     class="card-title font-weight-bolder text-dark-75 font-size-h2 mb-0 mt-6 d-block">@money($vatableSales ?? 0, 'PHP')</span>
-                <span class="font-weight-bold text-muted  font-size-sm">Vatable Sales</span>
+                <span class="font-weight-bold text-muted  font-size-sm"><a href="{{ route('reports.taxes', ['filter' => request()->filter]) }}">Vatable Sales</a></span>
             </div>
             <!--end::Body-->
         </div>
@@ -99,7 +99,7 @@
                 <i class="flaticon2-analytics-2 text-success"></i>
                 <span
                     class="card-title font-weight-bolder text-dark-75 font-size-h2 mb-0 mt-6 d-block">@money($discount ?? 0, 'PHP')</span>
-                <span class="font-weight-bold text-muted  font-size-sm">Discount</span>
+                <span class="font-weight-bold text-muted  font-size-sm"><a href="{{ route('reports.discounts', ['filter' => request()->filter]) }}">Discount</a></span>
             </div>
             <!--end::Body-->
         </div>
@@ -135,7 +135,7 @@
                 <i class="flaticon2-analytics-2 text-success"></i>
                 <span
                     class="card-title font-weight-bolder text-dark-75 font-size-h2 mb-0 mt-6 d-block">@money($vatAmount ?? 0, 'PHP')</span>
-                <span class="font-weight-bold text-muted  font-size-sm">Vat Amount</span>
+                <span class="font-weight-bold text-muted  font-size-sm"><a href="{{ route('reports.taxes', ['filter' => request()->filter]) }}">Vat Amount</a></span>
             </div>
             <!--end::Body-->
         </div>
