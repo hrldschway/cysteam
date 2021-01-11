@@ -45,7 +45,7 @@
                 <i class="flaticon2-analytics-2 text-success"></i>
                 <span
                     class="card-title font-weight-bolder text-dark-75 font-size-h2 mb-0 mt-6 d-block">@money($grossProfit ?? 0, 'PHP')</span>
-                <span class="font-weight-bold text-muted  font-size-sm">Gross Profit</span>
+                <span class="font-weight-bold text-muted  font-size-sm"><a href="{{ route('reports.salesByItem', ['filter' => request()->filter]) }}">Gross Profit</a></span>
             </div>
             <!--end::Body-->
         </div>
