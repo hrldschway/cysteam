@@ -24,8 +24,8 @@
             <!--begin::Body-->
             <div class="card-body">
                 <i class="fas fa-users icon-xl text-warning"></i>
-                <span class="card-title font-weight-bolder text-dark-75 font-size-h2 mb-0 mt-6 d-block">{{ $carts->unique('customer_id')->count() }}</span>
-                <span class="font-weight-bold text-muted  font-size-sm">Customers</span>
+                <span class="card-title font-weight-bolder text-dark-75 font-size-h2 mb-0 mt-6 d-block">{{ $totalCustomers }}</span>
+                <span class="font-weight-bold text-muted  font-size-sm">@if($totalCustomers > 1) Customers @else Customer @endif</span>
             </div>
             <!--end::Body-->
         </div>
@@ -38,8 +38,8 @@
             <!--begin::Body-->
             <div class="card-body">
                 <i class="fas fa-chart-bar icon-xl text-warning"></i>
-                <span class="card-title font-weight-bolder text-dark-75 font-size-h2 mb-0 mt-6 d-block">{{ $carts->count() }}</span>
-                <span class="font-weight-bold text-muted  font-size-sm">Transactions</span>
+                <span class="card-title font-weight-bolder text-dark-75 font-size-h2 mb-0 mt-6 d-block">{{ $totalTransactions }}</span>
+                <span class="font-weight-bold text-muted  font-size-sm">@if($totalTransactions > 1) Transactions @else Transaction @endif</span>
             </div>
             <!--end::Body-->
         </div>
@@ -52,7 +52,7 @@
             <!--begin::Body-->
             <div class="card-body">
                 <i class="fas fa-university icon-xl text-white"></i>
-                <span class="card-title font-weight-bolder text-white font-size-h2 mb-0 mt-6 d-block">@money($carts->sum('vatable_sales') ?? 0, 'PHP')</span>
+                <span class="card-title font-weight-bolder text-white font-size-h2 mb-0 mt-6 d-block">@money($totalVatableSales ?? 0, 'PHP')</span>
                 <span class="font-weight-bold text-white  font-size-sm">Total Vatable Sales</span>
             </div>
             <!--end::Body-->
@@ -66,7 +66,7 @@
             <!--begin::Body-->
             <div class="card-body">
                 <i class="fas fa-university icon-xl text-white"></i>
-                <span class="card-title font-weight-bolder text-white font-size-h2 mb-0 mt-6 d-block">@money($carts->sum('vat_amount') ?? 0, 'PHP')</span>
+                <span class="card-title font-weight-bolder text-white font-size-h2 mb-0 mt-6 d-block">@money($totalVatAmount ?? 0, 'PHP')</span>
                 <span class="font-weight-bold text-white  font-size-sm">Total Vat Amount</span>
             </div>
             <!--end::Body-->
@@ -90,7 +90,7 @@
                 <form action="" method="GET">
                     <div class="form-group">
                         <div class="input-group">
-                            <input type="text" class="form-control" name="searchCustomer" value="{{ request()->searchCustomer }}" placeholder="Search for..."/>
+                            <input type="text" class="form-control" name="searchQuery" value="{{ request()->searchQuery }}" placeholder="Search for..."/>
 
                             <input type="hidden" name="filter" value="{{ $filter }}">
 
@@ -134,7 +134,7 @@
                                 </td>
                                 <td>@money($cart->vatable_sales ?? 0, 'PHP')</td>
                                 <td>@money($cart->vat_amount ?? 0, 'PHP')</td>
-                                <td>{{ $cart->created_at }}</td>
+                                <td>{{ date('F j, Y H:i:s A', strtotime($cart->created_at)) }}</td>
                                 <td nowrap="">
                                     <a href="{{ route('reports.receiptDetail', $cart->id) }}" class="btn btn-sm btn-clean btn-icon" title="Edit details">
                                         <i class="la la-eye"></i>

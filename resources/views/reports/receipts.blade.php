@@ -32,7 +32,7 @@
             <div class="card-body">
                 <i class="fas fa-users icon-xl text-warning"></i>
                 <span class="card-title font-weight-bolder text-dark-75 font-size-h2 mb-0 mt-6 d-block">{{ $totalCustomersCount }}</span>
-                <span class="font-weight-bold text-muted  font-size-sm">Customers</span>
+                <span class="font-weight-bold text-muted  font-size-sm">@if($totalCustomersCount > 1) Customers @else Customer @endif</span>
             </div>
             <!--end::Body-->
         </div>
@@ -46,7 +46,7 @@
             <div class="card-body">
                 <i class="fas fa-chart-bar icon-xl text-warning"></i>
                 <span class="card-title font-weight-bolder text-dark-75 font-size-h2 mb-0 mt-6 d-block">{{ $totalCartsCount }}</span>
-                <span class="font-weight-bold text-muted  font-size-sm">Transactions</span>
+                <span class="font-weight-bold text-muted  font-size-sm">@if($totalCartsCount > 1) Transactions @else Transaction @endif</span>
             </div>
             <!--end::Body-->
         </div>
@@ -60,7 +60,7 @@
             <div class="card-body">
                 <i class="fas fa-users icon-xl text-warning"></i>
                 <span class="card-title font-weight-bolder text-dark-75 font-size-h2 mb-0 mt-6 d-block">{{ $totalEmployeesCount }}</span>
-                <span class="font-weight-bold text-muted  font-size-sm">Employees</span>
+                <span class="font-weight-bold text-muted  font-size-sm">@if($totalEmployeesCount > 1) Employees @else Employee @endif</span>
             </div>
             <!--end::Body-->
         </div>
