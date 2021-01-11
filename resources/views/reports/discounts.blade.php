@@ -29,7 +29,7 @@
             <div class="card-body">
                 <i class="fas fa-users icon-xl text-warning"></i>
                 <span class="card-title font-weight-bolder text-dark-75 font-size-h2 mb-0 mt-6 d-block">{{ $totalCustomer }}</span>
-                <span class="font-weight-bold text-muted  font-size-sm">Customers</span>
+                <span class="font-weight-bold text-muted  font-size-sm">@if($totalCustomer > 1) Customers @else Customer @endif</span>
             </div>
         </div>
     </div>
@@ -60,7 +60,7 @@
                 <form action="" method="GET">
                     <div class="form-group">
                         <div class="input-group">
-                            <input type="text" class="form-control" name="search" value="{{ request()->search }}" placeholder="Search by receipt number"/>
+                            <input type="text" class="form-control" name="searchQuery" value="{{ request()->searchQuery }}" placeholder="Search for..."/>
 
                             <input type="hidden" name="filter" value="{{ $filter }}">
 
@@ -126,7 +126,7 @@
                                             <div class="d-flex align-items-center">
                                                 <div class="ml-3">
                                                     <span class="text-dark-75 line-height-sm d-block pb-2">
-                                                        {{ $cart->discount }}
+                                                        @money($cart->discount ?? 0, 'PHP')
                                                     </span>
                                                 </div>
                                             </div>
@@ -136,7 +136,7 @@
                                             <div class="d-flex align-items-center">
                                                 <div class="ml-3">
                                                     <span class="text-dark-75 line-height-sm d-block pb-2">
-                                                        {{ $cart->created_at }}
+                                                        {{ date('F j, Y H:i:s A', strtotime($cart->created_at)) }}
                                                     </span>
                                                 </div>
                                             </div>
