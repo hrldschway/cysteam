@@ -26,7 +26,7 @@ class InventoryController extends Controller
      */
     public function index(Request $request)
     {
-        $inventories = Inventory::inventoriesGroupByMedicine($request->get('searchInventory'))->paginate(15);
+        $inventories = Inventory::orderBy('quantity', $request->sort ?? 'desc')->inventoriesGroupByMedicine($request->get('searchInventory'))->paginate(15);
 
         $inventories->appends(['searchInventory' => $request->get('searchInventory')]);
 
