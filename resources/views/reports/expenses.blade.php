@@ -31,7 +31,7 @@
             <!--begin::Body-->
             <div class="card-body">
                 <i class="fas fa-university icon-xl text-warning"></i>
-                <span class="card-title font-weight-bolder text-dark-75 font-size-h2 mb-0 mt-6 d-block">@money($expenses->sum('amount') ?? 0, 'PHP')</span>
+                <span class="card-title font-weight-bolder text-dark-75 font-size-h2 mb-0 mt-6 d-block">@money($totalExpenses ?? 0, 'PHP')</span>
                 <span class="font-weight-bold text-muted  font-size-sm">Expenses</span>
             </div>
             <!--end::Body-->
@@ -50,6 +50,24 @@
         </div>
     </div>
     <div class="card-body">
+        <div class="row justify-content-end">
+            <div class="w-100">
+                <form action="" method="GET">
+                    <div class="form-group">
+                        <div class="input-group">
+                            <input type="text" class="form-control" name="searchQuery" value="{{ request()->searchQuery }}" placeholder="Search for..."/>
+
+                            <input type="hidden" name="filter" value="{{ $filter }}">
+
+                            <div class="input-group-append">
+                                <button class="btn btn-secondary" type="submit">Search</button>
+                            </div>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+
         <div class="dataTables_wrapper dt-bootstrap4 no-footer">
             <div class="row">
                 <div class="col-sm-12">

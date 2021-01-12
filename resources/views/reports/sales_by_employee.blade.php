@@ -31,8 +31,8 @@
             <!--begin::Body-->
             <div class="card-body">
                 <i class="fas fa-users icon-xl text-warning"></i>
-                <span class="card-title font-weight-bolder text-dark-75 font-size-h2 mb-0 mt-6 d-block">{{ $users->unique('id')->count() }}</span>
-                <span class="font-weight-bold text-muted  font-size-sm">Employees</span>
+                <span class="card-title font-weight-bolder text-dark-75 font-size-h2 mb-0 mt-6 d-block">{{ $totalEmployeesCount }}</span>
+                <span class="font-weight-bold text-muted  font-size-sm">@if($totalEmployeesCount > 1) Employees @else Employee @endif</span>
             </div>
             <!--end::Body-->
         </div>
@@ -45,7 +45,7 @@
             <!--begin::Body-->
             <div class="card-body">
                 <i class="fas fa-university icon-xl text-warning"></i>
-                <span class="card-title font-weight-bolder text-dark-75 font-size-h2 mb-0 mt-6 d-block">@money($users->sum('total_sales') ?? 0, 'PHP')</span>
+                <span class="card-title font-weight-bolder text-dark-75 font-size-h2 mb-0 mt-6 d-block">@money($totalSales ?? 0, 'PHP')</span>
                 <span class="font-weight-bold text-muted  font-size-sm">Total Sales</span>
             </div>
             <!--end::Body-->
@@ -59,7 +59,7 @@
             <!--begin::Body-->
             <div class="card-body">
                 <i class="fas fa-university icon-xl text-warning"></i>
-                <span class="card-title font-weight-bolder text-dark-75 font-size-h2 mb-0 mt-6 d-block">@money($users->sum('vatable_sales') ?? 0, 'PHP')</span>
+                <span class="card-title font-weight-bolder text-dark-75 font-size-h2 mb-0 mt-6 d-block">@money($totalVatableSales ?? 0, 'PHP')</span>
                 <span class="font-weight-bold text-muted  font-size-sm">Vatable Sales</span>
             </div>
             <!--end::Body-->
@@ -73,7 +73,7 @@
             <!--begin::Body-->
             <div class="card-body">
                 <i class="fas fa-university icon-xl text-warning"></i>
-                <span class="card-title font-weight-bolder text-dark-75 font-size-h2 mb-0 mt-6 d-block">@money($users->sum('vat_amount') ?? 0, 'PHP')</span>
+                <span class="card-title font-weight-bolder text-dark-75 font-size-h2 mb-0 mt-6 d-block">@money($totalVatAmount ?? 0, 'PHP')</span>
                 <span class="font-weight-bold text-muted  font-size-sm">Vat Amount</span>
             </div>
             <!--end::Body-->
@@ -87,7 +87,7 @@
             <!--begin::Body-->
             <div class="card-body">
                 <i class="fas fa-university icon-xl text-warning"></i>
-                <span class="card-title font-weight-bolder text-dark-75 font-size-h2 mb-0 mt-6 d-block">@money($users->sum('gross_profit') ?? 0, 'PHP')</span>
+                <span class="card-title font-weight-bolder text-dark-75 font-size-h2 mb-0 mt-6 d-block">@money($totalGrossProfit ?? 0, 'PHP')</span>
                 <span class="font-weight-bold text-muted  font-size-sm">Gross Profit</span>
             </div>
             <!--end::Body-->
@@ -101,7 +101,7 @@
             <!--begin::Body-->
             <div class="card-body">
                 <i class="fas fa-university icon-xl text-warning"></i>
-                <span class="card-title font-weight-bolder text-dark-75 font-size-h2 mb-0 mt-6 d-block">@money($users->sum('cost_of_sales') ?? 0, 'PHP')</span>
+                <span class="card-title font-weight-bolder text-dark-75 font-size-h2 mb-0 mt-6 d-block">@money($totalCostOfSales ?? 0, 'PHP')</span>
                 <span class="font-weight-bold text-muted  font-size-sm">Cost Of Sales</span>
             </div>
             <!--end::Body-->
@@ -125,7 +125,7 @@
                 <form action="" method="GET">
                     <div class="form-group">
                         <div class="input-group">
-                            <input type="text" class="form-control" name="searchUser" value="{{ request()->searchUser }}" placeholder="Search for..."/>
+                            <input type="text" class="form-control" name="searchQuery" value="{{ request()->searchQuery }}" placeholder="Search for..."/>
 
                             <input type="hidden" name="filter" value="{{ $filter }}">
 

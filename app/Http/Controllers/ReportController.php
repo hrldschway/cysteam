@@ -24,11 +24,27 @@ class ReportController extends Controller
     {
         $filter = $request->filter;
 
-        $carts = Cart::where('state', CartState::COMPLETED)->whereHas('user', function ($query) use ($request) {
-            $query->where('name', 'LIKE', '%' . $request->searchUser . "%");
+        $totalCarts = Cart::whereState(CartState::COMPLETED)->whereHas('user')
+            ->filterByDate($filter)->get();
+
+        $totalCartsCount = $totalCarts->count();
+
+        $totalCustomersCount = $totalCarts->unique('customer_id')->count();
+
+        $totalEmployeesCount = $totalCarts->unique('user_id')->count();
+
+        $totalSales = $totalCarts->sum('total_sales');
+
+        $carts = Cart::whereState(CartState::COMPLETED)->where(function ($query) use ($request) {
+            $query->where('reference_number', 'LIKE', '%' . $request->searchQuery . '%')
+                ->orWhereHas('user', function ($query) use ($request) {
+                    $query->where('name', 'LIKE', '%' . $request->searchQuery . "%");
+                });
         })->filterByDate($filter)->orderByDesc('id')->paginate(15);
 
-        return view('reports.receipts', compact('carts', 'filter'));
+        $carts->appends(['filter' => $request->filter, 'searchQuery' => $request->searchQuery]);
+
+        return view('reports.receipts', compact('totalCartsCount', 'totalCustomersCount', 'totalEmployeesCount', 'totalSales', 'carts', 'filter'));
     }
 
     /**
@@ -42,23 +58,6 @@ class ReportController extends Controller
         return view('reports.details.receipt_detail', compact('cart'));
     }
 
-    /**
-     * Get the sales of employee.
-     *
-     * @param  \Illuminate\Http\Request $request
-     * @return void
-     */
-    public function salesByEmployee(Request $request)
-    {
-        $filter = $request->filter;
-
-        $users = User::where('name', 'LIKE', '%' . $request->searchUser . '%')
-            ->whereHas('carts', function ($query) use ($filter) {
-                $query->filterByDate($filter);
-            })->paginate(15);
-
-        return view('reports.sales_by_employee', compact('users', 'filter'));
-    }
     /**
      * Get the receivables of carts.
      *
@@ -78,15 +77,26 @@ class ReportController extends Controller
             return abort(404);
         }
 
+        $totalCarts = Cart::filterByPaymentType($paymentType)->whereIsPaid(false)->filterByDate($filter)->get();
+
+        $totalCustomersCount = $totalCarts->unique('customer_id')->count();
+
+        $totalTransactionsCount = $totalCarts->count();
+
+        $totalPayable = $totalCarts->sum('total_sales');
+
         $carts = Cart::filterByPaymentType($paymentType)
             ->whereIsPaid(false)
-            ->whereHas('customer', function ($query) use ($request) {
-                $query->where('company', 'LIKE', '%' . $request->searchCustomer . '%');
-            })->filterByDate($filter)
-            ->orderByDesc('created_at')
-            ->paginate(15);
+            ->where(function($query) use($request) {
+                $query->where('reference_number', $request->searchQuery)
+                    ->orWhereHas('customer', function ($query) use ($request) {
+                        $query->where('company', 'LIKE', '%' . $request->searchQuery . '%');
+                    });
+            })->filterByDate($filter)->orderByDesc('created_at')->paginate(15);
 
-        return view('reports.receivables', compact('carts', 'paymentType', 'filter'));
+        $carts->appends(['filter' => $request->filter, 'searchQuery' => $request->searchQuery]);
+
+        return view('reports.receivables', compact('totalCustomersCount', 'totalTransactionsCount', 'totalPayable', 'carts', 'paymentType', 'filter'));
     }
 
     /**
@@ -98,6 +108,76 @@ class ReportController extends Controller
     public function receivableDetail(Cart $cart)
     {
         return view('reports.details.receivable_detail', compact('cart'));
+    }
+
+    /**
+     * Get sales of cart items by item.
+     *
+     * @param  \Illuminate\Http\Request $request
+     * @return \Illuminate\Http\Response
+     */
+    public function salesByItem(Request $request)
+    {
+        $filter = $request->filter;
+
+        $totalCartItems = CartItem::whereHas('medicine')->filterByDate($filter)->get();
+
+        $totalMedicineCount = $totalCartItems->unique('medicine_id')->count();
+
+        $totalQuantityCount = $totalCartItems->sum('quantity');
+
+        $totalCostOfSaleCount = $totalCartItems->sum('cost_of_sales');
+
+        $totalGrossProfit = $totalCartItems->sum('gross_profit');
+
+        $items = CartItem::where(function ($query) use ($request) {
+                $query->where('quantity', $request->searchQuery)
+                    ->orWhereHas('cart', function ($query) use ($request) {
+                        $query->where('reference_number', $request->searchQuery);
+                    })->orWhereHas('medicine', function ($query) use ($request) {
+                        $query->where('name', 'LIKE', '%' . $request->searchQuery . '%');
+                    });
+            })->filterByDate($filter)->orderByDesc('created_at')->paginate(15);
+
+        $items->appends(['filter' => $request->filter, 'searchQuery' => $request->searchQuery]);
+
+        return view('reports.sales_by_item', compact('totalMedicineCount', 'totalQuantityCount', 'totalCostOfSaleCount', 'totalGrossProfit', 'items', 'filter'));
+    }
+
+    /**
+     * Get the sales of employee.
+     *
+     * @param  \Illuminate\Http\Request $request
+     * @return void
+     */
+    public function salesByEmployee(Request $request)
+    {
+        $filter = $request->filter;
+
+        $totalUsers = User::whereHas('carts', function ($query) use ($filter) {
+                $query->filterByDate($filter);
+            })->get();
+
+        $totalEmployeesCount = $totalUsers->count();
+
+        $totalSales = $totalUsers->sum('total_sales');
+
+        $totalVatableSales = $totalUsers->sum('vatable_sales');
+
+        $totalVatAmount = $totalUsers->sum('vat_amount');
+
+        $totalGrossProfit = $totalUsers->sum('gross_profit');
+
+        $totalCostOfSales = $totalUsers->sum('cost_of_sales');
+
+        $users = User::where('name', 'LIKE', '%' . $request->searchQuery . '%')
+            ->whereHas('carts', function ($query) use ($filter) {
+                $query->filterByDate($filter);
+            })->paginate(15);
+
+        $users->appends(['filter' => $request->filter, 'searchQuery' => $request->searchQuery]);
+
+        return view('reports.sales_by_employee', compact('totalEmployeesCount', 'totalSales', 'totalVatableSales', 'totalVatAmount', 'totalGrossProfit', 'totalCostOfSales', 'users', 'filter'));
     }
 
     /**
@@ -179,23 +259,6 @@ class ReportController extends Controller
     }
 
     /**
-     * Get sales of cart items by item.
-     *
-     * @param  \Illuminate\Http\Request $request
-     * @return \Illuminate\Http\Response
-     */
-    public function salesByItem(Request $request)
-    {
-        $filter = $request->filter;
-
-        $items = CartItem::whereHas('medicine', function ($query) use ($request) {
-            $query->where('name', 'LIKE', '%' . $request->searchMedicine . '%');
-        })->filterByDate($filter)->orderByDesc('created_at')->paginate(15);
-
-        return view('reports.sales_by_item', compact('items', 'filter'));
-    }
-
-    /**
      * Get customer discounts.
      *
      * @param  \Illuminate\Http\Request $request
@@ -205,32 +268,73 @@ class ReportController extends Controller
     {
         $filter = $request->filter;
 
-        $carts = Cart::where('reference_number', 'LIKE', '%' . $request->search . '%')->where('discount', '>', 0)->filterByDate($filter)->paginate(15);
+        $totalCarts = Cart::where('discount', '>', 0)->filterByDate($filter)->get();
 
-        return view('reports.discounts', compact('carts', 'filter'));
+        $totalCustomer = $totalCarts->unique('customer_id')->count();
+
+        $totalDiscount = $totalCarts->sum('discount');
+
+        $carts = Cart::where('discount', '>', 0)
+            ->where(function ($query) use ($request) {
+                $query->where('discount', $request->searchQuery)
+                    ->orWhere('reference_number', $request->searchQuery)
+                    ->orWhereHas('customer', function ($query) use ($request) {
+                        $query->where('company', 'LIKE', '%' . $request->searchQuery . '%');
+                    })->orWhereHas('user', function ($query) use ($request) {
+                        $query->where('name', 'LIKE', '%' . $request->searchQuery . '%');
+                    });
+            })->filterByDate($filter)->paginate(15);
+
+        $carts->appends(['filter' => $request->filter, 'searchQuery' => $request->searchQuery]);
+
+        return view('reports.discounts', compact('totalCustomer', 'totalDiscount', 'carts', 'filter'));
     }
 
     public function taxes(Request $request)
     {
         $filter = $request->filter;
 
+        $totalCarts = Cart::where('state', CartState::COMPLETED)->filterByDate($filter)->get();
+
+        $totalCustomers = $totalCarts->unique('customer_id')->count();
+
+        $totalTransactions = $totalCarts->count();
+
+        $totalVatableSales = $totalCarts->sum('vatable_sales');
+
+        $totalVatAmount = $totalCarts->sum('vat_amount');
+
         $carts = Cart::where('state', CartState::COMPLETED)
-            ->whereHas('customer', function ($query) use ($request) {
-                $query->where('company', 'LIKE', '%' . $request->searchCustomer . '%');
+            ->where(function ($query) use ($request) {
+                $query->where('reference_number', $request->searchQuery)
+                    ->orWhere('vatable_sales', $request->searchQuery)
+                    ->orWhere('vat_amount', $request->searchQuery)
+                    ->orWhereHas('customer', function ($query) use ($request) {
+                        $query->where('company', 'LIKE', '%' . $request->searchQuery . '%');
+                    });
             })->filterByDate($filter)->orderByDesc('id')->paginate(15);
 
-        return view('reports.taxes', compact('carts', 'filter'));
+        $carts->appends(['filter' => $request->filter, 'searchQuery' => $request->searchQuery]);
+
+        return view('reports.taxes', compact('totalCustomers', 'totalTransactions', 'totalVatableSales', 'totalVatAmount', 'carts', 'filter'));
     }
 
     public function expenses(Request $request)
     {
-        $filter = $request->filter ?? "today";
+        $filter = $request->filter;
 
-        $expenses = Expense::where('expense_category', 'LIKE', '%' . $request->searchExpense . '%')
+        $totalExpenses = Expense::where('expense_category', 'LIKE', '%' . $request->searchQuery . '%')
             ->select('expense_category')->selectRaw('SUM(amount) as amount')
             ->filterByDate($filter)
-            ->groupBy('expense_category')->get();
+            ->groupBy('expense_category')->sum('amount');
 
-        return view('reports.expenses', compact('filter', 'expenses'));
+        $expenses = Expense::where('expense_category', 'LIKE', '%' . $request->searchQuery . '%')
+            ->select('expense_category')->selectRaw('SUM(amount) as amount')
+            ->filterByDate($filter)
+            ->groupBy('expense_category')->paginate(15);
+
+        $expenses->appends(['filter' => $request->filter, 'searchQuery' => $request->searchQuery]);
+        
+        return view('reports.expenses', compact('totalExpenses', 'filter', 'expenses'));
     }
 }
