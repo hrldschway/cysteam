@@ -31,8 +31,8 @@
             <!--begin::Body-->
             <div class="card-body">
                 <i class="fas fa-users icon-xl text-warning"></i>
-                <span class="card-title font-weight-bolder text-dark-75 font-size-h2 mb-0 mt-6 d-block">{{ $carts->unique('customer_id')->count() }}</span>
-                <span class="font-weight-bold text-muted  font-size-sm">Customers</span>
+                <span class="card-title font-weight-bolder text-dark-75 font-size-h2 mb-0 mt-6 d-block">{{ $totalCustomersCount }}</span>
+                <span class="font-weight-bold text-muted  font-size-sm">@if($totalCustomersCount > 1) Customers @else Customer @endif</span>
             </div>
             <!--end::Body-->
         </div>
@@ -45,8 +45,8 @@
             <!--begin::Body-->
             <div class="card-body">
                 <i class="fas fa-chart-bar icon-xl text-warning"></i>
-                <span class="card-title font-weight-bolder text-dark-75 font-size-h2 mb-0 mt-6 d-block">{{ $carts->count() }}</span>
-                <span class="font-weight-bold text-muted  font-size-sm">Transactions</span>
+                <span class="card-title font-weight-bolder text-dark-75 font-size-h2 mb-0 mt-6 d-block">{{ $totalCartsCount }}</span>
+                <span class="font-weight-bold text-muted  font-size-sm">@if($totalCartsCount > 1) Transactions @else Transaction @endif</span>
             </div>
             <!--end::Body-->
         </div>
@@ -59,8 +59,8 @@
             <!--begin::Body-->
             <div class="card-body">
                 <i class="fas fa-users icon-xl text-warning"></i>
-                <span class="card-title font-weight-bolder text-dark-75 font-size-h2 mb-0 mt-6 d-block">{{ $carts->unique('user_id')->count() }}</span>
-                <span class="font-weight-bold text-muted  font-size-sm">Employees</span>
+                <span class="card-title font-weight-bolder text-dark-75 font-size-h2 mb-0 mt-6 d-block">{{ $totalEmployeesCount }}</span>
+                <span class="font-weight-bold text-muted  font-size-sm">@if($totalEmployeesCount > 1) Employees @else Employee @endif</span>
             </div>
             <!--end::Body-->
         </div>
@@ -73,7 +73,7 @@
             <!--begin::Body-->
             <div class="card-body">
                 <i class="fas fa-university icon-xl text-warning"></i>
-                <span class="card-title font-weight-bolder text-dark-75 font-size-h2 mb-0 mt-6 d-block">@money($carts->sum('total_sales') ?? 0, 'PHP')</span>
+                <span class="card-title font-weight-bolder text-dark-75 font-size-h2 mb-0 mt-6 d-block">@money($totalSales ?? 0, 'PHP')</span>
                 <span class="font-weight-bold text-muted  font-size-sm">Total Sales</span>
             </div>
             <!--end::Body-->
@@ -97,7 +97,7 @@
                 <form action="" method="GET">
                     <div class="form-group">
                         <div class="input-group">
-                            <input type="text" class="form-control" name="searchUser" value="{{ request()->searchUser }}" placeholder="Search for..."/>
+                            <input type="text" class="form-control" name="searchQuery" value="{{ request()->searchQuery }}" placeholder="Search for..."/>
 
                             <input type="hidden" name="filter" value="{{ $filter }}">
 
@@ -151,6 +151,12 @@
 
                     </table>
                     <!--end: Datatable-->
+
+                    @if(method_exists($carts, 'links'))
+                        <div class="d-flex justify-content-center">
+                            {{ $carts->links() }}
+                        </div>
+                    @endif
                 </div>
             </div>
         </div>

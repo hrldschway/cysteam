@@ -110,7 +110,7 @@ class CartItem extends Model
                 $query->whereDate('created_at', Carbon::now());
                 break;
             case "yesterday":
-                $query->where('created_at', Carbon::yesterday());
+                $query->whereDate('created_at', Carbon::yesterday());
                 break;
             case "last7days":
                 $query->whereDate('created_at', '>=', Carbon::now()->subDays(7));

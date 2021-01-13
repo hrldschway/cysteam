@@ -31,8 +31,8 @@
             <!--begin::Body-->
             <div class="card-body">
                 <i class="fas fa-users icon-xl text-warning"></i>
-                <span class="card-title font-weight-bolder text-dark-75 font-size-h2 mb-0 mt-6 d-block">{{ $items->unique('medicine_id')->count() }}</span>
-                <span class="font-weight-bold text-muted  font-size-sm">Medicine</span>
+                <span class="card-title font-weight-bolder text-dark-75 font-size-h2 mb-0 mt-6 d-block">{{ $totalMedicineCount }}</span>
+                <span class="font-weight-bold text-muted  font-size-sm">@if($totalMedicineCount > 1) Medicines @else Medicine @endif</span>
             </div>
             <!--end::Body-->
         </div>
@@ -45,7 +45,7 @@
             <!--begin::Body-->
             <div class="card-body">
                 <i class="fas fa-chart-bar icon-xl text-warning"></i>
-                <span class="card-title font-weight-bolder text-dark-75 font-size-h2 mb-0 mt-6 d-block">{{ $items->sum('quantity') }}</span>
+                <span class="card-title font-weight-bolder text-dark-75 font-size-h2 mb-0 mt-6 d-block">{{ $totalQuantityCount }}</span>
                 <span class="font-weight-bold text-muted  font-size-sm">Quantity</span>
             </div>
             <!--end::Body-->
@@ -59,7 +59,7 @@
             <!--begin::Body-->
             <div class="card-body">
                 <i class="fas fa-university icon-xl text-warning"></i>
-                <span class="card-title font-weight-bolder text-dark-75 font-size-h2 mb-0 mt-6 d-block">@money($items->sum('cost_of_sales') ?? 0, 'PHP')</span>
+                <span class="card-title font-weight-bolder text-dark-75 font-size-h2 mb-0 mt-6 d-block">@money($totalCostOfSaleCount ?? 0, 'PHP')</span>
                 <span class="font-weight-bold text-muted  font-size-sm">Cost Of Sales</span>
             </div>
             <!--end::Body-->
@@ -73,7 +73,7 @@
             <!--begin::Body-->
             <div class="card-body">
                 <i class="fas fa-university icon-xl text-warning"></i>
-                <span class="card-title font-weight-bolder text-dark-75 font-size-h2 mb-0 mt-6 d-block">@money($items->sum('gross_profit') ?? 0, 'PHP')</span>
+                <span class="card-title font-weight-bolder text-dark-75 font-size-h2 mb-0 mt-6 d-block">@money($totalGrossProfit ?? 0, 'PHP')</span>
                 <span class="font-weight-bold text-muted  font-size-sm">Gross Profit</span>
             </div>
             <!--end::Body-->
@@ -97,7 +97,7 @@
                 <form action="" method="GET">
                     <div class="form-group">
                         <div class="input-group">
-                            <input type="text" class="form-control" name="searchMedicine" value="{{ request()->searchMedicine }}" placeholder="Search for..."/>
+                            <input type="text" class="form-control" name="searchQuery" value="{{ request()->searchQuery }}" placeholder="Search for..."/>
 
                             <input type="hidden" name="filter" value="{{ $filter }}">
 
@@ -205,7 +205,7 @@
                                             <div class="d-flex align-items-center">
                                                 <div class="ml-3">
                                                     <span class="text-dark-75 line-height-sm d-block pb-2">
-                                                        PHP {{ number_format($item->cost_of_sales, 2) }}
+                                                        @money($item->cost_of_sales ?? 0, 'PHP')
                                                     </span>
                                                 </div>
                                             </div>
@@ -215,7 +215,7 @@
                                             <div class="d-flex align-items-center">
                                                 <div class="ml-3">
                                                     <span class="text-dark-75 line-height-sm d-block pb-2">
-                                                        PHP {{ number_format($item->gross_profit, 2) }}
+                                                        @money($item->gross_profit ?? 0, 'PHP')
                                                     </span>
                                                 </div>
                                             </div>
