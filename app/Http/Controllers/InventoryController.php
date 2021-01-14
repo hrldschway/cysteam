@@ -28,7 +28,7 @@ class InventoryController extends Controller
     {
         $sort = $request->input('sort', 'desc');
 
-        $inventories = Inventory::orderBy('quantity', $sort)->inventoriesGroupByMedicine($request->get('searchInventory'))->paginate(5);
+        $inventories = Inventory::orderBy('quantity', $sort)->inventoriesGroupByMedicine($request->get('searchInventory'))->paginate(15);
 
         $inventories->appends(['searchInventory' => $request->get('searchInventory'), 'sort' => $sort]);
 
