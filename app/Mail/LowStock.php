@@ -33,6 +33,6 @@ class LowStock extends Mailable
         return $this
                 ->subject('Low Stock Monitoring')
                 ->from('info@sprintydigital.com')
-                ->view('emails.OutOfStock');
+                ->view('emails.LowStock');
     }
 }
