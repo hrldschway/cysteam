@@ -3,7 +3,7 @@
 namespace App\Console;
 
 use App\Console\Commands\ItemExpiration;
-use App\Console\Commands\ItemStocks;
+use App\Console\Commands\LowStocksMonitoring;
 use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Foundation\Console\Kernel as ConsoleKernel;
 
@@ -16,7 +16,7 @@ class Kernel extends ConsoleKernel
      */
     protected $commands = [
         ItemExpiration::class,
-        ItemStocks::class
+        LowStocksMonitoring::class
     ];
 
     /**
@@ -27,9 +27,7 @@ class Kernel extends ConsoleKernel
      */
     protected function schedule(Schedule $schedule)
     {
-        // $schedule->command('inspire')->hourly();
-        $schedule->command('item:expiration')->everyMinute();
-        $schedule->command('item:stocks')->hourly();
+        $schedule->command('stocks:low-stocks-monitoring')->twiceDaily(8, 16);
     }
 
     /**
