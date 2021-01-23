@@ -2,27 +2,29 @@
 
 <style>
     table.GeneratedTable {
-      width: 100%;
-      background-color: #ffffff;
-      border-collapse: collapse;
-      border-width: 2px;
-      border-color: #009dff;
-      border-style: solid;
-      color: #292929;
+        width: 100%;
+        background-color: #ffffff;
+        border-collapse: collapse;
+        border-width: 2px;
+        border-color: #009dff;
+        border-style: solid;
+        color: #292929;
     }
-    
-    table.GeneratedTable td, table.GeneratedTable th {
-      border-width: 2px;
-      border-color: #009dff;
-      border-style: solid;
-      padding: 3px;
+
+    table.GeneratedTable td,
+    table.GeneratedTable th {
+        border-width: 2px;
+        border-color: #009dff;
+        border-style: solid;
+        padding: 3px;
     }
-    
+
     table.GeneratedTable thead {
-      background-color: #009dff;
+        background-color: #009dff;
     }
+
 </style>
-    
+
 <table class="GeneratedTable">
     <thead>
         <tr>
@@ -39,8 +41,7 @@
                 <td> {{ $medicine->reorder_point }}</td>
                 <td> {{ $medicine->inventories->sum('quantity') }}</td>
             </tr>
-        @endif
-    @endforeach
+            @endif
+            @endforeach
     </tbody>
 </table>
-    

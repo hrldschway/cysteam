@@ -46,7 +46,7 @@ class LowStocksMonitoring extends Command
 
             $emails = explode("|", env('EMAIL_NOTIFIABLES'));
             foreach ($emails as $email) {
-                    Mail::to($email)->send(new LowStock($medicines));
+                Mail::to($email)->send(new LowStock($medicines));
             }
         }
         
