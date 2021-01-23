@@ -49,12 +49,14 @@ trait ComputeSaleTrait {
 
         $netAmount = $vatableSales - $cart->discount ?? 0;
 
-        if(!empty($request->cash)) {
+        $cart->payment_type = ($request->payment_type) ? $request->payment_type : $cart->payment_type;
+
+        if(!empty($request->cash) && $cart->payment_type == CartPaymentType::CASH()) {
             $cart->cash = $request->cash ?? 0;
             $cart->change = ($request->cash - $totalSales) ?? 0;
         }
 
-        $cart->payment_type = ($request->payment_type) ? $request->payment_type : $cart->payment_type;
+        
         $cart->is_paid = ($request->payment_type == CartPaymentType::CASH()) ? true : false;
         $cart->reference_number = $this->referenceNumber($cart->id);
         $cart->state = CartState::COMPLETED;
