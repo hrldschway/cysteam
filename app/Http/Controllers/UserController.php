@@ -3,12 +3,15 @@
 namespace App\Http\Controllers;
 
 use App\Enums\UserRole;
-use App\Http\Requests\UserRequest;
+use App\Enums\NotificationType;
 use App\Models\Role;
+use App\Models\Notification;
 use App\Models\User;
-use Illuminate\Http\Request;
 use App\Traits\AttachTrait;
+use App\Http\Requests\UserRequest;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Validator;
 
 class UserController extends Controller
 {
@@ -149,5 +152,41 @@ class UserController extends Controller
         $this->detach($user, $role);
 
         return redirect()->route('users.show', compact('user'))->withStatus('Role was detached to the user!');
+    }
+
+    public function attachNotificationForm(User $user) {
+        $notificationTypes = NotificationType::getValues();
+
+        return view('user.notification', compact('user', 'notificationTypes'));
+    }
+
+    public function attachNotificationStore(Request $request, User $user)
+    {
+        if(!is_array($request->notificationType)) {
+            return redirect()->route('users.show', $user->id);
+        }
+        
+        foreach($user->notifications as $userNotification) {
+            if(!in_array($userNotification->type, $request->notificationType)) {
+                $userNotification->delete();
+            }
+        }
+
+        foreach($request->notificationType as $type) {
+            if($user->notifications()->where('type', $type)->doesntExist()) {
+                $notification = new Notification();
+                $notification->user_id = $user->id;
+                $notification->type = $type;
+                $notification->save();
+            }
+        }
+
+        return redirect()->route('users.show', $user->id)->withStatus('Notification type was attached successfully.');
+    }
+
+    public function detachNotification(User $user, Notification $notification) {
+        $notification->delete();
+
+        return redirect()->route('users.show', $user->id)->withStatus('Notification was detached successfully.');
     }
 }
