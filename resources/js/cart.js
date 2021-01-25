@@ -84,8 +84,15 @@ $(function () {
         }, 1500);
     });
 
+    $(document).on('keyup', '.jquery-delivery-charge', function () {
+        setTimeout(function(){
+            deliveryCharge();
+        }, 1500);
+    });
+
     $(document).on('keyup', '.jquery-cash', function () {
         var total_payable = parseFloat($('.jquery-payable').text());
+        console.log(total_payable);
         var cash = parseFloat($('#cash').val());
 
         if (cash) {
@@ -299,6 +306,31 @@ function discount()
         error: function (error) {
             toastr.remove();
             toastr.error("Something went wrong. Please make sure your discount value is valid");
+        },
+    });
+}
+
+function deliveryCharge() {
+    if ($('.jquery-cart-id').val().length <= 0) {
+        return;
+    }
+
+    $.ajax({
+        url: '/cart/' + $('.jquery-cart-id').val() + '/deliveryCharge',
+        type: 'POST',
+        data: {
+            deliveryCharge: $('.jquery-delivery-charge').val()
+        },
+        success:function(html) {
+            basket();
+
+            toastr.remove();
+            toastr.success("Delivery charge has been added to this basket.");
+        },
+        error: function (error) {
+            console.log(error);
+            toastr.remove();
+            toastr.error("Something went wrong. Please make sure your delivery charge value is valid.");
         },
     });
 }

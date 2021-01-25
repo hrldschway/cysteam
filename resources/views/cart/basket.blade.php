@@ -41,7 +41,7 @@
 
                         @if (isset($cart->cartItems))
                             @foreach ($cart->cartItems as $item)
-                                <tr class="item-wrapper" data-price="{{ $item->medicine->item_price }}"  data-cartitem="{{ $item->id }}">
+                                <tr class="item-wrapper" data-price="{{ $item->medicine->item_price }}" data-cartitem="{{ $item->id }}">
                                     <td class="d-flex align-items-center">
                                         {{ $item->medicine->name }}
                                     </td>
@@ -72,6 +72,15 @@
                         @endif
 
                         <tr>
+                            <td class="font-weight-bolder text-right pt-6" colspan="2">
+                                Delivery Charge
+                            </td>
+                            <td class="font-weight-bolder font-size-h4 text-right" colspan="2">
+                                <input type="text" class="form-control text-right jquery-delivery-charge" placeholder="Delivery Charge" value="{{ number_format($cart->delivery_charge, 2) }}">
+                            </td>
+                        </tr>
+
+                        <tr>
                             <td class="font-weight-bolder text-right border-bottom-0" colspan="2">
                                 @if(env('VATABLE') == 1)
                                     Vatable Sales
@@ -93,13 +102,14 @@
                             <td class="font-weight-bolder text-right border-0" colspan="2">Total Sales</td>
                             <td class="font-weight-bolder font-size-h4 text-right border-0" colspan="2">
                                 @if(env('VATABLE') == 1)
-                                    @money(($subTotal + ($subTotal * 0.12)) ?? 0, 'PHP')
+                                    @money(($subTotal + ($subTotal * 0.12) + $cart->delivery_charge) ?? 0, 'PHP')
                                 @endif
                                 @if(env('VATABLE') == 0)
                                     @money($subTotal ?? 0, 'PHP')
                                 @endif
                             </td>
                         </tr>
+
                         <tr>
                             <td colspan="2" class="border-0 pt-10">
                                 <form>
