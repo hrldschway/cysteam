@@ -63,7 +63,7 @@ class CartController extends Controller
             $total_sales = $vatable_sales + ($vatable_sales * 0.12);
         }
 
-        $payable = $total_sales - $cart->discount;
+        $payable = ($total_sales + $cart->delivery_charge) - $cart->discount;
 
         return view('cart.checkout', compact('cart', 'payable'));
     }
@@ -214,6 +214,18 @@ class CartController extends Controller
         $cart->save();
 
         return $request->discount;
+    }
+
+    public function deliveryCharge(Request $request, Cart $cart)
+    {
+        Validator::make($request->all(), [
+            'title' => 'required|numeric|between:0,999999.99'
+        ]);
+
+        $cart->delivery_charge = $request->deliveryCharge;
+        $cart->save();
+
+        return $request->deliveryCharge;
     }
 
     /**
