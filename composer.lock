@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "99b0889d5c350707db35ad3bad7550e0",
+    "content-hash": "3aba44afb75b167c92564a32f1ebf334",
     "packages": [
         {
             "name": "akaunting/money",
@@ -7820,7 +7820,6 @@
                 "faker",
                 "fixtures"
             ],
-            "abandoned": true,
             "time": "2019-12-12T13:22:17+00:00"
         },
         {
