@@ -506,14 +506,18 @@ Route::group(['middleware' => ['auth']], function () {
         Route::get('users/edit/{user}', [UserController::class, 'edit'])->middleware('can:edit,user')->name('edit');
         Route::get('users/{user}', [UserController::class, 'show'])->middleware('can:view,user')->name('show');
         Route::get('users/{user}/role/attach', [UserController::class, 'attachRoleForm'])->middleware('can:attachRole,user')->name('attachRoleForm');
+        Route::get('users/{user}/notification/attach', [UserController::class, 'attachNotificationForm'])->name('attachNotificationForm');
 
         Route::post('users', [UserController::class, 'store'])->middleware('can:create,' . User::class)->name('store');
         Route::post('users/{user}/role', [UserController::class, 'attachRoleStore'])->middleware('can:attachRole,user')->name('attachRoleStore');
+        Route::post('users/{user}/notification', [UserController::class, 'attachNotificationStore'])->name('attachNotificationStore');
 
         Route::put('users/{user}', [UserController::class, 'update'])->middleware('can:update,user')->name('update');
 
         Route::delete('users/{user}', [UserController::class, 'destroy'])->middleware('can:delete,user')->name('destroy');
         Route::delete('users/{user}/roles/{role}/detach', [UserController::class, 'detachRole'])->name('detachRole');
+        Route::delete('users/{user}/notifications/{notification}', [UserController::class, 'detachNotification'])->name('detachNotification');
+
     });
 
     /**
