@@ -166,14 +166,20 @@ function checkout(__this)
             type: 'POST',
             data: {
                 payment_type: $('#paymentType').val(),
-                cash: $('#cash').val()
+                cash: $('#cash').val(),
+                payable: parseFloat($('.jquery-payable').text())
             },
             beforeSend: function(){
                 __this.html('<i class="spinner-border spinner-border-sm mr-2"></i>').prop( "disabled", true );
             },
             success:function(data) {
-                $('#cash').val('');
-                window.location.href = '/reports/cart/' + data.cartId + '/receipt-detail';
+                if (data.status == "success") {
+                    $('#cash').val(0);
+                    window.location.href = '/reports/cart/' + data.cartId + '/receipt-detail';
+                }else{
+                    Swal.fire(data.message);
+                }
+                
             },
             complete:function(){
                 __this.html('Checkout').prop( "disabled", false );
