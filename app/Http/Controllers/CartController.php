@@ -15,6 +15,7 @@ use App\Traits\ItemAdjustmentTrait;
 use App\Traits\ComputeSaleTrait;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
+use App\Enums\CartPaymentType;
 
 class CartController extends Controller
 {
@@ -63,7 +64,7 @@ class CartController extends Controller
             $total_sales = $vatable_sales + ($vatable_sales * 0.12);
         }
 
-        $payable = $total_sales - $cart->discount;
+        $payable = ($total_sales + $cart->delivery_charge) - $cart->discount;
 
         return view('cart.checkout', compact('cart', 'payable'));
     }
@@ -77,6 +78,10 @@ class CartController extends Controller
      */
     public function charge(Request $request, Cart $cart)
     {
+        if ($request->payment_type == CartPaymentType::CASH() && $request->payable > $request->cash ) {
+            return response()->json(['status' => 'error', 'message' => 'Cash must greater than or equal to payable.']);
+        }
+
         foreach ($cart->cartItems as $cartItem) {
             if ($cartItem->medicine->costing_method == CostingMethod::FIFO) {
                 $inventories = $cartItem->medicine->inventories->sortBy('purchase_date');
@@ -108,7 +113,7 @@ class CartController extends Controller
 
         $this->computeSales($request, $cart);
 
-        return response()->json(['message' => 'success', 'cartId' => $cart->id]);
+        return response()->json(['status' => 'success', 'message' => 'success', 'cartId' => $cart->id]);
     }
 
     /**
@@ -214,6 +219,18 @@ class CartController extends Controller
         $cart->save();
 
         return $request->discount;
+    }
+
+    public function deliveryCharge(Request $request, Cart $cart)
+    {
+        Validator::make($request->all(), [
+            'title' => 'required|numeric|between:0,999999.99'
+        ]);
+
+        $cart->delivery_charge = $request->deliveryCharge;
+        $cart->save();
+
+        return $request->deliveryCharge;
     }
 
     /**
