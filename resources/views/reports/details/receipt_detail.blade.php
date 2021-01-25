@@ -114,6 +114,12 @@
                                 <tr class="font-weight-boldest">
                                     <td class="pt-0 pt-7 d-flex align-items-center"></td>
                                     <td class="text-right pt-7 align-middle"></td>
+                                    <td class="text-right pt-7 align-middle">Delivery Charge</td>
+                                    <td class="pr-0 pt-7 text-right align-middle">@money($cart->delivery_charge ?? 0, 'PHP')</td>
+                                </tr>
+                                <tr class="font-weight-boldest">
+                                    <td class="pt-0 pt-7 d-flex align-items-center"></td>
+                                    <td class="text-right pt-7 align-middle"></td>
                                     <td class="text-right pt-7 align-middle">Vatable Sales</td>
                                     <td class="pr-0 pt-7 text-right align-middle">@money($cart->vatable_sales ?? 0, 'PHP')</td>
                                 </tr>
@@ -154,8 +160,8 @@
                                 <tr class="font-weight-bolder">
                                     <td>{{ $cart->payment_type }}</td>
                                     <td>Success</td>
-                                    <td>{{ $cart->created_at }}</td>
-                                    <td class="text-primary font-size-h3 font-weight-boldest text-right">@money((($cart->vatable_sales + $cart->vat_amount) - $cart->discount) ?? 0, 'PHP')</td>
+                                    <td>{{ date('F j, Y H:i:s A', strtotime($cart->created_at)) }}</td>
+                                    <td class="text-primary font-size-h3 font-weight-boldest text-right">@money($cart->total_sales ?? 0, 'PHP')</td>
                                 </tr>
                             </tbody>
                         </table>
@@ -167,7 +173,7 @@
 
         <div class="row justify-content-center py-8 px-8 py-md-10 px-md-0">
             <div class="ml-4 col-md-6 mt-10">
-                <span class="font-weight-bolder mb-2">Deliverd by: </span>
+                <span class="font-weight-bolder mb-2">Delivered by: </span>
             </div>
             <div class="col-md-4 mt-10 text-center font-weight-bolder inline-flex mb-2">
                 <span class="font-weight-bolder mb-2">Received by: </span>

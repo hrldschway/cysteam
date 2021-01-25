@@ -40,11 +40,11 @@ trait ComputeSaleTrait {
             $cartItem->save();
         }
 
-        $totalSales = $vatableSales;
+        $totalSales = $vatableSales + $cart->delivery_charge;
 
         if (env('VATABLE', 1) == 1) {
             $vatAmount = $vatableSales * 0.12;
-            $totalSales = $vatableSales + $vatAmount;
+            $totalSales = $vatableSales + $vatAmount + $cart->delivery_charge;
         }
 
         $netAmount = $vatableSales - $cart->discount ?? 0;
