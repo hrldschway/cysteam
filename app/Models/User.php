@@ -477,4 +477,9 @@ class User extends Authenticatable
     {
         return $this->getMedia('profile-photo');
     }
+
+    public function notifications()
+    {
+        return $this->hasMany(Notification::class);
+    }
 }
