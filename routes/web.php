@@ -39,6 +39,7 @@ use App\Http\Controllers\StockAdjustmentController;
 use App\Http\Controllers\UserController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\ReportController;
+use App\Http\Controllers\SectionController;
 use App\Http\Controllers\WarehouseController;
 use App\Models\Brand;
 use Illuminate\Support\Facades\Route;
@@ -542,6 +543,24 @@ Route::group(['middleware' => ['auth']], function () {
         Route::put('warehouses/{warehouse}', [WarehouseController::class, 'update'])->middleware('can:update,warehouse')->name('update');
 
         Route::delete('warehouses/{warehouse}', [WarehouseController::class, 'destroy'])->middleware('can:forceDelete,warehouse')->name('destroy');
+    });
+
+    /**
+     * Routes for sections.
+     *
+     * @return route
+     */
+    Route::name('sections.')->group(function () {
+        Route::get('sections', [SectionController::class, 'index'])->name('index');
+        Route::get('sections/create', [SectionController::class, 'create'])->name('create');
+        Route::get('sections/edit/{section}', [SectionController::class, 'edit'])->name('edit');
+        Route::get('sections/{section}', [SectionController::class, 'show'])->name('show');
+
+        Route::post('sections', [SectionController::class, 'store'])->name('store');
+
+        Route::put('sections/{section}', [SectionController::class, 'update'])->name('update');
+
+        Route::delete('sections/{section}', [SectionController::class, 'destroy'])->name('destroy');
     });
 
     /**
