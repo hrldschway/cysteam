@@ -27,7 +27,6 @@ class Customer extends Model
         'tin',
         'mode_of_payment',
         'credit_limit',
-        'municipality_id'
     ];
 
     /**
@@ -205,10 +204,5 @@ class Customer extends Model
     public function carts()
     {
         return $this->hasMany(Cart::class);
-    }
-
-    public function municipality()
-    {
-        return $this->belongsTo(Municipality::class);
     }
 }
