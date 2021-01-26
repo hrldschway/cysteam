@@ -279,14 +279,6 @@
                     <i class="menu-icon ki ki-bold-more-hor icon-md"></i>
                 </li>
 
-                {{-- Municipality --}}
-                <li class="menu-item menu-item-submenu @route('municipalities.*') menu-item-active @endroute" aria-haspopup="true" data-menu-toggle="hover">
-                    <a href="{{ route('municipalities.index') }}" class="menu-link menu-toggle">
-                        <span class="menu-text">Municipality</span>
-                    </a>
-                </li>
-                {{-- Municipality --}}
-
                 {{-- User --}}
                 <li class="menu-item menu-item-submenu @route('users.*') menu-item-active @endroute" aria-haspopup="true" data-menu-toggle="hover">
                     <a href="{{ route('users.index') }}" class="menu-link menu-toggle">
