@@ -2,7 +2,6 @@
 
 namespace App\Http\Controllers;
 
-use App\Enums\Category;
 use App\Enums\CostingMethod;
 use App\Exports\MedicinesExport;
 use App\Imports\MedicinesImport;
@@ -45,11 +44,9 @@ class MedicineController extends Controller
     {
         $brands = Brand::select('id', 'name')->orderBy('name')->get();
 
-        $categories = Category::getValues();
-
         $costingMethods = CostingMethod::getValues();
         
-        return view('medicine.create', compact('categories', 'costingMethods', 'brands'));
+        return view('medicine.create', compact('costingMethods', 'brands'));
     }
 
     /**
@@ -108,11 +105,9 @@ class MedicineController extends Controller
     {
         $brands = Brand::select('id', 'name')->orderBy('name')->get();
 
-        $categories = Category::getValues();
-
         $costingMethods = CostingMethod::getValues();
 
-        return view('medicine.edit', compact('medicine', 'costingMethods', 'brands', 'categories'));
+        return view('medicine.edit', compact('medicine', 'costingMethods', 'brands'));
     }
 
     /**
