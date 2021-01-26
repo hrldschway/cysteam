@@ -154,15 +154,6 @@
                                 </a>
                             </li>
 
-                            {{-- <li class="menu-item menu-item-submenu @route('stockAdjustments.*') menu-item-active @endroute" aria-haspopup="true" data-menu-toggle="hover">
-                                <a href="{{ route('stockAdjustments.index', strtolower(str_replace(' ', '-', $stockAdjustmentTransactions['ALL']))) }}" class="menu-link menu-toggle">
-                                    <i class="menu-bullet menu-bullet-line">
-                                        <span></span>
-                                    </i>
-                                    <span class="menu-text">Stock Adjustment</span>
-                                </a>
-                            </li> --}}
-
                             <li class="menu-item menu-item-submenu @route('inventories.valuation') menu-item-active @endroute" aria-haspopup="true" data-menu-toggle="hover">
                                 <a href="{{ route('inventories.valuation') }}" class="menu-link menu-toggle">
                                     <i class="menu-bullet menu-bullet-line">
@@ -255,13 +246,13 @@
                     </div>
                 </li>
 
-                {{-- Medicine --}}
-                <li class="menu-item menu-item-submenu @route('medicines.*') menu-item-active @endroute" aria-haspopup="true" data-menu-toggle="hover">
-                    <a href="{{ route('medicines.index') }}" class="menu-link menu-toggle">
-                        <span class="menu-text">Medicine</span>
+                {{-- Item --}}
+                <li class="menu-item menu-item-submenu @route('items.*') menu-item-active @endroute" aria-haspopup="true" data-menu-toggle="hover">
+                    <a href="{{ route('items.index') }}" class="menu-link menu-toggle">
+                        <span class="menu-text">Item</span>
                     </a>
                 </li>
-                {{-- Medicine --}}
+                {{-- Item --}}
                 
                 {{-- Expense --}}
                 <li class="menu-item menu-item-submenu @route('expenses.*') menu-item-active @endroute" aria-haspopup="true" data-menu-toggle="hover">
