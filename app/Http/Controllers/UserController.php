@@ -5,7 +5,7 @@ namespace App\Http\Controllers;
 use App\Enums\UserRole;
 use App\Enums\NotificationType;
 use App\Models\Role;
-use App\Models\Notification;
+use App\Models\ReceiveNotification;
 use App\Models\User;
 use App\Traits\AttachTrait;
 use App\Http\Requests\UserRequest;
@@ -154,39 +154,41 @@ class UserController extends Controller
         return redirect()->route('users.show', compact('user'))->withStatus('Role was detached to the user!');
     }
 
-    public function attachNotificationForm(User $user) {
+    public function attachReceiveNotificationForm(User $user) {
         $notificationTypes = NotificationType::getValues();
 
         return view('user.notification', compact('user', 'notificationTypes'));
     }
 
-    public function attachNotificationStore(Request $request, User $user)
+    public function attachReceiveNotificationStore(Request $request, User $user)
     {
         if(!is_array($request->notificationType)) {
-            return redirect()->route('users.show', $user->id);
-        }
-        
-        foreach($user->notifications as $userNotification) {
-            if(!in_array($userNotification->type, $request->notificationType)) {
-                $userNotification->delete();
+            $user->receiveNotifications()->delete();
+
+            return redirect()->route('users.show', $user->id)->withStatus('Notification types was detached successfully.');
+        } else {                    
+            foreach($user->receiveNotifications as $userNotification) {
+                if(!in_array($userNotification->type, $request->notificationType)) {
+                    $userNotification->delete();
+                }
+            }
+
+            foreach($request->notificationType as $type) {
+                if($user->receiveNotifications()->where('type', $type)->doesntExist()) {
+                    $notification = new ReceiveNotification();
+                    $notification->user_id = $user->id;
+                    $notification->type = $type;
+                    $notification->save();
+                }
             }
         }
 
-        foreach($request->notificationType as $type) {
-            if($user->notifications()->where('type', $type)->doesntExist()) {
-                $notification = new Notification();
-                $notification->user_id = $user->id;
-                $notification->type = $type;
-                $notification->save();
-            }
-        }
-
-        return redirect()->route('users.show', $user->id)->withStatus('Notification type was attached successfully.');
+        return redirect()->route('users.show', $user->id)->withStatus('Notification type/s was attached successfully.');
     }
 
-    public function detachNotification(User $user, Notification $notification) {
-        $notification->delete();
+    public function detachReceiveNotification(User $user, ReceiveNotification $receiveNotification) {
+        $receiveNotification->delete();
 
-        return redirect()->route('users.show', $user->id)->withStatus('Notification was detached successfully.');
+        return redirect()->route('users.show', $user->id)->withStatus('Notification type was detached successfully.');
     }
 }
