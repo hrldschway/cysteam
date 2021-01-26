@@ -105,7 +105,7 @@
                 </div>
                 <div class="card-toolbar">
                         <!--begin::Button-->
-                        <a href="{{ route('users.attachNotificationForm', $user->id) }}" class="btn btn-primary font-weight-bolder">
+                        <a href="{{ route('users.attachReceiveNotificationForm', $user->id) }}" class="btn btn-primary font-weight-bolder">
                             <i class="icon-xl la la-cog" text-success="" mr-5=""></i> Manage
                         </a>
                         <!--end::Button-->
@@ -126,24 +126,24 @@
                                     </tr>
                                 </thead>
                                 <tbody>
-                                    @foreach($user->notifications as $notification)
+                                    @foreach($user->receiveNotifications as $receiveNotification)
                                         <tr>
                                             <td>
                                                 <div class="d-flex align-items-center">
                                                     <div class="symbol symbol-50 symbol-light-success">
                                                         <div class="symbol-label font-size-h5">
-                                                            {{ strToUpper(substr($notification->type, 0, 3)) }}
+                                                            {{ strToUpper(substr($receiveNotification->type, 0, 3)) }}
                                                         </div>
                                                     </div>
                                                     <div class="ml-3">
                                                         <span class="text-dark-75 line-height-sm d-block pb-2">
-                                                            {{ $notification->type }}
+                                                            {{ $receiveNotification->type }}
                                                         </span>
                                                     </div>
                                                 </div>
                                             </td>
                                             <td class="text-right">
-                                                <form class="d-inline" action="{{ route('users.detachNotification', [$user->id, $notification->id]) }}" method="post">
+                                                <form class="d-inline" action="{{ route('users.detachReceiveNotification', [$user->id, $receiveNotification->id]) }}" method="post">
                                                     @csrf
                                                     @method('DELETE')
                                                     <button class="btn btn-sm btn-clean btn-icon" type="submit">
