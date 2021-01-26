@@ -11,13 +11,13 @@
             </div>
 
             <div class="card-body">
-                <form method="POST" action="{{ route('users.attachNotificationStore', $user->id) }}">
+                <form method="POST" action="{{ route('users.attachReceiveNotificationStore', $user->id) }}">
                     @csrf
                     <div class="form-group">
                         <div class="checkbox-list">
                             @foreach($notificationTypes as $notificationType)
                                 <label class="checkbox">
-                                <input type="checkbox" class="form-control @error('notificationType') is-invalid @enderror" name="notificationType[]" value="{{ $notificationType }}" @if($user->notifications()->where('type', $notificationType)->exists()) checked="checked" @endif>
+                                <input type="checkbox" class="form-control @error('notificationType') is-invalid @enderror" name="notificationType[]" value="{{ $notificationType }}" @if($user->receiveNotifications()->where('type', $notificationType)->exists()) checked="checked" @endif>
                                 <span></span>{{ $notificationType }}</label>
                             @endforeach
                         </div>
