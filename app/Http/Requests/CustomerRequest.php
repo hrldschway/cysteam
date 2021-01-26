@@ -25,7 +25,6 @@ class CustomerRequest extends FormRequest
             'tin' => ['bail', 'required'],
             'mode_of_payment' => ['bail', 'required'],
             'credit_limit' => ['bail', 'nullable', 'numeric'],
-            'municipality_id' => ['bail', 'nullable', 'exists:municipalities,id']
         ];
     }
 
