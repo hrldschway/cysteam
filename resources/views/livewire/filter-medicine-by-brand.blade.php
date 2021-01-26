@@ -1,4 +1,4 @@
-<div class="col-md-8">
+<div class="col-md-7">
     <div class="card">
         <div class="card-body">
             <div class="row justify-content-end">
@@ -47,8 +47,14 @@
                             </div>
                             <div class="d-flex flex-column flex-grow-1 my-lg-0 m-1 pr-1">
                                 <a href="{{ route('medicines.show', [$medicine->id]) }}" class="text-dark-75 text-hover-primary font-size-lg">
-                                    {{ $medicine->name }}
-                                    @if(isset($medicine->brand)) <span class="label label-sm label-light-success label-inline"> {{ $medicine->brand->name }} </span> @endif
+                                    <div class="d-inline-flex flex-column ">
+                                        <span class="text-center align-items-middle">{{ $medicine->name }}</span>
+                                        @if($medicine->brand)
+                                            <span class="label label-sm label-light-success label-inline">
+                                                {{ $medicine->brand->name }}
+                                            </span>
+                                        @endif
+                                    </div>
                                 </a>
                                 <span class="text-muted font-weight-bold font-size-lg">
                                     <span class="text-dark-75">@money(($medicine->item_price + ($medicine->item_price * 0.12)) ?? 0, 'PHP')</span>
