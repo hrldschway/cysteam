@@ -111,7 +111,9 @@ class CartController extends Controller
             }
         }
 
-        $this->computeSales($request, $cart);
+         if (!$this->computeSales($request, $cart)) {
+             
+         }
 
         return response()->json(['status' => 'success', 'message' => 'success', 'cartId' => $cart->id]);
     }

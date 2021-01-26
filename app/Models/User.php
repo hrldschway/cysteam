@@ -15,6 +15,7 @@ use Optix\Media\HasMedia;
 class User extends Authenticatable
 {
     use HasApiTokens;
+    use HasMedia;
     use HasFactory;
     use HasProfilePhoto;
     use HasMedia;
@@ -454,7 +455,11 @@ class User extends Authenticatable
     }
 
     /**
+<<<<<<< HEAD
+     * Get the images of medicine.
+=======
      * Get the images of user.
+>>>>>>> develop
      *
      * @return void
      */

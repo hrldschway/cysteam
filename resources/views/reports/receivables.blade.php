@@ -110,7 +110,7 @@
                         <table class="table table-responsive-md table-separate table-head-custom table-checkable dataTable no-footer dtr-inline">
                             <thead>
                                 <tr>
-                                    <th>Receipt Number</th>
+                                    <th>Reference Number</th>
                                     <th style="width: 25%;">Customer</th>
                                     <th>Total Payable</th>
                                     <th>Date of Transaction</th>

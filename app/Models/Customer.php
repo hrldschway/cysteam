@@ -6,6 +6,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Optix\Media\HasMedia;
 use Akaunting\Money\Money;
+use App\Enums\CartPaymentType;
 use Illuminate\Support\Carbon;
 
 class Customer extends Model
@@ -36,9 +37,13 @@ class Customer extends Model
      * @var array
      */
     protected $appends = [
-        'discount'
+        'discount',
+        'total_receivable',
+        'total_collection',
+        'balance'
     ];
 
+    // Todo: move to trait or use date range
     /**
      * Get the sum of discount of customer.
      *
@@ -72,8 +77,50 @@ class Customer extends Model
                 break;
         }
 
-
         return $total;
+    }
+
+    /**
+     * Get the total receivable attribute.
+     *
+     * @return string
+     */
+    public function getTotalReceivableAttribute()
+    {
+        return $this->carts
+            ->whereIn('payment_type', [CartPaymentType::CREDIT(), CartPaymentType::TRUCKING()])
+            ->where('is_paid', 0)
+            ->sum('total_sales');
+    }
+
+    /**
+     * Get the total collection attribute.
+     *
+     * @return void
+     */
+    public function getTotalCollectionAttribute()
+    {
+        return $this->collections->where('cart_id', null)->sum('amount');
+    }
+
+    /**
+     * Get the balance attribute.
+     *
+     * @return void
+     */
+    public function getBalanceAttribute()
+    {
+        return $this->total_receivable - $this->total_collection;
+    }
+
+    /**
+     * Get the last transaction date attribute.
+     *
+     * @return void
+     */
+    public function getLastTransactionDateAttribute()
+    {
+        return $this->collections()->latest()->get()->isNotEmpty() ? $this->collections()->latest()->get()->created_at : null;
     }
 
      /**
@@ -207,8 +254,23 @@ class Customer extends Model
         return $this->hasMany(Cart::class);
     }
 
+    /**
+     * Get the municipality of the customer.
+     *
+     * @return void
+     */
     public function municipality()
     {
         return $this->belongsTo(Municipality::class);
+    }
+
+    /**
+     * Get the collections of the customer.
+     *
+     * @return void
+     */
+    public function collections()
+    {
+        return $this->hasMany(Collection::class);
     }
 }

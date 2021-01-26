@@ -52,7 +52,8 @@
                                             @endif
                                         </div>
                                     </td>
-                                    <td class="text-center align-middle qty-wrapper">
+                                    <td class="text-center align-middle qty-wrapper medicine-wrapper">
+                                        <input type="hidden" class="jquery-medicine-id" value="{{ $item->medicine_id }}" />
                                         <button class="btn btn-xs btn-light-success btn-icon mr-2 jquery-cart-qty-decrease" data-element="button" data-medicine="{{ $item->medicine_id }}">
                                             <i class="ki ki-minus icon-xs"></i>
                                         </button>
