@@ -34,15 +34,19 @@ class CartPolicy
         return $user->isSuperAdmin() || $user->isManager() || $user->isAdmin() || $user->isCashier();
     }
 
-    /**
-     * Determine whether the user can view the model.
-     *
-     * @param  \App\Models\User  $user
-     * @return mixed
-     */
+    public function viewReceipts(User $user)
+    {
+        return $user->isSuperAdmin() || $user->isManager() || $user->isAdmin();
+    }
+
     public function viewReports(User $user)
     {
         return $user->isSuperAdmin() || $user->isManager();
+    }
+
+    public function viewReport(User $user, Cart $cart)
+    {
+        return $user->isSuperAdmin() || $user->isManager() || $user->id === $cart->user_id;
     }
 
     /**

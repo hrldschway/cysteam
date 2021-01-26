@@ -10,7 +10,7 @@
         @foreach($draftCarts as $draftCart)
             <a href="{{ route('pos.index', ['cart_id' => $draftCart->id]) }}" class="btn btn-secondary btn-success m-2">
                 <i class="lg-flaticon-shopping-basket"></i>
-                {{ $draftCart->customer->company }} (#{{ $draftCart->id }})
+                {{ $draftCart->customer->company }} - {{ $draftCart->customer->personnel_name }} (#{{ $draftCart->id }})
             </a>
 
             <form class="d-inline" action="{{ route('cart.removeDraftCart', ['cart' => $draftCart->id]) }}" method="post">
@@ -46,7 +46,7 @@
 <div class="row">
     <livewire:filter-medicine-by-brand />
 
-    <div class="col-md-4">
+    <div class="col-md-5">
         <div class="card card-custom gutter-b">
             <!--begin::Header-->
             <div class="card-header border-0 pt-5 pl-5"  style="min-height:30px !important;">
@@ -65,7 +65,7 @@
                             @endif
 
                             @foreach ($customers as $customer)
-                                <option value="{{ $customer->id }}" @if ($customer->id == $cart->customer_id) selected @endif>{{ $customer->company }}</option>
+                                <option value="{{ $customer->id }}" @if ($customer->id == $cart->customer_id) selected @endif>{{ $customer->company }} ({{ $customer->personnel_name }})</option>
                             @endforeach
                         </select>
 

@@ -78,8 +78,7 @@ class FilterMedicineByBrand extends Component
     {
         $medicines = Medicine::when(!empty($this->selectedBrand), function($query) {
             $query->where('brand_id', $this->selectedBrand);
-        })->hasInventoryQuantity()
-        ->searchMedicines($this->search)->paginate(15);
+        })->searchMedicines($this->search)->paginate(15);
 
         return view('livewire.filter-medicine-by-brand', compact('medicines'));
     }

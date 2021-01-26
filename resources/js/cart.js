@@ -118,7 +118,7 @@ $(function () {
 
     $(document).on('click', '.jquery-add-to-cart', function (event) {
         event.preventDefault();
-
+        
         addToCart($(this), 1, 'increase');
     });
 });
@@ -194,7 +194,7 @@ function checkout(__this)
 function addToCart(__this, qty, state)
 {
     $.ajax({
-        url: '/cart/' + $('.jquery-cart-id').val() + '/medicine/' + __this.data('medicine'),
+        url: '/cart/' + $('.jquery-cart-id').val() + '/medicine/' + __this.parents('.medicine-wrapper').find('.jquery-medicine-id').val(),
         type: 'POST',
         data: {
             qty: qty,
