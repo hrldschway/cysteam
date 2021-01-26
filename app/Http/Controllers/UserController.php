@@ -164,7 +164,6 @@ class UserController extends Controller
     {
         if(!is_array($request->notificationType)) {
             $user->receiveNotifications()->delete();
-
             return redirect()->route('users.show', $user->id)->withStatus('Notification types was detached successfully.');
         } else {                    
             foreach($user->receiveNotifications as $userNotification) {
