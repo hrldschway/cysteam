@@ -37,7 +37,8 @@
             <div class="row">
                 @foreach ($medicines as $medicine)
                     <div class="col-md-4">
-                        <div class="d-flex mb-10">
+                        <div class="d-flex mb-10 medicine-wrapper">
+                            <input type="hidden" class="jquery-medicine-id" value="{{ $medicine->id }}" />
                             <div class="symbol symbol-50 symbol-2by3 flex-shrink-0 mr-2">
                                 <div class="d-flex flex-column">
                                     <div class="symbol-label mb-3" style="background-image: url(@if($medicine->thumbnails()->first()) {{ Storage::url($medicine->thumbnails()->first()->id . '/conversions/thumbnail/' . $medicine->thumbnails()->first()->file_name) }} @else {{ asset('images/no_image.png') }} @endif)">
