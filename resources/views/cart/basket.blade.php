@@ -42,8 +42,14 @@
                         @if (isset($cart->cartItems))
                             @foreach ($cart->cartItems as $item)
                                 <tr class="item-wrapper" data-price="{{ $item->medicine->item_price }}" data-cartitem="{{ $item->id }}">
-                                    <td class="d-flex align-items-center">
-                                        {{ $item->medicine->name }}
+                                    <td class="align-middle text-center">
+                                        <span class="text-center align-items-middle">{{ $item->medicine->name }}</span>
+                                        <br>
+                                        @if($item->medicine->brand)
+                                            <span class="label label-sm label-light-success label-inline">
+                                                {{ $item->medicine->brand->name }}
+                                            </span>
+                                        @endif
                                     </td>
                                     <td class="text-center align-middle qty-wrapper">
                                         <button class="btn btn-xs btn-light-success btn-icon mr-2 jquery-cart-qty-decrease" data-element="button" data-medicine="{{ $item->medicine_id }}">
