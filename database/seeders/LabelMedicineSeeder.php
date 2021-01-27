@@ -3,7 +3,7 @@
 namespace Database\Seeders;
 
 use App\Models\Label;
-use App\Models\Medicine;
+use App\Models\Item;
 use Illuminate\Database\Seeder;
 
 class LabelMedicineSeeder extends Seeder
@@ -15,9 +15,9 @@ class LabelMedicineSeeder extends Seeder
      */
     public function run()
     {
-        foreach(Medicine::all() as $medicines) {
+        foreach(Item::all() as $items) {
             $labels = Label::inRandomOrder()->take(rand(1,3))->pluck('id');
-            $medicines->labels()->attach($labels);
+            $items->labels()->attach($labels);
         }
     }
 }

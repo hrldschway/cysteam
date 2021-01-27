@@ -1,26 +1,26 @@
-{{-- Medicine --}}
+{{-- Item --}}
 <div class="form-group row">
-    <label for="medicine_id" class="col-md-4 col-form-label text-md-right">Medicine:</label>
+    <label for="item_id" class="col-md-4 col-form-label text-md-right">Item:</label>
 
     <div class="col-md-6">
-        <select name="medicine_id" class="form-control @error('medicine_id') is-invalid @enderror" id="medicine">
-            @foreach ($medicines as $medicine)
-                <option value="{{ $medicine->id }}" 
-                    {{ isset($purchaseRequestItem) && $purchaseRequestItem->medicine_id == $medicine->id ? 'selected' : null }}
+        <select name="item_id" class="form-control @error('item_id') is-invalid @enderror" id="item">
+            @foreach ($items as $item)
+                <option value="{{ $item->id }}" 
+                    {{ isset($purchaseRequestItem) && $purchaseRequestItem->item_id == $item->id ? 'selected' : null }}
                 >
-                    {{ ucwords($medicine->name) }}
+                    {{ ucwords($item->name) }}
                 </option>
             @endforeach
         </select>
 
-        @error('medicine_id')
+        @error('item_id')
             <span class="invalid-feedback" role="alert">
                 <strong>{{ $message }}</strong>
             </span>
         @enderror
     </div>
 </div>
-{{-- Medicine --}}
+{{-- Item --}}
 
 @include('purchase_request_items._suppliers')
 
@@ -43,10 +43,10 @@
 {{-- Todo: Move to js file next week. --}}
 <script>
 
-    $("#medicine").change(function() {
-        let medicine = $("#medicine option:selected").val();
+    $("#item").change(function() {
+        let item = $("#item option:selected").val();
 
-        fetch_data(medicine);
+        fetch_data(item);
     })
 
     fetch_data();
@@ -58,13 +58,13 @@
         }, 100);
     });
 
-    function fetch_data(medicine = 1) {
+    function fetch_data(item = 1) {
 
         $.ajax({
             url:"{{ route('supplierItems.filterSuppliers') }}",
             method:"GET",
             data:{
-                medicine, medicine
+                item, item
             },
             success:function(data) {
                 $('#suppliers').html(data);

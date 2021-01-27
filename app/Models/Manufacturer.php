@@ -19,13 +19,13 @@ class Manufacturer extends Model
     ];
 
     /**
-     * The medicines that belong to the manufacturer.
+     * The items that belong to the manufacturer.
      *
      * @return void
      */
-    public function medicines($searchQuery = '')
+    public function items($searchQuery = '')
     {
-        return $this->belongsToMany(Medicine::class)
+        return $this->belongsToMany(Item::class)
                     ->withTimestamps()
                     ->where(function ($query) use ($searchQuery) {
                         $query->where('name', 'LIKE', '%' . $searchQuery . '%')

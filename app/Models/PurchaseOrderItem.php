@@ -19,7 +19,7 @@ class PurchaseOrderItem extends Model
         'quantity',
         'price',
         'state',
-        'medicine_id',
+        'item_id',
     ];
 
     /**
@@ -77,13 +77,13 @@ class PurchaseOrderItem extends Model
     }
 
     /**
-     * Get the medicine that owns the purchase order item.
+     * Get the item that owns the purchase order item.
      *
      * @return void
      */
-    public function medicine()
+    public function item()
     {
-        return $this->belongsTo(Medicine::class);
+        return $this->belongsTo(Item::class);
     }
 
     /**

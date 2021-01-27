@@ -213,7 +213,7 @@
                     <table class="table table-responsive-md table-separate table-head-custom table-checkable dataTable no-footer dtr-inline text-center">
                         <thead>
                             <tr>
-                                <th class="text-left">Medicine</th>
+                                <th class="text-left">Item</th>
                                 <th>Quantity</th>
                             </tr>
                         </thead>
@@ -225,13 +225,13 @@
                                         <div class="d-flex align-items-center">
                                             <div class="symbol symbol-50 symbol-light-success">
                                                 <div class="symbol-label font-size-h5">
-                                                    {{ strToUpper(substr($cartItem->medicine->name, 0, 3)) }}
+                                                    {{ strToUpper(substr($cartItem->item->name, 0, 3)) }}
                                                 </div>
                                             </div>
 
                                             <div class="ml-3">
                                                 <span class="text-dark-75 line-height-sm d-block pb-2">
-                                                    {{ $cartItem->medicine->name }}
+                                                    {{ $cartItem->item->name }}
                                                 </span>
                                             </div>
                                         </div>

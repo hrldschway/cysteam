@@ -19,22 +19,22 @@
 </div>
 
 <div class="form-group row">
-    <label for="medicine_id" class="col-md-4 col-form-label text-md-right">Medicine:</label>
+    <label for="item_id" class="col-md-4 col-form-label text-md-right">Item:</label>
 
     <div class="col-md-7">
-        <select name="medicine_id" class="form-control @error('medicine_id') is-invalid @enderror" id="medicine_id">
-            @foreach ($medicines as $medicine)
-                <option value="{{ $medicine->id }}" {{ (isset($stockAdjustment) && $stockAdjustment->medicine_id == $medicine->id ? 'selected' : null) }}>{{ ucwords($medicine->name) }}</option>
+        <select name="item_id" class="form-control @error('item_id') is-invalid @enderror" id="item_id">
+            @foreach ($items as $item)
+                <option value="{{ $item->id }}" {{ (isset($stockAdjustment) && $stockAdjustment->item_id == $item->id ? 'selected' : null) }}>{{ ucwords($item->name) }}</option>
             @endforeach
         </select>
 
-        @error('medicine_id')
+        @error('item_id')
             <span class="invalid-feedback" role="alert">
                 <strong>{{ $message }}</strong>
             </span>
         @enderror
     </div>
-    <a href="{{ route('medicines.create', ['from' => url()->current()]) }}" class="btn-sm btn-light font-weight-bolder">
+    <a href="{{ route('items.create', ['from' => url()->current()]) }}" class="btn-sm btn-light font-weight-bolder">
         <i class="icon-xl la la-plus"></i>
     </a>
 </div>

@@ -34,12 +34,12 @@
         </tr>
     </thead>
     <tbody>
-        @foreach ($medicines as $medicine)
-        @if ($medicine->inventories->sum('quantity') <= $medicine->reorder_point)
+        @foreach ($items as $item)
+        @if ($item->inventories->sum('quantity') <= $item->reorder_point)
             <tr>
-                <td> {{ $medicine->name }}</td>
-                <td> {{ $medicine->reorder_point }}</td>
-                <td> {{ $medicine->inventories->sum('quantity') }}</td>
+                <td> {{ $item->name }}</td>
+                <td> {{ $item->reorder_point }}</td>
+                <td> {{ $item->inventories->sum('quantity') }}</td>
             </tr>
             @endif
             @endforeach

@@ -34,7 +34,7 @@ class PurchaseRequestController extends Controller
             [
                 'purchaseRequest.name' => ['bail', 'required'],
                 'purchaseRequest.description' => ['bail', 'nullable'],
-                'purchaseRequestItems.*.medicine' => ['bail', 'required', 'distinct', 'exists:medicines,id'],
+                'purchaseRequestItems.*.item' => ['bail', 'required', 'distinct', 'exists:items,id'],
                 'purchaseRequestItems.*.quantity' => ['bail', 'required', 'numeric'],
             ],
         );
@@ -52,7 +52,7 @@ class PurchaseRequestController extends Controller
         foreach($validator->validated()['purchaseRequestItems'] as $item) {
             $purchaseRequestItem = new PurchaseRequestItem();
 
-            $purchaseRequestItem->medicine_id = $item['medicine'];
+            $purchaseRequestItem->item_id = $item['item'];
 
             $purchaseRequestItem->quantity = $item['quantity'];
 

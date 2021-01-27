@@ -89,7 +89,8 @@
                         <table class="table table-separate table-head-custom table-checkable dataTable no-footer dtr-inline" id="kt_datatable">
                             <thead>
                                 <tr>
-                                    <th style="width: 25%;">Name</th>
+                                    <th style="width: 25%;">Item</th>
+                                    <th>Generic Name</th>
                                 </tr>
                             </thead>
 
@@ -99,7 +100,11 @@
                                         <td>
                                             <div class="d-flex align-items-center">
                                                 @if ($item->thumbnails()->isNotEmpty())
+<<<<<<< HEAD
+                                                    <img src="{{ Storage::url($item->thumbnails()->first()->id . '/conversions/thumbnail/' . $item->thumbnails()->first()->file_name) }}" class="img-thumbnail text-center"  style="height: 60px" alt="{{ $item->name }} image.">
+=======
                                                     <img src="{{ $item->thumbnails()->first()->thumbnail_url }}" class="img-thumbnail text-center"  style="height: 60px" alt="{{ $item->name }} image.">
+>>>>>>> 8483e65b3275fdc6abda1d26dd338af245e2e618
                                                 @else
                                                     <div class="symbol symbol-60 symbol-light-success">
                                                         <div class="symbol-label font-size-h5">

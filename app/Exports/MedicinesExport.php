@@ -2,14 +2,14 @@
 
 namespace App\Exports;
 
-use App\Models\Medicine;
+use App\Models\Item;
 use Illuminate\Contracts\Support\Responsable;
 use Maatwebsite\Excel\Concerns\Exportable;
 use Maatwebsite\Excel\Concerns\FromQuery;
 use Maatwebsite\Excel\Concerns\WithHeadings;
 use Maatwebsite\Excel\Concerns\WithMapping;
 
-class MedicinesExport implements FromQuery, Responsable, WithHeadings, WithMapping
+class ItemsExport implements FromQuery, Responsable, WithHeadings, WithMapping
 {
     use Exportable;
 
@@ -18,16 +18,16 @@ class MedicinesExport implements FromQuery, Responsable, WithHeadings, WithMappi
      *
      * @return string
      */
-    private $fileName = 'medicines.xlsx';
+    private $fileName = 'items.xlsx';
 
     /**
-     * Prepare the medicine model for querying.
+     * Prepare the item model for querying.
      *
      * @return void
      */
     public function query()
     {
-        return Medicine::query();
+        return Item::query();
     }
 
     /**
@@ -51,22 +51,22 @@ class MedicinesExport implements FromQuery, Responsable, WithHeadings, WithMappi
     }
 
     /**
-     * @var \App\Models\Medicine $medicine
+     * @var \App\Models\Item $item
      *
      * @return array
      */
-    public function map($medicine): array
+    public function map($item): array
     {
         return [
-            $medicine->id,
-            $medicine->brand->name,
-            $medicine->name,
-            $medicine->generic_name,
-            $medicine->effects,
-            $medicine->item_price,
-            $medicine->costing_method,
-            $medicine->is_prescribed ? '1' : '0',
-            $medicine->reorder_point ? $medicine->reorder_point : '0',
+            $item->id,
+            $item->brand->name,
+            $item->name,
+            $item->generic_name,
+            $item->effects,
+            $item->item_price,
+            $item->costing_method,
+            $item->is_prescribed ? '1' : '0',
+            $item->reorder_point ? $item->reorder_point : '0',
         ];
     }
 }

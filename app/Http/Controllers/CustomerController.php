@@ -167,7 +167,11 @@ class CustomerController extends Controller
     }
 
     /**
+<<<<<<< HEAD
+     * Show the form for importing items.
+=======
      * Show the form for importing customers.
+>>>>>>> 8483e65b3275fdc6abda1d26dd338af245e2e618
      *
      * @return void
      */

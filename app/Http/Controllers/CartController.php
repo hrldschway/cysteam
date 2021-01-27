@@ -41,7 +41,11 @@ class CartController extends Controller
         $vatable_sales = 0;
 
         foreach ($cart->cartItems as $cartItem) {
+<<<<<<< HEAD
+            $vatable_sales = $vatable_sales + ($cartItem->quantity * str_replace(',', '', $cartItem->item->item_price));
+=======
             $vatable_sales = $vatable_sales + ($cartItem->quantity * str_replace(',', '', $cartItem->item->price));
+>>>>>>> 8483e65b3275fdc6abda1d26dd338af245e2e618
         }
 
         $total_sales = $vatable_sales;
@@ -97,6 +101,16 @@ class CartController extends Controller
         return response()->json(['status' => 'success', 'message' => 'success', 'cartId' => $cart->id]);
     }
 
+<<<<<<< HEAD
+    /**
+     * Add the item as cart item to cart.
+     *
+     * @param  \Illuminate\Http\Request  $request
+     * @param  \App\Models\Item $item
+     * @return \Illuminate\Http\Response
+     */
+=======
+>>>>>>> 8483e65b3275fdc6abda1d26dd338af245e2e618
     public function addToCart(Request $request, Cart $cart, Item $item)
     {
         $cartItem = CartItem::where('cart_id', $cart->id)->where('item_id', $item->id)->first();

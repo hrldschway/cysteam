@@ -20,7 +20,7 @@
                 </div>
                 {{-- Brand Searchable Select Filter --}}
 
-                {{-- Medicine Search Filter --}}
+                {{-- Item Search Filter --}}
                 <div class="col-md-6">
                     <div class="form-group">
                         <div class="input-group">
@@ -31,7 +31,7 @@
                         </div>
                     </div>
                 </div>
-                {{-- Medicine Search Filter --}}
+                {{-- Item Search Filter --}}
             </div>
 
             <div class="row">

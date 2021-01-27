@@ -3,7 +3,7 @@
     <label for="name" class="col-md-4 col-form-label text-md-right">Name:</label>
 
     <div class="col-md-6">
-        <input id="name" type="text" class="form-control @error('name') is-invalid @enderror" name="name" value="{{ old('name', $medicine->name ?? null) }}" placeholder="Name" required autofocus>
+        <input id="name" type="text" class="form-control @error('name') is-invalid @enderror" name="name" value="{{ old('name', $item->name ?? null) }}" placeholder="Name" required autofocus>
 
         @error('name')
             <span class="invalid-feedback mr-2" role="alert">
@@ -19,7 +19,7 @@
     <label for="generic_name" class="col-md-4 col-form-label text-md-right">Generic Name:</label>
 
     <div class="col-md-6">
-        <input id="generic_name" type="text" class="form-control @error('generic_name') is-invalid @enderror" name="generic_name" value="{{ old('generic_name', $medicine->generic_name ?? null) }}" placeholder="Generic Name" required autofocus>
+        <input id="generic_name" type="text" class="form-control @error('generic_name') is-invalid @enderror" name="generic_name" value="{{ old('generic_name', $item->generic_name ?? null) }}" placeholder="Generic Name" required autofocus>
 
         @error('generic_name')
             <span class="invalid-feedback mr-2" role="alert">
@@ -38,7 +38,7 @@
         <select name="brand_id" class="form-control jquery-select2-customer" id="brand_id" data-placeholder="Select a brand.">
             <option value="" name="brand_id">No Selected Brand</option>
             @forelse ($brands as $brand)
-                <option value="{{ $brand->id }}" {{ isset($medicine) && $medicine->brand_id == $brand->id ? 'selected' : null }}>
+                <option value="{{ $brand->id }}" {{ isset($item) && $item->brand_id == $brand->id ? 'selected' : null }}>
                     {{ ucwords($brand->name) }}
                 </option>
             @endforeach
@@ -62,7 +62,7 @@
     <label for="effects" class="col-md-4 col-form-label text-md-right">Effects:</label>
 
     <div class="col-md-6">
-        <input id="effects" type="text" class="form-control @error('effects') is-invalid @enderror" name="effects" value="{{ old('effects', $medicine->effects ?? null) }}" placeholder="Effects (OPTIONAL)">
+        <input id="effects" type="text" class="form-control @error('effects') is-invalid @enderror" name="effects" value="{{ old('effects', $item->effects ?? null) }}" placeholder="Effects (OPTIONAL)">
 
         @error('effects')
             <span class="invalid-feedback mr-2" role="alert">
@@ -78,7 +78,7 @@
     <label for="item_price" class="col-md-4 col-form-label text-md-right">Item Price:</label>
 
     <div class="col-md-6">
-        <input id="item_price" type="text" class="form-control @error('item_price') is-invalid @enderror" name="item_price" value="{{ old('item_price', $medicine->item_price ?? null) }}" placeholder="Item Price" required autofocus>
+        <input id="item_price" type="text" class="form-control @error('item_price') is-invalid @enderror" name="item_price" value="{{ old('item_price', $item->item_price ?? null) }}" placeholder="Item Price" required autofocus>
 
         @error('item_price')
             <span class="invalid-feedback mr-2" role="alert">
@@ -96,7 +96,7 @@
     <div class="col-md-6">
         <select name="costing_method" class="form-control" id="costing_method">
             @foreach ($costingMethods as $costingMethod)
-                <option value="{{ $costingMethod }}" {{ (isset($medicine) && $medicine->costing_method == $costingMethod ? 'selected' : null) }}>{{ ucwords($costingMethod) }}</option>
+                <option value="{{ $costingMethod }}" {{ (isset($item) && $item->costing_method == $costingMethod ? 'selected' : null) }}>{{ ucwords($costingMethod) }}</option>
             @endforeach
         </select>
 
@@ -114,7 +114,7 @@
     <label for="reorder_point" class="col-md-4 col-form-label text-md-right">Reorder Point:</label>
 
     <div class="col-md-6">
-        <input id="reorder_point" type="text" class="form-control @error('reorder_point') is-invalid @enderror" name="reorder_point" value="{{ old('reorder_point', $medicine->reorder_point ?? null) }}" placeholder="Reorder Point">
+        <input id="reorder_point" type="text" class="form-control @error('reorder_point') is-invalid @enderror" name="reorder_point" value="{{ old('reorder_point', $item->reorder_point ?? null) }}" placeholder="Reorder Point">
 
         @error('reorder_point')
             <span class="invalid-feedback mr-2" role="alert">
@@ -130,7 +130,7 @@
     <div class="col-md-6 offset-md-4">
         <div class="form-check">
             <input type="hidden" name="is_prescribed" value="0">
-            <input class="form-check-input" id="is_prescribed" type="checkbox" name="is_prescribed" value="1" @if(old('is_prescribed', $medicine->is_prescribed ?? 0)) checked @endif>
+            <input class="form-check-input" id="is_prescribed" type="checkbox" name="is_prescribed" value="1" @if(old('is_prescribed', $item->is_prescribed ?? 0)) checked @endif>
             <label class="form-check-label" for="is_prescribed">
                 Prescribed
             </label>

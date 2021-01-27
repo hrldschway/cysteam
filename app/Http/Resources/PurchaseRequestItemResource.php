@@ -2,7 +2,7 @@
 
 namespace App\Http\Resources;
 
-use App\Http\Resources\MedicineResource;
+use App\Http\Resources\ItemResource;
 use App\Http\Resources\SupplierResource;
 use Illuminate\Http\Resources\Json\JsonResource;
 
@@ -18,7 +18,7 @@ class PurchaseRequestItemResource extends JsonResource
     {
         return [
             'id' => $this->id,
-            'medicine' => $this->when($this->relationLoaded('medicine'), new MedicineResource($this->medicine), $this->medicine->name ?? null),
+            'item' => $this->when($this->relationLoaded('item'), new ItemResource($this->item), $this->item->name ?? null),
             'supplier' => $this->when($this->relationLoaded('supplier'), new SupplierResource($this->whenLoaded('supplier')), $this->supplier->name ?? null),
             'quantity' => $this->quantity,
             'price' => $this->price,

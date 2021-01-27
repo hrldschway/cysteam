@@ -64,7 +64,7 @@
 <div class="row">
     <div class="col-sm-12">
         {{-- Items Table --}}
-        <x-items-table :items="$inventories" :modelName="'Inventory'" :columns="['medicine:name']" :actionLinks="['show', 'destroy']" :header="['routeName' => 'shelves.attachInventoryForm', 'routeParameters' => $shelve->id, 'routeText' => 'Attach Inventory']" :actionLinks="['show', 'destroy']" :detachParameters="[$shelve->id]"/>
+        <x-items-table :items="$inventories" :modelName="'Inventory'" :columns="['item:name']" :actionLinks="['show', 'destroy']" :header="['routeName' => 'shelves.attachInventoryForm', 'routeParameters' => $shelve->id, 'routeText' => 'Attach Inventory']" :actionLinks="['show', 'destroy']" :detachParameters="[$shelve->id]"/>
         {{-- Items Table --}}
     </div>
 </div>
