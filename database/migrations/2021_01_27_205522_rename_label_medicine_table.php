@@ -4,7 +4,7 @@ use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
-class DropLabelsTable extends Migration
+class RenameLabelMedicineTable extends Migration
 {
     /**
      * Run the migrations.
@@ -13,7 +13,7 @@ class DropLabelsTable extends Migration
      */
     public function up()
     {
-        Schema::dropIfExists('labels');
+        Schema::rename('label_medicine', 'item_label');
     }
 
     /**
@@ -23,10 +23,6 @@ class DropLabelsTable extends Migration
      */
     public function down()
     {
-        Schema::create('labels', function (Blueprint $table) {
-            $table->bigIncrements('id');
-            $table->string('name')->unique();
-            $table->timestamps();
-        });
+        Schema::rename('item_label', 'label_medicine');
     }
 }
