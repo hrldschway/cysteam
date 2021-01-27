@@ -1,15 +1,15 @@
 @extends('layouts.admin')
 
-@section('title', 'Import Medicines')
+@section('title', 'Import Items')
 
 @section('content')
 <div class="row">
     <div class="col-md-8">
         <div class="card">
-            <div class="card-header">Import Medicines</div>
+            <div class="card-header">Import Items</div>
 
             <div class="card-body">
-                <form method="POST" action="{{ route('medicines.import') }}" enctype="multipart/form-data">
+                <form method="POST" action="{{ route('items.import') }}" enctype="multipart/form-data">
                     @csrf
 
                     @foreach($errors->all() as $error)

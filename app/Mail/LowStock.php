@@ -11,16 +11,16 @@ class LowStock extends Mailable
 {
     use Queueable, SerializesModels;
 
-    public $medicines;
+    public $items;
 
     /**
      * Create a new message instance.
      *
      * @return void
      */
-    public function __construct($medicines)
+    public function __construct($items)
     {
-        $this->medicines = $medicines;
+        $this->items = $items;
     }
 
     /**

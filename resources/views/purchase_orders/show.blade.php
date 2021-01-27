@@ -132,7 +132,7 @@
                     <table class="table table-responsive-md table-separate table-head-custom table-checkable dataTable no-footer dtr-inline text-center">
                         <thead>
                             <tr>
-                                <th class="text-left">Medicine</th>
+                                <th class="text-left">Item</th>
                                 <th>Quantity</th>
                                 <th>Price</th>
                                 <th>Remarks Count</th>
@@ -148,14 +148,14 @@
                                         <div class="d-flex align-items-center">
                                             <div class="symbol symbol-50 symbol-light-success">
                                                 <div class="symbol-label font-size-h5">
-                                                    {{ strToUpper(substr($purchaseOrderItem->medicine->name, 0, 3)) }}
+                                                    {{ strToUpper(substr($purchaseOrderItem->item->name, 0, 3)) }}
                                                 </div>
                                             </div>
 
                                             <div class="ml-3">
                                                 <span class="text-dark-75 line-height-sm d-block pb-2">
                                                     <a href="{{ route('purchaseOrderItems.show', [$purchaseOrder->id, $purchaseOrderItem->id]) }}">
-                                                        {{ $purchaseOrderItem->medicine->name }}
+                                                        {{ $purchaseOrderItem->item->name }}
                                                     </a>
                                                 </span>
                                             </div>

@@ -455,11 +455,7 @@ class User extends Authenticatable
     }
 
     /**
-<<<<<<< HEAD
-     * Get the images of medicine.
-=======
      * Get the images of user.
->>>>>>> develop
      *
      * @return void
      */

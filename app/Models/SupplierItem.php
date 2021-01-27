@@ -46,12 +46,12 @@ class SupplierItem extends Model
     }
 
     /**
-     * Get the medicine that owns the supplier item.
+     * Get the item that owns the supplier item.
      *
      * @return void
      */
-    public function medicine()
+    public function item()
     {
-        return $this->belongsTo(Medicine::class);
+        return $this->belongsTo(Item::class);
     }
 }

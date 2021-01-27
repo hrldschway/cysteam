@@ -29,14 +29,14 @@ class Label extends Model
     ];
 
     /**
-     * The medicines that belongs to label.
+     * The items that belongs to label.
      *
      * @param  string $searchQuery
      * @return void
      */
-    public function medicines($searchQuery = '')
+    public function items($searchQuery = '')
     {
-        return $this->belongsToMany(Medicine::class)
+        return $this->belongsToMany(Item::class)
                     ->withTimestamps()
                     ->where('name', 'LIKE', '%' . $searchQuery . '%');
     }
@@ -54,7 +54,7 @@ class Label extends Model
     }
 
     /**
-     * Get the sum of gross_profit of medicine that have the current label.
+     * Get the sum of gross_profit of item that have the current label.
      *
      * @return void
      */
@@ -64,36 +64,36 @@ class Label extends Model
 
         switch(request()->filter) {
             case "yesterday":
-                foreach($this->medicines as $medicine) {
-                    $total = $total + $medicine->cartItems()->whereDate('created_at', Carbon::yesterday())->sum('gross_profit');
+                foreach($this->items as $item) {
+                    $total = $total + $item->cartItems()->whereDate('created_at', Carbon::yesterday())->sum('gross_profit');
                 }
                 break;
             case "last7days":
-                foreach($this->medicines as $medicine) {
-                    $total = $total + $medicine->cartItems()->whereDate('created_at', '>=', Carbon::now()->subDays(7))->sum('gross_profit');
+                foreach($this->items as $item) {
+                    $total = $total + $item->cartItems()->whereDate('created_at', '>=', Carbon::now()->subDays(7))->sum('gross_profit');
                 }
                 break;
             case "thismonth":
-                foreach($this->medicines as $medicine) {
-                    $total = $total + $medicine->cartItems()->whereMonth('created_at', Carbon::now()->month)
+                foreach($this->items as $item) {
+                    $total = $total + $item->cartItems()->whereMonth('created_at', Carbon::now()->month)
                                         ->whereYear('created_at', Carbon::now()->year)->sum('gross_profit');
                 }
                 break;
             case "lastmonth":
-                foreach($this->medicines as $medicine) {
-                    $total = $total + $medicine->cartItems()->whereMonth('created_at', Carbon::now()->subMonth(1)->month)
+                foreach($this->items as $item) {
+                    $total = $total + $item->cartItems()->whereMonth('created_at', Carbon::now()->subMonth(1)->month)
                     ->whereYear('created_at', Carbon::now()->subMonth(1)->year)->sum('gross_profit');
                 }
                 break;
             case "range":
-                foreach($this->medicines as $medicine) {
-                    $total = $total + $medicine->cartItems()->whereDate('created_at', '>=' , request()->start)
+                foreach($this->items as $item) {
+                    $total = $total + $item->cartItems()->whereDate('created_at', '>=' , request()->start)
                     ->whereDate('created_at', '<=' , request()->end)->sum('gross_profit');
                 }
                 break;
             default:
-                foreach($this->medicines as $medicine) {
-                    $total = $total + $medicine->cartItems->sum('gross_profit');
+                foreach($this->items as $item) {
+                    $total = $total + $item->cartItems->sum('gross_profit');
                 }
                 break;
         }
@@ -102,7 +102,7 @@ class Label extends Model
     }
 
     /**
-     * Get the sum of cost_of_sales of medicine that have the current label.
+     * Get the sum of cost_of_sales of item that have the current label.
      *
      * @return void
      */
@@ -112,36 +112,36 @@ class Label extends Model
 
         switch(request()->filter) {
             case "yesterday":
-                foreach($this->medicines as $medicine) {
-                    $total = $total + $medicine->cartItems()->whereDate('created_at', Carbon::yesterday())->sum('cost_of_sales');
+                foreach($this->items as $item) {
+                    $total = $total + $item->cartItems()->whereDate('created_at', Carbon::yesterday())->sum('cost_of_sales');
                 }
                 break;
             case "last7days":
-                foreach($this->medicines as $medicine) {
-                    $total = $total + $medicine->cartItems()->whereDate('created_at', '>=', Carbon::now()->subDays(7))->sum('cost_of_sales');
+                foreach($this->items as $item) {
+                    $total = $total + $item->cartItems()->whereDate('created_at', '>=', Carbon::now()->subDays(7))->sum('cost_of_sales');
                 }
                 break;
             case "thismonth":
-                foreach($this->medicines as $medicine) {
-                    $total = $total + $medicine->cartItems()->whereMonth('created_at', Carbon::now()->month)
+                foreach($this->items as $item) {
+                    $total = $total + $item->cartItems()->whereMonth('created_at', Carbon::now()->month)
                                         ->whereYear('created_at', Carbon::now()->year)->sum('cost_of_sales');
                 }
                 break;
             case "lastmonth":
-                foreach($this->medicines as $medicine) {
-                    $total = $total + $medicine->cartItems()->whereMonth('created_at', Carbon::now()->subMonth(1)->month)
+                foreach($this->items as $item) {
+                    $total = $total + $item->cartItems()->whereMonth('created_at', Carbon::now()->subMonth(1)->month)
                     ->whereYear('created_at', Carbon::now()->subMonth(1)->year)->sum('cost_of_sales');
                 }
                 break;
             case "range":
-                foreach($this->medicines as $medicine) {
-                    $total = $total + $medicine->cartItems()->whereDate('created_at', '>=' , request()->start)
+                foreach($this->items as $item) {
+                    $total = $total + $item->cartItems()->whereDate('created_at', '>=' , request()->start)
                     ->whereDate('created_at', '<=' , request()->end)->sum('cost_of_sales');
                 }
                 break;
             default:
-                foreach($this->medicines as $medicine) {
-                    $total = $total + $medicine->cartItems->sum('cost_of_sales');
+                foreach($this->items as $item) {
+                    $total = $total + $item->cartItems->sum('cost_of_sales');
                 }
                 break;
         }

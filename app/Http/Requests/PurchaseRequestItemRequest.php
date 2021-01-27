@@ -3,7 +3,7 @@
 namespace App\Http\Requests;
 
 use App\Enums\PurchaseRequestItemState;
-use App\Rules\MedicineUnique;
+use App\Rules\ItemUnique;
 use BenSampo\Enum\Rules\EnumValue;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Http\Exceptions\HttpResponseException;
@@ -21,7 +21,7 @@ class PurchaseRequestItemRequest extends FormRequest
         return [
             'quantity' => ['bail', 'required', 'numeric'],
             'price' => ['bail', 'required', 'numeric'],
-            'medicine_id' => ['bail', 'required', 'exists:medicines,id', ($this->isMethod('post') ? new MedicineUnique($this->route('purchaseRequest')) : null)],
+            'item_id' => ['bail', 'required', 'exists:items,id', ($this->isMethod('post') ? new ItemUnique($this->route('purchaseRequest')) : null)],
             'supplier_id' => ['bail', 'required', 'exists:suppliers,id']
         ];
     }

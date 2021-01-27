@@ -7,7 +7,7 @@ use App\Enums\TradeType;
 use App\Enums\Warehouse;
 use App\Http\Requests\StockAdjustmentRequest;
 use App\Models\Inventory;
-use App\Models\Medicine;
+use App\Models\Item;
 use App\Models\StockAdjustment;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
@@ -41,9 +41,9 @@ class StockAdjustmentController extends Controller
     {
         $transactions = StockAdjustmentTransaction::getValues();
 
-        $medicines = Medicine::all('id', 'name');
+        $items = Item::all('id', 'name');
 
-        return view('stock_adjustment.create', compact('transactions', 'medicines'));
+        return view('stock_adjustment.create', compact('transactions', 'items'));
     }
 
     /**
@@ -56,9 +56,9 @@ class StockAdjustmentController extends Controller
     {
         $stockAdjustment = new StockAdjustment($request->validated());
 
-        $medicine = $stockAdjustment->medicine;
+        $item = $stockAdjustment->item;
 
-        $inventories = $medicine->inventories;
+        $inventories = $item->inventories;
 
         if (($stockAdjustment->transaction == StockAdjustmentTransaction::DAMAGE || $stockAdjustment->transaction == StockAdjustmentTransaction::LOSS)) {
             $quantity = $stockAdjustment->quantity;

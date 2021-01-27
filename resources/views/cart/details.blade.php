@@ -232,10 +232,10 @@
                         <tbody>
                             @foreach($cart->cartItems as $cartItem)
                             <tr>
-                                <td>{{ $cartItem->medicine->name }}</td>
-                                @if ($cartItem->medicine->brand)
+                                <td>{{ $cartItem->item->name }}</td>
+                                @if ($cartItem->item->brand)
                                     <td>
-                                        <a href="{{ route('brands.show', $cartItem->medicine->brand->id) }}">{{ $cartItem->medicine->brand->name }}</a>
+                                        <a href="{{ route('brands.show', $cartItem->item->brand->id) }}">{{ $cartItem->item->brand->name }}</a>
                                     </td>
                                 @else
                                     <td>No Brand</td>

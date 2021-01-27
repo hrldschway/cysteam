@@ -1,6 +1,6 @@
 @extends('layouts.admin')
 
-@section('title', 'Show Medicine')
+@section('title', 'Show Item')
 
 @section('content')
 <!--begin::Card-->
@@ -8,16 +8,16 @@
     <div class="card-header flex-wrap">
         <div class="card-title">
             <h3 class="card-label">
-                Medicine Details
+                Item Details
             </h3>
         </div>
         <div class="card-toolbar">
             <!--begin::Button-->
-            <a href="{{ route('medicines.edit', $medicine->id) }}" class="btn btn-primary font-weight-bolder m-2">
+            <a href="{{ route('items.edit', $item->id) }}" class="btn btn-primary font-weight-bolder m-2">
                 <i class="icon-xl la la-pencil" text-success mr-5></i>
             </a>
 
-            <form class="d-inline" action="{{ route('medicines.destroy', $medicine->id)}}" method="post">
+            <form class="d-inline" action="{{ route('items.destroy', $item->id)}}" method="post">
                 @csrf
                 @method('DELETE')
                 <button class="btn btn-danger font-weight-bolder m-2" type="submit">
@@ -40,7 +40,7 @@
                                     <span class="text-muted"> Name</span>
                                 </td>
                                 <td>
-                                    {{ $medicine->name }}
+                                    {{ $item->name }}
                                 </td>
                             </tr>
 
@@ -49,7 +49,7 @@
                                     <span class="text-muted"> Generic Name</span>
                                 </td>
                                 <td>
-                                    {{ $medicine->generic_name }}
+                                    {{ $item->generic_name }}
                                 </td>
                             </tr>
 
@@ -58,7 +58,7 @@
                                     <span class="text-muted"> Effects</span>
                                 </td>
                                 <td>
-                                    {{ $medicine->effects }}
+                                    {{ $item->effects }}
                                 </td>
                             </tr>
 
@@ -67,7 +67,7 @@
                                     <span class="text-muted"> Item Price</span>
                                 </td>
                                 <td>
-                                    {{ $medicine->item_price }}
+                                    {{ $item->item_price }}
                                 </td>
                             </tr>
 
@@ -76,7 +76,7 @@
                                     <span class="text-muted"> Costing Method</span>
                                 </td>
                                 <td>
-                                    {{ $medicine->costing_method }}
+                                    {{ $item->costing_method }}
                                 </td>
                             </tr>
 
@@ -85,7 +85,7 @@
                                     <span class="text-muted"> Prescribed</span>
                                 </td>
                                 <td>
-                                    @if($medicine->is_prescribed)
+                                    @if($item->is_prescribed)
                                         <i class="la la-check text-success"></i>
                                     @else
                                         <i class="la la-remove text-danger"></i>
@@ -98,7 +98,7 @@
                                     <span class="text-muted"> Reorder Point</span>
                                 </td>
                                 <td>
-                                    {{ $medicine->reorder_point }}
+                                    {{ $item->reorder_point }}
                                 </td>
                             </tr>
 
@@ -107,8 +107,8 @@
                                     <span class="text-muted"> Brand</span>
                                 </td>
                                 <td>
-                                    @if ($medicine->brand)
-                                        <a href="{{ route('brands.show', $medicine->brand->id) }}">{{ $medicine->brand->name }}</a>
+                                    @if ($item->brand)
+                                        <a href="{{ route('brands.show', $item->brand->id) }}">{{ $item->brand->name }}</a>
                                     @endif
                                 </td>
                             </tr>
@@ -118,7 +118,7 @@
                                     <span class="text-muted"> Documents: </span>
                                 </td>
                                 <td>
-                                    <a href="{{ route('medias.show', ['medicines', $medicine->id]) }}" class="btn-link"> View Supporting Documents </a>
+                                    <a href="{{ route('medias.show', ['items', $item->id]) }}" class="btn-link"> View Supporting Documents </a>
                                 </td>
                             </tr>
                             </tr>
@@ -134,18 +134,18 @@
 <!--end::Card-->
 
 {{-- Items Table --}}
-@include('medicine.inventories')
+@include('item.inventories')
 {{-- Items Table --}}
 
 <div class="row">
     <div class="col-sm-4 table-responsive">
-        <x-items-table :items="$labels" :modelName="'Label'" :columns="['name']" :header="['routeText' => 'Attach Label', 'routeName' => 'medicines.attachLabelForm', 'routeParameters' => $medicine->id]" :actionLinks="['show', 'destroy']" :detachParameters="[$medicine->id]" />
+        <x-items-table :items="$labels" :modelName="'Label'" :columns="['name']" :header="['routeText' => 'Attach Label', 'routeName' => 'items.attachLabelForm', 'routeParameters' => $item->id]" :actionLinks="['show', 'destroy']" :detachParameters="[$item->id]" />
     </div>
     <div class="col-sm-4 table-responsive">
-        <x-items-table :items="$suppliers" :modelName="'Supplier'" :columns="['name']" :header="['routeText' => 'Attach Supplier', 'routeName' => 'medicines.attachSupplierForm', 'routeParameters' => $medicine->id]" :actionLinks="['show', 'destroy']" :detachParameters="[$medicine->id]"/>
+        <x-items-table :items="$suppliers" :modelName="'Supplier'" :columns="['name']" :header="['routeText' => 'Attach Supplier', 'routeName' => 'items.attachSupplierForm', 'routeParameters' => $item->id]" :actionLinks="['show', 'destroy']" :detachParameters="[$item->id]"/>
     </div>
     <div class="col-sm-4 table-responsive">
-        <x-items-table :items="$manufacturers" :modelName="'Manufacturer'" :columns="['name']" :header="['routeText' => 'Attach Manufacturer', 'routeName' => 'medicines.attachManufacturerForm', 'routeParameters' => $medicine->id]" :actionLinks="['show', 'destroy']" :detachParameters="[$medicine->id]"/>
+        <x-items-table :items="$manufacturers" :modelName="'Manufacturer'" :columns="['name']" :header="['routeText' => 'Attach Manufacturer', 'routeName' => 'items.attachManufacturerForm', 'routeParameters' => $item->id]" :actionLinks="['show', 'destroy']" :detachParameters="[$item->id]"/>
     </div>
 </div>
 

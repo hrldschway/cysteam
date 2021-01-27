@@ -19573,7 +19573,7 @@ function checkout(__this) {
 
 function addToCart(__this, qty, state) {
   $.ajax({
-    url: '/cart/' + $('.jquery-cart-id').val() + '/medicine/' + __this.parents('.medicine-wrapper').find('.jquery-medicine-id').val(),
+    url: '/cart/' + $('.jquery-cart-id').val() + '/item/' + __this.parents('.item-wrapper').find('.jquery-item-id').val(),
     type: 'POST',
     data: {
       qty: qty,
@@ -19740,11 +19740,11 @@ function deliveryCharge() {
 /*! no static exports found */
 /***/ (function(module, exports, __webpack_require__) {
 
-__webpack_require__(/*! C:\Users\Mada\Desktop\hardware-system\resources\js\app.js */"./resources/js/app.js");
-__webpack_require__(/*! C:\Users\Mada\Desktop\hardware-system\resources\js\cart.js */"./resources/js/cart.js");
-__webpack_require__(/*! C:\Users\Mada\Desktop\hardware-system\resources\sass\app.scss */"./resources/sass/app.scss");
-__webpack_require__(/*! C:\Users\Mada\Desktop\hardware-system\resources\sass\main.scss */"./resources/sass/main.scss");
-module.exports = __webpack_require__(/*! C:\Users\Mada\Desktop\hardware-system\resources\css\app.css */"./resources/css/app.css");
+__webpack_require__(/*! /Users/cyrusjayson/Documents/Apps/sprinty-coders/hardware/hardware-system/resources/js/app.js */"./resources/js/app.js");
+__webpack_require__(/*! /Users/cyrusjayson/Documents/Apps/sprinty-coders/hardware/hardware-system/resources/js/cart.js */"./resources/js/cart.js");
+__webpack_require__(/*! /Users/cyrusjayson/Documents/Apps/sprinty-coders/hardware/hardware-system/resources/sass/app.scss */"./resources/sass/app.scss");
+__webpack_require__(/*! /Users/cyrusjayson/Documents/Apps/sprinty-coders/hardware/hardware-system/resources/sass/main.scss */"./resources/sass/main.scss");
+module.exports = __webpack_require__(/*! /Users/cyrusjayson/Documents/Apps/sprinty-coders/hardware/hardware-system/resources/css/app.css */"./resources/css/app.css");
 
 
 /***/ })

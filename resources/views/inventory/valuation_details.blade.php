@@ -31,12 +31,12 @@
                         </thead>
 
                         <tbody>
-                            @foreach($medicine->inventories as $inventory)
+                            @foreach($item->inventories as $inventory)
                                 <tr>
                                     <td>    
                                         <div class="ml-3">
                                             <span class="text-dark-75 font-weight-bold line-height-sm d-block pb-2">
-                                                <a href="{{ route('medicines.show', $inventory->medicine->id) }}">{{ $inventory->medicine->name }}</a>
+                                                <a href="{{ route('items.show', $inventory->item->id) }}">{{ $inventory->item->name }}</a>
                                             </span>
                                         </div>
                                     </td>
@@ -64,21 +64,21 @@
                                     <td>
                                         <div class="ml-3">
                                             <span class="text-dark-75 font-weight-bold line-height-sm d-block pb-2">
-                                                {{ number_format($inventory->quantity * $medicine->item_price, 2) }}
+                                                {{ number_format($inventory->quantity * $item->item_price, 2) }}
                                             </span>
                                         </div>
                                     </td>
                                     <td>
                                         <div class="ml-3">
                                             <span class="text-dark-75 font-weight-bold line-height-sm d-block pb-2">
-                                                {{ number_format(($inventory->quantity * $medicine->item_price) - ($inventory->quantity * $inventory->purchase_price), 2) }}
+                                                {{ number_format(($inventory->quantity * $item->item_price) - ($inventory->quantity * $inventory->purchase_price), 2) }}
                                             </span>
                                         </div>
                                     </td>
                                     <td>
                                         <div class="ml-3">
                                             <span class="text-dark-75 font-weight-bold line-height-sm d-block pb-2">
-                                                {{ number_format(((($inventory->quantity * $medicine->item_price) - ($inventory->quantity * $inventory->purchase_price)) / ($inventory->quantity * $medicine->item_price)) * 100, 2) }}%
+                                                {{ number_format(((($inventory->quantity * $item->item_price) - ($inventory->quantity * $inventory->purchase_price)) / ($inventory->quantity * $item->item_price)) * 100, 2) }}%
                                             </span>
                                         </div>
                                     </td>

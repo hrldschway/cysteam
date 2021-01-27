@@ -166,7 +166,7 @@ class SupplierController extends Controller
     }
 
     /**
-     * Show the form for importing medicines.
+     * Show the form for importing items.
      *
      * @return void
      */

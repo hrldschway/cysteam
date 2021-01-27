@@ -52,7 +52,7 @@ class ItemExpiration extends Command
         // $users = User::all();
         
         // foreach ($users as $user) {
-        //     Mail::raw("{$inventory->medicine->name} will expire in {$length} days.", function ($message) use ($user) {
+        //     Mail::raw("{$inventory->item->name} will expire in {$length} days.", function ($message) use ($user) {
         //         $message->from(config('mail.mailers.smtp.host'));
         //         $message->to($user->email)->subject('Item expiration');
         //     });

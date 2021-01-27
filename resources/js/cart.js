@@ -194,7 +194,7 @@ function checkout(__this)
 function addToCart(__this, qty, state)
 {
     $.ajax({
-        url: '/cart/' + $('.jquery-cart-id').val() + '/medicine/' + __this.parents('.medicine-wrapper').find('.jquery-medicine-id').val(),
+        url: '/cart/' + $('.jquery-cart-id').val() + '/item/' + __this.parents('.item-wrapper').find('.jquery-item-id').val(),
         type: 'POST',
         data: {
             qty: qty,

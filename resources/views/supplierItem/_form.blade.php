@@ -1,36 +1,36 @@
-{{-- Medicine --}}
+{{-- Item --}}
 <div class="form-group row">
-    <label for="medicine" class="col-md-4 col-form-label text-md-right">Medicine:</label>
+    <label for="item" class="col-md-4 col-form-label text-md-right">Item:</label>
 
     <div class="col-md-6 d-inline">
-        <select name="medicine" class="form-control" id="medicine">
-            @forelse ($medicines as $medicine)
+        <select name="item" class="form-control" id="item">
+            @forelse ($items as $item)
                 @if(session()->get('active'))
-                    <option value="{{ $medicine->id }}" {{ session()->get('active') == $medicine->id ? 'selected' : null }}>
-                        {{ ucwords($medicine->name) }}
+                    <option value="{{ $item->id }}" {{ session()->get('active') == $item->id ? 'selected' : null }}>
+                        {{ ucwords($item->name) }}
                     </option>
                     @continue
                 @endif
-                <option value="{{ $medicine->id }}" {{ (isset($supplierItem) && $supplierItem->medicine_id == $medicine->id ? 'selected' : null) }}>
-                    {{ ucwords($medicine->name) }}
+                <option value="{{ $item->id }}" {{ (isset($supplierItem) && $supplierItem->item_id == $item->id ? 'selected' : null) }}>
+                    {{ ucwords($item->name) }}
                 </option>
             @empty
-                <option selected="selected" disabled>No medicines.</option>
+                <option selected="selected" disabled>No items.</option>
             @endforelse
         </select>
 
-        @error('medicine_id')
+        @error('item_id')
             <span class="invalid-feedback" role="alert">
                 <strong>{{ $message }}</strong>
             </span>
          @enderror
     </div>
             
-    <a href="{{ route('medicines.create', ['from' => url()->current()]) }}" class="btn-sm btn-light font-weight-bolder">
+    <a href="{{ route('items.create', ['from' => url()->current()]) }}" class="btn-sm btn-light font-weight-bolder">
         <i class="icon-xl la la-plus"></i>
     </a>
 </div>
-{{-- Medicine --}}
+{{-- Item --}}
 
 <div class="form-group row">
     <label for="price" class="col-md-4 col-form-label text-md-right">Price:</label>

@@ -3,7 +3,7 @@
 namespace Database\Seeders;
 
 use App\Models\Manufacturer;
-use App\Models\Medicine;
+use App\Models\Item;
 use Illuminate\Database\Seeder;
 
 class ManufacturerMedicineSeeder extends Seeder
@@ -16,8 +16,8 @@ class ManufacturerMedicineSeeder extends Seeder
     public function run()
     {
         foreach(Manufacturer::all() as $manufacturers) {
-            $medicines = Medicine::inRandomOrder()->take(rand(1,3))->pluck('id');
-            $manufacturers->medicines()->attach($medicines);
+            $items = Item::inRandomOrder()->take(rand(1,3))->pluck('id');
+            $manufacturers->items()->attach($items);
         }
     }
 }

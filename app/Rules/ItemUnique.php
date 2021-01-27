@@ -5,7 +5,7 @@ namespace App\Rules;
 use App\Models\PurchaseRequest;
 use Illuminate\Contracts\Validation\Rule;
 
-class MedicineUnique implements Rule
+class ItemUnique implements Rule
 {
     public $purchaseRequest;
 
@@ -29,7 +29,7 @@ class MedicineUnique implements Rule
     public function passes($attribute, $value)
     {
         return $this->purchaseRequest->purchaseRequestItems()
-            ->where('medicine_id', $value)->where('supplier_id', request()->get('supplier_id'))->count() === 0;
+            ->where('item_id', $value)->where('supplier_id', request()->get('supplier_id'))->count() === 0;
     }
 
     /**
@@ -39,6 +39,6 @@ class MedicineUnique implements Rule
      */
     public function message()
     {
-        return 'The medicine has a purchase order already.';
+        return 'The item has a purchase order already.';
     }
 }

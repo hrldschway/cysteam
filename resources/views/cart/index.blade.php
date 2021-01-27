@@ -44,7 +44,7 @@
 @enderror
 
 <div class="row">
-    <livewire:filter-medicine-by-brand />
+    <livewire:filter-item-by-brand />
 
     <div class="col-md-5">
         <div class="card card-custom gutter-b">

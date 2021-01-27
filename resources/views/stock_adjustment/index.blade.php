@@ -35,7 +35,7 @@
 <x-items-table 
     :items="$stockAdjustments" 
     :modelName="'StockAdjustment'"
-    :columns="['transaction','medicine:name','receipt_number','notes','quantity']"
+    :columns="['transaction','item:name','receipt_number','notes','quantity']"
     :actionLinks="['none']"
     :appendedRequests="['transaction' => $transaction]"
 />

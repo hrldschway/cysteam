@@ -10,7 +10,7 @@ use App\Models\Cart;
 use App\Models\CartItem;
 use App\Models\Customer;
 use App\Models\Label;
-use App\Models\Medicine;
+use App\Models\Item;
 use App\Traits\ItemAdjustmentTrait;
 use App\Traits\ComputeSaleTrait;
 use Illuminate\Http\Request;
@@ -55,7 +55,7 @@ class CartController extends Controller
         $vatable_sales = 0;
 
         foreach ($cart->cartItems as $cartItem) {
-            $vatable_sales = $vatable_sales + ($cartItem->quantity * str_replace(',', '', $cartItem->medicine->item_price));
+            $vatable_sales = $vatable_sales + ($cartItem->quantity * str_replace(',', '', $cartItem->item->item_price));
         }
 
         $total_sales = $vatable_sales;
@@ -83,10 +83,10 @@ class CartController extends Controller
         }
 
         foreach ($cart->cartItems as $cartItem) {
-            if ($cartItem->medicine->costing_method == CostingMethod::FIFO) {
-                $inventories = $cartItem->medicine->inventories->sortBy('purchase_date');
+            if ($cartItem->item->costing_method == CostingMethod::FIFO) {
+                $inventories = $cartItem->item->inventories->sortBy('purchase_date');
             } else {
-                $inventories = $cartItem->medicine->inventories->sortByDesc('purchase_date');
+                $inventories = $cartItem->item->inventories->sortByDesc('purchase_date');
             }
 
             $quantity = $cartItem->quantity;
@@ -119,26 +119,26 @@ class CartController extends Controller
     }
 
     /**
-     * Add the medicine as cart item to cart.
+     * Add the item as cart item to cart.
      *
      * @param  \Illuminate\Http\Request  $request
-     * @param  \App\Models\Medicine $medicine
+     * @param  \App\Models\Item $item
      * @return \Illuminate\Http\Response
      */
-    public function addToCart(Request $request, Cart $cart, Medicine $medicine)
+    public function addToCart(Request $request, Cart $cart, Item $item)
     {
-        $cartItem = CartItem::where('cart_id', $cart->id)->where('medicine_id', $medicine->id)->first();
+        $cartItem = CartItem::where('cart_id', $cart->id)->where('item_id', $item->id)->first();
 
         $productAvailable = false;
 
         if (!$cartItem) {
             $cartItem = new CartItem;
-            $cartItem->cart()->associate($cart)->medicine()->associate($medicine);
-            $cartItem->price = $medicine->item_price;
+            $cartItem->cart()->associate($cart)->item()->associate($item);
+            $cartItem->price = $item->item_price;
         }
 
         if ($request->state == 'increase') {
-            if ($medicine->inventories->sum('quantity') > $cartItem->quantity) {
+            if ($item->inventories->sum('quantity') > $cartItem->quantity) {
                 $cartItem->quantity += 1;
                 $productAvailable = true;
                 $cartItem->save();
@@ -154,7 +154,7 @@ class CartController extends Controller
         }
 
         if ($request->state == 'manual') {
-            if ($medicine->inventories->sum('quantity') >= $request->qty) {
+            if ($item->inventories->sum('quantity') >= $request->qty) {
                 $cartItem->quantity = $request->qty;
                 $productAvailable = true;
                 $cartItem->save();
@@ -165,7 +165,7 @@ class CartController extends Controller
 
         $cart = $this->basket($request);
 
-        return view('cart.basket', compact('cart', 'medicine', 'productAvailable'));
+        return view('cart.basket', compact('cart', 'item', 'productAvailable'));
     }
 
     /**
@@ -320,13 +320,13 @@ class CartController extends Controller
     private function basket($request)
     {
         if ($request->cart_id) {
-            $cart = Cart::with(['cartItems.medicine'])
+            $cart = Cart::with(['cartItems.item'])
                 ->where('user_id', $request->user()->id)
                 ->where('id', $request->cart_id)
                 ->where('state', CartState::DRAFT)
                 ->first();
         }else{
-            $cart = Cart::with(['cartItems.medicine'])
+            $cart = Cart::with(['cartItems.item'])
                 ->where('user_id', $request->user()->id)
                 ->where('customer_id', null)
                 ->where('state', CartState::DRAFT)

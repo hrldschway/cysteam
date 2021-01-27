@@ -3,11 +3,11 @@
 namespace App\Http\Livewire;
 
 use App\Models\Brand;
-use App\Models\Medicine;
+use App\Models\Item;
 use Livewire\Component;
 use Livewire\WithPagination;
 
-class FilterMedicineByBrand extends Component
+class FilterItemByBrand extends Component
 {
     use WithPagination;
 
@@ -76,10 +76,10 @@ class FilterMedicineByBrand extends Component
      */
     public function render()
     {
-        $medicines = Medicine::when(!empty($this->selectedBrand), function($query) {
+        $items = Item::when(!empty($this->selectedBrand), function($query) {
             $query->where('brand_id', $this->selectedBrand);
-        })->searchMedicines($this->search)->paginate(15);
+        })->searchItems($this->search)->paginate(15);
 
-        return view('livewire.filter-medicine-by-brand', compact('medicines'));
+        return view('livewire.filter-item-by-brand', compact('items'));
     }
 }

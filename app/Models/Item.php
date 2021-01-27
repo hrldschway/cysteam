@@ -13,25 +13,48 @@ class Item extends Model
 {
     use HasFactory, HasMedia;
 
+    /**
+     * Set the fillable columns.
+     *
+     * @var array
+     */
     protected $fillable = [
+        'name',
+        'generic_name',
+        'effects',
+        'item_price',
+        'costing_method',
+        'is_prescribed',
+        'reorder_point',
         'brand_id',
         'category_id',
-        'section_id',
-        'name',
-        'price',
-        'costing_method',
-        'reorder_point'
+        'section_id'
     ];
 
+    /**
+     * Set the default value of specified attributes.
+     *
+     * @var array
+     */
     protected $attributes = [
         'costing_method' => CostingMethod::FIFO,
         'reorder_point' => 0,
     ];
 
+    /**
+     * Cast the attributes in enum.
+     *
+     * @var array
+     */
     protected $enumCasts = [
         'costing_method' => CostingMethod::class,
     ];
 
+    /**
+     * Append the attributes when retrieving the model.
+     *
+     * @var array
+     */
     protected $appends = [
         'purchase_price',
         'quantity',
@@ -39,12 +62,22 @@ class Item extends Model
         'gross_profit'
     ];
 
+    /**
+     * Accessor for purchase price attribute.
+     *
+     * @return void
+     */
     public function getPurchasePriceAttribute()
     {
         return $this->inventories->avg('purchase_price');
     }
 
-    public function getPriceAttribute($value)
+    /**
+     * Accessor for item price attribute.
+     *
+     * @return void
+     */
+    public function getItemPriceAttribute($value)
     {
         if (((strpos(request()->route()->getName(), 'index') !== false) || (strpos(request()->route()->getName(), 'show') !== false)) && (request()->route()->getName() != 'pos.index')) {
             return Money::PHP($value ?? 0)->format();
@@ -53,6 +86,25 @@ class Item extends Model
         return $value;
     }
 
+    /**
+     * Accessor for is prescribed attribute.
+     *
+     * @return void
+     */
+    public function getIsPrescribedAttribute($value)
+    {
+        if(!strpos(request()->route()->getName(), 'edit') !== false) {
+            return $value === 1 ? true : false;
+        }
+
+        return $value;
+    }
+
+    /**
+     * Get the sum of quantity of item that have been sold.
+     *
+     * @return void
+     */
     public function getQuantityAttribute($filter = null)
     {
         $total = 0;
@@ -85,6 +137,11 @@ class Item extends Model
         return $total;
     }
 
+    /**
+     * Get the sum of cost of sales of item that have been sold.
+     *
+     * @return void
+     */
     public function getCostOfSalesAttribute($filter = null)
     {
         $total = 0;
@@ -117,6 +174,11 @@ class Item extends Model
         return $total;
     }
 
+    /**
+     * Get the sum of gross_profit of item that have been sold.
+     *
+     * @return void
+     */
     public function getGrossProfitAttribute($filter = null)
     {
         $total = 0;
@@ -148,6 +210,13 @@ class Item extends Model
         return $total;
     }
 
+    /**
+     * Local scope for filtering item by date.
+     *
+     * @param object $query
+     * @param string $filter
+     * @return void
+     */
     public function scopeFilterByDate($query, $filter = null)
     {
         switch($filter) {
@@ -178,29 +247,11 @@ class Item extends Model
         }
     }
 
-    public function scopeSearchMedicines($query, $search = '')
-    {
-        return $query->where(function($query) use($search) {
-                    $query->where('name', 'LIKE', '%' . $search . '%')
-                        ->orWhere('generic_name', 'LIKE', '%' . $search . '%');
-                });
-    }
-
-    public function category()
-    {
-        return $this->belongsTo(Category::class);
-    }
-
-    public function brand()
-    {
-        return $this->belongsTo(Brand::class);
-    }
-
-    public function section()
-    {
-        return $this->belongsTo(Section::class);
-    }
-
+    /**
+     * Get the inventories for the item.
+     *
+     * @return void
+     */
     public function inventories($searchQuery = '')
     {
         if(!empty($searchQuery)) {
@@ -220,6 +271,24 @@ class Item extends Model
             ->orderBy('purchase_date');
     }
 
+    /**
+     * The labels that belongs to me
+     *
+     * @return void
+     */
+    public function labels($searchQuery = '')
+    {
+        return $this->belongsToMany(Label::class)
+                    ->withTimestamps()
+                    ->select('id', 'name')
+                    ->where('name', 'LIKE', '%' . $searchQuery . '%');
+    }
+
+    /**
+     * The manufacturers that belong to the item.
+     *
+     * @return void
+     */
     public function manufacturers($searchQuery = '')
     {
         return $this->belongsToMany(Manufacturer::class)
@@ -228,6 +297,11 @@ class Item extends Model
                     ->where('name', 'LIKE', '%' . $searchQuery . '%');
     }
 
+    /**
+     * Get the supplier items for the item.
+     *
+     * @return void
+     */
     public function supplierItems($searchQuery = '')
     {
         return $this->hasMany(SupplierItem::class)
@@ -235,44 +309,120 @@ class Item extends Model
                     ->where('name', 'LIKE', '%' . $searchQuery . '%');
     }
 
+    /**
+     * The suppliers that belongs to item.
+     *
+     * @return void
+     */
     public function suppliers()
     {
         return $this->belongsToMany(Supplier::class)->withTimestamps();
     }
 
+    /**
+     * The purchase order item that belongs to item.
+     *
+     * @return void
+     */
     public function purchaseOrderItem()
     {
         return $this->hasOne(PurchaseOrderItem::class);
     }
 
+    /**
+     * Local scope for searching items.
+     *
+     * @param  $query
+     * @param  string $search
+     * @return void
+     */
+    public function scopeSearchItems($query, $search = '')
+    {
+        return $query->where(function($query) use($search) {
+                    $query->where('name', 'LIKE', '%' . $search . '%')
+                        ->orWhere('generic_name', 'LIKE', '%' . $search . '%');
+                });
+    }
+
+    /**
+     * Register thumbnails media group.
+     *
+     * @return void
+     */
+    public function registerMediaGroups()
+    {
+        $this->addMediaGroup('thumbnails')->performConversions('thumbnail');
+    }
+
+    /**
+     * Get the images of item.
+     *
+     * @return void
+     */
+    public function images()
+    {
+        return $this->getMedia('images');
+    }
+
+    /**
+     * Get the thumbnails of item.
+     *
+     * @return void
+     */
+    public function thumbnails()
+    {
+        return $this->getMedia('thumbnails');
+    }
+
+    /**
+     * Get the stock adjustments of item.
+     *
+     * @return void
+     */
     public function stockAdjustments()
     {
         return $this->hasMany(StockAdjustment::class);
     }
 
+    /**
+     * Get the cart items of item.
+     *
+     * @return void
+     */
     public function cartItems()
     {
         return $this->hasMany(CartItem::class);
     }
 
+    /**
+     * Local scope for checking inventory with quantity.
+     *
+     * @param  string $query
+     * @return void
+     */
     public function scopeHasInventoryQuantity($query) {
         return $query->whereHas('inventories', function($query) {
             $query->where('quantity', '>', 0);
         });
     }
 
-    public function registerMediaGroups()
+    /**
+     * Get the brand that owns the item.
+     *
+     * @return void
+     */
+    public function brand()
     {
-        $this->addMediaGroup('thumbnails')->performConversions('thumbnail');
+        return $this->belongsTo(Brand::class);
     }
 
-    public function images()
+    public function section()
     {
-        return $this->getMedia('images');
+        return $this->belongsTo(Section::class);
     }
 
-    public function thumbnails()
+    public function category()
     {
-        return $this->getMedia('thumbnails');
+        return $this->belongsTo(Category::class);
     }
 }

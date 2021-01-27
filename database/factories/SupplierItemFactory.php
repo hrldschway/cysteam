@@ -2,7 +2,7 @@
 
 namespace Database\Factories;
 
-use App\Models\Medicine;
+use App\Models\Item;
 use App\Models\Supplier;
 use App\Models\SupplierItem;
 use Illuminate\Database\Eloquent\Factories\Factory;
@@ -27,7 +27,7 @@ class SupplierItemFactory extends Factory
             'price' => $this->faker->numberBetween(1000, 100000),
             'remarks' => $this->faker->sentences(2, true),
             'supplier_id' => Supplier::all()->random()->id,
-            'medicine_id' => Medicine::all()->random()->id
+            'item_id' => Item::all()->random()->id
         ];
     }
 }

@@ -2,7 +2,7 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\Medicine;
+use App\Models\Item;
 use App\Models\PurchaseRequest;
 use App\Models\PurchaseRequestItem;
 use App\Models\SupplierItem;
@@ -19,9 +19,9 @@ class PurchaseRequestItemController extends Controller
      */
     public function create(PurchaseRequest $purchaseRequest)
     {
-        $medicines = Medicine::select('id', 'name')->orderBy('name')->get();
+        $items = Item::select('id', 'name')->orderBy('name')->get();
 
-        return view('purchase_request_items.create', compact('purchaseRequest', 'medicines'));
+        return view('purchase_request_items.create', compact('purchaseRequest', 'items'));
     }
 
     /**
@@ -33,7 +33,7 @@ class PurchaseRequestItemController extends Controller
      */
     public function store(PurchaseRequestItemRequest $request, PurchaseRequest $purchaseRequest)
     {
-        $itemPrice = SupplierItem::select('price')->whereMedicineId($request->medicine_id)->whereSupplierId($request->supplier_id)->first();
+        $itemPrice = SupplierItem::select('price')->whereItemId($request->item_id)->whereSupplierId($request->supplier_id)->first();
 
         $purchaseRequestItem = new PurchaseRequestItem($request->validated());
 
@@ -53,9 +53,9 @@ class PurchaseRequestItemController extends Controller
      */
     public function edit(PurchaseRequest $purchaseRequest, PurchaseRequestItem $purchaseRequestItem)
     {
-        $medicines = Medicine::select('id', 'name')->orderBy('name')->get();
+        $items = Item::select('id', 'name')->orderBy('name')->get();
 
-        return view('purchase_request_items.edit', compact('purchaseRequest', 'purchaseRequestItem', 'medicines'));
+        return view('purchase_request_items.edit', compact('purchaseRequest', 'purchaseRequestItem', 'items'));
     }
 
     /**
@@ -68,7 +68,7 @@ class PurchaseRequestItemController extends Controller
      */
     public function update(PurchaseRequestItemRequest $request, PurchaseRequest $purchaseRequest, PurchaseRequestItem $purchaseRequestItem)
     {
-        $itemPrice = SupplierItem::select('price')->whereMedicineId($request->medicine_id)->whereSupplierId($request->supplier_id)->first();
+        $itemPrice = SupplierItem::select('price')->whereItemId($request->item_id)->whereSupplierId($request->supplier_id)->first();
 
         $purchaseRequestItem = $purchaseRequestItem->fill($request->validated());
 

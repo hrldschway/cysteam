@@ -3,7 +3,7 @@
 namespace App\Imports;
 
 use App\Enums\CostingMethod;
-use App\Models\Medicine;
+use App\Models\Item;
 use App\Models\Brand;
 use BenSampo\Enum\Rules\EnumValue;
 use Maatwebsite\Excel\Concerns\Importable;
@@ -11,19 +11,19 @@ use Maatwebsite\Excel\Concerns\ToModel;
 use Maatwebsite\Excel\Concerns\WithHeadingRow;
 use Maatwebsite\Excel\Concerns\WithValidation;
 
-class MedicinesImport implements ToModel, WithHeadingRow, WithValidation
+class ItemsImport implements ToModel, WithHeadingRow, WithValidation
 {
     use Importable;
 
     /**
-     * Instantiate the Medicine model with the current row or excel file.
+     * Instantiate the Item model with the current row or excel file.
      *
      * @param  array  $row
-     * @return \App\Models\Medicine  $medicine
+     * @return \App\Models\Item  $item
      */
     public function model(array $row)
     {
-        $medicine = Medicine::find($row['id']);
+        $item = Item::find($row['id']);
 
         $brand = Brand::where('name', $row['brand'])->first();
 
@@ -35,9 +35,9 @@ class MedicinesImport implements ToModel, WithHeadingRow, WithValidation
             $row['brand'] = $brand->id;
         }
 
-        return $medicine
-            ? $medicine->fill(array_merge($row, ['brand_id' => $row['brand']]))
-            : new Medicine(array_merge($row, ['brand_id' => $row['brand']]));
+        return $item
+            ? $item->fill(array_merge($row, ['brand_id' => $row['brand']]))
+            : new Item(array_merge($row, ['brand_id' => $row['brand']]));
     }
 
     /**
@@ -48,7 +48,7 @@ class MedicinesImport implements ToModel, WithHeadingRow, WithValidation
     public function rules(): array
     {
         return [
-            '*.id' => ['bail', 'nullable', 'exists:medicines,id'],
+            '*.id' => ['bail', 'nullable', 'exists:items,id'],
             '*.name' => ['bail', 'required'],
             '*.generic_name' => ['bail', 'required'],
             '*.effects' => ['bail', 'nullable'],

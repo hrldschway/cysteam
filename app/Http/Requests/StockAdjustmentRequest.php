@@ -27,7 +27,7 @@ class StockAdjustmentRequest extends FormRequest
     {
         return [
             'transaction' => ['required', new EnumValue(StockAdjustmentTransaction::class)],
-            'medicine_id' => ['required', 'exists:medicines,id'],
+            'item_id' => ['required', 'exists:items,id'],
             'receipt_number' => ['nullable'],
             'notes' => ['required'],
             'quantity' => ['required', 'numeric']

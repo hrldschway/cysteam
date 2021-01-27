@@ -12,15 +12,15 @@ class StockAdjustment extends Model
 
     protected $fillable = [
         'transaction',
-        'medicine_id',
+        'item_id',
         'receipt_number',
         'notes',
         'quantity'
     ];
 
-    public function medicine()
+    public function item()
     {
-        return $this->belongsTo(Medicine::class);
+        return $this->belongsTo(Item::class);
     }
 
     public function scopeStockAdjustments($query, $transaction = 'ALL', $searchQuery = '')
@@ -32,7 +32,7 @@ class StockAdjustment extends Model
                         ->orWhere('receipt_number', 'LIKE', '%' . $searchQuery . '%')
                         ->orWhere('notes', 'LIKE', '%' . $searchQuery . '%')
                         ->orWhere('quantity', 'LIKE', '%' . $searchQuery . '%')
-                        ->orWhereHas('medicine', function($query) use($searchQuery) {
+                        ->orWhereHas('item', function($query) use($searchQuery) {
                             $query->where('name', 'LIKE', '%' . $searchQuery . '%');
                         });
                 })->orderByDesc('created_at');

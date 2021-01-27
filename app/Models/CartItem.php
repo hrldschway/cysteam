@@ -31,13 +31,13 @@ class CartItem extends Model
     ];
 
     /**
-     * Get the medicine that owns the cart item.
+     * Get the item that owns the cart item.
      *
      * @return void
      */
-    public function medicine()
+    public function item()
     {
-        return $this->belongsTo(Medicine::class);
+        return $this->belongsTo(Item::class);
     }
 
     /**
@@ -69,7 +69,7 @@ class CartItem extends Model
      */
     public function scopeCartItems($query, $searchQuery = '')
     {
-        return $query->whereHas('medicine', function($query) use($searchQuery) {
+        return $query->whereHas('item', function($query) use($searchQuery) {
                         $query->whereName($searchQuery);
                     })->where(function($query) use($searchQuery) {
                         $query->whereQuantity($searchQuery);
