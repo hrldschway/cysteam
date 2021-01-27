@@ -247,11 +247,36 @@ class Item extends Model
         }
     }
 
+<<<<<<< HEAD
     /**
      * Get the inventories for the item.
      *
      * @return void
      */
+=======
+    public function scopeSearchItems($query, $search = '')
+    {
+        return $query->where(function($query) use($search) {
+                    $query->where('name', 'LIKE', '%' . $search . '%');
+                });
+    }
+
+    public function category()
+    {
+        return $this->belongsTo(Category::class);
+    }
+
+    public function brand()
+    {
+        return $this->belongsTo(Brand::class);
+    }
+
+    public function section()
+    {
+        return $this->belongsTo(Section::class);
+    }
+
+>>>>>>> 8483e65b3275fdc6abda1d26dd338af245e2e618
     public function inventories($searchQuery = '')
     {
         if(!empty($searchQuery)) {

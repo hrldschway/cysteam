@@ -2,7 +2,8 @@
 
 @section('title', 'Show Brand')
 
-@section('content')<!--begin::Card-->
+@section('content')
+<!--begin::Card-->
 <div class="card card-custom mb-10">
     <div class="card-header flex-wrap">
         <div class="card-title">
@@ -99,7 +100,11 @@
                                         <td>
                                             <div class="d-flex align-items-center">
                                                 @if ($item->thumbnails()->isNotEmpty())
+<<<<<<< HEAD
                                                     <img src="{{ Storage::url($item->thumbnails()->first()->id . '/conversions/thumbnail/' . $item->thumbnails()->first()->file_name) }}" class="img-thumbnail text-center"  style="height: 60px" alt="{{ $item->name }} image.">
+=======
+                                                    <img src="{{ $item->thumbnails()->first()->thumbnail_url }}" class="img-thumbnail text-center"  style="height: 60px" alt="{{ $item->name }} image.">
+>>>>>>> 8483e65b3275fdc6abda1d26dd338af245e2e618
                                                 @else
                                                     <div class="symbol symbol-60 symbol-light-success">
                                                         <div class="symbol-label font-size-h5">

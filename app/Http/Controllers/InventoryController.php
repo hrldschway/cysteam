@@ -52,9 +52,7 @@ class InventoryController extends Controller
      */
     public function create(Request $request)
     {
-        $request->session()->keep(['from', 'fromModelId']);
-
-        $items = Item::all('id', 'name');
+        $items = Item::whereHas('brand')->get();
 
         $inventoryStates = InventoryState::getValues();
 
@@ -75,10 +73,6 @@ class InventoryController extends Controller
      */
     public function store(InventoryRequest $request)
     {
-        $from = $request->session()->get('from');
-
-        $fromModelId = $request->session()->get('fromModelId');
-
         $inventory = new Inventory($request->validated());
 
         $inventory->user()->associate($request->user())->save();
@@ -336,7 +330,11 @@ class InventoryController extends Controller
 
         foreach ($allItems as $item) {
             $cost = 0;
+<<<<<<< HEAD
             $value = $item->inventories->sum('quantity') * $item->item_price;
+=======
+            $value = $item->inventories->sum('quantity') * $item->price;
+>>>>>>> 8483e65b3275fdc6abda1d26dd338af245e2e618
 
             foreach ($item->inventories as $inventory) {
                 $cost += $inventory->quantity * $inventory->purchase_price;

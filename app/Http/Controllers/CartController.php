@@ -21,13 +21,6 @@ class CartController extends Controller
 {
     use ItemAdjustmentTrait, ComputeSaleTrait;
 
-    /**
-     * Show the overview of POS.
-     *
-     * @param  \Illuminate\Http\Request  $request
-     * @param  string $label
-     * @return \Illuminate\Http\Response
-     */
     public function index(Request $request)
     {
         $customers = Customer::all();
@@ -43,19 +36,16 @@ class CartController extends Controller
         return view('cart.index', compact('cart', 'customers', 'draftCarts'));
     }
 
-    /**
-     * Checkout the current cart with cart items.
-     *
-     * @param  \Illuminate\Http\Request  $request
-     * @param  \App\Models\Cart $cart
-     * @return \Illuminate\Http\Response
-     */
     public function checkout(Request $request, Cart $cart)
     {
         $vatable_sales = 0;
 
         foreach ($cart->cartItems as $cartItem) {
+<<<<<<< HEAD
             $vatable_sales = $vatable_sales + ($cartItem->quantity * str_replace(',', '', $cartItem->item->item_price));
+=======
+            $vatable_sales = $vatable_sales + ($cartItem->quantity * str_replace(',', '', $cartItem->item->price));
+>>>>>>> 8483e65b3275fdc6abda1d26dd338af245e2e618
         }
 
         $total_sales = $vatable_sales;
@@ -69,13 +59,6 @@ class CartController extends Controller
         return view('cart.checkout', compact('cart', 'payable'));
     }
 
-    /**
-     * Charge the cart with cart items to the customer.
-     *
-     * @param  \Illuminate\Http\Request  $request
-     * @param  \App\Models\Cart $cart
-     * @return \Illuminate\Http\Response
-     */
     public function charge(Request $request, Cart $cart)
     {
         if ($request->payment_type == CartPaymentType::CASH() && $request->payable > $request->cash ) {
@@ -118,6 +101,7 @@ class CartController extends Controller
         return response()->json(['status' => 'success', 'message' => 'success', 'cartId' => $cart->id]);
     }
 
+<<<<<<< HEAD
     /**
      * Add the item as cart item to cart.
      *
@@ -125,6 +109,8 @@ class CartController extends Controller
      * @param  \App\Models\Item $item
      * @return \Illuminate\Http\Response
      */
+=======
+>>>>>>> 8483e65b3275fdc6abda1d26dd338af245e2e618
     public function addToCart(Request $request, Cart $cart, Item $item)
     {
         $cartItem = CartItem::where('cart_id', $cart->id)->where('item_id', $item->id)->first();
@@ -235,13 +221,6 @@ class CartController extends Controller
         return $request->deliveryCharge;
     }
 
-    /**
-     * Associate a customer to cart.
-     *
-     * @param  \App\Models\Cart $cart
-     * @param  \App\Models\Customer $customer
-     * @return object $customer
-     */
     public function addCustomer(Cart $cart, Customer $customer, Request $request)
     {
         if ($request->attach === "1") {
@@ -259,13 +238,6 @@ class CartController extends Controller
         return $customer;
     }
 
-    /**
-     * Search the cart.
-     *
-     * @param  \Illuminate\Http\Request  $request
-     * @param  \App\Models\Cart $cart
-     * @return \Illuminate\Http\Response
-     */
     public function searchReference(Request $request)
     {
         $cart = Cart::where('reference_number', $request->reference_number)->first();
@@ -282,26 +254,12 @@ class CartController extends Controller
         return view('cart.details', compact('cart'));
     }
 
-    /**
-     * Search the cart.
-     *
-     * @param  \App\Models\Cart $cart
-     * @return \Illuminate\Http\Response
-     */
     public function adjustment(Cart $cart, CartItem $cartItem)
     {
         $cartItemStates = array_values(CartItemState::asArray());
         return view('cart.adjustment', compact('cart', 'cartItem', 'cartItemStates'));
     }
 
-    /**
-     * Adjust the item from cart item and inventory models.
-     *
-     * @param  \Illuminate\Http\Request $request
-     * @param  \App\Models\Cart $cart
-     * @param  \App\Models\CartItem $cartItem
-     * @return void
-     */
     public function adjustItem(Request $request, Cart $cart, CartItem $cartItem)
     {
         $this->adjust($request, $cartItem->inventories, $cartItem);
@@ -311,12 +269,6 @@ class CartController extends Controller
         return redirect()->route('cart.details', $cart->id)->withStatus('The items was adjusted successfully!');
     }
 
-    /**
-     * The current basket of cart.
-     *
-     * @param  \Illuminate\Http\Request $request
-     * @return array ['cart', 'customer']
-     */
     private function basket($request)
     {
         if ($request->cart_id) {

@@ -113,7 +113,7 @@ class ShelveController extends Controller
      */
     public function attachInventoryForm(Shelve $shelve)
     {
-        $inventories = Inventory::inventoryWithMedicineName()->get();
+        $inventories = Inventory::inventoryWithItemName()->get();
 
         if ($inventories->isEmpty()) return redirect()->route('inventories.create')->withStatus('Create an inventory first!');
 

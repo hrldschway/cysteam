@@ -6,7 +6,7 @@ use App\Models\Manufacturer;
 use App\Models\Item;
 use Illuminate\Database\Seeder;
 
-class ManufacturerMedicineSeeder extends Seeder
+class ManufacturerItemSeeder extends Seeder
 {
     /**
      * Run the database seeds.
