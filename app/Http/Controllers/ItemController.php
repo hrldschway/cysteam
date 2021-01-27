@@ -7,15 +7,16 @@ use App\Exports\ItemsExport;
 use App\Imports\ItemsImport;
 use App\Http\Requests\ItemRequest;
 use App\Models\Brand;
+use App\Models\Category;
 use App\Models\Item;
 use App\Models\Label;
+use App\Models\Section;
 use App\Models\Supplier;
 use App\Models\Manufacturer;
 use App\Traits\AttachTrait;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
-use App\Models\Category;
-use App\Models\Section;
+
 
 class ItemController extends Controller
 {
@@ -47,8 +48,12 @@ class ItemController extends Controller
         $brands = Brand::select('id', 'name')->orderBy('name')->get();
 
         $costingMethods = CostingMethod::getValues();
+
+        $categories = Category::all('id', 'name');
+
+        $sections = Section::all('id', 'name');
         
-        return view('item.create', compact('costingMethods', 'brands'));
+        return view('item.create', compact('costingMethods', 'brands', 'categories', 'sections'));
     }
 
     /**
@@ -108,8 +113,12 @@ class ItemController extends Controller
         $brands = Brand::select('id', 'name')->orderBy('name')->get();
 
         $costingMethods = CostingMethod::getValues();
+        
+        $categories = Category::all('id', 'name');
 
-        return view('item.edit', compact('item', 'costingMethods', 'brands'));
+        $sections = Section::all('id', 'name');
+
+        return view('item.edit', compact('item', 'costingMethods', 'brands', 'categories', 'sections'));
     }
 
     /**
