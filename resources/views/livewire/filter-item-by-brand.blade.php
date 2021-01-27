@@ -35,33 +35,33 @@
             </div>
 
             <div class="row">
-                @foreach ($medicines as $medicine)
+                @foreach ($items as $item)
                     <div class="col-md-4">
-                        <div class="d-flex mb-10 medicine-wrapper">
-                            <input type="hidden" class="jquery-medicine-id" value="{{ $medicine->id }}" />
+                        <div class="d-flex mb-10 item-wrapper">
+                            <input type="hidden" class="jquery-item-id" value="{{ $item->id }}" />
                             <div class="symbol symbol-50 symbol-2by3 flex-shrink-0 mr-2">
                                 <div class="d-flex flex-column">
-                                    <div class="symbol-label mb-3" style="background-image: url(@if($medicine->thumbnails()->first()) '{{ Storage::url($medicine->thumbnails()->first()->id . '/conversions/thumbnail/' . $medicine->thumbnails()->first()->file_name) }}' @else {{ asset('images/no_image.png') }} @endif)">
+                                    <div class="symbol-label mb-3" style="background-image: url(@if($item->thumbnails()->first()) '{{ $item->thumbnails()->first()->thumbnail_url }}' @else {{ asset('images/no_image.png') }} @endif)">
                                     </div>
-                                    <a href="#" class="btn btn-light-primary py-2 font-size-sm jquery-add-to-cart" data-medicine="{{ $medicine->id }}"><i class="ki ki-plus icon-xs"></i> Cart</a>
+                                    <a href="#" class="btn btn-light-primary py-2 font-size-sm jquery-add-to-cart" data-item="{{ $item->id }}"><i class="ki ki-plus icon-xs"></i> Cart</a>
                                 </div>
                             </div>
                             <div class="d-flex flex-column flex-grow-1 my-lg-0 m-1 pr-1">
-                                <a href="{{ route('medicines.show', [$medicine->id]) }}" class="text-dark-75 text-hover-primary font-size-lg">
+                                <a href="{{ route('items.show', [$item->id]) }}" class="text-dark-75 text-hover-primary font-size-lg">
                                     <div class="d-inline-flex flex-column">
-                                        <span>{{ $medicine->name }}</span>
-                                        @if($medicine->brand)
+                                        <span>{{ $item->name }}</span>
+                                        @if($item->brand)
                                             <span class="label label-sm label-light-success label-inline text-truncate">
-                                                {{ $medicine->brand->name }}
+                                                {{ $item->brand->name }}
                                             </span>
                                         @endif
                                     </div>
                                 </a>
                                 <span class="text-muted font-weight-bold font-size-lg">
-                                    <span class="text-dark-75">@money(($medicine->item_price + ($medicine->item_price * 0.12)) ?? 0, 'PHP')</span>
+                                    <span class="text-dark-75">@money(($item->item_price + ($item->item_price * 0.12)) ?? 0, 'PHP')</span>
                                 </span>
                                 <span class="text-muted font-size-sm mb-3">
-                                    Qty: {{ $medicine->inventories->sum('quantity') }}
+                                    Qty: {{ $item->inventories->sum('quantity') }}
                                 </span>
                             </div>
                         </div>
@@ -71,9 +71,9 @@
             <div class="d-flex justify-content-center"></div>
         </div>
 
-        @if(method_exists($medicines, 'links'))
+        @if(method_exists($items, 'links'))
             <div class="d-flex justify-content-center">
-                {{ $medicines->links() }}
+                {{ $items->links() }}
             </div>
         @endif
     </div>
@@ -98,7 +98,7 @@
             window.livewire.hook('afterDomUpdate', () => {
                 $('#brands').select2({
                     placeholder: 'Select a brand.',
-                    width: 'resolve',
+                    width: '100%',
                     allowClear: true,
                     dropdownAutoWidth: true,
                 });

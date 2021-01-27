@@ -484,7 +484,7 @@ Route::group(['middleware' => ['auth']], function () {
         Route::post('/cart/{cart}/discount', [CartController::class, 'addDiscount'])->name('discount');
         Route::post('/cart/{cart}/deliveryCharge', [CartController::class, 'deliveryCharge'])->name('deliveryCharge');
         Route::post('/cart/{cart}/customer/{customer}', [CartController::class, 'addCustomer'])->name('customer');
-        Route::post('/cart/{cart}/medicine/{medicine}', [CartController::class, 'addToCart'])->name('addToCart');
+        Route::post('/cart/{cart}/item/{item}', [CartController::class, 'addToCart'])->name('addToCart');
     });
 
     /**

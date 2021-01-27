@@ -1,7 +1,7 @@
 @if(isset($productAvailable) && !$productAvailable)
 <div class="alert alert-custom alert-outline-danger fade show mb-5" role="alert">
     <div class="alert-icon"><i class="flaticon-warning"></i></div>
-    <div class="alert-text"><b>{{ $medicine->name }}</b> is not enough.</div>
+    <div class="alert-text"><b>{{ $item->name }}</b> is not enough.</div>
     <div class="alert-close">
         <button type="button" class="close" data-dismiss="alert" aria-label="Close">
             <span aria-hidden="true"><i class="ki ki-close"></i></span>
@@ -41,33 +41,33 @@
 
                         @if (isset($cart->cartItems))
                             @foreach ($cart->cartItems as $item)
-                                <tr class="item-wrapper" data-price="{{ $item->medicine->item_price }}" data-cartitem="{{ $item->id }}">
+                                <tr class="item-wrapper" data-price="{{ $item->item->price }}" data-cartitem="{{ $item->id }}">
                                     <td class="align-middle">
                                         <div class="d-inline-flex flex-column">
-                                            <span>{{ $item->medicine->name }}</span>
-                                            @if($item->medicine->brand)
+                                            <span>{{ $item->item->name }}</span>
+                                            @if($item->item->brand)
                                                 <span class="label label-sm label-light-success label-inline text-truncate">
-                                                    {{ $item->medicine->brand->name }}
+                                                    {{ $item->item->brand->name }}
                                                 </span>
                                             @endif
                                         </div>
                                     </td>
-                                    <td class="text-center align-middle qty-wrapper medicine-wrapper">
-                                        <input type="hidden" class="jquery-medicine-id" value="{{ $item->medicine_id }}" />
-                                        <button class="btn btn-xs btn-light-success btn-icon mr-2 jquery-cart-qty-decrease" data-element="button" data-medicine="{{ $item->medicine_id }}">
+                                    <td class="text-center align-middle qty-wrapper item-wrapper">
+                                        <input type="hidden" class="jquery-item-id" value="{{ $item->item_id }}" />
+                                        <button class="btn btn-xs btn-light-success btn-icon mr-2 jquery-cart-qty-decrease" data-element="button" data-item="{{ $item->item_id }}">
                                             <i class="ki ki-minus icon-xs"></i>
                                         </button>
                                         <span class="mr-2 font-weight-bolder">
-                                            <input type="text" value="{{ $item->quantity }}" style="width: 30px;" class="text-center jquery-qty-input" data-element="input" data-cartitem="{{ $item->id }}" data-medicine="{{ $item->medicine_id }}" />
+                                            <input type="text" value="{{ $item->quantity }}" style="width: 30px;" class="text-center jquery-qty-input" data-element="input" data-cartitem="{{ $item->id }}" data-item="{{ $item->item_id }}" />
                                         </span>
-                                        <button class="btn btn-xs btn-light-success btn-icon jquery-cart-qty-increase" data-element="button" data-medicine="{{ $item->medicine_id }}">
+                                        <button class="btn btn-xs btn-light-success btn-icon jquery-cart-qty-increase" data-element="button" data-item="{{ $item->item_id }}">
                                             <i class="ki ki-plus icon-xs"></i>
                                         </button>
                                     </td>
                                     <td class="text-right align-middle font-weight-bolder">
                                         <span class="jquery-cart-total-price">
-                                            @money($item->quantity * $item->medicine->item_price ?? 0, 'PHP')
-                                            @php $subTotal = $subTotal + ($item->quantity * $item->medicine->item_price); @endphp
+                                            @money($item->quantity * $item->item->price ?? 0, 'PHP')
+                                            @php $subTotal = $subTotal + ($item->quantity * $item->item->price); @endphp
                                         </span>
                                     </td>
                                     <td class="text-right align-middle font-weight-bolder">

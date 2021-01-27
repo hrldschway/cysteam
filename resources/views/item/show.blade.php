@@ -44,6 +44,28 @@
                                 </td>
                             </tr>
 
+                            @if($item->generic_name)
+                                <tr>
+                                    <td style="width: 25%;">
+                                        <span class="text-muted"> Generic Name</span>
+                                    </td>
+                                    <td>
+                                        {{ $item->generic_name }}
+                                    </td>
+                                </tr>
+                            @endif
+
+                            @if($item->effects)
+                                <tr>
+                                    <td style="width: 25%;">
+                                        <span class="text-muted"> Effects</span>
+                                    </td>
+                                    <td>
+                                        {{ $item->effects }}
+                                    </td>
+                                </tr>
+                            @endif
+
                             <tr>
                                 <td style="width: 25%;">
                                     <span class="text-muted"> Price</span>
@@ -70,6 +92,21 @@
                                     {{ $item->reorder_point }}
                                 </td>
                             </tr>
+
+                            @if($item->is_prescribed)
+                                <tr>
+                                    <td style="width: 25%;">
+                                        <span class="text-muted"> Prescribed</span>
+                                    </td>
+                                    <td>
+                                        @if($medicine->is_prescribed)
+                                            <i class="la la-check text-success"></i>
+                                        @else
+                                            <i class="la la-remove text-danger"></i>
+                                        @endif
+                                    </td>
+                                </tr>
+                            @endif
 
                             <tr>
                                 <td>

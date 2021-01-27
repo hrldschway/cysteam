@@ -106,7 +106,7 @@ class CartController extends Controller
         if (!$cartItem) {
             $cartItem = new CartItem;
             $cartItem->cart()->associate($cart)->item()->associate($item);
-            $cartItem->price = $item->item_price;
+            $cartItem->price = $item->price;
         }
 
         if ($request->state == 'increase') {

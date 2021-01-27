@@ -130,7 +130,7 @@ class Cart extends Model
         return $this->hasMany(CartItem::class)
                     ->where(function($query) use($searchQuery) {
                         $query->where('quantity', 'LIKE' . '%' . $searchQuery . '%')
-                            ->orWhereHas('medicine', function($query) use($searchQuery) {
+                            ->orWhereHas('item', function($query) use($searchQuery) {
                                 $query->where('name', 'LIKE', '%' . $searchQuery . '%');
                             });
                     });
