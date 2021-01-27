@@ -4,7 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Inventory;
 use App\Models\Lot;
-use App\Models\Medicine;
+use App\Models\Item;
 use App\Models\Shelve;
 use App\Models\Waybill;
 use App\Enums\InventoryState;
@@ -28,27 +28,20 @@ class InventoryController extends Controller
     {
         $sort = $request->input('sort', 'desc');
 
-        $inventories = Inventory::orderBy('quantity', $sort)->inventoriesGroupByMedicine($request->get('searchInventory'))->paginate(15);
+        $inventories = Inventory::orderBy('quantity', $sort)->inventoriesGroupByItem($request->get('searchInventory'))->paginate(15);
 
         $inventories->appends(['searchInventory' => $request->get('searchInventory'), 'sort' => $sort]);
 
         return view('inventory.index', compact('inventories'));
     }
 
-    /**
-     * Display the related inventories of specified medicine.
-     *
-     * @param  \Illuminate\Http\Request $request
-     * @param  \App\Models\Medicine $medicine
-     * @return \Illuminate\Http\Response
-     */
-    public function medicine(Request $request, Medicine $medicine)
+    public function item(Request $request, Item $item)
     {
-        $inventories = $medicine->inventories()->relatedInventoriesOfMedicine($request->get('searchInventory'))->paginate(15);
+        $inventories = $item->inventories()->relatedInventoriesOfItem($request->get('searchInventory'))->paginate(15);
 
         $inventories->appends(['searchInventory' => $request->get('searchInventory')]);
 
-        return view('inventory.medicine', compact('medicine', 'inventories'));
+        return view('inventory.item', compact('item', 'inventories'));
     }
 
     /**
@@ -61,7 +54,7 @@ class InventoryController extends Controller
     {
         $request->session()->keep(['from', 'fromModelId']);
 
-        $medicines = Medicine::whereHas('brand')->get();
+        $items = Item::all('id', 'name');
 
         $inventoryStates = InventoryState::getValues();
 
@@ -71,7 +64,7 @@ class InventoryController extends Controller
 
         $waybills = Waybill::all('id', 'transaction_number', 'consignee');
 
-        return view('inventory.create', compact('medicines', 'inventoryStates', 'tradeTypes', 'warehouses', 'waybills'));
+        return view('inventory.create', compact('items', 'inventoryStates', 'tradeTypes', 'warehouses', 'waybills'));
     }
 
     /**
@@ -105,8 +98,8 @@ class InventoryController extends Controller
             $lot->inventories()->attach($inventory);
         }
 
-        return $from
-            ? redirect()->route($from, $fromModelId)->withStatus('Inventory was attached!')
+        return request()->from
+            ? redirect()->route(request()->from)->withStatus('Inventory was attached!')
             : redirect()->route('inventories.show', $inventory->id)->withStatus('Inventory was created!');
     }
 
@@ -120,11 +113,11 @@ class InventoryController extends Controller
     public function show(Request $request, Inventory $inventory)
     {
         $waybills = $inventory->waybills;
-
+        
         $shelves = $inventory->shelves($request->get('searchShelve'))->paginate(15);
-
+        
         $shelves->appends(['searchShelve' => $request->get('searchShelve')]);
-
+        
         $lots = $inventory->lots;
 
         return view('inventory.show', compact('inventory', 'waybills', 'shelves', 'lots'));

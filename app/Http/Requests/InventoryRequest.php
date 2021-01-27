@@ -20,7 +20,7 @@ class InventoryRequest extends FormRequest
     public function rules()
     {
         return [
-            'medicine_id' => ['bail', 'required', 'exists:medicines,id'],
+            'item_id' => ['bail', 'required', 'exists:items,id'],
             'purchase_price' => ['bail', 'required', 'numeric'],
             'quantity' => ['bail', 'required', 'numeric'],
             'trade_type' => ['bail', 'required', new EnumValue(TradeType::class)],

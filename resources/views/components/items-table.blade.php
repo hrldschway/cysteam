@@ -83,22 +83,13 @@
                                                     @else
                                                         <td>
                                                             <div class="d-flex align-items-center">
-
                                                                 @if($loop->first)
-                                                                    @if ((method_exists($item, 'thumbnails') && $item->thumbnails()->isNotEmpty()) || (method_exists($item->{strtok($column, ':')}, 'thumbnails') && $item->{strtok($column, ':')}->thumbnails()->isNotEmpty()))
-                                                                        @if (strpos($column, ':'))
-                                                                            <img src="{{ Storage::url($item->{strtok($column, ':')}->thumbnails()->first()->id . '/conversions/thumbnail/' . $item->{strtok($column, ':')}->thumbnails()->first()->file_name) }}" class="img-thumbnail text-center" style="height: 50px">
-                                                                        @else
-                                                                            <img src="{{ Storage::url($item->thumbnails()->first()->id . '/conversions/thumbnail/' . $item->thumbnails()->first()->file_name) }}" class="img-thumbnail text-center" style="height: 50px">
-                                                                        @endif
+                                                                    @if((method_exists($item->{strtok($column, ':')}, 'thumbnails') && $item->{strtok($column, ':')}->thumbnails()->isNotEmpty()))
+                                                                        <img src="{{ $item->{strtok($column, ':')}->thumbnails()->first()->thumbnail_url }}" class="img-thumbnail text-center" style="height: 50px">
                                                                     @else
                                                                         <div class="symbol symbol-50 symbol-light-success">
                                                                             <div class="symbol-label font-size-h5">
-                                                                                @if (strpos($column, ':'))
-                                                                                    {{ strToUpper(substr($item->{strtok($column, ':')}->{str_replace(':', '', strrchr($column, ':'))}, 0, 3)) }}
-                                                                                @else
-                                                                                    {{ strToUpper(substr($item->$column, 0, 3)) }}
-                                                                                @endif
+                                                                                {{ strToUpper(substr($item->{strtok($column, ':')}->{str_replace(':', '', strrchr($column, ':'))}, 0, 3)) }}
                                                                             </div>
                                                                         </div>
                                                                     @endif
@@ -134,20 +125,12 @@
                                                         <td>
                                                             <div class="d-flex align-items-center">
                                                                 @if($loop->first)
-                                                                    @if ((method_exists($item, 'thumbnails') && $item->thumbnails()->isNotEmpty()) || (method_exists($item->{strtok($column, ':')}, 'thumbnails') && $item->{strtok($column, ':')}->thumbnails()->isNotEmpty()))
-                                                                        @if (strpos($column, ':'))
-                                                                            <img src="{{ Storage::url($item->{strtok($column, ':')}->thumbnails()->first()->id . '/conversions/thumbnail/' . $item->{strtok($column, ':')}->thumbnails()->first()->file_name) }}" class="img-thumbnail text-center" style="height: 50px">
-                                                                        @else
-                                                                            <img src="{{ Storage::url($item->thumbnails()->first()->id . '/conversions/thumbnail/' . $item->thumbnails()->first()->file_name) }}" class="img-thumbnail text-center" style="height: 50px">
-                                                                        @endif
+                                                                    @if ((method_exists($item, 'thumbnails') && $item->thumbnails()->isNotEmpty()))
+                                                                        <img src="{{ $item->thumbnails()->first()->thumbnail_url }}" class="img-thumbnail text-center" style="height: 50px">
                                                                     @else
                                                                         <div class="symbol symbol-50 symbol-light-success">
                                                                             <div class="symbol-label font-size-h5">
-                                                                                @if (strpos($column, ':'))
-                                                                                    {{ strToUpper(substr($item->{strtok($column, ':')}->{str_replace(':', '', strrchr($column, ':'))}, 0, 3)) }}
-                                                                                @else
-                                                                                    {{ strToUpper(substr($item->$column, 0, 3)) }}
-                                                                                @endif
+                                                                                {{ strToUpper(substr($item->$column, 0, 3)) }}
                                                                             </div>
                                                                         </div>
                                                                     @endif

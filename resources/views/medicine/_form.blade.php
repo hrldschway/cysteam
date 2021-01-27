@@ -109,28 +109,6 @@
 </div>
 {{-- Costing Method --}}
 
-@if(env('PRODUCT_CATEGORY') == 1)
-{{-- Category --}}
-<div class="form-group row">
-    <label for="category" class="col-md-4 col-form-label text-md-right">Category:</label>
-
-    <div class="col-md-6">
-        <select name="category" class="form-control" id="category">
-            @foreach ($categories as $category)
-                <option value="{{ $category }}" {{ (isset($medicine) && $medicine->category == $category ? 'selected' : null) }}>{{ ucwords($category) }}</option>
-            @endforeach
-        </select>
-
-        @error('category')
-            <span class="invalid-feedback ml-4" role="alert">
-                <strong>{{ $message }}</strong>
-            </span>
-        @enderror
-    </div>
-</div>
-{{-- Category --}}
-@endif
-
 {{-- Reorder Point --}}
 <div class="form-group row">
     <label for="reorder_point" class="col-md-4 col-form-label text-md-right">Reorder Point:</label>

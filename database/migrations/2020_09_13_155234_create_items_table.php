@@ -17,6 +17,7 @@ class CreateItemsTable extends Migration
             $table->bigIncrements('id');
             $table->foreignId('category_id')->nullable();
             $table->foreignId('brand_id')->nullable();
+            $table->foreignId('section_id')->nullable();
             $table->string('name');
             $table->decimal('price');
             $table->string('costing_method');
@@ -25,6 +26,7 @@ class CreateItemsTable extends Migration
 
             $table->foreign('category_id')->references('id')->on('categories');
             $table->foreign('brand_id')->references('id')->on('brands');
+            $table->foreign('section_id')->references('id')->on('sections');
         });
     }
 

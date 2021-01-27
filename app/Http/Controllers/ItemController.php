@@ -6,15 +6,12 @@ use App\Enums\CostingMethod;
 use App\Models\Brand;
 use App\Models\Category;
 use App\Models\Item;
+use App\Models\Section;
+use App\Http\Requests\ItemRequest;
 use Illuminate\Http\Request;
 
 class ItemController extends Controller
 {
-    /**
-     * Display a listing of the resource.
-     *
-     * @return \Illuminate\Http\Response
-     */
     public function index(Request $request)
     {
         $items = Item::paginate(15);
@@ -28,31 +25,35 @@ class ItemController extends Controller
     {
         $brands = Brand::all('id', 'name');
         $categories = Category::all('id', 'name');
+        $sections = Section::all('id', 'name');
         $costingMethods = CostingMethod::getValues();
 
-        return view('item.create', compact('brands', 'categories', 'costingMethods'));
+        return view('item.create', compact('brands', 'categories', 'sections', 'costingMethods'));
     }
 
-    /**
-     * Store a newly created resource in storage.
-     *
-     * @param  \Illuminate\Http\Request  $request
-     * @return \Illuminate\Http\Response
-     */
-    public function store(Request $request)
+    public function store(ItemRequest $request)
     {
-        //
+        $item = new Item($request->validated());
+        $item->save();
+
+        return redirect()->route('items.show', $item->id)->withStatus('Item was created.');
     }
 
-    /**
-     * Display the specified resource.
-     *
-     * @param  int  $id
-     * @return \Illuminate\Http\Response
-     */
-    public function show($id)
+    public function show(Request $request, Item $item)
     {
-        //
+        $inventories = $item->inventories($request->get('searchInventory'))->paginate(15, ['*'], 'inventories_page');
+
+        $inventories->appends(['searchInventory' => $request->get('searchInventory')]);
+
+        $suppliers = $item->suppliers($request->get('searchSupplier'))->paginate(15, ['*'], 'suppliers_page');
+
+        $suppliers->appends(['searchSupplier' => $request->get('searchSupplier')]);
+
+        $manufacturers = $item->manufacturers($request->get('searchManufacturer'))->paginate(15, ['*'], 'manufacturers_page');
+
+        $manufacturers->appends(['searchManufacturer' => $request->get('searchManufacturer')]);
+
+        return view('item.show', compact('item', 'inventories', 'suppliers', 'manufacturers'));
     }
 
     /**

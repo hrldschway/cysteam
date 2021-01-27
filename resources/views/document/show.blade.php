@@ -31,7 +31,7 @@
                             @foreach($model->images() as $image)
                                 <div class="col-md-3">
                                     <div class="card">
-                                        <img class="card-img-top" style="max-height: 200px; min-height: 200px; object-fit: cover;" src="{{ Storage::url('/' . $image->id . '/' . $image->file_name) }}" alt="{{ class_basename($model) . ' ' . $model->id }} image.">
+                                        <img class="card-img-top" style="max-height: 200px; min-height: 200px; object-fit: cover;" src="{{ $image->imageUrl }}" alt="{{ class_basename($model) . ' ' . $model->id }} image.">
 
                                         <div class="card-body text-center">
                                             <a href="{{ route('medias.detachDocument', [$route, $model->id, $image->id])}}" class="btn btn-sm btn-danger font-weight-bolder m-2">

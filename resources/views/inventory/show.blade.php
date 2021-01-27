@@ -41,10 +41,12 @@
                         <tbody>
                             <tr>
                                 <td style="width: 25%;">
-                                    <span class="text-muted"> Medicine Name:</span>
+                                    <span class="text-muted"> Item Name:</span>
                                 </td>
                                 <td>
-                                    <a href="{{ route('medicines.show', $inventory->medicine->id) }}">{{ $inventory->medicine->name }}</a>
+                                    @if($inventory->item)
+                                        <a href="{{ route('items.show', $inventory->item->id) }}">{{ $inventory->item->name }}</a>
+                                    @endif
                                 </td>
                             </tr>
 
@@ -64,7 +66,9 @@
                                     <span class="text-muted"> User:</span>
                                 </td>
                                 <td>
-                                    <a href="{{ route('users.show', $inventory->user->id) }}">{{ $inventory->user->name }}</a>
+                                    @if($inventory->user)
+                                        <a href="{{ route('users.show', $inventory->user->id) }}">{{ $inventory->user->name }}</a>
+                                    @endif
                                 </td>
                             </tr>
 

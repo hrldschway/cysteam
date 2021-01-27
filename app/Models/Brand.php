@@ -4,10 +4,11 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Optix\Media\HasMedia;
 
 class Brand extends Model
 {
-    use HasFactory;
+    use HasFactory, HasMedia;
 
     /**
      * Set the fillable columns.
@@ -36,5 +37,20 @@ class Brand extends Model
     public function medicines()
     {
         return $this->hasMany(Medicine::class);
+    }
+
+    public function registerMediaGroups()
+    {
+        $this->addMediaGroup('thumbnails')->performConversions('thumbnail');
+    }
+
+    public function images()
+    {
+        return $this->getMedia('images');
+    }
+
+    public function thumbnails()
+    {
+        return $this->getMedia('thumbnails');
     }
 }

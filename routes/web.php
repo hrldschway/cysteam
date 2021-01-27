@@ -3,6 +3,7 @@
 use App\Models\Brand;
 use App\Models\Cart;
 use App\Models\Category;
+use App\Models\Collection;
 use App\Models\Customer;
 use App\Models\Expense;
 use App\Models\Inventory;
@@ -11,7 +12,6 @@ use App\Models\Label;
 use App\Models\Lot;
 use App\Models\Manufacturer;
 use App\Models\Medicine;
-use App\Models\Municipality;
 use App\Models\PurchaseOrder;
 use App\Models\PurchaseRequest;
 use App\Models\Shelve;
@@ -22,6 +22,7 @@ use App\Models\Waybill;
 use App\Http\Controllers\BrandController;
 use App\Http\Controllers\CartController;
 use App\Http\Controllers\CategoryController;
+use App\Http\Controllers\CollectionController;
 use App\Http\Controllers\CustomerController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\ExpenseController;
@@ -37,14 +38,15 @@ use App\Http\Controllers\PurchaseOrderItemController;
 use App\Http\Controllers\PurchaseRequestController;
 use App\Http\Controllers\PurchaseRequestItemController;
 use App\Http\Controllers\ReportController;
+use App\Http\Controllers\SectionController;
 use App\Http\Controllers\ShelveController;
 use App\Http\Controllers\SupplierController;
 use App\Http\Controllers\SupplierItemController;
 use App\Http\Controllers\StockAdjustmentController;
 use App\Http\Controllers\TruckingController;
-use App\Http\Controllers\UserController;
 use App\Http\Controllers\WaybillController;
 use App\Http\Controllers\WarehouseController;
+use App\Http\Controllers\UserController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -126,6 +128,69 @@ Route::group(['middleware' => ['auth']], function () {
     });
 
     /**
+     * Routes of manufacturers.
+     */
+    Route::name('manufacturers.')->group(function () {
+        Route::get('manufacturers', [ManufacturerController::class, 'index'])->middleware('can:viewAny,' . Manufacturer::class)->name('index');
+        Route::get('manufacturers/create', [ManufacturerController::class, 'create'])->middleware('can:create,' . Manufacturer::class)->name('create');
+        Route::get('manufacturers/edit/{manufacturer}', [ManufacturerController::class, 'edit'])->middleware('can:update,manufacturer')->name('edit');
+        Route::get('manufacturers/{manufacturer}', [ManufacturerController::class, 'show'])->middleware('can:view,manufacturer')->name('show');
+        Route::get('manufacturers/{manufacturer}/medicine/attach', [ManufacturerController::class, 'attachMedicineForm'])->middleware('can:update,manufacturer')->name('attachMedicineForm');
+
+        Route::post('manufacturers', [ManufacturerController::class, 'store'])->middleware('can:create,' . Manufacturer::class)->name('store');
+        Route::post('manufacturers/{manufacturer}/medicine', [ManufacturerController::class, 'attachMedicineStore'])->middleware('can:update,manufacturer')->name('attachMedicineStore');
+
+        Route::put('manufacturers/{manufacturer}', [ManufacturerController::class, 'update'])->middleware('can:view,manufacturer')->name('update');
+
+        Route::delete('manufacturers/{manufacturer}', [ManufacturerController::class, 'destroy'])->middleware('can:forceDelete,manufacturer')->name('destroy');
+        Route::delete('manufacturers/{manufacturer}/medicine/{medicine}/detach', [ManufacturerController::class, 'detachMedicine'])->middleware('can:update,manufacturer')->name('detachMedicine');
+    });
+
+    /**
+     * Routes for sections.
+     */
+    Route::name('sections.')->group(function () {
+        Route::get('sections', [SectionController::class, 'index'])->name('index');
+        Route::get('sections/create', [SectionController::class, 'create'])->name('create');
+        Route::get('sections/edit/{section}', [SectionController::class, 'edit'])->name('edit');
+        Route::get('sections/{section}', [SectionController::class, 'show'])->name('show');
+
+        Route::post('sections', [SectionController::class, 'store'])->name('store');
+
+        Route::put('sections/{section}', [SectionController::class, 'update'])->name('update');
+
+        Route::delete('sections/{section}', [SectionController::class, 'destroy'])->name('destroy');
+    });
+
+    /**
+     * Routes for inventories.
+     */
+    Route::name('inventories.')->group(function () {
+        Route::get('inventories', [InventoryController::class, 'index'])->middleware('can:viewAny,' . Inventory::class)->name('index');
+        Route::get('inventories/valuation', [InventoryController::class, 'valuation'])->middleware('can:viewAny,' . Inventory::class)->name('valuation');
+        Route::get('inventories/valuation/{medicine}', [InventoryController::class, 'valuationDetails'])->middleware('can:viewAny,' . Inventory::class)->name('valuationDetails');
+        Route::get('inventories/create', [InventoryController::class, 'create'])->middleware('can:create,' . Inventory::class)->name('create');
+        Route::get('inventories/edit/{inventory}', [InventoryController::class, 'edit'])->middleware('can:update,inventory')->name('edit');
+        Route::get('inventories/medicine/{item}', [InventoryController::class, 'item'])->middleware('can:viewAny,' . Inventory::class)->name('item');
+        Route::get('inventories/{inventory}', [InventoryController::class, 'show'])->middleware('can:view,inventory')->name('show');
+        Route::get('inventories/{inventory}/lot/attach', [InventoryController::class, 'attachLotForm'])->middleware('can:update,inventory')->name('attachLotForm');
+        Route::get('inventories/{inventory}/shelve/attach', [InventoryController::class, 'attachShelveForm'])->middleware('can:update,inventory')->name('attachShelveForm');
+        Route::get('inventories/{inventory}/waybill/attach', [InventoryController::class, 'attachWaybillForm'])->middleware('can:update,inventory')->name('attachWaybillForm');
+
+        Route::post('inventories', [InventoryController::class, 'store'])->middleware('can:create,' . Inventory::class)->name('store');
+        Route::post('inventories/{inventory}/lot', [InventoryController::class, 'attachLotStore'])->middleware('can:update,inventory')->name('attachLotStore');
+        Route::post('inventories/{inventory}/shelve', [InventoryController::class, 'attachShelveStore'])->middleware('can:update,inventory')->name('attachShelveStore');
+        Route::post('inventories/{inventory}/waybill', [InventoryController::class, 'attachWaybillStore'])->middleware('can:update,inventory')->name('attachWaybillStore');
+
+        Route::put('inventories/{inventory}', [InventoryController::class, 'update'])->middleware('can:update,inventory')->name('update');
+
+        Route::delete('inventories/{inventory}', [InventoryController::class, 'destroy'])->middleware('can:forceDelete,inventory')->name('destroy');
+        Route::delete('inventories/{inventory}/lot/{lot}/detach', [InventoryController::class, 'detachLot'])->middleware('can:update,inventory')->name('detachLot');
+        Route::delete('inventories/{inventory}/shelve/{shelve}/detach', [InventoryController::class, 'detachShelve'])->middleware('can:update,inventory')->name('detachShelve');
+        Route::delete('inventories/{inventory}/waybill/{waybill}/detach', [InventoryController::class, 'detachWaybill'])->middleware('can:update,inventory')->name('detachWaybill');
+    });
+
+    /**
      * Routes for trucking.
      *
      * @return route
@@ -135,52 +200,20 @@ Route::group(['middleware' => ['auth']], function () {
         Route::get('truckings/{cart}', [TruckingController::class, 'show'])->middleware('can:viewTrucking,cart')->name('show');
     });
 
+
     /**
-     * Routes for municipalities.
+     * Routes or collections.
      *
      * @return route
      */
-    Route::name('municipalities.')->group(function () {
-        Route::get('municipalities', [MunicipalityController::class, 'index'])->middleware('can:viewAny', Municipality::class)->name('index');
-        Route::get('municipalities/create', [MunicipalityController::class, 'create'])->middleware('can:create,' . Municipality::class)->name('create');
-        Route::get('municipalities/edit/{municipality}', [MunicipalityController::class, 'edit'])->middleware('can:update,municipality')->name('edit');
-        Route::get('municipalities/{municipality}', [MunicipalityController::class, 'show'])->middleware('can:show,municipality')->name('show');
-
-        Route::post('municipalities', [MunicipalityController::class, 'store'])->middleware('can:create,' . Municipality::class)->name('store');
-
-        Route::put('municipalities/{municipality}', [MunicipalityController::class, 'update'])->middleware('can:update,municipality')->name('update');
-
-        Route::delete('municipalities/{municipality}', [MunicipalityController::class, 'destroy'])->middleware('can:forceDelete,municipality')->name('destroy');
-    });
-
-    /**
-     * Routes for medicines.
-     *
-     * @return route
-     */
-    Route::name('medicines.')->group(function () {
-        Route::get('medicines', [MedicineController::class, 'index'])->middleware('can:viewAny,' . Medicine::class)->name('index');
-        Route::get('medicines/create', [MedicineController::class, 'create'])->middleware('can:create,' . Medicine::class)->name('create');
-        Route::get('medicines/export', [MedicineController::class, 'export'])->middleware('can:viewAny,' . Medicine::class)->name('export');
-        Route::get('medicines/import', [MedicineController::class, 'importForm'])->middleware('can:viewAny,' . Medicine::class)->name('importForm');
-        Route::get('medicines/edit/{medicine}', [MedicineController::class, 'edit'])->middleware('can:update,medicine')->name('edit');
-        Route::get('medicines/{medicine}', [MedicineController::class, 'show'])->middleware('can:view,medicine')->name('show');
-        Route::get('medicines/{medicine}/label/attach', [MedicineController::class, 'attachLabelForm'])->middleware('can:update,medicine')->name('attachLabelForm');
-        Route::get('medicines/{medicine}/supplier/attach', [MedicineController::class, 'attachSupplierForm'])->middleware('can:update,medicine')->name('attachSupplierForm');
-        Route::get('medicines/{medicine}/manufacturer/attach', [MedicineController::class, 'attachManufacturerForm'])->middleware('can:update,medicine')->name('attachManufacturerForm');
-
-        Route::post('medicines', [MedicineController::class, 'store'])->middleware('can:create,' . Medicine::class)->name('store');
-        Route::post('medicines/import', [MedicineController::class, 'import'])->middleware('can:create,' . Medicine::class)->name('import');
-        Route::post('medicines/{medicine}/label', [MedicineController::class, 'attachLabelStore'])->middleware('can:update,medicine')->name('attachLabelStore');
-        Route::post('medicines/{medicine}/supplier', [MedicineController::class, 'attachSupplierStore'])->middleware('can:update,medicine')->name('attachSupplierStore');
-        Route::post('medicines/{medicine}/manufacturer', [MedicineController::class, 'attachManufacturerStore'])->middleware('can:update,medicine')->name('attachManufacturerStore');
-
-        Route::put('medicines/{medicine}', [MedicineController::class, 'update'])->middleware('can:update,medicine')->name('update');
-
-        Route::delete('medicines/{medicine}', [MedicineController::class, 'destroy'])->middleware('can:update,medicine')->name('destroy');
-        Route::delete('medicines/{medicine}/label/{label}/detach', [MedicineController::class, 'detachLabel'])->middleware('can:update,medicine')->name('detachLabel');
-        Route::delete('medicines/{medicine}/supplier/{supplier}/detach', [MedicineController::class, 'detachSupplier'])->middleware('can:update,medicine')->name('detachSupplier');
-        Route::delete('medicines/{medicine}/manufacturer/{manufacturer}/detach', [MedicineController::class, 'detachManufacturer'])->middleware('can:update,medicine')->name('detachManufacturer');
+    Route::name('collections.')->group(function () {
+        Route::get('collections', [CollectionController::class, 'index'])->name('index');
+        Route::get('collections/details', [CollectionController::class, 'details'])->name('details');
+        Route::get('collections/transaction', [CollectionController::class, 'transaction'])->name('transaction');
+        Route::get('customers/{customer}/collections/{collection}/receipt', [CollectionController::class, 'receipt'])->name('receipt');
+        Route::get('collections/{customer}/create', [CollectionController::class, 'create'])->name('create');
+        Route::get('collections/customers/{customer}/transaction', [CollectionController::class, 'transaction'])->name('transaction');
+        Route::post('collections/{customer}', [CollectionController::class, 'store'])->name('store');
     });
 
     /**
@@ -202,45 +235,6 @@ Route::group(['middleware' => ['auth']], function () {
 
         Route::delete('shelves/{shelve}', [ShelveController::class, 'destroy'])->middleware('can:forceDelete,shelve')->name('destroy');
         Route::delete('shelves/{shelve}/inventory/{inventory}/detach', [ShelveController::class, 'detachInventory'])->middleware('can:update,shelve')->name('detachInventory');
-    });
-
-    /**
-     * Routes of manufacturers.
-     *
-     * @return route
-     */
-    Route::name('manufacturers.')->group(function () {
-        Route::get('manufacturers', [ManufacturerController::class, 'index'])->middleware('can:viewAny,' . Manufacturer::class)->name('index');
-        Route::get('manufacturers/create', [ManufacturerController::class, 'create'])->middleware('can:create,' . Manufacturer::class)->name('create');
-        Route::get('manufacturers/edit/{manufacturer}', [ManufacturerController::class, 'edit'])->middleware('can:update,manufacturer')->name('edit');
-        Route::get('manufacturers/{manufacturer}', [ManufacturerController::class, 'show'])->middleware('can:view,manufacturer')->name('show');
-        Route::get('manufacturers/{manufacturer}/medicine/attach', [ManufacturerController::class, 'attachMedicineForm'])->middleware('can:update,manufacturer')->name('attachMedicineForm');
-
-        Route::post('manufacturers', [ManufacturerController::class, 'store'])->middleware('can:create,' . Manufacturer::class)->name('store');
-        Route::post('manufacturers/{manufacturer}/medicine', [ManufacturerController::class, 'attachMedicineStore'])->middleware('can:update,manufacturer')->name('attachMedicineStore');
-
-        Route::put('manufacturers/{manufacturer}', [ManufacturerController::class, 'update'])->middleware('can:view,manufacturer')->name('update');
-
-        Route::delete('manufacturers/{manufacturer}', [ManufacturerController::class, 'destroy'])->middleware('can:forceDelete,manufacturer')->name('destroy');
-        Route::delete('manufacturers/{manufacturer}/medicine/{medicine}/detach', [ManufacturerController::class, 'detachMedicine'])->middleware('can:update,manufacturer')->name('detachMedicine');
-    });
-
-    /**
-     * Routes for municipalities.
-     *
-     * @return route
-     */
-    Route::name('municipalities.')->group(function () {
-        Route::get('municipalities', [MunicipalityController::class, 'index'])->name('index');
-        Route::get('municipalities/create', [MunicipalityController::class, 'create'])->name('create');
-        Route::get('municipalities/edit/{municipality}', [MunicipalityController::class, 'edit'])->name('edit');
-        Route::get('municipalities/{municipality}', [MunicipalityController::class, 'show'])->name('show');
-
-        Route::post('municipalities', [MunicipalityController::class, 'store'])->name('store');
-
-        Route::put('municipalities/{municipality}', [MunicipalityController::class, 'update'])->name('update');
-
-        Route::delete('municipalities/{municipality}', [MunicipalityController::class, 'destroy'])->name('destroy');
     });
 
     /**
@@ -288,36 +282,6 @@ Route::group(['middleware' => ['auth']], function () {
 
         Route::delete('suppliers/{supplier}', [SupplierController::class, 'destroy'])->middleware('can:forceDelete,supplier')->name('destroy');
         Route::delete('suppliers/{supplier}/purchase-order/{purchaseOrder}/detach', [SupplierController::class, 'detachPurchaseOrder'])->middleware('can:update,supplier')->name('detachPurchaseOrder');
-    });
-
-    /**
-     * Routes for inventories.
-     *
-     * @return route
-     */
-    Route::name('inventories.')->group(function () {
-        Route::get('inventories', [InventoryController::class, 'index'])->middleware('can:viewAny,' . Inventory::class)->name('index');
-        Route::get('inventories/valuation', [InventoryController::class, 'valuation'])->middleware('can:viewAny,' . Inventory::class)->name('valuation');
-        Route::get('inventories/valuation/{medicine}', [InventoryController::class, 'valuationDetails'])->middleware('can:viewAny,' . Inventory::class)->name('valuationDetails');
-        Route::get('inventories/create', [InventoryController::class, 'create'])->middleware('can:create,' . Inventory::class)->name('create');
-        Route::get('inventories/edit/{inventory}', [InventoryController::class, 'edit'])->middleware('can:update,inventory')->name('edit');
-        Route::get('inventories/medicine/{medicine}', [InventoryController::class, 'medicine'])->middleware('can:viewAny,' . Inventory::class)->name('medicine');
-        Route::get('inventories/{inventory}', [InventoryController::class, 'show'])->middleware('can:view,inventory')->name('show');
-        Route::get('inventories/{inventory}/lot/attach', [InventoryController::class, 'attachLotForm'])->middleware('can:update,inventory')->name('attachLotForm');
-        Route::get('inventories/{inventory}/shelve/attach', [InventoryController::class, 'attachShelveForm'])->middleware('can:update,inventory')->name('attachShelveForm');
-        Route::get('inventories/{inventory}/waybill/attach', [InventoryController::class, 'attachWaybillForm'])->middleware('can:update,inventory')->name('attachWaybillForm');
-
-        Route::post('inventories', [InventoryController::class, 'store'])->middleware('can:create,' . Inventory::class)->name('store');
-        Route::post('inventories/{inventory}/lot', [InventoryController::class, 'attachLotStore'])->middleware('can:update,inventory')->name('attachLotStore');
-        Route::post('inventories/{inventory}/shelve', [InventoryController::class, 'attachShelveStore'])->middleware('can:update,inventory')->name('attachShelveStore');
-        Route::post('inventories/{inventory}/waybill', [InventoryController::class, 'attachWaybillStore'])->middleware('can:update,inventory')->name('attachWaybillStore');
-
-        Route::put('inventories/{inventory}', [InventoryController::class, 'update'])->middleware('can:update,inventory')->name('update');
-
-        Route::delete('inventories/{inventory}', [InventoryController::class, 'destroy'])->middleware('can:forceDelete,inventory')->name('destroy');
-        Route::delete('inventories/{inventory}/lot/{lot}/detach', [InventoryController::class, 'detachLot'])->middleware('can:update,inventory')->name('detachLot');
-        Route::delete('inventories/{inventory}/shelve/{shelve}/detach', [InventoryController::class, 'detachShelve'])->middleware('can:update,inventory')->name('detachShelve');
-        Route::delete('inventories/{inventory}/waybill/{waybill}/detach', [InventoryController::class, 'detachWaybill'])->middleware('can:update,inventory')->name('detachWaybill');
     });
 
     /**

@@ -52,6 +52,33 @@
 </div>
 {{-- Brand --}}
 
+{{-- Section --}}
+<div class="form-group row">
+    <label for="section_id" class="col-md-4 col-form-label text-md-right">Brand:</label>
+
+    <div class="col-md-6 d-inline">
+        <select name="section_id" class="form-control jquery-select2-customer" id="section_id" data-placeholder="Select a section.">
+            <option value="" name="section_id">No Selected Section</option>
+            @forelse ($sections as $section)
+                <option value="{{ $section->id }}" {{ isset($item) && $item->section_id == $section->id ? 'selected' : null }}>
+                    {{ ucwords($section->name) }}
+                </option>
+            @endforeach
+        </select>
+
+        @error('section_id')
+            <span class="invalid-feedback" role="alert">
+                <strong>{{ $message }}</strong>
+            </span>
+        @enderror
+    </div>
+
+    <a href="{{ route('sections.create', ['from' => url()->current()]) }}" class="btn-sm btn-light font-weight-bolder">
+        <i class="icon-xl la la-plus"></i>
+    </a>
+</div>
+{{-- Section --}}
+
 {{-- Name --}}
 <div class="form-group row">
     <label for="name" class="col-md-4 col-form-label text-md-right">Name:</label>

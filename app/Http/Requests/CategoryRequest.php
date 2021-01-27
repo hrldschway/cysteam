@@ -14,7 +14,7 @@ class CategoryRequest extends FormRequest
     public function rules()
     {
         return [
-            'name' => ['bail', 'required', 'unique:categories,name']
+            'name' => ['bail', 'required', $this->isMethod('POST') ? 'unique:categories,name' : null]
         ];
     }
 }

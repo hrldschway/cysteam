@@ -3,7 +3,6 @@
 namespace App\Models;
 
 use Akaunting\Money\Money;
-use App\Enums\Category;
 use App\Enums\CostingMethod;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -27,7 +26,6 @@ class Medicine extends Model
         'costing_method',
         'is_prescribed',
         'reorder_point',
-        'category',
         'brand_id'
     ];
 
@@ -37,7 +35,6 @@ class Medicine extends Model
      * @var array
      */
     protected $attributes = [
-        'category' => Category::PHARMACY,
         'costing_method' => CostingMethod::FIFO,
         'reorder_point' => 0,
     ];
@@ -48,7 +45,6 @@ class Medicine extends Model
      * @var array
      */
     protected $enumCasts = [
-        'category' => Category::class,
         'costing_method' => CostingMethod::class,
     ];
 
