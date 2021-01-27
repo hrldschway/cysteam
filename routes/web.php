@@ -33,6 +33,7 @@ use App\Http\Controllers\PurchaseRequestItemController;
 use App\Http\Controllers\WaybillController;
 use App\Http\Controllers\PackageController;
 use App\Http\Controllers\CartController;
+use App\Http\Controllers\CollectionController;
 use App\Http\Controllers\ExpenseController;
 use App\Http\Controllers\MediaController;
 use App\Http\Controllers\StockAdjustmentController;
@@ -42,6 +43,7 @@ use App\Http\Controllers\ReportController;
 use App\Http\Controllers\SectionController;
 use App\Http\Controllers\WarehouseController;
 use App\Models\Brand;
+use App\Models\Collection;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -71,6 +73,22 @@ Route::group(['middleware' => ['auth']], function () {
     Route::name('truckings.')->group(function() {
         Route::get('truckings', [TruckingController::class, 'index'])->middleware('can:viewAny,' . Cart::class)->name('index');
         Route::get('truckings/{cart}', [TruckingController::class, 'show'])->middleware('can:viewTrucking,cart')->name('show');
+    });
+
+
+    /**
+     * Routes or collections.
+     *
+     * @return route
+     */
+    Route::name('collections.')->group(function () {
+        Route::get('collections', [CollectionController::class, 'index'])->name('index');
+        Route::get('collections/details', [CollectionController::class, 'details'])->name('details');
+        Route::get('collections/transaction', [CollectionController::class, 'transaction'])->name('transaction');
+        Route::get('customers/{customer}/collections/{collection}/receipt', [CollectionController::class, 'receipt'])->name('receipt');
+        Route::get('collections/{customer}/create', [CollectionController::class, 'create'])->name('create');
+        Route::get('collections/customers/{customer}/transaction', [CollectionController::class, 'transaction'])->name('transaction');
+        Route::post('collections/{customer}', [CollectionController::class, 'store'])->name('store');
     });
 
 

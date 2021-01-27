@@ -216,4 +216,14 @@ class Cart extends Model
     {
         return $this->getMedia('thumbnails');
     }
+
+    /**
+     * The collections that belongs to the cart.
+     *
+     * @return void
+     */
+    public function collections()
+    {
+        return $this->belongsToMany(Collection::class)->withTimestamps();
+    }
 }

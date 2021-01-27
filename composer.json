@@ -16,6 +16,7 @@
         "fruitcake/laravel-cors": "^2.0",
         "guzzlehttp/guzzle": "^7.2",
         "inertiajs/inertia-laravel": "^0.2.11",
+        "kwn/number-to-words": "^1.12",
         "laravel/framework": "^8.0",
         "laravel/jetstream": "^1.1",
         "laravel/passport": "^10.0",
