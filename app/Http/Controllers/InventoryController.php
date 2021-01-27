@@ -330,11 +330,7 @@ class InventoryController extends Controller
 
         foreach ($allItems as $item) {
             $cost = 0;
-<<<<<<< HEAD
-            $value = $item->inventories->sum('quantity') * $item->item_price;
-=======
             $value = $item->inventories->sum('quantity') * $item->price;
->>>>>>> 8483e65b3275fdc6abda1d26dd338af245e2e618
 
             foreach ($item->inventories as $inventory) {
                 $cost += $inventory->quantity * $inventory->purchase_price;

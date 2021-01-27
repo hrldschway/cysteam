@@ -17,7 +17,7 @@
 </div>
 
 {{-- Items Table --}}
-<x-items-table :items="$items" :modelName="'Item'" :columns="['name', 'generic_name', 'item_price', 'effects', 'costing_method', 'is_prescribed', 'reorder_point', 'brand:name']"/>
+<x-items-table :items="$items" :modelName="'Item'" :columns="['name', 'generic_name', 'price', 'effects', 'costing_method', 'is_prescribed', 'reorder_point', 'brand:name']"/>
 {{-- Items Table --}}
 
 @endsection

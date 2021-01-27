@@ -73,21 +73,21 @@
 </div>
 {{-- Effects --}}
 
-{{-- Item Price --}}
+{{-- Price --}}
 <div class="form-group row">
-    <label for="item_price" class="col-md-4 col-form-label text-md-right">Item Price:</label>
+    <label for="price" class="col-md-4 col-form-label text-md-right">Price:</label>
 
     <div class="col-md-6">
-        <input id="item_price" type="text" class="form-control @error('item_price') is-invalid @enderror" name="item_price" value="{{ old('item_price', $item->item_price ?? null) }}" placeholder="Item Price" required autofocus>
+        <input id="price" type="text" class="form-control @error('price') is-invalid @enderror" name="price" value="{{ old('price', $item->price ?? null) }}" placeholder="Price" required autofocus>
 
-        @error('item_price')
+        @error('price')
             <span class="invalid-feedback mr-2" role="alert">
                 <strong>{{ $message }}</strong>
             </span>
         @enderror
     </div>
 </div>
-{{-- Item Price --}}
+{{-- Price --}}
 
 {{-- Costing Method --}}
 <div class="form-group row">

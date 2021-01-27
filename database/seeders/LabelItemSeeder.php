@@ -6,7 +6,7 @@ use App\Models\Label;
 use App\Models\Item;
 use Illuminate\Database\Seeder;
 
-class LabelMedicineSeeder extends Seeder
+class LabelItemSeeder extends Seeder
 {
     /**
      * Run the database seeds.

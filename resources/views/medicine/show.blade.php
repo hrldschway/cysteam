@@ -67,7 +67,7 @@
                                     <span class="text-muted"> Item Price</span>
                                 </td>
                                 <td>
-                                    {{ $item->item_price }}
+                                    {{ $item->price }}
                                 </td>
                             </tr>
 

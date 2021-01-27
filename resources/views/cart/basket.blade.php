@@ -45,7 +45,7 @@
 
                         @if (isset($cart->cartItems))
                             @foreach ($cart->cartItems as $cartItem)
-                                <tr class="item-wrapper" data-price="{{ $cartItem->item->item_price }}" data-cartitem="{{ $cartItem->id }}">
+                                <tr class="item-wrapper" data-price="{{ $cartItem->item->price }}" data-cartitem="{{ $cartItem->id }}">
                                     <td class="align-middle">
                                         <div class="d-inline-flex flex-column">
                                             <span>{{ $cartItem->item->name }}</span>
@@ -65,28 +65,13 @@
                                             <input type="text" value="{{ $item->quantity }}" style="width: 30px;" class="text-center jquery-qty-input" data-element="input" data-cartitem="{{ $item->id }}" data-item="{{ $item->item_id }}" />
                                         </span>
                                         <button class="btn btn-xs btn-light-success btn-icon jquery-cart-qty-increase" data-element="button" data-item="{{ $item->item_id }}">
-=======
-                                        <input type="hidden" class="jquery-item-id" value="{{ $cartItem->item_id }}" />
-                                        <button class="btn btn-xs btn-light-success btn-icon mr-2 jquery-cart-qty-decrease" data-element="button" data-item="{{ $cartItem->item_id }}">
-                                            <i class="ki ki-minus icon-xs"></i>
-                                        </button>
-                                        <span class="mr-2 font-weight-bolder">
-                                            <input type="text" value="{{ $cartItem->quantity }}" style="width: 30px;" class="text-center jquery-qty-input" data-element="input" data-cartitem="{{ $cartItem->id }}" data-item="{{ $cartItem->item_id }}" />
-                                        </span>
-                                        <button class="btn btn-xs btn-light-success btn-icon jquery-cart-qty-increase" data-element="button" data-item="{{ $cartItem->item_id }}">
->>>>>>> 5a37c879fefcd523f2048272c12e27a1626b8828
                                             <i class="ki ki-plus icon-xs"></i>
                                         </button>
                                     </td>
                                     <td class="text-right align-middle font-weight-bolder">
                                         <span class="jquery-cart-total-price">
-<<<<<<< HEAD
                                             @money($item->quantity * $item->item->price ?? 0, 'PHP')
                                             @php $subTotal = $subTotal + ($item->quantity * $item->item->price); @endphp
-=======
-                                            @money($cartItem->quantity * $cartItem->item->item_price ?? 0, 'PHP')
-                                            @php $subTotal = $subTotal + ($cartItem->quantity * $cartItem->item->item_price); @endphp
->>>>>>> 5a37c879fefcd523f2048272c12e27a1626b8828
                                         </span>
                                     </td>
                                     <td class="text-right align-middle font-weight-bolder">

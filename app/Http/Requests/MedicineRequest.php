@@ -19,7 +19,7 @@ class MedicineRequest extends FormRequest
             'name' => ['bail', 'required'],
             'generic_name' => ['bail', 'required'],
             'effects' => ['bail', 'nullable'],
-            'item_price' => ['bail', 'required', 'numeric'],
+            'price' => ['bail', 'required', 'numeric'],
             'costing_method' => ['bail', 'required', new EnumValue(CostingMethod::class)],
             'is_prescribed' => ['bail', 'nullable'],
             'reorder_point' => ['bail', 'nullable'],

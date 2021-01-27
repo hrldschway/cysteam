@@ -31,7 +31,7 @@ class Manufacturer extends Model
                         $query->where('name', 'LIKE', '%' . $searchQuery . '%')
                             ->orWhere('generic_name', 'LIKE', '%' . $searchQuery . '%')
                             ->orWhere('effects', 'LIKE', '%' . $searchQuery . '%')
-                            ->orWhere('item_price', 'LIKE', '%' . $searchQuery . '%');
+                            ->orWhere('price', 'LIKE', '%' . $searchQuery . '%');
                     });
     }
 

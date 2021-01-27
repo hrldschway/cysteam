@@ -22,7 +22,7 @@ class Item extends Model
         'name',
         'generic_name',
         'effects',
-        'item_price',
+        'price',
         'costing_method',
         'is_prescribed',
         'reorder_point',

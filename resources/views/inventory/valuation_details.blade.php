@@ -64,21 +64,21 @@
                                     <td>
                                         <div class="ml-3">
                                             <span class="text-dark-75 font-weight-bold line-height-sm d-block pb-2">
-                                                {{ number_format($inventory->quantity * $item->item_price, 2) }}
+                                                {{ number_format($inventory->quantity * $item->price, 2) }}
                                             </span>
                                         </div>
                                     </td>
                                     <td>
                                         <div class="ml-3">
                                             <span class="text-dark-75 font-weight-bold line-height-sm d-block pb-2">
-                                                {{ number_format(($inventory->quantity * $item->item_price) - ($inventory->quantity * $inventory->purchase_price), 2) }}
+                                                {{ number_format(($inventory->quantity * $item->price) - ($inventory->quantity * $inventory->purchase_price), 2) }}
                                             </span>
                                         </div>
                                     </td>
                                     <td>
                                         <div class="ml-3">
                                             <span class="text-dark-75 font-weight-bold line-height-sm d-block pb-2">
-                                                {{ number_format(((($inventory->quantity * $item->item_price) - ($inventory->quantity * $inventory->purchase_price)) / ($inventory->quantity * $item->item_price)) * 100, 2) }}%
+                                                {{ number_format(((($inventory->quantity * $item->price) - ($inventory->quantity * $inventory->purchase_price)) / ($inventory->quantity * $item->price)) * 100, 2) }}%
                                             </span>
                                         </div>
                                     </td>

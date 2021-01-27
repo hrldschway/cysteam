@@ -2,10 +2,10 @@
 
 namespace Database\Seeders;
 
-use App\Models\Medicine;
+use App\Models\Item;
 use Illuminate\Database\Seeder;
 
-class MedicineSeeder extends Seeder
+class ItemSeeder extends Seeder
 {
     /**
      * Run the database seeds.
@@ -14,6 +14,6 @@ class MedicineSeeder extends Seeder
      */
     public function run()
     {
-        Medicine::factory()->times(20)->create();
+        Item::factory()->times(20)->create();
     }
 }

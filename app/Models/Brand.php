@@ -10,13 +10,30 @@ class Brand extends Model
 {
     use HasFactory, HasMedia;
 
+    /**
+     * Set the fillable columns.
+     *
+     * @var array
+     */
     protected $fillable = ['name'];
 
+    /**
+     * Local scope for searching labels.
+     *
+     * @param  $query
+     * @param  string $searchQuery
+     * @return void
+     */
     public function scopeSearchBrands($query, $searchQuery = '')
     {
         return $query->where('name', 'LIKE', '%' . $searchQuery . '%');
     }
 
+    /**
+     * Get the items of the brand.
+     *
+     * @return void
+     */
     public function items()
     {
         return $this->hasMany(Item::class);

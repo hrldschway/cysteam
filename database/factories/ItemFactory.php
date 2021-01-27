@@ -3,17 +3,17 @@
 namespace Database\Factories;
 
 use App\Enums\CostingMethod;
-use App\Models\Medicine;
+use App\Models\Item;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
-class MedicineFactory extends Factory
+class ItemFactory extends Factory
 {
     /**
      * The name of the factory's corresponding model.
      *
      * @var string
      */
-    protected $model = Medicine::class;
+    protected $model = Item::class;
 
     /**
      * Define the model's default state.
@@ -28,7 +28,7 @@ class MedicineFactory extends Factory
             'name' => $this->faker->unique()->word,
             'generic_name' => $this->faker->unique()->words(3, true),
             'effects' => $this->faker->sentences(2, true),
-            'item_price' => $this->faker->numberBetween(20, 30),
+            'price' => $this->faker->numberBetween(20, 30),
             'costing_method' => $this->faker->randomElement($method),
             'is_prescribed' => $this->faker->boolean,
         ];

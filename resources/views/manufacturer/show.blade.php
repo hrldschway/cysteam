@@ -57,7 +57,7 @@
         <x-items-table
             :items="$items"
             :modelName="'Item'"
-            :columns="['name', 'generic_name', 'effects', 'item_price']"
+            :columns="['name', 'generic_name', 'effects', 'price']"
             :actionLinks="['show', 'destroy']"
             :header="[
                 'routeName' => 'manufacturers.attachItemForm',

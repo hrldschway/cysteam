@@ -19,7 +19,7 @@ class MedicineResource extends JsonResource
             "name" => $this->name,
             "generic_name" => $this->generic_name,
             "effects" => $this->effects,
-            "price" => $this->item_price,
+            "price" => $this->price,
             "is_prescribed" => $this->is_prescribed,
         ];
     }

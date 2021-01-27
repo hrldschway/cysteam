@@ -41,11 +41,7 @@ class CartController extends Controller
         $vatable_sales = 0;
 
         foreach ($cart->cartItems as $cartItem) {
-<<<<<<< HEAD
-            $vatable_sales = $vatable_sales + ($cartItem->quantity * str_replace(',', '', $cartItem->item->item_price));
-=======
             $vatable_sales = $vatable_sales + ($cartItem->quantity * str_replace(',', '', $cartItem->item->price));
->>>>>>> 8483e65b3275fdc6abda1d26dd338af245e2e618
         }
 
         $total_sales = $vatable_sales;

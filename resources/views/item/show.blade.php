@@ -99,7 +99,7 @@
                                         <span class="text-muted"> Prescribed</span>
                                     </td>
                                     <td>
-                                        @if($medicine->is_prescribed)
+                                        @if($item->is_prescribed)
                                             <i class="la la-check text-success"></i>
                                         @else
                                             <i class="la la-remove text-danger"></i>
