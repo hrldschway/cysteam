@@ -167,7 +167,7 @@ class CustomerController extends Controller
     }
 
     /**
-     * Show the form for importing medicines.
+     * Show the form for importing customers.
      *
      * @return void
      */

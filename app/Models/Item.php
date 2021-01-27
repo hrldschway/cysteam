@@ -178,11 +178,10 @@ class Item extends Model
         }
     }
 
-    public function scopeSearchMedicines($query, $search = '')
+    public function scopeSearchItems($query, $search = '')
     {
         return $query->where(function($query) use($search) {
-                    $query->where('name', 'LIKE', '%' . $search . '%')
-                        ->orWhere('generic_name', 'LIKE', '%' . $search . '%');
+                    $query->where('name', 'LIKE', '%' . $search . '%');
                 });
     }
 

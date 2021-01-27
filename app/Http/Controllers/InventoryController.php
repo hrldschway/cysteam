@@ -52,9 +52,7 @@ class InventoryController extends Controller
      */
     public function create(Request $request)
     {
-        $request->session()->keep(['from', 'fromModelId']);
-
-        $items = Item::all('id', 'name');
+        $items = Item::whereHas('brand')->get();
 
         $inventoryStates = InventoryState::getValues();
 
@@ -75,10 +73,6 @@ class InventoryController extends Controller
      */
     public function store(InventoryRequest $request)
     {
-        $from = $request->session()->get('from');
-
-        $fromModelId = $request->session()->get('fromModelId');
-
         $inventory = new Inventory($request->validated());
 
         $inventory->user()->associate($request->user())->save();
@@ -131,7 +125,7 @@ class InventoryController extends Controller
      */
     public function edit(Inventory $inventory)
     {
-        $medicines = Medicine::whereHas('brand')->get();
+        $items = Item::whereHas('brand')->get();
 
         $inventoryStates = InventoryState::getValues();
 
@@ -143,7 +137,7 @@ class InventoryController extends Controller
 
         $lot = $inventory->lots->first();
 
-        return view('inventory.edit', compact('inventory', 'medicines', 'inventoryStates', 'tradeTypes', 'warehouses', 'waybills', 'lot'));
+        return view('inventory.edit', compact('inventory', 'items', 'inventoryStates', 'tradeTypes', 'warehouses', 'waybills', 'lot'));
     }
 
     /**
@@ -313,17 +307,17 @@ class InventoryController extends Controller
     }
 
     /**
-     * Get medicine inventories valuation.
+     * Get item inventories valuation.
      *
      * @return \Illuminate\Http\Response
      */
     public function valuation()
     {
-        $allMedicines = Medicine::whereHas('inventories', function ($query) {
+        $allItems = Item::whereHas('inventories', function ($query) {
             return $query->where('quantity', '>', 0);
         })->get();
 
-        $medicines = Medicine::whereHas('inventories', function ($query) {
+        $items = Item::whereHas('inventories', function ($query) {
             return $query->where('quantity', '>', 0);
         })->paginate(15);
 
@@ -344,11 +338,11 @@ class InventoryController extends Controller
         $potential_profit = 0;
         $margin = 0;
 
-        foreach ($allMedicines as $medicine) {
+        foreach ($allItems as $item) {
             $cost = 0;
-            $value = $medicine->inventories->sum('quantity') * $medicine->item_price;
+            $value = $item->inventories->sum('quantity') * $item->price;
 
-            foreach ($medicine->inventories as $inventory) {
+            foreach ($item->inventories as $inventory) {
                 $cost += $inventory->quantity * $inventory->purchase_price;
             }
 
@@ -359,19 +353,19 @@ class InventoryController extends Controller
 
         $margin = (($total_retail_value - $total_inventory_value) / $total_retail_value) * 100;
 
-        return view('inventory.valuation', compact('medicines', 'inventories', 'total_inventory_value', 'total_retail_value', 'potential_profit', 'margin'));
+        return view('inventory.valuation', compact('items', 'inventories', 'total_inventory_value', 'total_retail_value', 'potential_profit', 'margin'));
     }
 
     /**
-     * Get the specified medicine inventories valuation details.
+     * Get the specified item inventories valuation details.
      *
-     * @param  \App\Models\Medicine $medicine
+     * @param  \App\Models\Item $item
      * @return \Illuminate\Http\Response
      */
-    public function valuationDetails(Medicine $medicine)
+    public function valuationDetails(Item $item)
     {
-        $medicine->inventories;
+        $item->inventories;
 
-        return view('inventory.valuation_details', compact('medicine'));
+        return view('inventory.valuation_details', compact('item'));
     }
 }
