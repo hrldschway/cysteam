@@ -3,7 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\SupplierItemRequest;
-use App\Models\Medicine;
+use App\Models\Item;
 use App\Models\Supplier;
 use App\Models\SupplierItem;
 use Illuminate\Http\Request;
@@ -17,9 +17,9 @@ class SupplierItemController extends Controller
      */
     public function create(Supplier $supplier)
     {
-        $medicines = Medicine::all('id', 'name');
+        $items = Item::all('id', 'name');
 
-        return view('supplierItem.create', compact('medicines', 'supplier'));
+        return view('supplierItem.create', compact('items', 'supplier'));
     }
 
     /**
@@ -33,9 +33,9 @@ class SupplierItemController extends Controller
     {
         $supplierItem = new SupplierItem($request->validated());
 
-        $medicine = Medicine::find($request->validated()['medicine']);
+        $item = Item::find($request->validated()['item']);
 
-        $supplierItem->medicine()->associate($medicine)->supplier()->associate($supplier)->save();
+        $supplierItem->item()->associate($item)->supplier()->associate($supplier)->save();
 
         return redirect()->route('suppliers.show', compact('supplier'))->withStatus('Supplier item was added to the supplier!');
     }
@@ -49,13 +49,13 @@ class SupplierItemController extends Controller
      */
     public function edit(Supplier $supplier, SupplierItem $supplierItem)
     {
-        $medicines = Medicine::all('id', 'name');
+        $items = Item::all('id', 'name');
 
-        if($medicines->isEmpty()) return redirect()->route('medicines.index')->withStatus('Create a medicine first!');
+        if($items->isEmpty()) return redirect()->route('items.index')->withStatus('Create a item first!');
 
         $suppliers = Supplier::all('id', 'name');
 
-        return view('supplierItem.edit', compact('medicines', 'suppliers', 'supplier', 'supplierItem'));
+        return view('supplierItem.edit', compact('items', 'suppliers', 'supplier', 'supplierItem'));
     }
 
     /**
@@ -69,9 +69,9 @@ class SupplierItemController extends Controller
     {
         $supplierItem = $supplierItem->fill($request->validated());
 
-        $medicine = Medicine::find($request->validated()['medicine']);
+        $item = Item::find($request->validated()['item']);
 
-        $supplierItem->medicine()->associate($medicine)->supplier()->associate($supplier)->save();
+        $supplierItem->item()->associate($item)->supplier()->associate($supplier)->save();
 
         return redirect()->route('suppliers.show', compact('supplier'))->withStatus('Supplier item was updated!');
     }
@@ -91,14 +91,14 @@ class SupplierItemController extends Controller
     }
 
     /**
-     * Get the supplier item filtered by medicine.
+     * Get the supplier item filtered by item.
      *
      * @param  \Illuminate\Http\Request  $request
      * @return \Illuminate\Http\Response
      */
     public function filterSupplier(Request $request)
     {
-        $items = SupplierItem::where('medicine_id', $request->get('medicine'))->with('supplier')->get()->sortBy('price');
+        $items = SupplierItem::where('item_id', $request->get('item'))->with('supplier')->get()->sortBy('price');
 
         $data = [];
 

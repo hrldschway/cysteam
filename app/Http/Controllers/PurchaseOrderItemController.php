@@ -5,7 +5,7 @@ namespace App\Http\Controllers;
 use App\Enums\PurchaseOrderState;
 use App\Enums\PurchaseOrderItemState;
 use App\Enums\PurchaseRequestState;
-use App\Models\Medicine;
+use App\Models\Item;
 use App\Models\PurchaseOrder;
 use App\Models\PurchaseOrderItem;
 use App\Http\Requests\PurchaseOrderItemRequest;
@@ -20,13 +20,13 @@ class PurchaseOrderItemController extends Controller
      */
     public function create(PurchaseOrder $purchaseOrder)
     {
-        $medicines = Medicine::all('id', 'name');
+        $items = Item::all('id', 'name');
 
-        if($medicines->isEmpty()) return redirect()->route('medicines.index')->withStatus('Create a medicine first!');
+        if($items->isEmpty()) return redirect()->route('items.index')->withStatus('Create a item first!');
 
         $purchaseOrderItemStates = array_values(PurchaseOrderItemState::asArray());
 
-        return view('purchaseOrderItem.create', compact('purchaseOrder', 'medicines', 'purchaseOrderItemStates'));
+        return view('purchaseOrderItem.create', compact('purchaseOrder', 'items', 'purchaseOrderItemStates'));
     }
 
     /**
@@ -78,16 +78,16 @@ class PurchaseOrderItemController extends Controller
      */
     public function edit(PurchaseOrder $purchaseOrder, PurchaseOrderItem $purchaseOrderItem)
     {
-        $medicines = Medicine::all('id', 'name');
+        $items = Item::all('id', 'name');
 
-        if(!$medicines->count()) {
-            return redirect()->route('medicines.index')->withStatus('Create a medicine first!');
+        if(!$items->count()) {
+            return redirect()->route('items.index')->withStatus('Create a item first!');
         }
 
         // Get the value of PurchaseOrderItemState enum class.
         $purchaseOrderItemStates = array_values(PurchaseOrderItemState::asArray());
 
-        return view('purchaseOrderItem.edit', compact('purchaseOrder', 'purchaseOrderItem', 'medicines', 'purchaseOrderItemStates'));
+        return view('purchaseOrderItem.edit', compact('purchaseOrder', 'purchaseOrderItem', 'items', 'purchaseOrderItemStates'));
     }
 
     /**

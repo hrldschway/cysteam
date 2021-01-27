@@ -4,7 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\ManufacturerRequest;
 use App\Models\Manufacturer;
-use App\Models\Medicine;
+use App\Models\Item;
 use Illuminate\Http\Request;
 
 use App\Traits\AttachTrait;
@@ -61,11 +61,11 @@ class ManufacturerController extends Controller
      */
     public function show(Request $request, Manufacturer $manufacturer)
     {
-        $medicines = $manufacturer->medicines($request->get('searchMedicine'))->paginate(15);
+        $items = $manufacturer->items($request->get('searchItem'))->paginate(15);
 
-        $medicines->appends(['searchMedicine' => $request->get('searchMedicine')]);
+        $items->appends(['searchItem' => $request->get('searchItem')]);
 
-        return view('manufacturer.show', compact('manufacturer', 'medicines'));
+        return view('manufacturer.show', compact('manufacturer', 'items'));
     }
 
     /**
@@ -107,46 +107,46 @@ class ManufacturerController extends Controller
     }
 
     /**
-     * Show the form for attaching a medicine.
+     * Show the form for attaching a item.
      *
      * @param  \App\Models\Manufacturer $manufacturer
      * @return \Illuminate\Http\Response
      */
-    public function attachMedicineForm(Manufacturer $manufacturer)
+    public function attachItemForm(Manufacturer $manufacturer)
     {
-        $medicines = Medicine::all('id', 'name');
+        $items = Item::all('id', 'name');
 
-        if ($medicines->isEmpty()) return redirect()->route('medicines.create')->withStatus('Create a medicine first!');
+        if ($items->isEmpty()) return redirect()->route('items.create')->withStatus('Create a item first!');
 
-        return view('manufacturer.medicine', compact('manufacturer', 'medicines'));
+        return view('manufacturer.item', compact('manufacturer', 'items'));
     }
 
     /**
-     * Store the attached medicine to the database
+     * Store the attached item to the database
      *
      * @param  \Illuminate\Http\Request  $request
      * @param  \App\Models\Manufacturer  $manufacturer
      * @return \Illuminate\Http\Response
      */
-    public function attachMedicineStore(Request $request, Manufacturer $manufacturer)
+    public function attachItemStore(Request $request, Manufacturer $manufacturer)
     {
-        $this->attach($request, $manufacturer, 'medicine', 'multiple');
+        $this->attach($request, $manufacturer, 'item', 'multiple');
 
-        return redirect()->route(($request->submit === 'Add' ? 'manufacturers.show' : 'manufacturers.attachMedicineForm'), compact('manufacturer'))->withStatus('Medicine was attached to the manufacturer!');
+        return redirect()->route(($request->submit === 'Add' ? 'manufacturers.show' : 'manufacturers.attachItemForm'), compact('manufacturer'))->withStatus('Item was attached to the manufacturer!');
     }
 
 
     /**
-     * Detach the medicine to the manufacturer.
+     * Detach the item to the manufacturer.
      *
      * @param  \App\Models\Manufacturer  $manufacturer
-     * @param  \App\Models\Medicine $medicine
+     * @param  \App\Models\Item $item
      * @return \Illuminate\Http\Response
      */
-    public function detachMedicine(Manufacturer $manufacturer, Medicine $medicine)
+    public function detachItem(Manufacturer $manufacturer, Item $item)
     {
-        $this->detach($manufacturer, $medicine);
+        $this->detach($manufacturer, $item);
 
-        return redirect()->route('manufacturers.show', compact('manufacturer'))->withStatus('Medicine was detached to the manufacturer!');
+        return redirect()->route('manufacturers.show', compact('manufacturer'))->withStatus('Item was detached to the manufacturer!');
     }
 }
