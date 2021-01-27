@@ -1,22 +1,25 @@
-@foreach($errors->all() as $error)
-    {{ dump($error) }}
-@endforeach
 {{-- Item --}}
 <div class="form-group row">
     <label for="item" class="col-md-4 col-form-label text-md-right">Item:</label>
     <div class="col-md-6">
-        <select name="item_id" class="form-control jquery-select2-customer" id="item_id">
+        <select name="item_id" class="form-control jquery-select2-customer" id="item_id" @if(Session::has('fromModelId')) {{ 'disabled' }} @endif>
             @forelse ($items as $item)
-                <option  data-select2-id="@if($item->id == request()->itemId) {{ request()->itemId }} @endif" value="{{ $item->id }}" {{ (isset($inventory) && $inventory->item_id == $item->id ? 'selected' : null) }} @if(isset($inventory) && $inventory->item_id == request()->itemId) selected="selected" @endif>
-                    {{ ucwords($item->name) }} @if($item->brand) - ({{ $item->brand->name }}) @endif
+                @if(Session::has('fromModelId'))
+                    <option value="{{ $item->id }}" {{ Session::get('fromModelId') == $item->id ? 'selected' : null }}>
+                        {{ ucwords($item->name) }}
+                    </option>
+                    @continue
+                @endif
+                <option value="{{ $item->id }}" {{ (isset($inventory) && $inventory->item_id == $item->id ? 'selected' : null) }}>
+                    {{ ucwords($item->name) }} @if ($item->brand) - ({{ $item->brand->name ?? "" }}) @endif
                 </option>
             @empty
                 <option selected="selected" disabled>No item.</option>
             @endforelse
         </select>
 
-        @if(request()->itemId)
-            <input type="hidden" name="item_id" value="{{ request()->itemId }}">
+        @if(Session::has('fromModelId'))
+            <input type="hidden" name="item_id" value="{{ Session::get('fromModelId') }}">
         @endif
 
         @error('item_id')
@@ -26,7 +29,7 @@
          @enderror
     </div>
 
-    @if(!request()->itemId)
+    @if(!Session::has('fromModelId'))
         <a href="{{ route('items.create', ['from' => url()->current()]) }}" class="btn-sm btn-light font-weight-bolder">
             <i class="icon-xl la la-plus"></i>
         </a>
@@ -173,29 +176,3 @@
     </div>
 </div>
 {{-- Lot expiration date --}}
-
-{{-- Inventory State --}}
-<div class="form-group row">
-    <label for="state" class="col-md-4 col-form-label text-md-right">Inventory State:</label>
-
-    <div class="col-md-6">
-        <select name="state" class="form-control" id="state">
-                @foreach ($inventoryStates as $inventoryState)
-
-                    @if($inventoryState == 'Published')
-                        <option value="{{ $inventoryState }}" selected="selected">{{ ucwords($inventoryState) }}</option>
-                        @continue
-                    @endif
-
-                    <option value="{{ $inventoryState }}" {{ isset($inventory) && $inventory->state == $inventoryState ? 'selected' : null }}>{{ ucwords($inventoryState) }}</option>
-                @endforeach
-        </select>
-
-        @error('state')
-            <span class="invalid-feedback" role="alert">
-                <strong>{{ $message }}</strong>
-            </span>
-         @enderror
-    </div>
-</div>
-{{-- Inventory State --}}

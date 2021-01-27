@@ -52,8 +52,8 @@ class InventoryController extends Controller
      */
     public function create(Request $request)
     {
-        $items = Item::whereHas('brand')->get();
-
+        $items = Item::all();
+        
         $inventoryStates = InventoryState::getValues();
 
         $tradeTypes = TradeType::getValues();

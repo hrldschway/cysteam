@@ -124,7 +124,7 @@
                                     <span class="text-muted"> Category</span>
                                 </td>
                                 <td>
-                                    @if ($item->brand)
+                                    @if ($item->category)
                                         <a href="{{ route('categories.show', $item->category->id) }}">{{ $item->category->name }}</a>
                                     @endif
                                 </td>

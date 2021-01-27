@@ -20,6 +20,7 @@ class ItemRequest extends FormRequest
             'brand_id' => ['bail', 'nullable', 'exists:brands,id'],
             'section_id' => ['bail', 'nullable', 'exists:sections,id'],
             'name' => ['bail', 'required'],
+            'generic_name' => ['bail', 'nullable'],
             'effects' => ['bail', 'nullable'],
             'price' => ['bail', 'required', 'numeric'],
             'costing_method' => ['bail', 'required', new EnumValue(CostingMethod::class)],

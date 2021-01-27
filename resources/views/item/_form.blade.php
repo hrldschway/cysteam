@@ -54,7 +54,7 @@
 
 {{-- Section --}}
 <div class="form-group row">
-    <label for="section_id" class="col-md-4 col-form-label text-md-right">Brand:</label>
+    <label for="section_id" class="col-md-4 col-form-label text-md-right">Section:</label>
 
     <div class="col-md-6 d-inline">
         <select name="section_id" class="form-control jquery-select2-customer" id="section_id" data-placeholder="Select a section.">

@@ -5,7 +5,7 @@ namespace App\Http\Resources;
 use App\Http\Resources\MedicineResource;
 use Illuminate\Http\Resources\Json\ResourceCollection;
 
-class MedicineResourceCollection extends ResourceCollection
+class ItemResourceCollection extends ResourceCollection
 {
     /**
      * Transform the resource collection into an array.
@@ -15,6 +15,6 @@ class MedicineResourceCollection extends ResourceCollection
      */
     public function toArray($request)
     {
-        return MedicineResource::collection($this->collection);
+        return ItemResource::collection($this->collection);
     }
 }
