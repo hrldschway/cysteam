@@ -28,7 +28,6 @@ class Customer extends Model
         'tin',
         'mode_of_payment',
         'credit_limit',
-        'municipality_id'
     ];
 
     /**
@@ -225,7 +224,7 @@ class Customer extends Model
     }
 
     /**
-     * Get the images of medicine.
+     * Get the images of item.
      *
      * @return void
      */
@@ -235,7 +234,7 @@ class Customer extends Model
     }
 
     /**
-     * Get the thumbnails of medicine.
+     * Get the thumbnails of item.
      *
      * @return void
      */
@@ -253,17 +252,7 @@ class Customer extends Model
     {
         return $this->hasMany(Cart::class);
     }
-
-    /**
-     * Get the municipality of the customer.
-     *
-     * @return void
-     */
-    public function municipality()
-    {
-        return $this->belongsTo(Municipality::class);
-    }
-
+    
     /**
      * Get the collections of the customer.
      *

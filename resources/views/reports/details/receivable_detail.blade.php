@@ -131,7 +131,7 @@
                                 <table class="table table-responsive-md table-separate table-head-custom table-checkable dataTable no-footer dtr-inline">
                                     <thead>
                                         <tr>
-                                            <th style="width: 25%;">Medicine</th>
+                                            <th style="width: 25%;">Item</th>
                                             <th>Brand</th>
                                             <th>Quantity</th>
                                             <th>Price</th>
@@ -142,21 +142,21 @@
                                         @foreach($cart->cartItems()->paginate(15) as $cartItem)
                                             <tr>
                                                 <td style="width: 50%">
-                                                    @if($cartItem->medicine)
+                                                    @if($cartItem->item)
                                                         <div class="d-flex align-items-center">
-                                                            @if ($cartItem->medicine->thumbnails()->isNotEmpty())
-                                                                <img src="{{ Storage::url($cartItem->medicine->thumbnails()->first()->id . '/conversions/thumbnail/' . $cartItem->medicine->thumbnails()->first()->file_name) }}" class="img-thumbnail text-center"  style="height: 60px" alt="">
+                                                            @if ($cartItem->item->thumbnails()->isNotEmpty())
+                                                                <img src="{{ Storage::url($cartItem->item->thumbnails()->first()->id . '/conversions/thumbnail/' . $cartItem->item->thumbnails()->first()->file_name) }}" class="img-thumbnail text-center"  style="height: 60px" alt="">
                                                             @else
                                                                 <div class="symbol symbol-60 symbol-light-success">
                                                                     <div class="symbol-label font-size-h5">
-                                                                        {{ strToUpper(substr($cartItem->medicine->name, 0, 3)) }}
+                                                                        {{ strToUpper(substr($cartItem->item->name, 0, 3)) }}
                                                                     </div>
                                                                 </div>
                                                             @endif
 
                                                             <div class="ml-3">
                                                                 <span class="text-dark-75 line-height-md d-block pb-2">
-                                                                    {{ $cartItem->medicine->name }}
+                                                                    {{ $cartItem->item->name }}
                                                                 </span>
                                                             </div>
                                                         </div>
@@ -164,7 +164,7 @@
                                                         <div class="d-flex align-items-center">
                                                             <div class="ml-3">
                                                                 <span class="text-dark-75 line-height-md d-block pb-2">
-                                                                    No Medicine
+                                                                    No item
                                                                 </span>
                                                             </div>
                                                         </div>
@@ -173,10 +173,10 @@
 
                                                 <td style="width: 25%">
                                                     <div class="d-flex align-items-center">
-                                                        @if ($cartItem->medicine->brand)
+                                                        @if ($cartItem->item->brand)
                                                             <div class="ml-3">
                                                                 <span class="text-dark-75 line-height-sm d-block pb-2">
-                                                                    <a href="{{ route('brands.show', $cartItem->medicine->brand->id) }}">{{ $cartItem->medicine->brand->name }}</a>
+                                                                    <a href="{{ route('brands.show', $cartItem->item->brand->id) }}">{{ $cartItem->item->brand->name }}</a>
                                                                 </span>
                                                             </div>
                                                         @else

@@ -124,17 +124,6 @@
 
                             <tr>
                                 <td style="width: 25%;">
-                                    <span class="text-muted"> Municipality</span>
-                                </td>
-                                <td>
-                                    @if($customer->municipality)
-                                        <a href="{{ route('municipalities.show', $customer->municipality->id) }}">{{ $customer->municipality->name }}</a>
-                                    @endif
-                                </td>
-                            </tr>
-
-                            <tr>
-                                <td style="width: 25%;">
                                     <span class="text-muted"> Documents: </span>
                                 </td>
                                 <td>

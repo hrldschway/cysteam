@@ -4,7 +4,6 @@ namespace App\Http\Controllers;
 
 use App\Enums\ModeOfPayment;
 use App\Models\Customer;
-use App\Models\Municipality;
 use App\Models\PurchaseOrder;
 use App\Exports\CustomersExport;
 use App\Imports\CustomersImport;
@@ -41,11 +40,9 @@ class CustomerController extends Controller
     {
         $request->session()->keep(['from']);
 
-        $municipalities = Municipality::select('id', 'name')->orderBy('name')->get();
-
         $modes = ModeOfPayment::getValues();
 
-        return view('customer.create', compact('modes', 'municipalities'));
+        return view('customer.create', compact('modes'));
     }
 
     /**
@@ -87,11 +84,9 @@ class CustomerController extends Controller
      */
     public function edit(Customer $customer)
     {
-        $municipalities = Municipality::select('id', 'name')->orderBy('name')->get();
-
         $modes = ModeOfPayment::getValues();
 
-        return view('customer.edit', compact('customer', 'modes', 'municipalities'));
+        return view('customer.edit', compact('customer', 'modes'));
     }
 
     /**
@@ -172,7 +167,11 @@ class CustomerController extends Controller
     }
 
     /**
-     * Show the form for importing medicines.
+<<<<<<< HEAD
+     * Show the form for importing items.
+=======
+     * Show the form for importing customers.
+>>>>>>> 8483e65b3275fdc6abda1d26dd338af245e2e618
      *
      * @return void
      */

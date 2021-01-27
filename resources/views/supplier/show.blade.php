@@ -110,7 +110,7 @@
 <x-items-table 
     :items="$supplierItems" 
     :modelName="'SupplierItem'" 
-    :columns="['medicine:name', 'price', 'remarks']" 
+    :columns="['item:name', 'price', 'remarks']" 
     :header="['routeParameters' => [$supplier->id]]"
     :actionLinks="['edit', 'destroy']"
     :actionLinkParameters="[$supplier->id]"

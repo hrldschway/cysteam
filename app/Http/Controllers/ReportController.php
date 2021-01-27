@@ -120,9 +120,9 @@ class ReportController extends Controller
     {
         $filter = $request->filter;
 
-        $totalCartItems = CartItem::whereHas('medicine')->filterByDate($filter)->get();
+        $totalCartItems = CartItem::whereHas('item')->filterByDate($filter)->get();
 
-        $totalMedicineCount = $totalCartItems->unique('medicine_id')->count();
+        $totalItemCount = $totalCartItems->unique('item_id')->count();
 
         $totalQuantityCount = $totalCartItems->sum('quantity');
 
@@ -134,14 +134,14 @@ class ReportController extends Controller
                 $query->where('quantity', $request->searchQuery)
                     ->orWhereHas('cart', function ($query) use ($request) {
                         $query->where('reference_number', $request->searchQuery);
-                    })->orWhereHas('medicine', function ($query) use ($request) {
+                    })->orWhereHas('item', function ($query) use ($request) {
                         $query->where('name', 'LIKE', '%' . $request->searchQuery . '%');
                     });
             })->filterByDate($filter)->orderByDesc('created_at')->paginate(15);
 
         $items->appends(['filter' => $request->filter, 'searchQuery' => $request->searchQuery]);
 
-        return view('reports.sales_by_item', compact('totalMedicineCount', 'totalQuantityCount', 'totalCostOfSaleCount', 'totalGrossProfit', 'items', 'filter'));
+        return view('reports.sales_by_item', compact('totalItemCount', 'totalQuantityCount', 'totalCostOfSaleCount', 'totalGrossProfit', 'items', 'filter'));
     }
 
     /**
@@ -237,7 +237,7 @@ class ReportController extends Controller
         $filter = $request->filter;
 
         $labels = Label::where('name', 'LIKE', '%' . $request->searchLabel . '%')
-            ->whereHas('medicines.cartItems')
+            ->whereHas('items.cartItems')
             ->filterByDate($filter)->paginate(15);
 
         return view('reports.sales_by_label', compact('labels', 'filter'));
@@ -253,9 +253,9 @@ class ReportController extends Controller
     {
         $filter = $request->filter;
 
-        $medicines = $label->medicines()->whereHas('cartItems')->where('name', 'LIKE', '%' . $request->searchMedicine . '%')->paginate(15);
+        $items = $label->items()->whereHas('cartItems')->where('name', 'LIKE', '%' . $request->searchItem . '%')->paginate(15);
 
-        return view('reports.details.sales_by_label_details', compact('filter', 'label', 'medicines'));
+        return view('reports.details.sales_by_label_details', compact('filter', 'label', 'items'));
     }
 
     /**

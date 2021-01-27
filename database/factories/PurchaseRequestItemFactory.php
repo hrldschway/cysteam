@@ -2,7 +2,7 @@
 
 namespace Database\Factories;
 
-use App\Models\Medicine;
+use App\Models\Item;
 use App\Models\PurchaseRequest;
 use App\Models\PurchaseRequestItem;
 use App\Models\Supplier;
@@ -26,7 +26,7 @@ class PurchaseRequestItemFactory extends Factory
     {
         return [
             'purchase_request_id' => PurchaseRequest::all()->random()->id,
-            'medicine_id' => Medicine::all()->random()->id,
+            'item_id' => Item::all()->random()->id,
             'supplier_id' => Supplier::all()->random()->id,
             'quantity' => $this->faker->randomNumber(3, false),
             'price' => $this->faker->numberBetween(1000, 100000)

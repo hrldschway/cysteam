@@ -1,10 +1,11 @@
 <?php
 
 namespace App\Models;
-use Optix\Media\Models\Media as BaseMedia;
 
+use Optix\Media\Models\Media as BaseMedia;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\Storage;
 
 class Media extends Model
 {
@@ -14,38 +15,17 @@ class Media extends Model
         'name', 'file_name', 'disk', 'mime_type', 'size',
     ];
 
-    public function waybills()
+    protected $appends = [
+        'imageUrl', 'thumbnailUrl'
+    ];
+
+    public function getImageUrlAttribute()
     {
-        return $this->morphToMany(Waybill::class, 'mediable');
+        return '/storage//' . $this->id . '/' . $this->file_name;
     }
 
-    public function customers()
+    public function getThumbnailUrlAttribute()
     {
-        return $this->morphToMany(Customer::class, 'mediable');
-    }
-    
-    public function medicines()
-    {
-        return $this->morphToMany(Medicine::class, 'mediable');
-    }
-
-    public function suppliers()
-    {
-        return $this->morphToMany(Supplier::class, 'mediable');
-    }
-    
-    public function shelves()
-    {
-        return $this->morphToMany(Shelve::class, 'mediable');
-    }
-
-    public function expenses()
-    {
-        return $this->morphToMany(Expense::class, 'mediable');
-    }
-
-    public function carts()
-    {
-        return $this->morphToMany(Cart::class, 'mediable');
+        return '/storage//' . $this->id . '/conversions/thumbnail/' . $this->file_name;
     }
 }

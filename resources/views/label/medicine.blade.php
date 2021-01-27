@@ -1,9 +1,9 @@
 @extends('layouts.admin')
 
-@section('title', 'Attach Medicine to Label')
+@section('title', 'Attach Item to Label')
 
 @section('content')
 
-<x-attach-form :items="$medicines" :parentModel="$label" :modelName="'Medicine'" :attachMode="'multiple'" :routeName="'labels.attachMedicineStore'" :routeParameters="$label->id"/>
+<x-attach-form :items="$items" :parentModel="$label" :modelName="'Item'" :attachMode="'multiple'" :routeName="'labels.attachItemStore'" :routeParameters="$label->id"/>
 
 @endsection

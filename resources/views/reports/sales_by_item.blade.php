@@ -31,8 +31,8 @@
             <!--begin::Body-->
             <div class="card-body">
                 <i class="fas fa-users icon-xl text-warning"></i>
-                <span class="card-title font-weight-bolder text-dark-75 font-size-h2 mb-0 mt-6 d-block">{{ $totalMedicineCount }}</span>
-                <span class="font-weight-bold text-muted  font-size-sm">@if($totalMedicineCount > 1) Medicines @else Medicine @endif</span>
+                <span class="card-title font-weight-bolder text-dark-75 font-size-h2 mb-0 mt-6 d-block">{{ $totalItemCount }}</span>
+                <span class="font-weight-bold text-muted  font-size-sm">@if($totalItemCount > 1) Items @else Item @endif</span>
             </div>
             <!--end::Body-->
         </div>
@@ -118,7 +118,7 @@
                         <table class="table table-separate table-head-custom table-checkable dataTable no-footer dtr-inline" id="kt_datatable">
                             <thead>
                                 <tr>
-                                    <th style="width: 25%;">Medicine</th>
+                                    <th style="width: 25%;">Item</th>
                                     <th>Brand</th>
                                     <th>Item Price</th>
                                     <th>Receipt Number</th>
@@ -133,19 +133,19 @@
                                     <tr>
                                         <td>
                                             <div class="d-flex align-items-center">
-                                                @if ($item->medicine->thumbnails()->isNotEmpty())
-                                                    <img src="{{ Storage::url($item->medicine->thumbnails()->first()->id . '/conversions/thumbnail/' . $item->medicine->thumbnails()->first()->file_name) }}" class="img-thumbnail text-center"  style="height: 60px" alt="{{ $item->medicine->name }} image.">
+                                                @if ($item->item->thumbnails()->isNotEmpty())
+                                                    <img src="{{ Storage::url($item->item->thumbnails()->first()->id . '/conversions/thumbnail/' . $item->item->thumbnails()->first()->file_name) }}" class="img-thumbnail text-center"  style="height: 60px" alt="{{ $item->item->name }} image.">
                                                 @else
                                                     <div class="symbol symbol-60 symbol-light-success">
                                                         <div class="symbol-label font-size-h5">
-                                                            {{ strToUpper(substr($item->medicine->name, 0, 3)) }}
+                                                            {{ strToUpper(substr($item->item->name, 0, 3)) }}
                                                         </div>
                                                     </div>
                                                 @endif
 
                                                 <div class="ml-3">
                                                     <span class="text-dark-75 line-height-md d-block pb-2">
-                                                        <a href="{{ route('medicines.show', $item->medicine->id) }}">{{ $item->medicine->name }}</a>
+                                                        <a href="{{ route('items.show', $item->item->id) }}">{{ $item->item->name }}</a>
                                                     </span>
                                                 </div>
                                             </div>
@@ -153,10 +153,10 @@
 
                                         <td>
                                             <div class="d-flex align-items-center">
-                                                @if ($item->medicine->brand)
+                                                @if ($item->item->brand)
                                                     <div class="ml-3">
                                                         <span class="text-dark-75 line-height-sm d-block pb-2">
-                                                            <a href="{{ route('brands.show', $item->medicine->brand->id) }}">{{ $item->medicine->brand->name }}</a>
+                                                            <a href="{{ route('brands.show', $item->item->brand->id) }}">{{ $item->item->brand->name }}</a>
                                                         </span>
                                                     </div>
                                                 @else
@@ -175,7 +175,7 @@
                                             <div class="d-flex align-items-center">
                                                 <div class="ml-3">
                                                     <span class="text-dark-75 line-height-sm d-block pb-2">
-                                                        {{ $item->medicine->item_price }}
+                                                        {{ $item->item->price }}
                                                     </span>
                                                 </div>
                                             </div>

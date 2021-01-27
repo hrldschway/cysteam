@@ -113,7 +113,7 @@ class Waybill extends Model
     }
 
     /**
-     * Get the images of medicine.
+     * Get the images of item.
      *
      * @return void
      */
@@ -123,7 +123,7 @@ class Waybill extends Model
     }
 
     /**
-     * Get the thumbnails of medicine.
+     * Get the thumbnails of item.
      *
      * @return void
      */

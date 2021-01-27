@@ -52,6 +52,6 @@
 </div>
 <!--end::Card-->
 
-<x-items-table :items="$medicines" :modelName="'Medicine'" :columns="['name']" :header="['routeText' => 'Attach Medicine', 'routeName' => 'labels.attachMedicineForm', 'routeParameters' => $label->id]" :actionLinks="['show', 'destroy']" :detachParameters="[$label->id]" />
+<x-items-table :items="$items" :modelName="'Item'" :columns="['name']" :header="['routeText' => 'Attach Item', 'routeName' => 'labels.attachItemForm', 'routeParameters' => $label->id]" :actionLinks="['show', 'destroy']" :detachParameters="[$label->id]" />
 
 @endsection

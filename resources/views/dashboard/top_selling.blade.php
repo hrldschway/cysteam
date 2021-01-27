@@ -2,7 +2,7 @@
 <div class="card card-custom gutter-b card-stretch">
     <!--begin::Header-->
     <div class="card-header border-0 pt-5">
-        <h3 class="card-title font-weight-bolder ">Top Selling Medicine</h3>
+        <h3 class="card-title font-weight-bolder ">Top Selling Item</h3>
     </div>
     <!--end::Header-->
     <!--begin::Body-->

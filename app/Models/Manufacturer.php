@@ -19,19 +19,19 @@ class Manufacturer extends Model
     ];
 
     /**
-     * The medicines that belong to the manufacturer.
+     * The items that belong to the manufacturer.
      *
      * @return void
      */
-    public function medicines($searchQuery = '')
+    public function items($searchQuery = '')
     {
-        return $this->belongsToMany(Medicine::class)
+        return $this->belongsToMany(Item::class)
                     ->withTimestamps()
                     ->where(function ($query) use ($searchQuery) {
                         $query->where('name', 'LIKE', '%' . $searchQuery . '%')
                             ->orWhere('generic_name', 'LIKE', '%' . $searchQuery . '%')
                             ->orWhere('effects', 'LIKE', '%' . $searchQuery . '%')
-                            ->orWhere('item_price', 'LIKE', '%' . $searchQuery . '%');
+                            ->orWhere('price', 'LIKE', '%' . $searchQuery . '%');
                     });
     }
 

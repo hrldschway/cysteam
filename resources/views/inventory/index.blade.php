@@ -17,10 +17,10 @@
 {{-- Items Table --}}
 <x-items-table 
     :items="$inventories" 
-    :columns="['medicine:name', 'brand:name', 'quantity']" 
+    :columns="['item:name', 'brand:name', 'quantity']" 
     :actionLinks="['show']" 
-    :showRouteName="'inventories.medicine'" 
-    :showRouteParameters="['findColumns' => ['medicine_id', 'medicine:name']]"/>
+    :showRouteName="'inventories.item'" 
+    :showRouteParameters="['findColumns' => ['item_id', 'item:name']]"/>
 {{-- Items Table --}}
 
 @endsection

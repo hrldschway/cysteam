@@ -2,7 +2,7 @@
 
 namespace App\Console\Commands;
 
-use App\Models\Medicine;
+use App\Models\Item;
 use App\Models\User;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\Mail;
@@ -42,11 +42,11 @@ class LowStocksMonitoring extends Command
     public function handle()
     {
         if (!empty(env('EMAIL_NOTIFIABLES'))) {
-            $medicines = Medicine::all();
+            $items = Item::all();
 
             $emails = explode("|", env('EMAIL_NOTIFIABLES'));
             foreach ($emails as $email) {
-                Mail::to($email)->send(new LowStock($medicines));
+                Mail::to($email)->send(new LowStock($items));
             }
         }
         

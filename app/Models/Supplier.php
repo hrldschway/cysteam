@@ -52,20 +52,20 @@ class Supplier extends Model
                     ->where(function($query) use ($searchQuery) {
                         $query->where('price', 'LIKE', '%' . $searchQuery . '%')
                             ->orWhere('remarks', 'LIKE', '%' . $searchQuery . '%')
-                            ->orWhereHas('medicine', function($query) use($searchQuery) {
+                            ->orWhereHas('item', function($query) use($searchQuery) {
                                 $query->where('name', 'LIKE', '%' . $searchQuery . '%');
                             });
                     });
     }
 
     /**
-     * The medicines that belongs to supplier.
+     * The items that belongs to supplier.
      *
      * @return void
      */
-    public function medicines()
+    public function items()
     {
-        return $this->belongsToMany(Medicine::class)->withTimestamps();
+        return $this->belongsToMany(Item::class)->withTimestamps();
     }
 
     /**
@@ -89,7 +89,7 @@ class Supplier extends Model
     }
 
     /**
-     * Get the images of medicine.
+     * Get the images of item.
      *
      * @return void
      */
@@ -99,7 +99,7 @@ class Supplier extends Model
     }
 
     /**
-     * Get the thumbnails of medicine.
+     * Get the thumbnails of item.
      *
      * @return void
      */

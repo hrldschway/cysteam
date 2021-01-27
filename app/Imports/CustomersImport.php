@@ -15,10 +15,10 @@ class CustomersImport implements ToModel, WithHeadingRow, WithValidation
     use Importable;
 
     /**
-     * Instantiate the Medicine model with the current row or excel file.
+     * Instantiate the Item model with the current row or excel file.
      *
      * @param  array  $row
-     * @return \App\Models\Medicine  $medicine
+     * @return \App\Models\Item  $item
      */
     public function model(array $row)
     {

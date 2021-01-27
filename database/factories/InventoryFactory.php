@@ -5,7 +5,7 @@ namespace Database\Factories;
 use App\Enums\InventoryState;
 use App\Enums\TradeType;
 use App\Models\Inventory;
-use App\Models\Medicine;
+use App\Models\Item;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
@@ -29,7 +29,7 @@ class InventoryFactory extends Factory
         $states = array_values(InventoryState::asArray());
 
         return [
-            'medicine_id' => Medicine::all()->random()->id,
+            'item_id' => Item::all()->random()->id,
             'user_id' => User::all()->random()->id,
             'purchase_price' => $this->faker->numberBetween(1, 19),
             'quantity' => $this->faker->numberBetween(5, 100),

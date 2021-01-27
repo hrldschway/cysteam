@@ -81,13 +81,13 @@
                                         <ul>
                                             <li>
                                                 <span class="font-weight-boldest">
-                                                    {{ $cartItem->medicine->name }}
+                                                    {{ $cartItem->item->name }}
                                                 </span>
                                             </li>
                                             <li class="opacity-70 mb-2">
                                                 <div>
-                                                    @if ($cartItem->medicine->brand)
-                                                        Brand: {{ $cartItem->medicine->brand->name }} |
+                                                    @if ($cartItem->item->brand)
+                                                        Brand: {{ $cartItem->item->brand->name }} |
                                                     @endif
                                                     @foreach ($cartItem->inventories as $inventory)
                                                         @if ($inventory->pivot->quantity != 0)

@@ -130,7 +130,7 @@ class Cart extends Model
         return $this->hasMany(CartItem::class)
                     ->where(function($query) use($searchQuery) {
                         $query->where('quantity', 'LIKE' . '%' . $searchQuery . '%')
-                            ->orWhereHas('medicine', function($query) use($searchQuery) {
+                            ->orWhereHas('item', function($query) use($searchQuery) {
                                 $query->where('name', 'LIKE', '%' . $searchQuery . '%');
                             });
                     });
@@ -198,7 +198,7 @@ class Cart extends Model
     }
 
     /**
-     * Get the images of medicine.
+     * Get the images of item.
      *
      * @return void
      */
@@ -208,7 +208,7 @@ class Cart extends Model
     }
 
     /**
-     * Get the thumbnails of medicine.
+     * Get the thumbnails of item.
      *
      * @return void
      */

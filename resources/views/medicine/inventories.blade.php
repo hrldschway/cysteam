@@ -4,7 +4,7 @@
             <h3 class="card-label">Inventories</h3>
         </div>
         <div class="card-toolbar">
-            <a href="{{ route('inventories.create', [Session::flash('from', request()->route()->getName()), Session::flash('fromModelId', $medicine->id)]) }}" class="btn btn-primary font-weight-bolder">
+            <a href="{{ route('inventories.create', [Session::flash('from', request()->route()->getName()), Session::flash('fromModelId', $item->id)]) }}" class="btn btn-primary font-weight-bolder">
                 <i class="icon-xl la la-plus" text-success mr-5></i> Add Inventory
             </a>
         </div>
@@ -35,7 +35,7 @@
                         <table class="table table-responsive-md table-separate table-head-custom table-checkable dataTable no-footer dtr-inline">
                             <thead>
                                 <tr>
-                                    <th>Medicine</th>
+                                    <th>Item</th>
                                     <th>Purchase Price</th>
                                     <th>Quantity</th>
                                     <th>Trade Type</th>
@@ -51,18 +51,18 @@
                                     <tr>
                                         <td>
                                             <div class="d-flex align-items-center">
-                                                @if ($medicine->thumbnails()->isNotEmpty())
-                                                    <img src="{{ Storage::url('/' . $medicine->thumbnails()->first()->id . '/conversions/thumbnail/' . $medicine->thumbnails()->first()->file_name) }}" class="img-thumbnail text-center" style="height: 50px" alt="{{ $medicine->name }} photo.">
+                                                @if ($item->thumbnails()->isNotEmpty())
+                                                    <img src="{{ Storage::url('/' . $item->thumbnails()->first()->id . '/conversions/thumbnail/' . $item->thumbnails()->first()->file_name) }}" class="img-thumbnail text-center" style="height: 50px" alt="{{ $item->name }} photo.">
                                                 @else
                                                     <div class="symbol symbol-50 symbol-light-success">
                                                         <div class="symbol-label font-size-h5">
-                                                            {{ strToUpper(substr($medicine->name, 0, 3)) }}
+                                                            {{ strToUpper(substr($item->name, 0, 3)) }}
                                                         </div>
                                                     </div>
                                                 @endif
                                                 <div class="ml-3">
                                                     <span class="text-dark-75 line-height-sm d-block pb-2">
-                                                        {{ $medicine->name }}
+                                                        {{ $item->name }}
                                                     </span>
                                                 </div>
                                             </div>
