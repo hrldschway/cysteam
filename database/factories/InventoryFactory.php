@@ -5,7 +5,7 @@ namespace Database\Factories;
 use App\Enums\InventoryState;
 use App\Enums\TradeType;
 use App\Models\Inventory;
-use App\Models\Medicine;
+use App\Models\Item;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
