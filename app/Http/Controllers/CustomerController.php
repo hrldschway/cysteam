@@ -8,6 +8,7 @@ use App\Models\PurchaseOrder;
 use App\Exports\CustomersExport;
 use App\Imports\CustomersImport;
 use App\Http\Requests\CustomerRequest;
+use App\Models\SubInventory;
 use App\Traits\AttachTrait;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
@@ -42,7 +43,9 @@ class CustomerController extends Controller
 
         $modes = ModeOfPayment::getValues();
 
-        return view('customer.create', compact('modes'));
+        $subInventories = SubInventory::whereDoesntHave('customer')->get();
+
+        return view('customer.create', compact('modes', 'subInventories'));
     }
 
     /**
@@ -86,7 +89,9 @@ class CustomerController extends Controller
     {
         $modes = ModeOfPayment::getValues();
 
-        return view('customer.edit', compact('customer', 'modes'));
+        $subInventories = SubInventory::whereDoesntHave('customer')->get();
+
+        return view('customer.edit', compact('customer', 'modes', 'subInventories'));
     }
 
     /**
@@ -167,11 +172,7 @@ class CustomerController extends Controller
     }
 
     /**
-<<<<<<< HEAD
-     * Show the form for importing items.
-=======
      * Show the form for importing customers.
->>>>>>> 8483e65b3275fdc6abda1d26dd338af245e2e618
      *
      * @return void
      */

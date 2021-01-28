@@ -126,7 +126,7 @@
                 {{-- Collection --}}
 
                 {{-- Inventory --}}
-                <li class="menu-item menu-item-submenu @route('truckings.*') menu-item-active menu-item-open @endroute @route('inventories.*') menu-item-active menu-item-open @endroute" aria-haspopup="true" data-menu-toggle="hover">
+                <li class="menu-item menu-item-submenu @route(['truckings.*', 'subInventories.*', 'inventories.*']) menu-item-active menu-item-open @endroute" aria-haspopup="true" data-menu-toggle="hover">
                     <a href="javascript:;" class="menu-link menu-toggle">
                         <span class="menu-text">Inventory</span>
                         <i class="menu-arrow"></i>
@@ -143,7 +143,7 @@
                                 </a>
                             </li>
 
-                            <li class="menu-item menu-item-submenu @route('inventories.*') menu-item-active @endroute" aria-haspopup="true" data-menu-toggle="hover">
+                            <li class="menu-item menu-item-submenu @route('inventories.create') menu-item-active @endroute" aria-haspopup="true" data-menu-toggle="hover">
                                 <a href="{{ route('inventories.create') }}" class="menu-link menu-toggle">
                                     <i class="menu-bullet menu-bullet-line">
                                         <span></span>
@@ -171,6 +171,17 @@
                                 </a>
                             </li>
                             {{-- Trucking --}}
+
+                            {{-- Subinventory --}}
+                            <li class="menu-item menu-item-submenu @route('subInventories.*') menu-item-active @endroute" aria-haspopup="true" data-menu-toggle="hover">
+                                <a href="{{ route('subInventories.index') }}" class="menu-link menu-toggle">
+                                    <i class="menu-bullet menu-bullet-line">
+                                        <span></span>
+                                    </i>
+                                    <span class="menu-text">Subinventory</span>
+                                </a>
+                            </li>
+                            {{-- Subinventory --}}
                         </ul>
                     </div>
                 </li>

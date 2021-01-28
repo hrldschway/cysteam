@@ -25,6 +25,7 @@ class CustomerRequest extends FormRequest
             'tin' => ['bail', 'required'],
             'mode_of_payment' => ['bail', 'required'],
             'credit_limit' => ['bail', 'nullable', 'numeric'],
+            'sub_inventory_id' => ['nullable', 'exists:sub_inventories,id']
         ];
     }
 
