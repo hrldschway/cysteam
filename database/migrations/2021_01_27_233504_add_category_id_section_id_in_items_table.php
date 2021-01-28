@@ -14,7 +14,7 @@ class AddCategoryIdSectionIdInItemsTable extends Migration
     public function up()
     {
         Schema::table('items', function (Blueprint $table) {
-            $table->unsignedBigInteger('section_id')->after('reorder_point')->nullable();
+            $table->unsignedBigInteger('section_id')->after('brand_id')->nullable();
             $table->unsignedBigInteger('category_id')->after('section_id')->nullable();
 
             $table->foreign('section_id')->references('id')->on('sections')->onDelete('cascade');

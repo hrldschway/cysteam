@@ -6,7 +6,7 @@
         <select name="category_id" class="form-control jquery-select2-customer" id="category_id" data-placeholder="Select a category.">
             <option value="" name="category_id">No Selected Category</option>
             @forelse ($categories as $category)
-                <option value="{{ $category->id }}" {{ isset($item) && $item->category_id == $category->id ? 'selected' : null }}>
+                <option value="{{ $category->id }}" {{ isset($item) && $item->category_id == $category->id ? 'selected' : null }} @if(session('categoryId') && session('categoryId') == $category->id) selected @endif>
                     {{ ucwords($category->name) }}
                 </option>
             @endforeach
@@ -25,33 +25,6 @@
 </div>
 {{-- Category --}}
 
-{{-- Brand --}}
-<div class="form-group row">
-    <label for="brand_id" class="col-md-4 col-form-label text-md-right">Brand:</label>
-
-    <div class="col-md-6 d-inline">
-        <select name="brand_id" class="form-control jquery-select2-customer" id="brand_id" data-placeholder="Select a brand.">
-            <option value="" name="brand_id">No Selected Brand</option>
-            @forelse ($brands as $brand)
-                <option value="{{ $brand->id }}" {{ isset($item) && $item->brand_id == $brand->id ? 'selected' : null }}>
-                    {{ ucwords($brand->name) }}
-                </option>
-            @endforeach
-        </select>
-
-        @error('brand_id')
-            <span class="invalid-feedback" role="alert">
-                <strong>{{ $message }}</strong>
-            </span>
-        @enderror
-    </div>
-
-    <a href="{{ route('brands.create', ['from' => url()->current()]) }}" class="btn-sm btn-light font-weight-bolder">
-        <i class="icon-xl la la-plus"></i>
-    </a>
-</div>
-{{-- Brand --}}
-
 {{-- Section --}}
 <div class="form-group row">
     <label for="section_id" class="col-md-4 col-form-label text-md-right">Section:</label>
@@ -60,7 +33,7 @@
         <select name="section_id" class="form-control jquery-select2-customer" id="section_id" data-placeholder="Select a section.">
             <option value="" name="section_id">No Selected Section</option>
             @forelse ($sections as $section)
-                <option value="{{ $section->id }}" {{ isset($item) && $item->section_id == $section->id ? 'selected' : null }}>
+                <option value="{{ $section->id }}" {{ isset($item) && $item->section_id == $section->id ? 'selected' : null }} @if(session('sectionId') && session('sectionId') == $section->id) selected @endif>
                     {{ ucwords($section->name) }}
                 </option>
             @endforeach

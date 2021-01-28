@@ -45,7 +45,7 @@ class BrandController extends Controller
         $brand->save();
 
         if($request->from) {
-            return redirect($request->from)->with(['active' => $brand->id, 'status' => 'Brand was added!']);
+            return redirect($request->from)->with(['brandId' => $brand->id, 'status' => 'Brand was added!']);
         }
 
         return redirect()->route('brands.index')->withStatus('Brand was added!');

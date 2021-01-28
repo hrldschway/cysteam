@@ -4,7 +4,8 @@ namespace App\Imports;
 
 use App\Enums\CostingMethod;
 use App\Models\Item;
-use App\Models\Brand;
+use App\Models\Category;
+use App\Models\Section;
 use BenSampo\Enum\Rules\EnumValue;
 use Maatwebsite\Excel\Concerns\Importable;
 use Maatwebsite\Excel\Concerns\ToModel;
@@ -23,21 +24,47 @@ class ItemsImport implements ToModel, WithHeadingRow, WithValidation
      */
     public function model(array $row)
     {
-        $item = Item::find($row['id']);
+        $category = Category::where('name', $row['category_name'])->first();
+        $section = Section::where('name', $row['section_name'])->first();
 
-        $brand = Brand::where('name', $row['brand'])->first();
-
-        if($brand) {
-            $row['brand'] = $brand->id;
+        if($category) {
+            $row['category'] = $category->id;
         } else {
-            $brand = new Brand(['name' => $row['brand']]);
-            $brand->save();
-            $row['brand'] = $brand->id;
+            $category = new Category(['name' => $row['category_name']]);
+            $category->save();
+            $row['category'] = $category->id;
+        }
+        
+        if($section) {
+            $row['section'] = $section->id;
+        } else {
+            $section = new Section(['name' => $row['section_name']]);
+            $section->save();
+            $row['section'] = $section->id;
         }
 
-        return $item
-            ? $item->fill(array_merge($row, ['brand_id' => $row['brand']]))
-            : new Item(array_merge($row, ['brand_id' => $row['brand']]));
+        if(array_key_exists('id', $row) && $row['id']) {
+            $item = Item::find($row['id']);
+        }
+
+        if(isset($item)) {
+            $item->category_id = $row['category'];
+            $item->section_id = $row['section'];
+            $item->name = $row['item_name'];
+            $item->price = $row['item_price'];
+            $item->costing_method = $row['item_costing_method_fifolifo'];
+            $item->reorder_point = $row['item_re_order_point'];
+        } else {
+            $item = new Item();
+            $item->category_id = $row['category'];
+            $item->section_id = $row['section'];
+            $item->name = $row['item_name'];
+            $item->price = $row['item_price'];
+            $item->costing_method = $row['item_costing_method_fifolifo'];
+            $item->reorder_point = $row['item_re_order_point'];
+        }
+
+        return $item;
     }
 
     /**
@@ -48,14 +75,12 @@ class ItemsImport implements ToModel, WithHeadingRow, WithValidation
     public function rules(): array
     {
         return [
-            '*.id' => ['bail', 'nullable', 'exists:items,id'],
-            '*.name' => ['bail', 'required'],
-            '*.generic_name' => ['bail', 'required'],
-            '*.effects' => ['bail', 'nullable'],
-            '*.price' => ['bail', 'required', 'numeric'],
-            '*.costing_method' => ['bail', 'required', new EnumValue(CostingMethod::class)],
-            '*.is_prescribed' => ['bail', 'nullable'],
-            '*.reorder_point' => ['bail', 'nullable', 'numeric']
+            '*.item_name' => ['bail', 'required'],
+            '*.item_price' => ['bail', 'required', 'numeric'],
+            '*.item_costing_method_fifolifo' => ['bail', 'required', new EnumValue(CostingMethod::class)],
+            '*.item_re_order_point' => ['bail', 'nullable', 'numeric'],
+            '*.category_name' => ['bail', 'nullable'],
+            '*.section_name' => ['bail', 'nullable'],
         ];
     }
 }

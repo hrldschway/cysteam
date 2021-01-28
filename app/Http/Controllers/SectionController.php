@@ -42,7 +42,7 @@ class SectionController extends Controller
         $section->save();
 
         if($request->from) {
-            return redirect($request->from)->with(['active' => $section->id, 'status' => 'Section was created.']);
+            return redirect($request->from)->with(['sectionId' => $section->id, 'status' => 'Section was created.']);
         }
 
         return redirect()->route('sections.index')->withStatus('Section was created.');

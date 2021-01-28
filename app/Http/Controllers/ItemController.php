@@ -17,7 +17,6 @@ use App\Traits\AttachTrait;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
 
-
 class ItemController extends Controller
 {
     use AttachTrait;

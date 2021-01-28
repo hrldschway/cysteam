@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers;
 
+use App\Exports\InventoriesExport;
+use App\Imports\InventoriesImport;
 use App\Models\Inventory;
 use App\Models\Lot;
 use App\Models\Item;
@@ -13,6 +15,7 @@ use App\Http\Requests\InventoryRequest;
 use App\Models\Warehouse;
 use App\Traits\AttachTrait;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Validator;
 
 class InventoryController extends Controller
 {
@@ -357,5 +360,25 @@ class InventoryController extends Controller
         $item->inventories;
 
         return view('inventory.valuation_details', compact('item'));
+    }
+
+    public function export() {
+        return new InventoriesExport();
+    }
+
+    public function importForm() {
+        return view('inventory.import');
+    }
+
+    public function import(Request $request) {
+        Validator::make(
+            $request->all(),
+            ['file' => ['bail', 'required', 'mimes:xlsx']],
+            ['file.mimes' => 'Please upload an excel file.']
+            )->validate();
+            
+        (new InventoriesImport)->import($request->file('file'));
+            
+        return redirect()->route('inventories.index')->withStatus('Inventories was imported.');
     }
 }

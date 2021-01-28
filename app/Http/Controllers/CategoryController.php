@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Category;
 use App\Http\Requests\CategoryRequest;
 use Illuminate\Http\Request;
+use Illuminate\Support\Str;
 
 class CategoryController extends Controller
 {
@@ -19,6 +20,7 @@ class CategoryController extends Controller
 
     public function create()
     {
+        dd(Str::slug('Item Name'));
         return view('category.create');
     }
 
@@ -28,7 +30,7 @@ class CategoryController extends Controller
         $category->save();
 
         if($request->from) {
-            return redirect($request->from)->with(['active' => $category->id, 'status' => 'Category was added!']);
+            return redirect($request->from)->with(['categoryId' => $category->id, 'status' => 'Category was added!']);
         }
 
         return redirect()->route('categories.show', $category->id)->withStatus('Category was added!');
