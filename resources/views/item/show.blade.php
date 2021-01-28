@@ -124,8 +124,10 @@
                                     <span class="text-muted"> Category</span>
                                 </td>
                                 <td>
-                                    @if ($item->category)
+                                    @if ($item->category && is_object($item->category))
                                         <a href="{{ route('categories.show', $item->category->id) }}">{{ $item->category->name }}</a>
+                                    @else
+                                        <span>{{ $item->category }}</span>
                                     @endif
                                 </td>
                             </tr>
@@ -148,7 +150,6 @@
                                 <td>
                                     <a href="{{ route('medias.show', ['items', $item->id]) }}" class="btn-link"> View Supporting Documents </a>
                                 </td>
-                            </tr>
                             </tr>
                         </tbody>
 
