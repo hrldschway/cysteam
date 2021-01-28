@@ -19604,13 +19604,14 @@ function addCutomer(attach) {
   }
 
   $.ajax({
-    url: '/cart/' + $('.jquery-cart-id').val() + '/customer/' + $('.jquery-select2-customer').val(),
+    url: '/cart/' + $('.jquery-cart-id').val() + '/customer',
     type: 'POST',
     data: {
+      customer: $('.jquery-select2-customer').val(),
       attach: attach
     },
-    success: function success() {
-      toastr.success("Customer has been attached to this basket.");
+    success: function success(data) {
+      toastr.success(data);
     },
     error: function error(_error4) {
       toastr.remove();
@@ -19740,11 +19741,11 @@ function deliveryCharge() {
 /*! no static exports found */
 /***/ (function(module, exports, __webpack_require__) {
 
-__webpack_require__(/*! /Users/cyrusjayson/Documents/Apps/sprinty-coders/hardware/hardware-system/resources/js/app.js */"./resources/js/app.js");
-__webpack_require__(/*! /Users/cyrusjayson/Documents/Apps/sprinty-coders/hardware/hardware-system/resources/js/cart.js */"./resources/js/cart.js");
-__webpack_require__(/*! /Users/cyrusjayson/Documents/Apps/sprinty-coders/hardware/hardware-system/resources/sass/app.scss */"./resources/sass/app.scss");
-__webpack_require__(/*! /Users/cyrusjayson/Documents/Apps/sprinty-coders/hardware/hardware-system/resources/sass/main.scss */"./resources/sass/main.scss");
-module.exports = __webpack_require__(/*! /Users/cyrusjayson/Documents/Apps/sprinty-coders/hardware/hardware-system/resources/css/app.css */"./resources/css/app.css");
+__webpack_require__(/*! C:\Users\Raulito Borreros\Desktop\sprinty\hardware-system\resources\js\app.js */"./resources/js/app.js");
+__webpack_require__(/*! C:\Users\Raulito Borreros\Desktop\sprinty\hardware-system\resources\js\cart.js */"./resources/js/cart.js");
+__webpack_require__(/*! C:\Users\Raulito Borreros\Desktop\sprinty\hardware-system\resources\sass\app.scss */"./resources/sass/app.scss");
+__webpack_require__(/*! C:\Users\Raulito Borreros\Desktop\sprinty\hardware-system\resources\sass\main.scss */"./resources/sass/main.scss");
+module.exports = __webpack_require__(/*! C:\Users\Raulito Borreros\Desktop\sprinty\hardware-system\resources\css\app.css */"./resources/css/app.css");
 
 
 /***/ })
