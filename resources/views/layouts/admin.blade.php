@@ -44,7 +44,7 @@
         }
     </style>
 
-    <link rel="shortcut icon" href="{{ asset('images/logo/a26/faviconbluef.png') }}" />
+    <link rel="shortcut icon" href="{{ env("COMPANY_ICON") }}" />
 
     <script src="{{ asset('js/jquery-3.5.1.min.js') }}"></script>
     <script src="{{ asset('js/app.js') }}"></script>
