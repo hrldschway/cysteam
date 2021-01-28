@@ -38,15 +38,13 @@ class ItemsExport implements FromQuery, Responsable, WithHeadings, WithMapping
     public function headings(): array
     {
         return [
-            'id',
-            'brand',
-            'name',
-            'generic_name',
-            'effects',
-            'price',
-            'costing_method',
-            'is_prescribed',
-            'reorder_point',
+            'ID',
+            'Item Name',
+            'Item Price',
+            'Item Costing Method (FIFO/LIFO)',
+            'Item Re-Order Point',
+            'Category Name',
+            'Section Name',
         ];
     }
 
@@ -59,14 +57,12 @@ class ItemsExport implements FromQuery, Responsable, WithHeadings, WithMapping
     {
         return [
             $item->id,
-            $item->brand->name,
             $item->name,
-            $item->generic_name,
-            $item->effects,
             $item->price,
             $item->costing_method,
-            $item->is_prescribed ? '1' : '0',
             $item->reorder_point ? $item->reorder_point : '0',
+            $item->category ? $item->category->name : '',
+            $item->category ? $item->section->name : '',
         ];
     }
 }

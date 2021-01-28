@@ -19,6 +19,12 @@ class Lot extends Model
         'expiration_date'
     ];
 
+    protected $dates = [
+        'expiration_date',
+        'created_at',
+        'updated_at'
+    ];
+
     protected $appends = [
         'quantity'
     ];

@@ -169,6 +169,8 @@ Route::group(['middleware' => ['auth']], function () {
         Route::get('inventories/valuation', [InventoryController::class, 'valuation'])->middleware('can:viewAny,' . Inventory::class)->name('valuation');
         Route::get('inventories/valuation/{item}', [InventoryController::class, 'valuationDetails'])->middleware('can:viewAny,' . Inventory::class)->name('valuationDetails');
         Route::get('inventories/create', [InventoryController::class, 'create'])->middleware('can:create,' . Inventory::class)->name('create');
+        Route::get('inventories/export', [InventoryController::class, 'export'])->middleware('can:viewAny,' . Inventory::class)->name('export');
+        Route::get('inventories/import', [InventoryController::class, 'importForm'])->middleware('can:viewAny,' . Inventory::class)->name('importForm');
         Route::get('inventories/edit/{inventory}', [InventoryController::class, 'edit'])->middleware('can:update,inventory')->name('edit');
         Route::get('inventories/item/{item}', [InventoryController::class, 'item'])->middleware('can:viewAny,' . Inventory::class)->name('item');
         Route::get('inventories/{inventory}', [InventoryController::class, 'show'])->middleware('can:view,inventory')->name('show');
@@ -177,6 +179,7 @@ Route::group(['middleware' => ['auth']], function () {
         Route::get('inventories/{inventory}/waybill/attach', [InventoryController::class, 'attachWaybillForm'])->middleware('can:update,inventory')->name('attachWaybillForm');
 
         Route::post('inventories', [InventoryController::class, 'store'])->middleware('can:create,' . Inventory::class)->name('store');
+        Route::post('inventories/import', [InventoryController::class, 'import'])->middleware('can:create,' . Inventory::class)->name('import');
         Route::post('inventories/{inventory}/lot', [InventoryController::class, 'attachLotStore'])->middleware('can:update,inventory')->name('attachLotStore');
         Route::post('inventories/{inventory}/shelve', [InventoryController::class, 'attachShelveStore'])->middleware('can:update,inventory')->name('attachShelveStore');
         Route::post('inventories/{inventory}/waybill', [InventoryController::class, 'attachWaybillStore'])->middleware('can:update,inventory')->name('attachWaybillStore');

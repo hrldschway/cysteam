@@ -26,7 +26,7 @@ class DropCategoryToItemsTable extends Migration
     public function down()
     {
         Schema::table('items', function (Blueprint $table) {
-            $table->string('category')->after('category_id');
+            $table->string('category')->after('reorder_point');
         });
     }
 }

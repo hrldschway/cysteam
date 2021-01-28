@@ -20,6 +20,12 @@ class Inventory extends Model
         'state',
     ];
 
+    protected $dates = [
+        'purchase_date',
+        'created_at',
+        'updated_at'
+    ];
+
     protected $appends = [
         'brand'
     ];
