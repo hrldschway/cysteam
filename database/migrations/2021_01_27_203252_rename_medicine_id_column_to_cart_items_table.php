@@ -14,6 +14,7 @@ class RenameMedicineIdColumnToCartItemsTable extends Migration
     public function up()
     {
         Schema::table('cart_items', function (Blueprint $table) {
+            $table->dropForeign('cart_items_medicine_id_foreign');
             $table->renameColumn('medicine_id', 'item_id');
         });
     }

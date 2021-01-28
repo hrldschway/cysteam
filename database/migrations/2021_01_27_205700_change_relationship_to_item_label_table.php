@@ -14,6 +14,7 @@ class ChangeRelationshipToItemLabelTable extends Migration
     public function up()
     {
         Schema::table('item_label', function (Blueprint $table) {
+            $table->dropForeign('label_medicine_medicine_id_foreign');
             $table->renameColumn('medicine_id', 'item_id');
         });
     }
