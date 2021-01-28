@@ -32,7 +32,7 @@
             <div class="row">
                 <div class="col-sm-12">
                     @if($user->profilePhoto()->first())
-                        <img src="{{ Storage::url($user->profilePhoto()->first()->id . '/' . $user->profilePhoto()->first()->file_name) }}" class="rounded mb-4 mx-auto d-block img-thumbnail text-center" style="width: 300px">
+                        <img src="{{ $user->profilePhoto()->first()->image_url }}" class="rounded mb-4 mx-auto d-block img-thumbnail text-center" style="width: 300px">
 
                         <div class="col-4 offset-4 d-flex justify-content-around">
                             <a href="{{ route('medias.attachProfilePhotoForm', ['users', $user->id]) }}" class="btn btn-sm btn-primary"><i class="icon-xl la la-refresh"></i>Update</a>
