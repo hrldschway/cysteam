@@ -162,14 +162,14 @@
                             </li>
 
                             {{-- Trucking --}}
-                            <li class="menu-item menu-item-submenu @route('truckings.*') menu-item-active @endroute" aria-haspopup="true" data-menu-toggle="hover">
+                            {{-- <li class="menu-item menu-item-submenu @route('truckings.*') menu-item-active @endroute" aria-haspopup="true" data-menu-toggle="hover">
                                 <a href="{{ route('truckings.index') }}" class="menu-link menu-toggle">
                                     <i class="menu-bullet menu-bullet-line">
                                         <span></span>
                                     </i>
                                     <span class="menu-text">Trucking</span>
                                 </a>
-                            </li>
+                            </li> --}}
                             {{-- Trucking --}}
 
                             {{-- Subinventory --}}

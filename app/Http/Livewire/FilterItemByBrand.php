@@ -3,6 +3,7 @@
 namespace App\Http\Livewire;
 
 use App\Models\Brand;
+use App\Models\Category;
 use App\Models\Item;
 use Livewire\Component;
 use Livewire\WithPagination;
@@ -26,11 +27,22 @@ class FilterItemByBrand extends Component
     public $brands;
 
     /**
+     * Display the list of brands.
+     *
+     * @var object
+     */
+    public $categories;
+
+    /**
      * Get the selected brand id.
      *
      * @var integer
      */
     public $selectedBrand;
+
+    public $selectedCategory;
+
+    public $selectedCheckCategories = [];
 
     /**
      * Set the search query value.
@@ -67,6 +79,7 @@ class FilterItemByBrand extends Component
     public function mount()
     {
         $this->brands = Brand::all('id', 'name');
+        $this->categories = Category::all('id', 'name');
     }
 
     /**
@@ -76,9 +89,13 @@ class FilterItemByBrand extends Component
      */
     public function render()
     {
-        $items = Item::when(!empty($this->selectedBrand), function($query) {
-            $query->where('brand_id', $this->selectedBrand);
-        })->searchItems($this->search)->paginate(15);
+        $items = Item::when(!empty(trim($this->selectedBrand)), function($query) {
+            $query->orWhere('brand_id', $this->selectedBrand);
+        })
+        ->when(!empty(trim($this->selectedCategory)), function($query) {
+            $query->orWhere('category_id', $this->selectedCategory);
+        })
+        ->searchItems($this->search)->paginate(15);
 
         return view('livewire.filter-item-by-brand', compact('items'));
     }

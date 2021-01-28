@@ -8,8 +8,8 @@
                         <div class="input-group">
                             <label class="col-form-label mr-4" for="brands">Brand:</label>
                             <div wire:ignore>
-                                <select wire:model="selectedBrand" name="brands" id="brands" class="form-control">
-                                    <option></option>
+                                <select wire:model="selectedBrand" name="brands" id="brands" class="form-control" style="width:300px">
+                                    <option value=" ">All</option>
                                     @foreach($brands as $brand)
                                         <option value="{{ $brand->id }}" key="{{ $brand->id }}">{{ $brand->name }}</option>
                                     @endforeach
@@ -20,8 +20,27 @@
                 </div>
                 {{-- Brand Searchable Select Filter --}}
 
-                {{-- Item Search Filter --}}
+                {{-- Brand Searchable Select Filter --}}
                 <div class="col-md-6">
+                    <div class="form-group">
+                        <div class="input-group text-right">
+                            <label class="col-form-label mr-4" for="category">Category:</label>
+                            <div wire:ignore>
+                                <select wire:model="selectedCategory" name="category" id="category" class="form-control"  style="width:300px">
+                                    <option value=" ">All</option>
+                                    @foreach($categories as $category)
+                                        <option value="{{ $category->id }}" key="{{ $category->id }}">{{ $category->name }}</option>
+                                    @endforeach
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                {{-- Brand Searchable Select Filter --}}
+            </div>
+            <div class="row justify-content-end">
+                {{-- Item Search Filter --}}
+                <div class="col-md-12">
                     <div class="form-group">
                         <div class="input-group">
                             <input wire:model="search" type="text" class="form-control" name="search" placeholder="Search for..." value="{{ $search }}"/>
@@ -36,7 +55,7 @@
 
             <div class="row">
                 @foreach ($items as $item)
-                    <div class="col-md-4">
+                    <div class="col-md-6">
                         <div class="d-flex mb-10 item-wrapper">
                             <input type="hidden" class="jquery-item-id" value="{{ $item->id }}" />
                             <div class="symbol symbol-50 symbol-2by3 flex-shrink-0 mr-2">

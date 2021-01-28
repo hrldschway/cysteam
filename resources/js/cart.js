@@ -31,7 +31,7 @@ $(function () {
     });
 
     $(document).on('change', '#paymentType', function () {
-        if ($(this).val() == "Credit" || $(this).val() == "Trucking") {
+        if ($(this).val() == "Credit" || $(this).val() == "Trucking" || $(this).val() == "N/A") {
             $('.cash-form-wrapper').hide();
         }else{
             $('.cash-form-wrapper').show();
