@@ -128,6 +128,33 @@
     </div>
 </div>
 
+{{-- Subinventory --}}
+<div class="form-group row">
+    <label for="sub_inventory_id" class="col-md-4 col-form-label text-md-right">Subinventory:</label>
+
+    <div class="col-md-6 d-inline">
+        <select name="sub_inventory_id" class="form-control jquery-select2-customer" id="sub_inventory_id" data-placeholder="Select a subinventory.">
+            <option value="" name="sub_inventory_id">No Selected Subinventory</option>
+            @forelse ($subInventories as $subInventory)
+                <option value="{{ $subInventory->id }}" {{ isset($customer) && $customer->sub_inventory_id == $subInventory->id ? 'selected' : null }}>
+                    {{ ucwords($subInventory->name) }}
+                </option>
+             @endforeach
+        </select>
+
+        @error('sub_inventory_id')
+            <span class="invalid-feedback" role="alert">
+                <strong>{{ $message }}</strong>
+            </span>
+        @enderror
+    </div>
+
+    <a href="{{ route('subInventories.create', ['from' => url()->current()]) }}" class="btn-sm btn-light font-weight-bolder">
+        <i class="icon-xl la la-plus"></i>
+    </a>
+</div>
+{{-- Subinventory --}}
+
 <script src="https://code.jquery.com/jquery-3.5.1.min.js" integrity="sha256-9/aliU8dGd2tb6OSsuzixeV4y/faTqgFtohetphbbj0=" crossorigin="anonymous"></script>
 
 <script>
