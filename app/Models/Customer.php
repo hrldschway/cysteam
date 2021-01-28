@@ -28,6 +28,7 @@ class Customer extends Model
         'tin',
         'mode_of_payment',
         'credit_limit',
+        'sub_inventory_id'
     ];
 
     /**
@@ -261,5 +262,10 @@ class Customer extends Model
     public function collections()
     {
         return $this->hasMany(Collection::class);
+    }
+
+    public function subInventory()
+    {
+        return $this->belongsTo(SubInventory::class);
     }
 }
