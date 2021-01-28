@@ -65,7 +65,7 @@
                             @endif
 
                             @foreach ($customers as $customer)
-                                <option value="{{ $customer->id }}" @if ($customer->id == $cart->customer_id) selected @endif>{{ $customer->company }} ({{ $customer->personnel_name }})</option>
+                                <option value="{{ $customer->id }}" @if ($customer->id == $cart->customer_id) selected @endif @if(session('customerId') && session('customerId') == $customer->id) selected @endif >{{ $customer->company }} ({{ $customer->personnel_name }})</option>
                             @endforeach
                         </select>
 
