@@ -14,6 +14,7 @@ class ChangeRelationshipWithSuppliersTableToItemsTable extends Migration
     public function up()
     {
         Schema::table('item_supplier', function (Blueprint $table) {
+            $table->dropForeign('medicine_supplier_medicine_id_foreign');
             $table->renameColumn('medicine_id', 'item_id');
         });
     }

@@ -14,6 +14,7 @@ class RenameMedicineIdColumnToPurchaseOrderItemsTable extends Migration
     public function up()
     {
         Schema::table('purchase_order_items', function (Blueprint $table) {
+            $table->dropForeign('purchase_order_items_medicine_id_foreign');
             $table->renameColumn('medicine_id', 'item_id');
         });
     }

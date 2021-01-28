@@ -14,6 +14,7 @@ class RenameMedicineIdColumnToInventoriesTable extends Migration
     public function up()
     {
         Schema::table('inventories', function (Blueprint $table) {
+            $table->dropForeign('inventories_medicine_id_foreign');
             $table->renameColumn('medicine_id', 'item_id');
         });
     }
