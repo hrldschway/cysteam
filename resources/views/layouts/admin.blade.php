@@ -44,7 +44,7 @@
         }
     </style>
 
-    <link rel="shortcut icon" href="{{ asset('metronic/media/logos/favicon.ico') }}" />
+    <link rel="shortcut icon" href="{{ asset('images/logo/a26/faviconbluef.png') }}" />
 
     <script src="{{ asset('js/jquery-3.5.1.min.js') }}"></script>
     <script src="{{ asset('js/app.js') }}"></script>
