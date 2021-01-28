@@ -226,13 +226,14 @@ function addCutomer(attach)
     }
 
     $.ajax({
-        url: '/cart/' + $('.jquery-cart-id').val() + '/customer/' + $('.jquery-select2-customer').val(),
+        url: '/cart/' + $('.jquery-cart-id').val() + '/customer',
         type: 'POST',
         data: {
+            customer: $('.jquery-select2-customer').val(),
             attach: attach
         },
-        success:function() {
-            toastr.success("Customer has been attached to this basket.");
+        success:function(data) {
+            toastr.success(data);
         },
         error: function (error) {
             toastr.remove();

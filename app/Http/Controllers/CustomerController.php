@@ -45,7 +45,7 @@ class CustomerController extends Controller
 
         $subInventories = SubInventory::whereDoesntHave('customer')->get();
 
-        return view('customer.create', compact('modes', 'subInventories'));
+        return view('customer.create', compact('modes', 'subInventories'))->withFrom($request->session()->get('from'));
     }
 
     /**
@@ -63,7 +63,7 @@ class CustomerController extends Controller
         $customer->save();
 
         return $from
-            ? redirect()->route($from)->withStatus('Customer was added!')
+            ? redirect()->route($from)->with(['status' => 'Customer was created.', 'customerId' => $customer->id])
             : redirect()->route('customers.index')->withStatus('Customer was added!');
     }
 

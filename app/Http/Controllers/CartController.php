@@ -27,6 +27,11 @@ class CartController extends Controller
 
         $cart = $this->basket($request);
 
+        if(session('customerId')) {
+            $cart->customer_id = session('customerId');
+            $cart->save();
+        }
+
         $draftCarts = Cart::where('state', CartState::DRAFT)
                     ->where('user_id', $request->user()->id)
                     ->where('customer_id', '<>', null)
@@ -214,21 +219,20 @@ class CartController extends Controller
         return $request->deliveryCharge;
     }
 
-    public function addCustomer(Cart $cart, Customer $customer, Request $request)
+    public function addCustomer(Request $request, Cart $cart)
     {
-        if ($request->attach === "1") {
-
+        if ($request->attach === "1" && $request->customer) {
+            $customer = Customer::find($request->customer);
             $cart->customer()->associate($customer);
-
             $cart->save();
-            return $customer;
+
+            return 'Customer is attached to this basket.';
         }
 
         $cart->customer_id = null;
-
         $cart->save();
 
-        return $customer;
+        return 'Customer is detached to this basket.';
     }
 
     public function searchReference(Request $request)
