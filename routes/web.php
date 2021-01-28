@@ -592,8 +592,11 @@ Route::group(['middleware' => ['auth']], function () {
         Route::get('subInventories/create', [SubInventoryController::class, 'create'])->name('create');
         Route::get('subInventories/edit/{subInventory}', [SubInventoryController::class, 'edit'])->name('edit');
         Route::get('subInventories/{subInventory}', [SubInventoryController::class, 'show'])->name('show');
+        Route::get('subInventories/{subInventory}/cart/{cart}', [SubInventoryController::class, 'cart'])->name('cart');
 
         Route::post('subInventories', [SubInventoryController::class, 'store'])->name('store');
+
+        Route::put('subInventories/{subInventory}', [SubInventoryController::class, 'update'])->name('update');
 
         Route::delete('subInventories/{subInventory}', [SubInventoryController::class, 'destroy'])->name('destroy');
     });
