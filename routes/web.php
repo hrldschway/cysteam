@@ -497,7 +497,7 @@ Route::group(['middleware' => ['auth']], function () {
         Route::get('expenses/edit/{expense}', [ExpenseController::class, 'edit'])->middleware('can:update,expense')->name('edit');
         Route::get('expenses/{expense}', [ExpenseController::class, 'show'])->middleware('can:view,expense')->name('show');
 
-        Route::get('expenses/details/{expenseCategory}/{date}', [ExpenseController::class, 'details'])->middleware('can:viewAny,' . Expense::class)->name('details');
+        Route::get('expenses/details/{expenseCategory}/{date?}', [ExpenseController::class, 'details'])->middleware('can:viewAny,' . Expense::class)->name('details');
 
         Route::post('expenses', [ExpenseController::class, 'store'])->middleware('can:create,' . Expense::class)->name('store');
 
