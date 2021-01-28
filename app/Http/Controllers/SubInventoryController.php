@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Enums\CartState;
 use App\Http\Requests\SubInventoryRequest;
+use App\Models\Cart;
 use App\Models\SubInventory;
 use Illuminate\Http\Request;
 
@@ -14,9 +15,11 @@ class SubInventoryController extends Controller
      *
      * @return \Illuminate\Http\Response
      */
-    public function index()
+    public function index(Request $request)
     {
-        $subInventories = SubInventory::all();
+        $subInventories = SubInventory::searchSubInventories($request->get('searchSubInventory'))->orderBy('name')->paginate(15);
+
+        $subInventories->appends(['searchSubInventory' => $request->get('searchSubInventory')]);
 
         return view('sub_inventory.index', compact('subInventories'));
     }
@@ -56,18 +59,9 @@ class SubInventoryController extends Controller
      * @param  \App\Models\SubInventory  $subInventory
      * @return \Illuminate\Http\Response
      */
-    public function show(SubInventory $subInventory)
+    public function show(Request $request, SubInventory $subInventory)
     {
-        $carts = $subInventory->customer->carts->where('state', CartState::COMPLETED);
-        // dd($subInventory);
-
-        // foreach ($carts as $cart) {
-            // $cartItems = $cart->cartItems;
-            // dd($cart->cartItems);
-            // foreach($cart->cartItems as $cartItem) {
-            //     dd($cartItem->item);
-            // }
-        // }
+        $carts = $subInventory->customer->carts->where('state', CartState::COMPLETED)->paginate(15);
 
         return view('sub_inventory.show', compact('subInventory', 'carts'));
     }
@@ -80,7 +74,7 @@ class SubInventoryController extends Controller
      */
     public function edit(SubInventory $subInventory)
     {
-        //
+        return view('sub_inventory.edit', compact('subInventory'));
     }
 
     /**
@@ -90,9 +84,11 @@ class SubInventoryController extends Controller
      * @param  \App\Models\SubInventory  $subInventory
      * @return \Illuminate\Http\Response
      */
-    public function update(Request $request, SubInventory $subInventory)
+    public function update(SubInventoryRequest $request, SubInventory $subInventory)
     {
-        //
+        $subInventory->fill($request->validated())->save();
+
+        return redirect()->route('subInventories.show', compact('subInventory'))->withStatus('Subinventory was updated!');
     }
 
     /**
@@ -103,6 +99,17 @@ class SubInventoryController extends Controller
      */
     public function destroy(SubInventory $subInventory)
     {
-        //
+        $subInventory->delete();
+
+        return redirect()->route('subInventories.index')->withStatus('Subinventory was deleted!');
+    }
+
+    public function cart(Request $request, $subInventory, Cart $cart)
+    {
+        $cartItems = $cart->cartItems($request->searchCartItem)->paginate(15);
+
+        $cartItems->appends(['searchCartItem' => $request->searchCartItem]);
+
+        return view('sub_inventory.cart', compact('cart', 'cartItems'));
     }
 }
