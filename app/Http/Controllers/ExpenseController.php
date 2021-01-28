@@ -65,7 +65,7 @@ class ExpenseController extends Controller
         return view('expense.show', compact('expense'));
     }
 
-    public function details($expenseCategory, $date)
+    public function details($expenseCategory, $date = 'today')
     {
         $totalExpenses = Expense::where('expense_category', $expenseCategory)->filterByDate($date)->sum('amount');
 
