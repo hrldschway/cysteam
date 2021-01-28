@@ -103,8 +103,7 @@ class DashboardController extends Controller
         $vatAmount = $cart->sum('vat_amount');
         $cash = $cart->where('payment_type', CartPaymentType::CASH);
         $credit = $cart->where('payment_type', CartPaymentType::CREDIT);
-        $trucking = $cart->where('payment_type', CartPaymentType::TRUCKING);
 
-        return view('dashboard.dashboard', compact('topSellingItems', 'totalSales', 'costOfSales', 'grossProfit', 'expenses', 'vatableSales', 'discount', 'netSales', 'vatAmount', 'filter', 'cash', 'credit', 'trucking', 'lots'));
+        return view('dashboard.dashboard', compact('topSellingItems', 'totalSales', 'costOfSales', 'grossProfit', 'expenses', 'vatableSales', 'discount', 'netSales', 'vatAmount', 'filter', 'cash', 'credit', 'lots'));
     }
 }
