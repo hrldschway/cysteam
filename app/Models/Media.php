@@ -4,10 +4,8 @@ namespace App\Models;
 
 use Optix\Media\Models\Media as BaseMedia;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
-use Illuminate\Database\Eloquent\Model;
-use Illuminate\Support\Facades\Storage;
 
-class Media extends Model
+class Media extends BaseMedia
 {
     use HasFactory;
 
