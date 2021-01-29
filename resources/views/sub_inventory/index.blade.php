@@ -5,7 +5,7 @@
 @section('content')
 
 {{-- Items table --}}
-{{-- <x-items-table :items="$subInventories" :modelName="'SubInventory'" :columns="['name']" /> --}}
+<x-items-table :items="$subInventories" :modelName="'SubInventory'" :columns="['name']" />
 {{-- Items table --}}
 
 @endsection

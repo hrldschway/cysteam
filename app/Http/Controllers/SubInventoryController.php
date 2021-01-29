@@ -20,7 +20,7 @@ class SubInventoryController extends Controller
         $subInventories = SubInventory::searchSubInventories($request->get('searchSubInventory'))->orderBy('name')->paginate(15);
 
         $subInventories->appends(['searchSubInventory' => $request->get('searchSubInventory')]);
-
+        
         return view('sub_inventory.index', compact('subInventories'));
     }
 
