@@ -20,7 +20,6 @@ class CategoryController extends Controller
 
     public function create()
     {
-        dd(Str::slug('Item Name'));
         return view('category.create');
     }
 
