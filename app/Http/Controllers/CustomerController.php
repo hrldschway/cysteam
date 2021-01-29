@@ -89,7 +89,7 @@ class CustomerController extends Controller
     {
         $modes = ModeOfPayment::getValues();
 
-        $subInventories = SubInventory::whereDoesntHave('customer')->get();
+        $subInventories = SubInventory::all();
 
         return view('customer.edit', compact('customer', 'modes', 'subInventories'));
     }
