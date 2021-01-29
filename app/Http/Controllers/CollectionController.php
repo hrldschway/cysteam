@@ -22,7 +22,7 @@ class CollectionController extends Controller
     public function index(Request $request)
     {
         $customers = Customer::whereHas('carts', function(Builder $query){
-            return $query->whereIn('payment_type', [CartPaymentType::CREDIT(), CartPaymentType::TRUCKING()])
+            return $query->whereIn('payment_type', [CartPaymentType::CREDIT()])
                 ->where('is_paid', 0);
         })->paginate(15);
 
@@ -71,7 +71,7 @@ class CollectionController extends Controller
      */
     public function store(CollectionRequest $request, Customer $customer)
     {
-        $carts = $customer->carts->whereIn('payment_type', [CartPaymentType::CREDIT(), CartPaymentType::TRUCKING()])->where('is_paid', 0);
+        $carts = $customer->carts->whereIn('payment_type', [CartPaymentType::CREDIT()])->where('is_paid', 0);
         
         $amount = floatval($request->amount);
 
