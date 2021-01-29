@@ -8,7 +8,7 @@
                         <div class="input-group">
                             <label class="col-form-label mr-4" for="brands">Brand:</label>
                             <div wire:ignore>
-                                <select wire:model="selectedBrand" name="brands" id="brands" class="form-control select2"  style="width:100% !important;">
+                                <select wire:model="selectedBrand" name="brands" id="brands" class="form-control"  style="width:100% !important;">
                                     <option value=" ">All</option>
                                     @foreach($brands as $brand)
                                         <option value="{{ $brand->id }}" key="{{ $brand->id }}">{{ $brand->name }}</option>
@@ -26,7 +26,7 @@
                         <div class="input-group text-right">
                             <label class="col-form-label mr-4" for="category">Category:</label>
                             <div wire:ignore>
-                                <select wire:model="selectedCategory" name="category" id="category" class="form-control select2"  style="width:auto;">
+                                <select wire:model="selectedCategory" name="category" id="category" class="form-control"  style="width:auto;">
                                     <option value=" ">All</option>
                                     @foreach($categories as $category)
                                         <option value="{{ $category->id }}" key="{{ $category->id }}">{{ $category->name }}</option>
@@ -102,7 +102,13 @@
 @push('scripts')
     <script>
         $(document).ready(function() {
-            $('.select2').select2({
+            $('#brands').select2({
+                placeholder: 'Select a brand.',
+                width: 'resolve',
+                allowClear: true,
+                dropdownAutoWidth: true,
+            });
+            $('#category').select2({
                 placeholder: 'Select a brand.',
                 width: 'resolve',
                 allowClear: true,
