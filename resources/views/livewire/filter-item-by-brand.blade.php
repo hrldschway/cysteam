@@ -68,7 +68,7 @@
                                     <div class="d-inline-flex flex-column">
                                         <span>{{ $item->name }}</span>
                                         @if($item->brand)
-                                            <span class="label label-sm label-light-success label-inline text-truncate">
+                                            <span class="label label-sm label-light-success label-inline text-truncate text-left">
                                                 {{ $item->brand->name }}
                                             </span>
                                         @endif
