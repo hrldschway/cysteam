@@ -46,7 +46,7 @@
 <div class="row">
     <livewire:filter-item-by-brand />
 
-    <div class="col-md-5">
+    <div class="col-md-6">
         <div class="card card-custom gutter-b">
             <!--begin::Header-->
             <div class="card-header border-0 pt-5 pl-5"  style="min-height:30px !important;">

@@ -95,7 +95,7 @@ class FilterItemByBrand extends Component
         ->when(!empty(trim($this->selectedCategory)), function($query) {
             $query->orWhere('category_id', $this->selectedCategory);
         })
-        ->searchItems($this->search)->paginate(15);
+        ->searchItems($this->search)->paginate(10);
 
         return view('livewire.filter-item-by-brand', compact('items'));
     }

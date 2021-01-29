@@ -1,4 +1,4 @@
-<div class="col-md-7">
+<div class="col-md-6">
     <div class="card">
         <div class="card-body">
             <div class="row justify-content-end">
@@ -8,7 +8,7 @@
                         <div class="input-group">
                             <label class="col-form-label mr-4" for="brands">Brand:</label>
                             <div wire:ignore>
-                                <select wire:model="selectedBrand" name="brands" id="brands" class="form-control" style="width:300px">
+                                <select wire:model="selectedBrand" name="brands" id="brands" class="form-control select2"  style="width:100% !important;">
                                     <option value=" ">All</option>
                                     @foreach($brands as $brand)
                                         <option value="{{ $brand->id }}" key="{{ $brand->id }}">{{ $brand->name }}</option>
@@ -26,7 +26,7 @@
                         <div class="input-group text-right">
                             <label class="col-form-label mr-4" for="category">Category:</label>
                             <div wire:ignore>
-                                <select wire:model="selectedCategory" name="category" id="category" class="form-control"  style="width:300px">
+                                <select wire:model="selectedCategory" name="category" id="category" class="form-control select2"  style="width:auto;">
                                     <option value=" ">All</option>
                                     @foreach($categories as $category)
                                         <option value="{{ $category->id }}" key="{{ $category->id }}">{{ $category->name }}</option>
@@ -52,17 +52,15 @@
                 </div>
                 {{-- Item Search Filter --}}
             </div>
-
             <div class="row">
                 @foreach ($items as $item)
-                    <div class="col-md-6">
-                        <div class="d-flex mb-10 item-wrapper">
+                    <div class="col-md-12">
+                        <div class="d-flex mb-10 item-wrapper border-bottom">
                             <input type="hidden" class="jquery-item-id" value="{{ $item->id }}" />
                             <div class="symbol symbol-50 symbol-2by3 flex-shrink-0 mr-2">
                                 <div class="d-flex flex-column">
                                     <div class="symbol-label mb-3" style="background-image: url(@if($item->thumbnails()->first()) '{{ $item->thumbnails()->first()->thumbnail_url }}' @else {{ asset('images/no_image.png') }} @endif)">
                                     </div>
-                                    <a href="#" class="btn btn-light-primary py-2 font-size-sm jquery-add-to-cart" data-item="{{ $item->id }}"><i class="ki ki-plus icon-xs"></i> Cart</a>
                                 </div>
                             </div>
                             <div class="d-flex flex-column flex-grow-1 my-lg-0 m-1 pr-1">
@@ -82,7 +80,10 @@
                                 <span class="text-muted font-size-sm mb-3">
                                     Qty: {{ $item->inventories->sum('quantity') }}
                                 </span>
+
+                                
                             </div>
+                            <a href="#" class="btn btn-light-primary py-2 font-size-sm jquery-add-to-cart pull-right" style="height:35px" data-item="{{ $item->id }}"><i class="ki ki-plus icon-xs"></i> Cart</a>
                         </div>
                     </div>
                 @endforeach
@@ -101,7 +102,7 @@
 @push('scripts')
     <script>
         $(document).ready(function() {
-            $('#brands').select2({
+            $('.select2').select2({
                 placeholder: 'Select a brand.',
                 width: 'resolve',
                 allowClear: true,
@@ -113,15 +114,10 @@
             @this.set('selectedBrand', e.target.value);
         });
 
-        document.addEventListener("livewire:load", function (event) {
-            window.livewire.hook('afterDomUpdate', () => {
-                $('#brands').select2({
-                    placeholder: 'Select a brand.',
-                    width: '100%',
-                    allowClear: true,
-                    dropdownAutoWidth: true,
-                });
-            });
+        $('#category').on('change', function (e) {
+            @this.set('selectedCategory', e.target.value);
         });
+
+       
     </script>
 @endpush
