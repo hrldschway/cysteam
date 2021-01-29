@@ -62,7 +62,7 @@ class ItemsExport implements FromQuery, Responsable, WithHeadings, WithMapping
             $item->costing_method,
             $item->reorder_point ? $item->reorder_point : '0',
             $item->category ? $item->category->name : '',
-            $item->category ? $item->section->name : '',
+            $item->section ? $item->section->name : '',
         ];
     }
 }

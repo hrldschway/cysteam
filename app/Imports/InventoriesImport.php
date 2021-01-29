@@ -22,7 +22,7 @@ class InventoriesImport implements  ToModel, WithHeadingRow, WithValidation
 
     public function model(array $row)
     {
-        $item = Item::where('name', $row['item_id'])->first();
+        $item = Item::find($row['item_id']);
         $brand = Brand::where('name', $row['brand_name'])->first();
         $warehouse = Warehouse::where('name', $row['warehouse_name'])->first();
         $lot = Lot::where('lot_number', $row['lot_number'])->first();
@@ -96,7 +96,7 @@ class InventoriesImport implements  ToModel, WithHeadingRow, WithValidation
     public function rules(): array
     {
         return [
-            '*.item_id' => ['bail', 'required', 'exists:items,name'],
+            '*.item_id' => ['bail', 'required', 'exists:items,id'],
             '*.brand_name' => ['bail', 'required'],
             '*.cost' => ['bail', 'required', 'numeric'],
             '*.quantity' => ['bail', 'required', 'numeric'],
