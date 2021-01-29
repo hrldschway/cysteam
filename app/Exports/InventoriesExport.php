@@ -40,7 +40,7 @@ class InventoriesExport implements FromQuery, Responsable, WithHeadings, WithMap
         return [
             $inventory->id,
             $inventory->item ? $inventory->item->name : '',
-            $inventory->item->brand ? $inventory->item->brand->name : '',
+            ($inventory->item && $inventory->item->brand) ? $inventory->item->brand->name : '',
             $inventory->purchase_price,
             $inventory->quantity,
             $inventory->warehouse ? $inventory->warehouse->name : '',
