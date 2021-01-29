@@ -23,7 +23,7 @@ trait ComputeSaleTrait {
             $cartItemCostOfSales = 0;
 
             foreach($cartItem->inventories as $inventory) {
-                $cartItemVatableSales += ($inventory->pivot->quantity * $inventory->medicine->item_price);
+                $cartItemVatableSales += ($inventory->pivot->quantity * $inventory->item->price);
                 $cartItemCostOfSales += ($inventory->pivot->quantity * $inventory->purchase_price);
                 $cartItem->cost = $inventory->purchase_price;
             }

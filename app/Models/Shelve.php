@@ -28,7 +28,7 @@ class Shelve extends Model
     {
         return $this->belongsToMany(Inventory::class)
                     ->withTimestamps()
-                    ->whereHas('medicine', function ($query) use ($searchQuery) {
+                    ->whereHas('item', function ($query) use ($searchQuery) {
                         $query->where('name', 'LIKE', '%' . $searchQuery . '%');
                     });
     }
@@ -56,7 +56,7 @@ class Shelve extends Model
     }
 
     /**
-     * Get the images of medicine.
+     * Get the images of item.
      *
      * @return void
      */
@@ -66,7 +66,7 @@ class Shelve extends Model
     }
 
     /**
-     * Get the thumbnails of medicine.
+     * Get the thumbnails of item.
      *
      * @return void
      */

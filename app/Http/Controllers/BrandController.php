@@ -45,7 +45,7 @@ class BrandController extends Controller
         $brand->save();
 
         if($request->from) {
-            return redirect($request->from)->with(['active' => $brand->id, 'status' => 'Brand was added!']);
+            return redirect($request->from)->with(['brandId' => $brand->id, 'status' => 'Brand was added!']);
         }
 
         return redirect()->route('brands.index')->withStatus('Brand was added!');
@@ -61,11 +61,11 @@ class BrandController extends Controller
     {
         $filter = $request->filter;
 
-        $medicines = $brand->medicines()->searchMedicines($request->get('searchMedicine'))->paginate(15);
+        $items = $brand->items()->searchItems($request->get('searchItem'))->paginate(15);
 
-        $medicines->appends(['searchMedicine' => $request->get('searchMedicine')]);
+        $items->appends(['searchItem' => $request->get('searchItem')]);
         
-        return view('brand.show', compact('brand', 'medicines', 'filter'));
+        return view('brand.show', compact('brand', 'items', 'filter'));
     }
 
     /**

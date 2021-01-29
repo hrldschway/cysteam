@@ -4,11 +4,11 @@ namespace App\Http\Controllers;
 
 use App\Enums\ModeOfPayment;
 use App\Models\Customer;
-use App\Models\Municipality;
 use App\Models\PurchaseOrder;
 use App\Exports\CustomersExport;
 use App\Imports\CustomersImport;
 use App\Http\Requests\CustomerRequest;
+use App\Models\SubInventory;
 use App\Traits\AttachTrait;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
@@ -41,11 +41,11 @@ class CustomerController extends Controller
     {
         $request->session()->keep(['from']);
 
-        $municipalities = Municipality::select('id', 'name')->orderBy('name')->get();
-
         $modes = ModeOfPayment::getValues();
 
-        return view('customer.create', compact('modes', 'municipalities'));
+        $subInventories = SubInventory::whereDoesntHave('customer')->get();
+
+        return view('customer.create', compact('modes', 'subInventories'))->withFrom($request->session()->get('from'));
     }
 
     /**
@@ -63,7 +63,7 @@ class CustomerController extends Controller
         $customer->save();
 
         return $from
-            ? redirect()->route($from)->withStatus('Customer was added!')
+            ? redirect()->route($from)->with(['status' => 'Customer was created.', 'customerId' => $customer->id])
             : redirect()->route('customers.index')->withStatus('Customer was added!');
     }
 
@@ -87,11 +87,11 @@ class CustomerController extends Controller
      */
     public function edit(Customer $customer)
     {
-        $municipalities = Municipality::select('id', 'name')->orderBy('name')->get();
-
         $modes = ModeOfPayment::getValues();
 
-        return view('customer.edit', compact('customer', 'modes', 'municipalities'));
+        $subInventories = SubInventory::whereDoesntHave('customer')->get();
+
+        return view('customer.edit', compact('customer', 'modes', 'subInventories'));
     }
 
     /**
@@ -172,7 +172,7 @@ class CustomerController extends Controller
     }
 
     /**
-     * Show the form for importing medicines.
+     * Show the form for importing customers.
      *
      * @return void
      */

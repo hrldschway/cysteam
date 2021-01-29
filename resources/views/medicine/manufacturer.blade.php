@@ -4,6 +4,6 @@
 
 @section('content')
 
-<x-attach-form :items="$manufacturers" :attachMode="'multiple'" :parentModel="$medicine" :modelName="'Manufacturer'" :routeName="'medicines.attachManufacturerStore'" :routeParameters="$medicine->id"/>
+<x-attach-form :items="$manufacturers" :attachMode="'multiple'" :parentModel="$item" :modelName="'Manufacturer'" :routeName="'items.attachManufacturerStore'" :routeParameters="$item->id"/>
 
 @endsection

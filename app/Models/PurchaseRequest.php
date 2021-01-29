@@ -50,7 +50,7 @@ class PurchaseRequest extends Model
             ->where(function ($query) use ($searchQuery) {
                 $query->where('quantity', 'LIKE', '%' . $searchQuery . '%')
                     ->orWhere('price', 'LIKE', '%' . $searchQuery . '%')
-                    ->orWhereHas('medicine', function ($query) use ($searchQuery) {
+                    ->orWhereHas('item', function ($query) use ($searchQuery) {
                         $query->where('name', 'LIKE', '%' . $searchQuery . '%');
                     });
             });

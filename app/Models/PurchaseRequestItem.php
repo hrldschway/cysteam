@@ -18,7 +18,7 @@ class PurchaseRequestItem extends Model
     protected $fillable = [
         'quantity',
         'price',
-        'medicine_id',
+        'item_id',
         'supplier_id',
     ];
 
@@ -39,9 +39,9 @@ class PurchaseRequestItem extends Model
      */
     public function getSupplierPriceAttribute()
     {
-        $supplierPrice = str_replace(',', '', $this->supplier->supplierItems()->select('price')->where('medicine_id', $this->medicine_id)->first());
+        $supplierPrice = str_replace(',', '', $this->supplier->supplierItems()->select('price')->where('item_id', $this->item_id)->first());
 
-        return $supplierPrice ? trim(str_replace(',', '', strrchr($this->supplier->supplierItems()->select('price')->where('medicine_id', $this->medicine_id)->first()->price, ' '))) : '00.00';
+        return $supplierPrice ? trim(str_replace(',', '', strrchr($this->supplier->supplierItems()->select('price')->where('item_id', $this->item_id)->first()->price, ' '))) : '00.00';
     }
 
     /**
@@ -79,13 +79,13 @@ class PurchaseRequestItem extends Model
     }
 
     /**
-     * Get the medicine that owns the purchase order item.
+     * Get the item that owns the purchase order item.
      *
      * @return void
      */
-    public function medicine()
+    public function item()
     {
-        return $this->belongsTo(Medicine::class);
+        return $this->belongsTo(Item::class);
     }
 
     /**

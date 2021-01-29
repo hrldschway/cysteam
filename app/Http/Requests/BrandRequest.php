@@ -7,16 +7,6 @@ use Illuminate\Foundation\Http\FormRequest;
 class BrandRequest extends FormRequest
 {
     /**
-     * Determine if the user is authorized to make this request.
-     *
-     * @return bool
-     */
-    public function authorize()
-    {
-        return true;
-    }
-
-    /**
      * Get the validation rules that apply to the request.
      *
      * @return array
@@ -24,7 +14,7 @@ class BrandRequest extends FormRequest
     public function rules()
     {
         return [
-            'name' => ['required']
+            'name' => ['bail', 'required', $this->isMethod('POST') ? 'unique:brands,name' : null]
         ];
     }
 }

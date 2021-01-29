@@ -1,0 +1,318 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Enums\CostingMethod;
+use App\Exports\ItemsExport;
+use App\Imports\ItemsImport;
+use App\Http\Requests\ItemRequest;
+use App\Models\Brand;
+use App\Models\Category;
+use App\Models\Item;
+use App\Models\Label;
+use App\Models\Section;
+use App\Models\Supplier;
+use App\Models\Manufacturer;
+use App\Traits\AttachTrait;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Validator;
+
+class ItemController extends Controller
+{
+    use AttachTrait;
+
+    /**
+     * Display a listing of the items.
+     *
+     * @param  \Illuminate\Http\Request  $request
+     * @return \Illuminate\Http\Response
+     */
+    public function index(Request $request)
+    {
+        $items = Item::searchItems($request->get('searchItem'))->orderBy('name')->paginate(15);
+
+        $items->appends(['searchItem' => $request->get('searchItem')]);
+
+        return view('item.index', compact('items'));
+    }
+
+    /**
+     * Show the form for creating a new item.
+     *
+     * @param  \Illuminate\Http\Request  $request
+     * @return \Illuminate\Http\Response
+     */
+    public function create()
+    {
+        $brands = Brand::select('id', 'name')->orderBy('name')->get();
+
+        $costingMethods = CostingMethod::getValues();
+
+        $categories = Category::all('id', 'name');
+
+        $sections = Section::all('id', 'name');
+        
+        return view('item.create', compact('costingMethods', 'brands', 'categories', 'sections'));
+    }
+
+    /**
+     * Store a newly created resource in storage.
+     *
+     * @param  \Illuminate\Http\Request  $request
+     * @return \Illuminate\Http\Response
+     */
+    public function store(ItemRequest $request)
+    {
+        $item = new Item($request->validated());
+
+        $item->reorder_point = $request->reorder_point ?? 0;
+
+        $item->save();
+
+        if($request->from) return redirect($request->from)->with(['active' => $item->id, 'status' => 'Item was added!']);
+
+        return redirect()->route('items.index')->withStatus('Item was added!');
+    }
+
+    /**
+     * Display the specified resource.
+     *
+     * @param  \App\Models\Item  $item
+     * @return \Illuminate\Http\Response
+     */
+    public function show(Request $request, Item $item)
+    {
+        $inventories = $item->inventories($request->get('searchInventory'))->paginate(15, ['*'], 'inventories_page');
+
+        $inventories->appends(['searchInventory' => $request->get('searchInventory')]);
+
+        $labels = $item->labels($request->get('searchLabel'))->paginate(15, ['*'], 'labels_page');
+
+        $labels->appends(['searchLabel' => $request->get('searchLabel')]);
+
+        $suppliers = $item->suppliers($request->get('searchSupplier'))->paginate(15, ['*'], 'suppliers_page');
+
+        $suppliers->appends(['searchSupplier' => $request->get('searchSupplier')]);
+
+        $manufacturers = $item->manufacturers($request->get('searchManufacturer'))->paginate(15, ['*'], 'manufacturers_page');
+
+        $manufacturers->appends(['searchManufacturer' => $request->get('searchManufacturer')]);
+
+        return view('item.show', compact('item', 'inventories', 'labels', 'suppliers', 'manufacturers'));
+    }
+
+    /**
+     * Show the form for editing the specified resource.
+     *
+     * @param  \App\Models\Item  $item
+     * @return \Illuminate\Http\Response
+     */
+    public function edit(Item $item)
+    {
+        $brands = Brand::select('id', 'name')->orderBy('name')->get();
+
+        $costingMethods = CostingMethod::getValues();
+        
+        $categories = Category::all('id', 'name');
+
+        $sections = Section::all('id', 'name');
+
+        return view('item.edit', compact('item', 'costingMethods', 'brands', 'categories', 'sections'));
+    }
+
+    /**
+     * Update the specified resource in storage.
+     *
+     * @param  \Illuminate\Http\Request  $request
+     * @param  \App\Models\Item  $item
+     * @return \Illuminate\Http\Response
+     */
+    public function update(ItemRequest $request, Item $item)
+    {
+        $item->fill($request->validated());
+
+        $item->reorder_point = $request->reorder_point ?? 0;
+
+        $item->save();
+
+        return redirect()->route('items.show', compact('item'))->withStatus('Item was updated!');
+    }
+
+    /**
+     * Remove the specified resource from storage.
+     *
+     * @param  \App\Models\Item  $item
+     * @return \Illuminate\Http\Response
+     */
+    public function destroy(Item $item)
+    {
+        $item->delete();
+
+        return redirect()->route('items.index')->withStatus('Item was deleted');
+    }
+
+    /**
+     * Show the form for attaching label.
+     *
+     * @param  \App\Models\Item  $item
+     * @return \Illuminate\Http\Response
+     */
+    public function attachLabelForm(Item $item)
+    {
+        $labels = Label::all('id', 'name');
+
+        if ($labels->isEmpty()) return redirect()->route('labels.create')->withStatus('Create a label first!');
+
+        return view('item.label', compact('item', 'labels'));
+    }
+
+    /**
+     * Store the attached label to database.
+     *
+     * @param  \Illuminate\Http\Request  $request
+     * @param  \App\Models\Item  $item
+     * @return \Illuminate\Http\Response
+     */
+    public function attachLabelStore(Request $request, Item $item)
+    {
+        $this->attach($request, $item, 'label', 'multiple');
+
+        return redirect()->route(($request->submit === 'Add' ? 'items.show' : 'items.attachLabelForm'), compact('item'))->withStatus('Label was attached to the item!');
+    }
+
+    /**
+     * Detach the label to the item.
+     *
+     * @param  \App\Models\Item  $item
+     * @param  \App\Models\Label  $label
+     * @return \Illuminate\Http\Response
+     */
+    public function detachLabel(Item $item, Label $label)
+    {
+        $this->detach($item, $label);
+
+        return redirect()->route('items.show', compact('item'))->withStatus('Label was detached to the item!');
+    }
+
+    /**
+     * Show the form for attaching supplier.
+     *
+     * @param  \App\Models\Item  $item
+     * @return \Illuminate\Http\Response
+     */
+    public function attachSupplierForm(Item $item)
+    {
+        $suppliers = Supplier::all('id', 'name');
+
+        if ($suppliers->isEmpty()) return redirect()->route('suppliers.create')->withStatus('Create a supplier first!');
+
+        return view('item.supplier', compact('item', 'suppliers'));
+    }
+
+    /**
+     * Store the attached supplier to database.
+     *
+     * @param  \Illuminate\Http\Request  $request
+     * @param  \App\Models\Item  $item
+     * @return \Illuminate\Http\Response
+     */
+    public function attachSupplierStore(Request $request, Item $item)
+    {
+        $this->attach($request, $item, 'supplier', 'multiple');
+
+        return redirect()->route(($request->submit === 'Add' ? 'items.show' : 'items.attachSupplierForm'), compact('item'))->withStatus('Supplier was attached to the item!');
+    }
+
+    /**
+     * Detach the supplier to the item.
+     *
+     * @param  \App\Models\Item  $item
+     * @param  \App\Models\Supplier  $supplier
+     * @return \Illuminate\Http\Response
+     */
+    public function detachSupplier(Item $item, Supplier $supplier)
+    {
+        $this->detach($item, $supplier);
+
+        return redirect()->route('items.show', compact('item'))->withStatus('Supplier was detached to the item!');
+    }
+
+    /**
+     * Show the form for attaching a manufacturer to item.
+     *
+     * @param  \App\Models\Item  $item
+     * @return \Illuminate\Http\Response
+     */
+    public function attachManufacturerForm(Item $item)
+    {
+        $manufacturers = Manufacturer::all('id', 'name');
+
+        if ($manufacturers->isEmpty()) return redirect()->route('manufacturers.create')->withStatus('Create a manufacturer first!');
+
+        return view('item.manufacturer', compact('item', 'manufacturers'));
+    }
+
+    /**
+     * Store the attached manufacturer to the database.
+     *
+     * @param  \Illuminate\Http\Request  $request
+     * @param  \App\Models\Item  $item
+     * @return \Illuminate\Http\Response
+     */
+    public function attachManufacturerStore(Request $request, Item $item)
+    {
+        $this->attach($request, $item, 'manufacturer', 'multiple');
+
+        return redirect()->route(($request->submit === 'Add' ? 'items.show' : 'items.attachManufacturerForm'), compact('item'))->withStatus('Manufacturer was attached to the item!');
+    }
+
+    /**
+     * Detach the manufacturer to the item.
+     *
+     * @param  \App\Models\Item $item
+     * @param  \App\Models\Manufacturer $manufacturer
+     * @return \Illuminate\Http\Response
+     */
+    public function detachManufacturer(Item $item, Manufacturer $manufacturer)
+    {
+        $this->detach($item, $manufacturer);
+
+        return redirect()->route('items.show', compact('item'))->withStatus('Manufacturer was detached to the item!');
+    }
+
+    /**
+     * Export to excel file the list of items from the database.
+     *
+     * @return void
+     */
+    public function export() {
+        return new ItemsExport();
+    }
+
+    /**
+     * Show the form for importing items.
+     *
+     * @return void
+     */
+    public function importForm() {
+        return view('item.import');
+    }
+
+    /**
+     * Import the value of excel file to the database.
+     *
+     * @param  \Illuminate\Http\Request  $request
+     * @return void
+     */
+    public function import(Request $request) {
+        Validator::make(
+            $request->all(),
+            ['file' => ['bail', 'required', 'mimes:xlsx']],
+            ['file.mimes' => 'Please upload an excel file.']
+        )->validate();
+
+        (new ItemsImport)->import($request->file('file'));
+
+        return redirect()->route('items.index')->withStatus('Items was imported!');
+    }
+}

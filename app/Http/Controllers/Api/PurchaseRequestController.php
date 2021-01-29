@@ -3,7 +3,7 @@
 namespace App\Http\Controllers\Api;
 
 use App\Enums\PurchaseRequestState;
-use App\Models\Medicine;
+use App\Models\Item;
 use App\Models\Supplier;
 use App\Models\PurchaseRequest;
 use App\Models\PurchaseRequestItem;
@@ -13,7 +13,7 @@ use App\Http\Resources\PurchaseRequestItemResource;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\PurchaseRequestRequest;
 use App\Http\Requests\PurchaseRequestItemRequest;
-use App\Rules\MedicineUnique;
+use App\Rules\ItemUnique;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Http\Exceptions\HttpResponseException;
@@ -34,7 +34,7 @@ class PurchaseRequestController extends Controller
             [
                 'purchaseRequest.name' => ['bail', 'required'],
                 'purchaseRequest.description' => ['bail', 'nullable'],
-                'purchaseRequestItems.*.medicine' => ['bail', 'required', 'distinct', 'exists:medicines,id'],
+                'purchaseRequestItems.*.item' => ['bail', 'required', 'distinct', 'exists:items,id'],
                 'purchaseRequestItems.*.quantity' => ['bail', 'required', 'numeric'],
             ],
         );
@@ -52,7 +52,7 @@ class PurchaseRequestController extends Controller
         foreach($validator->validated()['purchaseRequestItems'] as $item) {
             $purchaseRequestItem = new PurchaseRequestItem();
 
-            $purchaseRequestItem->medicine_id = $item['medicine'];
+            $purchaseRequestItem->item_id = $item['item'];
 
             $purchaseRequestItem->quantity = $item['quantity'];
 

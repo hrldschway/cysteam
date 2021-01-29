@@ -48,16 +48,16 @@
                             <!--begin: Datatable-->
                             <table class="table table-separate table-head-custom table-checkable dataTable no-footer dtr-inline text-left border-bottom">
                                 <tbody>
-                                    {{-- Medicine --}}
+                                    {{-- Item --}}
                                     <tr>
                                         <td style="width: 25%;">
                                             <span class="text-muted"> Name</span>
                                         </td>
                                         <td>
-                                            {{ $purchaseOrderItem->medicine->name }}
+                                            {{ $purchaseOrderItem->item->name }}
                                         </td>
                                     </tr>
-                                    {{-- Medicine --}}
+                                    {{-- Item --}}
         
                                     {{-- Quantity --}}
                                     <tr>

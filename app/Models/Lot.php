@@ -19,6 +19,12 @@ class Lot extends Model
         'expiration_date'
     ];
 
+    protected $dates = [
+        'expiration_date',
+        'created_at',
+        'updated_at'
+    ];
+
     protected $appends = [
         'quantity'
     ];
@@ -53,7 +59,7 @@ class Lot extends Model
             ->where(function ($query) use ($searchQuery) {
                 $query->where('purchase_price', 'LIKE', '%' . $searchQuery . '%')
                     ->orWhere('quantity', 'LIKE', '%' . $searchQuery . '%')
-                    ->orWhereHas('medicine', function ($query) use ($searchQuery) {
+                    ->orWhereHas('item', function ($query) use ($searchQuery) {
                         $query->where('name', 'LIKE', '%' . $searchQuery . '%');
                     });
         });

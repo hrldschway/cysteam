@@ -20,12 +20,12 @@ class CustomerRequest extends FormRequest
             'company' => ['bail', 'required'],
             'details' => ['bail', 'nullable'],
             'address' => ['bail', 'nullable'],
-            'contact_number' => ['bail', 'required'],
+            'contact_number' => ['bail', 'required', 'numeric'],
             'email' => ['bail', 'nullable'],
             'tin' => ['bail', 'required'],
             'mode_of_payment' => ['bail', 'required'],
             'credit_limit' => ['bail', 'nullable', 'numeric'],
-            'municipality_id' => ['bail', 'nullable', 'exists:municipalities,id']
+            'sub_inventory_id' => ['nullable', 'exists:sub_inventories,id']
         ];
     }
 
@@ -40,6 +40,8 @@ class CustomerRequest extends FormRequest
     protected function failedValidation(Validator $validator)
     {
         $this->session()->keep(['from']);
+
+        request()->session()->flash('from', $this->session()->get('from'));
 
         throw (new ValidationException($validator))
                     ->errorBag($this->errorBag)

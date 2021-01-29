@@ -89,12 +89,12 @@
                         </thead>
 
                         <tbody>
-                            @foreach($medicines as $medicine)
+                            @foreach($items as $item)
                                 <tr>
                                     <td>    
                                         <div class="ml-3">
                                             <span class="text-dark-75 font-weight-bold line-height-sm d-block pb-2">
-                                                <a href="{{ route('medicines.show', $medicine->id) }}">{{ $medicine->name }}</a>
+                                                <a href="{{ route('items.show', $item->id) }}">{{ $item->name }}</a>
                                             </span>
                                         </div>
                                     </td>
@@ -102,7 +102,7 @@
                                     <td>    
                                         <div class="ml-3">
                                             <span class="text-dark-75 font-weight-bold line-height-sm d-block pb-2">
-                                                {{ $medicine->inventories->sum('quantity') }}
+                                                {{ $item->inventories->sum('quantity') }}
                                             </span>
                                         </div>
                                     </td>
@@ -110,7 +110,7 @@
                                     <td>
                                         <div class="ml-3">
                                             <span class="text-dark-75 font-weight-bold line-height-sm d-block pb-2">
-                                                @money($medicine->purchase_price, 'PHP')
+                                                @money($item->purchase_price, 'PHP')
                                             </span>
                                         </div>
                                     </td>
@@ -118,7 +118,7 @@
                                     <td>
                                         <div class="ml-3">
                                             <span class="text-dark-75 font-weight-bold line-height-sm d-block pb-2">
-                                                @money($medicine->inventories->sum('quantity') * $medicine->purchase_price, 'PHP')
+                                                @money($item->inventories->sum('quantity') * $item->purchase_price, 'PHP')
                                             </span>
                                         </div>
                                     </td>
@@ -126,7 +126,7 @@
                                     <td>
                                         <div class="ml-3">
                                             <span class="text-dark-75 font-weight-bold line-height-sm d-block pb-2">
-                                                @money($medicine->inventories->sum('quantity') * $medicine->item_price, 'PHP')
+                                                @money($item->inventories->sum('quantity') * $item->price, 'PHP')
                                             </span>
                                         </div>
                                     </td>
@@ -134,7 +134,7 @@
                                     <td>
                                         <div class="ml-3">
                                             <span class="text-dark-75 font-weight-bold line-height-sm d-block pb-2">
-                                                @money(($medicine->inventories->sum('quantity') * $medicine->item_price) - ($medicine->inventories->sum('quantity') * $medicine->purchase_price), 'PHP')
+                                                @money(($item->inventories->sum('quantity') * $item->price) - ($item->inventories->sum('quantity') * $item->purchase_price), 'PHP')
                                             </span>
                                         </div>
                                     </td>
@@ -144,10 +144,10 @@
                                             <span class="text-dark-75 font-weight-bold line-height-sm d-block pb-2">
 
                                                 @php
-                                                    $retailValue = $medicine->inventories->sum('quantity') * $medicine->item_price;
+                                                    $retailValue = $item->inventories->sum('quantity') * $item->price;
                                                     $itemCost = 0;
-                                                    foreach ($medicine->inventories as $inventory) {
-                                                        $itemCost += $inventory->quantity * $medicine->purchase_price;
+                                                    foreach ($item->inventories as $inventory) {
+                                                        $itemCost += $inventory->quantity * $item->purchase_price;
                                                     }
                                                     $salesLessCost = $retailValue - $itemCost;
 
@@ -164,7 +164,7 @@
                                     </td>
 
                                     <td>
-                                        <a href="{{ route('inventories.valuationDetails', $medicine->id) }}"
+                                        <a href="{{ route('inventories.valuationDetails', $item->id) }}"
                                             class="btn btn-sm btn-clean btn-icon">
                                             <i class="la la-eye"></i>
                                         </a>
@@ -175,9 +175,9 @@
 
                     </table>
                     <!--end: Datatable-->
-                    @if(method_exists($medicines, 'links'))
+                    @if(method_exists($items, 'links'))
                         <div class="d-flex justify-content-center">
-                            {{ $medicines->links() }}
+                            {{ $items->links() }}
                         </div>
                     @endif
                 </div>

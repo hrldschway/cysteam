@@ -224,7 +224,7 @@
                         <table class="table table-responsive-md table-separate table-head-custom table-checkable dataTable no-footer dtr-inline">
                             <thead>
                                 <tr>
-                                    <th>Medicine</th>
+                                    <th>Item</th>
                                     <th>Supplier</th>
                                     <th>Price</th>
                                     <th>Quantity</th>
@@ -237,20 +237,20 @@
                                     <tr>
                                         <td>
                                             <div class="d-flex align-items-center">
-                                                @if ($purchaseRequestItem->medicine->thumbnails()->isNotEmpty())
-                                                    <img src="{{ Storage::url('/' . $purchaseRequestItem->medicine->thumbnails()->first()->id . '/conversions/thumbnail/' . $purchaseRequestItem->medicine->thumbnails()->first()->file_name) }}" class="img-thumbnail text-center"  style="height: 50px" alt="{{ $purchaseRequest->medicine->name }} medicine.">
+                                                @if ($purchaseRequestItem->item->thumbnails()->isNotEmpty())
+                                                    <img src="{{ Storage::url('/' . $purchaseRequestItem->item->thumbnails()->first()->id . '/conversions/thumbnail/' . $purchaseRequestItem->item->thumbnails()->first()->file_name) }}" class="img-thumbnail text-center"  style="height: 50px" alt="{{ $purchaseRequest->item->name }} item.">
                                                 @else
                                                     <div class="symbol symbol-50 symbol-light-success">
                                                         <div class="symbol-label font-size-h5">
-                                                            {{ strToUpper(substr($purchaseRequestItem->medicine->name, 0, 3)) }}
+                                                            {{ strToUpper(substr($purchaseRequestItem->item->name, 0, 3)) }}
                                                         </div>
                                                     </div>
                                                 @endif
 
                                                 <div class="ml-3">
                                                     <span class="text-dark-75 line-height-sm d-block pb-2">
-                                                        <a href="{{ route('medicines.show', $purchaseRequestItem->medicine->id) }}">
-                                                            {{ $purchaseRequestItem->medicine->name }}
+                                                        <a href="{{ route('items.show', $purchaseRequestItem->item->id) }}">
+                                                            {{ $purchaseRequestItem->item->name }}
                                                         </a>
                                                     </span>
                                                 </div>

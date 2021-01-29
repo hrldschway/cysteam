@@ -19,7 +19,7 @@
                 <form action="" method="GET">
                     <div class="form-group">
                         <div class="input-group">
-                            <input type="text" class="form-control" name="searchMedicine" value="{{ request()->searchMedicine }}" placeholder="Search for..."/>
+                            <input type="text" class="form-control" name="searchItem" value="{{ request()->searchItem }}" placeholder="Search for..."/>
 
                             <input type="hidden" name="filter" value="{{ $filter }}">
 
@@ -35,33 +35,33 @@
         <div class="dataTables_wrapper dt-bootstrap4 no-footer">
             <div class="row">
                 <div class="col-md-12">
-                    @if($medicines->isNotEmpty())
+                    @if($items->isNotEmpty())
                         <!--begin: Datatable-->
                         <table class="table table-responsive-md table-separate table-head-custom table-checkable dataTable no-footer dtr-inline">
                             <thead>
                                 <tr>
-                                    <th style="width: 25%;">Medicine</th>
+                                    <th style="width: 25%;">Item</th>
                                 </tr>
                             </thead>
 
                             <tbody>
-                                @foreach($medicines as $medicine)
+                                @foreach($items as $item)
                                     <tr>
                                         <td>
                                             <div class="d-flex align-items-center">
-                                                @if ($medicine->thumbnails()->isNotEmpty())
-                                                    <img src="{{ Storage::url($medicine->thumbnails()->first()->id . '/conversions/thumbnail/' . $medicine->thumbnails()->first()->file_name) }}" class="img-thumbnail text-center"  style="height: 60px" alt="{{ $medicine->name }} image.">
+                                                @if ($item->thumbnails()->isNotEmpty())
+                                                    <img src="{{ Storage::url($item->thumbnails()->first()->id . '/conversions/thumbnail/' . $item->thumbnails()->first()->file_name) }}" class="img-thumbnail text-center"  style="height: 60px" alt="{{ $item->name }} image.">
                                                 @else
                                                     <div class="symbol symbol-60 symbol-light-success">
                                                         <div class="symbol-label font-size-h5">
-                                                            {{ strToUpper(substr($medicine->name, 0, 3)) }}
+                                                            {{ strToUpper(substr($item->name, 0, 3)) }}
                                                         </div>
                                                     </div>
                                                 @endif
 
                                                 <div class="ml-3">
                                                     <span class="text-dark-75 line-height-md d-block pb-2">
-                                                        {{ $medicine->name }}
+                                                        {{ $item->name }}
                                                     </span>
                                                 </div>
                                             </div>
@@ -72,9 +72,9 @@
                         </table>
                     @endif
 
-                    @if(method_exists($medicines, 'links'))
+                    @if(method_exists($items, 'links'))
                         <div class="d-flex justify-content-center">
-                            {{ $medicines->links() }}
+                            {{ $items->links() }}
                         </div>
                     @endif
                 </div>
