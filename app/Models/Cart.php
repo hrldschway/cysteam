@@ -26,7 +26,9 @@ class Cart extends Model
         'state',
         'payment_type',
         'cash',
-        'discount'
+        'discount',
+        'si_number',
+        'driver_id'
     ];
 
     /**
@@ -116,6 +118,11 @@ class Cart extends Model
      * @return void
      */
     public function user()
+    {
+        return $this->belongsTo(User::class);
+    }
+
+    public function driver()
     {
         return $this->belongsTo(User::class);
     }
