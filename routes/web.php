@@ -477,7 +477,12 @@ Route::group(['middleware' => ['auth']], function () {
         Route::post('cart/{cart}/charge', [CartController::class, 'charge'])->name('charge');
         Route::get('cart/{cart}/details', [CartController::class, 'details'])->name('details');
         Route::get('cart/{cart}/cartItem/{cartItem}/adjustment', [CartController::class, 'adjustment'])->name('adjustment');
+        Route::get('cart/{cart}/salesInvoiceNumber/add', [CartController::class, 'addSalesInvoice'])->name('addSalesInvoice');
+        Route::get('cart/{cart}/driver/add', [CartController::class, 'addDriver'])->name('addDriver');
         Route::post('cart/{cart}/cartItem/{cartItem}/adjustment', [CartController::class, 'adjustItem'])->name('adjustment');
+
+        Route::put('cart/{cart}/salesInvoiceNumber', [CartController::class, 'storeSalesInvoice'])->name('storeSalesInvoice');
+        Route::put('cart/{cart}/driver', [CartController::class, 'storeDriver'])->name('storeDriver');
 
         Route::delete('cart/{cart}', [CartController::class, 'removeDraftCart'])->name('removeDraftCart');
 
