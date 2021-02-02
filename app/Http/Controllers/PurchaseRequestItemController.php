@@ -19,7 +19,7 @@ class PurchaseRequestItemController extends Controller
      */
     public function create(PurchaseRequest $purchaseRequest)
     {
-        $items = Item::select('id', 'name')->orderBy('name')->get();
+        $items = Item::select('id', 'name')->whereHas('supplierItems')->orderBy('name')->get();
 
         return view('purchase_request_items.create', compact('purchaseRequest', 'items'));
     }
@@ -34,7 +34,7 @@ class PurchaseRequestItemController extends Controller
     public function store(PurchaseRequestItemRequest $request, PurchaseRequest $purchaseRequest)
     {
         $itemPrice = SupplierItem::select('price')->whereItemId($request->item_id)->whereSupplierId($request->supplier_id)->first();
-
+        
         $purchaseRequestItem = new PurchaseRequestItem($request->validated());
 
         $purchaseRequestItem->price = $itemPrice->price * $request->quantity;
