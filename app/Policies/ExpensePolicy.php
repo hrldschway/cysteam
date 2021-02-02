@@ -18,7 +18,7 @@ class ExpensePolicy
      */
     public function viewAny(User $user)
     {
-        return $user->isSuperAdmin() || $user->isManager() || $user->isAdmin() || $user->isTrucking();
+        return $user->isSuperAdmin() || $user->isManager() || $user->isAdmin();
     }
 
     /**
@@ -30,7 +30,7 @@ class ExpensePolicy
      */
     public function view(User $user, Expense $expense)
     {
-        return $user->isSuperAdmin() || $user->isManager() || $user->isAdmin() || $user->isTrucking();
+        return $user->isSuperAdmin() || $user->isManager() || $user->isAdmin();
     }
 
     /**
@@ -41,7 +41,7 @@ class ExpensePolicy
      */
     public function create(User $user)
     {
-        return $user->isSuperAdmin() || $user->isManager() || $user->isAdmin() || $user->isTrucking();
+        return $user->isSuperAdmin() || $user->isManager() || $user->isAdmin();
     }
 
     /**
@@ -53,7 +53,7 @@ class ExpensePolicy
      */
     public function update(User $user, Expense $expense)
     {
-        return $user->isSuperAdmin() || $user->isManager() || $user->isAdmin() || $user->isTrucking();
+        return $user->isSuperAdmin() || $user->isManager() || $user->isAdmin();
     }
 
     /**
@@ -65,7 +65,7 @@ class ExpensePolicy
      */
     public function delete(User $user, Expense $expense)
     {
-        return $user->isSuperAdmin() || $user->isManager() || $user->isAdmin() || $user->isTrucking();
+        return $user->isSuperAdmin() || $user->isManager() || $user->isAdmin();
     }
 
     /**
@@ -77,7 +77,7 @@ class ExpensePolicy
      */
     public function restore(User $user, Expense $expense)
     {
-        return $user->isSuperAdmin() || $user->isManager() || $user->isAdmin() || $user->isTrucking();
+        return $user->isSuperAdmin() || $user->isManager() || $user->isAdmin();
     }
 
     /**
@@ -89,6 +89,6 @@ class ExpensePolicy
      */
     public function forceDelete(User $user, Expense $expense)
     {
-        return $user->isSuperAdmin() || $user->isManager() || $user->isAdmin() || $user->isTrucking();
+        return $user->isSuperAdmin() || $user->isManager() || $user->isAdmin();
     }
 }
