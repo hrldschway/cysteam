@@ -13,6 +13,7 @@ class Inventory extends Model
         'item_id',
         'user_id',
         'warehouse_id',
+        'purchase_order_item_id',
         'purchase_price',
         'quantity',
         'trade_type',
@@ -108,5 +109,10 @@ class Inventory extends Model
     public function warehouse()
     {
         return $this->belongsTo(Warehouse::class);
+    }
+
+    public function purchaseOrderItem()
+    {
+        return $this->belongsTo(PurchaserOrderItem::class);
     }
 }
