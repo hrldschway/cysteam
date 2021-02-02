@@ -26,9 +26,17 @@ class CollectionController extends Controller
                 ->where('is_paid', 0);
         })->paginate(15);
 
+        $totalBalance = 0;
+        foreach($customers as $customer) {
+            $balance = $customer->total_receivable - $customer->total_collection;
+            $totalBalance += $balance;
+        }
+
         $customers->appends(['searchCustomer' => $request->searchCustomer]);
 
-        return view('collection.index', compact('customers'));
+        $collections = Collection::all();
+
+        return view('collection.index', compact('customers', 'totalBalance', 'collections'));
     }
 
     /**
