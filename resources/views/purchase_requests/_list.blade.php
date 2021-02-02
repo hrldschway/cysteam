@@ -64,9 +64,9 @@
                                                     <span class="text-dark-75 line-height-md d-block pb-2">
                                                         {{ $purchaseRequest->name }}
                                                     </span>
-                                                    @if($purchaseRequest->user && $purchaseRequest->user->isTrucking())
+                                                    @if($purchaseRequest->user && $purchaseRequest->user->isPurchaser())
                                                         <span class="label label-lg label-primary label-inline w-60 font-weight-bold py-3">
-                                                            {{ $userRoles['TRUCKING'] }}
+                                                            {{ $userRoles['PURCHASER'] }}
                                                         </span>
                                                     @endif
                                                 </div>

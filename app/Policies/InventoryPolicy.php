@@ -18,7 +18,7 @@ class InventoryPolicy
      */
     public function viewAny(User $user)
     {
-        return $user->isSuperAdmin() || $user->isManager() || $user->isAdmin();
+        return $user->isSuperAdmin() || $user->isManager() || $user->isAdmin() || $user->isPurchaser();
     }
 
     /**
@@ -30,7 +30,7 @@ class InventoryPolicy
      */
     public function view(User $user, Inventory $inventory)
     {
-        return $user->isSuperAdmin() || $user->isManager() || $user->isAdmin();
+        return $user->isSuperAdmin() || $user->isManager() || $user->isAdmin() || $user->isPurchaser();
     }
 
     /**

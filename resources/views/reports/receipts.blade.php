@@ -124,6 +124,7 @@
                                 <th>Total Sales</th>
                                 <th>Payment Type</th>
                                 <th></th>
+                                <th></th>
                             </tr>
                         </thead>
 
@@ -143,6 +144,16 @@
                                 <td nowrap="">
                                     <a href="{{ route('reports.receiptDetail', $cart->id) }}" class="btn btn-sm btn-clean btn-icon" title="Edit details">
                                         <i class="la la-eye"></i>
+                                    </a>
+                                </td>
+                                <td nowrap="">
+                                    <a href="{{ route('cart.addSalesInvoice', $cart->id) }}" class="btn btn-sm btn-clean btn-icon" title="Add Sales Invoice Number">
+                                        <i class="fas fa-receipt"></i>
+                                    </a>
+                                </td>
+                                <td nowrap="">
+                                    <a href="{{ route('cart.addDriver', $cart->id) }}" class="btn btn-sm btn-clean btn-icon" title="Add Driver">
+                                        <i class="fas fa-truck"></i>
                                     </a>
                                 </td>
                             </tr>

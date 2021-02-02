@@ -106,6 +106,16 @@ class User extends Authenticatable
     {
         return $this->isRole(UserRole::SUPER_ADMIN());
     }
+    
+    /**
+     * Check if user is manager.
+     *
+     * @return bool
+     */
+    public function isManager()
+    {
+        return $this->isRole(UserRole::MANAGER());
+    }
 
     /**
      * Check if user is admin.
@@ -118,26 +128,6 @@ class User extends Authenticatable
     }
 
     /**
-     * Check if user is manager.
-     *
-     * @return bool
-     */
-    public function isManager()
-    {
-        return $this->isRole(UserRole::MANAGER());
-    }
-
-    /**
-     * Check if user is accountant.
-     *
-     * @return bool
-     */
-    public function isAccountant()
-    {
-        return $this->isRole(UserRole::ACCOUNTANT());
-    }
-
-    /**
      * Check if user is cashier.
      *
      * @return bool
@@ -147,14 +137,9 @@ class User extends Authenticatable
         return $this->isRole(UserRole::CASHIER());
     }
 
-    /**
-     * Check if user is trucking.
-     *
-     * @return bool
-     */
-    public function isTrucking()
+    public function isPurchaser()
     {
-        return $this->isRole(UserRole::TRUCKING());
+        return $this->isRole(UserRole::PURCHASER());
     }
 
     /**
@@ -177,6 +162,10 @@ class User extends Authenticatable
         return $this->hasMany(Cart::class);
     }
 
+    public function cartDriven()
+    {
+        return $this->hasMany(Cart::class, 'driver_id');
+    }
     /**
      * Get the inventories for the user.
      *
