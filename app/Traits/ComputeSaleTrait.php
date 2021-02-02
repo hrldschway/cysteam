@@ -6,6 +6,7 @@ use App\Enums\CartPaymentType;
 use App\Enums\CartState;
 use App\Models\Cart;
 use Illuminate\Http\Request;
+use Illuminate\Support\Carbon;
 
 trait ComputeSaleTrait {
 
@@ -67,6 +68,7 @@ trait ComputeSaleTrait {
         $cart->cost_of_sales = $costOfSales;
         $cart->net_amount = $netAmount;
         $cart->customer_id = $cart->customer_id ?? 1; // Default id if no customer attached to cart
+        $cart->created_at = Carbon::now();
         $cart->save();
     }
 
