@@ -34,8 +34,9 @@ class CartController extends Controller
             $cart->save();
         }
 
-        $draftCarts = Cart::where('state', CartState::DRAFT)
-                    ->where('user_id', $request->user()->id)
+        $draftCarts = Cart::when(!auth()->user()->isCashier(), function($query)  {
+                        $query->where('user_id', auth()->user()->id);
+                    })->where('state', CartState::DRAFT)
                     ->where('customer_id', '<>', null)
                     ->where('id', '<>', $cart['id'])
                     ->get();
@@ -272,14 +273,16 @@ class CartController extends Controller
     {
         if ($request->cart_id) {
             $cart = Cart::with(['cartItems.item'])
-                ->where('user_id', $request->user()->id)
-                ->where('id', $request->cart_id)
+                ->when(!auth()->user()->isCashier(), function($query) {
+                    $query->where('user_id', auth()->user()->id);
+                })->where('id', $request->cart_id)
                 ->where('state', CartState::DRAFT)
                 ->first();
-        }else{
+        } else {
             $cart = Cart::with(['cartItems.item'])
-                ->where('user_id', $request->user()->id)
-                ->where('customer_id', null)
+                ->when(!auth()->user()->isCashier(), function($query) {
+                    $query->where('user_id', auth()->user()->id);
+                })->where('customer_id', null)
                 ->where('state', CartState::DRAFT)
                 ->first();
         }

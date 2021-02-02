@@ -187,7 +187,7 @@
                 </li>
                 {{-- Inventory --}}
 
-                {{-- <li class="menu-item menu-item-submenu @route('purchaseRequests.*') menu-item-active menu-item-open @endroute @route('purchaseOrders.*') menu-item-active menu-item-open @endroute" aria-haspopup="true" data-menu-toggle="hover">
+                <li class="menu-item menu-item-submenu @route('purchaseRequests.*') menu-item-active menu-item-open @endroute @route('purchaseOrders.*') menu-item-active menu-item-open @endroute" aria-haspopup="true" data-menu-toggle="hover">
                     <a href="javascript:;" class="menu-link menu-toggle">
                         <span class="menu-text">Purchases</span>
                         <i class="menu-arrow"></i>
@@ -214,7 +214,7 @@
                             </li>
                         </ul>
                     </div>
-                </li> --}}
+                </li>
 
                 <li class="menu-item menu-item-submenu @route('suppliers.*') menu-item-active menu-item-open @endroute @route('customers.*') menu-item-active menu-item-open @endroute" aria-haspopup="true" data-menu-toggle="hover">
                     <a href="javascript:;" class="menu-link menu-toggle">

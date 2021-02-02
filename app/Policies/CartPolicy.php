@@ -36,7 +36,7 @@ class CartPolicy
 
     public function viewReceipts(User $user)
     {
-        return $user->isSuperAdmin() || $user->isManager() || $user->isAdmin();
+        return $user->isSuperAdmin() || $user->isManager() || $user->isAdmin() || $user->isCashier();
     }
 
     public function viewReports(User $user)
@@ -46,7 +46,7 @@ class CartPolicy
 
     public function viewReport(User $user, Cart $cart)
     {
-        return $user->isSuperAdmin() || $user->isManager() || $user->id === $cart->user_id;
+        return $user->isSuperAdmin() || $user->isManager() || $user->isCashier() || $user->id === $cart->user_id;
     }
 
     /**
@@ -58,10 +58,10 @@ class CartPolicy
      */
     public function viewTrucking(User $user, Cart $cart)
     {
-        return $user->isSuperAdmin() && $cart->payment_type == CartPaymentType::TRUCKING()
-            || $user->isManager() && $cart->payment_type == CartPaymentType::TRUCKING()
-            || $user->isAdmin() && $cart->payment_type == CartPaymentType::TRUCKING()
-            || $user->isCashier() && $cart->payment_type == CartPaymentType::TRUCKING();
+        return $user->isSuperAdmin() && $cart->payment_type == CartPaymentType::NA()
+            || $user->isManager() && $cart->payment_type == CartPaymentType::NA()
+            || $user->isAdmin() && $cart->payment_type == CartPaymentType::NA()
+            || $user->isCashier() && $cart->payment_type == CartPaymentType::NA();
     }
 
     /**
@@ -84,10 +84,10 @@ class CartPolicy
      */
     public function update(User $user, Cart $cart)
     {
-        return $user->isSuperAdmin() && $cart->payment_type == CartPaymentType::TRUCKING()
-            || $user->isManager() && $cart->payment_type == CartPaymentType::TRUCKING()
-            || $user->isAdmin() && $cart->payment_type == CartPaymentType::TRUCKING()
-            || $user->isCashier() && $cart->payment_type == CartPaymentType::TRUCKING();
+        return $user->isSuperAdmin() && $cart->payment_type == CartPaymentType::NA()
+            || $user->isManager() && $cart->payment_type == CartPaymentType::NA()
+            || $user->isAdmin() && $cart->payment_type == CartPaymentType::NA()
+            || $user->isCashier() && $cart->payment_type == CartPaymentType::NA();
     }
 
     /**
@@ -99,10 +99,10 @@ class CartPolicy
      */
     public function delete(User $user, Cart $cart)
     {
-        return $user->isSuperAdmin() && $cart->payment_type == CartPaymentType::TRUCKING()
-            || $user->isManager() && $cart->payment_type == CartPaymentType::TRUCKING()
-            || $user->isAdmin() && $cart->payment_type == CartPaymentType::TRUCKING()
-            || $user->isCashier() && $cart->payment_type == CartPaymentType::TRUCKING();
+        return $user->isSuperAdmin() && $cart->payment_type == CartPaymentType::NA()
+            || $user->isManager() && $cart->payment_type == CartPaymentType::NA()
+            || $user->isAdmin() && $cart->payment_type == CartPaymentType::NA()
+            || $user->isCashier() && $cart->payment_type == CartPaymentType::NA();
     }
 
     /**
@@ -114,10 +114,10 @@ class CartPolicy
      */
     public function restore(User $user, Cart $cart)
     {
-        return $user->isSuperAdmin() && $cart->payment_type == CartPaymentType::TRUCKING()
-            || $user->isManager() && $cart->payment_type == CartPaymentType::TRUCKING()
-            || $user->isAdmin() && $cart->payment_type == CartPaymentType::TRUCKING()
-            || $user->isCashier() && $cart->payment_type == CartPaymentType::TRUCKING();
+        return $user->isSuperAdmin() && $cart->payment_type == CartPaymentType::NA()
+            || $user->isManager() && $cart->payment_type == CartPaymentType::NA()
+            || $user->isAdmin() && $cart->payment_type == CartPaymentType::NA()
+            || $user->isCashier() && $cart->payment_type == CartPaymentType::NA();
     }
 
     /**
@@ -129,9 +129,9 @@ class CartPolicy
      */
     public function forceDelete(User $user, Cart $cart)
     {
-        return $user->isSuperAdmin() && $cart->payment_type == CartPaymentType::TRUCKING()
-            || $user->isManager() && $cart->payment_type == CartPaymentType::TRUCKING()
-            || $user->isAdmin() && $cart->payment_type == CartPaymentType::TRUCKING()
-            || $user->isCashier() && $cart->payment_type == CartPaymentType::TRUCKING();
+        return $user->isSuperAdmin() && $cart->payment_type == CartPaymentType::NA()
+            || $user->isManager() && $cart->payment_type == CartPaymentType::NA()
+            || $user->isAdmin() && $cart->payment_type == CartPaymentType::NA()
+            || $user->isCashier() && $cart->payment_type == CartPaymentType::NA();
     }
 }
