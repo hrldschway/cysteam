@@ -30,8 +30,9 @@
                     <thead>
                         <tr>
                             <th style="width: 30%">Item</th>
-                            <th class="text-center" style="width: 40%">Qty</th>
-                            <th class="text-right"  style="width: 25%">Price</th>
+                            <th class="text-center">Qty</th>
+                            <th class="text-center">Discount</th>
+                            <th class="text-center" >Price</th>
                             <th class="text-right"  style="width: 5%"></th>
                         </tr>
                     </thead>
@@ -64,10 +65,13 @@
                                             <i class="ki ki-plus icon-xs"></i>
                                         </button>
                                     </td>
-                                    <td class="text-right align-middle font-weight-bolder">
+                                    <td class="align-middle font-weight-bolder d-flex">
+                                        <input type="text" value="{{ $cartItem->discount }}" class="text-center form-control flex-fill jquery-cart-item-discount" data-element="input" data-cartitem="{{ $cartItem->id }}" data-item="{{ $cartItem->item_id }}" />
+                                    </td>
+                                    <td class="text-center align-middle font-weight-bolder">
                                         <span class="jquery-cart-total-price">
-                                            @money($cartItem->quantity * $cartItem->item->price ?? 0, 'PHP')
-                                            @php $subTotal = $subTotal + ($cartItem->quantity * $cartItem->item->price); @endphp
+                                            @money(($cartItem->quantity * $cartItem->item->price) - $cartItem->discount ?? 0, 'PHP')
+                                            @php $subTotal = $subTotal + (($cartItem->quantity * $cartItem->item->price) - $cartItem->discount); @endphp
                                         </span>
                                     </td>
                                     <td class="text-right align-middle font-weight-bolder">

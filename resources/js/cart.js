@@ -74,9 +74,21 @@ $(function () {
         setTimeout(function(){
             var qty = __this.val();
             addToCart(__this, qty, 'manual');
+        }, 800);
+
+    });
+
+    $(document).on('keyup', '.jquery-cart-item-discount', function () {
+        var __this = $(this);
+        setTimeout(function(){
+            var item_discount = __this.val();
+            console.log(__this.val());
+            addItemDiscount(__this, item_discount);
         }, 1000);
 
     });
+
+    
 
     $(document).on('keyup', '.jquery-discount', function () {
         setTimeout(function(){
@@ -112,6 +124,7 @@ $(function () {
     $(document).on('click', '.jquery-open-checkout-modal', function () {
         openChargeModal($(this));
     });
+
     $(document).on('click', '.jquery-checkout', function () {
         checkout($(this));
     });
@@ -209,6 +222,34 @@ function addToCart(__this, qty, state)
                 placeholder: 'Select a customer',
                 allowClear: true
             });
+        },
+        complete:function(){
+            __this.html('<i class="ki ki-plus icon-xs"></i> Cart').prop( "disabled", false );
+        },
+        error: function (error) {
+            console.log('this is the error', error);
+        },
+    });
+}
+
+function addItemDiscount(__this, item_discount)
+{
+    $.ajax({
+        url: '/cart/' + $('.jquery-cart-id').val() + '/item/' + __this.parents('.item-wrapper').find('.jquery-item-id').val() + '/add-item-discount',
+        type: 'POST',
+        data: {
+            item_discount: item_discount
+        },
+        beforeSend: function(){
+            console.log('updating...');
+        },
+        success:function(html) {
+            console.log(html);
+
+            // basket();
+
+            // toastr.remove();
+            // toastr.success("");
         },
         complete:function(){
             __this.html('<i class="ki ki-plus icon-xs"></i> Cart').prop( "disabled", false );
