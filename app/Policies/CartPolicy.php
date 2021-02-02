@@ -36,7 +36,7 @@ class CartPolicy
 
     public function viewReceipts(User $user)
     {
-        return $user->isSuperAdmin() || $user->isManager() || $user->isAdmin();
+        return $user->isSuperAdmin() || $user->isManager() || $user->isAdmin() || $user->isCashier();
     }
 
     public function viewReports(User $user)
@@ -46,7 +46,7 @@ class CartPolicy
 
     public function viewReport(User $user, Cart $cart)
     {
-        return $user->isSuperAdmin() || $user->isManager() || $user->id === $cart->user_id;
+        return $user->isSuperAdmin() || $user->isManager() || $user->isCashier() || $user->id === $cart->user_id;
     }
 
     /**
