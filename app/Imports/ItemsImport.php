@@ -30,17 +30,21 @@ class ItemsImport implements ToModel, WithHeadingRow, WithValidation
         if($category) {
             $row['category'] = $category->id;
         } else {
-            $category = new Category(['name' => $row['category_name']]);
-            $category->save();
-            $row['category'] = $category->id;
+            if ($row['category_name']) {
+                $category = new Category(['name' => $row['category_name']]);
+                $category->save();
+                $row['category'] = $category->id;
+            }
         }
         
         if($section) {
             $row['section'] = $section->id;
         } else {
-            $section = new Section(['name' => $row['section_name']]);
-            $section->save();
-            $row['section'] = $section->id;
+            if ($row['section_name']) {
+                $section = new Section(['name' => $row['section_name']]);
+                $section->save();
+                $row['section'] = $section->id;
+            }
         }
 
         if(array_key_exists('id', $row) && $row['id']) {
@@ -48,16 +52,16 @@ class ItemsImport implements ToModel, WithHeadingRow, WithValidation
         }
 
         if(isset($item)) {
-            $item->category_id = $row['category'];
-            $item->section_id = $row['section'];
+            $item->category_id = $row['category'] ?? null;
+            $item->section_id = $row['section'] ?? null;
             $item->name = $row['item_name'];
             $item->price = $row['item_price'];
             $item->costing_method = $row['item_costing_method_fifolifo'];
             $item->reorder_point = $row['item_re_order_point'];
         } else {
             $item = new Item();
-            $item->category_id = $row['category'];
-            $item->section_id = $row['section'];
+            $item->category_id = $row['category'] ?? null;
+            $item->section_id = $row['section'] ?? null;
             $item->name = $row['item_name'];
             $item->price = $row['item_price'];
             $item->costing_method = $row['item_costing_method_fifolifo'];
@@ -76,7 +80,7 @@ class ItemsImport implements ToModel, WithHeadingRow, WithValidation
     {
         return [
             '*.item_name' => ['bail', 'required'],
-            '*.item_price' => ['bail', 'required', 'numeric'],
+            '*.item_price' => ['bail', 'required'],
             '*.item_costing_method_fifolifo' => ['bail', 'required', new EnumValue(CostingMethod::class)],
             '*.item_re_order_point' => ['bail', 'nullable', 'numeric'],
             '*.category_name' => ['bail', 'nullable'],
