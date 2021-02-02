@@ -4,6 +4,107 @@
 
 @section('content')
 
+<div class="row">
+    {{-- Total Balance --}}
+    <div class="col-xl-3">
+        <!--begin::Stats Widget 29-->
+        <div class="card card-custom bgi-no-repeat card-stretch gutter-b"
+            style="background-position: right top; background-size: 30% auto; background-image: url({{ asset('metronic/media/svg/shapes/abstract-1.svg') }})">
+            <!--begin::Body-->
+            <div class="card-body">
+                <i class="flaticon2-analytics-2 text-success"></i>
+                <span
+                    class="card-title font-weight-bolder text-dark-75 font-size-h2 mb-0 mt-6 d-block">@money($totalBalance ?? 0, 'PHP')</span>
+                <span class="font-weight-bold text-muted font-size-sm">
+                    {{-- <a href="{{ route('reports.receipts', ['filter' => request()->filter]) }}">Total Sales</a> --}}
+                    Total Balance
+                </span>
+            </div>
+            <!--end::Body-->
+        </div>
+        <!--end::Stats Widget 29-->
+    </div>
+    {{-- Total Balance --}}
+
+    {{-- Customers --}}
+    <div class="col-xl-3">
+        <!--begin::Stats Widget 29-->
+        <div class="card card-custom bgi-no-repeat card-stretch gutter-b"
+            style="background-position: right top; background-size: 30% auto; background-image: url({{ asset('metronic/media/svg/shapes/abstract-1.svg') }})">
+            <!--begin::Body-->
+            <div class="card-body">
+                <i class="flaticon2-analytics-2 text-success"></i>
+                <span
+                    class="card-title font-weight-bolder text-dark-75 font-size-h2 mb-0 mt-6 d-block">{{ $customers->count() }}</span>
+                <span class="font-weight-bold text-muted  font-size-sm">
+                    {{-- <a href="{{ route('reports.salesByItem', ['filter' => request()->filter]) }}">Cost Of Sales</a> --}}
+                    Customers
+                </span>
+            </div>
+            <!--end::Body-->
+        </div>
+        <!--end::Stats Widget 29-->
+    </div>
+    {{-- Customers --}}
+</div>
+
+
+<div class="card card-custom mb-10">
+    <div class="card-header flex-wrap">
+        <div class="card-title">
+            <h3 class="card-label">
+                Recently Updated
+            </h3>
+        </div>
+    </div>
+    <!--end::Header-->
+    <!--begin::Body-->
+    <div class="card-body">
+        <div class="dataTables_wrapper dt-bootstrap4 no-footer">
+            <div class="row">
+                <div class="col-md-12">
+                    <table class="table table-borderless table-vertical-center">
+                        <thead>
+                            <tr>
+                                {{-- <th class="p-0 w-40px"></th> --}}
+                                <th class="p-0 min-w-200px"></th>
+                                <th class="p-0 min-w-100px"></th>
+                                <th class="p-0 min-w-125px"></th>
+                                <th class="p-0 min-w-110px"></th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach ($collections as $collection)
+                                <tr>
+                                    <td class="pl-0">
+                                        <a href="#" class="text-dark-75 font-weight-bolder text-hover-primary mb-1 font-size-lg">
+                                            {{ $collection->customer->company }}
+                                        </a>
+                                        <div>
+                                            <span class="text-muted font-weight-bold text-hover-primary">{{ $collection->customer->personnel_name }}</span>
+                                        </div>
+                                    </td>
+                                    <td class="text-right">
+                                        <span class="text-dark-75 font-weight-bolder d-block font-size-lg">@money($collection->customer->total_collection ?? 0, 'PHP')</span>
+                                        <span class="text-muted font-weight-bold">Amount Paid</span>
+                                    </td>
+                                    <td class="text-right">
+                                        <span class="text-muted font-weight-500">{{ $collection->date }}</span>
+                                    </td>
+                                    <td class="text-right">
+                                        <span class="label label-lg label-light-primary label-inline">Approved</span>
+                                    </td>
+                                </tr>
+                            @endforeach
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+
 <div class="card card-custom mb-10">
     <div class="card-header flex-wrap">
         <div class="card-title">
@@ -14,7 +115,6 @@
     </div>
 
     <div class="card-body">
-
         <div class="dataTables_wrapper dt-bootstrap4 no-footer">
             <div class="row">
                 <div class="col-md-12">
@@ -104,16 +204,15 @@
                     </table>
 
 
-                @if(method_exists($customers, 'links'))
-                    <div class="d-flex justify-content-center">
-                        {{ $customers->links() }}
-                    </div>
-                @endif
+                    @if(method_exists($customers, 'links'))
+                        <div class="d-flex justify-content-center">
+                            {{ $customers->links() }}
+                        </div>
+                    @endif
+                </div>
             </div>
         </div>
-
     </div>
-</div>
 </div>
 
 @endsection
