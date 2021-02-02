@@ -32,7 +32,7 @@ class PurchaseRequestPolicy
     public function view(User $user, PurchaseRequest $purchaseRequest)
     {
         return $purchaseRequest->state == PurchaseRequestState::APPROVED() || $purchaseRequest->state == PurchaseRequestState::REJECTED()
-                ? $user->isSuperAdmin() || $user->isManager()
+                ? $user->isSuperAdmin() || $user->isManager() || $user->isPurchaser()
                 : $user->isSuperAdmin() || $user->isManager() || $user->isAdmin() || $user->isPurchaser();
     }
 
