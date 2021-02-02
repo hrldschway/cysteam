@@ -16,6 +16,8 @@ use App\Traits\ComputeSaleTrait;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
 use App\Enums\CartPaymentType;
+use App\Http\Requests\CartRequest;
+use App\Models\User;
 
 class CartController extends Controller
 {
@@ -301,4 +303,33 @@ class CartController extends Controller
         return date('Y-m-d') . '-' . $cartId;
     }
 
+    public function addSalesInvoice(Cart $cart)
+    {
+        return view('cart.add.sales_invoice_number', compact('cart'));
+    }
+
+    public function storeSalesInvoice(CartRequest $request, Cart $cart)
+    {
+        $cart->fill($request->validated());
+
+        $cart->user()->associate($request->user())->save();
+
+        return redirect()->route('reports.receiptDetail', $cart->id)->withStatus('Sales invoice number was added!');
+    }
+
+    public function addDriver(Cart $cart)
+    {
+        $users = User::all('id', 'name');
+
+        return view('cart.add.driver', compact('cart', 'users'));
+    }
+
+    public function storeDriver(CartRequest $request, Cart $cart)
+    {
+        $cart->fill($request->validated());
+
+        $cart->user()->associate($request->user())->save();
+
+        return redirect()->route('reports.receiptDetail', $cart->id)->withStatus('Sales invoice number was added!');
+    }
 }

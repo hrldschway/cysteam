@@ -177,6 +177,10 @@ class User extends Authenticatable
         return $this->hasMany(Cart::class);
     }
 
+    public function cartDriven()
+    {
+        return $this->hasMany(Cart::class, 'driver_id');
+    }
     /**
      * Get the inventories for the user.
      *
