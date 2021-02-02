@@ -57,6 +57,12 @@
                             <span class="opacity-70">{{ $cart->customer ? $cart->customer->company : "" }} <br /> {{ $cart->customer ? $cart->customer->address : "" }}</span>
                         </div>
                     </div>
+                    @if ($cart->si_number)
+                        <div class="d-flex flex-column flex-root mt-2">
+                            <span class="font-weight-bolder mb-2">SALES INVOICE NO.</span>
+                            <span class="opacity-70">{{ $cart->si_number }}</span>
+                        </div>
+                    @endif
                 </div>
             </div>
             <!-- end: Invoice header-->
@@ -172,8 +178,16 @@
         </div>
 
         <div class="row justify-content-center py-8 px-8 py-md-10 px-md-0">
-            <div class="ml-4 col-md-6 mt-10">
+            <div class="ml-4 col-md-6 mt-10 d-flex-column">
                 <span class="font-weight-bolder mb-2">Delivered by: </span>
+                <div>
+                    @if ($cart->driver_id)
+                        <div class="mt-5 align-left">
+                            <span class="font-weight-bolder mb-2">Driver: </span>
+                            <span class="opacity-70">{{ $cart->driver->name }}</span>
+                        </div>
+                    @endif
+                </div>
             </div>
             <div class="col-md-4 mt-10 text-center font-weight-bolder inline-flex mb-2">
                 <span class="font-weight-bolder mb-2">Received by: </span>

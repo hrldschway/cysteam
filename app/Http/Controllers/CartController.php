@@ -16,6 +16,8 @@ use App\Traits\ComputeSaleTrait;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
 use App\Enums\CartPaymentType;
+use App\Http\Requests\CartRequest;
+use App\Models\User;
 
 class CartController extends Controller
 {
@@ -32,8 +34,9 @@ class CartController extends Controller
             $cart->save();
         }
 
-        $draftCarts = Cart::where('state', CartState::DRAFT)
-                    ->where('user_id', $request->user()->id)
+        $draftCarts = Cart::when(!auth()->user()->isCashier(), function($query)  {
+                        $query->where('user_id', auth()->user()->id);
+                    })->where('state', CartState::DRAFT)
                     ->where('customer_id', '<>', null)
                     ->where('id', '<>', $cart['id'])
                     ->get();
@@ -270,14 +273,16 @@ class CartController extends Controller
     {
         if ($request->cart_id) {
             $cart = Cart::with(['cartItems.item'])
-                ->where('user_id', $request->user()->id)
-                ->where('id', $request->cart_id)
+                ->when(!auth()->user()->isCashier(), function($query) {
+                    $query->where('user_id', auth()->user()->id);
+                })->where('id', $request->cart_id)
                 ->where('state', CartState::DRAFT)
                 ->first();
-        }else{
+        } else {
             $cart = Cart::with(['cartItems.item'])
-                ->where('user_id', $request->user()->id)
-                ->where('customer_id', null)
+                ->when(!auth()->user()->isCashier(), function($query) {
+                    $query->where('user_id', auth()->user()->id);
+                })->where('customer_id', null)
                 ->where('state', CartState::DRAFT)
                 ->first();
         }
@@ -301,4 +306,33 @@ class CartController extends Controller
         return date('Y-m-d') . '-' . $cartId;
     }
 
+    public function addSalesInvoice(Cart $cart)
+    {
+        return view('cart.add.sales_invoice_number', compact('cart'));
+    }
+
+    public function storeSalesInvoice(CartRequest $request, Cart $cart)
+    {
+        $cart->fill($request->validated());
+
+        $cart->user()->associate($request->user())->save();
+
+        return redirect()->route('reports.receiptDetail', $cart->id)->withStatus('Sales invoice number was added!');
+    }
+
+    public function addDriver(Cart $cart)
+    {
+        $users = User::all('id', 'name');
+
+        return view('cart.add.driver', compact('cart', 'users'));
+    }
+
+    public function storeDriver(CartRequest $request, Cart $cart)
+    {
+        $cart->fill($request->validated());
+
+        $cart->user()->associate($request->user())->save();
+
+        return redirect()->route('reports.receiptDetail', $cart->id)->withStatus('Sales invoice number was added!');
+    }
 }

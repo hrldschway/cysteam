@@ -88,7 +88,7 @@ class Customer extends Model
     public function getTotalReceivableAttribute()
     {
         return $this->carts
-            ->whereIn('payment_type', [CartPaymentType::CREDIT(), CartPaymentType::TRUCKING()])
+            ->whereIn('payment_type', [CartPaymentType::CREDIT(), CartPaymentType::NA()])
             ->where('is_paid', 0)
             ->sum('total_sales');
     }
