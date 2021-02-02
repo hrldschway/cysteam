@@ -137,16 +137,6 @@ class User extends Authenticatable
         return $this->isRole(UserRole::CASHIER());
     }
 
-    /**
-     * Check if user is trucking.
-     *
-     * @return bool
-     */
-    public function isTrucking()
-    {
-        return $this->isRole(UserRole::TRUCKING());
-    }
-
     public function isPurchaser()
     {
         return $this->isRole(UserRole::PURCHASER());

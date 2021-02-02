@@ -145,7 +145,7 @@ class Cart extends Model
      */
     public function scopeFilterByPaymentType($query, $paymentType = 'All')
     {
-        return $query->when(in_array($paymentType, [CartPaymentType::TRUCKING(), CartPaymentType::CREDIT()]), function($query) use($paymentType) {
+        return $query->when(in_array($paymentType, [CartPaymentType::NA(), CartPaymentType::CREDIT()]), function($query) use($paymentType) {
             $query->wherePaymentType($paymentType);
         })->where('payment_type', '!=', CartPaymentType::CASH())->where('total_sales', '!=', null);
     }
