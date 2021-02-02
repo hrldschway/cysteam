@@ -96,4 +96,9 @@ class PurchaseOrderItem extends Model
         return $this->morphMany(Comment::class, 'commentable');
     }
 
+    public function inventory()
+    {
+        return $this->hasOne(Inventory::class);
+    }
+
 }
