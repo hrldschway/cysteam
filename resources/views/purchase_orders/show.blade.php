@@ -183,6 +183,13 @@
                                                     <i class="la la-check"></i>
                                                 </button>
                                             </form>
+                                        @elseif($purchaseOrderItem->quantity > ($purchaseOrderItem->inventory ? $purchaseOrderItem->inventory->quantity : 0))
+                                            <form class="d-inline" action="{{ route('purchaseOrderItems.addToInventory', [$purchaseOrder->id, $purchaseOrderItem->id]) }}" method="post">
+                                                @csrf
+                                                <button class="btn btn-sm btn-clean btn-icon" type="submit">
+                                                    <i class="flaticon2-plus-1 mr-2"></i> Add To Inventory
+                                                </button>
+                                            </form>
                                         @endif
                                     </td>
                                 </tr>
