@@ -70,7 +70,7 @@
 {{-- Quantity --}}
 
 {{-- Trade Type --}}
-<div class="form-group row">
+{{-- <div class="form-group row">
     <label for="trade_type" class="col-md-4 col-form-label text-md-right">Trade Type:</label>
 
     <div class="col-md-6">
@@ -86,7 +86,7 @@
             </span>
          @enderror
     </div>
-</div>
+</div> --}}
 {{-- Trade Type --}}
 
 {{-- Warehouse --}}

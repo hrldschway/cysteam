@@ -119,14 +119,14 @@
                                 </td>
                             </tr>
 
-                            <tr>
+                            {{-- <tr>
                                 <td style="width: 25%;">
                                     <span class="text-muted"> Inventory State:</span>
                                 </td>
                                 <td>
                                     {{ $inventory->state }}
                                 </td>
-                            </tr>
+                            </tr> --}}
 
                             @if($inventory->purchaseOrderItem)
                                 <tr>
