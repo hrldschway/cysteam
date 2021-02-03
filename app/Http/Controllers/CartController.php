@@ -49,7 +49,7 @@ class CartController extends Controller
         $vatable_sales = 0;
 
         foreach ($cart->cartItems as $cartItem) {
-            $vatable_sales = $vatable_sales + ($cartItem->quantity * str_replace(',', '', $cartItem->item->price));
+            $vatable_sales = $vatable_sales + (($cartItem->quantity * $cartItem->item->price - $cartItem->discount));
         }
 
         $total_sales = $vatable_sales;
@@ -208,6 +208,15 @@ class CartController extends Controller
         $cart->save();
 
         return $request->discount;
+    }
+
+    public function addItemDiscount(Request $request, Cart $cart, CartItem $cartItem)
+    {
+        $cartItem->discount = $request->item_discount;
+
+        $cartItem->save();
+
+        return $cartItem;
     }
 
     public function deliveryCharge(Request $request, Cart $cart)

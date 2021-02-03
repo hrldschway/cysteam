@@ -103,7 +103,7 @@ $(function () {
     });
 
     $(document).on('keyup', '.jquery-cash', function () {
-        var total_payable = parseFloat($('.jquery-payable').text());
+        var total_payable = parseFloat($('.jquery-payable').val());
         console.log(total_payable);
         var cash = parseFloat($('#cash').val());
 
@@ -167,7 +167,7 @@ function checkout(__this)
     }
 
     if ($('#paymentType').val() == "Cash") {
-        if (parseFloat($('.jquery-payable').text()) > parseFloat($('#cash').val()) || $('#cash').val().length <= 0) {
+        if (parseFloat($('.jquery-payable').val()) > parseFloat($('#cash').val()) || $('#cash').val().length <= 0) {
             Swal.fire('Cash must greater than or equal to payable.');
             return;
         }
@@ -180,7 +180,7 @@ function checkout(__this)
             data: {
                 payment_type: $('#paymentType').val(),
                 cash: $('#cash').val(),
-                payable: parseFloat($('.jquery-payable').text())
+                payable: parseFloat($('.jquery-payable').val())
             },
             beforeSend: function(){
                 __this.html('<i class="spinner-border spinner-border-sm mr-2"></i>').prop( "disabled", true );
@@ -235,7 +235,7 @@ function addToCart(__this, qty, state)
 function addItemDiscount(__this, item_discount)
 {
     $.ajax({
-        url: '/cart/' + $('.jquery-cart-id').val() + '/item/' + __this.parents('.item-wrapper').find('.jquery-item-id').val() + '/add-item-discount',
+        url: '/cart/' + $('.jquery-cart-id').val() + '/cartItem/' + __this.data('cartitem') + '/add-item-discount',
         type: 'POST',
         data: {
             item_discount: item_discount
@@ -244,12 +244,7 @@ function addItemDiscount(__this, item_discount)
             console.log('updating...');
         },
         success:function(html) {
-            console.log(html);
-
-            // basket();
-
-            // toastr.remove();
-            // toastr.success("");
+            basket();
         },
         complete:function(){
             __this.html('<i class="ki ki-plus icon-xs"></i> Cart').prop( "disabled", false );
