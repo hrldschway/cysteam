@@ -7,19 +7,19 @@
 <div class="row">
     <div class="col-lg-12">
 
-        @if($purchaseRequest->state == $purchaseRequestStates['REVIEW'])
-        <a class="btn btn-danger font-weight-bolder m-2 float-right"
-            href="{{ route('purchaseRequests.comment', $purchaseRequest->id) }}">
-            <i class="icon-xl la la-remove"></i> Reject
-        </a>
+        @if($purchaseRequest->state == $purchaseRequestStates['REVIEW'] && (auth()->user()->isSuperAdmin() || auth()->user()->isManager()))
+            <a class="btn btn-danger font-weight-bolder m-2 float-right"
+                href="{{ route('purchaseRequests.comment', $purchaseRequest->id) }}">
+                <i class="icon-xl la la-remove"></i> Reject
+            </a>
 
-        <form action="{{ route('purchaseRequests.approve', $purchaseRequest->id) }}" method="POST">
-            @csrf
+            <form action="{{ route('purchaseRequests.approve', $purchaseRequest->id) }}" method="POST">
+                @csrf
 
-            <button class="btn btn-success font-weight-bolder m-2 mr-5 float-right" type="submit">
-                <i class="icon-xl la la-check"></i> Approve
-            </button>
-        </form>
+                <button class="btn btn-success font-weight-bolder m-2 mr-5 float-right" type="submit">
+                    <i class="icon-xl la la-check"></i> Approve
+                </button>
+            </form>
         @endif
 
         @if($purchaseRequest->state == $purchaseRequestStates['IN_PROGRESS'] || $purchaseRequest->state ==
