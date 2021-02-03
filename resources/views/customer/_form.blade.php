@@ -16,7 +16,7 @@
     <label for="company" class="col-md-4 col-form-label text-md-right">Company:</label>
 
     <div class="col-md-6">
-        <input id="company" type="text" class="form-control @error('company') is-invalid @enderror" name="company" value="{{ old('company', $customer->company ?? null) }}" placeholder="Company" required autofocus>
+        <input id="company" type="text" class="form-control @error('company') is-invalid @enderror" name="company" value="{{ old('company', $customer->company ?? null) }}" placeholder="Company (OPTIONAL)" autofocus>
 
         @error('company')
             <span class="invalid-feedback" role="alert">
@@ -58,7 +58,7 @@
     <label for="contact_number" class="col-md-4 col-form-label text-md-right">Contact No:</label>
 
     <div class="col-md-6">
-        <input id="contact_number" type="text" class="form-control @error('contact_number') is-invalid @enderror" name="contact_number" value="{{ old('contact_number', $customer->contact_number ?? null) }}"  placeholder="Contact Number" required autofocus>
+        <input id="contact_number" type="text" class="form-control @error('contact_number') is-invalid @enderror" name="contact_number" value="{{ old('contact_number', $customer->contact_number ?? null) }}"  placeholder="Contact Number (OPTIONAL)" autofocus>
 
         @error('contact_number')
             <span class="invalid-feedback" role="alert">
@@ -86,7 +86,7 @@
     <label for="tin" class="col-md-4 col-form-label text-md-right">TIN:</label>
 
     <div class="col-md-6">
-        <input id="tin" type="text" class="form-control @error('address') is-invalid @enderror" name="tin" value="{{ old('tin', $customer->tin ?? null) }}"  placeholder="TIN" required autofocus>
+        <input id="tin" type="text" class="form-control @error('address') is-invalid @enderror" name="tin" value="{{ old('tin', $customer->tin ?? null) }}"  placeholder="TIN (OPTIONAL)" autofocus>
 
         @error('tin')
             <span class="invalid-feedback" role="alert">
