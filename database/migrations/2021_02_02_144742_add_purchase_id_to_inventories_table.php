@@ -14,8 +14,9 @@ class AddPurchaseIdToInventoriesTable extends Migration
     public function up()
     {
         Schema::table('inventories', function (Blueprint $table) {
-            $table->unsignedBigInteger('purchase_order_item_id')->nullable()->after('user_id');
-            $table->foreign('purchase_order_item_id')->references('id')->on('purchaser_order_items');
+            $table->unsignedBigInteger('purchase_order_item_id')->nullable()->constrained('purchase_order_items')->after('user_id');
+
+            $table->foreign('purchase_order_item_id')->references('id')->on('purchase_order_items')->onDelete('cascade');
         });
     }
 
