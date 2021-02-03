@@ -90,14 +90,14 @@
                                 </td>
                             </tr>
 
-                            <tr>
+                            {{-- <tr>
                                 <td style="width: 25%;">
                                     <span class="text-muted"> Trade Type:</span>
                                 </td>
                                 <td>
                                     {{ $inventory->trade_type }}
                                 </td>
-                            </tr>
+                            </tr> --}}
 
                             <tr>
                                 <td style="width: 25%;">
@@ -127,6 +127,17 @@
                                     {{ $inventory->state }}
                                 </td>
                             </tr>
+
+                            @if($inventory->purchaseOrderItem)
+                                <tr>
+                                    <td style="width: 25%;">
+                                        <span class="text-muted"> From:</span>
+                                    </td>
+                                    <td>
+                                        <a href="{{ route('purchaseOrders.show', $inventory->purchaseOrderItem->purchaseOrder->id) }}">{{ $inventory->purchaseOrderItem->purchaseOrder->name }}</a>
+                                    </td>
+                                </tr>
+                            @endif
                         </tbody>
 
                     </table>
