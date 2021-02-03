@@ -116,7 +116,7 @@ class PurchaseRequestPolicy
      */
     public function approve(User $user, PurchaseRequest $purchaseRequest)
     {
-        return $user->isSuperAdmin() || $user->isManager() || $user->isPurchaser();
+        return $user->isSuperAdmin() || $user->isManager();
     }
 
     /**
@@ -128,6 +128,6 @@ class PurchaseRequestPolicy
      */
     public function reject(User $user, PurchaseRequest $purchaseRequest)
     {
-        return $user->isSuperAdmin() || $user->isManager() || $user->isPurchaser();
+        return $user->isSuperAdmin() || $user->isManager();
     }
 }
