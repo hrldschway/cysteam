@@ -77,7 +77,7 @@ class InventoriesImport implements  ToModel, WithHeadingRow, WithValidation
         $inventory->warehouse_id = $row['warehouse'];
         $inventory->purchase_price = $row['cost'];
         $inventory->quantity = $row['quantity'];
-        $inventory->trade_type = TradeType::RETAIL();
+        // $inventory->trade_type = TradeType::RETAIL();
         $inventory->purchase_date = $row['purchase_date'];
         $inventory->save();
 
