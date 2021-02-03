@@ -30,7 +30,8 @@ class PurchaseRequestController extends Controller
 
         if(!in_array($state, array_merge(['All'], $purchaseRequestStates))) return abort(404);
 
-        $purchaseRequests = PurchaseRequest::purchaseRequests($state, $request->get('searchPurchaseRequest'))->paginate(15);
+        $purchaseRequests = PurchaseRequest::purchaseRequests($state, $request->get('searchPurchaseRequest'))
+            ->orderByDesc('created_at')->orderBy('state')->paginate(15);
 
         $purchaseRequests->appends(['state' => $state, 'searchPurchaseRequest' => $request->get('searchPurchaseRequest')]);
 
