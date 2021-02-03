@@ -10,7 +10,7 @@
                     </option>
                     @continue
                 @endif
-                <option value="{{ $item->id }}" {{ (isset($inventory) && $inventory->item_id == $item->id ? 'selected' : null) }}>
+                <option value="{{ $item->id }}" {{ (isset($inventory) && $inventory->item_id == $item->id ? 'selected' : null) }} @if(session('itemId') && session('itemId') == $item->id) selected @endif>
                     {{ ucwords($item->name) }} @if ($item->brand) - ({{ $item->brand->name ?? "" }}) @endif
                 </option>
             @empty
