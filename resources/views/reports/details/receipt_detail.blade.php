@@ -159,7 +159,11 @@
                                     <th class="font-weight-bold text-muted  text-uppercase">PAYMENT TYPE</th>
                                     <th class="font-weight-bold text-muted  text-uppercase">PAYMENT STATUS</th>
                                     <th class="font-weight-bold text-muted  text-uppercase">PAYMENT DATE</th>
-                                    <th class="font-weight-bold text-muted  text-uppercase text-right">TOTAL PAID</th>
+                                    @if($cart->is_paid == 0)
+                                        <th class="font-weight-bold text-muted  text-uppercase text-right">TOTAL PAYABLE</th>
+                                    @else
+                                        <th class="font-weight-bold text-muted  text-uppercase text-right">TOTAL PAID</th>
+                                    @endif
                                 </tr>
                             </thead>
                             <tbody>
