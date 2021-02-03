@@ -35,7 +35,7 @@ class PurchaseOrder extends Model
         })->where(function ($query) use ($searchQuery) {
             $query->where('name', 'LIKE', '%' . $searchQuery . '%')
                 ->orWhere('description', 'LIKE', '%' . $searchQuery . '%');
-        })->orderBy('state');
+        });
     }
 
     /**

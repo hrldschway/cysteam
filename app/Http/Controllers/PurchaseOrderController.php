@@ -22,7 +22,7 @@ class PurchaseOrderController extends Controller
     {
         $state = ucwords(str_replace('-', ' ', $state));
 
-        $purchaseOrders = PurchaseOrder::purchaseOrders($state, $request->get('searchPurchaseOrder'))->orderbyDesc('created_at')->paginate(15);
+        $purchaseOrders = PurchaseOrder::purchaseOrders($state, $request->get('searchPurchaseOrder'))->orderByDesc('created_at')->orderBy('state')->paginate(15);
 
         $purchaseOrders->appends(['searchPurchaseOrder' => $request->get('searchPurchaseOrder')]);
 
