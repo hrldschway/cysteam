@@ -228,7 +228,7 @@ class PurchaseOrderItemController extends Controller
         $inventory->purchase_price = ($purchaseOrderItem->price / $purchaseOrderItem->quantity);
         $inventory->quantity = $purchaseOrderItem->quantity;
         $inventory->purchase_date = date('Y-m-d', strtotime($purchaseOrderItem->updated_at));
-        $inventory->trade_type = TradeType::RETAIL();
+        // $inventory->trade_type = TradeType::RETAIL();
         $inventory->state = InventoryState::PUBLISHED();
         $inventory->save();
 
