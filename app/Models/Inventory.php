@@ -16,7 +16,7 @@ class Inventory extends Model
         'purchase_order_item_id',
         'purchase_price',
         'quantity',
-        'trade_type',
+        // 'trade_type',
         'purchase_date',
         'state',
     ];

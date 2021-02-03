@@ -95,7 +95,7 @@
 <!--end::Card-->
 
 {{-- Items Table --}}
-<x-items-table :items="$inventories" :modelName="'Inventory'" :columns="['item:name', 'purchase_price', 'quantity', 'trade_type', 'warehouse:name', 'purchase_date', 'state']" :header="['routeText' => 'Add Inventory']"/>
+<x-items-table :items="$inventories" :modelName="'Inventory'" :columns="['item:name', 'purchase_price', 'quantity', 'warehouse:name', 'purchase_date']" :header="['routeText' => 'Add Inventory']"/>
 {{-- Items Table --}}
 
 @endsection

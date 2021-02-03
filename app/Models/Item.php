@@ -270,9 +270,9 @@ class Item extends Model
                         ->where(function ($query) use ($searchQuery) {
                             $query->wherePurchasePrice($searchQuery)
                                 ->orWhere('quantity', $searchQuery)
-                                ->orWhere('trade_type', $searchQuery)
-                                ->orWhere('warehouse', $searchQuery)
-                                ->orWhere('state', $searchQuery);
+                                // ->orWhere('trade_type', $searchQuery)
+                                ->orWhere('warehouse', $searchQuery);
+                                // ->orWhere('state', $searchQuery);
                         })->orderBy('purchase_date');
         }
 

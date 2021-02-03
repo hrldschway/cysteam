@@ -38,10 +38,10 @@
                                     <th>Item</th>
                                     <th>Purchase Price</th>
                                     <th>Quantity</th>
-                                    <th>Trade Type</th>
+                                    {{-- <th>Trade Type</th> --}}
                                     <th>Warehouse</th>
                                     <th>Purchase Date</th>
-                                    <th>State</th>
+                                    {{-- <th>State</th> --}}
                                     <th></th>
                                 </tr>
                             </thead>
@@ -88,7 +88,7 @@
                                             </div>
                                         </td>
 
-                                        <td>
+                                        {{-- <td>
                                             <div class="d-flex align-items-center">
                                                 <div class="ml-3">
                                                     <span class="text-dark-75 line-height-sm d-block pb-2">
@@ -96,7 +96,7 @@
                                                     </span>
                                                 </div>
                                             </div>
-                                        </td>
+                                        </td> --}}
 
                                         <td>
                                             <div class="d-flex align-items-center">
@@ -120,7 +120,7 @@
                                             </div>
                                         </td>
 
-                                        <td>
+                                        {{-- <td>
                                             <div class="d-flex align-items-center">
                                                 <div class="ml-3">
                                                     <span class="text-dark-75 line-height-sm d-block pb-2">
@@ -128,7 +128,7 @@
                                                     </span>
                                                 </div>
                                             </div>
-                                        </td>
+                                        </td> --}}
 
                                         <td>
                                             <a href="{{ route('inventories.show', $inventory->id) }}"
