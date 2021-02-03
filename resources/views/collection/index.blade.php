@@ -6,10 +6,10 @@
 
 <div class="row">
     {{-- Total Balance --}}
-    <div class="col-xl-3">
+    <div class="col-xl-6">
         <!--begin::Stats Widget 29-->
         <div class="card card-custom bgi-no-repeat card-stretch gutter-b"
-            style="background-position: right top; background-size: 30% auto; background-image: url({{ asset('metronic/media/svg/shapes/abstract-1.svg') }})">
+            style="background-position: right top; background-size: 30% auto; background-image: url({{ asset('images/media/svg/shapes/abstract-1.svg') }})">
             <!--begin::Body-->
             <div class="card-body">
                 <i class="flaticon2-analytics-2 text-success"></i>
@@ -17,7 +17,7 @@
                     class="card-title font-weight-bolder text-dark-75 font-size-h2 mb-0 mt-6 d-block">@money($totalBalance ?? 0, 'PHP')</span>
                 <span class="font-weight-bold text-muted font-size-sm">
                     {{-- <a href="{{ route('reports.receipts', ['filter' => request()->filter]) }}">Total Sales</a> --}}
-                    Total Balance
+                    Total Outstanding Balance
                 </span>
             </div>
             <!--end::Body-->
@@ -27,7 +27,7 @@
     {{-- Total Balance --}}
 
     {{-- Customers --}}
-    <div class="col-xl-3">
+    <div class="col-xl-6">
         <!--begin::Stats Widget 29-->
         <div class="card card-custom bgi-no-repeat card-stretch gutter-b"
             style="background-position: right top; background-size: 30% auto; background-image: url({{ asset('metronic/media/svg/shapes/abstract-1.svg') }})">
@@ -38,7 +38,7 @@
                     class="card-title font-weight-bolder text-dark-75 font-size-h2 mb-0 mt-6 d-block">{{ $customers->count() }}</span>
                 <span class="font-weight-bold text-muted  font-size-sm">
                     {{-- <a href="{{ route('reports.salesByItem', ['filter' => request()->filter]) }}">Cost Of Sales</a> --}}
-                    Customers
+                    Total Customers
                 </span>
             </div>
             <!--end::Body-->
@@ -66,8 +66,8 @@
                     <table class="table table-borderless table-vertical-center">
                         <thead>
                             <tr>
-                                {{-- <th class="p-0 w-40px"></th> --}}
                                 <th class="p-0 min-w-200px"></th>
+                                <th class="p-0 min-w-100px"></th>
                                 <th class="p-0 min-w-100px"></th>
                                 <th class="p-0 min-w-125px"></th>
                                 <th class="p-0 min-w-110px"></th>
@@ -85,19 +85,37 @@
                                         </div>
                                     </td>
                                     <td class="text-right">
-                                        <span class="text-dark-75 font-weight-bolder d-block font-size-lg">@money($collection->customer->total_collection ?? 0, 'PHP')</span>
+                                        @if ($collection->is_payment == 0)
+                                            <span class="label label-lg label-light-primary label-inline">Cash</span>
+                                        @else 
+                                            <span class="label label-lg label-light-success label-inline">Check</span>
+                                        @endif
+                                    </td>
+                                    
+                                    <td class="text-right">
+                                        <span class="text-dark-75 font-weight-bolder d-block font-size-lg">@money($collection->amount ?? 0, 'PHP')</span>
                                         <span class="text-muted font-weight-bold">Amount Paid</span>
                                     </td>
                                     <td class="text-right">
                                         <span class="text-muted font-weight-500">{{ $collection->date }}</span>
                                     </td>
                                     <td class="text-right">
-                                        <span class="label label-lg label-light-primary label-inline">Approved</span>
+                                        @if ($collection->is_full == 0)
+                                            <span class="text-dark-75 font-weight-bolder d-block font-size-lg">Partial Payment</span>
+                                        @else 
+                                            <span class="text-dark-75 font-weight-bolder d-block">Fully Paid</span>
+                                        @endif
                                     </td>
                                 </tr>
                             @endforeach
                         </tbody>
                     </table>
+
+                    @if(method_exists($collections, 'links'))
+                        <div class="d-flex justify-content-center">
+                            {{ $collections->links() }}
+                        </div>
+                    @endif
                 </div>
             </div>
         </div>
