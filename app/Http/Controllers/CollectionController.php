@@ -24,7 +24,7 @@ class CollectionController extends Controller
         $customers = Customer::whereHas('carts', function(Builder $query){
             return $query->whereIn('payment_type', [CartPaymentType::CREDIT()])
                 ->where('is_paid', 0);
-        })->paginate(15);
+        })->paginate(15, ['*'], 'customers_page');
 
         $totalBalance = 0;
         foreach($customers as $customer) {
@@ -32,9 +32,9 @@ class CollectionController extends Controller
             $totalBalance += $balance;
         }
 
-        $customers->appends(['searchCustomer' => $request->searchCustomer]);
+        $collections = Collection::orderByDesc('created_at')->paginate(5, ['*'], 'collections_page');
 
-        $collections = Collection::all();
+        $customers->appends(['searchCustomer' => $request->searchCustomer]);
 
         return view('collection.index', compact('customers', 'totalBalance', 'collections'));
     }
