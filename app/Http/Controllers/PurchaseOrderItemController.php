@@ -232,6 +232,6 @@ class PurchaseOrderItemController extends Controller
         $inventory->state = InventoryState::PUBLISHED();
         $inventory->save();
 
-        return redirect()->route('purchaseOrders.show', compact('purchaseOrder', 'purchaseOrderItem'))->withStatus('The purchase order item was added to the inventory.');
+        return redirect()->route('purchaseOrders.show', compact('purchaseOrder'))->withStatus('The purchase order item was added to the inventory.');
     }
 }
