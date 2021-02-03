@@ -113,6 +113,6 @@ class Inventory extends Model
 
     public function purchaseOrderItem()
     {
-        return $this->belongsTo(PurchaserOrderItem::class);
+        return $this->belongsTo(PurchaseOrderItem::class);
     }
 }
