@@ -135,12 +135,12 @@
                                     <td class="border-0 text-right pt-7 align-middle">Vat Amount</td>
                                     <td class="border-0 pr-0 pt-7 text-right align-middle">@money($cart->vat_amount ?? 0, 'PHP')</td>
                                 </tr>
-                                <tr class="font-weight-boldest border-0">
+                                {{-- <tr class="font-weight-boldest border-0">
                                     <td class="border-0 border-0 pt-0 pt-7 d-flex align-items-center"></td>
                                     <td class="border-0 text-right pt-7 align-middle"></td>
                                     <td class="border-0 text-right pt-7 align-middle">Discount</td>
                                     <td class="border-0 pr-0 pt-7 text-right align-middle">@money($cart->discount ?? 0, 'PHP')</td>
-                                </tr>
+                                </tr> --}}
                             </tbody>
                         </table>
                     </div>
