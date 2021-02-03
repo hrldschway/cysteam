@@ -2,9 +2,12 @@
 
 namespace App\Http\Controllers;
 
+use App\Enums\InventoryState;
 use App\Enums\PurchaseOrderState;
 use App\Enums\PurchaseOrderItemState;
 use App\Enums\PurchaseRequestState;
+use App\Enums\TradeType;
+use App\Models\Inventory;
 use App\Models\Item;
 use App\Models\PurchaseOrder;
 use App\Models\PurchaseOrderItem;
@@ -214,5 +217,21 @@ class PurchaseOrderItemController extends Controller
         }
 
         return redirect()->route('purchaseOrders.show', $purchaseOrder)->withStatus('Purchase order item was set to completed.');
+    }
+
+    public function addToInventory(PurchaseOrder $purchaseOrder, PurchaseOrderItem $purchaseOrderItem)
+    {
+        $inventory = new Inventory();
+        $inventory->user_id = auth()->user()->id;
+        $inventory->item_id = $purchaseOrderItem->item_id;
+        $inventory->purchase_order_item_id = $purchaseOrderItem->id;
+        $inventory->purchase_price = ($purchaseOrderItem->price / $purchaseOrderItem->quantity);
+        $inventory->quantity = $purchaseOrderItem->quantity;
+        $inventory->purchase_date = date('Y-m-d', strtotime($purchaseOrderItem->updated_at));
+        $inventory->trade_type = TradeType::RETAIL();
+        $inventory->state = InventoryState::PUBLISHED();
+        $inventory->save();
+
+        return redirect()->route('purchaseOrders.show', compact('purchaseOrder', 'purchaseOrderItem'))->withStatus('The purchase order item was added to the inventory.');
     }
 }
