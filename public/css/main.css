@@ -4,3 +4,60 @@
   font-weight: 700;
 }
 
+.container {
+  height: 78vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.container .test:hover {
+  color: #f64e60;
+}
+
+.container .role {
+  -webkit-animation: moveInBottom .5s ease-out .75s;
+          animation: moveInBottom .5s ease-out .75s;
+  margin: 15px;
+  height: 150px;
+  width: 150px;
+  background-color: #fff;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+}
+
+.container .role:hover {
+  background-color: #f64e60;
+  color: #ffffff;
+}
+
+.container .role__icon {
+  font-size: 35px;
+}
+
+@-webkit-keyframes moveInBottom {
+  0% {
+    opacity: 0;
+    transform: translateY(3rem);
+  }
+
+  100% {
+    opacity: 1;
+    transform: translate(0);
+  }
+}
+
+@keyframes moveInBottom {
+  0% {
+    opacity: 0;
+    transform: translateY(3rem);
+  }
+
+  100% {
+    opacity: 1;
+    transform: translate(0);
+  }
+}
+
