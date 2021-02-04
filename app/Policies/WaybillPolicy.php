@@ -18,7 +18,7 @@ class WaybillPolicy
      */
     public function viewAny(User $user)
     {
-        return $user->isSuperAdmin() || $user->isManager() || $user->isAdmin();
+        return $user->isSuperAdmin() || $user->isManager() || $user->isAdmin() || $user->isPurchaser();
     }
 
     /**
@@ -30,7 +30,7 @@ class WaybillPolicy
      */
     public function view(User $user, Waybill $waybill)
     {
-        return $user->isSuperAdmin() || $user->isManager() || $user->isAdmin();
+        return $user->isSuperAdmin() || $user->isManager() || $user->isAdmin() || $user->isPurchaser();
     }
 
     /**
@@ -41,7 +41,7 @@ class WaybillPolicy
      */
     public function create(User $user)
     {
-        return $user->isSuperAdmin() || $user->isManager() || $user->isAdmin();
+        return $user->isSuperAdmin() || $user->isManager() || $user->isAdmin() || $user->isPurchaser();
     }
 
     /**
@@ -53,7 +53,7 @@ class WaybillPolicy
      */
     public function update(User $user, Waybill $waybill)
     {
-        return $user->isSuperAdmin() || $user->isManager() || $user->isAdmin();
+        return $user->isSuperAdmin() || $user->isManager() || $user->isAdmin() || $user->isPurchaser();
     }
 
     /**
@@ -65,7 +65,7 @@ class WaybillPolicy
      */
     public function delete(User $user, Waybill $waybill)
     {
-        return $user->isSuperAdmin() || $user->isManager() || $user->isAdmin();
+        return $user->isSuperAdmin() || $user->isManager() || $user->isAdmin() || $user->isPurchaser();
     }
 
     /**
@@ -77,7 +77,7 @@ class WaybillPolicy
      */
     public function restore(User $user, Waybill $waybill)
     {
-        return $user->isSuperAdmin() || $user->isManager() || $user->isAdmin();
+        return $user->isSuperAdmin() || $user->isManager() || $user->isAdmin() || $user->isPurchaser();
     }
 
     /**
@@ -89,6 +89,6 @@ class WaybillPolicy
      */
     public function forceDelete(User $user, Waybill $waybill)
     {
-        return $user->isSuperAdmin() || $user->isManager() || $user->isAdmin();
+        return $user->isSuperAdmin() || $user->isManager() || $user->isAdmin() || $user->isPurchaser();
     }
 }

@@ -41,7 +41,7 @@ class InventoryPolicy
      */
     public function create(User $user)
     {
-        return $user->isSuperAdmin() || $user->isManager() || $user->isAdmin();
+        return $user->isSuperAdmin() || $user->isManager() || $user->isAdmin() || $user->isPurchaser();
     }
 
     /**
@@ -53,7 +53,7 @@ class InventoryPolicy
      */
     public function update(User $user, Inventory $inventory)
     {
-        return $user->isSuperAdmin() || $user->isManager() || $user->isAdmin();
+        return $user->isSuperAdmin() || $user->isManager() || $user->isAdmin() || $user->isPurchaser();
     }
 
     /**
@@ -65,7 +65,7 @@ class InventoryPolicy
      */
     public function delete(User $user, Inventory $inventory)
     {
-        return $user->isSuperAdmin() || $user->isManager() || $user->isAdmin();
+        return $user->isSuperAdmin() || $user->isManager() || $user->isAdmin() || $user->isPurchaser();
     }
 
     /**
@@ -77,7 +77,7 @@ class InventoryPolicy
      */
     public function restore(User $user, Inventory $inventory)
     {
-        return $user->isSuperAdmin() || $user->isManager() || $user->isAdmin();
+        return $user->isSuperAdmin() || $user->isManager() || $user->isAdmin() || $user->isPurchaser();
     }
 
     /**
@@ -89,6 +89,6 @@ class InventoryPolicy
      */
     public function forceDelete(User $user, Inventory $inventory)
     {
-        return $user->isSuperAdmin() || $user->isManager() || $user->isAdmin();
+        return $user->isSuperAdmin() || $user->isManager() || $user->isAdmin() || $user->isPurchaser();
     }
 }

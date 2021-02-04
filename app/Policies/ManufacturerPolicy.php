@@ -18,7 +18,7 @@ class ManufacturerPolicy
      */
     public function viewAny(User $user)
     {
-        return $user->isSuperAdmin() || $user->isManager() || $user->isAdmin();
+        return $user->isSuperAdmin() || $user->isManager() || $user->isAdmin() || $user->isPurchaser();
     }
 
     /**
@@ -30,7 +30,7 @@ class ManufacturerPolicy
      */
     public function view(User $user, Manufacturer $manufacturer)
     {
-        return $user->isSuperAdmin() || $user->isManager() || $user->isAdmin();
+        return $user->isSuperAdmin() || $user->isManager() || $user->isAdmin() || $user->isPurchaser();
     }
 
     /**
@@ -41,7 +41,7 @@ class ManufacturerPolicy
      */
     public function create(User $user)
     {
-        return $user->isSuperAdmin() || $user->isManager() || $user->isAdmin();
+        return $user->isSuperAdmin() || $user->isManager() || $user->isAdmin() || $user->isPurchaser();
     }
 
     /**
@@ -53,7 +53,7 @@ class ManufacturerPolicy
      */
     public function update(User $user, Manufacturer $manufacturer)
     {
-        return $user->isSuperAdmin() || $user->isManager() || $user->isAdmin();
+        return $user->isSuperAdmin() || $user->isManager() || $user->isAdmin() || $user->isPurchaser();
     }
 
     /**
@@ -65,7 +65,7 @@ class ManufacturerPolicy
      */
     public function delete(User $user, Manufacturer $manufacturer)
     {
-        return $user->isSuperAdmin() || $user->isManager() || $user->isAdmin();
+        return $user->isSuperAdmin() || $user->isManager() || $user->isAdmin() || $user->isPurchaser();
     }
 
     /**
