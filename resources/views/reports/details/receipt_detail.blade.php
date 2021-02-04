@@ -75,9 +75,11 @@
                             <thead>
                                 <tr>
                                     <th class="pl-0 font-weight-bold text-muted  text-uppercase"> Ordered Items</th>
-                                    <th class="text-right font-weight-bold text-muted text-uppercase"> Qty</th>
-                                    <th class="text-right font-weight-bold text-muted text-uppercase"> Unit Price</th>
-                                    <th class="text-right pr-0 font-weight-bold text-muted text-uppercase"> Amount</th>
+                                    <th class="text-center font-weight-bold text-muted text-uppercase"> Qty</th>
+                                    <th class="text-center font-weight-bold text-muted text-uppercase"> Unit Price</th>
+                                    <th class="text-center font-weight-bold text-muted text-uppercase"> Total</th>
+                                    <th class="text-center font-weight-bold text-muted text-uppercase"> Discount</th>
+                                    <th class="text-right pr-0 font-weight-bold text-muted text-uppercase">Amount Due</th>
                                 </tr>
                             </thead>
                             <tbody>
@@ -112,13 +114,17 @@
                                             </li>
                                         </ul>
                                     </td>
-                                    <td class="text-right pt-7 align-middle">{{ $cartItem->quantity }}x</td>
-                                    <td class="text-right pt-7 align-middle">@money($cartItem->price ?? 0, 'PHP')</td>
-                                    <td class="pr-0 pt-7 text-right align-middle">@money($cartItem->quantity * $cartItem->price ?? 0, 'PHP')</td>
+                                    <td class="text-right pt-7 text-center">{{ $cartItem->quantity }}x</td>
+                                    <td class="text-right pt-7 text-center">{{ $cartItem->price }}</td>
+                                    <td class="text-right pt-7 text-center">@money($cartItem->quantity * $cartItem->price ?? 0 , 'PHP')</td>
+                                    <td class="text-right pt-7 text-center">@money($cartItem->discount ?? 0, 'PHP')</td>
+                                    <td class="pr-0 pt-7 text-right">@money(($cartItem->quantity * $cartItem->price) - $cartItem->discount ?? 0, 'PHP')</td>
                                 </tr>
                                 @endforeach
                                 <tr class="font-weight-boldest">
                                     <td class="pt-0 pt-7 d-flex align-items-center"></td>
+                                    <td class="text-right pt-7 align-middle"></td>
+                                    <td class="text-right pt-7 align-middle"></td>
                                     <td class="text-right pt-7 align-middle"></td>
                                     <td class="text-right pt-7 align-middle">Delivery Charge</td>
                                     <td class="pr-0 pt-7 text-right align-middle">@money($cart->delivery_charge ?? 0, 'PHP')</td>
@@ -126,18 +132,24 @@
                                 <tr class="font-weight-boldest">
                                     <td class="pt-0 pt-7 d-flex align-items-center"></td>
                                     <td class="text-right pt-7 align-middle"></td>
+                                    <td class="border-0 text-right pt-7 align-middle"></td>
+                                    <td class="text-right pt-7 align-middle"></td>
                                     <td class="text-right pt-7 align-middle">Vatable Sales</td>
                                     <td class="pr-0 pt-7 text-right align-middle">@money($cart->vatable_sales ?? 0, 'PHP')</td>
                                 </tr>
                                 <tr class="font-weight-boldest border-0">
                                     <td class="border-0 pt-0 pt-7 d-flex align-items-center"></td>
                                     <td class="border-0 text-right pt-7 align-middle"></td>
+                                    <td class="border-0 text-right pt-7 align-middle"></td>
+                                    <td class="text-right pt-7 align-middle"></td>
                                     <td class="border-0 text-right pt-7 align-middle">Vat Amount</td>
                                     <td class="border-0 pr-0 pt-7 text-right align-middle">@money($cart->vat_amount ?? 0, 'PHP')</td>
                                 </tr>
                                 {{-- <tr class="font-weight-boldest border-0">
                                     <td class="border-0 border-0 pt-0 pt-7 d-flex align-items-center"></td>
                                     <td class="border-0 text-right pt-7 align-middle"></td>
+                                    <td class="border-0 text-right pt-7 align-middle"></td>
+                                    <td class="text-right pt-7 align-middle"></td>
                                     <td class="border-0 text-right pt-7 align-middle">Discount</td>
                                     <td class="border-0 pr-0 pt-7 text-right align-middle">@money($cart->discount ?? 0, 'PHP')</td>
                                 </tr> --}}

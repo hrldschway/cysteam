@@ -109,7 +109,7 @@
                                                         </td>
                                                     @endif
                                                 @else
-                                                   <td> The attribute does not exists. </td>
+                                                   <td> </td>
                                                 @endisset
                                             @else
                                                 @isset($item->$column)
@@ -145,7 +145,7 @@
                                                         </td>
                                                     @endif
                                                 @else
-                                                    <td> The attribute does not exists.</td>
+                                                    <td></td>
                                                 @endisset
                                             @endif
 

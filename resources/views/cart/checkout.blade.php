@@ -14,10 +14,11 @@
 
 <div class="form-group">
     <label>Total Payable</label>
-    <p class="form-control-plaintext font-weight-bold p-0"> ₱
-        <span class="jquery-payable">
-            {{ $payable }}
+    <p class="form-control-plaintext font-weight-bold p-0">
+        <span class="">
+            @money($payable ?? 0, 'PHP')
         </span>
+        <input type="hidden" class="jquery-payable" value="{{ $payable  }}">
     </p>
 </div>
 
