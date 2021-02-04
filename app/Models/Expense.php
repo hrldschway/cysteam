@@ -96,28 +96,28 @@ class Expense extends Model
     {
         switch($filter) {
             case "today":
-                $query->whereDate('created_at', Carbon::now());
+                $query->whereDate('date_expense', Carbon::now());
                 break;
             case "yesterday":
-                $query->whereDate('created_at', Carbon::yesterday());
+                $query->whereDate('date_expense', Carbon::yesterday());
                 break;
             case "last7days":
-                $query->whereDate('created_at', '>=', Carbon::now()->subDays(7));
+                $query->whereDate('date_expense', '>=', Carbon::now()->subDays(7));
                 break;
             case "thismonth":
-                $query->whereMonth('created_at', Carbon::now()->month)
-                      ->whereYear('created_at', Carbon::now()->year);
+                $query->whereMonth('date_expense', Carbon::now()->month)
+                      ->whereYear('date_expense', Carbon::now()->year);
                 break;
             case "lastmonth":
-                $query->whereMonth('created_at', Carbon::now()->subMonth(1)->month)
-                      ->whereYear('created_at', Carbon::now()->subMonth(1)->year);
+                $query->whereMonth('date_expense', Carbon::now()->subMonth(1)->month)
+                      ->whereYear('date_expense', Carbon::now()->subMonth(1)->year);
                 break;
             case "range":
-                $query->whereDate('created_at', '>=' , request()->start)
-                      ->whereDate('created_at', '<=' , request()->end);
+                $query->whereDate('date_expense', '>=' , request()->start)
+                      ->whereDate('date_expense', '<=' , request()->end);
                 break;
             default:
-                $query->whereDate('created_at', Carbon::now());
+                $query->whereDate('date_expense', Carbon::now());
                 break;
         }
     }
