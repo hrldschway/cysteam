@@ -88,9 +88,30 @@
                             </tr>
                         </thead>
 
+
+
                         <tbody>
                             @foreach($items as $item)
+                            @php
+                                $retailValue = $item->inventories->sum('quantity') * $item->price;
+                                $itemCost = 0;
+                                foreach ($item->inventories as $inventory) {
+                                    $itemCost += $inventory->quantity * $item->purchase_price;
+                                }
+                                $salesLessCost = $retailValue - $itemCost;
+        
+                                if ($salesLessCost && $retailValue) {
+                                    $margin = ($salesLessCost / $retailValue) * 100;
+                                } else {
+                                    $margin = 0;
+                                }   
+                            @endphp
+
+                            @if($margin <= 0)
+                                <tr class="table-danger">
+                            @else
                                 <tr>
+                            @endif
                                     <td>    
                                         <div class="ml-3">
                                             <span class="text-dark-75 font-weight-bold line-height-sm d-block pb-2">
@@ -143,20 +164,6 @@
                                         <div class="ml-3">
                                             <span class="text-dark-75 font-weight-bold line-height-sm d-block pb-2">
 
-                                                @php
-                                                    $retailValue = $item->inventories->sum('quantity') * $item->price;
-                                                    $itemCost = 0;
-                                                    foreach ($item->inventories as $inventory) {
-                                                        $itemCost += $inventory->quantity * $item->purchase_price;
-                                                    }
-                                                    $salesLessCost = $retailValue - $itemCost;
-
-                                                    if ($salesLessCost && $retailValue) {
-                                                        $margin = ($salesLessCost / $retailValue) * 100;
-                                                    } else {
-                                                        $margin = 0;
-                                                    }
-                                                @endphp
 
                                                 {{ number_format($margin, 2) }}%
                                             </span>
@@ -170,9 +177,8 @@
                                         </a>
                                     </td>
                                 </tr>
-                            @endforeach
                         </tbody>
-
+                    @endforeach
                     </table>
                     <!--end: Datatable-->
                     @if(method_exists($items, 'links'))
