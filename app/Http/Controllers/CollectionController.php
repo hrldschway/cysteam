@@ -9,6 +9,7 @@ use App\Http\Requests\CollectionRequest;
 use Illuminate\Http\Request;
 use Illuminate\Database\Eloquent\Builder;
 use App\Enums\CartPaymentType;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Auth;
 
 class CollectionController extends Controller
@@ -21,14 +22,22 @@ class CollectionController extends Controller
      */
     public function index(Request $request)
     {
+        $collections = Collection::whereDate('created_at', Carbon::today())->orderByDesc('created_at')->paginate(5, ['*'], 'collections_page');
+
         $customers = Customer::whereHas('carts', function(Builder $query){
             return $query->whereIn('payment_type', [CartPaymentType::CREDIT()])
                 ->where('is_paid', 0);
-        })->paginate(15);
+        })->searchCustomers($request->get('searchCustomer'))->paginate(15, ['*'], 'customers_page');
 
+        $totalBalance = 0;
+        foreach($customers as $customer) {
+            $balance = $customer->total_receivable - $customer->total_collection;
+            $totalBalance += $balance;
+        }
+        
         $customers->appends(['searchCustomer' => $request->searchCustomer]);
 
-        return view('collection.index', compact('customers'));
+        return view('collection.index', compact('customers', 'totalBalance', 'collections'));
     }
 
     /**
