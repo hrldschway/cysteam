@@ -19465,6 +19465,16 @@ $(function () {
       var qty = __this.val();
 
       addToCart(__this, qty, 'manual');
+    }, 800);
+  });
+  $(document).on('keyup', '.jquery-cart-item-discount', function () {
+    var __this = $(this);
+
+    setTimeout(function () {
+      var item_discount = __this.val();
+
+      console.log(__this.val());
+      addItemDiscount(__this, item_discount);
     }, 1000);
   });
   $(document).on('keyup', '.jquery-discount', function () {
@@ -19478,7 +19488,7 @@ $(function () {
     }, 1500);
   });
   $(document).on('keyup', '.jquery-cash', function () {
-    var total_payable = parseFloat($('.jquery-payable').text());
+    var total_payable = parseFloat($('.jquery-payable').val());
     console.log(total_payable);
     var cash = parseFloat($('#cash').val());
 
@@ -19535,7 +19545,7 @@ function checkout(__this) {
   }
 
   if ($('#paymentType').val() == "Cash") {
-    if (parseFloat($('.jquery-payable').text()) > parseFloat($('#cash').val()) || $('#cash').val().length <= 0) {
+    if (parseFloat($('.jquery-payable').val()) > parseFloat($('#cash').val()) || $('#cash').val().length <= 0) {
       Swal.fire('Cash must greater than or equal to payable.');
       return;
     }
@@ -19548,7 +19558,7 @@ function checkout(__this) {
       data: {
         payment_type: $('#paymentType').val(),
         cash: $('#cash').val(),
-        payable: parseFloat($('.jquery-payable').text())
+        payable: parseFloat($('.jquery-payable').val())
       },
       beforeSend: function beforeSend() {
         __this.html('<i class="spinner-border spinner-border-sm mr-2"></i>').prop("disabled", true);
@@ -19598,6 +19608,28 @@ function addToCart(__this, qty, state) {
   });
 }
 
+function addItemDiscount(__this, item_discount) {
+  $.ajax({
+    url: '/cart/' + $('.jquery-cart-id').val() + '/cartItem/' + __this.data('cartitem') + '/add-item-discount',
+    type: 'POST',
+    data: {
+      item_discount: item_discount
+    },
+    beforeSend: function beforeSend() {
+      console.log('updating...');
+    },
+    success: function success(html) {
+      basket();
+    },
+    complete: function complete() {
+      __this.html('<i class="ki ki-plus icon-xs"></i> Cart').prop("disabled", false);
+    },
+    error: function error(_error4) {
+      console.log('this is the error', _error4);
+    }
+  });
+}
+
 function addCutomer(attach) {
   if ($('.jquery-cart-id').val().length <= 0) {
     return;
@@ -19613,7 +19645,7 @@ function addCutomer(attach) {
     success: function success(data) {
       toastr.success(data);
     },
-    error: function error(_error4) {
+    error: function error(_error5) {
       toastr.remove();
       toastr.error("Something went wrong. Please try again.");
     }
@@ -19636,7 +19668,7 @@ function cartItemRemove(__this) {
     complete: function complete() {
       basket();
     },
-    error: function error(_error5) {
+    error: function error(_error6) {
       toastr.error("Something went wrong. Please try again.");
     }
   });
@@ -19657,8 +19689,8 @@ function basket() {
         allowClear: true
       });
     },
-    error: function error(_error6) {
-      console.log('this is the error', _error6);
+    error: function error(_error7) {
+      console.log('this is the error', _error7);
     }
   });
 }
@@ -19679,7 +19711,7 @@ function discount() {
       toastr.remove();
       toastr.success("Discount has been added to this basket.");
     },
-    error: function error(_error7) {
+    error: function error(_error8) {
       toastr.remove();
       toastr.error("Something went wrong. Please make sure your discount value is valid");
     }
@@ -19702,8 +19734,8 @@ function deliveryCharge() {
       toastr.remove();
       toastr.success("Delivery charge has been added to this basket.");
     },
-    error: function error(_error8) {
-      console.log(_error8);
+    error: function error(_error9) {
+      console.log(_error9);
       toastr.remove();
       toastr.error("Something went wrong. Please make sure your delivery charge value is valid.");
     }

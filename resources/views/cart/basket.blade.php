@@ -30,8 +30,9 @@
                     <thead>
                         <tr>
                             <th style="width: 30%">Item</th>
-                            <th class="text-center" style="width: 40%">Qty</th>
-                            <th class="text-right"  style="width: 25%">Price</th>
+                            <th class="text-center">Qty</th>
+                            <th class="text-center" style="width: 18%">Discount</th>
+                            <th class="text-center" >Price</th>
                             <th class="text-right"  style="width: 5%"></th>
                         </tr>
                     </thead>
@@ -64,10 +65,13 @@
                                             <i class="ki ki-plus icon-xs"></i>
                                         </button>
                                     </td>
-                                    <td class="text-right align-middle font-weight-bolder">
+                                    <td class="align-middle font-weight-bolder d-flex">
+                                        <input type="text" value="{{ $cartItem->discount }}" class="text-center form-control flex-fill jquery-cart-item-discount" data-element="input" data-cartitem="{{ $cartItem->id }}" data-item="{{ $cartItem->item_id }}" />
+                                    </td>
+                                    <td class="text-center align-middle font-weight-bolder">
                                         <span class="jquery-cart-total-price">
-                                            @money($cartItem->quantity * $cartItem->item->price ?? 0, 'PHP')
-                                            @php $subTotal = $subTotal + ($cartItem->quantity * $cartItem->item->price); @endphp
+                                            @money(($cartItem->quantity * $cartItem->item->price) - $cartItem->discount ?? 0, 'PHP')
+                                            @php $subTotal = $subTotal + (($cartItem->quantity * $cartItem->item->price) - $cartItem->discount); @endphp
                                         </span>
                                     </td>
                                     <td class="text-right align-middle font-weight-bolder">
@@ -79,14 +83,14 @@
                             @endforeach
                         @endif
 
-                        <tr>
+                        {{-- <tr>
                             <td class="font-weight-bolder text-right pt-6" colspan="2">
                                 Delivery Charge
                             </td>
                             <td class="font-weight-bolder font-size-h4 text-right" colspan="2">
                                 <input type="text" class="form-control text-right jquery-delivery-charge" placeholder="Delivery Charge" value="{{ number_format($cart->delivery_charge, 2) }}">
                             </td>
-                        </tr>
+                        </tr> --}}
 
                         <tr>
                             <td class="font-weight-bolder text-right border-bottom-0" colspan="2">
@@ -120,7 +124,7 @@
 
                         <tr>
                             <td colspan="2" class="border-0 pt-10">
-                                <form>
+                                {{-- <form>
                                     <div class="form-group row">
                                         <div class="col-md-3 d-flex align-items-center">
                                             <label class="font-weight-bolder">Discount</label>
@@ -131,9 +135,22 @@
                                             </div>
                                         </div>
                                     </div>
+                                </form> --}}
+
+                                <form>
+                                    <div class="form-group row">
+                                        <div class="col-md-12">
+                                            <label class="font-weight-bolder">Delivery Charge</label>
+                                            <div class="input-group">
+                                                <input type="text" class="form-control text-right jquery-delivery-charge" placeholder="Delivery Charge" value="{{ number_format($cart->delivery_charge, 2) }}">
+                                            </div>
+                                        </div>
+                                    </div>
                                 </form>
+
+                                
                             </td>
-                            <td colspan="2" class="border-0 text-right pt-10">
+                            <td colspan="2" class="border-0 text-right pt-18">
                                 <button class="btn btn-success font-weight-bolder px-8 jquery-open-checkout-modal" data-toggle="modal" data-target="#checkoutModal" data-route="{{ route('cart.checkout', $cart->id) }}">Check Out</button>
                             </td>
                         </tr>
