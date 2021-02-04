@@ -40,39 +40,50 @@
 </div>
 {{-- Quantity --}}
 
-{{-- Todo: Move to js file next week. --}}
-<script>
+@push('scripts')
+    <script>
+        $(document).ready(function() {
+            $('#item').select2({
+                placeholder: 'Select an item.',
+                width: 'resolve',
+                allowClear: true,
+                dropdownAutoWidth: true,
+            });
+        });
 
-    $("#item").change(function() {
-        let item = $("#item option:selected").val();
+        $('#item').on("select2:select", function (e) {
+            let item = $('#item').select2().val();
+            fetch_data(item);
+        });
 
-        fetch_data(item);
-    })
-
-    fetch_data();
-
-    $(document).on('change', '#supplier', function() {
-        console.log('changed supplier');
-        setTimeout(function() {
-            $('#price').val($('#supplier option:selected').text().trim().split(" ").pop().replace(',', ''));
-        }, 100);
-    });
-
-    function fetch_data(item = 1) {
-
-        $.ajax({
-            url:"{{ route('supplierItems.filterSuppliers') }}",
-            method:"GET",
-            data:{
-                item, item
-            },
-            success:function(data) {
-                $('#suppliers').html(data);
-
-                setTimeout(function() {
-                    $('#price').val($('#supplier option:selected').text().trim().split(" ").pop().replace(',', ''));
-                }, 100);
-            }
+        $("#item").change(function() {
+            let item = $("#item").val();
+            fetch_data(item);
         })
-    }
-</script>
+
+        fetch_data();
+
+        $(document).on('change', '#supplier', function() {
+            setTimeout(function() {
+                $('#price').val($('#supplier option:selected').text().trim().split(" ").pop().replace(',', ''));
+            }, 100);
+        });
+
+        function fetch_data(item = null) {
+            $.ajax({
+                url:"{{ route('supplierItems.filterSuppliers') }}",
+                method:"GET",
+                data:{
+                    item, item
+                },
+                success:function(data) {
+                    $('#suppliers').html(data);
+
+                    setTimeout(function() {
+                        $('#price').val($('#supplier option:selected').text().trim().split(" ").pop().replace(',', ''));
+                    }, 100);
+                }
+            })
+        }
+    </script>
+@endpush
