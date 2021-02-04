@@ -98,7 +98,13 @@ class SupplierItemController extends Controller
      */
     public function filterSupplier(Request $request)
     {
-        $items = SupplierItem::where('item_id', $request->get('item'))->with('supplier')->get()->sortBy('price');
+        if(Item::where('id', $request->item)->doesntExist()) {
+            $itemId = Item::select('id', 'name')->whereHas('supplierItems')->orderBy('name')->first()->id;
+        } else {
+            $itemId = $request->item;
+        }
+
+        $items = SupplierItem::where('item_id', $itemId)->with('supplier')->get()->sortBy('price');
 
         $data = [];
 
