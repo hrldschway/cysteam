@@ -19,7 +19,7 @@ class PurchaseRequestPolicy
      */
     public function viewAny(User $user)
     {
-        return $user->isSuperAdmin() || $user->isManager() || $user->isAdmin() || $user->isPurchaser(); 
+        return $user->isSuperAdmin() || $user->isManager() || $user->isPurchaser(); 
     }
 
     /**
@@ -33,7 +33,7 @@ class PurchaseRequestPolicy
     {
         return $purchaseRequest->state == PurchaseRequestState::APPROVED() || $purchaseRequest->state == PurchaseRequestState::REJECTED()
                 ? $user->isSuperAdmin() || $user->isManager() || $user->isPurchaser()
-                : $user->isSuperAdmin() || $user->isManager() || $user->isAdmin() || $user->isPurchaser();
+                : false;
     }
 
     /**
@@ -44,7 +44,7 @@ class PurchaseRequestPolicy
      */
     public function create(User $user)
     {
-        return $user->isSuperAdmin() || $user->isManager() || $user->isAdmin() || $user->isPurchaser();
+        return $user->isSuperAdmin() || $user->isManager() || $user->isPurchaser();
     }
 
     /**
@@ -56,7 +56,7 @@ class PurchaseRequestPolicy
      */
     public function update(User $user, PurchaseRequest $purchaseRequest)
     {
-        return $user->isSuperAdmin() || $user->isManager() || $user->isAdmin() || $user->isPurchaser();
+        return $user->isSuperAdmin() || $user->isManager() || $user->isPurchaser();
     }
 
     /**
@@ -68,7 +68,7 @@ class PurchaseRequestPolicy
      */
     public function delete(User $user, PurchaseRequest $purchaseRequest)
     {
-        return $user->isSuperAdmin() || $user->isManager() || $user->isAdmin() || $user->isPurchaser();
+        return $user->isSuperAdmin() || $user->isManager() || $user->isPurchaser();
     }
 
     /**
@@ -80,7 +80,7 @@ class PurchaseRequestPolicy
      */
     public function restore(User $user, PurchaseRequest $purchaseRequest)
     {
-        return $user->isSuperAdmin() || $user->isManager() || $user->isAdmin() || $user->isPurchaser();
+        return $user->isSuperAdmin() || $user->isManager() || $user->isPurchaser();
     }
 
     /**
@@ -92,7 +92,7 @@ class PurchaseRequestPolicy
      */
     public function forceDelete(User $user, PurchaseRequest $purchaseRequest)
     {
-        return $user->isSuperAdmin() || $user->isManager() || $user->isAdmin() || $user->isPurchaser();
+        return $user->isSuperAdmin() || $user->isManager() || $user->isPurchaser();
     }
 
     /**
@@ -104,7 +104,7 @@ class PurchaseRequestPolicy
      */
     public function review(User $user, PurchaseRequest $purchaseRequest)
     {
-        return $user->isSuperAdmin() || $user->isManager() || $user->isAdmin() || $user->isPurchaser();
+        return $user->isSuperAdmin() || $user->isManager() || $user->isPurchaser();
     }
 
     /**
