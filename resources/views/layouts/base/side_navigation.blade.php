@@ -3,7 +3,7 @@
     <!--begin::Brand-->
     <div class="brand flex-column-auto " id="kt_brand">
         <!--begin::Logo-->
-        <a href="{{ route('landingPage') }}" class="brand-logo">
+        <a href="{{ route('dashboard') }}" class="brand-logo">
             <img src="{{ env("COMPANY_LOGO") }}" class="w-172px h-50px">
         </a>
         <!--end::Logo-->
