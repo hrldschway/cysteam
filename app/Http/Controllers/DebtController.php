@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Http\Requests\DebtRequest;
 use App\Models\Customer;
 use App\Models\Debt;
+use App\Models\Collection;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
@@ -56,6 +57,13 @@ class DebtController extends Controller
         
         $debt->save();
 
+        $collection = new Collection;
+        $collection->create([
+            'customer_id' => $debt->customer_id,
+            'collect_id' => $debt->id,
+            'collect_type' => get_class($debt)
+        ]);
+        
         return redirect()->route('debts.index')->withStatus("Debt was added!");
     }
 

@@ -5,6 +5,7 @@ namespace App\Traits;
 use App\Enums\CartPaymentType;
 use App\Enums\CartState;
 use App\Models\Cart;
+use App\Models\Collection;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 
@@ -70,6 +71,15 @@ trait ComputeSaleTrait {
         $cart->customer_id = $cart->customer_id ?? 1; // Default id if no customer attached to cart
         $cart->created_at = Carbon::now();
         $cart->save();
+
+        if ($request->payment_type == CartPaymentType::CREDIT()) {
+            $collection = new Collection;
+            $collection->create([
+                'customer_id' => $cart->customer_id,
+                'collect_id' => $cart->id,
+                'collect_type' => get_class($cart)
+            ]);
+        }
     }
 
 }

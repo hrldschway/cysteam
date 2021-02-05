@@ -85,43 +85,43 @@ class Customer extends Model
      *
      * @return string
      */
-    public function getTotalReceivableAttribute()
-    {
-        return $this->carts
-            ->whereIn('payment_type', [CartPaymentType::CREDIT(), CartPaymentType::NA()])
-            ->where('is_paid', 0)
-            ->sum('total_sales');
-    }
+    // public function getTotalReceivableAttribute()
+    // {
+    //     return $this->carts
+    //         ->whereIn('payment_type', [CartPaymentType::CREDIT(), CartPaymentType::NA()])
+    //         ->where('is_paid', 0)
+    //         ->sum('total_sales');
+    // }
 
     /**
      * Get the total collection attribute.
      *
      * @return void
      */
-    public function getTotalCollectionAttribute()
-    {
-        return $this->collections->where('cart_id', null)->sum('amount');
-    }
+    // public function getTotalCollectionAttribute()
+    // {
+    //     return $this->collections->where('cart_id', null)->sum('amount');
+    // }
 
     /**
      * Get the balance attribute.
      *
      * @return void
      */
-    public function getBalanceAttribute()
-    {
-        return $this->total_receivable - $this->total_collection;
-    }
+    // public function getBalanceAttribute()
+    // {
+    //     return $this->total_receivable - $this->total_collection;
+    // }
 
     /**
      * Get the last transaction date attribute.
      *
      * @return void
      */
-    public function getLastTransactionDateAttribute()
-    {
-        return $this->collections()->latest()->get()->isNotEmpty() ? $this->collections()->latest()->get()->created_at : null;
-    }
+    // public function getLastTransactionDateAttribute()
+    // {
+    //     return $this->collections()->latest()->get()->isNotEmpty() ? $this->collections()->latest()->get()->created_at : null;
+    // }
 
      /**
      * Local scope for filtering customer by date.
@@ -165,18 +165,18 @@ class Customer extends Model
      *
      * @return void
      */
-    public function getCreditLimitAttribute($value)
-    {
-        if ($this->mode_of_payment == 'Credit') {
-            if((strpos(request()->route()->getName(), 'index') !== false) || (strpos(request()->route()->getName(), 'show') !== false)) {
-                return Money::PHP($value ?? 0)->format();
-            }
+    // public function getCreditLimitAttribute($value)
+    // {
+    //     if ($this->mode_of_payment == 'Credit') {
+    //         if((strpos(request()->route()->getName(), 'index') !== false) || (strpos(request()->route()->getName(), 'show') !== false)) {
+    //             return Money::PHP($value ?? 0)->format();
+    //         }
 
-            return $value;
-        } else {
-            return false;
-        }
-    }
+    //         return $value;
+    //     } else {
+    //         return false;
+    //     }
+    // }
 
     /**
      * The purchase orders that belong to customer
