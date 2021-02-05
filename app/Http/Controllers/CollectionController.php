@@ -22,22 +22,9 @@ class CollectionController extends Controller
      */
     public function index(Request $request)
     {
-        $collections = Collection::whereDate('created_at', Carbon::today())->orderByDesc('created_at')->paginate(5, ['*'], 'collections_page');
-
-        $customers = Customer::whereHas('carts', function(Builder $query){
-            return $query->whereIn('payment_type', [CartPaymentType::CREDIT()])
-                ->where('is_paid', 0);
-        })->searchCustomers($request->get('searchCustomer'))->paginate(15, ['*'], 'customers_page');
-
-        $totalBalance = 0;
-        foreach($customers as $customer) {
-            $balance = $customer->total_receivable - $customer->total_collection;
-            $totalBalance += $balance;
-        }
+        $customers = Customer::whereHas('collections')->get();
         
-        $customers->appends(['searchCustomer' => $request->searchCustomer]);
-
-        return view('collection.index', compact('customers', 'totalBalance', 'collections'));
+        return view('collection.index', compact('customers'));
     }
 
     /**
@@ -80,56 +67,59 @@ class CollectionController extends Controller
      */
     public function store(CollectionRequest $request, Customer $customer)
     {
-        $carts = $customer->carts->whereIn('payment_type', [CartPaymentType::CREDIT()])->where('is_paid', 0);
+
+        return [];
+
+        // $carts = $customer->carts->whereIn('payment_type', [CartPaymentType::CREDIT()])->where('is_paid', 0);
         
-        $amount = floatval($request->amount);
+        // $amount = floatval($request->amount);
 
-        $balance = $customer->balance - $amount;
-        if ($balance <= 0) {
-            $cart = $carts->first();
-            $collection = new Collection($request->validated());
-            $collection->customer_id = $customer->id;
-            $collection->user_id = Auth::user()->id;
-            $collection->cart_id = $cart->id;
-            $collection->is_full = 1;
-            $collection->amount  = $customer->balance;
+        // $balance = $customer->balance - $amount;
+        // if ($balance <= 0) {
+        //     $cart = $carts->first();
+        //     $collection = new Collection($request->validated());
+        //     $collection->customer_id = $customer->id;
+        //     $collection->user_id = Auth::user()->id;
+        //     $collection->cart_id = $cart->id;
+        //     $collection->is_full = 1;
+        //     $collection->amount  = $customer->balance;
 
-            $collection->save();
+        //     $collection->save();
 
-            $cart->is_paid = 1;
-            $cart->save();
+        //     $cart->is_paid = 1;
+        //     $cart->save();
         
-            return redirect()->route('collections.receipt', [$customer->id, $collection->id])->withStatus("Yey! " . $collection->customer->company . " is paid!");
-        }
+        //     return redirect()->route('collections.receipt', [$customer->id, $collection->id])->withStatus("Yey! " . $collection->customer->company . " is paid!");
+        // }
 
-        foreach ($carts as $cart) {
-            if ($amount === 0) {
-                continue;
-            }
+        // foreach ($carts as $cart) {
+        //     if ($amount === 0) {
+        //         continue;
+        //     }
 
-            if ($amount >= $cart->total_sales) {
-                $cart->is_paid = 1;
-                $cart->save();
+        //     if ($amount >= $cart->total_sales) {
+        //         $cart->is_paid = 1;
+        //         $cart->save();
 
-                $collection = new Collection($request->validated());
-                $collection->customer_id = $customer->id;
-                $collection->user_id = Auth::user()->id;
-                $collection->cart_id = $cart->id;
+        //         $collection = new Collection($request->validated());
+        //         $collection->customer_id = $customer->id;
+        //         $collection->user_id = Auth::user()->id;
+        //         $collection->cart_id = $cart->id;
                 
-                $amount = $amount - $cart->total_sales;
-                $collection->amount  = $cart->total_sales;
-                $collection->save();
-            }else{
-                $collection = new Collection($request->validated());
-                $collection->customer_id = $customer->id;
-                $collection->user_id = Auth::user()->id;
-                $collection->amount  = $amount;
-                $collection->save();
+        //         $amount = $amount - $cart->total_sales;
+        //         $collection->amount  = $cart->total_sales;
+        //         $collection->save();
+        //     }else{
+        //         $collection = new Collection($request->validated());
+        //         $collection->customer_id = $customer->id;
+        //         $collection->user_id = Auth::user()->id;
+        //         $collection->amount  = $amount;
+        //         $collection->save();
 
-                $amount = 0;
-            }
-        }
+        //         $amount = 0;
+        //     }
+        // }
 
-        return redirect()->route('collections.receipt', [$customer->id, $collection->id]);
+        // return redirect()->route('collections.receipt', [$customer->id, $collection->id]);
     }
 }
