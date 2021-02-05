@@ -17,6 +17,20 @@ class DashboardController extends Controller
 {
     public function index(Request $request)
     {
+        if(auth()->user()->isAdmin() && auth()->user()->isPurchaser()) {
+            return view('landingPage.adminPurchaser');
+        } elseif(auth()->user()->isCashier() && auth()->user()->isPurchaser()) {
+            return view('landingPage.cashierPurchaser');
+        } elseif(auth()->user()->isAdmin() && auth()->user()->isCashier()) {
+            return view('landingPage.adminCashier');
+        } elseif(auth()->user()->isPurchaser()) {
+            return view('landingPage.purchaser');
+        } elseif(auth()->user()->isAdmin()) {
+            return view('landingPage.admin');
+        } elseif(auth()->user()->isCashier()) {
+            return view('landingPage.cashier');
+        }
+
         $filter = $request->filter;
 
         switch($filter) {
