@@ -68,8 +68,6 @@ Route::middleware(['auth:sanctum', 'verified'])->get('/dashboard', function () {
 Route::group(['middleware' => ['auth']], function () {
     Route::get('/', [DashboardController::class, 'index'])->name('dashboard');
 
-    Route::get('landingPage', [LandingPageController::class, 'index'])->name('landingPage');
-
     /**
      * Routes for Brand model.
      */
