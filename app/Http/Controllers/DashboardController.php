@@ -104,7 +104,7 @@ class DashboardController extends Controller
         $cash = $cart->where('payment_type', CartPaymentType::CASH);
         $credit = $cart->where('payment_type', CartPaymentType::CREDIT);
 
-        $cartItems = CartItem::whereHas('cart')->get();
+        $cartItems = CartItem::whereHas('cart')->filterByDate($filter)->get();
 
         return view('dashboard.dashboard', compact('topSellingItems', 'totalSales', 'costOfSales', 'grossProfit', 'expenses', 'vatableSales', 'discount', 'netSales', 'vatAmount', 'filter', 'cash', 'credit', 'lots', 'cartItems'));
     }
