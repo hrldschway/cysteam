@@ -323,15 +323,12 @@ class ReportController extends Controller
     {
         $filter = $request->filter;
 
-        $totalExpenses = Expense::where('expense_category', 'LIKE', '%' . $request->searchQuery . '%')
-            ->select('expense_category')->selectRaw('SUM(amount) as amount')
-            ->filterByDate($filter)
-            ->groupBy('expense_category')->sum('amount');
-
         $expenses = Expense::where('expense_category', 'LIKE', '%' . $request->searchQuery . '%')
             ->select('expense_category')->selectRaw('SUM(amount) as amount')
             ->filterByDate($filter)
             ->groupBy('expense_category')->paginate(15);
+
+        $totalExpenses = $expenses->sum('amount');
 
         $expenses->appends(['filter' => $request->filter, 'searchQuery' => $request->searchQuery]);
         
