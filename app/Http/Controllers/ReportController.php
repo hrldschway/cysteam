@@ -268,22 +268,23 @@ class ReportController extends Controller
     {
         $filter = $request->filter;
 
-        $totalCarts = Cart::where('discount', '>', 0)->filterByDate($filter)->get();
+        $cartItems = CartItem::whereHas('cart')->filterByDate($filter)->get();
 
-        $totalCustomer = $totalCarts->unique('customer_id')->count();
+        $totalDiscount = $cartItems->sum('discount');
 
-        $totalDiscount = $totalCarts->sum('discount');
+        $carts = Cart::whereHas('cartItems', function ($query) {
+                    $query->where('discount', '>', 0);
+                })->where(function ($query) use ($request) {
+                    $query->where('discount', $request->searchQuery)
+                        ->orWhere('reference_number', $request->searchQuery)
+                        ->orWhereHas('customer', function ($query) use ($request) {
+                            $query->where('company', 'LIKE', '%' . $request->searchQuery . '%');
+                        })->orWhereHas('user', function ($query) use ($request) {
+                            $query->where('name', 'LIKE', '%' . $request->searchQuery . '%');
+                        });
+                })->filterByDate($filter)->paginate(15);
 
-        $carts = Cart::where('discount', '>', 0)
-            ->where(function ($query) use ($request) {
-                $query->where('discount', $request->searchQuery)
-                    ->orWhere('reference_number', $request->searchQuery)
-                    ->orWhereHas('customer', function ($query) use ($request) {
-                        $query->where('company', 'LIKE', '%' . $request->searchQuery . '%');
-                    })->orWhereHas('user', function ($query) use ($request) {
-                        $query->where('name', 'LIKE', '%' . $request->searchQuery . '%');
-                    });
-            })->filterByDate($filter)->paginate(15);
+        $totalCustomer = $carts->unique('customer_id')->count();
 
         $carts->appends(['filter' => $request->filter, 'searchQuery' => $request->searchQuery]);
 
