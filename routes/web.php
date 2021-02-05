@@ -28,6 +28,7 @@ use App\Http\Controllers\ExpenseController;
 use App\Http\Controllers\ItemController;
 use App\Http\Controllers\InventoryController;
 use App\Http\Controllers\LabelController;
+use App\Http\Controllers\LandingPageController;
 use App\Http\Controllers\LotController;
 use App\Http\Controllers\ManufacturerController;
 use App\Http\Controllers\MediaController;
