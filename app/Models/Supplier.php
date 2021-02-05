@@ -107,4 +107,9 @@ class Supplier extends Model
     {
         return $this->getMedia('thumbnails');
     }
+
+    public function purchaseOrderItems()
+    {
+        return $this->hasMany(PurchaseOrderItem::class);
+    }
 }

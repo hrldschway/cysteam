@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Enums\CostingMethod;
+use App\Enums\UnitOfMeasurement;
 use App\Exports\ItemsExport;
 use App\Imports\ItemsImport;
 use App\Http\Requests\ItemRequest;
@@ -51,8 +52,10 @@ class ItemController extends Controller
         $categories = Category::all('id', 'name');
 
         $sections = Section::all('id', 'name');
+
+        $unitOfMeasurements = UnitOfMeasurement::getValues();
         
-        return view('item.create', compact('costingMethods', 'brands', 'categories', 'sections'));
+        return view('item.create', compact('costingMethods', 'brands', 'categories', 'sections', 'unitOfMeasurements'));
     }
 
     /**
@@ -117,7 +120,9 @@ class ItemController extends Controller
 
         $sections = Section::all('id', 'name');
 
-        return view('item.edit', compact('item', 'costingMethods', 'brands', 'categories', 'sections'));
+        $unitOfMeasurements = UnitOfMeasurement::getValues();
+
+        return view('item.edit', compact('item', 'costingMethods', 'brands', 'categories', 'sections', 'unitOfMeasurements'));
     }
 
     /**

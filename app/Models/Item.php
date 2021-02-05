@@ -26,6 +26,7 @@ class Item extends Model
         'costing_method',
         'is_prescribed',
         'reorder_point',
+        'unit_of_measurement',
         'brand_id',
         'category_id',
         'section_id'
@@ -48,6 +49,7 @@ class Item extends Model
      */
     protected $enumCasts = [
         'costing_method' => CostingMethod::class,
+        'unit_of_measurement' => UnitOfMeasurements::class,
     ];
 
     /**

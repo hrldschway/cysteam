@@ -15,6 +15,12 @@
                 </button>
             </form>
         @endif
+
+        @if($purchaseOrder->state = $purchaseOrderStates['COMPLETED'])
+            <a href="{{ route('purchaseOrders.print', $purchaseOrder) }}" class="btn btn-primary font-weight-bolder m-2 mr-5 float-right">
+                <i class="icon-xl la la-clock-o"></i> Print
+            </a>
+        @endif
     </div>
 
     <div class="col-md-12">
