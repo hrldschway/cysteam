@@ -143,6 +143,8 @@ class PurchaseRequestController extends Controller
 
             $purchaseOrder->purchase_request_id = $purchaseRequest->id;
 
+            $purchaseOrder->purchase_order_no = 'A26' . '-' . str_pad($purchaseRequest->id, 5, '0', STR_PAD_LEFT);
+
             $purchaseOrder->save();
 
             foreach($itemBySupplier as $purchaseRequestItem) {
@@ -155,6 +157,10 @@ class PurchaseRequestController extends Controller
 
                 $purchaseOrderItem->save();
             }
+            
+            $purchaseOrder->purchase_order_no = 'A26' . '-' . str_pad($purchaseOrder->id, 5, '0', STR_PAD_LEFT);
+
+            $purchaseOrder->save();
 
         }
 
