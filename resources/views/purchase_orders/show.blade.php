@@ -35,6 +35,15 @@
                                 <tbody>
                                     <tr>
                                         <td style="width: 25%;">
+                                            <span class="text-muted"> Purchase Order No.</span>
+                                        </td>
+                                        <td>
+                                            {{ $purchaseOrder->purchase_order_no }}
+                                        </td>
+                                    </tr>
+
+                                    <tr>
+                                        <td style="width: 25%;">
                                             <span class="text-muted"> Name</span>
                                         </td>
                                         <td>
