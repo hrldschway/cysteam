@@ -37,7 +37,7 @@
     <label for="price" class="col-md-4 col-form-label text-md-right">Price:</label>
 
     <div class="col-md-6">
-        <input type="text" placeholder="Enter price." class="form-control @error('price') is-invalid @enderror" name="price" value="{{ old('price', $supplierItem->price ?? null) }}" required/>
+        <input type="text" placeholder="Enter price." class="form-control text-right @error('price') is-invalid @enderror" name="price" value="{{ old('price', $supplierItem->price ?? null) }}" required/>
         @error('price')
             <span class="invalid-feedback ml-4" role="alert">
                 <strong>{{ $message }}</strong>
@@ -52,7 +52,7 @@
     <label for="discount_rate" class="col-md-4 col-form-label text-md-right">Discount Rate:</label>
 
     <div class="col-md-6">
-        <input type="number" min="0" max="100" placeholder="Enter discount rate." class="form-control @error('discount_rate') is-invalid @enderror" name="discount_rate" value="{{ old('discount_rate', $supplierItem->discount_rate ?? null) }}" required/>
+        <input type="text" placeholder="Enter discount rate." class="form-control text-right @error('discount_rate') is-invalid @enderror" name="discount_rate" value="{{ old('discount_rate', $supplierItem->discount_rate ?? null) }}" required/>
         @error('discount_rate')
             <span class="invalid-feedback ml-4" role="alert">
                 <strong>{{ $message }}</strong>
