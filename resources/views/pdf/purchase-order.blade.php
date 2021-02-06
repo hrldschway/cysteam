@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
     <head>
-        <meta charset="UTF-8">
+        <meta http-equiv="Content-Type" content="text/html; charset=utf-8"/>
         <title>Purchase Order - {{ $purchaseOrder->name }}</title>
 
         <style type="text/css">
@@ -142,17 +142,17 @@
                             <td>{{ $purchaseOrderItem->quantity }}</td>
                             <td>{{ $purchaseOrderItem->item->unit_of_measurement }}</td>
                             <td>{{ $purchaseOrderItem->item->name }}</td>
-                            <td>{{ number_format($purchaseOrderItem->price / $purchaseOrderItem->quantity, 2) }}</td>
-                            <td>None</td>
-                            <td>None</td>
-                            <td>None</td>
-                            <td class="text-align: right">{{ number_format($purchaseOrderItem->price, 2) }}</td>
+                            <td>&#8369;{{ number_format($purchaseOrderItem->price / $purchaseOrderItem->quantity, 2) }}</td>
+                            <td>{{ $purchaseOrderItem->discount_rate }}%</td>
+                            <td>{{ $purchaseOrderItem->discount }}</td>
+                            <td>&#8369;{{ number_format($purchaseOrderItem->discounted_price, 2) }}</td>
+                            <td class="text-align: right">&#8369;{{ number_format($purchaseOrderItem->price, 2) }}</td>
                         </tr>
                     @endforeach
                 </tbody>
             </table>
             <span style="float: right; font-size: x-small">
-                <strong>Total: </strong>{{ number_format($purchaseOrder->purchaseOrderItems->sum('price'), 2) }}
+                <strong>Total: </strong>&#8369;{{ number_format($purchaseOrder->purchaseOrderItems->sum('price'), 2) }}
             </span>
         </div>
 
