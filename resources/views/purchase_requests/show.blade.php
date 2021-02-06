@@ -227,6 +227,9 @@
                                     <th>Item</th>
                                     <th>Supplier</th>
                                     <th>Price</th>
+                                    <th>Discount Rate</th>
+                                    <th>Discount</th>
+                                    <th>Discounted Price</th>
                                     <th>Quantity</th>
                                     <th>Total</th>
                                     <th></th>
@@ -274,6 +277,36 @@
                                                 <div class="ml-3">
                                                     <span class="text-dark-75 line-height-sm d-block pb-2">
                                                         @money($purchaseRequestItem->supplier_price, 'PHP')
+                                                    </span>
+                                                </div>
+                                            </div>
+                                        </td>
+
+                                        <td>
+                                            <div class="d-flex align-items-center">
+                                                <div class="ml-3">
+                                                    <span class="text-dark-75 line-height-sm d-block pb-2">
+                                                        {{ $purchaseRequestItem->discount_rate }}%
+                                                    </span>
+                                                </div>
+                                            </div>
+                                        </td>
+
+                                        <td>
+                                            <div class="d-flex align-items-center">
+                                                <div class="ml-3">
+                                                    <span class="text-dark-75 line-height-sm d-block pb-2">
+                                                        @money($purchaseRequestItem->discount ?? 0, 'PHP')
+                                                    </span>
+                                                </div>
+                                            </div>
+                                        </td>
+
+                                        <td>
+                                            <div class="d-flex align-items-center">
+                                                <div class="ml-3">
+                                                    <span class="text-dark-75 line-height-sm d-block pb-2">
+                                                        @money($purchaseRequestItem->discounted_price ?? 0, 'PHP')
                                                     </span>
                                                 </div>
                                             </div>
