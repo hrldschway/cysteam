@@ -6,17 +6,11 @@
 
         <style type="text/css">
             @page {
-                margin: 0px;
-            }
-            body {
-                margin: 0px;
-                padding-top: 5em;
-                padding-left: 5em;
-                padding-bottom: 2.5em;
-                padding-right: 5em;
+                margin: 3em 5em;
+                content: counter(page, upper-numeric);
             }
             * {
-                font-family: Verdana, Arial, sans-serif;
+                font-family: DejaVu Sans, Verdana, Arial, sans-serif;
             }
             a {
                 color: #fff;
@@ -63,6 +57,9 @@
                 border: 1px solid black;
                 border-collapse: collapse;
             }
+            .signers {
+                margin-top: 5em;
+            }
             .company-person {
                 text-align: center;
                 line-height: 0.5;
@@ -70,7 +67,19 @@
             .company-person .signer {
                 text-decoration: underline;
             }
-            #footer .page:after { content: counter(page, upper-numeric); }
+            #footer { 
+                position: fixed;
+                top: 92%;
+                left: 54%;
+                height: 1em;
+                transform: translate(-50%, -50%);
+            }
+            #footer .page {
+                font-size: x-small;
+            }
+            #footer .page:after {
+                content: " " counter(page); 
+            }
 
         </style>
 
@@ -156,7 +165,7 @@
             </span>
         </div>
 
-        <div class="information" style="position: absolute; bottom: 0;">
+        <div class="signers">
             <table width="100%">
                 <tr>
                     <td align="left" style="width: 50%;">
@@ -186,12 +195,11 @@
                         </div>
                     </td>
                 </tr>
-                <tr>
-                    <td id="footer" align="center" colspan="2">
-                        <span class="page">Page </span>
-                    </td>
-                </tr>
             </table>
+        </div>
+
+        <div id="footer">
+            <span class="page">Page</span>
         </div>
     </body>
 </html>
