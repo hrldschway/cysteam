@@ -32,6 +32,7 @@
 </div>
 {{-- Item --}}
 
+{{-- Price --}}
 <div class="form-group row">
     <label for="price" class="col-md-4 col-form-label text-md-right">Price:</label>
 
@@ -44,7 +45,24 @@
         @enderror
     </div>
 </div>
+{{-- Price --}}
 
+{{-- Discount Rate --}}
+<div class="form-group row">
+    <label for="discount_rate" class="col-md-4 col-form-label text-md-right">Discount Rate:</label>
+
+    <div class="col-md-6">
+        <input type="number" min="0" max="100" placeholder="Enter discount rate." class="form-control @error('discount_rate') is-invalid @enderror" name="discount_rate" value="{{ old('discount_rate', $supplierItem->discount_rate ?? null) }}" required/>
+        @error('discount_rate')
+            <span class="invalid-feedback ml-4" role="alert">
+                <strong>{{ $message }}</strong>
+            </span>
+        @enderror
+    </div>
+</div>
+{{-- Discount Rate --}}
+
+{{-- Remarks --}}
 <div class="form-group row">
     <label for="remarks" class="col-md-4 col-form-label text-md-right">Remarks:</label>
 
@@ -57,3 +75,4 @@
     @enderror
     </div>
 </div>
+{{-- Remarks --}}
