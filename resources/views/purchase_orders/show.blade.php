@@ -150,6 +150,9 @@
                                 <th class="text-left">Item</th>
                                 <th>Quantity</th>
                                 <th>Price</th>
+                                <th>Discount Rate</th>
+                                <th>Discount</th>
+                                <th>Discounted Price</th>
                                 <th>Remarks Count</th>
                                 <th>State</th>
                                 <th></th>
@@ -178,6 +181,9 @@
                                     </td>
                                     <td>{{ $purchaseOrderItem->quantity }}</td>
                                     <td>{{ $purchaseOrderItem->price }}</td>
+                                    <td>{{ $purchaseOrderItem->discount_rate }}%</td>
+                                    <td>{{ $purchaseOrderItem->discount }}</td>
+                                    <td>{{ $purchaseOrderItem->discounted_price }}</td>
                                     <td>
                                         <a class="btn btn-sm btn-clean text-primary" href="{{ route('purchaseOrderItems.comment', [$purchaseOrder->id, $purchaseOrderItem->id]) }}">
                                             {{ $purchaseOrderItem->remarks_count }}
