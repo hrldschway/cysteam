@@ -48,6 +48,7 @@
             data:{
                 item: $('#item').select2().val(),
                 supplier: $('#supplier').select2().val(),
+                purchaseRequestItem: $('#purchaseRequestItem').val()
             },
             success:function(data) {
                 let price = $('#supplier option:selected').text().trim().split(" ").pop().replace(',', '');
