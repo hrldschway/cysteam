@@ -268,4 +268,9 @@ class Customer extends Model
     {
         return $this->belongsTo(SubInventory::class);
     }
+
+    public function debts()
+    {
+        return $this->hasMany(Debt::class);
+    }
 }

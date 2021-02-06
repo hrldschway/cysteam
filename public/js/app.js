@@ -19773,11 +19773,19 @@ function deliveryCharge() {
 /*! no static exports found */
 /***/ (function(module, exports, __webpack_require__) {
 
+<<<<<<< HEAD
 __webpack_require__(/*! E:\Desktop\hardware-system\resources\js\app.js */"./resources/js/app.js");
 __webpack_require__(/*! E:\Desktop\hardware-system\resources\js\cart.js */"./resources/js/cart.js");
 __webpack_require__(/*! E:\Desktop\hardware-system\resources\sass\app.scss */"./resources/sass/app.scss");
 __webpack_require__(/*! E:\Desktop\hardware-system\resources\sass\main.scss */"./resources/sass/main.scss");
 module.exports = __webpack_require__(/*! E:\Desktop\hardware-system\resources\css\app.css */"./resources/css/app.css");
+=======
+__webpack_require__(/*! C:\Users\Hrldschway\Desktop\hardware-system\resources\js\app.js */"./resources/js/app.js");
+__webpack_require__(/*! C:\Users\Hrldschway\Desktop\hardware-system\resources\js\cart.js */"./resources/js/cart.js");
+__webpack_require__(/*! C:\Users\Hrldschway\Desktop\hardware-system\resources\sass\app.scss */"./resources/sass/app.scss");
+__webpack_require__(/*! C:\Users\Hrldschway\Desktop\hardware-system\resources\sass\main.scss */"./resources/sass/main.scss");
+module.exports = __webpack_require__(/*! C:\Users\Hrldschway\Desktop\hardware-system\resources\css\app.css */"./resources/css/app.css");
+>>>>>>> 8b30d2d90a8988db4da63da4276b90624cc95b66
 
 
 /***/ })

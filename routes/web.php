@@ -28,6 +28,7 @@ use App\Http\Controllers\ExpenseController;
 use App\Http\Controllers\ItemController;
 use App\Http\Controllers\InventoryController;
 use App\Http\Controllers\LabelController;
+use App\Http\Controllers\LandingPageController;
 use App\Http\Controllers\LotController;
 use App\Http\Controllers\ManufacturerController;
 use App\Http\Controllers\MediaController;
@@ -45,8 +46,9 @@ use App\Http\Controllers\StockAdjustmentController;
 use App\Http\Controllers\TruckingController;
 use App\Http\Controllers\WaybillController;
 use App\Http\Controllers\WarehouseController;
-use App\Http\Controllers\UserController;;
+use App\Http\Controllers\UserController;
 use App\Http\Controllers\SubInventoryController;
+use App\Http\Controllers\DebtController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -610,6 +612,20 @@ Route::group(['middleware' => ['auth']], function () {
         Route::put('subInventories/{subInventory}', [SubInventoryController::class, 'update'])->name('update');
 
         Route::delete('subInventories/{subInventory}', [SubInventoryController::class, 'destroy'])->name('destroy');
+    });
+
+    Route::name('debts.')->group(function () {
+        Route::get('debts', [DebtController::class, 'index'])->name('index');
+        Route::get('debts/create', [DebtController::class, 'create'])->name('create');
+        Route::get('debts/edit/{debt}', [DebtController::class, 'edit'])->name('edit');
+        Route::get('debts/{debt}', [DebtController::class, 'show'])->name('show');
+
+        Route::post('debts', [DebtController::class, 'store'])->name('store');
+
+        Route::put('debts/{debt}', [DebtController::class, 'update'])->name('update');
+
+        Route::delete('debts/{debt}', [DebtController::class, 'destroy'])->name('destroy');
+
     });
 
     /**
