@@ -12,7 +12,7 @@
                 margin: 0px;
                 padding-top: 5em;
                 padding-left: 5em;
-                padding-bottom: 3em;
+                padding-bottom: 2.5em;
                 padding-right: 5em;
             }
             * {
@@ -70,6 +70,8 @@
             .company-person .signer {
                 text-decoration: underline;
             }
+            #footer .page:after { content: counter(page, upper-numeric); }
+
         </style>
 
     </head>
@@ -95,7 +97,7 @@
             <table>
                 <tr>
                     <td>
-                        <p style="display: inline;">P.O Number: </p><span>A26-000393</span>
+                        <p style="display: inline;">P.O Number: </p><span>{{ $purchaseOrder->purchase_order_no }}</span>
                     </td>
                 </tr>
                 <tr>
@@ -185,8 +187,8 @@
                     </td>
                 </tr>
                 <tr>
-                    <td align="center" colspan="2">
-                        <span>Page</span>
+                    <td id="footer" align="center" colspan="2">
+                        <span class="page">Page </span>
                     </td>
                 </tr>
             </table>
