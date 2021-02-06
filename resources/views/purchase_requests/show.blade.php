@@ -22,15 +22,15 @@
             </form>
         @endif
 
-        @if($purchaseRequest->state == $purchaseRequestStates['IN_PROGRESS'] || $purchaseRequest->state ==
-        $purchaseRequestStates['REJECTED'])
-        <form action="{{ route('purchaseRequests.review', $purchaseRequest->id) }}" method="POST">
-            @csrf
+        @if(($purchaseRequest->state == $purchaseRequestStates['IN_PROGRESS'] || $purchaseRequest->state ==
+        $purchaseRequestStates['REJECTED']) && $purchaseRequest->purchaseRequestItems->isNotEmpty())
+            <form action="{{ route('purchaseRequests.review', $purchaseRequest->id) }}" method="POST">
+                @csrf
 
-            <button class="btn btn-success font-weight-bolder m-2 mr-5 float-right" type="submit">
-                <i class="icon-xl la la-check"></i> Ready for Review
-            </button>
-        </form>
+                <button class="btn btn-success font-weight-bolder m-2 mr-5 float-right" type="submit">
+                    <i class="icon-xl la la-check"></i> Ready for Review
+                </button>
+            </form>
         @endif
     </div>
 
@@ -192,11 +192,13 @@
                 Purchase Request Item
             </h3>
         </div>
-        <div class="card-toolbar">
-            <a href="{{ route('purchaseRequestItems.create', [$purchaseRequest->id]) }}" class="btn btn-primary font-weight-bolder">
-                <i class="icon-xl la la-plus" text-success mr-5></i> Add Item
-            </a>
-        </div>
+        @if($purchaseRequest->state == $purchaseRequestStates['IN_PROGRESS'] || $purchaseRequest->state == $purchaseRequestStates['REJECTED'])
+            <div class="card-toolbar">
+                <a href="{{ route('purchaseRequestItems.create', [$purchaseRequest->id]) }}" class="btn btn-primary font-weight-bolder">
+                    <i class="icon-xl la la-plus" text-success mr-5></i> Add Item
+                </a>
+            </div>
+        @endif
     </div>
 
     <div class="card-body">
