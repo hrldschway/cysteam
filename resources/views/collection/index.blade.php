@@ -49,7 +49,7 @@
                                             <div class="d-flex align-items-center">
                                                 <div class="ml-3">
                                                     <span class="text-dark-75 line-height-md d-block pb-2">
-                                                        0
+                                                        @money($customer->total_receivable ?? 0, 'PHP')
                                                     </span>
                                                 </div>
                                             </div>
@@ -59,7 +59,7 @@
                                             <div class="d-flex align-items-center">
                                                 <div class="ml-3">
                                                     <span class="text-dark-75 line-height-md d-block pb-2">
-                                                        0
+                                                        @money($customer->total_collection ?? 0, 'PHP')
                                                     </span>
                                                 </div>
                                             </div>
@@ -69,7 +69,7 @@
                                             <div class="d-flex align-items-center">
                                                 <div class="ml-3">
                                                     <span class="text-dark-75 line-height-md d-block pb-2">
-                                                        0
+                                                        @money($customer->total_receivable - $customer->total_collection ?? 0, 'PHP')
                                                     </span>
                                                 </div>
                                             </div>
@@ -88,11 +88,11 @@
                                         <td class="text-center">
                                             <div class="d-flex align-items-center d-inline">
                                                 <div class="ml-3">
-                                                    <a href="{{ route('collections.create', $customer->id) }}" class="btn btn-sm btn-primary">
-                                                        Collect
+                                                    <a href="{{ route('payments.create', $customer->id) }}" class="btn btn-sm btn-primary">
+                                                        Payment
                                                     </a>
 
-                                                    <a href="{{ route('collections.transaction', $customer->id) }}" class="btn btn-sm btn-primary">
+                                                    <a href="{{ route('payments.transaction', $customer->id) }}" class="btn btn-sm btn-primary">
                                                         Transactions
                                                     </a>
                                                 </div>
