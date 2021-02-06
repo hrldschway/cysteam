@@ -13,28 +13,28 @@
         
         <a class="nav-link py-10 rounded  feature-card" href="{{ route('pos.index') }}">
             <i class="fas fa-desktop feature-card__icon"></i>
-            <span class="nav-text font-size-lg py-2 font-weight-bolder text-center">
+            <span class="nav-text font-size-lg py-2 font-weight-bolder text-center feature-card__text">
                 POS
             </span>
         </a>
 
         <a class="nav-link py-10 rounded  feature-card" href="{{ route('reports.receipts') }}">
             <i class="fas fa-receipt feature-card__icon"></i>
-            <span class="nav-text font-size-lg py-2 font-weight-bolder text-center">
+            <span class="nav-text font-size-lg py-2 font-weight-bolder text-center feature-card__text">
                 Receipts
             </span>
         </a>
 
         <a class="nav-link py-10 rounded  feature-card" href="{{ route('collections.index') }}">
             <i class="fas fa-hand-holding-usd feature-card__icon"></i>
-            <span class="nav-text font-size-lg py-2 font-weight-bolder text-center">
+            <span class="nav-text font-size-lg py-2 font-weight-bolder text-center feature-card__text">
                 Collection
             </span>
         </a>
 
         <a class="nav-link py-10 rounded  feature-card" href="{{ route('customers.index') }}">
             <i class="fas fa-user feature-card__icon"></i>
-            <span class="nav-text font-size-lg py-2 font-weight-bolder text-center">
+            <span class="nav-text font-size-lg py-2 font-weight-bolder text-center feature-card__text">
                 Customer
             </span>
         </a>
