@@ -117,4 +117,8 @@ class SupplierItemController extends Controller
 
         return view('purchase_request_items._suppliers', compact('suppliers'))->render();
     }
+
+    public function discountRate(Request $request) {
+        return SupplierItem::where('item_id', $request->item)->where('supplier_id', $request->supplier)->first()->discount_rate;
+    }
 }
