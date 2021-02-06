@@ -65,7 +65,7 @@ class PurchaseOrderController extends Controller
     {
         $pdf = PDF::loadView('pdf.purchase-order', compact('purchaseOrder'));
 
-        return $pdf->stream('purchase-order.pdf');
+        return $pdf->download('purchase-order.pdf');
     }
 
 }
