@@ -85,33 +85,33 @@ class Customer extends Model
      *
      * @return string
      */
-    // public function getTotalReceivableAttribute()
-    // {
-    //     return $this->carts
-    //         ->whereIn('payment_type', [CartPaymentType::CREDIT(), CartPaymentType::NA()])
-    //         ->where('is_paid', 0)
-    //         ->sum('total_sales');
-    // }
+    public function getTotalReceivableAttribute()
+    {
+        return $this->carts
+            ->whereIn('payment_type', [CartPaymentType::CREDIT(), CartPaymentType::NA()])
+            ->where('is_paid', 0)
+            ->sum('total_sales');
+    }
 
     /**
      * Get the total collection attribute.
      *
      * @return void
      */
-    // public function getTotalCollectionAttribute()
-    // {
-    //     return $this->collections->where('cart_id', null)->sum('amount');
-    // }
+    public function getTotalCollectionAttribute()
+    {
+        return $this->payments->sum('amount');
+    }
 
     /**
      * Get the balance attribute.
      *
      * @return void
      */
-    // public function getBalanceAttribute()
-    // {
-    //     return $this->total_receivable - $this->total_collection;
-    // }
+    public function getBalanceAttribute()
+    {
+        return $this->total_receivable - $this->total_collection;
+    }
 
     /**
      * Get the last transaction date attribute.
@@ -272,5 +272,10 @@ class Customer extends Model
     public function debts()
     {
         return $this->hasMany(Debt::class);
+    }
+
+    public function payments()
+    {
+        return $this->hasMany(Payment::class);
     }
 }
