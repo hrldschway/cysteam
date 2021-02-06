@@ -17,6 +17,20 @@ class DashboardController extends Controller
 {
     public function index(Request $request)
     {
+        if(auth()->user()->isAdmin() && auth()->user()->isPurchaser()) {
+            return view('landingPage.adminPurchaser');
+        } elseif(auth()->user()->isCashier() && auth()->user()->isPurchaser()) {
+            return view('landingPage.cashierPurchaser');
+        } elseif(auth()->user()->isAdmin() && auth()->user()->isCashier()) {
+            return view('landingPage.adminCashier');
+        } elseif(auth()->user()->isPurchaser()) {
+            return view('landingPage.purchaser');
+        } elseif(auth()->user()->isAdmin()) {
+            return view('landingPage.admin');
+        } elseif(auth()->user()->isCashier()) {
+            return view('landingPage.cashier');
+        }
+
         $filter = $request->filter;
 
         switch($filter) {
@@ -104,6 +118,8 @@ class DashboardController extends Controller
         $cash = $cart->where('payment_type', CartPaymentType::CASH);
         $credit = $cart->where('payment_type', CartPaymentType::CREDIT);
 
-        return view('dashboard.dashboard', compact('topSellingItems', 'totalSales', 'costOfSales', 'grossProfit', 'expenses', 'vatableSales', 'discount', 'netSales', 'vatAmount', 'filter', 'cash', 'credit', 'lots'));
+        $cartItems = CartItem::whereHas('cart')->filterByDate($filter)->get();
+
+        return view('dashboard.dashboard', compact('topSellingItems', 'totalSales', 'costOfSales', 'grossProfit', 'expenses', 'vatableSales', 'discount', 'netSales', 'vatAmount', 'filter', 'cash', 'credit', 'lots', 'cartItems'));
     }
 }
