@@ -49,6 +49,7 @@ use App\Http\Controllers\WarehouseController;
 use App\Http\Controllers\UserController;
 use App\Http\Controllers\SubInventoryController;
 use App\Http\Controllers\DebtController;
+use App\Http\Controllers\PaymentController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -626,6 +627,15 @@ Route::group(['middleware' => ['auth']], function () {
 
         Route::delete('debts/{debt}', [DebtController::class, 'destroy'])->name('destroy');
 
+    });
+
+    Route::name('payments.')->group(function () {
+        // Route::get('payments', [PaymentController::class, 'index'])->middleware('can:viewAny,' . Customer::class)->name('index');
+        // Route::get('payments/details', [PaymentController::class, 'details'])->middleware('can:viewAny,' . Customer::class)->name('details');
+        Route::get('customers/{customer}/payments/{payment}/receipt', [PaymentController::class, 'receipt'])->name('receipt');
+        Route::get('payments/{customer}/create', [PaymentController::class, 'create'])->name('create');
+        Route::get('payments/customers/{customer}/transaction', [PaymentController::class, 'transaction'])->name('transaction');
+        Route::post('payments/{customer}', [PaymentController::class, 'store'])->name('store');
     });
 
     /**
