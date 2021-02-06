@@ -1,4 +1,9 @@
+{{-- Purchase Request Item --}}
+<input type="hidden" name="purchaseRequestItem" id="purchaseRequestItem" value="@isset($purchaseRequestItem) {{ $purchaseRequestItem }} @endisset" />
+{{-- Purchase Request Item --}}
+
 {{-- Item --}}
+@route('purchaseRequestItems.create')
 <div class="form-group row">
     <label for="item_id" class="col-md-4 col-form-label text-md-right">Item:</label>
 
@@ -20,6 +25,15 @@
         @enderror
     </div>
 </div>
+@endroute
+
+@route('purchaseRequestItems.edit')
+<div class="form-group row">
+    <label for="item_id" class="col-md-4 col-form-label text-md-right">Item:</label>
+    <label for="item_id" class="col-md-6 col-form-label text-right pr-7">{{ $purchaseRequestItem->item->name }}</label>
+    <input type="hidden" id="item_id" value="{{ $purchaseRequestItem->item_id }}"/>
+</div>
+@endroute
 {{-- Item --}}
 
 @include('purchase_request_items._suppliers')
