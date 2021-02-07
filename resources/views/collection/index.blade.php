@@ -74,6 +74,7 @@
 
                         @if(method_exists($customers, 'links'))
                             <div class="d-flex justify-content-center">
+                                {{-- Todo: enable pagination --}}
                                 {{-- {{ $customers->appends(['collections_page' => $collections->currentPage()])->links() }} --}}
                             </div>
                         @endif
