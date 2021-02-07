@@ -24,10 +24,9 @@
                                 <thead>
                                     <tr>
                                         <th>Customer</th>
-                                        <th>Total Receivable</th>
-                                        <th>Total Collection</th>
-                                        <th>Balance</th>
-                                        <th>Last Date Updated</th>
+                                        <th>Outstanding Balance</th>
+                                        <th>Last Payment</th>
+                                        <th>Last Payment At</th>
                                         <th></th>
                                     </tr>
                                 </thead>
@@ -36,67 +35,31 @@
                                     @foreach($customers as $customer)
                                     <tr>
                                         <td>
-                                            <div class="d-flex align-items-center">
-                                                <div class="ml-3">
-                                                    <a href="{{ route('customers.show', $customer->id) }}">
-                                                        {{ $customer->company }}
-                                                    </a>
-                                                </div>
-                                            </div>
+                                            <a href="{{ route('customers.show', $customer->id) }}">
+                                                {{ $customer->company }}
+                                            </a>
                                         </td>
 
                                         <td>
-                                            <div class="d-flex align-items-center">
-                                                <div class="ml-3">
-                                                    <span class="text-dark-75 line-height-md d-block pb-2">
-                                                        @money($customer->total_receivable ?? 0, 'PHP')
-                                                    </span>
-                                                </div>
-                                            </div>
+                                            @money($customer->outstanding_balance ?? 0, 'PHP')
                                         </td>
 
                                         <td>
-                                            <div class="d-flex align-items-center">
-                                                <div class="ml-3">
-                                                    <span class="text-dark-75 line-height-md d-block pb-2">
-                                                        @money($customer->total_collection ?? 0, 'PHP')
-                                                    </span>
-                                                </div>
-                                            </div>
+                                            @money($customer->last_payment_transaction['amount'] ?? 0, 'PHP')
                                         </td>
 
                                         <td>
-                                            <div class="d-flex align-items-center">
-                                                <div class="ml-3">
-                                                    <span class="text-dark-75 line-height-md d-block pb-2">
-                                                        @money($customer->total_receivable - $customer->total_collection ?? 0, 'PHP')
-                                                    </span>
-                                                </div>
-                                            </div>
+                                            {{ $customer->last_payment_transaction['created_at'] ?? "" }}
                                         </td>
 
-                                        <td>
-                                            <div class="d-flex align-items-center">
-                                                <div class="ml-3">
-                                                    <span class="text-dark-75 line-height-md d-block pb-2">
-                                                        {{ date('F j, Y H:i:s A') }}
-                                                    </span>
-                                                </div>
-                                            </div>
-                                        </td>
+                                        <td class="text-right">
+                                            <a href="{{ route('payments.create', $customer->id) }}" class="btn btn-sm btn-primary">
+                                                Payment
+                                            </a>
 
-                                        <td class="text-center">
-                                            <div class="d-flex align-items-center d-inline">
-                                                <div class="ml-3">
-                                                    <a href="{{ route('payments.create', $customer->id) }}" class="btn btn-sm btn-primary">
-                                                        Payment
-                                                    </a>
-
-                                                    <a href="{{ route('payments.transaction', $customer->id) }}" class="btn btn-sm btn-primary">
-                                                        Transactions
-                                                    </a>
-                                                </div>
-                                            </div>
+                                            <a href="{{ route('collections.transaction', $customer->id) }}" class="btn btn-sm btn-primary">
+                                                Transactions
+                                            </a>
                                         </td>
                                     </tr>
                                     @endforeach

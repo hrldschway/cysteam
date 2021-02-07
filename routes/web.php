@@ -214,12 +214,7 @@ Route::group(['middleware' => ['auth']], function () {
      */
     Route::name('collections.')->group(function () {
         Route::get('collections', [CollectionController::class, 'index'])->middleware('can:viewAny,' . Customer::class)->name('index');
-        Route::get('collections/details', [CollectionController::class, 'details'])->middleware('can:viewAny,' . Customer::class)->name('details');
-        Route::get('collections/transaction', [CollectionController::class, 'transaction'])->middleware('can:viewAny,' . Customer::class)->name('transaction');
-        Route::get('customers/{customer}/collections/{collection}/receipt', [CollectionController::class, 'receipt'])->middleware('can:viewAny,customer')->name('receipt');
-        Route::get('collections/{customer}/create', [CollectionController::class, 'create'])->middleware('can:viewAny,customer')->name('create');
-        Route::get('collections/customers/{customer}/transaction', [CollectionController::class, 'transaction'])->middleware('can:viewAny,customer')->name('transaction');
-        Route::post('collections/{customer}', [CollectionController::class, 'store'])->middleware('can:viewAny,customer')->name('store');
+        Route::get('collections/customers/{customer}/transaction', [CollectionController::class, 'transaction'])->middleware('can:viewAny,' . Customer::class)->name('transaction');
     });
 
     /**

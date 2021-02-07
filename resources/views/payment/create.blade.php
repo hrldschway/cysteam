@@ -21,7 +21,7 @@
                 {{-- Outstanding Balance --}}
                 <div class="form-group row">
                     <label for="balance" class="col-md-4 col-form-label text-md-right">Outstanding Balance:</label>
-                    <span class="col-md-6 col-form-label">@money($customer->balance ?? 0, 'PHP')</span>
+                    <span class="col-md-6 col-form-label">@money($customer->outstanding_balance ?? 0, 'PHP')</span>
                 </div>
                 {{-- Outstanding Balance --}}
 
