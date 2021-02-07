@@ -19,7 +19,7 @@ class CreateDebtsTable extends Migration
             $table->unsignedBigInteger('user_id');
             $table->decimal('amount_due');
             $table->date('due_date');
-            $table->text('remarks');
+            $table->text('remarks')->nullable();
             $table->timestamps();
 
             $table->foreign('customer_id')->references('id')->on('customers')->onDelete('cascade');
