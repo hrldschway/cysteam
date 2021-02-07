@@ -27,6 +27,7 @@
                                         <th>Outstanding Balance</th>
                                         <th>Last Payment</th>
                                         <th>Last Payment At</th>
+                                        <th>Credit</th>
                                         <th></th>
                                     </tr>
                                 </thead>
@@ -39,7 +40,6 @@
                                                 {{ $customer->company }}
                                             </a>
                                         </td>
-
                                         <td>
                                             @money($customer->outstanding_balance ?? 0, 'PHP')
                                         </td>
@@ -50,6 +50,10 @@
 
                                         <td>
                                             {{ $customer->last_payment_transaction['created_at'] ?? "" }}
+                                        </td>
+
+                                        <td>
+                                            @money($customer->credit_limit ?? 0, 'PHP')
                                         </td>
 
                                         <td class="text-right">
