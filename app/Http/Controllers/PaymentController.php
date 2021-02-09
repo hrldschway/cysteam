@@ -48,7 +48,7 @@ class PaymentController extends Controller
             'collect_type' => get_class($payment)
         ]);
 
-        return redirect()->route('collections.index')->withStatus("Payment was added!");
+        return redirect()->route('collections.transaction', $customer->id)->withStatus("Payment was added!");
     }
 
     public function receipt(Customer $customer, Payment $payment)
