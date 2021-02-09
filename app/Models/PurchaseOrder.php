@@ -19,6 +19,11 @@ class PurchaseOrder extends Model
         'name',
         'description',
         'state',
+        'terms',
+        'mode_of_payment',
+        'bank',
+        'check_number',
+        'due_date_at',
         'purchase_request_id',
         'supplier_id',
     ];
