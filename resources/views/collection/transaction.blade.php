@@ -52,10 +52,20 @@
 
 <div class="card card-custom mb-10">
     <div class="card-header flex-wrap">
-        <div class="card-title">
+        <div class="card-title d-flex justify-content-between">
             <h3 class="card-label">
                 Transactions
             </h3>
+        </div>
+        <div class="card-toolbar">
+            <!--begin::Button-->
+            <a href="{{ route('debts.create', ['from' => url()->current(), 'customerId' => $customer->id]) }}" class="btn btn-sm btn-warning mr-3">
+                Create Debt
+            </a>
+            <a href="{{ route('payments.create', $customer->id) }}" class="btn btn-sm btn-primary">
+                Payment
+            </a>
+            <!--end::Button-->
         </div>
     </div>
 
@@ -90,7 +100,7 @@
                                                     echo money($collection->collect->total_sales, 'PHP') . " (Cart)";
                                                     break;
                                                 case "App\Models\Debt":
-                                                    echo money($collection->collect->amount_due, 'PHP');
+                                                    echo money($collection->collect->amount_due, 'PHP') . " (Debt)";
                                                     break;
                                             }
                                         @endphp
