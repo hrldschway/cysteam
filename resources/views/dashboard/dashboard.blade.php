@@ -21,10 +21,14 @@
 
 @section('content')
 
-@include('dashboard.stats')
+
 
 <!--begin::Row-->
 <div class="row">
+    <div class="col-xl-4">
+        @include('dashboard.stats')
+    </div>
+
     <div class="col-xl-4">
         @include('dashboard.sales_by_payment')
     </div>
@@ -32,9 +36,9 @@
     <div class="col-xl-4">
         @include('dashboard.top_selling')
     </div>
+</div>
 
-    <div class="col-xl-4">
-        @include('dashboard.expiry_watcher')
-    </div>
+<div class="col-xl-12">
+    @include('dashboard.expiry_watcher')
 </div>
 @endsection
