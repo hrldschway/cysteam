@@ -68,6 +68,15 @@
 
                                     <tr>
                                         <td style="width: 25%;">
+                                            <span class="text-muted"> Total Amount</span>
+                                        </td>
+                                        <td>
+                                            @money($purchaseOrder->total_amount ?? 0, 'PHP')
+                                        </td>
+                                    </tr>
+
+                                    <tr>
+                                        <td style="width: 25%;">
                                             <span class="text-muted"> Created at</span>
                                         </td>
                                         <td>
@@ -100,6 +109,26 @@
                                             </td>
                                             <td>
                                                 <a href="{{ route('purchaseRequests.show', $purchaseOrder->purchaseRequest->id) }}">{{ $purchaseOrder->purchaseRequest->name }}</a>
+                                            </td>
+                                        </tr>
+                                    @endisset
+
+                                    @isset($purchaseOrder->supplier)
+                                        <tr>
+                                            <td style="width: 25%;">
+                                                <span class="text-muted"> Supplier</span>
+                                            </td>
+                                            <td>
+                                                <a href="{{ route('suppliers.show', $purchaseOrder->supplier->id) }}">{{ $purchaseOrder->supplier->name }}</a>
+                                            </td>
+                                        </tr>
+
+                                        <tr>
+                                            <td style="width: 25%;">
+                                                <span class="text-muted"> Terms</span>
+                                            </td>
+                                            <td>
+                                                {{ $purchaseOrder->supplier->terms }}
                                             </td>
                                         </tr>
                                     @endisset
@@ -180,7 +209,7 @@
                                         </div>
                                     </td>
                                     <td>{{ $purchaseOrderItem->quantity }}</td>
-                                    <td>{{ $purchaseOrderItem->price }}</td>
+                                    <td>@money($purchaseOrderItem->price ?? 0, 'PHP')</td>
                                     <td>{{ $purchaseOrderItem->discount_rate }}%</td>
                                     <td>{{ $purchaseOrderItem->discount }}</td>
                                     <td>{{ $purchaseOrderItem->discounted_price }}</td>
