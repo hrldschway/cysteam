@@ -82,6 +82,24 @@
     </div>
 </div>
 
+<div class="form-group row">
+    <label for="account_type" class="col-md-4 col-form-label text-md-right">Payment Term:</label>
+
+    <div class="col-md-6">
+        <select name="account_type" class="form-control @error('account_type') is-invalid @enderror" id="account_type">
+            @foreach ($accountTypes as $accountType)
+                <option value="{{ $accountType }}" {{ (isset($purchaseOrder) && $purchaseOrder->payable->account_type == $accountType ? 'selected' : null) }}>{{ $accountType }}</option>
+            @endforeach
+        </select>
+
+        @error('account_type')
+            <span class="invalid-feedback" role="alert">
+                <strong>{{ $message }}</strong>
+            </span>
+        @enderror
+    </div>
+</div>
+
 <script>
     $('#mode_of_payment').on("change", function (e) {
         showCheckForm();
