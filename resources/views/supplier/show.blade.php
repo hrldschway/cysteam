@@ -90,6 +90,15 @@
 
                             <tr>
                                 <td style="width: 25%;">
+                                    <span class="text-muted"> Terms</span>
+                                </td>
+                                <td>
+                                    {{ $supplier->terms}}
+                                </td>
+                            </tr>
+
+                            <tr>
+                                <td style="width: 25%;">
                                     <span class="text-muted"> Documents: </span>
                                 </td>
                                 <td>
