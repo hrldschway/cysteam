@@ -120,7 +120,7 @@
                 <tr>
                     <td>
                         <p style="display: inline;">Terms: </p>
-                        <span>{{ $purchaseOrder->supplier->mode_of_payment }}</span>
+                        <span>{{ $purchaseOrder->supplier->terms }}</span>
                     </td>
                 </tr>
                 <tr>
