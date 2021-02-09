@@ -71,6 +71,6 @@ class DebtController extends Controller
         ]);
         
         // Todo: rediect to collection receipt
-        return redirect()->route('collections.index')->withStatus("Debt was added!");
+        return redirect()->route('collections.transaction', $customer->id)->withStatus("Debt was added!");
     }
 }
