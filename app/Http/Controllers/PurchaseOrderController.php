@@ -2,9 +2,12 @@
 
 namespace App\Http\Controllers;
 
+use App\Enums\PaymentTerms;
+use App\Enums\PurchaseOrderModeOfPayment;
 use App\Enums\PurchaseOrderState;
 use App\Models\PurchaseOrder;
 use App\Traits\AttachTrait;
+use App\Http\Requests\PurchaseOrderRequest;
 use Illuminate\Http\Request;
 use PDF;
 
@@ -28,6 +31,29 @@ class PurchaseOrderController extends Controller
         $purchaseOrders->appends(['searchPurchaseOrder' => $request->get('searchPurchaseOrder')]);
 
         return view('purchase_orders.index', compact('purchaseOrders', 'state'));
+    }
+
+    public function edit(PurchaseOrder $purchaseOrder)
+    {
+        $modeOfPayments = PurchaseOrderModeOfPayment::getValues();
+
+        $paymentTerms = PaymentTerms::getValues();
+
+        return view('purchase_orders.edit', compact('purchaseOrder', 'modeOfPayments', 'paymentTerms'));
+    }
+
+    public function update(PurchaseOrderRequest $request, PurchaseOrder $purchaseOrder)
+    {
+        $purchaseOrder->fill($request->validated());
+
+        if($purchaseOrder->mode_of_payment == PurchaseOrderModeOfPayment::CASH()) {
+            $purchaseOrder->bank = null;
+            $purchaseOrder->check_number = null;
+        }
+
+        $purchaseOrder->save();
+
+        return redirect()->route('purchaseOrders.show', compact('purchaseOrder'))->withStatus('Purchase order was updated.');
     }
 
     /**
