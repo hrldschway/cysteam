@@ -21,7 +21,8 @@ class Supplier extends Model
         'address',
         'contacts',
         'tin',
-        'mode_of_payment'
+        'mode_of_payment',
+        'terms'
     ];
 
     /**
