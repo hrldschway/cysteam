@@ -1,18 +1,3 @@
-{{-- Date --}}
-<div class="form-group row">
-    <label for="date" class="col-md-4 col-form-label text-md-right">Date:</label>
-    <div class="col-md-6">
-        <input type="date" id="date" class="form-control @error('date') is-invalid @enderror" name="date" value="{{ old('date', date('Y-m-d')) }}" placeholder="Date." autofocus>
-
-        @error('date')
-            <span class="invalid-feedback" role="alert">
-                <strong>{{ $message }}</strong>
-            </span>
-         @enderror
-    </div>
-</div>
-{{-- Date --}}
-
 {{-- Amount --}}
 <div class="form-group row">
     <label for="amount" class="col-md-4 col-form-label text-md-right">Amount:</label>
@@ -120,3 +105,18 @@
     </div>
 </div>
 {{-- Check Number --}}
+
+{{-- Date --}}
+<div class="form-group row">
+    <label for="date" class="col-md-4 col-form-label text-md-right">Date:</label>
+    <div class="col-md-6">
+        <input type="date" id="date" class="form-control @error('date') is-invalid @enderror" name="date" value="{{ old('date', date('Y-m-d')) }}" placeholder="Date." autofocus>
+
+        @error('date')
+            <span class="invalid-feedback" role="alert">
+                <strong>{{ $message }}</strong>
+            </span>
+         @enderror
+    </div>
+</div>
+{{-- Date --}}

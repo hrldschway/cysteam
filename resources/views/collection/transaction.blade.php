@@ -5,13 +5,7 @@
 @section('content')
 
 <div class="card card-custom mb-10">
-    <div class="card-header flex-wrap">
-        <div class="card-title">
-            <h3 class="card-label">
-                Collectibles
-            </h3>
-        </div>
-    </div>
+    
     <div class="card-body">
         <div class="dataTables_wrapper dt-bootstrap4 no-footer">
             <div class="row">
@@ -34,7 +28,16 @@
                                     <span class="text-muted"> Outstanding Balance</span>
                                 </td>
                                 <td>
-                                    @money($customer->balance, 'PHP')
+                                    @money($customer->outstanding_balance, 'PHP')
+                                </td>
+                            </tr>
+
+                            <tr>
+                                <td style="width: 25%;">
+                                    <span class="text-muted"> Total Collection</span>
+                                </td>
+                                <td>
+                                    @money($customer->total_collection, 'PHP')
                                 </td>
                             </tr>
                         </tbody>
@@ -66,10 +69,9 @@
                     <table class="table table-responsive-md table-separate table-head-custom table-checkable dataTable no-footer dtr-inline">
                         <thead>
                             <tr>
-                                <th>Collect Receipt No.</th>
                                 <th>Date</th>
-                                <th>Amount</th>
-                                <th></th>
+                                <th>Debt</th>
+                                <th>Payment</th>
                             </tr>
                         </thead>
 
@@ -77,43 +79,29 @@
                             @foreach($customer->collections as $collection)
                                 <tr>
                                     <td>
-                                        <div class="d-flex align-items-center">
-                                            <div class="ml-3">
-                                                <span class="text-dark-75 line-height-md d-block pb-2">
-                                                    {{ $collection->id }}
-                                                </span>
-                                            </div>
-                                        </div>
+                                        {{ $collection->created_at }}
                                     </td>
 
                                     <td>
-                                        <div class="d-flex align-items-center">
-                                            <div class="ml-3">
-                                                <span class="text-dark-75 line-height-md d-block pb-2">
-                                                    {{ $collection->date }}
-                                                </span>
-                                            </div>
-                                        </div>
+                                        @php
+                                            switch($collection->collect_type)
+                                            {
+                                                case "App\Models\Cart":
+                                                    echo money($collection->collect->total_sales, 'PHP') . " (Cart)";
+                                                    break;
+                                                case "App\Models\Debt":
+                                                    echo money($collection->collect->amount_due, 'PHP');
+                                                    break;
+                                            }
+                                        @endphp
                                     </td>
 
                                     <td>
-                                        <div class="d-flex align-items-center">
-                                            <div class="ml-3">
-                                                <span class="text-dark-75 line-height-md d-block pb-2">
-                                                    {{ $collection->amount }}
-                                                </span>
-                                            </div>
-                                        </div>
-                                    </td>
-
-                                    <td class="d-flex justify-content-end">
-                                        <div class="d-flex align-items-right d-inline">
-                                            <div class="ml-3">
-                                                <a href="{{ route('collections.receipt', [$customer->id, $collection->id]) }}" class="btn btn-sm btn-primary">
-                                                    <i class="la la-eye"></i>
-                                                </a>
-                                            </div>
-                                        </div>
+                                        @php
+                                            if ($collection->collect_type === "App\Models\Payment") {
+                                                echo money($collection->collect->amount, 'PHP');
+                                            }
+                                        @endphp
                                     </td>
                                 </tr>
                             @endforeach

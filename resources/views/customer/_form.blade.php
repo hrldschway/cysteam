@@ -118,7 +118,7 @@
     <label for="credit_limit" class="col-md-4 col-form-label text-md-right">Credit Limit:</label>
 
     <div class="col-md-6">
-        <input id="credit_limit" type="text" class="form-control @error('credit_limit') is-invalid @enderror" name="credit_limit" value="{{ old('credit_limit', $customer->credit_limit ?? null) }}"  placeholder="Credit Limit" disabled required autofocus>
+        <input id="credit_limit" type="text" class="form-control @error('credit_limit') is-invalid @enderror" name="credit_limit" value="{{ old('credit_limit', $customer->credit_limit ?? null) }}"  placeholder="Credit Limit" required autofocus>
 
         @error('credit_limit')
             <span class="invalid-feedback" role="alert">
@@ -154,25 +154,3 @@
     </a>
 </div>
 {{-- Subinventory --}}
-
-<script src="https://code.jquery.com/jquery-3.5.1.min.js" integrity="sha256-9/aliU8dGd2tb6OSsuzixeV4y/faTqgFtohetphbbj0=" crossorigin="anonymous"></script>
-
-<script>
-
-    $("#mode_of_payment").change(function() {
-        let mode_of_payment = $("#mode_of_payment option:selected").val();
-    
-        enableCreditLimit(mode_of_payment);
-    })
-
-    enableCreditLimit($('#mode_of_payment').val());
-
-    function enableCreditLimit(value) {
-        if(value == 'Credit') {
-            $('#credit_limit').prop("disabled", false);
-        } else {
-            $('#credit_limit').val('');
-            $('#credit_limit').prop("disabled", true);
-        }
-    }
-</script>

@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Http\Requests\DebtRequest;
 use App\Models\Customer;
 use App\Models\Debt;
+use App\Models\Collection;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
@@ -52,55 +53,24 @@ class DebtController extends Controller
     {
         $debt = new Debt($request->validated());
 
+        // Todo: move to rule?
+        $customer = Customer::find($debt->customer_id);
+        $outstandingBalance = $customer->outstanding_balance + floatval($request->amount_due);
+        if ( $outstandingBalance > floatval($customer->credit_limit)) {
+            return redirect()->back()->withInput($request->input())->withError("Customer exceeds credit limit of " . number_format($customer->credit_limit));
+        }
+
         $debt->user_id = Auth::user()->id;
-        
         $debt->save();
 
-        return redirect()->route('debts.index')->withStatus("Debt was added!");
-    }
-
-    /**
-     * Display the specified resource.
-     *
-     * @param  \App\Models\Debt  $debt
-     * @return \Illuminate\Http\Response
-     */
-    public function show(Debt $debt)
-    {
-        //
-    }
-
-    /**
-     * Show the form for editing the specified resource.
-     *
-     * @param  \App\Models\Debt  $debt
-     * @return \Illuminate\Http\Response
-     */
-    public function edit(Debt $debt)
-    {
-        //
-    }
-
-    /**
-     * Update the specified resource in storage.
-     *
-     * @param  \Illuminate\Http\Request  $request
-     * @param  \App\Models\Debt  $debt
-     * @return \Illuminate\Http\Response
-     */
-    public function update(Request $request, Debt $debt)
-    {
-        //
-    }
-
-    /**
-     * Remove the specified resource from storage.
-     *
-     * @param  \App\Models\Debt  $debt
-     * @return \Illuminate\Http\Response
-     */
-    public function destroy(Debt $debt)
-    {
-        //
+        $collection = new Collection;
+        $collection->create([
+            'customer_id' => $debt->customer_id,
+            'collect_id' => $debt->id,
+            'collect_type' => get_class($debt)
+        ]);
+        
+        // Todo: rediect to collection receipt
+        return redirect()->route('collections.index')->withStatus("Debt was added!");
     }
 }

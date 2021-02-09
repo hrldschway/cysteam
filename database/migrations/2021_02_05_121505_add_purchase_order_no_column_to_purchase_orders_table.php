@@ -14,7 +14,7 @@ class AddPurchaseOrderNoColumnToPurchaseOrdersTable extends Migration
     public function up()
     {
         Schema::table('purchase_orders', function (Blueprint $table) {
-            $table->string('purchase_order_no')->after('id');
+            $table->string('purchase_order_no')->nullable()->after('id');
         });
     }
 
