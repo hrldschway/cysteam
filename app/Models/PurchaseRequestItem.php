@@ -18,6 +18,9 @@ class PurchaseRequestItem extends Model
     protected $fillable = [
         'quantity',
         'price',
+        'discount',
+        'discount_rate',
+        'discounted_price',
         'item_id',
         'supplier_id',
     ];

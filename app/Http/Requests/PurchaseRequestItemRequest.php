@@ -22,7 +22,10 @@ class PurchaseRequestItemRequest extends FormRequest
             'quantity' => ['bail', 'required', 'numeric'],
             'price' => ['bail', 'required', 'numeric'],
             'item_id' => ['bail', 'required', 'exists:items,id', ($this->isMethod('post') ? new ItemUnique($this->route('purchaseRequest')) : null)],
-            'supplier_id' => ['bail', 'required', 'exists:suppliers,id']
+            'supplier_id' => ['bail', 'required', 'exists:suppliers,id'],
+            'discount_rate' => ['bail', 'required', 'numeric', 'min:0', 'max:100'],
+            'discount' => ['bail', 'required', 'numeric'],
+            'discounted_price' => ['bail', 'required', 'numeric'],
         ];
     }
     

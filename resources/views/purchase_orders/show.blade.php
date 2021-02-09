@@ -15,6 +15,12 @@
                 </button>
             </form>
         @endif
+
+        @if($purchaseOrder->state = $purchaseOrderStates['COMPLETED'])
+            <a href="{{ route('purchaseOrders.print', $purchaseOrder) }}" class="btn btn-primary font-weight-bolder m-2 mr-5 float-right">
+                <i class="icon-xl la la-clock-o"></i> Print
+            </a>
+        @endif
     </div>
 
     <div class="col-md-12">
@@ -62,6 +68,15 @@
 
                                     <tr>
                                         <td style="width: 25%;">
+                                            <span class="text-muted"> Total Amount</span>
+                                        </td>
+                                        <td>
+                                            @money($purchaseOrder->total_amount ?? 0, 'PHP')
+                                        </td>
+                                    </tr>
+
+                                    <tr>
+                                        <td style="width: 25%;">
                                             <span class="text-muted"> Created at</span>
                                         </td>
                                         <td>
@@ -94,6 +109,26 @@
                                             </td>
                                             <td>
                                                 <a href="{{ route('purchaseRequests.show', $purchaseOrder->purchaseRequest->id) }}">{{ $purchaseOrder->purchaseRequest->name }}</a>
+                                            </td>
+                                        </tr>
+                                    @endisset
+
+                                    @isset($purchaseOrder->supplier)
+                                        <tr>
+                                            <td style="width: 25%;">
+                                                <span class="text-muted"> Supplier</span>
+                                            </td>
+                                            <td>
+                                                <a href="{{ route('suppliers.show', $purchaseOrder->supplier->id) }}">{{ $purchaseOrder->supplier->name }}</a>
+                                            </td>
+                                        </tr>
+
+                                        <tr>
+                                            <td style="width: 25%;">
+                                                <span class="text-muted"> Terms</span>
+                                            </td>
+                                            <td>
+                                                {{ $purchaseOrder->supplier->terms }}
                                             </td>
                                         </tr>
                                     @endisset
@@ -144,6 +179,9 @@
                                 <th class="text-left">Item</th>
                                 <th>Quantity</th>
                                 <th>Price</th>
+                                <th>Discount Rate</th>
+                                <th>Discount</th>
+                                <th>Discounted Price</th>
                                 <th>Remarks Count</th>
                                 <th>State</th>
                                 <th></th>
@@ -171,7 +209,10 @@
                                         </div>
                                     </td>
                                     <td>{{ $purchaseOrderItem->quantity }}</td>
-                                    <td>{{ $purchaseOrderItem->price }}</td>
+                                    <td>@money($purchaseOrderItem->price ?? 0, 'PHP')</td>
+                                    <td>{{ $purchaseOrderItem->discount_rate }}%</td>
+                                    <td>{{ $purchaseOrderItem->discount }}</td>
+                                    <td>{{ $purchaseOrderItem->discounted_price }}</td>
                                     <td>
                                         <a class="btn btn-sm btn-clean text-primary" href="{{ route('purchaseOrderItems.comment', [$purchaseOrder->id, $purchaseOrderItem->id]) }}">
                                             {{ $purchaseOrderItem->remarks_count }}

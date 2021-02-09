@@ -119,3 +119,41 @@
     </div>
 </div>
 {{-- Reorder Point --}}
+
+{{-- Unit Of Measurement --}}
+<div class="form-group row">
+    <label for="unit_of_measurement" class="col-md-4 col-form-label text-md-right">Unit Of Measurement:</label>
+
+    <div class="col-md-6">
+        <select name="unit_of_measurement" class="form-control" id="unit_of_measurement">
+            @foreach ($unitOfMeasurements as $unitOfMeasurement)
+                <option value="{{ $unitOfMeasurement }}" {{ (isset($item) && $item->unit_of_measurement == $unitOfMeasurement ? 'selected' : null) }}>{{ str_replace('_', ' ', App\Enums\UnitOfMeasurement::getKey($unitOfMeasurement)) }} - ({{ ucwords($unitOfMeasurement) }})</option>
+            @endforeach
+        </select>
+
+        @error('unit_of_measurement')
+            <span class="invalid-feedback ml-4" role="alert">
+                <strong>{{ $message }}</strong>
+            </span>
+        @enderror
+    </div>
+</div>
+{{-- Unit Of Measurement --}}
+
+@push('scripts')
+    <script>
+        $(document).ready(function() {
+            $('#unit_of_measurement').select2({
+                placeholder: 'Select a unit of measurement.',
+                width: 'resolve',
+                allowClear: true,
+                dropdownAutoWidth: true,
+            });
+        });
+
+        $('#item').on("select2:select", function (e) {
+            let item = $('#item').select2().val();
+            fetch_data(item);
+        });
+    </script>
+@endpush

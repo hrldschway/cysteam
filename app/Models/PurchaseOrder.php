@@ -23,6 +23,15 @@ class PurchaseOrder extends Model
         'supplier_id',
     ];
 
+    protected $appends = [
+        'total_amount',
+    ];
+
+    public function getTotalAmountAttribute()
+    {
+        return $this->purchaseOrderItems->sum('price');
+    }
+
     /**
      * Get all purchase orders.
      * 

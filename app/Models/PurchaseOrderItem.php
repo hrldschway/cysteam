@@ -18,6 +18,9 @@ class PurchaseOrderItem extends Model
     protected $fillable = [
         'quantity',
         'price',
+        'discount_rate',
+        'discount',
+        'discounted_price',
         'state',
         'item_id',
     ];
@@ -50,20 +53,6 @@ class PurchaseOrderItem extends Model
     public function getRemarksCountAttribute()
     {
         return $this->comments()->count();
-    }
-
-    /**
-     * Accessor for price attribute.
-     *
-     * @return void
-     */
-    public function getPriceAttribute($value)
-    {
-        if((strpos(request()->route()->getName(), 'index') !== false) || (strpos(request()->route()->getName(), 'show') !== false)) {
-            return Money::PHP($value ?? 0)->format();
-        }
-
-        return $value;
     }
 
     /**
@@ -101,4 +90,7 @@ class PurchaseOrderItem extends Model
         return $this->hasOne(Inventory::class);
     }
 
+    public function supplier() {
+       return $this->belongsTo(Supplier::class);
+    }
 }

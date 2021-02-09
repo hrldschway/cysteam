@@ -6,6 +6,7 @@ use App\Enums\PurchaseOrderState;
 use App\Models\PurchaseOrder;
 use App\Traits\AttachTrait;
 use Illuminate\Http\Request;
+use PDF;
 
 class PurchaseOrderController extends Controller
 {
@@ -58,6 +59,13 @@ class PurchaseOrderController extends Controller
         $purchaseOrder->save();
 
         return redirect()->route('purchaseOrders.show', compact('purchaseOrder'))->withStatus('Purchase order was set to In Progress.');
+    }
+
+    public function print(PurchaseOrder $purchaseOrder)
+    {
+        $pdf = PDF::loadView('pdf.purchase-order', compact('purchaseOrder'));
+
+        return $pdf->download('purchase-order.pdf');
     }
 
 }
