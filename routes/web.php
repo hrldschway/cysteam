@@ -215,6 +215,8 @@ Route::group(['middleware' => ['auth']], function () {
     Route::name('collections.')->group(function () {
         Route::get('collections', [CollectionController::class, 'index'])->middleware('can:viewAny,' . Customer::class)->name('index');
         Route::get('collections/customers/{customer}/transaction', [CollectionController::class, 'transaction'])->middleware('can:viewAny,' . Customer::class)->name('transaction');
+        Route::get('collections/dues', [CollectionController::class, 'dues'])->name('dues');
+        Route::get('collections/dues/overdue', [CollectionController::class, 'overdue'])->name('overdue');
     });
 
     /**
