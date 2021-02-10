@@ -19,7 +19,13 @@
                                     <span class="text-muted"> Customer</span>
                                 </td>
                                 <td>
-                                    <a href="">{{ $customer->company }}</a>
+                                    <a href="">
+                                        @if (!$customer->company)
+                                            {{ $customer->personnel_name }}
+                                        @else
+                                            {{ $customer->company }}
+                                        @endif
+                                    </a>
                                 </td>
                             </tr>
 
@@ -82,6 +88,7 @@
                                 <th>Date</th>
                                 <th>Debt</th>
                                 <th>Payment</th>
+                                <th></th>
                             </tr>
                         </thead>
 
@@ -112,6 +119,15 @@
                                                 echo money($collection->collect->amount, 'PHP');
                                             }
                                         @endphp
+                                    </td>
+                                    <td>
+                                        @if ($collection->collect_type == 'App\Models\Cart')
+                                            @if (!$collection->collect->due_date_at)
+                                                <a href="{{ route('cart.setDueDate', $collection->collect_id) }}" class="btn btn-sm btn-primary">
+                                                    Set Due Date
+                                                </a>  
+                                            @endif
+                                        @endif
                                     </td>
                                 </tr>
                             @endforeach
