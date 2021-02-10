@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Enums\AccountType;
 use App\Enums\PaymentTerms;
 use App\Enums\PurchaseOrderModeOfPayment;
 use App\Enums\PurchaseOrderState;
@@ -39,7 +40,9 @@ class PurchaseOrderController extends Controller
 
         $paymentTerms = PaymentTerms::getValues();
 
-        return view('purchase_orders.edit', compact('purchaseOrder', 'modeOfPayments', 'paymentTerms'));
+        $accountTypes = AccountType::getValues();
+
+        return view('purchase_orders.edit', compact('purchaseOrder', 'modeOfPayments', 'paymentTerms', 'accountTypes'));
     }
 
     public function update(PurchaseOrderRequest $request, PurchaseOrder $purchaseOrder)
@@ -52,6 +55,18 @@ class PurchaseOrderController extends Controller
         }
 
         $purchaseOrder->save();
+
+        if($purchaseOrder->payable) {
+            $purchaseOrder->payable()->update([
+                'due_date_at' => $request->due_date_at, 
+                'account_type' => $request->account_type
+            ]);
+        } else {
+            $purchaseOrder->payable()->create([
+                'due_date_at' => $request->due_date_at, 
+                'account_type' => $request->account_type
+            ]);
+        }
 
         return redirect()->route('purchaseOrders.show', compact('purchaseOrder'))->withStatus('Purchase order was updated.');
     }

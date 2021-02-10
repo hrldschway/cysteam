@@ -177,6 +177,17 @@
                                             </td>
                                         </tr>
                                     @endif
+                                
+                                    @if($purchaseOrder->payable)
+                                        <tr>
+                                            <td style="width: 25%;">
+                                                <span class="text-muted"> Account Type</span>
+                                            </td>
+                                            <td>
+                                                {{ $purchaseOrder->payable->account_type }}
+                                            </td>
+                                        </tr>
+                                    @endif
                                 </tbody>
 
                             </table>

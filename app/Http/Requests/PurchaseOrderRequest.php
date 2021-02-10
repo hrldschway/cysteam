@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests;
 
+use App\Enums\AccountType;
 use App\Enums\PaymentTerms;
 use App\Enums\PurchaseOrderModeOfPayment;
 use BenSampo\Enum\Rules\EnumValue;
@@ -22,7 +23,8 @@ class PurchaseOrderRequest extends FormRequest
             'mode_of_payment' => ['bail', 'required', new EnumValue(PurchaseOrderModeOfPayment::class)],
             'bank' => ['bail', 'nullable', 'required_if:mode_of_payment,==,' . PurchaseOrderModeOfPayment::CHECK()],
             'check_number' => ['bail', 'nullable', 'required_if:mode_of_payment,==,' . PurchaseOrderModeOfPayment::CHECK()],
-            'due_date_at' => ['bail', 'required', 'date']
+            'due_date_at' => ['bail', 'required', 'date'],
+            'account_type' => ['bail', 'required', new EnumValue(AccountType::class)],
         ];
     }
 }
