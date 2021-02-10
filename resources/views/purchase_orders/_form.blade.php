@@ -88,7 +88,7 @@
     <div class="col-md-6">
         <select name="account_type" class="form-control @error('account_type') is-invalid @enderror" id="account_type">
             @foreach ($accountTypes as $accountType)
-                <option value="{{ $accountType }}" {{ (isset($purchaseOrder) && $purchaseOrder->payable->account_type == $accountType ? 'selected' : null) }}>{{ $accountType }}</option>
+                <option value="{{ $accountType }}" {{ (isset($purchaseOrder->payable) && $purchaseOrder->payable->account_type == $accountType ? 'selected' : null) }}>{{ $accountType }}</option>
             @endforeach
         </select>
 
