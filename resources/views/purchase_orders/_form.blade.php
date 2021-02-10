@@ -100,6 +100,36 @@
     </div>
 </div>
 
+<div class="form-group row">
+    <label for="expected_delivery_at" class="col-md-4 col-form-label text-md-right">Expected Delivery:</label>
+
+    <div class="col-md-6">
+        <input name="expected_delivery_at" type="date" value="{{ old('expected_delivery_at', $purchaseOrder->expected_delivery_at ?? date('Y-m-d')) }}" class="form-control form-control-solid datetimepicker-input" placeholder="Select date &amp; time">
+
+        @error('expected_delivery_at')
+            <span class="invalid-feedback" role="alert">
+                <strong>{{ $message }}</strong>
+            </span>
+        @enderror
+    </div>
+</div>
+
+@if($purchaseOrder && $purchaseOrder->state == $purchaseOrderStates['COMPLETED'])
+    {{-- Is Paid --}}
+    <div class="form-group row">
+        <div class="col-md-6 offset-md-4">
+            <div class="form-check">
+                <input type="hidden" name="is_paid" value="0">
+                <input class="form-check-input" id="is_paid" type="checkbox" name="is_paid" value="1" @if(old('is_paid', $purchaseOrder->is_paid ?? 0)) checked @endif>
+                <label class="form-check-label" for="is_paid">
+                    Paid
+                </label>
+            </div>
+        </div>
+    </div>
+    {{-- Is Paid --}}
+@endif
+
 <script>
     $('#mode_of_payment').on("change", function (e) {
         showCheckForm();
