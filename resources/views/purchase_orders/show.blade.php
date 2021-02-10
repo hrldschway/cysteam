@@ -16,11 +16,9 @@
             </form>
         @endif
 
-        @if($purchaseOrder->state = $purchaseOrderStates['COMPLETED'])
-            <a href="{{ route('purchaseOrders.print', $purchaseOrder) }}" class="btn btn-primary font-weight-bolder m-2 mr-5 float-right">
-                <i class="icon-xl la la-clock-o"></i> Print
-            </a>
-        @endif
+        <a href="{{ route('purchaseOrders.print', $purchaseOrder) }}" class="btn btn-primary font-weight-bolder m-2 mr-5 float-right">
+            <i class="icon-xl la la-clock-o"></i> Print
+        </a>
     </div>
 
     <div class="col-md-12">
@@ -31,6 +29,13 @@
                         Purchase Order Info
                     </h3>
                 </div>
+                @if($purchaseOrder->state != $purchaseOrderStates['COMPLETED'])
+                    <div class="card-toolbar">
+                        <a href="{{ route('purchaseOrders.edit', $purchaseOrder->id) }}" class="btn btn-primary font-weight-bolder m-2">
+                            <i class="icon-xl la la-pencil" text-success mr-5></i> Edit
+                        </a>
+                    </div>
+                @endif
             </div>
             <div class="card-body">
                 <div class="dataTables_wrapper dt-bootstrap4 no-footer">
@@ -122,17 +127,67 @@
                                                 <a href="{{ route('suppliers.show', $purchaseOrder->supplier->id) }}">{{ $purchaseOrder->supplier->name }}</a>
                                             </td>
                                         </tr>
+                                    @endisset
+
+                                    <tr>
+                                        <td style="width: 25%;">
+                                            <span class="text-muted"> Terms</span>
+                                        </td>
+                                        <td>
+                                            {{ $purchaseOrder->terms }}
+                                        </td>
+                                    </tr>
+
+                                    <tr>
+                                        <td style="width: 25%;">
+                                            <span class="text-muted"> Mode Of Payment</span>
+                                        </td>
+                                        <td>
+                                            {{ $purchaseOrder->mode_of_payment }}
+                                        </td>
+                                    </tr>
+
+                                    @if($purchaseOrder->mode_of_payment == App\Enums\PurchaseOrderModeOfPayment::CHECK())
+                                        <tr>
+                                            <td style="width: 25%;">
+                                                <span class="text-muted"> Bank</span>
+                                            </td>
+                                            <td>
+                                                {{ $purchaseOrder->bank }}
+                                            </td>
+                                        </tr>
 
                                         <tr>
                                             <td style="width: 25%;">
-                                                <span class="text-muted"> Terms</span>
+                                                <span class="text-muted"> Bank</span>
                                             </td>
                                             <td>
-                                                {{ $purchaseOrder->supplier->terms }}
+                                                {{ $purchaseOrder->check_number }}
                                             </td>
                                         </tr>
-                                    @endisset
-
+                                    @endif
+                                
+                                    @if($purchaseOrder->due_date_at)
+                                        <tr>
+                                            <td style="width: 25%;">
+                                                <span class="text-muted"> Due Date</span>
+                                            </td>
+                                            <td>
+                                                {{ date('F j, Y', strtotime($purchaseOrder->due_date_at)) }}
+                                            </td>
+                                        </tr>
+                                    @endif
+                                
+                                    @if($purchaseOrder->payable)
+                                        <tr>
+                                            <td style="width: 25%;">
+                                                <span class="text-muted"> Account Type</span>
+                                            </td>
+                                            <td>
+                                                {{ $purchaseOrder->payable->account_type }}
+                                            </td>
+                                        </tr>
+                                    @endif
                                 </tbody>
 
                             </table>

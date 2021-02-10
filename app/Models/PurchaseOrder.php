@@ -19,6 +19,11 @@ class PurchaseOrder extends Model
         'name',
         'description',
         'state',
+        'terms',
+        'mode_of_payment',
+        'bank',
+        'check_number',
+        'due_date_at',
         'purchase_request_id',
         'supplier_id',
     ];
@@ -83,5 +88,10 @@ class PurchaseOrder extends Model
     public function supplier()
     {
         return $this->belongsTo(Supplier::class);
+    }
+
+    public function payable()
+    {
+        return $this->morphOne(Payable::class, 'payable');
     }
 }

@@ -2,12 +2,14 @@
 
 namespace App\Http\Controllers;
 
+use App\Enums\AccountType;
 use App\Enums\PurchaseOrderState;
 use App\Enums\PurchaseOrderItemState;
 use App\Enums\PurchaseRequestState;
 use App\Models\PurchaseOrder;
 use App\Models\PurchaseRequest;
 use App\Models\PurchaseOrderItem;
+use App\Models\Supplier;
 use App\Traits\AttachTrait;
 use App\Http\Requests\PurchaseRequestRequest;
 use Illuminate\Http\Request;
@@ -145,7 +147,13 @@ class PurchaseRequestController extends Controller
 
             $purchaseOrder->purchase_order_no = 'A26' . '-' . str_pad($purchaseRequest->id, 6, '0', STR_PAD_LEFT);
 
+            $purchaseOrder->terms = Supplier::find($itemBySupplier->first()->supplier_id)->terms;
+
             $purchaseOrder->save();
+
+            $purchaseOrder->payable()->create([
+                'account_type' => AccountType::EXPENSES()
+            ]);
 
             foreach($itemBySupplier as $purchaseRequestItem) {
 
