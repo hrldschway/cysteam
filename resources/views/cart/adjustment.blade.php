@@ -13,7 +13,7 @@
                     @csrf
 
                     <div class="form-group row">
-                        <label for="state" class="col-md-4 col-form-label text-md-right">State:</label>
+                        <label for="state" class="col-md-4 col-form-label text-md-right">Transaction:</label>
                         <div class="col-md-7">
                             <select name="state" class="form-control @error('state') is-invalid @enderror" id="state">
                                 @foreach ($cartItemStates as $cartItemState)
