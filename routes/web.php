@@ -368,6 +368,9 @@ Route::group(['middleware' => ['auth']], function () {
      * @return route
      */
     Route::name('purchaseOrders.')->group(function () {
+        Route::get('purchase-orders/dues', [PurchaseOrderController::class, 'dues'])->middleware('can:viewAny,' . PurchaseOrder::class)->name('dues');
+        Route::get('purchase-orders/paid', [PurchaseOrderController::class, 'paid'])->middleware('can:viewAny,' . PurchaseOrder::class)->name('paid');
+        Route::get('purchase-orders/pending', [PurchaseOrderController::class, 'pending'])->middleware('can:viewAny,' . PurchaseOrder::class)->name('pending');
         Route::get('purchase-orders/state/{state}', [PurchaseOrderController::class, 'index'])->middleware('can:viewAny,' . PurchaseOrder::class)->name('index');
         Route::get('purchase-orders/edit/{purchaseOrder}', [PurchaseOrderController::class, 'edit'])->middleware('can:update,purchaseOrder')->name('edit');
         Route::get('purchase-orders/{purchaseOrder}', [PurchaseOrderController::class, 'show'])->middleware('can:view,purchaseOrder')->name('show');
@@ -375,7 +378,6 @@ Route::group(['middleware' => ['auth']], function () {
 
         Route::post('purchase-orders', [PurchaseOrderController::class, 'store'])->middleware('can:update,' . PurchaseOrder::class)->name('store');
         Route::post('purchase-orders/in-progress/{purchaseOrder}', [PurchaseOrderController::class, 'inProgress'])->middleware('can:setToInProgress,purchaseOrder')->name('inProgress');
-
 
         Route::put('purchase-orders/{purchaseOrder}', [PurchaseOrderController::class, 'update'])->middleware('can:update,purchaseOrder')->name('update');
 
