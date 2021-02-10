@@ -29,6 +29,33 @@
 </div>
 
 <div class="card card-custom mb-10 mt-5">
+    <div class="card-body">
+        <div class="row m-0">
+            <div class="col bg-light-danger px-6 py-8 rounded-xl mr-7">
+                <div class="d-flex">
+                    <span class="text-danger font-weight-bolder font-size-h3 mt-3"><i class="flaticon-event-calendar-symbol icon-2x text-danger mr-3"></i>{{ $totalDuePurchaseOrder }}</span>
+                </div>
+                <a href="{{ route('purchaseOrders.dues') }}" class="text-danger font-weight-bold font-size-h6">Due Purchase Orders</a>
+            </div>
+
+            <div class="col bg-light-success px-6 py-8 rounded-xl mr-7">
+                <div class="d-flex">
+                    <span class="text-success font-weight-bolder font-size-h3 mt-3"><i class="far fa-calendar-check icon-2x text-success mr-3"></i>{{ $totalPaidPurchaseOrder }}</span>
+                </div>
+                <a href="{{ route('purchaseOrders.paid') }}" class="text-success font-weight-bold font-size-h6 mt-2">Paid Purchase Orders</a>
+            </div>
+
+            <div class="col bg-light-primary px-6 py-8 rounded-xl">
+                <div class="d-flex">
+                    <span class="text-primary font-weight-bolder font-size-h3 mt-3"><i class="far fa-clock icon-2x text-primary mr-3"></i>{{ $totalPendingPurchaseOrder }}</span>
+                </div>
+                <a href="{{ route('purchaseOrders.pending') }}" class="text-primary font-weight-bold font-size-h6 mt-2">Pending Purchase Orders</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card card-custom mb-10 mt-5">
     <div class="card-header flex-wrap">
         <div class="card-title">
             <h3 class="card-label">
@@ -120,6 +147,7 @@
                                         <div class="d-flex align-items-center">
                                             <div class="ml-3">
                                                 <span class="text-dark-75 line-height-sm d-block pb-2">
+                                                    {{ $purchaseOrder->terms }}
                                                 </span>
                                             </div>
                                         </div>
