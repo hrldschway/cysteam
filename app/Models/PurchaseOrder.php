@@ -24,6 +24,8 @@ class PurchaseOrder extends Model
         'bank',
         'check_number',
         'due_date_at',
+        'is_paid',
+        'expected_delivery_at',
         'purchase_request_id',
         'supplier_id',
     ];
