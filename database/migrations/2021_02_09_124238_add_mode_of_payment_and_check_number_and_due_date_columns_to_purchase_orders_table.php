@@ -20,6 +20,8 @@ class AddModeOfPaymentAndCheckNumberAndDueDateColumnsToPurchaseOrdersTable exten
             $table->string('bank')->nullable()->after('mode_of_payment');
             $table->string('check_number')->nullable()->after('bank');
             $table->date('due_date_at')->nullable()->after('check_number');
+            $table->tinyInteger('is_paid')->default(0)->after('due_date_at');
+            $table->date('expected_delivery_at')->nullable()->after('is_paid');
         });
     }
 
@@ -36,6 +38,8 @@ class AddModeOfPaymentAndCheckNumberAndDueDateColumnsToPurchaseOrdersTable exten
             $table->dropColumn('bank');
             $table->dropColumn('check_number');
             $table->dropColumn('due_date_at');
+            $table->dropColumn('is_paid');
+            $table->dropColumn('expected_delivery_at');
         });
     }
 }
