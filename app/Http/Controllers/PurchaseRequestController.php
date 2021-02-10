@@ -139,7 +139,7 @@ class PurchaseRequestController extends Controller
 
             $purchaseOrder = new PurchaseOrder($purchaseRequest->toArray());
 
-            $purchaseOrder->state = PurchaseOrderState::getValue('SEND_TO_SUPPLIER');
+            $purchaseOrder->state = PurchaseOrderState::getValue('IN_PROGRESS');
 
             $purchaseOrder->supplier_id = $itemBySupplier->first()->supplier_id;
 
