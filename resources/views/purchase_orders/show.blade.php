@@ -6,16 +6,6 @@
 
 <div class="row">
     <div class="col-md-12">
-        @if($purchaseOrder->state == $purchaseOrderStates['SEND_TO_SUPPLIER'])
-            <form action="{{ route('purchaseOrders.inProgress', $purchaseOrder->id) }}" method="POST">
-                @csrf
-
-                <button class="btn btn-primary font-weight-bolder m-2 mr-5 float-right" type="submit">
-                    <i class="icon-xl la la-clock-o"></i> In Progress
-                </button>
-            </form>
-        @endif
-
         <a href="{{ route('purchaseOrders.print', $purchaseOrder) }}" class="btn btn-primary font-weight-bolder m-2 mr-5 float-right">
             <i class="icon-xl la la-clock-o"></i> Print
         </a>
@@ -29,13 +19,11 @@
                         Purchase Order Info
                     </h3>
                 </div>
-                @if($purchaseOrder->state != $purchaseOrderStates['COMPLETED'])
-                    <div class="card-toolbar">
-                        <a href="{{ route('purchaseOrders.edit', $purchaseOrder->id) }}" class="btn btn-primary font-weight-bolder m-2">
-                            <i class="icon-xl la la-pencil" text-success mr-5></i> Edit
-                        </a>
-                    </div>
-                @endif
+                <div class="card-toolbar">
+                    <a href="{{ route('purchaseOrders.edit', $purchaseOrder->id) }}" class="btn btn-primary font-weight-bolder m-2">
+                        <i class="icon-xl la la-pencil"></i>
+                    </a>
+                </div>
             </div>
             <div class="card-body">
                 <div class="dataTables_wrapper dt-bootstrap4 no-footer">
@@ -188,6 +176,30 @@
                                             </td>
                                         </tr>
                                     @endif
+                                
+                                    @if($purchaseOrder->expected_delivery_at)
+                                        <tr>
+                                            <td style="width: 25%;">
+                                                <span class="text-muted"> Expected Delivery Date</span>
+                                            </td>
+                                            <td>
+                                                {{ date('F j, Y', strtotime($purchaseOrder->expected_delivery_at)) }}
+                                            </td>
+                                        </tr>
+                                    @endif
+                                
+                                    <tr>
+                                        <td style="width: 25%;">
+                                            <span class="text-muted"> Is Paid</i></span>
+                                        </td>
+                                        <td>
+                                            @if($purchaseOrder->is_paid == 1)
+                                                <i class="la la-check text-success"></i>
+                                            @else
+                                                <i class="la la-remove text-danger"></i>
+                                            @endif
+                                        </td>
+                                    </tr>
                                 </tbody>
 
                             </table>
