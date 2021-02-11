@@ -34,7 +34,11 @@
                                     <span class="text-muted"> Outstanding Balance</span>
                                 </td>
                                 <td>
-                                    @money($customer->outstanding_balance, 'PHP')
+                                    @if ($customer->outstanding_balance <= 0)
+                                        Paid
+                                    @else
+                                        @money($customer->outstanding_balance, 'PHP')
+                                    @endif
                                 </td>
                             </tr>
 
@@ -93,7 +97,7 @@
                         </thead>
 
                         <tbody>
-                            @foreach($customer->collections as $collection)
+                            @foreach($customer->collections->sortByDesc('id') as $collection)
                                 <tr>
                                     <td>
                                         {{ $collection->created_at }}
