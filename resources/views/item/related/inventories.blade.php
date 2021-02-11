@@ -41,6 +41,7 @@
                                     {{-- <th>Trade Type</th> --}}
                                     <th>Warehouse</th>
                                     <th>Purchase Date</th>
+                                    <th>Purchase Order</th>
                                     {{-- <th>State</th> --}}
                                     <th></th>
                                 </tr>
@@ -115,6 +116,18 @@
                                                 <div class="ml-3">
                                                     <span class="text-dark-75 line-height-sm d-block pb-2">
                                                         {{ date('F j, Y', strtotime($inventory->purchase_date)) }}
+                                                    </span>
+                                                </div>
+                                            </div>
+                                        </td>
+
+                                        <td>
+                                            <div class="d-flex align-items-center">
+                                                <div class="ml-3">
+                                                    <span class="text-dark-75 line-height-sm d-block pb-2">
+                                                        @if ($inventory->purchaseOrderItem)
+                                                            <a href="{{ route('purchaseOrders.show', $inventory->purchaseOrderItem->purchaseOrder->id) }}">{{ $inventory->purchaseOrderItem->purchaseOrder->name }}</a>
+                                                        @endif
                                                     </span>
                                                 </div>
                                             </div>
