@@ -67,7 +67,7 @@
 
                                 <tbody>
                                     @foreach($collections as $collection)
-                                        @if (Carbon\Carbon::parse($collection->due_date_at)->gt(Carbon\Carbon::today()) || Carbon\Carbon::parse($collection->due_date_at)->eq(Carbon\Carbon::today()))
+                                        @if ($collection->due_date_at > Carbon\Carbon::today())
                                             <tr>
                                                 <td>
                                                     <a href="{{ route('customers.show', $collection->customer->id) }}">
