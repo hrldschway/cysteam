@@ -97,7 +97,11 @@ class Customer extends Model
             }
         }
 
-        return floatval($outstandingBalance - $payment);
+        if ($payment > $outstandingBalance) {
+            return $outstandingBalance = 0;
+        } else {
+            return floatval($outstandingBalance - $payment);
+        }
     }
 
 
