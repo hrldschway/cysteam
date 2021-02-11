@@ -36,7 +36,9 @@
     </div>
 </div>
 
-<div class="col-xl-12">
-    @include('dashboard.expiry_watcher')
+<div class="row">
+    <div class="col-xl-12">
+        @include('dashboard.expiry_watcher')
+    </div>
 </div>
 @endsection

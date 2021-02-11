@@ -9,18 +9,12 @@
 
     <!--end::Header-->
     <!--begin::Body-->
-    <div class="card-body d-flex flex-column">
-        <!--begin::Chart-->
-        <div class="flex-grow-1">
-            <div id="kt_mixed_widget_15_chart" style="height: 100px"></div>
-        </div>
-        <!--end::Chart-->
-
+    <div class="card-body ">
         <!--begin::Items-->
-        <div class="mt-5">
+        <div>
             @foreach ($topSellingItems as $topSellingItem)
             <!--begin::Item-->
-            <div class="d-flex align-items-center justify-content-between mb-5">
+            <div class="d-flex align-items-center mb-5">
                 <!--begin::Section-->
                 <div class="d-flex align-items-center mr-2">
                     <!--begin::Symbol-->
