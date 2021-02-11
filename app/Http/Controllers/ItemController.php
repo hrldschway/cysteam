@@ -53,9 +53,11 @@ class ItemController extends Controller
 
         $sections = Section::all('id', 'name');
 
+        $brands = Brand::all('id', 'name');
+
         $unitOfMeasurements = UnitOfMeasurement::getValues();
         
-        return view('item.create', compact('costingMethods', 'brands', 'categories', 'sections', 'unitOfMeasurements'));
+        return view('item.create', compact('costingMethods', 'brands', 'categories', 'sections', 'brands', 'unitOfMeasurements'));
     }
 
     /**
@@ -120,9 +122,11 @@ class ItemController extends Controller
 
         $sections = Section::all('id', 'name');
 
+        $brands = Brand::all('id', 'name');
+
         $unitOfMeasurements = UnitOfMeasurement::getValues();
 
-        return view('item.edit', compact('item', 'costingMethods', 'brands', 'categories', 'sections', 'unitOfMeasurements'));
+        return view('item.edit', compact('item', 'costingMethods', 'brands', 'categories', 'sections', 'brands', 'unitOfMeasurements'));
     }
 
     /**

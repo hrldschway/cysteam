@@ -11,7 +11,7 @@
             </div>
 
             <div class="card-body">
-                <form method="POST" action="{{ route('brands.store', ['from' => request()->from]) }}">
+                <form method="POST" action="{{ route('brands.store', ['from' => request()->from, 'categoryId' => request()->categoryId, 'sectionId' => request()->sectionId]) }}">
                     @csrf
                     @include('brand._form')
 
