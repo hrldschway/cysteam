@@ -5,7 +5,7 @@
 @section('content')
 
 <div class="row">
-    <div class="col-xl-6">
+    <div class="col-xl-4">
         <div class="card card-custom bgi-no-repeat card-stretch gutter-b"
             style="background-position: right top; background-size: 30% auto; background-image: url({{ asset('metronic/media/svg/shapes/abstract-1.svg') }})">
             <div class="card-body">
@@ -19,9 +19,24 @@
             </div>
         </div>
     </div>
+
+    <div class="col-xl-4">
+        <div class="card card-custom bgi-no-repeat card-stretch gutter-b"
+            style="background-position: right top; background-size: 30% auto; background-image: url({{ asset('metronic/media/svg/shapes/abstract-1.svg') }})">
+            <div class="card-body">
+                <i class="flaticon2-analytics-2 text-success"></i>
+                <span class="card-title font-weight-bolder text-dark-75 font-size-h2 mb-0 mt-6 d-block">
+                    {{ $dueTodayCount }}
+                </span>
+                <span class="font-weight-bold text-warning font-size-sm">
+                    Dues Today
+                </span>
+            </div>
+        </div>
+    </div>
     
 
-    <div class="col-xl-6">
+    <div class="col-xl-4">
         <div class="card card-custom bgi-no-repeat card-stretch gutter-b"
             style="background-position: right top; background-size: 30% auto; background-image: url({{ asset('metronic/media/svg/shapes/abstract-1.svg') }})">
             <div class="card-body">
@@ -67,7 +82,7 @@
 
                                 <tbody>
                                     @foreach($collections as $collection)
-                                        @if ($collection->due_date_at > Carbon\Carbon::today())
+                                        @if ($collection->due_date_at >= Carbon\Carbon::today()->toDateString())
                                             <tr>
                                                 <td>
                                                     <a href="{{ route('customers.show', $collection->customer->id) }}">
