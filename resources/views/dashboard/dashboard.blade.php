@@ -21,8 +21,6 @@
 
 @section('content')
 
-
-
 <!--begin::Row-->
 <div class="row">
     <div class="col-xl-4">
