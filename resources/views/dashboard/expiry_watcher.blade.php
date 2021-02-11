@@ -1,7 +1,7 @@
 <div class="card card-custom card-stretch gutter-b">
     <!--begin::Header-->
     <div class="card-header border-0">
-        <h3 class="card-title font-weight-bolder text-dark">Expiry Watcher</h3>
+        <h3 class="card-title font-weight-bolder text-dark"></h3>
         <div class="card-toolbar">
             <div class="dropdown dropdown-inline">
                 <a href="{{ route('lots.expiration') }}" class="btn-light-primary btn-sm btn-link">
@@ -9,6 +9,13 @@
                 </a>
             </div>
         </div>
+    </div>
+
+    <div class="card-header align-items-center border-0 mt-4">
+        <h3 class="card-title align-items-start flex-column">
+            <span class="font-weight-bolder text-dark">Items will expire within 6 months</span>
+            <span class="text-muted mt-3 font-weight-bold font-size-sm">Expiry Watcher</span>
+        </h3>
     </div>
     <!--end::Header-->
     <!--begin::Body-->
