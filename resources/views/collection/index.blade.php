@@ -13,8 +13,9 @@
             <!--begin::Body-->
             <div class="card-body">
                 <i class="flaticon2-analytics-2 text-success"></i>
-                <span
-                    class="card-title font-weight-bolder text-dark-75 font-size-h2 mb-0 mt-6 d-block">@money($customers->sum('outstanding_balance') ?? 0, 'PHP')</span>
+                <span class="card-title font-weight-bolder text-dark-75 font-size-h2 mb-0 mt-6 d-block">
+                    @money($customers->sum('total_collection') ?? 0, 'PHP')
+                </span>
                 <span class="font-weight-bold text-muted font-size-sm">
                     Total Collection
                 </span>
@@ -52,8 +53,9 @@
             <!--begin::Body-->
             <div class="card-body">
                 <i class="flaticon2-analytics-2 text-success"></i>
-                <span
-                    class="card-title font-weight-bolder text-dark-75 font-size-h2 mb-0 mt-6 d-block">{{ $collections->count() }}</span>
+                <span class="card-title font-weight-bolder text-dark-75 font-size-h2 mb-0 mt-6 d-block">
+                    {{ $dueCount }}
+                </span>
                 <span class="font-weight-bold text-muted  font-size-sm">
                     <a href="{{ route('collections.dues') }}">
                         Collection Due
@@ -107,7 +109,11 @@
                                             </a>
                                         </td>
                                         <td>
-                                            @money($customer->outstanding_balance ?? 0, 'PHP')
+                                            @if ($customer->outstanding_balance > 0)
+                                                @money($customer->outstanding_balance, 'PHP')
+                                            @else
+                                                Paid
+                                            @endif
                                         </td>
 
                                         <td>
@@ -136,8 +142,7 @@
 
                         @if(method_exists($customers, 'links'))
                             <div class="d-flex justify-content-center">
-                                {{-- Todo: enable pagination --}}
-                                {{-- {{ $customers->appends(['collections_page' => $collections->currentPage()])->links() }} --}}
+                                {{ $customers->links() }}
                             </div>
                         @endif
                     </div>
