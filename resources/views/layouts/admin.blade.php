@@ -198,8 +198,10 @@
     <!--end::Page Scripts-->
 
     <script src="{{ asset('js/Chart.min.js') }}" defer></script>
+    
     @yield('scripts')
     @yield('script1')
+
     @livewireScripts
     @stack('scripts')
 </body>

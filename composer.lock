@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "a07aaccaf26a78d32f829fd27a61fb4f",
+    "content-hash": "2dda68c8022e6e0ad58840f81aaf0ce7",
     "packages": [
         {
             "name": "akaunting/money",
@@ -222,6 +222,12 @@
                 "laravel",
                 "pdf"
             ],
+            "funding": [
+                {
+                    "url": "https://github.com/barryvdh",
+                    "type": "github"
+                }
+            ],
             "time": "2020-12-27T12:05:53+00:00"
         },
         {
@@ -347,9 +353,6 @@
                 "brick",
                 "math"
             ],
-<<<<<<< HEAD
-            "time": "2020-08-18T23:57:15+00:00"
-=======
             "funding": [
                 {
                     "url": "https://tidelift.com/funding/github/packagist/brick/math",
@@ -357,7 +360,100 @@
                 }
             ],
             "time": "2021-01-20T22:51:39+00:00"
->>>>>>> origin/develop
+        },
+        {
+            "name": "chartisan/php",
+            "version": "1.2.1",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/Chartisan/PHP.git",
+                "reference": "85d2352077800e9bcb411aec1ff7e4d23eef93a1"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://api.github.com/repos/Chartisan/PHP/zipball/85d2352077800e9bcb411aec1ff7e4d23eef93a1",
+                "reference": "85d2352077800e9bcb411aec1ff7e4d23eef93a1",
+                "shasum": ""
+            },
+            "require": {
+                "php": ">=7.4"
+            },
+            "type": "library",
+            "autoload": {
+                "psr-4": {
+                    "Chartisan\\PHP\\": "src/"
+                }
+            },
+            "notification-url": "https://packagist.org/downloads/",
+            "license": [
+                "MIT"
+            ],
+            "authors": [
+                {
+                    "name": "Èrik Campobadal Forés",
+                    "email": "soc@erik.cat"
+                }
+            ],
+            "description": "Chartisan's PHP backend",
+            "time": "2020-11-05T13:13:58+00:00"
+        },
+        {
+            "name": "consoletvs/charts",
+            "version": "7.2.0",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/ConsoleTVs/Charts.git",
+                "reference": "cc820595e9bec13fbaf4cf552128860830a0f9e2"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://api.github.com/repos/ConsoleTVs/Charts/zipball/cc820595e9bec13fbaf4cf552128860830a0f9e2",
+                "reference": "cc820595e9bec13fbaf4cf552128860830a0f9e2",
+                "shasum": ""
+            },
+            "require": {
+                "chartisan/php": "^1.2.0",
+                "illuminate/console": "^7.14.1|^8.0",
+                "illuminate/contracts": "^7.14.1|^8.0",
+                "illuminate/http": "^7.14.1|^8.0",
+                "illuminate/support": "^7.14.1|^8.0",
+                "php": ">=7.4"
+            },
+            "type": "library",
+            "extra": {
+                "laravel": {
+                    "providers": [
+                        "ConsoleTVs\\Charts\\ChartsServiceProvider"
+                    ]
+                }
+            },
+            "autoload": {
+                "psr-4": {
+                    "ConsoleTVs\\Charts\\": "src/"
+                }
+            },
+            "notification-url": "https://packagist.org/downloads/",
+            "license": [
+                "MIT"
+            ],
+            "authors": [
+                {
+                    "name": "Èrik C. Forés",
+                    "email": "soc@erik.cat"
+                }
+            ],
+            "description": "The missing charting library on laravel, powered by Chartisan",
+            "funding": [
+                {
+                    "url": "https://github.com/ConsoleTVs",
+                    "type": "github"
+                },
+                {
+                    "url": "https://www.patreon.com/ErikCampobadal",
+                    "type": "patreon"
+                }
+            ],
+            "time": "2020-12-11T02:13:47+00:00"
         },
         {
             "name": "dasprid/enum",
@@ -578,6 +674,20 @@
                 "redis",
                 "xcache"
             ],
+            "funding": [
+                {
+                    "url": "https://www.doctrine-project.org/sponsorship.html",
+                    "type": "custom"
+                },
+                {
+                    "url": "https://www.patreon.com/phpdoctrine",
+                    "type": "patreon"
+                },
+                {
+                    "url": "https://tidelift.com/funding/github/packagist/doctrine%2Fcache",
+                    "type": "tidelift"
+                }
+            ],
             "time": "2020-07-07T18:54:01+00:00"
         },
         {
@@ -671,6 +781,20 @@
                 "sqlserver",
                 "sqlsrv"
             ],
+            "funding": [
+                {
+                    "url": "https://www.doctrine-project.org/sponsorship.html",
+                    "type": "custom"
+                },
+                {
+                    "url": "https://www.patreon.com/phpdoctrine",
+                    "type": "patreon"
+                },
+                {
+                    "url": "https://tidelift.com/funding/github/packagist/doctrine%2Fdbal",
+                    "type": "tidelift"
+                }
+            ],
             "time": "2020-10-22T17:26:24+00:00"
         },
         {
@@ -746,6 +870,20 @@
                 "event manager",
                 "event system",
                 "events"
+            ],
+            "funding": [
+                {
+                    "url": "https://www.doctrine-project.org/sponsorship.html",
+                    "type": "custom"
+                },
+                {
+                    "url": "https://www.patreon.com/phpdoctrine",
+                    "type": "patreon"
+                },
+                {
+                    "url": "https://tidelift.com/funding/github/packagist/doctrine%2Fevent-manager",
+                    "type": "tidelift"
+                }
             ],
             "time": "2020-05-29T18:28:51+00:00"
         },
@@ -824,6 +962,20 @@
                 "uppercase",
                 "words"
             ],
+            "funding": [
+                {
+                    "url": "https://www.doctrine-project.org/sponsorship.html",
+                    "type": "custom"
+                },
+                {
+                    "url": "https://www.patreon.com/phpdoctrine",
+                    "type": "patreon"
+                },
+                {
+                    "url": "https://tidelift.com/funding/github/packagist/doctrine%2Finflector",
+                    "type": "tidelift"
+                }
+            ],
             "time": "2020-05-29T15:13:26+00:00"
         },
         {
@@ -885,6 +1037,20 @@
                 "lexer",
                 "parser",
                 "php"
+            ],
+            "funding": [
+                {
+                    "url": "https://www.doctrine-project.org/sponsorship.html",
+                    "type": "custom"
+                },
+                {
+                    "url": "https://www.patreon.com/phpdoctrine",
+                    "type": "patreon"
+                },
+                {
+                    "url": "https://tidelift.com/funding/github/packagist/doctrine%2Flexer",
+                    "type": "tidelift"
+                }
             ],
             "time": "2020-05-25T17:44:05+00:00"
         },
@@ -1005,9 +1171,6 @@
                 "cron",
                 "schedule"
             ],
-<<<<<<< HEAD
-            "time": "2020-10-13T01:26:01+00:00"
-=======
             "funding": [
                 {
                     "url": "https://github.com/dragonmantank",
@@ -1015,7 +1178,6 @@
                 }
             ],
             "time": "2020-11-24T19:55:57+00:00"
->>>>>>> origin/develop
         },
         {
             "name": "egulias/email-validator",
@@ -1300,9 +1462,6 @@
                 "crossdomain",
                 "laravel"
             ],
-<<<<<<< HEAD
-            "time": "2020-09-07T11:48:52+00:00"
-=======
             "funding": [
                 {
                     "url": "https://github.com/barryvdh",
@@ -1310,7 +1469,6 @@
                 }
             ],
             "time": "2020-10-22T13:57:20+00:00"
->>>>>>> origin/develop
         },
         {
             "name": "graham-campbell/result-type",
@@ -1361,6 +1519,16 @@
                 "Result Type",
                 "Result-Type",
                 "result"
+            ],
+            "funding": [
+                {
+                    "url": "https://github.com/GrahamCampbell",
+                    "type": "github"
+                },
+                {
+                    "url": "https://tidelift.com/funding/github/packagist/graham-campbell/result-type",
+                    "type": "tidelift"
+                }
             ],
             "time": "2020-04-13T13:17:36+00:00"
         },
@@ -1441,6 +1609,24 @@
                 "psr-7",
                 "rest",
                 "web service"
+            ],
+            "funding": [
+                {
+                    "url": "https://github.com/GrahamCampbell",
+                    "type": "github"
+                },
+                {
+                    "url": "https://github.com/Nyholm",
+                    "type": "github"
+                },
+                {
+                    "url": "https://github.com/alexeyshockov",
+                    "type": "github"
+                },
+                {
+                    "url": "https://github.com/gmponos",
+                    "type": "github"
+                }
             ],
             "time": "2020-10-10T11:47:56+00:00"
         },
@@ -1663,6 +1849,12 @@
                 "inertia",
                 "laravel"
             ],
+            "funding": [
+                {
+                    "url": "https://github.com/reinink",
+                    "type": "github"
+                }
+            ],
             "time": "2020-10-02T12:53:20+00:00"
         },
         {
@@ -1850,6 +2042,16 @@
                 "user agent",
                 "useragent"
             ],
+            "funding": [
+                {
+                    "url": "https://github.com/jenssegers",
+                    "type": "github"
+                },
+                {
+                    "url": "https://tidelift.com/funding/github/packagist/jenssegers/agent",
+                    "type": "tidelift"
+                }
+            ],
             "time": "2020-06-13T08:05:20+00:00"
         },
         {
@@ -2017,6 +2219,12 @@
                 "events",
                 "laminas"
             ],
+            "funding": [
+                {
+                    "url": "https://funding.communitybridge.org/projects/laminas-project",
+                    "type": "community_bridge"
+                }
+            ],
             "time": "2020-08-25T11:10:44+00:00"
         },
         {
@@ -2064,6 +2272,12 @@
                 "autoloading",
                 "laminas",
                 "zf"
+            ],
+            "funding": [
+                {
+                    "url": "https://funding.communitybridge.org/projects/laminas-project",
+                    "type": "community_bridge"
+                }
             ],
             "time": "2020-09-14T14:23:00+00:00"
         },
@@ -2128,16 +2342,16 @@
         },
         {
             "name": "laravel/framework",
-            "version": "v8.26.1",
+            "version": "v8.27.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/laravel/framework.git",
-                "reference": "275c78c97e007e4a9d771d4d1caa1c77ebfdcf94"
+                "reference": "a6680d98f9dadaa363aa7d5218517a08706cee64"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/laravel/framework/zipball/275c78c97e007e4a9d771d4d1caa1c77ebfdcf94",
-                "reference": "275c78c97e007e4a9d771d4d1caa1c77ebfdcf94",
+                "url": "https://api.github.com/repos/laravel/framework/zipball/a6680d98f9dadaa363aa7d5218517a08706cee64",
+                "reference": "a6680d98f9dadaa363aa7d5218517a08706cee64",
                 "shasum": ""
             },
             "require": {
@@ -2288,7 +2502,7 @@
                 "framework",
                 "laravel"
             ],
-            "time": "2021-02-02T14:07:24+00:00"
+            "time": "2021-02-09T15:14:54+00:00"
         },
         {
             "name": "laravel/jetstream",
@@ -2664,9 +2878,6 @@
                 "JWS",
                 "jwt"
             ],
-<<<<<<< HEAD
-            "time": "2020-08-20T13:22:28+00:00"
-=======
             "funding": [
                 {
                     "url": "https://github.com/lcobucci",
@@ -2678,7 +2889,6 @@
                 }
             ],
             "time": "2021-01-28T00:57:26+00:00"
->>>>>>> origin/develop
         },
         {
             "name": "league/commonmark",
@@ -2747,9 +2957,6 @@
                 "md",
                 "parser"
             ],
-<<<<<<< HEAD
-            "time": "2020-10-17T21:33:03+00:00"
-=======
             "funding": [
                 {
                     "url": "https://enjoy.gitstore.app/repositories/thephpleague/commonmark",
@@ -2777,7 +2984,6 @@
                 }
             ],
             "time": "2020-10-31T13:49:32+00:00"
->>>>>>> origin/develop
         },
         {
             "name": "league/event",
@@ -2912,6 +3118,12 @@
                 "sftp",
                 "storage"
             ],
+            "funding": [
+                {
+                    "url": "https://offset.earth/frankdejonge",
+                    "type": "other"
+                }
+            ],
             "time": "2020-08-23T07:39:11+00:00"
         },
         {
@@ -2954,9 +3166,6 @@
                 }
             ],
             "description": "Mime-type detection for Flysystem",
-<<<<<<< HEAD
-            "time": "2020-10-18T11:50:25+00:00"
-=======
             "funding": [
                 {
                     "url": "https://github.com/frankdejonge",
@@ -2968,7 +3177,6 @@
                 }
             ],
             "time": "2021-01-18T20:58:21+00:00"
->>>>>>> origin/develop
         },
         {
             "name": "league/oauth2-server",
@@ -3045,9 +3253,6 @@
                 "secure",
                 "server"
             ],
-<<<<<<< HEAD
-            "time": "2020-07-01T11:33:50+00:00"
-=======
             "funding": [
                 {
                     "url": "https://github.com/sephster",
@@ -3055,20 +3260,19 @@
                 }
             ],
             "time": "2020-12-10T11:35:44+00:00"
->>>>>>> origin/develop
         },
         {
             "name": "livewire/livewire",
-            "version": "v2.3.16",
+            "version": "v2.3.17",
             "source": {
                 "type": "git",
                 "url": "https://github.com/livewire/livewire.git",
-                "reference": "8f027e9bc5ad1f08f0c900244e6fdb9966f7a287"
+                "reference": "1a1d43ff365301ae99ed7f0ccf02c553d4eeba03"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/livewire/livewire/zipball/8f027e9bc5ad1f08f0c900244e6fdb9966f7a287",
-                "reference": "8f027e9bc5ad1f08f0c900244e6fdb9966f7a287",
+                "url": "https://api.github.com/repos/livewire/livewire/zipball/1a1d43ff365301ae99ed7f0ccf02c553d4eeba03",
+                "reference": "1a1d43ff365301ae99ed7f0ccf02c553d4eeba03",
                 "shasum": ""
             },
             "require": {
@@ -3117,17 +3321,13 @@
                 }
             ],
             "description": "A front-end framework for Laravel.",
-<<<<<<< HEAD
-            "time": "2020-12-01T20:51:29+00:00"
-=======
             "funding": [
                 {
                     "url": "https://github.com/calebporzio",
                     "type": "github"
                 }
             ],
-            "time": "2021-02-05T15:05:19+00:00"
->>>>>>> origin/develop
+            "time": "2021-02-09T15:15:49+00:00"
         },
         {
             "name": "maatwebsite/excel",
@@ -3191,6 +3391,16 @@
                 "php",
                 "phpspreadsheet"
             ],
+            "funding": [
+                {
+                    "url": "https://laravel-excel.com/commercial-support",
+                    "type": "custom"
+                },
+                {
+                    "url": "https://github.com/patrickbrouwers",
+                    "type": "github"
+                }
+            ],
             "time": "2020-11-27T16:17:38+00:00"
         },
         {
@@ -3251,6 +3461,12 @@
             "keywords": [
                 "stream",
                 "zip"
+            ],
+            "funding": [
+                {
+                    "url": "https://opencollective.com/zipstream",
+                    "type": "open_collective"
+                }
             ],
             "time": "2020-05-30T13:11:16+00:00"
         },
@@ -3551,9 +3767,6 @@
                 "logging",
                 "psr-3"
             ],
-<<<<<<< HEAD
-            "time": "2020-07-23T08:41:23+00:00"
-=======
             "funding": [
                 {
                     "url": "https://github.com/Seldaek",
@@ -3565,7 +3778,6 @@
                 }
             ],
             "time": "2020-12-14T13:15:25+00:00"
->>>>>>> origin/develop
         },
         {
             "name": "myclabs/php-enum",
@@ -3611,20 +3823,30 @@
             "keywords": [
                 "enum"
             ],
+            "funding": [
+                {
+                    "url": "https://github.com/mnapoli",
+                    "type": "github"
+                },
+                {
+                    "url": "https://tidelift.com/funding/github/packagist/myclabs/php-enum",
+                    "type": "tidelift"
+                }
+            ],
             "time": "2020-11-14T18:14:52+00:00"
         },
         {
             "name": "nesbot/carbon",
-            "version": "2.44.0",
+            "version": "2.45.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/briannesbitt/Carbon.git",
-                "reference": "e6ef33cb1f67a4bed831ed6d0f7e156739a5d8cd"
+                "reference": "e2ba3174ce869da1713c38340dbb36572dfacd5a"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/briannesbitt/Carbon/zipball/e6ef33cb1f67a4bed831ed6d0f7e156739a5d8cd",
-                "reference": "e6ef33cb1f67a4bed831ed6d0f7e156739a5d8cd",
+                "url": "https://api.github.com/repos/briannesbitt/Carbon/zipball/e2ba3174ce869da1713c38340dbb36572dfacd5a",
+                "reference": "e2ba3174ce869da1713c38340dbb36572dfacd5a",
                 "shasum": ""
             },
             "require": {
@@ -3690,9 +3912,6 @@
                 "datetime",
                 "time"
             ],
-<<<<<<< HEAD
-            "time": "2020-10-12T20:36:09+00:00"
-=======
             "funding": [
                 {
                     "url": "https://opencollective.com/Carbon",
@@ -3703,8 +3922,7 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2021-01-26T20:46:41+00:00"
->>>>>>> origin/develop
+            "time": "2021-02-07T21:35:59+00:00"
         },
         {
             "name": "nikic/php-parser",
@@ -3819,9 +4037,6 @@
                 "psr-17",
                 "psr-7"
             ],
-<<<<<<< HEAD
-            "time": "2020-06-13T15:59:10+00:00"
-=======
             "funding": [
                 {
                     "url": "https://github.com/Zegnat",
@@ -3833,7 +4048,6 @@
                 }
             ],
             "time": "2020-11-14T17:35:34+00:00"
->>>>>>> origin/develop
         },
         {
             "name": "opis/closure",
@@ -4329,6 +4543,16 @@
                 "php",
                 "type"
             ],
+            "funding": [
+                {
+                    "url": "https://github.com/GrahamCampbell",
+                    "type": "github"
+                },
+                {
+                    "url": "https://tidelift.com/funding/github/packagist/phpoption/phpoption",
+                    "type": "tidelift"
+                }
+            ],
             "time": "2020-07-20T17:29:33+00:00"
         },
         {
@@ -4420,9 +4644,6 @@
                 "x.509",
                 "x509"
             ],
-<<<<<<< HEAD
-            "time": "2020-09-08T04:24:43+00:00"
-=======
             "funding": [
                 {
                     "url": "https://github.com/terrafrost",
@@ -4438,7 +4659,6 @@
                 }
             ],
             "time": "2020-12-17T05:42:04+00:00"
->>>>>>> origin/develop
         },
         {
             "name": "pragmarx/google2fa",
@@ -5002,9 +5222,6 @@
                 "queue",
                 "set"
             ],
-<<<<<<< HEAD
-            "time": "2020-09-10T20:58:17+00:00"
-=======
             "funding": [
                 {
                     "url": "https://github.com/ramsey",
@@ -5016,7 +5233,6 @@
                 }
             ],
             "time": "2021-01-21T17:40:04+00:00"
->>>>>>> origin/develop
         },
         {
             "name": "ramsey/uuid",
@@ -5096,6 +5312,12 @@
                 "guid",
                 "identifier",
                 "uuid"
+            ],
+            "funding": [
+                {
+                    "url": "https://github.com/ramsey",
+                    "type": "github"
+                }
             ],
             "time": "2020-08-18T17:17:46+00:00"
         },
@@ -5287,9 +5509,6 @@
             ],
             "description": "Eases the creation of beautiful and testable command line interfaces",
             "homepage": "https://symfony.com",
-<<<<<<< HEAD
-            "time": "2020-10-07T15:23:00+00:00"
-=======
             "keywords": [
                 "cli",
                 "command line",
@@ -5311,7 +5530,6 @@
                 }
             ],
             "time": "2021-01-28T22:06:19+00:00"
->>>>>>> origin/develop
         },
         {
             "name": "symfony/css-selector",
@@ -5359,9 +5577,6 @@
             ],
             "description": "Converts CSS selectors to XPath expressions",
             "homepage": "https://symfony.com",
-<<<<<<< HEAD
-            "time": "2020-05-20T17:43:50+00:00"
-=======
             "funding": [
                 {
                     "url": "https://symfony.com/sponsor",
@@ -5377,7 +5592,6 @@
                 }
             ],
             "time": "2021-01-27T10:01:46+00:00"
->>>>>>> origin/develop
         },
         {
             "name": "symfony/deprecation-contracts",
@@ -5427,6 +5641,20 @@
             ],
             "description": "A generic function and convention to trigger deprecation notices",
             "homepage": "https://symfony.com",
+            "funding": [
+                {
+                    "url": "https://symfony.com/sponsor",
+                    "type": "custom"
+                },
+                {
+                    "url": "https://github.com/fabpot",
+                    "type": "github"
+                },
+                {
+                    "url": "https://tidelift.com/funding/github/packagist/symfony/symfony",
+                    "type": "tidelift"
+                }
+            ],
             "time": "2020-09-07T11:33:47+00:00"
         },
         {
@@ -5479,9 +5707,6 @@
             ],
             "description": "Provides tools to manage errors and ease debugging PHP code",
             "homepage": "https://symfony.com",
-<<<<<<< HEAD
-            "time": "2020-10-02T08:49:02+00:00"
-=======
             "funding": [
                 {
                     "url": "https://symfony.com/sponsor",
@@ -5497,7 +5722,6 @@
                 }
             ],
             "time": "2021-01-28T22:06:19+00:00"
->>>>>>> origin/develop
         },
         {
             "name": "symfony/event-dispatcher",
@@ -5565,9 +5789,6 @@
             ],
             "description": "Provides tools that allow your application components to communicate with each other by dispatching events and listening to them",
             "homepage": "https://symfony.com",
-<<<<<<< HEAD
-            "time": "2020-09-18T14:27:32+00:00"
-=======
             "funding": [
                 {
                     "url": "https://symfony.com/sponsor",
@@ -5583,7 +5804,6 @@
                 }
             ],
             "time": "2021-01-27T10:36:42+00:00"
->>>>>>> origin/develop
         },
         {
             "name": "symfony/event-dispatcher-contracts",
@@ -5645,6 +5865,20 @@
                 "interoperability",
                 "standards"
             ],
+            "funding": [
+                {
+                    "url": "https://symfony.com/sponsor",
+                    "type": "custom"
+                },
+                {
+                    "url": "https://github.com/fabpot",
+                    "type": "github"
+                },
+                {
+                    "url": "https://tidelift.com/funding/github/packagist/symfony/symfony",
+                    "type": "tidelift"
+                }
+            ],
             "time": "2020-09-07T11:33:47+00:00"
         },
         {
@@ -5689,9 +5923,6 @@
             ],
             "description": "Finds files and directories via an intuitive fluent interface",
             "homepage": "https://symfony.com",
-<<<<<<< HEAD
-            "time": "2020-09-02T16:23:27+00:00"
-=======
             "funding": [
                 {
                     "url": "https://symfony.com/sponsor",
@@ -5707,7 +5938,6 @@
                 }
             ],
             "time": "2021-01-28T22:06:19+00:00"
->>>>>>> origin/develop
         },
         {
             "name": "symfony/http-client-contracts",
@@ -5769,6 +5999,20 @@
                 "interoperability",
                 "standards"
             ],
+            "funding": [
+                {
+                    "url": "https://symfony.com/sponsor",
+                    "type": "custom"
+                },
+                {
+                    "url": "https://github.com/fabpot",
+                    "type": "github"
+                },
+                {
+                    "url": "https://tidelift.com/funding/github/packagist/symfony/symfony",
+                    "type": "tidelift"
+                }
+            ],
             "time": "2020-10-14T17:08:19+00:00"
         },
         {
@@ -5825,9 +6069,6 @@
             ],
             "description": "Defines an object-oriented layer for the HTTP specification",
             "homepage": "https://symfony.com",
-<<<<<<< HEAD
-            "time": "2020-09-27T14:14:57+00:00"
-=======
             "funding": [
                 {
                     "url": "https://symfony.com/sponsor",
@@ -5843,7 +6084,6 @@
                 }
             ],
             "time": "2021-02-03T04:42:09+00:00"
->>>>>>> origin/develop
         },
         {
             "name": "symfony/http-kernel",
@@ -5938,9 +6178,6 @@
             ],
             "description": "Provides a structured process for converting a Request into a Response",
             "homepage": "https://symfony.com",
-<<<<<<< HEAD
-            "time": "2020-10-04T07:57:28+00:00"
-=======
             "funding": [
                 {
                     "url": "https://symfony.com/sponsor",
@@ -5956,7 +6193,6 @@
                 }
             ],
             "time": "2021-02-03T04:51:58+00:00"
->>>>>>> origin/develop
         },
         {
             "name": "symfony/mime",
@@ -6021,9 +6257,6 @@
                 "mime",
                 "mime-type"
             ],
-<<<<<<< HEAD
-            "time": "2020-09-02T16:23:27+00:00"
-=======
             "funding": [
                 {
                     "url": "https://symfony.com/sponsor",
@@ -6039,7 +6272,6 @@
                 }
             ],
             "time": "2021-02-02T06:10:15+00:00"
->>>>>>> origin/develop
         },
         {
             "name": "symfony/polyfill-ctype",
@@ -6101,9 +6333,6 @@
                 "polyfill",
                 "portable"
             ],
-<<<<<<< HEAD
-            "time": "2020-07-14T12:35:20+00:00"
-=======
             "funding": [
                 {
                     "url": "https://symfony.com/sponsor",
@@ -6119,7 +6348,6 @@
                 }
             ],
             "time": "2021-01-07T16:49:33+00:00"
->>>>>>> origin/develop
         },
         {
             "name": "symfony/polyfill-iconv",
@@ -6182,9 +6410,6 @@
                 "portable",
                 "shim"
             ],
-<<<<<<< HEAD
-            "time": "2020-07-14T12:35:20+00:00"
-=======
             "funding": [
                 {
                     "url": "https://symfony.com/sponsor",
@@ -6200,7 +6425,6 @@
                 }
             ],
             "time": "2021-01-07T16:49:33+00:00"
->>>>>>> origin/develop
         },
         {
             "name": "symfony/polyfill-intl-grapheme",
@@ -6264,9 +6488,6 @@
                 "portable",
                 "shim"
             ],
-<<<<<<< HEAD
-            "time": "2020-07-14T12:35:20+00:00"
-=======
             "funding": [
                 {
                     "url": "https://symfony.com/sponsor",
@@ -6282,7 +6503,6 @@
                 }
             ],
             "time": "2021-01-07T16:49:33+00:00"
->>>>>>> origin/develop
         },
         {
             "name": "symfony/polyfill-intl-idn",
@@ -6352,9 +6572,6 @@
                 "portable",
                 "shim"
             ],
-<<<<<<< HEAD
-            "time": "2020-08-04T06:02:08+00:00"
-=======
             "funding": [
                 {
                     "url": "https://symfony.com/sponsor",
@@ -6370,7 +6587,6 @@
                 }
             ],
             "time": "2021-01-07T16:49:33+00:00"
->>>>>>> origin/develop
         },
         {
             "name": "symfony/polyfill-intl-normalizer",
@@ -6437,9 +6653,6 @@
                 "portable",
                 "shim"
             ],
-<<<<<<< HEAD
-            "time": "2020-07-14T12:35:20+00:00"
-=======
             "funding": [
                 {
                     "url": "https://symfony.com/sponsor",
@@ -6455,7 +6668,6 @@
                 }
             ],
             "time": "2021-01-07T17:09:11+00:00"
->>>>>>> origin/develop
         },
         {
             "name": "symfony/polyfill-mbstring",
@@ -6518,72 +6730,6 @@
                 "portable",
                 "shim"
             ],
-<<<<<<< HEAD
-            "time": "2020-07-14T12:35:20+00:00"
-        },
-        {
-            "name": "symfony/polyfill-php70",
-            "version": "v1.18.1",
-            "source": {
-                "type": "git",
-                "url": "https://github.com/symfony/polyfill-php70.git",
-                "reference": "0dd93f2c578bdc9c72697eaa5f1dd25644e618d3"
-            },
-            "dist": {
-                "type": "zip",
-                "url": "https://api.github.com/repos/symfony/polyfill-php70/zipball/0dd93f2c578bdc9c72697eaa5f1dd25644e618d3",
-                "reference": "0dd93f2c578bdc9c72697eaa5f1dd25644e618d3",
-                "shasum": ""
-            },
-            "require": {
-                "paragonie/random_compat": "~1.0|~2.0|~9.99",
-                "php": ">=5.3.3"
-            },
-            "type": "library",
-            "extra": {
-                "branch-alias": {
-                    "dev-master": "1.18-dev"
-                },
-                "thanks": {
-                    "name": "symfony/polyfill",
-                    "url": "https://github.com/symfony/polyfill"
-                }
-            },
-            "autoload": {
-                "psr-4": {
-                    "Symfony\\Polyfill\\Php70\\": ""
-                },
-                "files": [
-                    "bootstrap.php"
-                ],
-                "classmap": [
-                    "Resources/stubs"
-                ]
-            },
-            "notification-url": "https://packagist.org/downloads/",
-            "license": [
-                "MIT"
-            ],
-            "authors": [
-                {
-                    "name": "Nicolas Grekas",
-                    "email": "p@tchwork.com"
-                },
-                {
-                    "name": "Symfony Community",
-                    "homepage": "https://symfony.com/contributors"
-                }
-            ],
-            "description": "Symfony polyfill backporting some PHP 7.0+ features to lower PHP versions",
-            "homepage": "https://symfony.com",
-            "keywords": [
-                "compatibility",
-                "polyfill",
-                "portable",
-                "shim"
-            ],
-            "time": "2020-07-14T12:35:20+00:00"
-=======
             "funding": [
                 {
                     "url": "https://symfony.com/sponsor",
@@ -6599,7 +6745,6 @@
                 }
             ],
             "time": "2021-01-07T16:49:33+00:00"
->>>>>>> origin/develop
         },
         {
             "name": "symfony/polyfill-php72",
@@ -6658,9 +6803,6 @@
                 "portable",
                 "shim"
             ],
-<<<<<<< HEAD
-            "time": "2020-07-14T12:35:20+00:00"
-=======
             "funding": [
                 {
                     "url": "https://symfony.com/sponsor",
@@ -6676,7 +6818,6 @@
                 }
             ],
             "time": "2021-01-07T16:49:33+00:00"
->>>>>>> origin/develop
         },
         {
             "name": "symfony/polyfill-php73",
@@ -6738,9 +6879,6 @@
                 "portable",
                 "shim"
             ],
-<<<<<<< HEAD
-            "time": "2020-07-14T12:35:20+00:00"
-=======
             "funding": [
                 {
                     "url": "https://symfony.com/sponsor",
@@ -6756,7 +6894,6 @@
                 }
             ],
             "time": "2021-01-07T16:49:33+00:00"
->>>>>>> origin/develop
         },
         {
             "name": "symfony/polyfill-php80",
@@ -6822,9 +6959,6 @@
                 "portable",
                 "shim"
             ],
-<<<<<<< HEAD
-            "time": "2020-07-14T12:35:20+00:00"
-=======
             "funding": [
                 {
                     "url": "https://symfony.com/sponsor",
@@ -6840,7 +6974,6 @@
                 }
             ],
             "time": "2021-01-07T16:49:33+00:00"
->>>>>>> origin/develop
         },
         {
             "name": "symfony/process",
@@ -6885,9 +7018,6 @@
             ],
             "description": "Executes commands in sub-processes",
             "homepage": "https://symfony.com",
-<<<<<<< HEAD
-            "time": "2020-09-02T16:23:27+00:00"
-=======
             "funding": [
                 {
                     "url": "https://symfony.com/sponsor",
@@ -6903,7 +7033,6 @@
                 }
             ],
             "time": "2021-01-27T10:15:41+00:00"
->>>>>>> origin/develop
         },
         {
             "name": "symfony/psr-http-message-bridge",
@@ -6966,6 +7095,20 @@
                 "http-message",
                 "psr-17",
                 "psr-7"
+            ],
+            "funding": [
+                {
+                    "url": "https://symfony.com/sponsor",
+                    "type": "custom"
+                },
+                {
+                    "url": "https://github.com/fabpot",
+                    "type": "github"
+                },
+                {
+                    "url": "https://tidelift.com/funding/github/packagist/symfony/symfony",
+                    "type": "tidelift"
+                }
             ],
             "time": "2020-09-29T08:17:46+00:00"
         },
@@ -7040,9 +7183,6 @@
                 "uri",
                 "url"
             ],
-<<<<<<< HEAD
-            "time": "2020-10-02T13:05:43+00:00"
-=======
             "funding": [
                 {
                     "url": "https://symfony.com/sponsor",
@@ -7058,7 +7198,6 @@
                 }
             ],
             "time": "2021-01-27T10:15:41+00:00"
->>>>>>> origin/develop
         },
         {
             "name": "symfony/service-contracts",
@@ -7119,6 +7258,20 @@
                 "interfaces",
                 "interoperability",
                 "standards"
+            ],
+            "funding": [
+                {
+                    "url": "https://symfony.com/sponsor",
+                    "type": "custom"
+                },
+                {
+                    "url": "https://github.com/fabpot",
+                    "type": "github"
+                },
+                {
+                    "url": "https://tidelift.com/funding/github/packagist/symfony/symfony",
+                    "type": "tidelift"
+                }
             ],
             "time": "2020-09-07T11:33:47+00:00"
         },
@@ -7186,9 +7339,6 @@
                 "utf-8",
                 "utf8"
             ],
-<<<<<<< HEAD
-            "time": "2020-09-15T12:23:47+00:00"
-=======
             "funding": [
                 {
                     "url": "https://symfony.com/sponsor",
@@ -7204,7 +7354,6 @@
                 }
             ],
             "time": "2021-01-25T15:14:59+00:00"
->>>>>>> origin/develop
         },
         {
             "name": "symfony/translation",
@@ -7280,9 +7429,6 @@
             ],
             "description": "Provides tools to internationalize your application",
             "homepage": "https://symfony.com",
-<<<<<<< HEAD
-            "time": "2020-09-27T03:44:28+00:00"
-=======
             "funding": [
                 {
                     "url": "https://symfony.com/sponsor",
@@ -7298,7 +7444,6 @@
                 }
             ],
             "time": "2021-01-27T10:15:41+00:00"
->>>>>>> origin/develop
         },
         {
             "name": "symfony/translation-contracts",
@@ -7358,6 +7503,20 @@
                 "interfaces",
                 "interoperability",
                 "standards"
+            ],
+            "funding": [
+                {
+                    "url": "https://symfony.com/sponsor",
+                    "type": "custom"
+                },
+                {
+                    "url": "https://github.com/fabpot",
+                    "type": "github"
+                },
+                {
+                    "url": "https://tidelift.com/funding/github/packagist/symfony/symfony",
+                    "type": "tidelift"
+                }
             ],
             "time": "2020-09-28T13:05:58+00:00"
         },
@@ -7430,9 +7589,6 @@
                 "debug",
                 "dump"
             ],
-<<<<<<< HEAD
-            "time": "2020-09-18T14:27:32+00:00"
-=======
             "funding": [
                 {
                     "url": "https://symfony.com/sponsor",
@@ -7448,7 +7604,6 @@
                 }
             ],
             "time": "2021-01-27T10:15:41+00:00"
->>>>>>> origin/develop
         },
         {
             "name": "tijsverkoyen/css-to-inline-styles",
@@ -7563,9 +7718,6 @@
                 "env",
                 "environment"
             ],
-<<<<<<< HEAD
-            "time": "2020-09-14T15:57:31+00:00"
-=======
             "funding": [
                 {
                     "url": "https://github.com/GrahamCampbell",
@@ -7577,7 +7729,6 @@
                 }
             ],
             "time": "2021-01-20T15:23:13+00:00"
->>>>>>> origin/develop
         },
         {
             "name": "voku/portable-ascii",
@@ -7625,12 +7776,6 @@
                 "clean",
                 "php"
             ],
-<<<<<<< HEAD
-            "time": "2020-07-22T23:32:04+00:00"
-        }
-    ],
-    "packages-dev": [
-=======
             "funding": [
                 {
                     "url": "https://www.paypal.me/moelleken",
@@ -7655,7 +7800,6 @@
             ],
             "time": "2020-11-12T00:07:28+00:00"
         },
->>>>>>> origin/develop
         {
             "name": "webmozart/assert",
             "version": "1.9.1",
@@ -7697,11 +7841,6 @@
                     "email": "bschussek@gmail.com"
                 }
             ],
-<<<<<<< HEAD
-            "description": "Composer plugin that provides efficient querying for installed package versions (no runtime IO)",
-            "time": "2020-11-11T10:22:58+00:00"
-        },
-=======
             "description": "Assertions to validate method input/output with nice error messages.",
             "keywords": [
                 "assert",
@@ -7712,7 +7851,6 @@
         }
     ],
     "packages-dev": [
->>>>>>> origin/develop
         {
             "name": "doctrine/instantiator",
             "version": "1.4.0",
@@ -7762,9 +7900,6 @@
                 "constructor",
                 "instantiate"
             ],
-<<<<<<< HEAD
-            "time": "2020-05-29T17:27:14+00:00"
-=======
             "funding": [
                 {
                     "url": "https://www.doctrine-project.org/sponsorship.html",
@@ -7780,7 +7915,6 @@
                 }
             ],
             "time": "2020-11-10T18:47:58+00:00"
->>>>>>> origin/develop
         },
         {
             "name": "facade/flare-client-php",
@@ -7835,9 +7969,6 @@
                 "flare",
                 "reporting"
             ],
-<<<<<<< HEAD
-            "time": "2020-09-18T06:35:11+00:00"
-=======
             "funding": [
                 {
                     "url": "https://github.com/spatie",
@@ -7845,7 +7976,6 @@
                 }
             ],
             "time": "2020-10-21T16:02:39+00:00"
->>>>>>> origin/develop
         },
         {
             "name": "facade/ignition",
@@ -8246,9 +8376,6 @@
                 "object",
                 "object graph"
             ],
-<<<<<<< HEAD
-            "time": "2020-06-29T13:22:24+00:00"
-=======
             "funding": [
                 {
                     "url": "https://tidelift.com/funding/github/packagist/myclabs/deep-copy",
@@ -8256,7 +8383,6 @@
                 }
             ],
             "time": "2020-11-13T09:40:50+00:00"
->>>>>>> origin/develop
         },
         {
             "name": "nunomaduro/collision",
@@ -8326,9 +8452,6 @@
                 "php",
                 "symfony"
             ],
-<<<<<<< HEAD
-            "time": "2020-08-27T18:58:22+00:00"
-=======
             "funding": [
                 {
                     "url": "https://www.paypal.com/cgi-bin/webscr?cmd=_s-xclick&hosted_button_id=66BYDWAT92N6L",
@@ -8344,7 +8467,6 @@
                 }
             ],
             "time": "2021-01-25T15:34:13+00:00"
->>>>>>> origin/develop
         },
         {
             "name": "phar-io/manifest",
@@ -8723,9 +8845,6 @@
                 "testing",
                 "xunit"
             ],
-<<<<<<< HEAD
-            "time": "2020-10-02T03:37:32+00:00"
-=======
             "funding": [
                 {
                     "url": "https://github.com/sebastianbergmann",
@@ -8733,7 +8852,6 @@
                 }
             ],
             "time": "2020-11-28T06:44:49+00:00"
->>>>>>> origin/develop
         },
         {
             "name": "phpunit/php-file-iterator",
@@ -8782,6 +8900,12 @@
             "keywords": [
                 "filesystem",
                 "iterator"
+            ],
+            "funding": [
+                {
+                    "url": "https://github.com/sebastianbergmann",
+                    "type": "github"
+                }
             ],
             "time": "2020-09-28T05:57:25+00:00"
         },
@@ -8836,6 +8960,12 @@
             "keywords": [
                 "process"
             ],
+            "funding": [
+                {
+                    "url": "https://github.com/sebastianbergmann",
+                    "type": "github"
+                }
+            ],
             "time": "2020-09-28T05:58:55+00:00"
         },
         {
@@ -8885,9 +9015,6 @@
             "keywords": [
                 "template"
             ],
-<<<<<<< HEAD
-            "time": "2020-09-28T06:03:05+00:00"
-=======
             "funding": [
                 {
                     "url": "https://github.com/sebastianbergmann",
@@ -8895,7 +9022,6 @@
                 }
             ],
             "time": "2020-10-26T05:33:50+00:00"
->>>>>>> origin/develop
         },
         {
             "name": "phpunit/php-timer",
@@ -8944,9 +9070,6 @@
             "keywords": [
                 "timer"
             ],
-<<<<<<< HEAD
-            "time": "2020-09-28T06:00:25+00:00"
-=======
             "funding": [
                 {
                     "url": "https://github.com/sebastianbergmann",
@@ -8954,7 +9077,6 @@
                 }
             ],
             "time": "2020-10-26T13:16:10+00:00"
->>>>>>> origin/develop
         },
         {
             "name": "phpunit/phpunit",
@@ -9043,78 +9165,6 @@
                 "testing",
                 "xunit"
             ],
-<<<<<<< HEAD
-            "time": "2020-10-11T07:41:19+00:00"
-        },
-        {
-            "name": "scrivo/highlight.php",
-            "version": "v9.18.1.3",
-            "source": {
-                "type": "git",
-                "url": "https://github.com/scrivo/highlight.php.git",
-                "reference": "6a1699707b099081f20a488ac1f92d682181018c"
-            },
-            "dist": {
-                "type": "zip",
-                "url": "https://api.github.com/repos/scrivo/highlight.php/zipball/6a1699707b099081f20a488ac1f92d682181018c",
-                "reference": "6a1699707b099081f20a488ac1f92d682181018c",
-                "shasum": ""
-            },
-            "require": {
-                "ext-json": "*",
-                "ext-mbstring": "*",
-                "php": ">=5.4"
-            },
-            "require-dev": {
-                "phpunit/phpunit": "^4.8|^5.7",
-                "sabberworm/php-css-parser": "^8.3",
-                "symfony/finder": "^2.8|^3.4",
-                "symfony/var-dumper": "^2.8|^3.4"
-            },
-            "suggest": {
-                "ext-dom": "Needed to make use of the features in the utilities namespace"
-            },
-            "type": "library",
-            "autoload": {
-                "psr-0": {
-                    "Highlight\\": "",
-                    "HighlightUtilities\\": ""
-                },
-                "files": [
-                    "HighlightUtilities/functions.php"
-                ]
-            },
-            "notification-url": "https://packagist.org/downloads/",
-            "license": [
-                "BSD-3-Clause"
-            ],
-            "authors": [
-                {
-                    "name": "Geert Bergman",
-                    "homepage": "http://www.scrivo.org/",
-                    "role": "Project Author"
-                },
-                {
-                    "name": "Vladimir Jimenez",
-                    "homepage": "https://allejo.io",
-                    "role": "Maintainer"
-                },
-                {
-                    "name": "Martin Folkers",
-                    "homepage": "https://twobrain.io",
-                    "role": "Contributor"
-                }
-            ],
-            "description": "Server side syntax highlighter that supports 185 languages. It's a PHP port of highlight.js",
-            "keywords": [
-                "code",
-                "highlight",
-                "highlight.js",
-                "highlight.php",
-                "syntax"
-            ],
-            "time": "2020-10-16T07:43:22+00:00"
-=======
             "funding": [
                 {
                     "url": "https://phpunit.de/donate.html",
@@ -9126,7 +9176,6 @@
                 }
             ],
             "time": "2021-02-02T14:45:58+00:00"
->>>>>>> origin/develop
         },
         {
             "name": "sebastian/cli-parser",
@@ -9172,6 +9221,12 @@
             ],
             "description": "Library for parsing CLI options",
             "homepage": "https://github.com/sebastianbergmann/cli-parser",
+            "funding": [
+                {
+                    "url": "https://github.com/sebastianbergmann",
+                    "type": "github"
+                }
+            ],
             "time": "2020-09-28T06:08:49+00:00"
         },
         {
@@ -9218,9 +9273,6 @@
             ],
             "description": "Collection of value objects that represent the PHP code units",
             "homepage": "https://github.com/sebastianbergmann/code-unit",
-<<<<<<< HEAD
-            "time": "2020-10-02T14:47:54+00:00"
-=======
             "funding": [
                 {
                     "url": "https://github.com/sebastianbergmann",
@@ -9228,7 +9280,6 @@
                 }
             ],
             "time": "2020-10-26T13:08:54+00:00"
->>>>>>> origin/develop
         },
         {
             "name": "sebastian/code-unit-reverse-lookup",
@@ -9273,6 +9324,12 @@
             ],
             "description": "Looks up which function or method a line of code belongs to",
             "homepage": "https://github.com/sebastianbergmann/code-unit-reverse-lookup/",
+            "funding": [
+                {
+                    "url": "https://github.com/sebastianbergmann",
+                    "type": "github"
+                }
+            ],
             "time": "2020-09-28T05:30:19+00:00"
         },
         {
@@ -9337,9 +9394,6 @@
                 "compare",
                 "equality"
             ],
-<<<<<<< HEAD
-            "time": "2020-09-30T06:47:25+00:00"
-=======
             "funding": [
                 {
                     "url": "https://github.com/sebastianbergmann",
@@ -9347,7 +9401,6 @@
                 }
             ],
             "time": "2020-10-26T15:49:45+00:00"
->>>>>>> origin/develop
         },
         {
             "name": "sebastian/complexity",
@@ -9394,9 +9447,6 @@
             ],
             "description": "Library for calculating the complexity of PHP code units",
             "homepage": "https://github.com/sebastianbergmann/complexity",
-<<<<<<< HEAD
-            "time": "2020-09-28T06:05:03+00:00"
-=======
             "funding": [
                 {
                     "url": "https://github.com/sebastianbergmann",
@@ -9404,7 +9454,6 @@
                 }
             ],
             "time": "2020-10-26T15:52:27+00:00"
->>>>>>> origin/develop
         },
         {
             "name": "sebastian/diff",
@@ -9460,9 +9509,6 @@
                 "unidiff",
                 "unified diff"
             ],
-<<<<<<< HEAD
-            "time": "2020-09-28T05:32:55+00:00"
-=======
             "funding": [
                 {
                     "url": "https://github.com/sebastianbergmann",
@@ -9470,7 +9516,6 @@
                 }
             ],
             "time": "2020-10-26T13:10:38+00:00"
->>>>>>> origin/develop
         },
         {
             "name": "sebastian/environment",
@@ -9522,6 +9567,12 @@
                 "Xdebug",
                 "environment",
                 "hhvm"
+            ],
+            "funding": [
+                {
+                    "url": "https://github.com/sebastianbergmann",
+                    "type": "github"
+                }
             ],
             "time": "2020-09-28T05:52:38+00:00"
         },
@@ -9590,6 +9641,12 @@
                 "export",
                 "exporter"
             ],
+            "funding": [
+                {
+                    "url": "https://github.com/sebastianbergmann",
+                    "type": "github"
+                }
+            ],
             "time": "2020-09-28T05:24:23+00:00"
         },
         {
@@ -9644,9 +9701,6 @@
             "keywords": [
                 "global state"
             ],
-<<<<<<< HEAD
-            "time": "2020-09-28T05:54:06+00:00"
-=======
             "funding": [
                 {
                     "url": "https://github.com/sebastianbergmann",
@@ -9654,7 +9708,6 @@
                 }
             ],
             "time": "2020-10-26T15:55:19+00:00"
->>>>>>> origin/develop
         },
         {
             "name": "sebastian/lines-of-code",
@@ -9701,9 +9754,6 @@
             ],
             "description": "Library for counting the lines of code in PHP source code",
             "homepage": "https://github.com/sebastianbergmann/lines-of-code",
-<<<<<<< HEAD
-            "time": "2020-09-28T06:07:27+00:00"
-=======
             "funding": [
                 {
                     "url": "https://github.com/sebastianbergmann",
@@ -9711,7 +9761,6 @@
                 }
             ],
             "time": "2020-11-28T06:42:11+00:00"
->>>>>>> origin/develop
         },
         {
             "name": "sebastian/object-enumerator",
@@ -9758,9 +9807,6 @@
             ],
             "description": "Traverses array structures and object graphs to enumerate all referenced objects",
             "homepage": "https://github.com/sebastianbergmann/object-enumerator/",
-<<<<<<< HEAD
-            "time": "2020-09-28T05:55:06+00:00"
-=======
             "funding": [
                 {
                     "url": "https://github.com/sebastianbergmann",
@@ -9768,7 +9814,6 @@
                 }
             ],
             "time": "2020-10-26T13:12:34+00:00"
->>>>>>> origin/develop
         },
         {
             "name": "sebastian/object-reflector",
@@ -9813,9 +9858,6 @@
             ],
             "description": "Allows reflection of object attributes, including inherited and non-public ones",
             "homepage": "https://github.com/sebastianbergmann/object-reflector/",
-<<<<<<< HEAD
-            "time": "2020-09-28T05:56:16+00:00"
-=======
             "funding": [
                 {
                     "url": "https://github.com/sebastianbergmann",
@@ -9823,7 +9865,6 @@
                 }
             ],
             "time": "2020-10-26T13:14:26+00:00"
->>>>>>> origin/develop
         },
         {
             "name": "sebastian/recursion-context",
@@ -9876,9 +9917,6 @@
             ],
             "description": "Provides functionality to recursively process PHP variables",
             "homepage": "http://www.github.com/sebastianbergmann/recursion-context",
-<<<<<<< HEAD
-            "time": "2020-09-28T05:17:32+00:00"
-=======
             "funding": [
                 {
                     "url": "https://github.com/sebastianbergmann",
@@ -9886,7 +9924,6 @@
                 }
             ],
             "time": "2020-10-26T13:17:30+00:00"
->>>>>>> origin/develop
         },
         {
             "name": "sebastian/resource-operations",
@@ -9931,6 +9968,12 @@
             ],
             "description": "Provides a list of PHP built-in functions that operate on resources",
             "homepage": "https://www.github.com/sebastianbergmann/resource-operations",
+            "funding": [
+                {
+                    "url": "https://github.com/sebastianbergmann",
+                    "type": "github"
+                }
+            ],
             "time": "2020-09-28T06:45:17+00:00"
         },
         {
@@ -9977,9 +10020,6 @@
             ],
             "description": "Collection of value objects that represent the types of the PHP type system",
             "homepage": "https://github.com/sebastianbergmann/type",
-<<<<<<< HEAD
-            "time": "2020-10-06T08:41:03+00:00"
-=======
             "funding": [
                 {
                     "url": "https://github.com/sebastianbergmann",
@@ -9987,7 +10027,6 @@
                 }
             ],
             "time": "2020-10-26T13:18:59+00:00"
->>>>>>> origin/develop
         },
         {
             "name": "sebastian/version",
@@ -10030,6 +10069,12 @@
             ],
             "description": "Library that helps with managing the version number of Git-hosted PHP projects",
             "homepage": "https://github.com/sebastianbergmann/version",
+            "funding": [
+                {
+                    "url": "https://github.com/sebastianbergmann",
+                    "type": "github"
+                }
+            ],
             "time": "2020-09-28T06:39:44+00:00"
         },
         {
@@ -10070,6 +10115,12 @@
                 }
             ],
             "description": "A small library for converting tokenized PHP source code into XML and potentially other formats",
+            "funding": [
+                {
+                    "url": "https://github.com/theseer",
+                    "type": "github"
+                }
+            ],
             "time": "2020-07-12T23:59:07+00:00"
         }
     ],
@@ -10081,5 +10132,6 @@
     "platform": {
         "php": "^7.3"
     },
-    "platform-dev": []
+    "platform-dev": [],
+    "plugin-api-version": "1.1.0"
 }
