@@ -9,6 +9,7 @@ use App\Http\Requests\CollectionRequest;
 use Illuminate\Http\Request;
 use Illuminate\Database\Eloquent\Builder;
 use App\Enums\CartPaymentType;
+use App\Models\Debt;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Auth;
 
@@ -23,8 +24,13 @@ class CollectionController extends Controller
     public function index(Request $request)
     {
         $customers = Customer::whereHas('collections')->get();
+
+        $collections = Collection::where('collect_type', '!=', 'App\Models\Payment')
+                                ->paginate(15)->sortBy('due_date_at');
+
+        $dueCount = $collections->where('is_paid', '!=', 1)->count();
         
-        return view('collection.index', compact('customers'));
+        return view('collection.index', compact('customers', 'collections', 'dueCount'));
     }
 
     /**
@@ -36,5 +42,30 @@ class CollectionController extends Controller
     public function transaction(Customer $customer)
     {
         return view('collection.transaction', compact('customer'));
+    }
+
+    public function dues()
+    {
+        $collections = Collection::where('collect_type', '!=', 'App\Models\Payment')
+                                ->where('is_paid', '!=', 1)
+                                ->paginate(15)->sortBy('due_date_at');
+                                
+        $dueCount = $collections->where('due_date_at', '>=', Carbon::today()->toDateString())->count();
+
+        $dueTodayCount = $collections->where('due_date_at', Carbon::today()->toDateString())->count();
+
+        $overdueCount = $collections->where('due_date_at', '<', Carbon::today()->toDateString())->count();
+
+        return view('collection.due', compact('collections', 'dueCount', 'overdueCount', 'dueTodayCount'));
+    }
+
+    public function overdue()
+    {
+        $collections = Collection::where('collect_type', '!=', 'App\Models\Payment')
+                                ->where('is_paid', '!=', 1)
+                                ->where('due_date_at', '<', Carbon::today()->toDateString())
+                                ->paginate(15)->sortBy('due_date_at');
+
+        return view('collection.overdue', compact('collections'));
     }
 }

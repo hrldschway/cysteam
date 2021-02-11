@@ -344,4 +344,25 @@ class CartController extends Controller
 
         return redirect()->route('reports.receiptDetail', $cart->id)->withStatus('Sales invoice number was added!');
     }
+
+    public function setDueDate(Cart $cart)
+    {
+        return view('cart.add.due_date', compact('cart'));
+    }
+
+    public function storeDueDate(CartRequest $request, Cart $cart)
+    {
+        $cart->fill($request->validated());
+
+        $cart->user()->associate($request->user())->save();
+        
+        foreach($cart->customer->collections as $collection) {
+            if ($collection->collect_type == 'App\Models\Cart' && $collection->collect_id == $cart->id) {
+                $collection->due_date_at = $cart->due_date_at;
+                $collection->save();
+            }
+        }
+
+        return redirect()->route('collections.transaction', $cart->customer->id)->withStatus('Due date was set!');
+    }
 }

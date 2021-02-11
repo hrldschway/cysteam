@@ -14,7 +14,13 @@
                 {{-- Customer --}}
                 <div class="form-group row">
                     <label for="name" class="col-md-4 col-form-label text-md-right">Customer:</label>
-                    <a href="{{ route('customers.show', $customer->id) }}" class="col-md-4 col-form-label">{{ $customer->company }}</a>
+                    <a href="{{ route('customers.show', $customer->id) }}" class="col-md-4 col-form-label">
+                        @if (!$customer->company)
+                            {{ $customer->personnel_name }}
+                        @else
+                            {{ $customer->company }}
+                        @endif
+                    </a>
                 </div>
                 {{-- Customer --}}
 
