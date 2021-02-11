@@ -42,14 +42,14 @@
                                 </td>
                             </tr>
 
-                            <tr>
+                            {{-- <tr>
                                 <td style="width: 25%;">
                                     <span class="text-muted"> Total Collection</span>
                                 </td>
                                 <td>
                                     @money($customer->total_collection, 'PHP')
                                 </td>
-                            </tr>
+                            </tr> --}}
                         </tbody>
 
                     </table>
