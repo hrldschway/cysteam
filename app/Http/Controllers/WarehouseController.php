@@ -45,11 +45,13 @@ class WarehouseController extends Controller
         $warehouse->save();
 
         if($request->from) {
-            return redirect($request->from . 
-                ($request->itemId ? '?itemId='. $request->itemId . '&' : '?')
-                . 'warehouseId=' . $warehouse->id)
-            ->with(['status' => 'Warehouse was added!']);
-        }
+            $appendedRequest = '';
+            if($request->itemId) {
+                $appendedRequest .=  '&itemId=' . $request->itemId;
+            }
+            return redirect($request->from . '?warehouseId='. $warehouse->id . $appendedRequest)
+                ->with(['status' => 'Warehouse was added!']);
+        };
 
         return redirect()->route('warehouses.index')->withStatus('Warehouse was added!');
     }
