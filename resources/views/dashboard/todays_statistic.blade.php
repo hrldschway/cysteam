@@ -23,7 +23,7 @@
     <div class="col-xl-2">
         <div class="card card-custom bgi-no-repeat gutter-b" style="background-position: right top; background-size: 30% auto; background-image: url({{ asset('metronic/media/svg/shapes/abstract-1.svg')  }})">
             <div class="card-body">
-                <span class="card-title font-weight-bolder text-dark-75 font-size-h3 mb-0 mt-0 d-block">34,542.00</span>
+                <span class="card-title font-weight-bolder text-dark-75 font-size-h3 mb-0 mt-0 d-block">@money($expenses ?? 0, 'PHP')</span>
                 <span class="font-weight-bold text-muted  font-size-sm">Expenses</span>
             </div>
         </div>
@@ -41,7 +41,7 @@
     <div class="col-xl-2">
         <div class="card card-custom bgi-no-repeat gutter-b" style="background-position: right top; background-size: 30% auto; background-image: url({{ asset('metronic/media/svg/shapes/abstract-1.svg')  }})">
             <div class="card-body">
-                <span class="card-title font-weight-bolder text-dark-75 font-size-h3 mb-0 mt-0 d-block">14</span>
+                <span class="card-title font-weight-bolder text-dark-75 font-size-h3 mb-0 mt-0 d-block">{{ $customers }}</span>
                 <span class="font-weight-bold text-muted  font-size-sm">New Customer</span>
             </div>
         </div>
@@ -69,7 +69,7 @@
     <div class="col-xl-2">
         <div class="card card-custom bgi-no-repeat gutter-b" style="background-position: right top; background-size: 30% auto; background-image: url({{ asset('metronic/media/svg/shapes/abstract-1.svg')  }})">
             <div class="card-body">
-                <span class="card-title font-weight-bolder text-dark-75 font-size-h3 mb-0 mt-0 d-block">58</span>
+                <span class="card-title font-weight-bolder text-dark-75 font-size-h3 mb-0 mt-0 d-block">{{ $expiredProducts }}</span>
                 <span class="font-weight-bold text-muted  font-size-sm">Expired Product</span>
             </div>
         </div>
@@ -78,7 +78,7 @@
     <div class="col-xl-2">
         <div class="card card-custom bgi-no-repeat gutter-b" style="background-position: right top; background-size: 30% auto; background-image: url({{ asset('metronic/media/svg/shapes/abstract-1.svg')  }})">
             <div class="card-body">
-                <span class="card-title font-weight-bolder text-dark-75 font-size-h3 mb-0 mt-0 d-block">10</span>
+                <span class="card-title font-weight-bolder text-dark-75 font-size-h3 mb-0 mt-0 d-block">{{ $purchaseRequests }}</span>
                 <span class="font-weight-bold text-muted  font-size-sm">Purchase Request</span>
             </div>
         </div>
@@ -87,7 +87,7 @@
     <div class="col-xl-2">
         <div class="card card-custom bgi-no-repeat gutter-b" style="background-position: right top; background-size: 30% auto; background-image: url({{ asset('metronic/media/svg/shapes/abstract-1.svg')  }})">
             <div class="card-body">
-                <span class="card-title font-weight-bolder text-dark-75 font-size-h3 mb-0 mt-0 d-block">5</span>
+                <span class="card-title font-weight-bolder text-dark-75 font-size-h3 mb-0 mt-0 d-block">{{ $purchaseOrders }}</span>
                 <span class="font-weight-bold text-muted  font-size-sm">Purchase Order</span>
             </div>
         </div>
