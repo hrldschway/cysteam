@@ -30,6 +30,11 @@ class PurchaseOrder extends Model
         'supplier_id',
     ];
 
+    protected $dates = [
+        'due_date_at',
+        'expected_delivery_at',
+    ];
+
     protected $appends = [
         'total_amount',
     ];

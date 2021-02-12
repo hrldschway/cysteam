@@ -9,7 +9,7 @@
             <div class="card-header">Add Item</div>
 
             <div class="card-body">
-                <form method="POST" action="{{ route('items.store', ['from' => request()->from]) }}">
+                <form method="POST" action="{{ route('items.store', ['from' => request()->from, 'warehouseId' => request()->warehouseId]) }}">
                     @csrf
                     @include('item._form')
 

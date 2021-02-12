@@ -45,7 +45,10 @@ class WarehouseController extends Controller
         $warehouse->save();
 
         if($request->from) {
-            return redirect($request->from)->with(['active' => $warehouse->id, 'status' => 'Warehouse was added!']);
+            return redirect($request->from . 
+                ($request->itemId ? '?itemId='. $request->itemId . '&' : '?')
+                . 'warehouseId=' . $warehouse->id)
+            ->with(['status' => 'Warehouse was added!']);
         }
 
         return redirect()->route('warehouses.index')->withStatus('Warehouse was added!');

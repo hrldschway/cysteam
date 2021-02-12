@@ -64,13 +64,13 @@ class DebtController extends Controller
         $debt->save();
 
         $collection = new Collection;
-        $collection->create([
-            'customer_id' => $debt->customer_id,
-            'collect_id' => $debt->id,
-            'collect_type' => get_class($debt)
-        ]);
+        $collection->customer_id = $debt->customer_id;
+        $collection->collect_id = $debt->id;
+        $collection->collect_type = get_class($debt);
+        $collection->due_date_at = $debt->due_date_at;
+        $collection->save();
         
         // Todo: rediect to collection receipt
-        return redirect()->route('collections.index')->withStatus("Debt was added!");
+        return redirect()->route('collections.transaction', $customer->id)->withStatus("Debt was added!");
     }
 }
