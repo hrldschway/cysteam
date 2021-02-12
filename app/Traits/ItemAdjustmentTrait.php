@@ -3,6 +3,7 @@
 namespace App\Traits;
 
 use App\Enums\CartItemState;
+use App\Models\Refund;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\Rule;
@@ -28,13 +29,25 @@ trait ItemAdjustmentTrait {
         $totalReturnItemQuantity = $request->adjust_quantity;
 
         foreach($inventories as $index => $inventory) {
+            $refundAmount = 0;
             if($inventory->pivot->quantity >= $totalReturnItemQuantity) {
                 $inventory->quantity += $totalReturnItemQuantity;
+
                 if($inventory->pivot->quantity - $totalReturnItemQuantity > 0) {
                     $pivotQuantity = $inventory->pivot->quantity - $totalReturnItemQuantity;
                     $cartItem->quantity = $pivotQuantity;
                     $cartItem->save();
                     $cartItem->inventories()->updateExistingPivot($inventory->id, ['quantity' => $pivotQuantity]);
+
+                    $refundAmount += (($totalReturnItemQuantity * $inventory->item->price) - $cartItem->discount);
+                    
+                    if($request->state == 'Refund') {
+                        $refund = new Refund();
+                        $refund->cart_items_id = $cartItem->id;
+                        $refund->quantity = $cartItem->quantity;
+                        $refund->amount = $refundAmount;
+                        $refund->save();
+                    }
                 } else {
                     $cartItem->quantity = 0;
                     $cartItem->save();
