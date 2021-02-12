@@ -75,10 +75,12 @@ class ItemController extends Controller
         $item->save();
 
         if($request->from) {
-            return redirect($request->from . 
-                ($request->warehouseId ? '?itemId='. $item->id . '&' : '?')
-                . 'warehouseId=' . request()->warehouseId)
-            ->with(['status' => 'Warehouse was added!']);
+            $appendedRequest = '';
+            if($request->warehouseId) {
+                $appendedRequest .=  '&warehouseId=' . $request->warehouseId;
+            }
+            return redirect($request->from . '?itemId='. $item->id . $appendedRequest)
+                ->with(['status' => 'Item was added!']);
         };
 
         return redirect()->route('items.index')->withStatus('Item was added!');
