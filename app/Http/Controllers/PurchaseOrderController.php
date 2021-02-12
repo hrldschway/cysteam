@@ -26,7 +26,9 @@ class PurchaseOrderController extends Controller
      */
     public function index(Request $request, $state = 'All')
     {
-        $totalDuePurchaseOrder = PurchaseOrder::where('due_date_at', '>=', Carbon::now())->where('is_paid', false)->count();
+        $totalDuePurchaseOrder = PurchaseOrder::where('due_date_at', '>=', Carbon::today()->toString())->where('is_paid', false)->count();
+
+        $deliveryToday = PurchaseOrder::where('expected_delivery_at', Carbon::today())->where('is_paid', false)->count();
 
         $totalPaidPurchaseOrder = PurchaseOrder::where('is_paid', true)->count();
 
@@ -38,7 +40,7 @@ class PurchaseOrderController extends Controller
 
         $purchaseOrders->appends(['searchPurchaseOrder' => $request->get('searchPurchaseOrder')]);
 
-        return view('purchase_orders.index', compact('purchaseOrders', 'state', 'totalDuePurchaseOrder', 'totalPaidPurchaseOrder', 'totalPendingPurchaseOrder'));
+        return view('purchase_orders.index', compact('purchaseOrders', 'state', 'totalDuePurchaseOrder', 'totalPaidPurchaseOrder', 'totalPendingPurchaseOrder', 'deliveryToday'));
     }
 
     public function edit(PurchaseOrder $purchaseOrder)
@@ -119,7 +121,7 @@ class PurchaseOrderController extends Controller
     public function dues(Request $request)
     {
         $purchaseOrders = PurchaseOrder::purchaseOrders('All', $request->get('searchPurchaseOrder'))
-                            ->where('due_date_at', '>=', Carbon::now())->where('is_paid', false)
+                            ->where('due_date_at', '>=', Carbon::now()->toString())->where('is_paid', false)
                             ->latest()->orderBy('state')->paginate(15);
 
         $purchaseOrders->appends(['searchPurchaseOrder' => $request->get('searchPurchaseOrder')]);
@@ -146,6 +148,17 @@ class PurchaseOrderController extends Controller
         $purchaseOrders->appends(['searchPurchaseOrder' => $request->get('searchPurchaseOrder')]);
 
         return view('purchase_orders.dashboard.pending', compact('purchaseOrders'));
+    }
+
+    public function delivery(Request $request)
+    {
+        $purchaseOrders = PurchaseOrder::purchaseOrders('All', $request->get('searchPurchaseOrder'))
+                            ->where('expected_delivery_at', Carbon::today())->where('is_paid', false)
+                            ->latest()->orderBy('state')->paginate(15);
+
+        $purchaseOrders->appends(['searchPurchaseOrder' => $request->get('searchPurchaseOrder')]);
+
+        return view('purchase_orders.dashboard.dues', compact('purchaseOrders'));
     }
 
 }
