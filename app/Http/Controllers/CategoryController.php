@@ -26,11 +26,20 @@ class CategoryController extends Controller
     public function store(CategoryRequest $request)
     {
         $category = new Category($request->validated());
+
         $category->save();
 
         if($request->from) {
-            return redirect($request->from)->with(['categoryId' => $category->id, 'status' => 'Category was added!']);
-        }
+            $appendedRequest = '';
+            if($request->sectionId) {
+                $appendedRequest .=  '&sectionId=' . $request->sectionId;
+            }
+            if($request->brandId) {
+                $appendedRequest .='&brandId=' . $request->brandId;
+            }
+            return redirect($request->from . '?categoryId='. $category->id . $appendedRequest)
+                ->with(['status' => 'Category was added!']);
+        };
 
         return redirect()->route('categories.show', $category->id)->withStatus('Category was added!');
     }

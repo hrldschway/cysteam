@@ -9,7 +9,7 @@
             <div class="card-header">Add Category</div>
 
             <div class="card-body">
-                <form method="POST" action="{{ route('categories.store', ['from' => request()->from]) }}">
+                <form method="POST" action="{{ route('categories.store', ['from' => request()->from, 'sectionId' => request()->sectionId, 'brandId' => request()->brandId]) }}">
                     @csrf
                     @include('category._form')
 

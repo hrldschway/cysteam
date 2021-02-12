@@ -53,9 +53,11 @@ class ItemController extends Controller
 
         $sections = Section::all('id', 'name');
 
+        $brands = Brand::all('id', 'name');
+
         $unitOfMeasurements = UnitOfMeasurement::getValues();
         
-        return view('item.create', compact('costingMethods', 'brands', 'categories', 'sections', 'unitOfMeasurements'));
+        return view('item.create', compact('costingMethods', 'brands', 'categories', 'sections', 'brands', 'unitOfMeasurements'));
     }
 
     /**
@@ -73,10 +75,12 @@ class ItemController extends Controller
         $item->save();
 
         if($request->from) {
-            return redirect($request->from . 
-                ($request->warehouseId ? '?itemId='. $item->id . '&' : '?')
-                . 'warehouseId=' . request()->warehouseId)
-            ->with(['status' => 'Warehouse was added!']);
+            $appendedRequest = '';
+            if($request->warehouseId) {
+                $appendedRequest .=  '&warehouseId=' . $request->warehouseId;
+            }
+            return redirect($request->from . '?itemId='. $item->id . $appendedRequest)
+                ->with(['status' => 'Item was added!']);
         };
 
         return redirect()->route('items.index')->withStatus('Item was added!');
@@ -125,9 +129,11 @@ class ItemController extends Controller
 
         $sections = Section::all('id', 'name');
 
+        $brands = Brand::all('id', 'name');
+
         $unitOfMeasurements = UnitOfMeasurement::getValues();
 
-        return view('item.edit', compact('item', 'costingMethods', 'brands', 'categories', 'sections', 'unitOfMeasurements'));
+        return view('item.edit', compact('item', 'costingMethods', 'brands', 'categories', 'sections', 'brands', 'unitOfMeasurements'));
     }
 
     /**

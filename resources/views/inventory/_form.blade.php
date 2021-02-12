@@ -23,7 +23,8 @@
             @enderror
         </div>
 
-        <a href="{{ route('items.create', ['from' => url()->current(), 'warehouseId' => request()->warehouseId]) }}" class="btn-sm btn-light font-weight-bolder">
+        <a href="{{ route('items.create', ['from' => url()->current(), 
+            'warehouseId' => isset($inventory) && $inventory->warehouse_id ? $inventory->warehouse_id : request()->warehouseId]) }}" class="btn-sm btn-light font-weight-bolder">
             <i class="icon-xl la la-plus"></i>
         </a>
     @elseif(request()->itemId && App\Models\Item::where('id', request()->itemId)->exists())
@@ -104,6 +105,7 @@
         || request()->route()->getName() == 'inventories.edit' && !$inventory->warehouse)
         <div class="col-md-6">
             <select name="warehouse_id" class="form-control @error('warehouse_id') is-invalid @enderror" id="warehouse_id">
+                <option value=""></option>
                 @foreach($warehouses as $warehouse)
                     <option value="{{ $warehouse->id }}" 
                         @if((isset($inventory->warehouse) && $inventory->warehouse->id == $warehouse->id) 
@@ -123,7 +125,8 @@
             @enderror
         </div>
 
-        <a href="{{ route('warehouses.create', ['from' => url()->current(), 'itemId' => request()->itemId]) }}" class="btn-sm btn-light font-weight-bolder">
+        <a href="{{ route('warehouses.create', ['from' => url()->current(), 
+            'itemId' => isset($inventory) && $inventory->item_id ? $inventory->item_id : request()->itemId]) }}" class="btn-sm btn-light font-weight-bolder">
             <i class="icon-xl la la-plus"></i>
         </a>
     @elseif(request()->warehouseId && App\Models\Warehouse::where('id', request()->warehouseId)->exists())

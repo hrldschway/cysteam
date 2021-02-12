@@ -39,11 +39,20 @@ class SectionController extends Controller
     public function store(SectionRequest $request)
     {
         $section = new Section($request->validated());
+
         $section->save();
 
         if($request->from) {
-            return redirect($request->from)->with(['sectionId' => $section->id, 'status' => 'Section was created.']);
-        }
+            $appendedRequest = '';
+            if($request->categoryId) {
+                $appendedRequest .=  '&categoryId=' . $request->categoryId;
+            }
+            if($request->brandId) {
+                $appendedRequest .='&brandId=' . $request->brandId;
+            }
+            return redirect($request->from . '?sectionId='. $section->id . $appendedRequest)
+                ->with(['status' => 'Section was added!']);
+        };
 
         return redirect()->route('sections.index')->withStatus('Section was created.');
     }

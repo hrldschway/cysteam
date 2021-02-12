@@ -1,69 +1,21 @@
-{{-- Category --}}
-<div class="form-group row">
-    <label for="category_id" class="col-md-4 col-form-label text-md-right">Category:</label>
-
-    <div class="col-md-6 d-inline">
-        <select name="category_id" class="form-control jquery-select2-customer" id="category_id" data-placeholder="Select a category.">
-            <option value="" name="category_id">No Selected Category</option>
-            @forelse ($categories as $category)
-                <option value="{{ $category->id }}" {{ isset($item) && $item->category_id == $category->id ? 'selected' : null }} @if(session('categoryId') && session('categoryId') == $category->id) selected @endif>
-                    {{ ucwords($category->name) }}
-                </option>
-            @endforeach
-        </select>
-
-        @error('category_id')
-            <span class="invalid-feedback" role="alert">
-                <strong>{{ $message }}</strong>
-            </span>
-        @enderror
-    </div>
-
-    <a href="{{ route('categories.create', ['from' => url()->current()]) }}" class="btn-sm btn-light font-weight-bolder">
-        <i class="icon-xl la la-plus"></i>
-    </a>
-</div>
-{{-- Category --}}
-
-{{-- Section --}}
-<div class="form-group row">
-    <label for="section_id" class="col-md-4 col-form-label text-md-right">Section:</label>
-
-    <div class="col-md-6 d-inline">
-        <select name="section_id" class="form-control jquery-select2-customer" id="section_id" data-placeholder="Select a section.">
-            <option value="" name="section_id">No Selected Section</option>
-            @forelse ($sections as $section)
-                <option value="{{ $section->id }}" {{ isset($item) && $item->section_id == $section->id ? 'selected' : null }} @if(session('sectionId') && session('sectionId') == $section->id) selected @endif>
-                    {{ ucwords($section->name) }}
-                </option>
-            @endforeach
-        </select>
-
-        @error('section_id')
-            <span class="invalid-feedback" role="alert">
-                <strong>{{ $message }}</strong>
-            </span>
-        @enderror
-    </div>
-
-    <a href="{{ route('sections.create', ['from' => url()->current()]) }}" class="btn-sm btn-light font-weight-bolder">
-        <i class="icon-xl la la-plus"></i>
-    </a>
-</div>
-{{-- Section --}}
-
 {{-- Name --}}
 <div class="form-group row">
     <label for="name" class="col-md-4 col-form-label text-md-right">Name:</label>
-
     <div class="col-md-6">
-        <input id="name" type="text" class="form-control @error('name') is-invalid @enderror" name="name" value="{{ old('name', $item->name ?? null) }}" placeholder="Name" required autofocus>
+        @if(request()->route()->getName() == 'items.create')
+            <input id="name" type="text" class="form-control @error('name') is-invalid @enderror" name="name" value="{{ old('name', $item->name ?? null) }}" placeholder="Name" required autofocus>
 
-        @error('name')
-            <span class="invalid-feedback mr-2" role="alert">
-                <strong>{{ $message }}</strong>
-            </span>
-        @enderror
+            @error('name')
+                <span class="invalid-feedback mr-2" role="alert">
+                    <strong>{{ $message }}</strong>
+                </span>
+            @enderror
+        @else
+            <div class="input-group">
+                <div class="input-group-text form-control">{{ $item->name }}</div>
+                <input type="hidden" name="name" value="{{ $item->name }}">
+            </div>
+        @endif
     </div>
 </div>
 {{-- Name --}}
@@ -125,7 +77,8 @@
     <label for="unit_of_measurement" class="col-md-4 col-form-label text-md-right">Unit Of Measurement:</label>
 
     <div class="col-md-6">
-        <select name="unit_of_measurement" class="form-control" id="unit_of_measurement">
+        <select name="unit_of_measurement" class="form-control @error('unit_of_measurement') is-invalid @enderror" id="unit_of_measurement">
+            <option val=""></option>
             @foreach ($unitOfMeasurements as $unitOfMeasurement)
                 <option value="{{ $unitOfMeasurement }}" {{ (isset($item) && $item->unit_of_measurement == $unitOfMeasurement ? 'selected' : null) }}>{{ str_replace('_', ' ', App\Enums\UnitOfMeasurement::getKey($unitOfMeasurement)) }} - ({{ ucwords($unitOfMeasurement) }})</option>
             @endforeach
@@ -140,20 +93,137 @@
 </div>
 {{-- Unit Of Measurement --}}
 
+{{-- Category --}}
+<div class="form-group row">
+    <label for="category_id" class="col-md-4 col-form-label text-md-right">Category:</label>
+
+    <div class="col-md-6 d-inline">
+        <select name="category_id" class="form-control @error('category_id') is-invalid @enderror" id="category_id" data-placeholder="Select a category.">
+            <option val=""></option>
+            @foreach ($categories as $category)
+                <option value="{{ $category->id }}" 
+                    @if((isset($item) && $item->category_id == $category->id) 
+                        || (request()->categoryId == $category->id))
+                        selected="selected"
+                    @endif>
+                    {{ ucwords($category->name) }}
+                </option>
+            @endforeach
+        </select>
+
+        @error('category_id')
+            <span class="invalid-feedback" role="alert">
+                <strong>{{ $message }}</strong>
+            </span>
+        @enderror
+    </div>
+
+    <a href="{{ route('categories.create', ['from' => url()->current(), 
+        'sectionId' => isset($item) && $item->section_id ? $item->section_id : request()->sectionId, 
+        'brandId' => isset($item) && $item->brand_id ? $item->brand_id : request()->brandId
+        ]) }}" class="btn-sm btn-light font-weight-bolder">
+        <i class="icon-xl la la-plus"></i>
+    </a>
+</div>
+{{-- Category --}}
+
+{{-- Section --}}
+<div class="form-group row">
+    <label for="section_id" class="col-md-4 col-form-label text-md-right">Section:</label>
+
+    <div class="col-md-6 d-inline">
+        <select name="section_id" class="form-control @error('section_id') is-invalid @enderror" id="section_id" data-placeholder="Select a section.">
+            <option val=""></option>
+            @foreach ($sections as $section)
+                <option value="{{ $section->id }}"
+                    @if((isset($item) && $item->section_id == $section->id)
+                    || (request()->sectionId && request()->sectionId == $section->id))
+                    selected="selected" 
+                    @endif>
+                    {{ ucwords($section->name) }}
+                </option>
+            @endforeach
+        </select>
+
+        @error('section_id')
+            <span class="invalid-feedback" role="alert">
+                <strong>{{ $message }}</strong>
+            </span>
+        @enderror
+    </div>
+
+    <a href="{{ route('sections.create', ['from' => url()->current(), 
+        'categoryId' => isset($item) && $item->category_id ? $item->category_id : request()->categoryId, 
+        'brandId' => isset($item) && $item->brand_id ? $item->brand_id : request()->brandId]) }}" class="btn-sm btn-light font-weight-bolder">
+        <i class="icon-xl la la-plus"></i>
+    </a>
+</div>
+{{-- Section --}}
+
+{{-- Brand --}}
+<div class="form-group row">
+    <label for="brand_id" class="col-md-4 col-form-label text-md-right">Brand:</label>
+
+    <div class="col-md-6 d-inline">
+        <select name="brand_id" class="form-control @error('brand_id') is-invalid @enderror" id="brand_id">
+            <option val=""></option>
+            @foreach ($brands as $brand)
+                <option value="{{ $brand->id }}" 
+                    @if((isset($item) && $item->brand_id == $brand->id)
+                    || (request()->brandId && request()->brandId == $brand->id))
+                    selected="selected"
+                    @endif>
+                    {{ ucwords($brand->name) }}
+                </option>
+            @endforeach
+        </select>
+
+        @error('brand_id')
+            <span class="invalid-feedback" role="alert">
+                <strong>{{ $message }}</strong>
+            </span>
+        @enderror
+    </div>
+
+    <a href="{{ route('brands.create', ['from' => url()->current(), 
+        'sectionId' => isset($item) && $item->section_id ? $item->section_id : request()->sectionId, 
+        'categoryId' => isset($item) && $item->category_id ? $item->category_id : request()->categoryId]) }}" class="btn-sm btn-light font-weight-bolder">
+        <i class="icon-xl la la-plus"></i>
+    </a>
+</div>
+{{-- Brand --}}
+
 @push('scripts')
     <script>
         $(document).ready(function() {
             $('#unit_of_measurement').select2({
+                'val': null,
                 placeholder: 'Select a unit of measurement.',
                 width: 'resolve',
                 allowClear: true,
                 dropdownAutoWidth: true,
             });
-        });
 
-        $('#item').on("select2:select", function (e) {
-            let item = $('#item').select2().val();
-            fetch_data(item);
+            $('#category_id').select2({
+                placeholder: 'Select a category.',
+                width: 'resolve',
+                allowClear: true,
+                dropdownAutoWidth: true,
+            });
+            
+            $('#section_id').select2({
+                placeholder: 'Select a section.',
+                width: 'resolve',
+                allowClear: true,
+                dropdownAutoWidth: true,
+            });
+            
+            $('#brand_id').select2({
+                placeholder: 'Select a brand.',
+                width: 'resolve',
+                allowClear: true,
+                dropdownAutoWidth: true,
+            });
         });
     </script>
 @endpush
