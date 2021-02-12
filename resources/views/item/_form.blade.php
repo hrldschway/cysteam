@@ -78,6 +78,7 @@
 
     <div class="col-md-6">
         <select name="unit_of_measurement" class="form-control @error('unit_of_measurement') is-invalid @enderror" id="unit_of_measurement">
+            <option val=""></option>
             @foreach ($unitOfMeasurements as $unitOfMeasurement)
                 <option value="{{ $unitOfMeasurement }}" {{ (isset($item) && $item->unit_of_measurement == $unitOfMeasurement ? 'selected' : null) }}>{{ str_replace('_', ' ', App\Enums\UnitOfMeasurement::getKey($unitOfMeasurement)) }} - ({{ ucwords($unitOfMeasurement) }})</option>
             @endforeach
@@ -98,9 +99,10 @@
 
     <div class="col-md-6 d-inline">
         <select name="category_id" class="form-control @error('category_id') is-invalid @enderror" id="category_id" data-placeholder="Select a category.">
-            @forelse ($categories as $category)
+            <option val=""></option>
+            @foreach ($categories as $category)
                 <option value="{{ $category->id }}" 
-                    @if(($item && $item->category_id == $category->id) 
+                    @if((isset($item) && $item->category_id == $category->id) 
                         || (request()->categoryId == $category->id))
                         selected="selected"
                     @endif>
@@ -117,8 +119,8 @@
     </div>
 
     <a href="{{ route('categories.create', ['from' => url()->current(), 
-        'sectionId' => $item && $item->section_id ? $item->section_id : request()->sectionId, 
-        'brandId' => $item && $item->brand_id ? $item->brand_id : request()->brandId
+        'sectionId' => isset($item) && $item->section_id ? $item->section_id : request()->sectionId, 
+        'brandId' => isset($item) && $item->brand_id ? $item->brand_id : request()->brandId
         ]) }}" class="btn-sm btn-light font-weight-bolder">
         <i class="icon-xl la la-plus"></i>
     </a>
@@ -131,9 +133,10 @@
 
     <div class="col-md-6 d-inline">
         <select name="section_id" class="form-control @error('section_id') is-invalid @enderror" id="section_id" data-placeholder="Select a section.">
-            @forelse ($sections as $section)
+            <option val=""></option>
+            @foreach ($sections as $section)
                 <option value="{{ $section->id }}"
-                    @if(($item && $item->section_id == $section->id)
+                    @if((isset($item) && $item->section_id == $section->id)
                     || (request()->sectionId && request()->sectionId == $section->id))
                     selected="selected" 
                     @endif>
@@ -150,8 +153,8 @@
     </div>
 
     <a href="{{ route('sections.create', ['from' => url()->current(), 
-        'categoryId' => $item && $item->category_id ? $item->category_id : request()->categoryId, 
-        'brandId' => $item && $item->brand_id ? $item->brand_id : request()->brandId]) }}" class="btn-sm btn-light font-weight-bolder">
+        'categoryId' => isset($item) && $item->category_id ? $item->category_id : request()->categoryId, 
+        'brandId' => isset($item) && $item->brand_id ? $item->brand_id : request()->brandId]) }}" class="btn-sm btn-light font-weight-bolder">
         <i class="icon-xl la la-plus"></i>
     </a>
 </div>
@@ -163,10 +166,11 @@
 
     <div class="col-md-6 d-inline">
         <select name="brand_id" class="form-control @error('brand_id') is-invalid @enderror" id="brand_id">
-            @forelse ($brands as $brand)
+            <option val=""></option>
+            @foreach ($brands as $brand)
                 <option value="{{ $brand->id }}" 
-                    @if(($item && $item->brand_id == $brand->id)
-                    || (request()->brandId && request()->brand_id == $brand->id))
+                    @if((isset($item) && $item->brand_id == $brand->id)
+                    || (request()->brandId && request()->brandId == $brand->id))
                     selected="selected"
                     @endif>
                     {{ ucwords($brand->name) }}
@@ -182,8 +186,8 @@
     </div>
 
     <a href="{{ route('brands.create', ['from' => url()->current(), 
-        'sectionId' => $item && $item->section_id ? $item->section_id : request()->sectionId, 
-        'categoryId' => $item && $item->category_id ? $item->category_id : request()->categoryId]) }}" class="btn-sm btn-light font-weight-bolder">
+        'sectionId' => isset($item) && $item->section_id ? $item->section_id : request()->sectionId, 
+        'categoryId' => isset($item) && $item->category_id ? $item->category_id : request()->categoryId]) }}" class="btn-sm btn-light font-weight-bolder">
         <i class="icon-xl la la-plus"></i>
     </a>
 </div>
@@ -193,6 +197,7 @@
     <script>
         $(document).ready(function() {
             $('#unit_of_measurement').select2({
+                'val': null,
                 placeholder: 'Select a unit of measurement.',
                 width: 'resolve',
                 allowClear: true,
