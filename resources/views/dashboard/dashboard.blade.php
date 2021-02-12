@@ -8,7 +8,7 @@
         <div class="d-flex align-items-center flex-wrap mr-2">
 
             <!--begin::Page Title-->
-            <h5 class="text-dark font-weight-bold mt-2 mb-2 mr-5">Dashboard</h5>
+            <h5 class="text-dark font-weight-bold mt-2 mb-2 mr-5">Sales Performance Dashboard</h5>
             <!--end::Page Title-->
         </div>
         <!--end::Info-->
@@ -20,6 +20,12 @@
 @endsection
 
 @section('content')
+
+<div class="row">
+    <div class="col-xl-12">
+        @include('dashboard.todays_statistic')
+    </div>
+</div>
 
 <!--begin::Row-->
 <div class="row">
@@ -45,7 +51,6 @@
         </div>
     </div>
 </div>
-
 <div class="row">
     <div class="col-xl-6">
         @include('dashboard.top_selling')
