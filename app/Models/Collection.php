@@ -21,6 +21,10 @@ class Collection extends Model
         'is_paid'
     ];
 
+    protected $dates = [
+        'due_date_at',
+    ];
+
     /**
      * Get the customer that owns the collection.
      *
