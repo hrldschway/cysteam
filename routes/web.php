@@ -124,7 +124,7 @@ Route::group(['middleware' => ['auth']], function () {
 
         Route::put('items/{item}', [ItemController::class, 'update'])->middleware('can:update,item')->name('update');
 
-        Route::delete('items/{item}', [ItemController::class, 'destroy'])->middleware('can:update,item')->name('destroy');
+        Route::delete('items/{item}', [ItemController::class, 'destroy'])->middleware('can:forceDelete,item')->name('destroy');
         Route::delete('items/{item}/label/{label}/detach', [ItemController::class, 'detachLabel'])->middleware('can:update,item')->name('detachLabel');
         Route::delete('items/{item}/supplier/{supplier}/detach', [ItemController::class, 'detachSupplier'])->middleware('can:update,item')->name('detachSupplier');
         Route::delete('items/{item}/manufacturer/{manufacturer}/detach', [ItemController::class, 'detachManufacturer'])->middleware('can:update,item')->name('detachManufacturer');
