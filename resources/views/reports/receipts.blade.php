@@ -123,7 +123,6 @@
                                 <th>Customer</th>
                                 <th>Total Sales</th>
                                 <th>Payment Type</th>
-                                <th>Paid</th>
                                 <th></th>
                                 <th></th>
                             </tr>
@@ -142,13 +141,6 @@
                                 </td>
                                 <td>@money($cart->total_sales ?? 0, 'PHP')</td>
                                 <td>{{ $cart->payment_type }}</td>
-                                <td>
-                                    @if($cart->is_paid == 0)
-                                        <i class="la la-times icon-lg text-danger"></i>
-                                    @else
-                                        <i class="la la-check icon-lg text-success"></i>
-                                    @endif
-                                </td>
                                 <td nowrap="">
                                     <a href="{{ route('reports.receiptDetail', $cart->id) }}" class="btn btn-sm btn-clean btn-icon" title="Edit details">
                                         <i class="la la-eye"></i>
