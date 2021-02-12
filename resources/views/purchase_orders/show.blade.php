@@ -259,6 +259,7 @@
                             @foreach($purchaseOrderItems as $purchaseOrderItem)
                                 <tr>
                                     <td>
+                                        @if($purchaseOrderItem->item)
                                         <div class="d-flex align-items-center">
                                             <div class="symbol symbol-50 symbol-light-success">
                                                 <div class="symbol-label font-size-h5">
@@ -274,6 +275,7 @@
                                                 </span>
                                             </div>
                                         </div>
+                                        @endif
                                     </td>
                                     <td>{{ $purchaseOrderItem->quantity }}</td>
                                     <td>@money($purchaseOrderItem->price ?? 0, 'PHP')</td>
