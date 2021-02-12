@@ -97,19 +97,13 @@
                                                 <td>
                                                     @if ($collection->collect_type == 'App\Models\Cart')
                                                         @money($collection->collect->total_sales ?? 0, 'PHP')
-                                                    @else
+                                                    @elseif ($collection->collect_type == 'App\Models\Debt')
                                                         @money($collection->collect->amount_due ?? 0, 'PHP')
                                                     @endif
                                                 </td>
 
                                                 <td>
-                                                        @if (Carbon\Carbon::parse($collection->due_date_at)->diffInDays(Carbon\Carbon::now()) < 7)
-                                                            {{ number_format(Carbon\Carbon::parse($collection->due_date_at)->diffInDays(Carbon\Carbon::now())) }} days
-                                                        @elseif (Carbon\Carbon::parse($collection->due_date_at)->diffInDays(Carbon\Carbon::now()) < 31)
-                                                            {{ number_format(Carbon\Carbon::parse($collection->due_date_at)->diffInWeeks(Carbon\Carbon::now())) }} weeks
-                                                        @elseif (Carbon\Carbon::parse($collection->due_date_at)->diffInDays(Carbon\Carbon::now()) < 365)
-                                                            {{ number_format(Carbon\Carbon::parse($collection->due_date_at)->diffInMonths(Carbon\Carbon::now())) }} months
-                                                        @endif 
+                                                        {{ $collection->due_date_at->diffForHumans()  }}
                                                 </td>
 
                                                 <td>

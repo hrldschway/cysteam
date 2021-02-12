@@ -26,21 +26,6 @@
     </div>
     {{-- Total Outstanding Balance --}}
 
-    {{-- <div class="col-xl-3">
-        <div class="card card-custom bgi-no-repeat card-stretch gutter-b"
-            style="background-position: right top; background-size: 30% auto; background-image: url({{ asset('metronic/media/svg/shapes/abstract-1.svg') }})">
-            <div class="card-body">
-                <i class="flaticon2-analytics-2 text-success"></i>
-                <span class="card-title font-weight-bolder text-dark-75 font-size-h2 mb-0 mt-6 d-block">
-                    @money($customers->sum('total_collection') ?? 0, 'PHP')
-                </span>
-                <span class="font-weight-bold text-muted font-size-sm">
-                    Total Collection
-                </span>
-            </div>
-        </div>
-    </div> --}}
-
     {{-- Customers --}}
     <div class="col-xl-4">
         <!--begin::Stats Widget 29-->
@@ -135,8 +120,8 @@
                                             @money($customer->last_payment_transaction['amount'] ?? 0, 'PHP')
                                         </td>
 
-                                        <td>
-                                            {{ $customer->last_payment_transaction['created_at'] ?? "" }}
+                                        <td title="{{ $customer->last_payment_transaction['created_at'] ?? "" }}">
+                                            {{ isset($customer->last_payment_transaction['created_at']) ? Carbon\Carbon::parse($customer->last_payment_transaction['created_at'])->diffForHumans() : "" }}
                                         </td>
 
                                         <td>

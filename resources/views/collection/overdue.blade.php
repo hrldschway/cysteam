@@ -68,13 +68,7 @@
                                         </td>
 
                                         <td>
-                                            @if (Carbon\Carbon::parse($collection->due_date_at)->diffInDays(Carbon\Carbon::now()) < 7)
-                                                {{ number_format(Carbon\Carbon::parse($collection->due_date_at)->diffInDays(Carbon\Carbon::now())) }} days ago
-                                            @elseif (Carbon\Carbon::parse($collection->due_date_at)->diffInDays(Carbon\Carbon::now()) < 31)
-                                                {{ number_format(Carbon\Carbon::parse($collection->due_date_at)->diffInWeeks(Carbon\Carbon::now())) }} weeks ago
-                                            @elseif (Carbon\Carbon::parse($collection->due_date_at)->diffInDays(Carbon\Carbon::now()) < 365)
-                                                {{ number_format(Carbon\Carbon::parse($collection->due_date_at)->diffInMonths(Carbon\Carbon::now())) }} months ago
-                                            @endif 
+                                            {{ $collection->due_date_at->diffForHumans()  }}
                                         </td>
 
                                         <td>

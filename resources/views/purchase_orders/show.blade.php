@@ -70,53 +70,13 @@
 
                                     <tr>
                                         <td style="width: 25%;">
-                                            <span class="text-muted"> Created at</span>
-                                        </td>
-                                        <td>
-                                            {{ $purchaseOrder->created_at }}
-                                        </td>
-                                    </tr>
-
-                                    <tr>
-                                        <td style="width: 25%;">
-                                            <span class="text-muted"> Updated at</span>
-                                        </td>
-                                        <td>
-                                            {{ $purchaseOrder->updated_at }}
-                                        </td>
-                                    </tr>
-
-                                    <tr>
-                                        <td style="width: 25%;">
                                             <span class="text-muted"> State</span>
                                         </td>
                                         <td>
                                             {{ $purchaseOrder->state }}
                                         </td>
                                     </tr>
-
-                                    @isset($purchaseOrder->purchaseRequest)
-                                        <tr>
-                                            <td style="width: 25%;">
-                                                <span class="text-muted"> Purchase Request</span>
-                                            </td>
-                                            <td>
-                                                <a href="{{ route('purchaseRequests.show', $purchaseOrder->purchaseRequest->id) }}">{{ $purchaseOrder->purchaseRequest->name }}</a>
-                                            </td>
-                                        </tr>
-                                    @endisset
-
-                                    @isset($purchaseOrder->supplier)
-                                        <tr>
-                                            <td style="width: 25%;">
-                                                <span class="text-muted"> Supplier</span>
-                                            </td>
-                                            <td>
-                                                <a href="{{ route('suppliers.show', $purchaseOrder->supplier->id) }}">{{ $purchaseOrder->supplier->name }}</a>
-                                            </td>
-                                        </tr>
-                                    @endisset
-
+                                    
                                     <tr>
                                         <td style="width: 25%;">
                                             <span class="text-muted"> Terms</span>
@@ -154,40 +114,7 @@
                                             </td>
                                         </tr>
                                     @endif
-                                
-                                    @if($purchaseOrder->due_date_at)
-                                        <tr>
-                                            <td style="width: 25%;">
-                                                <span class="text-muted"> Due Date</span>
-                                            </td>
-                                            <td>
-                                                {{ date('F j, Y', strtotime($purchaseOrder->due_date_at)) }}
-                                            </td>
-                                        </tr>
-                                    @endif
-                                
-                                    @if($purchaseOrder->payable)
-                                        <tr>
-                                            <td style="width: 25%;">
-                                                <span class="text-muted"> Account Type</span>
-                                            </td>
-                                            <td>
-                                                {{ $purchaseOrder->payable->account_type }}
-                                            </td>
-                                        </tr>
-                                    @endif
-                                
-                                    @if($purchaseOrder->expected_delivery_at)
-                                        <tr>
-                                            <td style="width: 25%;">
-                                                <span class="text-muted"> Expected Delivery Date</span>
-                                            </td>
-                                            <td>
-                                                {{ date('F j, Y', strtotime($purchaseOrder->expected_delivery_at)) }}
-                                            </td>
-                                        </tr>
-                                    @endif
-                                
+
                                     <tr>
                                         <td style="width: 25%;">
                                             <span class="text-muted"> Is Paid</i></span>
@@ -200,6 +127,79 @@
                                             @endif
                                         </td>
                                     </tr>
+
+                                    @if($purchaseOrder->due_date_at)
+                                    <tr>
+                                        <td style="width: 25%;">
+                                            <span class="text-muted"> Due Date</span>
+                                        </td>
+                                        <td>
+                                            {{ $purchaseOrder->due_date_at->diffForHumans() }}
+                                        </td>
+                                    </tr>
+                                    @endif
+
+                                    @if($purchaseOrder->expected_delivery_at)
+                                    <tr>
+                                        <td style="width: 25%;">
+                                            <span class="text-muted"> Expected Delivery Date</span>
+                                        </td>
+                                        <td>
+                                            {{ $purchaseOrder->expected_delivery_at->diffForHumans()  }}
+                                        </td>
+                                    </tr>
+                                    @endif
+
+                                    @isset($purchaseOrder->supplier)
+                                        <tr>
+                                            <td style="width: 25%;">
+                                                <span class="text-muted"> Supplier</span>
+                                            </td>
+                                            <td>
+                                                <a href="{{ route('suppliers.show', $purchaseOrder->supplier->id) }}">{{ $purchaseOrder->supplier->name }}</a>
+                                            </td>
+                                        </tr>
+                                    @endisset
+                                    
+                                    @isset($purchaseOrder->purchaseRequest)
+                                    <tr>
+                                        <td style="width: 25%;">
+                                            <span class="text-muted"> Purchase Request</span>
+                                        </td>
+                                        <td>
+                                            <a href="{{ route('purchaseRequests.show', $purchaseOrder->purchaseRequest->id) }}">{{ $purchaseOrder->purchaseRequest->name }}</a>
+                                        </td>
+                                    </tr>
+                                     @endisset
+                                
+                                    @if($purchaseOrder->payable)
+                                        <tr>
+                                            <td style="width: 25%;">
+                                                <span class="text-muted"> Account Type</span>
+                                            </td>
+                                            <td>
+                                                {{ $purchaseOrder->payable->account_type }}
+                                            </td>
+                                        </tr>
+                                    @endif
+
+                                    <tr>
+                                        <td style="width: 25%;">
+                                            <span class="text-muted"> Created at</span>
+                                        </td>
+                                        <td>
+                                            {{ $purchaseOrder->created_at }}
+                                        </td>
+                                    </tr>
+
+                                    <tr>
+                                        <td style="width: 25%;">
+                                            <span class="text-muted"> Updated at</span>
+                                        </td>
+                                        <td>
+                                            {{ $purchaseOrder->updated_at }}
+                                        </td>
+                                    </tr>   
                                 </tbody>
 
                             </table>
