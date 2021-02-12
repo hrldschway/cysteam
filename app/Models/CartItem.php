@@ -132,4 +132,9 @@ class CartItem extends Model
                 break;
         }
     }
+
+    public function refund()
+    {
+        return $this->belongsTo(Refund::class);
+    }
 }
