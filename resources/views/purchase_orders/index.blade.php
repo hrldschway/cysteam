@@ -38,6 +38,13 @@
                 <a href="{{ route('purchaseOrders.dues') }}" class="text-danger font-weight-bold font-size-h6">Due Purchase Orders</a>
             </div>
 
+            <div class="col bg-light-warning px-6 py-8 rounded-xl mr-7">
+                <div class="d-flex">
+                    <span class="text-warning font-weight-bolder font-size-h3 mt-3"><i class="fas fa-truck icon-2x text-warning mr-3"></i>{{ $deliveryToday }}</span>
+                </div>
+                <a href="{{ route('purchaseOrders.delivery') }}" class="text-warning font-weight-bold font-size-h6">Expected Delivery Today</a>
+            </div>
+
             <div class="col bg-light-success px-6 py-8 rounded-xl mr-7">
                 <div class="d-flex">
                     <span class="text-success font-weight-bolder font-size-h3 mt-3"><i class="far fa-calendar-check icon-2x text-success mr-3"></i>{{ $totalPaidPurchaseOrder }}</span>
