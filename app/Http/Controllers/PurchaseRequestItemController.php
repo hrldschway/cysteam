@@ -37,7 +37,7 @@ class PurchaseRequestItemController extends Controller
         
         $purchaseRequestItem = new PurchaseRequestItem($request->validated());
 
-        $purchaseRequestItem->price = $itemPrice->price * $request->quantity;
+        $purchaseRequestItem->price = $request->discounted_price * $request->quantity;
 
         $purchaseRequestItem->purchaseRequest()->associate($purchaseRequest)->save();
 
@@ -72,7 +72,7 @@ class PurchaseRequestItemController extends Controller
 
         $purchaseRequestItem = $purchaseRequestItem->fill($request->validated());
 
-        $purchaseRequestItem->price = $itemPrice->price * $request->quantity;
+        $purchaseRequestItem->price = $request->discounted_price * $request->quantity;
 
         $purchaseRequestItem->purchaseRequest()->associate($purchaseRequest)->save();
 

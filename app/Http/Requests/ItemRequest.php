@@ -3,6 +3,7 @@
 namespace App\Http\Requests;
 
 use App\Enums\CostingMethod;
+use App\Enums\UnitOfMeasurement;
 use BenSampo\Enum\Rules\EnumValue;
 use Illuminate\Foundation\Http\FormRequest;
 
@@ -25,6 +26,7 @@ class ItemRequest extends FormRequest
             'price' => ['bail', 'required', 'numeric'],
             'costing_method' => ['bail', 'required', new EnumValue(CostingMethod::class)],
             'reorder_point' => ['bail', 'nullable'],
+            'unit_of_measurement' => ['bail', 'nullable', new EnumValue(UnitOfMeasurement::class)],
         ];
     }
 }

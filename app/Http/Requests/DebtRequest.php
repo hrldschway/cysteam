@@ -26,7 +26,7 @@ class DebtRequest extends FormRequest
         return [
             'customer_id' => ['bail', 'required', 'exists:customers,id'],
             'amount_due' => ['bail', 'required', 'numeric'],
-            'due_date' => ['bail', 'required', 'date'],
+            'due_date_at' => ['bail', 'required', 'date'],
             'remarks' => ['nullable']
         ];
     }

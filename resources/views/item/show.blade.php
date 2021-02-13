@@ -93,6 +93,15 @@
                                 </td>
                             </tr>
 
+                            <tr>
+                                <td style="width: 25%;">
+                                    <span class="text-muted"> Unit Of Measurement</span>
+                                </td>
+                                <td>
+                                    {{ $item->unit_of_measurement }}
+                                </td>
+                            </tr>
+
                             @if($item->is_prescribed)
                                 <tr>
                                     <td style="width: 25%;">

@@ -22,15 +22,15 @@
             </form>
         @endif
 
-        @if($purchaseRequest->state == $purchaseRequestStates['IN_PROGRESS'] || $purchaseRequest->state ==
-        $purchaseRequestStates['REJECTED'])
-        <form action="{{ route('purchaseRequests.review', $purchaseRequest->id) }}" method="POST">
-            @csrf
+        @if(($purchaseRequest->state == $purchaseRequestStates['IN_PROGRESS'] || $purchaseRequest->state ==
+        $purchaseRequestStates['REJECTED']) && $purchaseRequest->purchaseRequestItems->isNotEmpty())
+            <form action="{{ route('purchaseRequests.review', $purchaseRequest->id) }}" method="POST">
+                @csrf
 
-            <button class="btn btn-success font-weight-bolder m-2 mr-5 float-right" type="submit">
-                <i class="icon-xl la la-check"></i> Ready for Review
-            </button>
-        </form>
+                <button class="btn btn-success font-weight-bolder m-2 mr-5 float-right" type="submit">
+                    <i class="icon-xl la la-check"></i> Ready for Review
+                </button>
+            </form>
         @endif
     </div>
 
@@ -192,11 +192,13 @@
                 Purchase Request Item
             </h3>
         </div>
-        <div class="card-toolbar">
-            <a href="{{ route('purchaseRequestItems.create', [$purchaseRequest->id]) }}" class="btn btn-primary font-weight-bolder">
-                <i class="icon-xl la la-plus" text-success mr-5></i> Add Item
-            </a>
-        </div>
+        @if($purchaseRequest->state == $purchaseRequestStates['IN_PROGRESS'] || $purchaseRequest->state == $purchaseRequestStates['REJECTED'])
+            <div class="card-toolbar">
+                <a href="{{ route('purchaseRequestItems.create', [$purchaseRequest->id]) }}" class="btn btn-primary font-weight-bolder">
+                    <i class="icon-xl la la-plus" text-success mr-5></i> Add Item
+                </a>
+            </div>
+        @endif
     </div>
 
     <div class="card-body">
@@ -227,6 +229,9 @@
                                     <th>Item</th>
                                     <th>Supplier</th>
                                     <th>Price</th>
+                                    <th>Discount Rate</th>
+                                    <th>Discount</th>
+                                    <th>Discounted Price</th>
                                     <th>Quantity</th>
                                     <th>Total</th>
                                     <th></th>
@@ -274,6 +279,36 @@
                                                 <div class="ml-3">
                                                     <span class="text-dark-75 line-height-sm d-block pb-2">
                                                         @money($purchaseRequestItem->supplier_price, 'PHP')
+                                                    </span>
+                                                </div>
+                                            </div>
+                                        </td>
+
+                                        <td>
+                                            <div class="d-flex align-items-center">
+                                                <div class="ml-3">
+                                                    <span class="text-dark-75 line-height-sm d-block pb-2">
+                                                        {{ $purchaseRequestItem->discount_rate }}%
+                                                    </span>
+                                                </div>
+                                            </div>
+                                        </td>
+
+                                        <td>
+                                            <div class="d-flex align-items-center">
+                                                <div class="ml-3">
+                                                    <span class="text-dark-75 line-height-sm d-block pb-2">
+                                                        @money($purchaseRequestItem->discount ?? 0, 'PHP')
+                                                    </span>
+                                                </div>
+                                            </div>
+                                        </td>
+
+                                        <td>
+                                            <div class="d-flex align-items-center">
+                                                <div class="ml-3">
+                                                    <span class="text-dark-75 line-height-sm d-block pb-2">
+                                                        @money($purchaseRequestItem->discounted_price ?? 0, 'PHP')
                                                     </span>
                                                 </div>
                                             </div>

@@ -35,15 +35,6 @@ class Inventory extends Model
         return $this->item->brand;
     }
 
-    public function getPurchaseDateAttribute($value)
-    {
-        if (!strpos(request()->route()->getName(), 'edit') !== false) {
-            return date('F j, Y', strtotime($value));
-        }
-
-        return $value;
-    }
-
     public function item()
     {
         return $this->belongsTo(Item::class);

@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\SupplierItemRequest;
 use App\Models\Item;
+use App\Models\PurchaseRequestItem;
 use App\Models\Supplier;
 use App\Models\SupplierItem;
 use Illuminate\Http\Request;
@@ -116,5 +117,16 @@ class SupplierItemController extends Controller
         $suppliers = collect($data);
 
         return view('purchase_request_items._suppliers', compact('suppliers'))->render();
+    }
+
+    public function discountRate(Request $request) {
+        $purchaseRequestItem = PurchaseRequestItem::select('id', 'item_id', 'supplier_id', 'discount_rate')->where('id', $request->purchaseRequestItem)->first();
+
+        if($purchaseRequestItem && ($purchaseRequestItem->item_id == $request->item) 
+            && ($purchaseRequestItem->supplier_id == $request->supplier)) {
+            return $purchaseRequestItem->discount_rate;
+        } else {
+            return SupplierItem::where('item_id', $request->item)->where('supplier_id', $request->supplier)->first()->discount_rate;
+        }
     }
 }

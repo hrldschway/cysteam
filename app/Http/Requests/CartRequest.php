@@ -25,7 +25,8 @@ class CartRequest extends FormRequest
     {
         return [
             'si_number' => ['nullable'],
-            'driver_id' => ['nullable', 'exists:users,id']
+            'driver_id' => ['nullable', 'exists:users,id'],
+            'due_date_at' => ['nullable', 'date']
         ];
     }
 }

@@ -19,7 +19,13 @@
                                     <span class="text-muted"> Customer</span>
                                 </td>
                                 <td>
-                                    <a href="">{{ $customer->company }}</a>
+                                    <a href="">
+                                        @if (!$customer->company)
+                                            {{ $customer->personnel_name }}
+                                        @else
+                                            {{ $customer->company }}
+                                        @endif
+                                    </a>
                                 </td>
                             </tr>
 
@@ -28,18 +34,22 @@
                                     <span class="text-muted"> Outstanding Balance</span>
                                 </td>
                                 <td>
-                                    @money($customer->outstanding_balance, 'PHP')
+                                    @if ($customer->outstanding_balance <= 0)
+                                        Paid
+                                    @else
+                                        @money($customer->outstanding_balance, 'PHP')
+                                    @endif
                                 </td>
                             </tr>
 
-                            <tr>
+                            {{-- <tr>
                                 <td style="width: 25%;">
                                     <span class="text-muted"> Total Collection</span>
                                 </td>
                                 <td>
                                     @money($customer->total_collection, 'PHP')
                                 </td>
-                            </tr>
+                            </tr> --}}
                         </tbody>
 
                     </table>
@@ -52,10 +62,20 @@
 
 <div class="card card-custom mb-10">
     <div class="card-header flex-wrap">
-        <div class="card-title">
+        <div class="card-title d-flex justify-content-between">
             <h3 class="card-label">
                 Transactions
             </h3>
+        </div>
+        <div class="card-toolbar">
+            <!--begin::Button-->
+            <a href="{{ route('debts.create', ['from' => url()->current(), 'customerId' => $customer->id]) }}" class="btn btn-sm btn-warning mr-3">
+                Create Debt
+            </a>
+            <a href="{{ route('payments.create', $customer->id) }}" class="btn btn-sm btn-primary">
+                Payment
+            </a>
+            <!--end::Button-->
         </div>
     </div>
 
@@ -72,11 +92,12 @@
                                 <th>Date</th>
                                 <th>Debt</th>
                                 <th>Payment</th>
+                                <th></th>
                             </tr>
                         </thead>
 
                         <tbody>
-                            @foreach($customer->collections as $collection)
+                            @foreach($customer->collections->sortByDesc('id') as $collection)
                                 <tr>
                                     <td>
                                         {{ $collection->created_at }}
@@ -90,7 +111,7 @@
                                                     echo money($collection->collect->total_sales, 'PHP') . " (Cart)";
                                                     break;
                                                 case "App\Models\Debt":
-                                                    echo money($collection->collect->amount_due, 'PHP');
+                                                    echo money($collection->collect->amount_due, 'PHP') . " (Debt)";
                                                     break;
                                             }
                                         @endphp
@@ -102,6 +123,15 @@
                                                 echo money($collection->collect->amount, 'PHP');
                                             }
                                         @endphp
+                                    </td>
+                                    <td>
+                                        @if ($collection->collect_type == 'App\Models\Cart')
+                                            @if (!$collection->collect->due_date_at)
+                                                <a href="{{ route('cart.setDueDate', $collection->collect_id) }}" class="btn btn-sm btn-primary">
+                                                    Set Due Date
+                                                </a>  
+                                            @endif
+                                        @endif
                                     </td>
                                 </tr>
                             @endforeach

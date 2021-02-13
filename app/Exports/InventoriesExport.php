@@ -44,7 +44,7 @@ class InventoriesExport implements FromQuery, Responsable, WithHeadings, WithMap
             $inventory->purchase_price,
             $inventory->quantity,
             $inventory->warehouse ? $inventory->warehouse->name : '',
-            date('m/d/Y', strtotime($inventory->purchase_date)),
+            $inventory->purchase_date ? date('m/d/Y', strtotime($inventory->purchase_date)) : null,
             $inventory->lot ? $item->lot->lot_number : '',
             $inventory->lot ? $item->lot->expiration_date : '',
         ];
