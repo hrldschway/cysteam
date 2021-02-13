@@ -29,43 +29,55 @@
     </div>
 </div>
 
-<div class="card card-custom mb-10 mt-5">
-    <div class="card-body">
-        <div class="row m-0">
-            <div class="col bg-light-danger px-6 py-8 rounded-xl mr-7">
-                <div class="d-flex">
-                    <span class="text-danger font-weight-bolder font-size-h3 mt-3"><i
-                            class="flaticon-event-calendar-symbol icon-2x text-danger mr-3"></i>{{ $totalDuePurchaseOrder }}</span>
-                </div>
-                <a href="{{ route('purchaseOrders.dues') }}" class="text-danger font-weight-bold font-size-h6">Due
-                    Purchase Orders</a>
+<div class="row">
+    <div class="col-xl-3">
+        <div class="card card-custom bgi-no-repeat gutter-b" style="background-position: right top; background-size: 30% auto; background-image: url({{ asset('metronic/media/svg/shapes/abstract-1.svg')  }})">
+            <div class="card-body">
+                <span class="card-title font-weight-bolder text-dark-75 font-size-h3 mb-0 mt-0 d-block">{{ $totalDuePurchaseOrder }}</span>
+                <span class="font-weight-bold text-muted  font-size-sm">
+                    <a href="{{ route('purchaseOrders.dues') }}">
+                        Due Purchase Orders
+                    </a>
+                </span>
             </div>
+        </div>
+    </div>
 
-            <div class="col bg-light-warning px-6 py-8 rounded-xl mr-7">
-                <div class="d-flex">
-                    <span class="text-warning font-weight-bolder font-size-h3 mt-3"><i
-                            class="fas fa-truck icon-2x text-warning mr-3"></i>{{ $deliveryToday }}</span>
-                </div>
-                <a href="{{ route('purchaseOrders.delivery') }}"
-                    class="text-warning font-weight-bold font-size-h6">Expected Delivery Today</a>
+    <div class="col-xl-3">
+        <div class="card card-custom bgi-no-repeat gutter-b" style="background-position: right top; background-size: 30% auto; background-image: url({{ asset('metronic/media/svg/shapes/abstract-1.svg')  }})">
+            <div class="card-body">
+                <span class="card-title font-weight-bolder text-dark-75 font-size-h3 mb-0 mt-0 d-block">{{ $deliveryToday }}</span>
+                <span class="font-weight-bold text-muted  font-size-sm">
+                    <a href="{{ route('purchaseOrders.delivery') }}">
+                        Expected Delivery Today
+                    </a>
+                </span>
             </div>
+        </div>
+    </div>
 
-            <div class="col bg-light-success px-6 py-8 rounded-xl mr-7">
-                <div class="d-flex">
-                    <span class="text-success font-weight-bolder font-size-h3 mt-3"><i
-                            class="far fa-calendar-check icon-2x text-success mr-3"></i>{{ $totalPaidPurchaseOrder }}</span>
-                </div>
-                <a href="{{ route('purchaseOrders.paid') }}"
-                    class="text-success font-weight-bold font-size-h6 mt-2">Paid Purchase Orders</a>
+    <div class="col-xl-3">
+        <div class="card card-custom bgi-no-repeat gutter-b" style="background-position: right top; background-size: 30% auto; background-image: url({{ asset('metronic/media/svg/shapes/abstract-1.svg')  }})">
+            <div class="card-body">
+                <span class="card-title font-weight-bolder text-dark-75 font-size-h3 mb-0 mt-0 d-block">{{ $totalPaidPurchaseOrder }}</span>
+                <span class="font-weight-bold text-muted  font-size-sm">
+                    <a href="{{ route('purchaseOrders.paid') }}">
+                        Paid Purchase Orders
+                    </a>
+                </span>
             </div>
+        </div>
+    </div>
 
-            <div class="col bg-light-primary px-6 py-8 rounded-xl">
-                <div class="d-flex">
-                    <span class="text-primary font-weight-bolder font-size-h3 mt-3"><i
-                            class="far fa-clock icon-2x text-primary mr-3"></i>{{ $totalPendingPurchaseOrder }}</span>
-                </div>
-                <a href="{{ route('purchaseOrders.pending') }}"
-                    class="text-primary font-weight-bold font-size-h6 mt-2">Pending Purchase Orders</a>
+    <div class="col-xl-3">
+        <div class="card card-custom bgi-no-repeat gutter-b" style="background-position: right top; background-size: 30% auto; background-image: url({{ asset('metronic/media/svg/shapes/abstract-1.svg')  }})">
+            <div class="card-body">
+                <span class="card-title font-weight-bolder text-dark-75 font-size-h3 mb-0 mt-0 d-block">{{ $totalPendingPurchaseOrder }}</span>
+                <span class="font-weight-bold text-muted  font-size-sm">
+                    <a href="{{ route('purchaseOrders.pending') }}">
+                        Pending Purchase Orders
+                    </a>
+                </span>
             </div>
         </div>
     </div>

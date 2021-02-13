@@ -7,6 +7,7 @@ use Illuminate\Http\Request;
 use App\Models\Cart;
 use App\Models\Item;
 use App\Enums\CartState;
+use App\Enums\PurchaseRequestState;
 use App\Models\CartItem;
 use App\Models\Collection;
 use App\Models\Customer;
@@ -151,7 +152,7 @@ class DashboardController extends Controller
         $expiredProducts = Inventory::whereHas('lots', function ($query) {
                                     $query->whereDate('expiration_date', Carbon::today());
                                 })->count();
-        $purchaseRequests = PurchaseRequest::whereDate('created_at', Carbon::today())->count();
+        $purchaseRequests = PurchaseRequest::where('state', PurchaseRequestState::REVIEW)->count();
         $purchaseOrders = PurchaseOrder::whereDate('created_at', Carbon::today())->count();
 
 
