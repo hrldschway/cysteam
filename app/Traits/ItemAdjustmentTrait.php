@@ -3,6 +3,7 @@
 namespace App\Traits;
 
 use App\Enums\CartItemState;
+use App\Models\Refund;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\Rule;
@@ -22,25 +23,45 @@ trait ItemAdjustmentTrait {
     {
         Validator::make($request->all(), [
             'state' => ['bail', 'required', Rule::in(CartItemState::getValues())],
-            'adjust_quantity' => ['bail', 'required', 'numeric', 'lte:' . $cartItem->quantity],
+            'adjust_quantity' => ['bail', 'required', 'numeric', 'min:1', 'lte:' . $cartItem->quantity],
         ])->validate();
 
         $totalReturnItemQuantity = $request->adjust_quantity;
+        $refundAmount = 0;
 
         foreach($inventories as $index => $inventory) {
             if($inventory->pivot->quantity >= $totalReturnItemQuantity) {
                 $inventory->quantity += $totalReturnItemQuantity;
+                $refundAmount += (($totalReturnItemQuantity * $inventory->item->price) - $cartItem->discount);
+
                 if($inventory->pivot->quantity - $totalReturnItemQuantity > 0) {
                     $pivotQuantity = $inventory->pivot->quantity - $totalReturnItemQuantity;
                     $cartItem->quantity = $pivotQuantity;
                     $cartItem->save();
                     $cartItem->inventories()->updateExistingPivot($inventory->id, ['quantity' => $pivotQuantity]);
+                    
+                    if($request->state == 'Refund') {
+                        $refund = new Refund();
+                        $refund->cart_item_id = $cartItem->id;
+                        $refund->quantity = $totalReturnItemQuantity;
+                        $refund->amount = $refundAmount;
+                        $refund->save();
+                    }
                 } else {
                     $cartItem->quantity = 0;
                     $cartItem->save();
                     $cartItem->inventories()->detach($inventory->id);
+
+                    if($request->state == 'Refund') {
+                        $refund = new Refund();
+                        $refund->cart_item_id = $cartItem->id;
+                        $refund->quantity = $inventory->pivot->quantity;
+                        $refund->amount = $refundAmount;
+                        $refund->save();
+                    }
                 }
                 $inventory->save();
+
                 break;
             }
 
@@ -54,6 +75,16 @@ trait ItemAdjustmentTrait {
                     $cartItem->inventories()->detach($inventory->id);
                 }
                 $inventory->save();
+
+                $refundAmount += (($totalReturnItemQuantity * $inventory->item->price) - $cartItem->discount);
+                    
+                if($request->state == 'Refund') {
+                    $refund = new Refund();
+                    $refund->cart_item_id = $cartItem->id;
+                    $refund->quantity = $cartItem->quantity;
+                    $refund->amount = $refundAmount;
+                    $refund->save();
+                }
             }
         }
 
