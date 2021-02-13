@@ -15,12 +15,12 @@ class CreateRefundsTable extends Migration
     {
         Schema::create('refunds', function (Blueprint $table) {
             $table->id();
-            $table->unsignedBigInteger('cart_items_id');
+            $table->unsignedBigInteger('cart_item_id');
             $table->unsignedInteger('quantity');
             $table->decimal('amount');
             $table->timestamps();
 
-            $table->foreign('cart_items_id')->references('id')->on('cart_items')->onDelete('cascade');
+            $table->foreign('cart_item_id')->references('id')->on('cart_items')->onDelete('cascade');
         });
     }
 
