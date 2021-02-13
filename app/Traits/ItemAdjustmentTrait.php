@@ -43,7 +43,7 @@ trait ItemAdjustmentTrait {
                     
                     if($request->state == 'Refund') {
                         $refund = new Refund();
-                        $refund->cart_items_id = $cartItem->id;
+                        $refund->cart_item_id = $cartItem->id;
                         $refund->quantity = $cartItem->quantity;
                         $refund->amount = $refundAmount;
                         $refund->save();
