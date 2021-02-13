@@ -28,7 +28,7 @@ class PaymentRequest extends FormRequest
                 'bail',
                 'required',
                 'numeric',
-                'between:0,999999.99'
+                'between:0,9999999999.99'
             ],
             'amount_to_words' => ['required'],
             'business_style' => ['nullable'],
