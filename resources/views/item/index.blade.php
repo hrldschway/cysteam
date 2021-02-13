@@ -93,39 +93,45 @@
                                         </td>
 
                                         <td>
-                                            <div class="d-flex align-items-center">
-                                                <div class="ml-3">
-                                                    <span class="text-dark-75 line-height-sm d-block pb-2">
-                                                        <a href="{{ route('categories.show', $item->category->id) }}">
-                                                            {{ $item->category->name }}
-                                                        </a>
-                                                    </span>
+                                            @if($item->category)
+                                                <div class="d-flex align-items-center">
+                                                    <div class="ml-3">
+                                                        <span class="text-dark-75 line-height-sm d-block pb-2">
+                                                            <a href="{{ route('categories.show', $item->category->id) }}">
+                                                                {{ $item->category->name }}
+                                                            </a>
+                                                        </span>
+                                                    </div>
                                                 </div>
-                                            </div>
+                                            @endif
                                         </td>
 
                                         <td>
-                                            <div class="d-flex align-items-center">
-                                                <div class="ml-3">
-                                                    <span class="text-dark-75 line-height-sm d-block pb-2">
-                                                        <a href="{{ route('brands.show', $item->brand->id) }}">
-                                                            {{ $item->brand->name }}
-                                                        </a>
-                                                    </span>
+                                            @if($item->brand)
+                                                <div class="d-flex align-items-center">
+                                                    <div class="ml-3">
+                                                        <span class="text-dark-75 line-height-sm d-block pb-2">
+                                                            <a href="{{ route('brands.show', $item->brand->id) }}">
+                                                                {{ $item->brand->name }}
+                                                            </a>
+                                                        </span>
+                                                    </div>
                                                 </div>
-                                            </div>
+                                            @endif
                                         </td>
 
                                         <td>
-                                            <div class="d-flex align-items-center">
-                                                <div class="ml-3">
-                                                    <span class="text-dark-75 line-height-sm d-block pb-2">
-                                                        <a href="{{ route('sections.show', $item->section->id) }}">
-                                                            {{ $item->section->name }}
-                                                        </a>
-                                                    </span>
+                                            @if($item->section)
+                                                <div class="d-flex align-items-center">
+                                                    <div class="ml-3">
+                                                        <span class="text-dark-75 line-height-sm d-block pb-2">
+                                                            <a href="{{ route('sections.show', $item->section->id) }}">
+                                                                {{ $item->section->name }}
+                                                            </a>
+                                                        </span>
+                                                    </div>
                                                 </div>
-                                            </div>
+                                            @endif
                                         </td>
 
                                         <td class="text-center">
