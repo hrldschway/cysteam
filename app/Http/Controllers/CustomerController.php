@@ -12,6 +12,7 @@ use App\Models\SubInventory;
 use App\Traits\AttachTrait;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
+use App\Models\Cart;
 
 class CustomerController extends Controller
 {
@@ -66,6 +67,7 @@ class CustomerController extends Controller
             ? redirect()->route($from)->with(['status' => 'Customer was created.', 'customerId' => $customer->id])
             : redirect()->route('customers.index')->withStatus('Customer was added!');
     }
+    
 
     /**
      * Display the specified resource.
@@ -76,7 +78,11 @@ class CustomerController extends Controller
      */
     public function show(Request $request, Customer $customer)
     {
-        return view('customer.show', compact('customer'));
+        $carts = $customer->carts($request->get('searchCart'))->paginate(15);
+        
+        $carts->appends(['searchCart' => $request->get('searchCart')]);
+        
+        return view('customer.show', compact('customer', 'carts'));
     }
 
     /**
