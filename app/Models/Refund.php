@@ -10,7 +10,7 @@ class Refund extends Model
     use HasFactory;
 
     protected $fillable = [
-        'cart_items_id',
+        'cart_item_id',
         'quantity',
         'amount'
     ];
