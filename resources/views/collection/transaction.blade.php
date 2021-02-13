@@ -41,15 +41,6 @@
                                     @endif
                                 </td>
                             </tr>
-
-                            {{-- <tr>
-                                <td style="width: 25%;">
-                                    <span class="text-muted"> Total Collection</span>
-                                </td>
-                                <td>
-                                    @money($customer->total_collection, 'PHP')
-                                </td>
-                            </tr> --}}
                         </tbody>
 
                     </table>
@@ -72,9 +63,9 @@
             <a href="{{ route('debts.create', ['from' => url()->current(), 'customerId' => $customer->id]) }}" class="btn btn-sm btn-warning mr-3">
                 Create Debt
             </a>
-            <a href="{{ route('payments.create', $customer->id) }}" class="btn btn-sm btn-primary">
+            {{-- <a href="{{ route('payments.create', $customer->id) }}" class="btn btn-sm btn-primary">
                 Payment
-            </a>
+            </a> --}}
             <!--end::Button-->
         </div>
     </div>
@@ -91,7 +82,7 @@
                             <tr>
                                 <th>Date</th>
                                 <th>Debt</th>
-                                <th>Payment</th>
+                                {{-- <th>Payment</th> --}}
                                 <th></th>
                             </tr>
                         </thead>
@@ -102,7 +93,6 @@
                                     <td>
                                         {{ $collection->created_at }}
                                     </td>
-
                                     <td>
                                         @php
                                             switch($collection->collect_type)
@@ -117,14 +107,14 @@
                                         @endphp
                                     </td>
 
-                                    <td>
+                                    {{-- <td>
                                         @php
                                             if ($collection->collect_type === "App\Models\Payment") {
                                                 echo money($collection->collect->amount, 'PHP');
                                             }
                                         @endphp
-                                    </td>
-                                    <td>
+                                    </td> --}}
+                                    <td class="text-right">
                                         @if ($collection->collect_type == 'App\Models\Cart')
                                             @if (!$collection->collect->due_date_at)
                                                 <a href="{{ route('cart.setDueDate', $collection->collect_id) }}" class="btn btn-sm btn-primary">
