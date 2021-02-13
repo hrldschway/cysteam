@@ -115,7 +115,9 @@
                                     <span class="text-muted"> Purchase Date:</span>
                                 </td>
                                 <td>
-                                    {{ $inventory->purchase_date }}
+                                    @if($inventory->purchase_date)
+                                        {{ Carbon\Carbon::parse($inventory->purchase_date)->diffForHumans() }}
+                                    @endif
                                 </td>
                             </tr>
 
