@@ -19,13 +19,20 @@
                         <label for="due_date_at" class="col-md-4 col-form-label text-md-right">Due Date:</label>
                     
                         <div class="col-md-6">
-                            <input id="due_date_at" type="date" class="form-control @error('due_date_at') is-invalid @enderror" name="due_date_at" value="{{ old('due_date_at', $cart->due_date_at ?? date('Y-m-d')) }}" placeholder="Due Date" required autofocus>
-                    
-                            @error('due_date_at')
-                                <span class="invalid-feedback" role="alert">
-                                    <strong>{{ $message }}</strong>
-                                </span>
+                            <div class="input-group date">
+                                <input type="text" class="form-control datepicker" name="due_date_at" readonly placeholder="Select date"/>
+                                <div class="input-group-append">
+                                    <span class="input-group-text">
+                                        <i class="la la-calendar-check-o"></i>
+                                    </span>
+                                </div>
+                                
+                                @error('due_date_at')
+                                    <span class="invalid-feedback" role="alert">
+                                        <strong>{{ $message }}</strong>
+                                    </span>
                                 @enderror
+                            </div>
                         </div>
                     </div>
 

@@ -6,8 +6,8 @@ use App\Http\Requests\DebtRequest;
 use App\Models\Customer;
 use App\Models\Debt;
 use App\Models\Collection;
+use Carbon\Carbon;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Auth;
 
 class DebtController extends Controller
 {
@@ -52,6 +52,7 @@ class DebtController extends Controller
     public function store(DebtRequest $request)
     {
         $debt = new Debt($request->validated());
+        $debt->due_date_at = Carbon::createFromFormat('m/d/Y', $request->validated()['due_date_at']);
 
         // Todo: move to rule?
         $customer = Customer::find($debt->customer_id);
@@ -60,7 +61,7 @@ class DebtController extends Controller
             return redirect()->back()->withInput($request->input())->withError("Customer exceeds credit limit of " . number_format($customer->credit_limit));
         }
 
-        $debt->user_id = Auth::user()->id;
+        $debt->user_id = auth()->user()->id;
         $debt->save();
 
         $collection = new Collection;

@@ -69,6 +69,26 @@
 </div>
 
 <div class="form-group row">
+    <label class="col-md-4 col-form-label text-md-right">Due Date</label>
+    <div class="col-md-6">
+        <div class="input-group date">
+            <input type="text" class="form-control datepicker" name="due_date_at" readonly placeholder="Select date"/>
+            <div class="input-group-append">
+                <span class="input-group-text">
+                    <i class="la la-calendar-check-o"></i>
+                </span>
+            </div>
+            
+            @error('due_date_at')
+                <span class="invalid-feedback" role="alert">
+                    <strong>{{ $message }}</strong>
+                </span>
+            @enderror
+        </div>
+    </div>
+</div>
+{{-- 
+<div class="form-group row">
     <label for="due_date_at" class="col-md-4 col-form-label text-md-right">Due Date:</label>
 
     <div class="col-md-6">
@@ -80,7 +100,7 @@
             </span>
          @enderror
     </div>
-</div>
+</div> --}}
 
 <div class="form-group row">
     <label for="remarks" class="col-md-4 col-form-label text-md-right">Remarks:</label>
@@ -110,6 +130,5 @@
             let customer = $('#customer_id').select2().val();
             fetch_data(customer);
         });
-
     </script>
 @endpush
