@@ -115,18 +115,20 @@
                                     <span class="text-muted"> Purchase Date:</span>
                                 </td>
                                 <td>
-                                    {{ $inventory->purchase_date }}
+                                    @if($inventory->purchase_date)
+                                        {{ Carbon\Carbon::parse($inventory->purchase_date)->diffForHumans() }}
+                                    @endif
                                 </td>
                             </tr>
 
-                            <tr>
+                            {{-- <tr>
                                 <td style="width: 25%;">
                                     <span class="text-muted"> Inventory State:</span>
                                 </td>
                                 <td>
                                     {{ $inventory->state }}
                                 </td>
-                            </tr>
+                            </tr> --}}
 
                             @if($inventory->purchaseOrderItem)
                                 <tr>

@@ -2,6 +2,8 @@
 
 namespace App\Http\Requests;
 
+use App\Enums\PaymentTerms;
+use BenSampo\Enum\Rules\EnumValue;
 use Illuminate\Foundation\Http\FormRequest;
 
 class SupplierRequest extends FormRequest
@@ -24,12 +26,13 @@ class SupplierRequest extends FormRequest
     public function rules()
     {
         return [
-            'name' => ['required'],
-            'email' => ['nullable'],
-            'address' => ['nullable'],
-            'contacts' => 'required|digits_between:11,13',
-            'tin' => ['required', 'min:9', 'max:12'],
-            'mode_of_payment' => ['required']
+            'name' => ['bail', 'required'],
+            'email' => ['bail', 'nullable'],
+            'address' => ['bail', 'nullable'],
+            'contacts' => ['bail', 'required', 'digits_between:11,13'],
+            'tin' => ['bail', 'required', 'min:9', 'max:12'],
+            'mode_of_payment' => ['bail', 'required'],
+            'terms' => ['bail', 'required', new EnumValue(PaymentTerms::class)]
         ];
     }
 }

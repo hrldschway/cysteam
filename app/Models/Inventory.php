@@ -16,7 +16,7 @@ class Inventory extends Model
         'purchase_order_item_id',
         'purchase_price',
         'quantity',
-        'trade_type',
+        // 'trade_type',
         'purchase_date',
         'state',
     ];
@@ -34,15 +34,6 @@ class Inventory extends Model
     public function getBrandAttribute()
     {
         return $this->item->brand;
-    }
-
-    public function getPurchaseDateAttribute($value)
-    {
-        if (!strpos(request()->route()->getName(), 'edit') !== false) {
-            return date('F j, Y', strtotime($value));
-        }
-
-        return $value;
     }
 
     public function item()

@@ -1,38 +1,47 @@
 {{-- Item --}}
 <div class="form-group row">
     <label for="item" class="col-md-4 col-form-label text-md-right">Item:</label>
-    <div class="col-md-6">
-        <select name="item_id" class="form-control jquery-select2-customer" id="item_id" @if(Session::has('fromModelId')) {{ 'disabled' }} @endif>
-            @forelse ($items as $item)
-                @if(Session::has('fromModelId'))
-                    <option value="{{ $item->id }}" {{ Session::get('fromModelId') == $item->id ? 'selected' : null }}>
-                        {{ ucwords($item->name) }}
+    @if(request()->route()->getName() == 'inventories.create' && empty(request()->itemId))
+        <div class="col-md-6">
+            <select name="item_id" class="form-control @error('item_id') is-invalid @enderror" id="item_id" @if(Session::has('fromModelId')) {{ 'disabled' }} @endif>
+                @foreach($items as $item)
+                    <option value="{{ $item->id }}" 
+                        @if((isset($inventory->item) && $inventory->item->id == $item->id) 
+                            || (request('itemId') && request('itemId') == $item->id)
+                            || (session('itemId') && session('itemId') == $item->id))
+                            selected="selected" 
+                        @endif>
+                        {{ ucwords($item->name) }} @if ($item->brand) - ({{ $item->brand->name ?? "" }}) @endif
                     </option>
-                    @continue
-                @endif
-                <option value="{{ $item->id }}" {{ (isset($inventory) && $inventory->item_id == $item->id ? 'selected' : null) }}>
-                    {{ ucwords($item->name) }} @if ($item->brand) - ({{ $item->brand->name ?? "" }}) @endif
-                </option>
-            @empty
-                <option selected="selected" disabled>No item.</option>
-            @endforelse
-        </select>
+                @endforeach
+            </select>
 
-        @if(Session::has('fromModelId'))
-            <input type="hidden" name="item_id" value="{{ Session::get('fromModelId') }}">
-        @endif
+            @error('item_id')
+                <span class="invalid-feedback" role="alert">
+                    <strong>{{ $message }}</strong>
+                </span>
+            @enderror
+        </div>
 
-        @error('item_id')
-            <span class="invalid-feedback" role="alert">
-                <strong>{{ $message }}</strong>
-            </span>
-         @enderror
-    </div>
-
-    @if(!Session::has('fromModelId'))
-        <a href="{{ route('items.create', ['from' => url()->current()]) }}" class="btn-sm btn-light font-weight-bolder">
+        <a href="{{ route('items.create', ['from' => url()->current(), 
+            'warehouseId' => isset($inventory) && $inventory->warehouse_id ? $inventory->warehouse_id : request()->warehouseId]) }}" class="btn-sm btn-light font-weight-bolder">
             <i class="icon-xl la la-plus"></i>
         </a>
+    @elseif(request()->itemId && App\Models\Item::where('id', request()->itemId)->exists())
+        @php $item = App\Models\Item::find(request()->itemId) @endphp
+        <div class="col-md-6">
+            <div class="input-group">
+                <div class="input-group-text form-control">{{ $item->name }}</div>
+                <input type="hidden" name="item_id" value="{{ $item->id }}">
+            </div>
+        </div>
+    @else
+        <div class="col-md-6">
+            <div class="input-group">
+                <div class="input-group-text form-control">{{ $inventory->item->name }}</div>
+                <input type="hidden" name="item_id" value="{{ $inventory->item->id }}">
+            </div>
+        </div>
     @endif
 </div>
 {{-- Item --}}
@@ -70,7 +79,7 @@
 {{-- Quantity --}}
 
 {{-- Trade Type --}}
-<div class="form-group row">
+{{-- <div class="form-group row">
     <label for="trade_type" class="col-md-4 col-form-label text-md-right">Trade Type:</label>
 
     <div class="col-md-6">
@@ -86,47 +95,56 @@
             </span>
          @enderror
     </div>
-</div>
+</div> --}}
 {{-- Trade Type --}}
 
 {{-- Warehouse --}}
 <div class="form-group row">
     <label for="warehouse_id" class="col-md-4 col-form-label text-md-right">Warehouse:</label>
-
-    <div class="col-md-6 d-inline">
-        <select name="warehouse_id" class="form-control" id="warehouse_id" @if(session()->get('active')) {{ 'disabled' }} @endif>
-            <option value="">
-                No Selected Warehouse
-            </option>
-            @forelse ($warehouses as $warehouse)
-                @if(session()->get('active'))
-                    <option value="{{ $warehouse->id }}" {{ session()->get('active') == $warehouse->id ? 'selected' : null }}>
+    @if((request()->route()->getName() == 'inventories.create' && empty(request()->warehouseId)) 
+        || request()->route()->getName() == 'inventories.edit' && !$inventory->warehouse)
+        <div class="col-md-6">
+            <select name="warehouse_id" class="form-control @error('warehouse_id') is-invalid @enderror" id="warehouse_id">
+                <option value=""></option>
+                @foreach($warehouses as $warehouse)
+                    <option value="{{ $warehouse->id }}" 
+                        @if((isset($inventory->warehouse) && $inventory->warehouse->id == $warehouse->id) 
+                            || (request('warehouseId') && request('warehouseId') == $warehouse->id)
+                            || (session('warehouseId') && session('warehouseId') == $warehouse->id))
+                            selected="selected" 
+                        @endif>
                         {{ ucwords($warehouse->name) }}
                     </option>
-                    @continue
-                @endif
-                <option value="{{ $warehouse->id }}" {{ (isset($inventory) && $inventory->warehouse->id == $warehouse->id ? 'selected' : null) }}>
-                    {{ ucwords($warehouse->name) }}
-                </option>
-            @empty
-                <option selected="selected" disabled>No Warehouse.</option>
-            @endforelse
-        </select>
+                @endforeach
+            </select>
 
-        @if(session()->get('active'))
-            <input type="hidden" value="{{ session()->get('active') }}" name="warehouse_id">
-        @endif
+            @error('warehouse_id')
+                <span class="invalid-feedback" role="alert">
+                    <strong>{{ $message }}</strong>
+                </span>
+            @enderror
+        </div>
 
-        @error('warehouse_id')
-            <span class="invalid-feedback" role="alert">
-                <strong>{{ $message }}</strong>
-            </span>
-         @enderror
-    </div>
-
-    <a href="{{ route('warehouses.create', ['from' => url()->current()]) }}" class="btn-sm btn-light font-weight-bolder">
-        <i class="icon-xl la la-plus"></i>
-    </a>
+        <a href="{{ route('warehouses.create', ['from' => url()->current(), 
+            'itemId' => isset($inventory) && $inventory->item_id ? $inventory->item_id : request()->itemId]) }}" class="btn-sm btn-light font-weight-bolder">
+            <i class="icon-xl la la-plus"></i>
+        </a>
+    @elseif(request()->warehouseId && App\Models\Warehouse::where('id', request()->warehouseId)->exists())
+        @php $warehouse = App\Models\Warehouse::find(request()->warehouseId) @endphp
+        <div class="col-md-6">
+            <div class="input-group">
+                <div class="input-group-text form-control">{{ $warehouse->name }}</div>
+                <input type="hidden" name="warehouse_id" value="{{ $warehouse->id }}">
+            </div>
+        </div>
+    @else
+        <div class="col-md-6">
+            <div class="input-group">
+                <div class="input-group-text form-control">{{ ($inventory && $inventory->warehouse) ? $inventory->warehouse->name : null }}</div>
+                <input type="hidden" name="warehouse_id" value="{{ ($inventory && $inventory->warehouse) ? $inventory->warehouse->id : null }}">
+            </div>
+        </div>
+    @endif
 </div>
 {{-- Warehouse --}}
 
@@ -176,3 +194,20 @@
     </div>
 </div>
 {{-- Lot expiration date --}}
+
+<script>
+    $(document).ready(function() {
+        $('#item_id').select2({
+            placeholder: 'Select an item.',
+            width: 'resolve',
+            dropdownAutoWidth: true,
+        });
+
+        $('#warehouse_id').select2({
+            placeholder: 'Select a warehouse.',
+            width: 'resolve',
+            allowClear: true,
+            dropdownAutoWidth: true,
+        });
+    });
+</script>

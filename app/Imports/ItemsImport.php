@@ -4,6 +4,7 @@ namespace App\Imports;
 
 use App\Enums\CostingMethod;
 use App\Models\Item;
+use App\Models\Inventory;
 use App\Models\Category;
 use App\Models\Section;
 use BenSampo\Enum\Rules\EnumValue;
@@ -54,19 +55,39 @@ class ItemsImport implements ToModel, WithHeadingRow, WithValidation
         if(isset($item)) {
             $item->category_id = $row['category'] ?? null;
             $item->section_id = $row['section'] ?? null;
-            $item->name = $row['item_name'];
-            $item->price = $row['item_price'];
+            $item->name = $row['item'];
+            $item->price = $row['selling_price'];
             $item->costing_method = $row['item_costing_method_fifolifo'];
-            $item->reorder_point = $row['item_re_order_point'];
+            $item->reorder_point = $row['item_re_order_point'] ?? 0;
         } else {
             $item = new Item();
             $item->category_id = $row['category'] ?? null;
             $item->section_id = $row['section'] ?? null;
-            $item->name = $row['item_name'];
-            $item->price = $row['item_price'];
+            $item->name = $row['item'];
+            $item->price = $row['selling_price'];
             $item->costing_method = $row['item_costing_method_fifolifo'];
-            $item->reorder_point = $row['item_re_order_point'];
+            $item->reorder_point = $row['item_re_order_point'] ?? 0;
         }
+
+        $item->save();
+
+        
+        if(array_key_exists('id', $row) && $row['id']) {
+            $inventory = Inventory::find($row['id']);
+        }
+
+        if(!isset($inventory)) {
+            $inventory = new Inventory();
+        }
+
+        $inventory->item_id = $item->id;
+        $inventory->user_id = auth()->user()->id;
+        $inventory->warehouse_id = $row['warehouse'] ?? null;
+        $inventory->purchase_price = $row['cost'];
+        $inventory->quantity = $row['quantity'];
+        // $inventory->trade_type = TradeType::RETAIL();
+        $inventory->purchase_date = $row['purchase_date'] ?? null;
+        $inventory->save();
 
         return $item;
     }
@@ -79,12 +100,14 @@ class ItemsImport implements ToModel, WithHeadingRow, WithValidation
     public function rules(): array
     {
         return [
-            '*.item_name' => ['bail', 'required'],
-            '*.item_price' => ['bail', 'required'],
+            '*.item' => ['bail', 'required'],
+            '*.selling_price' => ['bail', 'required'],
             '*.item_costing_method_fifolifo' => ['bail', 'required', new EnumValue(CostingMethod::class)],
             '*.item_re_order_point' => ['bail', 'nullable', 'numeric'],
             '*.category_name' => ['bail', 'nullable'],
             '*.section_name' => ['bail', 'nullable'],
+            '*.cost' => ['bail', 'required'],
+            '*.quantity' => ['bail', 'required']
         ];
     }
 }

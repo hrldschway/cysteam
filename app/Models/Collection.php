@@ -15,15 +15,14 @@ class Collection extends Model
      * @var array $attributes
      */
     protected $fillable = [
-        'receipt_id',
-        'amount',
-        'amount_to_words',
-        'date',
-        'business_style',
-        'payment_for',
-        'is_payment',
-        'bank',
-        'check_number'
+        'customer_id',
+        'collect_id',
+        'collect_type',
+        'is_paid'
+    ];
+
+    protected $dates = [
+        'due_date_at',
     ];
 
     /**
@@ -36,13 +35,8 @@ class Collection extends Model
         return $this->belongsTo(Customer::class);
     }
 
-    /**
-     * The carts that belongs to the customer.
-     *
-     * @return void
-     */
-    public function cart()
+    public function collect()
     {
-        return $this->belongsTo(Cart::class);
+        return $this->morphTo('collect');
     }
 }

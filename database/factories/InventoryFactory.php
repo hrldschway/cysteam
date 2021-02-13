@@ -33,7 +33,7 @@ class InventoryFactory extends Factory
             'user_id' => User::all()->random()->id,
             'purchase_price' => $this->faker->numberBetween(1, 19),
             'quantity' => $this->faker->numberBetween(5, 100),
-            'trade_type' => $this->faker->randomElement($tradeTypes),
+            // 'trade_type' => $this->faker->randomElement($tradeTypes),
             'purchase_date' => $this->faker->date,
             'state' => $this->faker->randomElement($states)
         ];

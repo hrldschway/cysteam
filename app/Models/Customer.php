@@ -37,10 +37,9 @@ class Customer extends Model
      * @var array
      */
     protected $appends = [
-        'discount',
-        'total_receivable',
         'total_collection',
-        'balance'
+        'outstanding_balance',
+        'last_payment_transaction'
     ];
 
     // Todo: move to trait or use date range
@@ -80,18 +79,31 @@ class Customer extends Model
         return $total;
     }
 
-    /**
-     * Get the total receivable attribute.
-     *
-     * @return string
-     */
-    public function getTotalReceivableAttribute()
+    public function getOutstandingBalanceAttribute()
     {
-        return $this->carts
-            ->whereIn('payment_type', [CartPaymentType::CREDIT(), CartPaymentType::NA()])
-            ->where('is_paid', 0)
-            ->sum('total_sales');
+        $outstandingBalance = 0;
+        $payment = 0;
+        foreach ($this->collections as $collection) {
+            switch ($collection->collect_type) {
+                case "App\Models\Cart":
+                    $outstandingBalance += $collection->collect->total_sales;
+                    break;
+                case "App\Models\Debt":
+                    $outstandingBalance += $collection->collect->amount_due;
+                    break;
+                case "App\Models\Payment":
+                    $payment += $collection->collect->amount;
+                    break;
+            }
+        }
+
+        if ($payment > $outstandingBalance) {
+            return $outstandingBalance = 0;
+        } else {
+            return floatval($outstandingBalance - $payment);
+        }
     }
+
 
     /**
      * Get the total collection attribute.
@@ -100,28 +112,29 @@ class Customer extends Model
      */
     public function getTotalCollectionAttribute()
     {
-        return $this->collections->where('cart_id', null)->sum('amount');
+        // Todo: get only is_paid is 0
+        $collections = $this->collections()->where('collect_type', 'App\Models\Payment')->get();
+        $payment = 0;
+        foreach ($collections as $collection) {
+            if ($collection->collect_type == "App\Models\Payment") {
+                $payment += $collection->collect->amount;
+            }
+        }
+        return $payment;
     }
 
-    /**
-     * Get the balance attribute.
-     *
-     * @return void
-     */
-    public function getBalanceAttribute()
-    {
-        return $this->total_receivable - $this->total_collection;
-    }
 
     /**
      * Get the last transaction date attribute.
      *
      * @return void
      */
-    public function getLastTransactionDateAttribute()
+    public function getLastPaymentTransactionAttribute()
     {
-        return $this->collections()->latest()->get()->isNotEmpty() ? $this->collections()->latest()->get()->created_at : null;
+        $collection = $this->collections()->where('collect_type', 'App\Models\Payment')->latest()->first();
+        return $collection ? [ "amount" => $collection->collect->amount, "created_at" => $collection->collect->created_at] : null;
     }
+
 
      /**
      * Local scope for filtering customer by date.
@@ -157,24 +170,6 @@ class Customer extends Model
             default:
                 $query->whereDate('created_at', Carbon::now());
                 break;
-        }
-    }
-
-    /**
-     * Accessor for credit limit attribute.
-     *
-     * @return void
-     */
-    public function getCreditLimitAttribute($value)
-    {
-        if ($this->mode_of_payment == 'Credit') {
-            if((strpos(request()->route()->getName(), 'index') !== false) || (strpos(request()->route()->getName(), 'show') !== false)) {
-                return Money::PHP($value ?? 0)->format();
-            }
-
-            return $value;
-        } else {
-            return false;
         }
     }
 
@@ -267,5 +262,15 @@ class Customer extends Model
     public function subInventory()
     {
         return $this->belongsTo(SubInventory::class);
+    }
+
+    public function debts()
+    {
+        return $this->hasMany(Debt::class);
+    }
+
+    public function payments()
+    {
+        return $this->hasMany(Payment::class);
     }
 }

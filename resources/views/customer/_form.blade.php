@@ -16,7 +16,7 @@
     <label for="company" class="col-md-4 col-form-label text-md-right">Company:</label>
 
     <div class="col-md-6">
-        <input id="company" type="text" class="form-control @error('company') is-invalid @enderror" name="company" value="{{ old('company', $customer->company ?? null) }}" placeholder="Company" required autofocus>
+        <input id="company" type="text" class="form-control @error('company') is-invalid @enderror" name="company" value="{{ old('company', $customer->company ?? null) }}" placeholder="Company (OPTIONAL)" autofocus>
 
         @error('company')
             <span class="invalid-feedback" role="alert">
@@ -58,7 +58,7 @@
     <label for="contact_number" class="col-md-4 col-form-label text-md-right">Contact No:</label>
 
     <div class="col-md-6">
-        <input id="contact_number" type="text" class="form-control @error('contact_number') is-invalid @enderror" name="contact_number" value="{{ old('contact_number', $customer->contact_number ?? null) }}"  placeholder="Contact Number" required autofocus>
+        <input id="contact_number" type="text" class="form-control @error('contact_number') is-invalid @enderror" name="contact_number" value="{{ old('contact_number', $customer->contact_number ?? null) }}"  placeholder="Contact Number (OPTIONAL)" autofocus>
 
         @error('contact_number')
             <span class="invalid-feedback" role="alert">
@@ -86,7 +86,7 @@
     <label for="tin" class="col-md-4 col-form-label text-md-right">TIN:</label>
 
     <div class="col-md-6">
-        <input id="tin" type="text" class="form-control @error('address') is-invalid @enderror" name="tin" value="{{ old('tin', $customer->tin ?? null) }}"  placeholder="TIN" required autofocus>
+        <input id="tin" type="text" class="form-control @error('address') is-invalid @enderror" name="tin" value="{{ old('tin', $customer->tin ?? null) }}"  placeholder="TIN (OPTIONAL)" autofocus>
 
         @error('tin')
             <span class="invalid-feedback" role="alert">
@@ -118,7 +118,7 @@
     <label for="credit_limit" class="col-md-4 col-form-label text-md-right">Credit Limit:</label>
 
     <div class="col-md-6">
-        <input id="credit_limit" type="text" class="form-control @error('credit_limit') is-invalid @enderror" name="credit_limit" value="{{ old('credit_limit', $customer->credit_limit ?? null) }}"  placeholder="Credit Limit" disabled required autofocus>
+        <input id="credit_limit" type="text" class="form-control @error('credit_limit') is-invalid @enderror" name="credit_limit" value="{{ old('credit_limit', $customer->credit_limit ?? null) }}"  placeholder="Credit Limit" required autofocus>
 
         @error('credit_limit')
             <span class="invalid-feedback" role="alert">
@@ -154,25 +154,3 @@
     </a>
 </div>
 {{-- Subinventory --}}
-
-<script src="https://code.jquery.com/jquery-3.5.1.min.js" integrity="sha256-9/aliU8dGd2tb6OSsuzixeV4y/faTqgFtohetphbbj0=" crossorigin="anonymous"></script>
-
-<script>
-
-    $("#mode_of_payment").change(function() {
-        let mode_of_payment = $("#mode_of_payment option:selected").val();
-    
-        enableCreditLimit(mode_of_payment);
-    })
-
-    enableCreditLimit($('#mode_of_payment').val());
-
-    function enableCreditLimit(value) {
-        if(value == 'Credit') {
-            $('#credit_limit').prop("disabled", false);
-        } else {
-            $('#credit_limit').val('');
-            $('#credit_limit').prop("disabled", true);
-        }
-    }
-</script>

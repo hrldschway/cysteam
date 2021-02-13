@@ -9,6 +9,8 @@ use App\Http\Requests\CollectionRequest;
 use Illuminate\Http\Request;
 use Illuminate\Database\Eloquent\Builder;
 use App\Enums\CartPaymentType;
+use App\Models\Debt;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Auth;
 
 class CollectionController extends Controller
@@ -21,14 +23,14 @@ class CollectionController extends Controller
      */
     public function index(Request $request)
     {
-        $customers = Customer::whereHas('carts', function(Builder $query){
-            return $query->whereIn('payment_type', [CartPaymentType::CREDIT()])
-                ->where('is_paid', 0);
-        })->paginate(15);
+        $customers = Customer::whereHas('collections')->get();
 
-        $customers->appends(['searchCustomer' => $request->searchCustomer]);
+        $collections = Collection::where('collect_type', '!=', 'App\Models\Payment')
+                                ->paginate(15)->sortBy('due_date_at');
 
-        return view('collection.index', compact('customers'));
+        $dueCount = $collections->where('is_paid', '!=', 1)->count();
+        
+        return view('collection.index', compact('customers', 'collections', 'dueCount'));
     }
 
     /**
@@ -42,85 +44,28 @@ class CollectionController extends Controller
         return view('collection.transaction', compact('customer'));
     }
 
-    public function receipt(Customer $customer, Collection $collection)
+    public function dues()
     {
-        return view('collection.receipt', compact('customer', 'collection'));
+        $collections = Collection::where('collect_type', '!=', 'App\Models\Payment')
+                                ->where('is_paid', '!=', 1)
+                                ->paginate(15)->sortBy('due_date_at');
+                                
+        $dueCount = $collections->where('due_date_at', '>=', Carbon::today()->toDateString())->count();
+
+        $dueTodayCount = $collections->where('due_date_at', Carbon::today()->toDateString())->count();
+
+        $overdueCount = $collections->where('due_date_at', '<', Carbon::today()->toDateString())->count();
+
+        return view('collection.due', compact('collections', 'dueCount', 'overdueCount', 'dueTodayCount'));
     }
 
-    public function details()
+    public function overdue()
     {
-        return view('collection.collectionDetails');
-    }
+        $collections = Collection::where('collect_type', '!=', 'App\Models\Payment')
+                                ->where('is_paid', '!=', 1)
+                                ->where('due_date_at', '<', Carbon::today()->toDateString())
+                                ->paginate(15)->sortBy('due_date_at');
 
-    /**
-     * Show the form for creating a new resource.
-     *
-     * @param  \App\Models\Customer  $customer
-     * @return \Illuminate\Http\Response
-     */
-    public function create(Customer $customer)
-    {
-        return view('collection.create', compact('customer'));
-    }
-
-    /**
-     * Store a newly created resource in storage.
-     *
-     * @param  \Illuminate\Http\Request  $request
-     * @return \Illuminate\Http\Response
-     */
-    public function store(CollectionRequest $request, Customer $customer)
-    {
-        $carts = $customer->carts->whereIn('payment_type', [CartPaymentType::CREDIT()])->where('is_paid', 0);
-        
-        $amount = floatval($request->amount);
-
-        $balance = $customer->balance - $amount;
-        if ($balance <= 0) {
-            $cart = $carts->first();
-            $collection = new Collection($request->validated());
-            $collection->customer_id = $customer->id;
-            $collection->user_id = Auth::user()->id;
-            $collection->cart_id = $cart->id;
-            $collection->is_full = 1;
-            $collection->amount  = $customer->balance;
-
-            $collection->save();
-
-            $cart->is_paid = 1;
-            $cart->save();
-        
-            return redirect()->route('collections.receipt', [$customer->id, $collection->id])->withStatus("Yey! " . $collection->customer->company . " is paid!");
-        }
-
-        foreach ($carts as $cart) {
-            if ($amount === 0) {
-                continue;
-            }
-
-            if ($amount >= $cart->total_sales) {
-                $cart->is_paid = 1;
-                $cart->save();
-
-                $collection = new Collection($request->validated());
-                $collection->customer_id = $customer->id;
-                $collection->user_id = Auth::user()->id;
-                $collection->cart_id = $cart->id;
-                
-                $amount = $amount - $cart->total_sales;
-                $collection->amount  = $cart->total_sales;
-                $collection->save();
-            }else{
-                $collection = new Collection($request->validated());
-                $collection->customer_id = $customer->id;
-                $collection->user_id = Auth::user()->id;
-                $collection->amount  = $amount;
-                $collection->save();
-
-                $amount = 0;
-            }
-        }
-
-        return redirect()->route('collections.receipt', [$customer->id, $collection->id]);
+        return view('collection.overdue', compact('collections'));
     }
 }

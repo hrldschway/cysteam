@@ -77,7 +77,7 @@ class InventoriesImport implements  ToModel, WithHeadingRow, WithValidation
         $inventory->warehouse_id = $row['warehouse'];
         $inventory->purchase_price = $row['cost'];
         $inventory->quantity = $row['quantity'];
-        $inventory->trade_type = TradeType::RETAIL();
+        // $inventory->trade_type = TradeType::RETAIL();
         $inventory->purchase_date = $row['purchase_date'];
         $inventory->save();
 
@@ -96,12 +96,12 @@ class InventoriesImport implements  ToModel, WithHeadingRow, WithValidation
     public function rules(): array
     {
         return [
-            '*.item_id' => ['bail', 'required', 'exists:items,id'],
-            '*.brand_name' => ['bail', 'required'],
+            '*.item_id' => ['bail', 'nullable', 'exists:items,id'],
+            '*.brand_name' => ['bail', 'nullable'],
             '*.cost' => ['bail', 'required', 'numeric'],
             '*.quantity' => ['bail', 'required', 'numeric'],
             '*.warehouse_name' => ['bail', 'nullable'],
-            '*.purchase_date' => ['bail', 'required'],
+            '*.purchase_date' => ['bail', 'nullable'],
             '*.lot_number' => ['bail', 'nullable'],
             '*.lot_expiration' => ['bail', 'nullable'],
         ];

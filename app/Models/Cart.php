@@ -28,7 +28,8 @@ class Cart extends Model
         'cash',
         'discount',
         'si_number',
-        'driver_id'
+        'driver_id',
+        'due_date_at'
     ];
 
     /**
@@ -222,15 +223,5 @@ class Cart extends Model
     public function thumbnails()
     {
         return $this->getMedia('thumbnails');
-    }
-
-    /**
-     * The collections that belongs to the cart.
-     *
-     * @return void
-     */
-    public function collections()
-    {
-        return $this->belongsToMany(Collection::class)->withTimestamps();
     }
 }

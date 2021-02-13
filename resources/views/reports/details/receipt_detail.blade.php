@@ -145,14 +145,14 @@
                                     <td class="border-0 text-right pt-7 align-middle">Vat Amount</td>
                                     <td class="border-0 pr-0 pt-7 text-right align-middle">@money($cart->vat_amount ?? 0, 'PHP')</td>
                                 </tr>
-                                <tr class="font-weight-boldest border-0">
+                                {{-- <tr class="font-weight-boldest border-0">
                                     <td class="border-0 border-0 pt-0 pt-7 d-flex align-items-center"></td>
                                     <td class="border-0 text-right pt-7 align-middle"></td>
                                     <td class="border-0 text-right pt-7 align-middle"></td>
                                     <td class="text-right pt-7 align-middle"></td>
                                     <td class="border-0 text-right pt-7 align-middle">Discount</td>
                                     <td class="border-0 pr-0 pt-7 text-right align-middle">@money($cart->discount ?? 0, 'PHP')</td>
-                                </tr>
+                                </tr> --}}
                             </tbody>
                         </table>
                     </div>
@@ -171,7 +171,11 @@
                                     <th class="font-weight-bold text-muted  text-uppercase">PAYMENT TYPE</th>
                                     <th class="font-weight-bold text-muted  text-uppercase">PAYMENT STATUS</th>
                                     <th class="font-weight-bold text-muted  text-uppercase">PAYMENT DATE</th>
-                                    <th class="font-weight-bold text-muted  text-uppercase text-right">TOTAL PAID</th>
+                                    @if($cart->is_paid == 0)
+                                        <th class="font-weight-bold text-muted  text-uppercase text-right">TOTAL PAYABLE</th>
+                                    @else
+                                        <th class="font-weight-bold text-muted  text-uppercase text-right">TOTAL PAID</th>
+                                    @endif
                                 </tr>
                             </thead>
                             <tbody>

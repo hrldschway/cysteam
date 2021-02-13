@@ -121,7 +121,7 @@ class UserController extends Controller
      */
     public function attachRoleForm(User $user)
     {
-        $roles = Role::all('id', 'name');
+        $roles = Role::where('name', '!=', UserRole::SUPER_ADMIN())->get();
 
         return view('user.role', compact('user', 'roles'));
     }

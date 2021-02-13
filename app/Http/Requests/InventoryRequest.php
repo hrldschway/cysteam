@@ -23,10 +23,10 @@ class InventoryRequest extends FormRequest
             'item_id' => ['bail', 'required', 'exists:items,id'],
             'purchase_price' => ['bail', 'required', 'numeric'],
             'quantity' => ['bail', 'required', 'numeric'],
-            'trade_type' => ['bail', 'required', new EnumValue(TradeType::class)],
+            // 'trade_type' => ['bail', 'required', new EnumValue(TradeType::class)],
             'warehouse_id' => ['bail', 'nullable', 'exists:warehouses,id'],
             'purchase_date' => ['required', 'date'],
-            'state' => ['nullable', new EnumValue(InventoryState::class)],
+            'state' => ['bail', 'nullable', new EnumValue(InventoryState::class)],
             'lot_number' => ['bail', 'nullable'],
             'lot_expiration_date' => ['bail', 'nullable', 'date']
         ];

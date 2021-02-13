@@ -5,15 +5,13 @@ namespace App\Enums;
 use BenSampo\Enum\Enum;
 
 /**
- * @method static static DAMAGED()
+ * @method static static ADD_TO_INVENTORY()
  * @method static static REFUND()
- * @method static static TRUCKING()
- * @method static static DELIVERED()
+ * @method static static COMPLETED()
  */
 final class CartItemState extends Enum
 {
-    const DAMAGED    = "Damaged";
     const REFUND    = "Refund";
-    const TRUCKING  = "Trucking";
-    const COMPLETED  = "Completed";
+    const ADD_TO_INVENTORY  = "Add to inventory";
+    const COMPLETED    = "Completed";
 }

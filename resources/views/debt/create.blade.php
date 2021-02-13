@@ -1,27 +1,28 @@
 @extends('layouts.admin')
 
-@section('title', 'Collection Form')
+@section('title', 'Add Debt')
 
 @section('content')
 <div class="row">
     <div class="col-md-8">
         <div class="card">
             <div class="card-header">
-                <h3>Collection Form</h3>
+                <h3>Add Debt</h3>
             </div>
 
             <div class="card-body">
-                <form method="POST" action="{{ route('collections.store') }}">
+                <form method="POST" action="{{ route('debts.store') }}">
                     @csrf
-                    @include('collection._form')
+                    @include('debt._form')
 
                     <div class="form-group row mb-0">
                         <div class="col-md-6 offset-md-4 d-flex justify-content-end">
                             <button type="submit" class="btn btn-primary">
-                                Save
+                                Add
                             </button>
                         </div>
                     </div>
+
                 </form>
             </div>
         </div>

@@ -8,15 +8,34 @@ use App\Models\Cart;
 use App\Models\Item;
 use App\Enums\CartState;
 use App\Models\CartItem;
+use App\Models\Collection;
+use App\Models\Customer;
 use App\Models\Expense;
 use App\Models\Inventory;
 use App\Models\Lot;
+use App\Models\Payable;
+use App\Models\PurchaseOrder;
+use App\Models\PurchaseRequest;
 use Illuminate\Support\Carbon;
 
 class DashboardController extends Controller
 {
     public function index(Request $request)
     {
+        if(auth()->user()->isAdmin() && auth()->user()->isPurchaser()) {
+            return view('landingPage.adminPurchaser');
+        } elseif(auth()->user()->isCashier() && auth()->user()->isPurchaser()) {
+            return view('landingPage.cashierPurchaser');
+        } elseif(auth()->user()->isAdmin() && auth()->user()->isCashier()) {
+            return view('landingPage.adminCashier');
+        } elseif(auth()->user()->isPurchaser()) {
+            return view('landingPage.purchaser');
+        } elseif(auth()->user()->isAdmin()) {
+            return view('landingPage.admin');
+        } elseif(auth()->user()->isCashier()) {
+            return view('landingPage.cashier');
+        }
+
         $filter = $request->filter;
 
         switch($filter) {
@@ -104,6 +123,23 @@ class DashboardController extends Controller
         $cash = $cart->where('payment_type', CartPaymentType::CASH);
         $credit = $cart->where('payment_type', CartPaymentType::CREDIT);
 
-        return view('dashboard.dashboard', compact('topSellingItems', 'totalSales', 'costOfSales', 'grossProfit', 'expenses', 'vatableSales', 'discount', 'netSales', 'vatAmount', 'filter', 'cash', 'credit', 'lots'));
+        
+        $customers = Customer::whereHas('collections')->get();
+        $receivables = $customers->sum('outstanding_balance');
+        $newCustomers = Customer::whereDate('created_at', Carbon::today())->count();
+        $availableProducts = Inventory::where('quantity', '>', 0)
+                                    ->whereHas('lots', function ($query) {
+                                        $query->whereDate('expiration_date', '>', Carbon::today());
+                                    })->count();
+        $expiredProducts = Inventory::whereHas('lots', function ($query) {
+                                    $query->whereDate('expiration_date', Carbon::today());
+                                })->count();
+        $purchaseRequests = PurchaseRequest::whereDate('created_at', Carbon::today())->count();
+        $purchaseOrders = PurchaseOrder::whereDate('created_at', Carbon::today())->count();
+
+
+        $cartItems = CartItem::whereHas('cart')->filterByDate($filter)->get();
+
+        return view('dashboard.dashboard', compact('topSellingItems', 'totalSales', 'costOfSales', 'grossProfit', 'expenses', 'vatableSales', 'discount', 'netSales', 'vatAmount', 'filter', 'cash', 'credit', 'lots', 'cartItems', 'newCustomers', 'purchaseRequests', 'purchaseOrders', 'expiredProducts', 'availableProducts', 'receivables'));
     }
 }

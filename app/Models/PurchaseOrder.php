@@ -19,9 +19,30 @@ class PurchaseOrder extends Model
         'name',
         'description',
         'state',
+        'terms',
+        'mode_of_payment',
+        'bank',
+        'check_number',
+        'due_date_at',
+        'is_paid',
+        'expected_delivery_at',
         'purchase_request_id',
         'supplier_id',
     ];
+
+    protected $dates = [
+        'due_date_at',
+        'expected_delivery_at',
+    ];
+
+    protected $appends = [
+        'total_amount',
+    ];
+
+    public function getTotalAmountAttribute()
+    {
+        return $this->purchaseOrderItems->sum('price');
+    }
 
     /**
      * Get all purchase orders.
@@ -35,7 +56,7 @@ class PurchaseOrder extends Model
         })->where(function ($query) use ($searchQuery) {
             $query->where('name', 'LIKE', '%' . $searchQuery . '%')
                 ->orWhere('description', 'LIKE', '%' . $searchQuery . '%');
-        })->orderBy('state');
+        });
     }
 
     /**
@@ -74,5 +95,10 @@ class PurchaseOrder extends Model
     public function supplier()
     {
         return $this->belongsTo(Supplier::class);
+    }
+
+    public function payable()
+    {
+        return $this->morphOne(Payable::class, 'payable');
     }
 }

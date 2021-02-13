@@ -17,12 +17,12 @@ class CustomerRequest extends FormRequest
     {
         return [
             'personnel_name' => ['bail', 'required'],
-            'company' => ['bail', 'required'],
+            'company' => ['bail', 'nullable'],
             'details' => ['bail', 'nullable'],
             'address' => ['bail', 'nullable'],
-            'contact_number' => ['bail', 'required', 'numeric'],
+            'contact_number' => ['bail', 'nullable', 'numeric'],
             'email' => ['bail', 'nullable'],
-            'tin' => ['bail', 'required'],
+            'tin' => ['bail', 'nullable'],
             'mode_of_payment' => ['bail', 'required'],
             'credit_limit' => ['bail', 'nullable', 'numeric'],
             'sub_inventory_id' => ['nullable', 'exists:sub_inventories,id']

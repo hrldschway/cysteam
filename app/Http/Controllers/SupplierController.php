@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Enums\ModeOfPayment;
+use App\Enums\PaymentTerms;
 use App\Exports\SuppliersExport;
 use App\Imports\SuppliersImport;
 use App\Http\Requests\SupplierRequest;
@@ -40,7 +41,9 @@ class SupplierController extends Controller
     {
         $modes = ModeOfPayment::getValues();
 
-        return view('supplier.create', compact('modes'));
+        $paymentTerms = PaymentTerms::getValues();
+
+        return view('supplier.create', compact('modes', 'paymentTerms'));
     }
 
     /**
@@ -84,7 +87,9 @@ class SupplierController extends Controller
     {
         $modes = ModeOfPayment::getValues();
 
-        return view('supplier.edit', compact('supplier', 'modes'));
+        $paymentTerms = PaymentTerms::getValues();
+
+        return view('supplier.edit', compact('supplier', 'modes', 'paymentTerms'));
     }
 
     /**

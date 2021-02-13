@@ -38,10 +38,11 @@
                                     <th>Item</th>
                                     <th>Purchase Price</th>
                                     <th>Quantity</th>
-                                    <th>Trade Type</th>
+                                    {{-- <th>Trade Type</th> --}}
                                     <th>Warehouse</th>
                                     <th>Purchase Date</th>
-                                    <th>State</th>
+                                    <th>Purchase Order</th>
+                                    {{-- <th>State</th> --}}
                                     <th></th>
                                 </tr>
                             </thead>
@@ -88,7 +89,7 @@
                                             </div>
                                         </td>
 
-                                        <td>
+                                        {{-- <td>
                                             <div class="d-flex align-items-center">
                                                 <div class="ml-3">
                                                     <span class="text-dark-75 line-height-sm d-block pb-2">
@@ -96,7 +97,7 @@
                                                     </span>
                                                 </div>
                                             </div>
-                                        </td>
+                                        </td> --}}
 
                                         <td>
                                             <div class="d-flex align-items-center">
@@ -111,16 +112,30 @@
                                         </td>
 
                                         <td>
+                                            @if($inventory->purchase_date)
+                                                <div class="d-flex align-items-center">
+                                                    <div class="ml-3">
+                                                        <span class="text-dark-75 line-height-sm d-block pb-2">
+                                                            {{ Carbon\Carbon::parse($inventory->purchase_date)->diffForHumans() }}
+                                                        </span>
+                                                    </div>
+                                                </div>
+                                            @endif
+                                        </td>
+
+                                        <td>
                                             <div class="d-flex align-items-center">
                                                 <div class="ml-3">
                                                     <span class="text-dark-75 line-height-sm d-block pb-2">
-                                                        {{ date('F j, Y', strtotime($inventory->purchase_date)) }}
+                                                        @if ($inventory->purchaseOrderItem)
+                                                            <a href="{{ route('purchaseOrders.show', $inventory->purchaseOrderItem->purchaseOrder->id) }}">{{ $inventory->purchaseOrderItem->purchaseOrder->name }}</a>
+                                                        @endif
                                                     </span>
                                                 </div>
                                             </div>
                                         </td>
 
-                                        <td>
+                                        {{-- <td>
                                             <div class="d-flex align-items-center">
                                                 <div class="ml-3">
                                                     <span class="text-dark-75 line-height-sm d-block pb-2">
@@ -128,9 +143,9 @@
                                                     </span>
                                                 </div>
                                             </div>
-                                        </td>
+                                        </td> --}}
 
-                                        <td>
+                                        <td class="d-inline-flex">
                                             <a href="{{ route('inventories.show', $inventory->id) }}"
                                                 class="btn btn-sm btn-clean btn-icon">
                                                 <i class="la la-eye"></i>

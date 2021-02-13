@@ -21,7 +21,8 @@ class Supplier extends Model
         'address',
         'contacts',
         'tin',
-        'mode_of_payment'
+        'mode_of_payment',
+        'terms'
     ];
 
     /**
@@ -106,5 +107,10 @@ class Supplier extends Model
     public function thumbnails()
     {
         return $this->getMedia('thumbnails');
+    }
+
+    public function purchaseOrderItems()
+    {
+        return $this->hasMany(PurchaseOrderItem::class);
     }
 }

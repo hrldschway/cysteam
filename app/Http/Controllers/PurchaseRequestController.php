@@ -2,12 +2,14 @@
 
 namespace App\Http\Controllers;
 
+use App\Enums\AccountType;
 use App\Enums\PurchaseOrderState;
 use App\Enums\PurchaseOrderItemState;
 use App\Enums\PurchaseRequestState;
 use App\Models\PurchaseOrder;
 use App\Models\PurchaseRequest;
 use App\Models\PurchaseOrderItem;
+use App\Models\Supplier;
 use App\Traits\AttachTrait;
 use App\Http\Requests\PurchaseRequestRequest;
 use Illuminate\Http\Request;
@@ -30,7 +32,8 @@ class PurchaseRequestController extends Controller
 
         if(!in_array($state, array_merge(['All'], $purchaseRequestStates))) return abort(404);
 
-        $purchaseRequests = PurchaseRequest::purchaseRequests($state, $request->get('searchPurchaseRequest'))->paginate(15);
+        $purchaseRequests = PurchaseRequest::purchaseRequests($state, $request->get('searchPurchaseRequest'))
+            ->orderByDesc('created_at')->orderBy('state')->paginate(15);
 
         $purchaseRequests->appends(['state' => $state, 'searchPurchaseRequest' => $request->get('searchPurchaseRequest')]);
 
@@ -136,13 +139,21 @@ class PurchaseRequestController extends Controller
 
             $purchaseOrder = new PurchaseOrder($purchaseRequest->toArray());
 
-            $purchaseOrder->state = PurchaseOrderState::getValue('SEND_TO_SUPPLIER');
+            $purchaseOrder->state = PurchaseOrderState::getValue('IN_PROGRESS');
 
             $purchaseOrder->supplier_id = $itemBySupplier->first()->supplier_id;
 
             $purchaseOrder->purchase_request_id = $purchaseRequest->id;
 
+            $purchaseOrder->purchase_order_no = 'A26' . '-' . str_pad($purchaseRequest->id, 6, '0', STR_PAD_LEFT);
+
+            $purchaseOrder->terms = Supplier::find($itemBySupplier->first()->supplier_id)->terms;
+
             $purchaseOrder->save();
+
+            $purchaseOrder->payable()->create([
+                'account_type' => AccountType::EXPENSES()
+            ]);
 
             foreach($itemBySupplier as $purchaseRequestItem) {
 
@@ -154,6 +165,10 @@ class PurchaseRequestController extends Controller
 
                 $purchaseOrderItem->save();
             }
+            
+            $purchaseOrder->purchase_order_no = 'A26' . '-' . str_pad($purchaseOrder->id, 6, '0', STR_PAD_LEFT);
+
+            $purchaseOrder->save();
 
         }
 

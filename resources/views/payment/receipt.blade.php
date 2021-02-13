@@ -13,7 +13,7 @@
             <div class="row justify-content-center py-8 px-8 py-md-27 px-md-0">
                 <div class="col-md-10">
                     <div class="d-flex justify-content-between pb-10 pb-md-20 flex-column flex-md-row">
-                        <h1 class="display-4 font-weight-boldest mb-10">Collection Receipt</h1>
+                        <h1 class="display-4 font-weight-boldest mb-10">Payment Receipt</h1>
                         <div class="d-flex flex-column align-items-md-end px-0">
                             <span class=" d-flex flex-column align-items-md-end opacity-70">
                                 <span>
@@ -32,16 +32,16 @@
             <div class="row justify-content-center">
                 <div class="col-md-10">
                     <div class="card-body pt-3 font-size-h6 font-weight-normal text-dark-50">
-                        Received from <span class="font-weight-bolder text-underline"><u>{{ $collection->customer->company }}</u></span> with TIN <span class="font-weight-bolder"><u>{{ $collection->customer->tin }}</u></span> and address at <span class="font-weight-bolder"><u>{{ $collection->customer->address }}</u></span>, 
-                        engaged in the busines style of <span class="font-weight-bolder"><u>{{ $collection->business_style }}</u></span>
-                        the sum of <span class="font-weight-bolder"><u>{{ $collection->amount_to_words }}</u></span> (<span class="font-weight-bolder"><u>Php {{ $collection->amount }}</u></span>)
+                        Received from <span class="font-weight-bolder text-underline"><u>{{ $payment->customer->company }}</u></span> with TIN <span class="font-weight-bolder"><u>{{ $payment->customer->tin }}</u></span> and address at <span class="font-weight-bolder"><u>{{ $payment->customer->address }}</u></span>, 
+                        engaged in the busines style of <span class="font-weight-bolder"><u>{{ $payment->business_style }}</u></span>
+                        the sum of <span class="font-weight-bolder"><u>{{ $payment->amount_to_words }}</u></span> (<span class="font-weight-bolder"><u>Php {{ $payment->amount }}</u></span>)
                         in 
-                        @if ($collection->is_full) 
+                        @if ($payment->is_full) 
                             <span class="font-weight-bolder">full</span>
                         @else
                             <span class="font-weight-bolder">partial</span>
                         @endif
-                        payment of <span class="font-weight-bolder"><u>{{ $collection->payment_for }}</u></span>.
+                        payment of <span class="font-weight-bolder"><u>{{ $payment->payment_for }}</u></span>.
                     </div>
                 </div>
             </div>

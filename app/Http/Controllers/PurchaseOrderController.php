@@ -2,10 +2,16 @@
 
 namespace App\Http\Controllers;
 
+use App\Enums\AccountType;
+use App\Enums\PaymentTerms;
+use App\Enums\PurchaseOrderModeOfPayment;
 use App\Enums\PurchaseOrderState;
 use App\Models\PurchaseOrder;
 use App\Traits\AttachTrait;
+use App\Http\Requests\PurchaseOrderRequest;
+use Carbon\Carbon;
 use Illuminate\Http\Request;
+use PDF;
 
 class PurchaseOrderController extends Controller
 {
@@ -20,13 +26,58 @@ class PurchaseOrderController extends Controller
      */
     public function index(Request $request, $state = 'All')
     {
+        $totalDuePurchaseOrder = PurchaseOrder::where('due_date_at', '>=', Carbon::today()->toString())->where('is_paid', false)->count();
+
+        $deliveryToday = PurchaseOrder::where('expected_delivery_at', Carbon::today())->where('is_paid', false)->count();
+
+        $totalPaidPurchaseOrder = PurchaseOrder::where('is_paid', true)->count();
+
+        $totalPendingPurchaseOrder = PurchaseOrder::where('state', PurchaseOrderState::IN_PROGRESS())->count();
+
         $state = ucwords(str_replace('-', ' ', $state));
 
-        $purchaseOrders = PurchaseOrder::purchaseOrders($state, $request->get('searchPurchaseOrder'))->orderbyDesc('created_at')->paginate(15);
+        $purchaseOrders = PurchaseOrder::purchaseOrders($state, $request->get('searchPurchaseOrder'))->orderByDesc('created_at')->orderBy('state')->paginate(15);
 
         $purchaseOrders->appends(['searchPurchaseOrder' => $request->get('searchPurchaseOrder')]);
 
-        return view('purchase_orders.index', compact('purchaseOrders', 'state'));
+        return view('purchase_orders.index', compact('purchaseOrders', 'state', 'totalDuePurchaseOrder', 'totalPaidPurchaseOrder', 'totalPendingPurchaseOrder', 'deliveryToday'));
+    }
+
+    public function edit(PurchaseOrder $purchaseOrder)
+    {
+        $modeOfPayments = PurchaseOrderModeOfPayment::getValues();
+
+        $paymentTerms = PaymentTerms::getValues();
+
+        $accountTypes = AccountType::getValues();
+
+        return view('purchase_orders.edit', compact('purchaseOrder', 'modeOfPayments', 'paymentTerms', 'accountTypes'));
+    }
+
+    public function update(PurchaseOrderRequest $request, PurchaseOrder $purchaseOrder)
+    {
+        $purchaseOrder->fill($request->validated());
+
+        if($purchaseOrder->mode_of_payment == PurchaseOrderModeOfPayment::CASH()) {
+            $purchaseOrder->bank = null;
+            $purchaseOrder->check_number = null;
+        }
+
+        $purchaseOrder->save();
+
+        if($purchaseOrder->payable) {
+            $purchaseOrder->payable()->update([
+                'due_date_at' => $request->due_date_at, 
+                'account_type' => $request->account_type
+            ]);
+        } else {
+            $purchaseOrder->payable()->create([
+                'due_date_at' => $request->due_date_at, 
+                'account_type' => $request->account_type
+            ]);
+        }
+
+        return redirect()->route('purchaseOrders.show', compact('purchaseOrder'))->withStatus('Purchase order was updated.');
     }
 
     /**
@@ -58,6 +109,56 @@ class PurchaseOrderController extends Controller
         $purchaseOrder->save();
 
         return redirect()->route('purchaseOrders.show', compact('purchaseOrder'))->withStatus('Purchase order was set to In Progress.');
+    }
+
+    public function print(PurchaseOrder $purchaseOrder)
+    {
+        $pdf = PDF::loadView('pdf.purchase-order', compact('purchaseOrder'));
+
+        return $pdf->stream($purchaseOrder->purchase_order_no . '-purchase-order.pdf');
+    }
+
+    public function dues(Request $request)
+    {
+        $purchaseOrders = PurchaseOrder::purchaseOrders('All', $request->get('searchPurchaseOrder'))
+                            ->where('due_date_at', '>=', Carbon::now()->toString())->where('is_paid', false)
+                            ->latest()->orderBy('state')->paginate(15);
+
+        $purchaseOrders->appends(['searchPurchaseOrder' => $request->get('searchPurchaseOrder')]);
+
+        return view('purchase_orders.dashboard.dues', compact('purchaseOrders'));
+    }
+
+    public function paid(Request $request)
+    {
+        $purchaseOrders = PurchaseOrder::purchaseOrders('All', $request->get('searchPurchaseOrder'))
+                            ->where('is_paid', true)->latest()->orderBy('state')->paginate(15);
+
+        $purchaseOrders->appends(['searchPurchaseOrder' => $request->get('searchPurchaseOrder')]);
+
+        return view('purchase_orders.dashboard.paid', compact('purchaseOrders'));
+    }
+
+    public function pending(Request $request)
+    {
+        $purchaseOrders = PurchaseOrder::purchaseOrders(PurchaseOrderState::IN_PROGRESS(), $request->get('searchPurchaseOrder'))
+                            ->where('state', PurchaseOrderState::IN_PROGRESS())
+                            ->latest()->orderBy('state')->paginate(15);
+
+        $purchaseOrders->appends(['searchPurchaseOrder' => $request->get('searchPurchaseOrder')]);
+
+        return view('purchase_orders.dashboard.pending', compact('purchaseOrders'));
+    }
+
+    public function delivery(Request $request)
+    {
+        $purchaseOrders = PurchaseOrder::purchaseOrders('All', $request->get('searchPurchaseOrder'))
+                            ->where('expected_delivery_at', Carbon::today())->where('is_paid', false)
+                            ->latest()->orderBy('state')->paginate(15);
+
+        $purchaseOrders->appends(['searchPurchaseOrder' => $request->get('searchPurchaseOrder')]);
+
+        return view('purchase_orders.dashboard.dues', compact('purchaseOrders'));
     }
 
 }

@@ -1,23 +1,20 @@
 <!--begin::Mixed Widget 15-->
 <div class="card card-custom gutter-b card-stretch">
-    <!--begin::Header-->
-    <div class="card-header border-0 pt-5">
-        <h3 class="card-title font-weight-bolder ">Top Selling Item</h3>
+    <div class="card-header align-items-center border-0 mt-4">
+        <h3 class="card-title align-items-start flex-column">
+            <span class="font-weight-bolder text-dark">Top 5 Products</span>
+            <span class="text-muted mt-3 font-weight-bold font-size-sm">sold by units</span>
+        </h3>
     </div>
+
     <!--end::Header-->
     <!--begin::Body-->
-    <div class="card-body d-flex flex-column">
-        <!--begin::Chart-->
-        <div class="flex-grow-1">
-            <div id="kt_mixed_widget_15_chart" style="height: 100px"></div>
-        </div>
-        <!--end::Chart-->
-
+    <div class="card-body ">
         <!--begin::Items-->
-        <div class="mt-5">
+        <div>
             @foreach ($topSellingItems as $topSellingItem)
             <!--begin::Item-->
-            <div class="d-flex align-items-center justify-content-between mb-5">
+            <div class="d-flex align-items-center mb-5">
                 <!--begin::Section-->
                 <div class="d-flex align-items-center mr-2">
                     <!--begin::Symbol-->

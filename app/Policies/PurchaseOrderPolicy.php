@@ -18,7 +18,7 @@ class PurchaseOrderPolicy
      */
     public function viewAny(User $user)
     {
-        return $user->isSuperAdmin() || $user->isManager() || $user->isAdmin() || $user->isPurchaser();
+        return $user->isSuperAdmin() || $user->isManager() || $user->isPurchaser();
     }
 
     /**
@@ -30,7 +30,7 @@ class PurchaseOrderPolicy
      */
     public function view(User $user, PurchaseOrder $purchaseOrder)
     {
-        return $user->isSuperAdmin() || $user->isManager() || $user->isAdmin() || $user->isPurchaser();
+        return $user->isSuperAdmin() || $user->isManager() || $user->isPurchaser();
     }
 
     /**
@@ -41,7 +41,7 @@ class PurchaseOrderPolicy
      */
     public function create(User $user)
     {
-        return $user->isSuperAdmin() || $user->isManager() || $user->isAdmin() || $user->isPurchaser();
+        return $user->isSuperAdmin() || $user->isManager() || $user->isPurchaser();
     }
 
     /**
@@ -53,7 +53,7 @@ class PurchaseOrderPolicy
      */
     public function update(User $user, PurchaseOrder $purchaseOrder)
     {
-        return $user->isSuperAdmin() || $user->isManager() || $user->isAdmin() || $user->isPurchaser();
+        return $user->isSuperAdmin() || $user->isManager() || $user->isPurchaser();
     }
 
     /**
@@ -65,7 +65,7 @@ class PurchaseOrderPolicy
      */
     public function delete(User $user, PurchaseOrder $purchaseOrder)
     {
-        return $user->isSuperAdmin() || $user->isManager() || $user->isAdmin() || $user->isPurchaser();
+        return $user->isSuperAdmin() || $user->isManager() || $user->isPurchaser();
     }
 
     /**
@@ -77,7 +77,7 @@ class PurchaseOrderPolicy
      */
     public function restore(User $user, PurchaseOrder $purchaseOrder)
     {
-        return $user->isSuperAdmin() || $user->isManager() || $user->isAdmin() || $user->isPurchaser();
+        return $user->isSuperAdmin() || $user->isManager() || $user->isPurchaser();
     }
 
     /**
@@ -89,7 +89,7 @@ class PurchaseOrderPolicy
      */
     public function forceDelete(User $user, PurchaseOrder $purchaseOrder)
     {
-        return $user->isSuperAdmin() || $user->isManager() || $user->isAdmin() || $user->isPurchaser();
+        return $user->isSuperAdmin() || $user->isManager() || $user->isPurchaser();
     }
 
     /**
@@ -101,6 +101,6 @@ class PurchaseOrderPolicy
      */
     public function setToInProgress(User $user, PurchaseOrder $purchaseOrder)
     {
-        return $user->isSuperAdmin() || $user->isManager() || $user->isAdmin() || $user->isPurchaser();
+        return $user->isSuperAdmin() || $user->isManager() || $user->isPurchaser();
     }
 }
