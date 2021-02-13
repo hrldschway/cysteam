@@ -15,4 +15,10 @@ class Section extends Model
     {
         return $this->hasMany(Item::class);
     }
+
+    public function scopeSearchSections($query, $searchQuery = '')
+    {
+        return $query->where('name', 'LIKE', '%' . $searchQuery . '%');
+    }
+
 }
