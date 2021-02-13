@@ -60,9 +60,9 @@
                             <thead>
                                 <tr>
                                     <th>Name</th>
-                                    <th class="text-center">Category</th>
-                                    <th class="text-center">Brand</th>
-                                    <th class="text-center">Section</th>
+                                    <th>Category</th>
+                                    <th>Brand</th>
+                                    <th>Section</th>
                                     <th class="text-center">Price</th>
                                     <th class="text-center">Costing Method</th>
                                     <th class="text-center">Reorder Point</th>
