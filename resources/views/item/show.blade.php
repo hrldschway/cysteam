@@ -71,7 +71,7 @@
                                     <span class="text-muted"> Price</span>
                                 </td>
                                 <td>
-                                    {{ $item->price }}
+                                    @money($item->price ?? 0, 'PHP')
                                 </td>
                             </tr>
 
@@ -98,7 +98,7 @@
                                     <span class="text-muted"> Unit Of Measurement</span>
                                 </td>
                                 <td>
-                                    {{ $item->unit_of_measurement }}
+                                    {{ $item->unit_of_measurement }} - ({{ str_replace('_', ' ', App\Enums\UnitOfMeasurement::getKey($item->unit_of_measurement)) }})
                                 </td>
                             </tr>
 
