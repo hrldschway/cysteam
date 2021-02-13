@@ -8,9 +8,14 @@ use App\Models\Cart;
 use App\Models\Item;
 use App\Enums\CartState;
 use App\Models\CartItem;
+use App\Models\Collection;
+use App\Models\Customer;
 use App\Models\Expense;
 use App\Models\Inventory;
 use App\Models\Lot;
+use App\Models\Payable;
+use App\Models\PurchaseOrder;
+use App\Models\PurchaseRequest;
 use Illuminate\Support\Carbon;
 
 class DashboardController extends Controller
@@ -118,8 +123,23 @@ class DashboardController extends Controller
         $cash = $cart->where('payment_type', CartPaymentType::CASH);
         $credit = $cart->where('payment_type', CartPaymentType::CREDIT);
 
+        
+        $customers = Customer::whereHas('collections')->get();
+        $receivables = $customers->sum('outstanding_balance');
+        $newCustomers = Customer::whereDate('created_at', Carbon::today())->count();
+        $availableProducts = Inventory::where('quantity', '>', 0)
+                                    ->whereHas('lots', function ($query) {
+                                        $query->whereDate('expiration_date', '>', Carbon::today());
+                                    })->count();
+        $expiredProducts = Inventory::whereHas('lots', function ($query) {
+                                    $query->whereDate('expiration_date', Carbon::today());
+                                })->count();
+        $purchaseRequests = PurchaseRequest::whereDate('created_at', Carbon::today())->count();
+        $purchaseOrders = PurchaseOrder::whereDate('created_at', Carbon::today())->count();
+
+
         $cartItems = CartItem::whereHas('cart')->filterByDate($filter)->get();
 
-        return view('dashboard.dashboard', compact('topSellingItems', 'totalSales', 'costOfSales', 'grossProfit', 'expenses', 'vatableSales', 'discount', 'netSales', 'vatAmount', 'filter', 'cash', 'credit', 'lots', 'cartItems'));
+        return view('dashboard.dashboard', compact('topSellingItems', 'totalSales', 'costOfSales', 'grossProfit', 'expenses', 'vatableSales', 'discount', 'netSales', 'vatAmount', 'filter', 'cash', 'credit', 'lots', 'cartItems', 'newCustomers', 'purchaseRequests', 'purchaseOrders', 'expiredProducts', 'availableProducts', 'receivables'));
     }
 }

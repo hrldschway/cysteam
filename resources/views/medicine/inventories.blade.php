@@ -114,7 +114,9 @@
                                             <div class="d-flex align-items-center">
                                                 <div class="ml-3">
                                                     <span class="text-dark-75 line-height-sm d-block pb-2">
-                                                        {{ date('F j, Y', strtotime($inventory->purchase_date)) }}
+                                                        @if($inventory->purchase_date)
+                                                            {{ Carbon\Carbon::parse($inventory->purchase_date)->diffForHumans() }}
+                                                        @endif
                                                     </span>
                                                 </div>
                                             </div>
@@ -130,7 +132,7 @@
                                             </div>
                                         </td> --}}
 
-                                        <td>
+                                        <td class="d-inline-flex">
                                             <a href="{{ route('inventories.show', $inventory->id) }}"
                                                 class="btn btn-sm btn-clean btn-icon">
                                                 <i class="la la-eye"></i>
