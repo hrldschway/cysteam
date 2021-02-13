@@ -3,7 +3,8 @@
     <label for="item" class="col-md-4 col-form-label text-md-right">Item:</label>
     @if(request()->route()->getName() == 'inventories.create' && empty(request()->itemId))
         <div class="col-md-6">
-            <select name="item_id" class="form-control @error('item_id') is-invalid @enderror" id="item_id" @if(Session::has('fromModelId')) {{ 'disabled' }} @endif>
+            <select name="item_id" class="form-control @error('item_id') is-invalid @enderror" id="item_id">
+                <option val=""></option>
                 @foreach($items as $item)
                     <option value="{{ $item->id }}" 
                         @if((isset($inventory->item) && $inventory->item->id == $item->id) 
