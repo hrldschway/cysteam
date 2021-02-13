@@ -50,7 +50,9 @@ class SalesChart extends BaseChart
         $data = [];
 
         if ($startDate == $endDate) {
-            $carts = Cart::whereDate('created_at', '>=', Carbon::now()->subDay())->get()->groupBy(function($date) {
+            $carts = Cart::whereDate('created_at', '>=', $startDate)
+                ->whereDate('created_at', '<=', $endDate)
+                ->get()->groupBy(function($date) {
                 return Carbon::parse($date->created_at)->format('H');
             });
             
