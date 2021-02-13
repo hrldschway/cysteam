@@ -97,9 +97,11 @@
                                 <td style="width: 25%;">
                                     <span class="text-muted"> Unit Of Measurement</span>
                                 </td>
-                                <td>
-                                    {{ $item->unit_of_measurement }} - ({{ str_replace('_', ' ', App\Enums\UnitOfMeasurement::getKey($item->unit_of_measurement)) }})
-                                </td>
+                                @if($item->unit_of_measurement)
+                                    <td>
+                                        {{ $item->unit_of_measurement }} - ({{ str_replace('_', ' ', App\Enums\UnitOfMeasurement::getKey($item->unit_of_measurement)) }})
+                                    </td>
+                                @endif
                             </tr>
 
                             @if($item->is_prescribed)
