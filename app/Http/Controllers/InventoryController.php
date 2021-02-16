@@ -12,9 +12,11 @@ use App\Models\Waybill;
 use App\Enums\InventoryState;
 use App\Enums\TradeType;
 use App\Http\Requests\InventoryRequest;
+use App\Models\ExpiredInventory;
 use App\Models\Warehouse;
 use App\Traits\AttachTrait;
 use Illuminate\Http\Request;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Validator;
 
 class InventoryController extends Controller
@@ -116,6 +118,28 @@ class InventoryController extends Controller
         $shelves->appends(['searchShelve' => $request->get('searchShelve')]);
         
         $lots = $inventory->lots;
+
+        foreach ($inventory->lots as $lot) {;
+            if (Carbon::parse($lot->expiration_date) >= Carbon::today()) {
+                if (Carbon::parse($lot->expiration_date)->subDays(15)->diffInDays(Carbon::today()) <= 15 && $inventory->state != InventoryState::EXPIRED) {
+                    $newRecord = $inventory->replicate()->fill([
+                                        'state' => InventoryState::EXPIRED
+                                    ]);
+                    $newRecord->setTable('expired_inventories');
+                    // $newRecord->save();
+
+                    $inventory->quantity = 0;
+                    $inventory->state = InventoryState::EXPIRED;
+                    // $inventory->save();
+
+                    $expiredInventory = ExpiredInventory::latest()->first();
+                    $expiredInventory->lot_number = $lot->lot_number;
+                    $expiredInventory->expiration_date = $lot->expiration_date;
+                    $expiredInventory->save();
+                    dd($expiredInventory);
+                }
+            }
+        }
 
         return view('inventory.show', compact('inventory', 'waybills', 'shelves', 'lots'));
     }
