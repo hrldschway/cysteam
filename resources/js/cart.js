@@ -167,7 +167,7 @@ function checkout(__this)
     }
 
     if ($('#paymentType').val() == "Cash") {
-        if (parseFloat($('.jquery-payable').val()) > parseFloat($('#cash').val()) || $('#cash').val().length <= 0) {
+        if (parseFloat($('.jquery-payable').val()) > parseFloat($('#cash').val()) || $('#cash').val().length < 0) {
             Swal.fire('Cash must greater than or equal to payable.');
             return;
         }

@@ -19545,7 +19545,7 @@ function checkout(__this) {
   }
 
   if ($('#paymentType').val() == "Cash") {
-    if (parseFloat($('.jquery-payable').val()) > parseFloat($('#cash').val()) || $('#cash').val().length <= 0) {
+    if (parseFloat($('.jquery-payable').val()) > parseFloat($('#cash').val()) || $('#cash').val().length < 0) {
       Swal.fire('Cash must greater than or equal to payable.');
       return;
     }
@@ -19773,11 +19773,11 @@ function deliveryCharge() {
 /*! no static exports found */
 /***/ (function(module, exports, __webpack_require__) {
 
-__webpack_require__(/*! C:\Users\Hrldschway\Desktop\hardware-system\resources\js\app.js */"./resources/js/app.js");
-__webpack_require__(/*! C:\Users\Hrldschway\Desktop\hardware-system\resources\js\cart.js */"./resources/js/cart.js");
-__webpack_require__(/*! C:\Users\Hrldschway\Desktop\hardware-system\resources\sass\app.scss */"./resources/sass/app.scss");
-__webpack_require__(/*! C:\Users\Hrldschway\Desktop\hardware-system\resources\sass\main.scss */"./resources/sass/main.scss");
-module.exports = __webpack_require__(/*! C:\Users\Hrldschway\Desktop\hardware-system\resources\css\app.css */"./resources/css/app.css");
+__webpack_require__(/*! /Users/cyrusjayson/Documents/Apps/sprinty-coders/systems/business-system/resources/js/app.js */"./resources/js/app.js");
+__webpack_require__(/*! /Users/cyrusjayson/Documents/Apps/sprinty-coders/systems/business-system/resources/js/cart.js */"./resources/js/cart.js");
+__webpack_require__(/*! /Users/cyrusjayson/Documents/Apps/sprinty-coders/systems/business-system/resources/sass/app.scss */"./resources/sass/app.scss");
+__webpack_require__(/*! /Users/cyrusjayson/Documents/Apps/sprinty-coders/systems/business-system/resources/sass/main.scss */"./resources/sass/main.scss");
+module.exports = __webpack_require__(/*! /Users/cyrusjayson/Documents/Apps/sprinty-coders/systems/business-system/resources/css/app.css */"./resources/css/app.css");
 
 
 /***/ })
