@@ -71,7 +71,7 @@ class DebtController extends Controller
         $collection->due_date_at = $debt->due_date_at;
         $collection->save();
         
-        // Todo: rediect to collection receipt
+        // Todo: redirect to collection receipt
         return redirect()->route('collections.transaction', $customer->id)->withStatus("Debt was added!");
     }
 }
