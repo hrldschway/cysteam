@@ -24,6 +24,7 @@ use App\Http\Controllers\CategoryController;
 use App\Http\Controllers\CollectionController;
 use App\Http\Controllers\CustomerController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\DeliveryController;
 use App\Http\Controllers\ExpenseController;
 use App\Http\Controllers\ItemController;
 use App\Http\Controllers\InventoryController;
@@ -217,6 +218,24 @@ Route::group(['middleware' => ['auth']], function () {
         Route::get('collections/customers/{customer}/transaction', [CollectionController::class, 'transaction'])->middleware('can:viewAny,' . Customer::class)->name('transaction');
         Route::get('collections/dues', [CollectionController::class, 'dues'])->name('dues');
         Route::get('collections/dues/overdue', [CollectionController::class, 'overdue'])->name('overdue');
+    });
+
+    /**
+     * Routes for deliveries
+     * 
+     * @return route
+     */
+    Route::name('deliveries.')->group(function() {
+        Route::get('deliveries', [DeliveryController::class, 'index'])->name('index');
+        Route::get('deliveries/create', [DeliveryController::class, 'create'])->name('create');
+        Route::get('deliveries/edit/{delivery}', [DeliveryController::class, 'edit'])->name('edit');
+        Route::get('deliveries/{delivery}', [DeliveryController::class, 'show'])->name('show');
+
+        Route::post('deliveries', [DeliveryController::class, 'store'])->name('store');
+
+        Route::put('deliveries/{delivery}', [DeliveryController::class, 'update'])->name('update');
+
+        Route::delete('deliveries/{delivery}', [DeliveryController::class, 'destroy'])->name('destroy');
     });
 
     /**
