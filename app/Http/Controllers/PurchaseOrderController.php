@@ -57,6 +57,8 @@ class PurchaseOrderController extends Controller
     public function update(PurchaseOrderRequest $request, PurchaseOrder $purchaseOrder)
     {
         $purchaseOrder->fill($request->validated());
+        $purchaseOrder->due_date_at = Carbon::createFromFormat('m/d/Y', $request->due_date_at);
+        $purchaseOrder->expected_delivery_at = Carbon::createFromFormat('m/d/Y', $request->expected_delivery_at);
 
         if($purchaseOrder->mode_of_payment == PurchaseOrderModeOfPayment::CASH()) {
             $purchaseOrder->bank = null;
@@ -65,17 +67,17 @@ class PurchaseOrderController extends Controller
 
         $purchaseOrder->save();
 
-        if($purchaseOrder->payable) {
-            $purchaseOrder->payable()->update([
-                'due_date_at' => $request->due_date_at, 
-                'account_type' => $request->account_type
-            ]);
-        } else {
+        if(!$purchaseOrder->payable) {
             $purchaseOrder->payable()->create([
-                'due_date_at' => $request->due_date_at, 
+                'due_date_at' => Carbon::createFromFormat('m/d/Y', $request->due_date_at),
                 'account_type' => $request->account_type
             ]);
         }
+        
+        $purchaseOrder->payable()->update([
+            'due_date_at' => Carbon::createFromFormat('m/d/Y', $request->due_date_at),
+            'account_type' => $request->account_type
+        ]);
 
         return redirect()->route('purchaseOrders.show', compact('purchaseOrder'))->withStatus('Purchase order was updated.');
     }
@@ -158,7 +160,7 @@ class PurchaseOrderController extends Controller
 
         $purchaseOrders->appends(['searchPurchaseOrder' => $request->get('searchPurchaseOrder')]);
 
-        return view('purchase_orders.dashboard.dues', compact('purchaseOrders'));
+        return view('purchase_orders.dashboard.delivery', compact('purchaseOrders'));
     }
 
 }

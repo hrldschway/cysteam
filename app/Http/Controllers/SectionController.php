@@ -13,9 +13,11 @@ class SectionController extends Controller
      *
      * @return \Illuminate\Http\Response
      */
-    public function index()
+    public function index(Request $request)
     {
-        $sections = Section::all();
+        $sections = Section::searchSections($request->get('searchSection'))->paginate(15);
+
+        $sections->appends(['searchSection' => $request->get('searchSection')]);
 
         return view('section.index', compact('sections'));
     }

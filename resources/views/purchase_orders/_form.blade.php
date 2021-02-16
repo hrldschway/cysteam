@@ -2,7 +2,7 @@
     <label for="terms" class="col-md-4 col-form-label text-md-right">Payment Term:</label>
 
     <div class="col-md-6">
-        <select name="terms" class="form-control @error('terms') is-invalid @enderror" id="terms">
+        <select name="terms" class="form-control searchable-select @error('terms') is-invalid @enderror" id="terms">
             @foreach ($paymentTerms as $paymentTerm)
                 <option value="{{ $paymentTerm }}" {{ (isset($purchaseOrder) && $purchaseOrder->terms == $paymentTerm ? 'selected' : null) }}>({{ str_replace('_', ' ', App\Enums\PaymentTerms::getKey($paymentTerm)) }}) - {{ $paymentTerm }}</option>
             @endforeach
@@ -69,24 +69,30 @@
 </div>
 
 <div class="form-group row">
-    <label for="due_date_at" class="col-md-4 col-form-label text-md-right">Due Date:</label>
-
+    <label class="col-md-4 col-form-label text-md-right">Due Date:</label>
     <div class="col-md-6">
-        <input name="due_date_at" type="date" value="{{ old('due_date_at', $purchaseOrder->due_date_at ?? date('Y-m-d')) }}" class="form-control form-control-solid datetimepicker-input" placeholder="Select date &amp; time">
-
-        @error('due_date_at')
-            <span class="invalid-feedback" role="alert">
-                <strong>{{ $message }}</strong>
-            </span>
-        @enderror
+        <div class="input-group date">
+            <input type="text" class="form-control datepicker" name="due_date_at" value="{{ old('due_date_at', isset($purchaseOrder) && $purchaseOrder->due_date_at ? date('m/d/Y', strtotime($purchaseOrder->due_date_at)) : date('m/d/Y')) }}" readonly placeholder="Select date"/>
+            <div class="input-group-append">
+                <span class="input-group-text">
+                    <i class="la la-calendar-check-o"></i>
+                </span>
+            </div>
+            
+            @error('due_date_at')
+                <span class="invalid-feedback" role="alert">
+                    <strong>{{ $message }}</strong>
+                </span>
+            @enderror
+        </div>
     </div>
 </div>
 
 <div class="form-group row">
-    <label for="account_type" class="col-md-4 col-form-label text-md-right">Payment Term:</label>
+    <label for="account_type" class="col-md-4 col-form-label text-md-right">Account Type:</label>
 
     <div class="col-md-6">
-        <select name="account_type" class="form-control @error('account_type') is-invalid @enderror" id="account_type">
+        <select name="account_type" class="form-control searchable-select @error('account_type') is-invalid @enderror" id="account_type">
             @foreach ($accountTypes as $accountType)
                 <option value="{{ $accountType }}" {{ (isset($purchaseOrder->payable) && $purchaseOrder->payable->account_type == $accountType ? 'selected' : null) }}>{{ $accountType }}</option>
             @endforeach
@@ -101,16 +107,22 @@
 </div>
 
 <div class="form-group row">
-    <label for="expected_delivery_at" class="col-md-4 col-form-label text-md-right">Expected Delivery:</label>
-
+    <label class="col-md-4 col-form-label text-md-right">Expected Delivery Date:</label>
     <div class="col-md-6">
-        <input name="expected_delivery_at" type="date" value="{{ old('expected_delivery_at', $purchaseOrder->expected_delivery_at ?? date('Y-m-d')) }}" class="form-control form-control-solid datetimepicker-input" placeholder="Select date &amp; time">
-
-        @error('expected_delivery_at')
-            <span class="invalid-feedback" role="alert">
-                <strong>{{ $message }}</strong>
-            </span>
-        @enderror
+        <div class="input-group date">
+            <input type="text" class="form-control datepicker" name="expected_delivery_at" value="{{ old('expected_delivery_at', isset($purchaseOrder) && $purchaseOrder->due_date_at ? date('m/d/Y', strtotime($purchaseOrder->expected_delivery_at)) : date('m/d/Y')) }}" readonly placeholder="Select date"/>
+            <div class="input-group-append">
+                <span class="input-group-text">
+                    <i class="la la-calendar-check-o"></i>
+                </span>
+            </div>
+            
+            @error('expected_delivery_at')
+                <span class="invalid-feedback" role="alert">
+                    <strong>{{ $message }}</strong>
+                </span>
+            @enderror
+        </div>
     </div>
 </div>
 

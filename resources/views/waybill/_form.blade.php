@@ -1,3 +1,4 @@
+{{-- Transaction Number --}}
 <div class="form-group row">
     <label for="transaction_number" class="col-md-4 col-form-label text-md-right">Transaction Number:</label>
 
@@ -11,7 +12,9 @@
         @enderror
     </div>
 </div>
+{{-- Transaction Number --}}
 
+{{-- Voyage Number --}}
 <div class="form-group row">
     <label for="voy_no" class="col-md-4 col-form-label text-md-right">Voyage Number:</label>
 
@@ -25,7 +28,9 @@
         @enderror
     </div>
 </div>
+{{-- Voyage Number --}}
 
+{{-- Carrier --}}
 <div class="form-group row">
     <label for="carrier" class="col-md-4 col-form-label text-md-right">Carrier:</label>
 
@@ -39,7 +44,9 @@
         @enderror
     </div>
 </div>
+{{-- Carrier --}}
 
+{{-- Shipper --}}
 <div class="form-group row">
     <label for="shipper" class="col-md-4 col-form-label text-md-right">Shipper:</label>
 
@@ -53,7 +60,9 @@
         @enderror
     </div>
 </div>  
+{{-- Shipper --}}
 
+{{-- Consignee --}}
 <div class="form-group row">
     <label for="consignee" class="col-md-4 col-form-label text-md-right">Consignee:</label>
 
@@ -67,12 +76,14 @@
         @enderror
     </div>
 </div>
+{{-- Consignee --}}
 
+{{-- Origin --}}
 <div class="form-group row">
     <label for="origin" class="col-md-4 col-form-label text-md-right">Origin:</label>
 
     <div class="col-md-6">
-        <select name="origin" class="form-control" id="origin">
+        <select name="origin" class="form-control searchable-select @error('origin') is-invalid @enderror" id="origin">
             @foreach ($locations as $location)
                 <option value="{{ $location }}" {{ (isset($waybill) && $waybill->origin == $location ? 'selected' : null) }}>{{ ucwords($location) }}</option>
             @endforeach
@@ -85,12 +96,14 @@
         @enderror
     </div>
 </div>
+{{-- Origin --}}
 
+{{-- Destination --}}
 <div class="form-group row">
     <label for="destination" class="col-md-4 col-form-label text-md-right">Destination:</label>
 
     <div class="col-md-6">
-        <select name="destination" class="form-control" id="destination">
+        <select name="destination" class="form-control searchable-select @error('destination') is-invalid @enderror" id="destination">
             @foreach (array_reverse($locations) as $location)
                 <option value="{{ $location }}" {{ (isset($waybill) && $waybill->destination == $location ? 'selected' : null) }}>{{ ucwords($location) }}</option>
             @endforeach
@@ -103,12 +116,14 @@
         @enderror
     </div>
 </div>
+{{-- Destination --}}
 
+{{-- Mode of Payment --}}
 <div class="form-group row">
     <label for="mode_of_payment" class="col-md-4 col-form-label text-md-right">Mode of payment:</label>
 
     <div class="col-md-6">
-        <select name="mode_of_payment" class="form-control" id="mode_of_payment">
+        <select name="mode_of_payment" class="form-control searchable-select @error('mode_of_payment') is-invalid @enderror" id="mode_of_payment">
             @foreach ($modeOfPayments as $mode)
                 <option value="{{ $mode }}" {{ (isset($waybill) && $waybill->mode_of_payment == $mode ? 'selected' : null) }}>{{ ucwords($mode) }}</option>
             @endforeach
@@ -121,34 +136,51 @@
         @enderror
     </div>
 </div>
+{{-- Mode of Payment --}}
 
+{{-- Shipped Date --}}
 <div class="form-group row">
-    <label for="shipped_date" class="col-md-4 col-form-label text-md-right">Shipped Date:</label>
-
+    <label class="col-md-4 col-form-label text-md-right">Shipped Date:</label>
     <div class="col-md-6">
-        <input id="shipped_date" type="date" class="form-control @error('shipped_date') is-invalid @enderror" name="shipped_date" value="{{ old('shipped_date', $waybill->shipped_date ?? date('Y-m-d')) }}" placeholder="Shipped Date" required autofocus>
-
-        @error('shipped_date')
-            <span class="invalid-feedback ml-4" role="alert">
-                <strong>{{ $message }}</strong>
-            </span>
-        @enderror
+        <div class="input-group date">
+            <input type="text" class="form-control datepicker" name="shipped_date" value="{{ old('shipped_date', isset($waybill) ? date('m/d/Y', strtotime($waybill->shipped_date)) : date('m/d/Y')) }}" readonly placeholder="Select date"/>
+            <div class="input-group-append">
+                <span class="input-group-text">
+                    <i class="la la-calendar-check-o"></i>
+                </span>
+            </div>
+            
+            @error('shipped_date')
+                <span class="invalid-feedback" role="alert">
+                    <strong>{{ $message }}</strong>
+                </span>
+            @enderror
+        </div>
     </div>
 </div>
+{{-- Shipped Date --}}
 
+{{-- Received Date --}}
 <div class="form-group row">
-    <label for="received_date" class="col-md-4 col-form-label text-md-right">Received Date:</label>
-
+    <label class="col-md-4 col-form-label text-md-right">Received Date:</label>
     <div class="col-md-6">
-        <input id="received_date" type="date" class="form-control @error('received_date') is-invalid @enderror" name="received_date" value="{{ old('received_date', $waybill->received_date ?? date('Y-m-d')) }}" placeholder="Received Date" required autofocus>
-
-        @error('received_date')
-            <span class="invalid-feedback ml-4" role="alert">
-                <strong>{{ $message }}</strong>
-            </span>
-        @enderror
+        <div class="input-group date">
+            <input type="text" class="form-control datepicker" name="received_date" value="{{ old('received_date', isset($waybill) ? date('m/d/Y', strtotime($waybill->received_date)) : date('m/d/Y')) }}" readonly placeholder="Select date"/>
+            <div class="input-group-append">
+                <span class="input-group-text">
+                    <i class="la la-calendar-check-o"></i>
+                </span>
+            </div>
+            
+            @error('received_date')
+                <span class="invalid-feedback" role="alert">
+                    <strong>{{ $message }}</strong>
+                </span>
+            @enderror
+        </div>
     </div>
 </div>
+{{-- Received Date --}}
 
 {{-- Image Input Field --}}
 <div class="form-group row">

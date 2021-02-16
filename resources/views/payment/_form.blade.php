@@ -61,7 +61,7 @@
 {{-- Payment Type --}}
 <div class="form-group row">
     <label for="is_payment" class="col-md-4 col-form-label text-md-right">Payment Type:</label>
-    <div class="radio-inline">
+    <div class="col-md-6 radio-inline">
         <label class="radio">
             <input type="radio" class="form-check-input" id="is_payment" name="is_payment" value="0" @if(old('is_payment' == 0 ? 'checked' : 1)) checked @endif/>
             <span></span>
@@ -108,15 +108,22 @@
 
 {{-- Date --}}
 <div class="form-group row">
-    <label for="date" class="col-md-4 col-form-label text-md-right">Date:</label>
+    <label class="col-md-4 col-form-label text-md-right">Date:</label>
     <div class="col-md-6">
-        <input type="date" id="date" class="form-control @error('date') is-invalid @enderror" name="date" value="{{ old('date', date('Y-m-d')) }}" placeholder="Date." autofocus>
-
-        @error('date')
-            <span class="invalid-feedback" role="alert">
-                <strong>{{ $message }}</strong>
-            </span>
-         @enderror
+        <div class="input-group date">
+            <input type="text" class="form-control datepicker" name="date" value="{{ old('date', date('m/d/Y')) }}" readonly placeholder="Select date"/>
+            <div class="input-group-append">
+                <span class="input-group-text">
+                    <i class="la la-calendar-check-o"></i>
+                </span>
+            </div>
+            
+            @error('date')
+                <span class="invalid-feedback" role="alert">
+                    <strong>{{ $message }}</strong>
+                </span>
+            @enderror
+        </div>
     </div>
 </div>
 {{-- Date --}}

@@ -61,7 +61,7 @@ final class UnitOfMeasurement extends Enum
     const OMEGA = 'OG';
     const OUNCE = 'OZ';
     const PACKAGE = 'PA';
-    const PEICE = 'PC';
+    const PIECE = 'PC';
     const PAGE = 'PG';
     const PACK = 'PK';
     const PAIL = 'PL';
