@@ -25,89 +25,78 @@
 </div>
 
 <div class="row">
+    {{-- Employee --}}
     <div class="col-xl-3">
-        <!--begin::Stats Widget 29-->
-        <div class="card card-custom bgi-no-repeat card-stretch gutter-b" style="background-position: right top; background-size: 30% auto; background-image: url({{ asset('metronic/media/svg/shapes/abstract-1.svg') }})">
-            <!--begin::Body-->
+        <div class="card card-custom bgi-no-repeat gutter-b" style="background-position: right top; background-size: 30% auto; background-image: url({{ asset('metronic/media/svg/shapes/abstract-1.svg')  }})">
             <div class="card-body">
-                <i class="fas fa-users icon-xl text-warning"></i>
-                <span class="card-title font-weight-bolder text-dark-75 font-size-h2 mb-0 mt-6 d-block">{{ $totalEmployeesCount }}</span>
-                <span class="font-weight-bold text-muted  font-size-sm">@if($totalEmployeesCount > 1) Employees @else Employee @endif</span>
+                <span class="card-title font-weight-bolder text-dark-75 font-size-h3 mb-0 mt-0 d-block">{{ $totalEmployeesCount }}</span>
+                <span class="font-weight-bold text-muted  font-size-sm">
+                    @if($totalEmployeesCount > 1) Employees @else Employee @endif
+                </span>
             </div>
-            <!--end::Body-->
         </div>
-        <!--end::Stats Widget 29-->
     </div>
-
+    {{-- Empoyee --}}
+    {{-- Total Sales --}}
     <div class="col-xl-3">
-        <!--begin::Stats Widget 29-->
-        <div class="card card-custom bgi-no-repeat card-stretch gutter-b" style="background-position: right top; background-size: 30% auto; background-image: url({{ asset('metronic/media/svg/shapes/abstract-1.svg') }})">
-            <!--begin::Body-->
+        <div class="card card-custom bgi-no-repeat gutter-b" style="background-position: right top; background-size: 30% auto; background-image: url({{ asset('metronic/media/svg/shapes/abstract-1.svg')  }})">
             <div class="card-body">
-                <i class="fas fa-university icon-xl text-warning"></i>
-                <span class="card-title font-weight-bolder text-dark-75 font-size-h2 mb-0 mt-6 d-block">@money($totalSales ?? 0, 'PHP')</span>
-                <span class="font-weight-bold text-muted  font-size-sm">Total Sales</span>
+                <span class="card-title font-weight-bolder text-dark-75 font-size-h3 mb-0 mt-0 d-block">@money($totalSales ?? 0, 'PHP')</span>
+                <span class="font-weight-bold text-muted  font-size-sm">
+                    Total Sales
+                </span>
             </div>
-            <!--end::Body-->
         </div>
-        <!--end::Stats Widget 29-->
     </div>
-
+    {{-- Total Sales --}}   
+    {{-- Cost of Sales --}}
     <div class="col-xl-3">
-        <!--begin::Stats Widget 29-->
-        <div class="card card-custom bgi-no-repeat card-stretch gutter-b" style="background-position: right top; background-size: 30% auto; background-image: url({{ asset('metronic/media/svg/shapes/abstract-1.svg') }})">
-            <!--begin::Body-->
+        <div class="card card-custom bgi-no-repeat gutter-b" style="background-position: right top; background-size: 30% auto; background-image: url({{ asset('metronic/media/svg/shapes/abstract-1.svg')  }})">
             <div class="card-body">
-                <i class="fas fa-university icon-xl text-warning"></i>
-                <span class="card-title font-weight-bolder text-dark-75 font-size-h2 mb-0 mt-6 d-block">@money($totalVatableSales ?? 0, 'PHP')</span>
-                <span class="font-weight-bold text-muted  font-size-sm">Vatable Sales</span>
+                <span class="card-title font-weight-bolder text-dark-75 font-size-h3 mb-0 mt-0 d-block">@money($totalCostOfSales ?? 0, 'PHP')</span>
+                <span class="font-weight-bold text-muted  font-size-sm">
+                    Cost of Sales
+                </span>
             </div>
-            <!--end::Body-->
         </div>
-        <!--end::Stats Widget 29-->
     </div>
-
+    {{-- Cost of Sales --}} 
+    {{-- Gross Profit --}}
     <div class="col-xl-3">
-        <!--begin::Stats Widget 29-->
-        <div class="card card-custom bgi-no-repeat card-stretch gutter-b" style="background-position: right top; background-size: 30% auto; background-image: url({{ asset('metronic/media/svg/shapes/abstract-1.svg') }})">
-            <!--begin::Body-->
+        <div class="card card-custom bgi-no-repeat gutter-b" style="background-position: right top; background-size: 30% auto; background-image: url({{ asset('metronic/media/svg/shapes/abstract-1.svg')  }})">
             <div class="card-body">
-                <i class="fas fa-university icon-xl text-warning"></i>
-                <span class="card-title font-weight-bolder text-dark-75 font-size-h2 mb-0 mt-6 d-block">@money($totalVatAmount ?? 0, 'PHP')</span>
-                <span class="font-weight-bold text-muted  font-size-sm">Vat Amount</span>
+                <span class="card-title font-weight-bolder text-dark-75 font-size-h3 mb-0 mt-0 d-block">@money($totalGrossProfit ?? 0, 'PHP')</span>
+                <span class="font-weight-bold text-muted  font-size-sm">
+                    Gross Profit
+                </span>
             </div>
-            <!--end::Body-->
         </div>
-        <!--end::Stats Widget 29-->
     </div>
-
+    {{-- Gross Profit --}}
+    {{-- Vatable Sales --}}
     <div class="col-xl-3">
-        <!--begin::Stats Widget 29-->
-        <div class="card card-custom bgi-no-repeat card-stretch gutter-b" style="background-position: right top; background-size: 30% auto; background-image: url({{ asset('metronic/media/svg/shapes/abstract-1.svg') }})">
-            <!--begin::Body-->
+        <div class="card card-custom bgi-no-repeat gutter-b" style="background-position: right top; background-size: 30% auto; background-image: url({{ asset('metronic/media/svg/shapes/abstract-1.svg')  }})">
             <div class="card-body">
-                <i class="fas fa-university icon-xl text-warning"></i>
-                <span class="card-title font-weight-bolder text-dark-75 font-size-h2 mb-0 mt-6 d-block">@money($totalGrossProfit ?? 0, 'PHP')</span>
-                <span class="font-weight-bold text-muted  font-size-sm">Gross Profit</span>
+                <span class="card-title font-weight-bolder text-dark-75 font-size-h3 mb-0 mt-0 d-block">@money($totalVatableSales ?? 0, 'PHP')</span>
+                <span class="font-weight-bold text-muted  font-size-sm">
+                    Vatable Sales
+                </span>
             </div>
-            <!--end::Body-->
         </div>
-        <!--end::Stats Widget 29-->
     </div>
-
+    {{-- Vatable Sales --}}
+    {{-- Vat Amount --}}
     <div class="col-xl-3">
-        <!--begin::Stats Widget 29-->
-        <div class="card card-custom bgi-no-repeat card-stretch gutter-b" style="background-position: right top; background-size: 30% auto; background-image: url({{ asset('metronic/media/svg/shapes/abstract-1.svg') }})">
-            <!--begin::Body-->
+        <div class="card card-custom bgi-no-repeat gutter-b" style="background-position: right top; background-size: 30% auto; background-image: url({{ asset('metronic/media/svg/shapes/abstract-1.svg')  }})">
             <div class="card-body">
-                <i class="fas fa-university icon-xl text-warning"></i>
-                <span class="card-title font-weight-bolder text-dark-75 font-size-h2 mb-0 mt-6 d-block">@money($totalCostOfSales ?? 0, 'PHP')</span>
-                <span class="font-weight-bold text-muted  font-size-sm">Cost Of Sales</span>
+                <span class="card-title font-weight-bolder text-dark-75 font-size-h3 mb-0 mt-0 d-block">@money($totalVatAmount ?? 0, 'PHP')</span>
+                <span class="font-weight-bold text-muted  font-size-sm">
+                    Vat Amount
+                </span>
             </div>
-            <!--end::Body-->
         </div>
-        <!--end::Stats Widget 29-->
     </div>
+    {{-- Vat Amount --}}
 </div>
 
 <!--begin::Card-->
@@ -147,10 +136,10 @@
                             <tr>
                                 <th>Employee Name</th>
                                 <th>Total Sales</th>
+                                <th>Cost Sales</th>
+                                <th>Gross Profit</th>
                                 <th>Vatable Sales</th>
                                 <th>VAT Amount</th>
-                                <th>Gross Profit</th>
-                                <th>Cost of Sales</th>
                             </tr>
                         </thead>
 
@@ -161,10 +150,10 @@
                                     <a href="{{ route('users.show', $user->id) }}">{{ $user->name }}</a>
                                 </td>
                                 <td>@money($user->total_sales ?? 0, 'PHP')</td>
+                                <td>@money($user->cost_of_sales ?? 0, 'PHP')</td>
+                                <td>@money($user->gross_profit ?? 0, 'PHP')</td>
                                 <td>@money($user->vatable_sales ?? 0, 'PHP')</td>
                                 <td>@money($user->vat_amount ?? 0, 'PHP')</td>
-                                <td>@money($user->gross_profit ?? 0, 'PHP')</td>
-                                <td>@money($user->cost_of_sales ?? 0, 'PHP')</td>
                             </tr>
                             @endforeach
                         </tbody>
