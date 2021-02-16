@@ -33,10 +33,8 @@ class SupplierItemController extends Controller
     public function store(SupplierItemRequest $request, Supplier $supplier)
     {
         $supplierItem = new SupplierItem($request->validated());
-
-        $item = Item::find($request->validated()['item']);
-
-        $supplierItem->item()->associate($item)->supplier()->associate($supplier)->save();
+        
+        $supplierItem->supplier()->associate($supplier)->save();
 
         return redirect()->route('suppliers.show', compact('supplier'))->withStatus('Supplier item was added to the supplier!');
     }

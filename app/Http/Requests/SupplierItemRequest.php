@@ -14,7 +14,7 @@ class SupplierItemRequest extends FormRequest
     public function rules()
     {
         return [
-            'item' => ['bail', 'required', 'exists:items,id'],
+            'item_id' => ['bail', 'required', 'exists:items,id'],
             'price' => ['bail', 'required', 'numeric'],
             'remarks' => ['bail', 'nullable'],
             'discount_rate' => ['bail', 'nullable', 'numeric', 'min:0', 'max:100'],

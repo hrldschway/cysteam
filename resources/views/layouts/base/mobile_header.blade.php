@@ -3,7 +3,7 @@
 <div id="kt_header_mobile" class="header-mobile align-items-center header-mobile-fixed ">
     <!--begin::Logo-->
     <a href="{{ route('dashboard') }}" class="no-printme">
-        <img src="{{ url('images/PRINCEMARK DRUGMARK (3).png') }}" style="height: 80px"alt="">
+        <img src="{{ env("COMPANY_LOGO") }}" style="height: 80px"alt="">
     </a>
     <!--end::Logo-->
 

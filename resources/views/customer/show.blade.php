@@ -140,5 +140,52 @@
     </div>
 </div>
 <!--end::Card-->
+<div class="card card-body">
+    <div class="dataTables_wrapper dt-bootstrap4 no-footer">
+        <div class="row">
+            <div class="col-sm-12  table-responsive">
+                <!--begin: Datatable-->
+                <table class="table table-separate table-head-custom table-checkable dataTable no-footer dtr-inline" id="kt_datatable">
+                    <thead>
+                        <tr>
+                            <th>Receipt no.</th>
+                            <th>Date</th>
+                            <th>Employee</th>
+                            <th>Total Sales</th>
+                            <th>Payment Type</th>
+                            <th></th>
+                            <th></th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        @foreach ($carts as $cart)
+                        <tr>
+                            <td>{{ $cart->reference_number }}</td>
+                            <td>{{ $cart->created_at }}</td>
+                            <td><a href="{{ route('users.show', $cart->user->id) }}">{{ $cart->user->name }}</a></td>
+                            <td>@money($cart->total_sales ?? 0, 'PHP')</td>
+                            <td>{{ $cart->payment_type }}</td>
+                            <td nowrap="">
+                                <a href="{{ route('reports.receiptDetail', $cart->id) }}" class="btn btn-sm btn-clean btn-icon" title="Edit details">
+                                    <i class="la la-eye"></i>
+                                </a>
+                            </td>
+                        </tr>
+                        @endforeach
+                    </tbody>
+
+                </table>
+                <!--end: Datatable-->
+
+                @if(method_exists($carts, 'links'))
+                    <div class="d-flex justify-content-center">
+                        {{ $carts->links() }}
+                    </div>
+                @endif
+            </div>
+        </div>
+    </div>
+</div>
 
 @endsection

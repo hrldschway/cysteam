@@ -77,7 +77,7 @@
                                     <span class="text-muted"> Purchase Price:</span>
                                 </td>
                                 <td>
-                                    {{ $inventory->purchase_price }}
+                                    @money($inventory->purchase_price ?? 0, 'PHP')
                                 </td>
                             </tr>
 

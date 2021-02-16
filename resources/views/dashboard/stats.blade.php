@@ -47,7 +47,7 @@
             <div class="col px-6 py-6 d-flex justify-content-between align-items-center sales">
                 <div class="font-size-lg text-muted font-weight-bold"><a
                     href="{{ route('reports.expenses', ['filter' => request()->filter]) }}">Refunds</a></div>
-                <div class="font-size-h5 font-weight-bolder">@money($expenses
+                <div class="font-size-h5 font-weight-bolder">@money($refunds
                     ?? 0, 'PHP')</div>
             </div>
             <div class="col px-6 py-6 d-flex justify-content-between align-items-center sales">

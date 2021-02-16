@@ -160,7 +160,7 @@ class PurchaseOrderController extends Controller
 
         $purchaseOrders->appends(['searchPurchaseOrder' => $request->get('searchPurchaseOrder')]);
 
-        return view('purchase_orders.dashboard.dues', compact('purchaseOrders'));
+        return view('purchase_orders.dashboard.delivery', compact('purchaseOrders'));
     }
 
 }
