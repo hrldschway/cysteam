@@ -10,8 +10,9 @@
         @foreach($draftCarts as $draftCart)
             <a href="{{ route('pos.index', ['cart_id' => $draftCart->id]) }}" class="btn btn-secondary btn-success m-2">
                 <i class="lg-flaticon-shopping-basket"></i>
-                <span class="label label-lg label-light-primary label-inline">{{ $draftCart->user->name }}</span>
-                {{ $draftCart->customer->company }} - {{ $draftCart->customer->personnel_name }} (#{{ $draftCart->id }})
+                <b>
+                (#{{ $draftCart->id }}) {{ $draftCart->customer->company }} - {{ $draftCart->customer->personnel_name }}</b>
+                by {{ $draftCart->user->name }}
             </a>
 
             <form class="d-inline" action="{{ route('cart.removeDraftCart', ['cart' => $draftCart->id]) }}" method="post">
