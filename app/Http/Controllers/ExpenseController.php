@@ -6,6 +6,7 @@ use App\Enums\ExpenseCategory;
 use App\Http\Requests\ExpenseRequest;
 use App\Models\Expense;
 use App\Models\User;
+use Carbon\Carbon;
 use Illuminate\Http\Request;
 
 class ExpenseController extends Controller
@@ -32,7 +33,7 @@ class ExpenseController extends Controller
      */
     public function create()
     {
-        $users = User::all('id', 'name');
+        $users = User::select('id', 'name')->orderBy('name')->get();
 
         $expenseCategories = ExpenseCategory::getValues();
 
@@ -48,6 +49,8 @@ class ExpenseController extends Controller
     public function store(ExpenseRequest $request)
     {
         $expense = new Expense($request->validated());
+
+        $expense->date_expense = Carbon::createFromFormat('m/d/Y', $request->date_expense);
 
         $expense->save();
 
@@ -82,7 +85,7 @@ class ExpenseController extends Controller
      */
     public function edit(Expense $expense)
     {
-        $users = User::all('id', 'name');
+        $users = User::select('id', 'name')->orderBy('name')->get();
 
         $expenseCategories = ExpenseCategory::getValues();
 
@@ -98,7 +101,11 @@ class ExpenseController extends Controller
      */
     public function update(ExpenseRequest $request, Expense $expense)
     {
-        $expense->fill($request->validated())->save();
+        $expense->fill($request->validated());
+
+        $expense->date_expense = Carbon::createFromFormat('m/d/Y', $request->date_expense);
+        
+        $expense->save();
 
         return redirect()->route('expenses.index')->withStatus('Expense was updated!');
     }
