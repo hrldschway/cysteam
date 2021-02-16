@@ -1,0 +1,43 @@
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+
+class ExpiredInventory extends Model
+{
+    use HasFactory;
+
+    protected $fillable = [
+        'item_id',
+        'user_id',
+        'warehouse_id',
+        'purchase_order_item_id',
+        'purchase_price',
+        'quantity',
+        // 'trade_type',
+        'purchase_date',
+        'state',
+    ];
+
+    public function item()
+    {
+        return $this->belongsTo(Item::class);
+    }
+
+    public function user()
+    {
+        return $this->belongsTo(User::class);
+    }
+
+    public function warehouse()
+    {
+        return $this->belongsTo(Warehouse::class);
+    }
+
+    public function purchaseOrderItem()
+    {
+        return $this->belongsTo(PurchaseOrderItem::class);
+    }
+}
