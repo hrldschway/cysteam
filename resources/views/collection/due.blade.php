@@ -5,46 +5,36 @@
 @section('content')
 
 <div class="row">
+    {{-- Due --}}
     <div class="col-xl-4">
-        <div class="card card-custom bgi-no-repeat card-stretch gutter-b"
-            style="background-position: right top; background-size: 30% auto; background-image: url({{ asset('metronic/media/svg/shapes/abstract-1.svg') }})">
+        <div class="card card-custom bgi-no-repeat gutter-b" style="background-position: right top; background-size: 30% auto; background-image: url({{ asset('metronic/media/svg/shapes/abstract-1.svg')  }})">
             <div class="card-body">
-                <i class="flaticon2-analytics-2 text-success"></i>
-                <span class="card-title font-weight-bolder text-dark-75 font-size-h2 mb-0 mt-6 d-block">
-                    {{ $dueCount }}
-                </span>
-                <span class="font-weight-bold text-muted font-size-sm">
-                    Due
+                <span class="card-title font-weight-bolder text-dark-75 font-size-h3 mb-0 mt-0 d-block">{{ $dueCount }}</span>
+                <span class="font-weight-bold text-muted  font-size-sm">
+                        Due
                 </span>
             </div>
         </div>
     </div>
-
+    {{-- Due --}}
+    {{-- Dues Today--}}
     <div class="col-xl-4">
-        <div class="card card-custom bgi-no-repeat card-stretch gutter-b"
-            style="background-position: right top; background-size: 30% auto; background-image: url({{ asset('metronic/media/svg/shapes/abstract-1.svg') }})">
+        <div class="card card-custom bgi-no-repeat gutter-b" style="background-position: right top; background-size: 30% auto; background-image: url({{ asset('metronic/media/svg/shapes/abstract-1.svg')  }})">
             <div class="card-body">
-                <i class="flaticon2-analytics-2 text-success"></i>
-                <span class="card-title font-weight-bolder text-dark-75 font-size-h2 mb-0 mt-6 d-block">
-                    {{ $dueTodayCount }}
-                </span>
-                <span class="font-weight-bold text-warning font-size-sm">
-                    Dues Today
+                <span class="card-title font-weight-bolder text-dark-75 font-size-h3 mb-0 mt-0 d-block">{{ $dueTodayCount }}</span>
+                <span class="font-weight-bold text-warning  font-size-sm">
+                        Dues Today
                 </span>
             </div>
         </div>
     </div>
-    
-
+    {{-- Dues Today --}}
+    {{-- Over Due --}}
     <div class="col-xl-4">
-        <div class="card card-custom bgi-no-repeat card-stretch gutter-b"
-            style="background-position: right top; background-size: 30% auto; background-image: url({{ asset('metronic/media/svg/shapes/abstract-1.svg') }})">
+        <div class="card card-custom bgi-no-repeat gutter-b" style="background-position: right top; background-size: 30% auto; background-image: url({{ asset('metronic/media/svg/shapes/abstract-1.svg')  }})">
             <div class="card-body">
-                <i class="flaticon2-analytics-2 text-success"></i>
-                <span class="card-title font-weight-bolder text-dark-75 font-size-h2 mb-0 mt-6 d-block">
-                    {{ $overdueCount }}
-                </span>
-                <span class="font-weight-bold text-muted font-size-sm">
+                <span class="card-title font-weight-bolder text-dark-75 font-size-h3 mb-0 mt-0 d-block">{{ $overdueCount }}</span>
+                <span class="font-weight-bold text-muted  font-size-sm">
                     <a href="{{ route('collections.overdue') }}">
                         Overdue
                     </a>
@@ -52,6 +42,7 @@
             </div>
         </div>
     </div>
+    {{-- Over Due --}}
 </div>
 
 <div class="card card-custom mb-10">
