@@ -2,18 +2,16 @@
 
 namespace App\Http\Controllers;
 
+use App\Enums\CartPaymentType;
+use App\Http\Requests\CollectionRequest;
+use App\Http\Requests\PaymentRequest;
 use App\Models\Cart;
+use App\Models\Collection;
 use App\Models\Customer;
 use App\Models\Payment;
-use App\Http\Requests\CollectionRequest;
 use Illuminate\Http\Request;
 use Illuminate\Database\Eloquent\Builder;
-use App\Enums\CartPaymentType;
-use App\Http\Requests\PaymentRequest;
-use App\Models\Collection;
 use Illuminate\Support\Carbon;
-use Illuminate\Support\Facades\Auth;
-
 
 class PaymentController extends Controller
 {
@@ -37,6 +35,7 @@ class PaymentController extends Controller
     {
         // Todo: mark collection paid if amount is enough to mark as paid one or more collection (debts and cart credit)
         $payment = new Payment($request->validated());
+        $payment->date = Carbon::createFromFormat('m/d/Y', $request->date);
         $payment->customer_id = $customer->id;
 
         $collection = new Collection();
@@ -56,7 +55,7 @@ class PaymentController extends Controller
             $collection->is_paid = 1;
         }
 
-        $payment->user_id = Auth::user()->id;
+        $payment->user_id = auth()->user()->id;
         $payment->save();
         
         $collection->collect_id = $payment->id;

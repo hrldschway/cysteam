@@ -289,27 +289,29 @@
                                     </td>
                                     <td>{{ $purchaseOrderItem->state }}</td>
                                     <td class="text-right">
-                                        @if($purchaseOrderItem->state != $purchaseOrderItemStates['COMPLETED'])
-                                            @if($purchaseOrderItem->state != $purchaseOrderItemStates['PENDING'])
-                                                <a class="btn btn-sm btn-clean" href="{{ route('purchaseOrderItems.comment', [$purchaseOrder->id, $purchaseOrderItem->id]) }}">
-                                                    <i class="la la-clock"></i>
-                                                </a>
-                                            @endif
+                                        <div class="d-inline-flex">
+                                            @if($purchaseOrderItem->state != $purchaseOrderItemStates['COMPLETED'])
+                                                @if($purchaseOrderItem->state != $purchaseOrderItemStates['PENDING'])
+                                                    <a class="btn btn-sm btn-clean" href="{{ route('purchaseOrderItems.comment', [$purchaseOrder->id, $purchaseOrderItem->id]) }}">
+                                                        <i class="la la-clock"></i>
+                                                    </a>
+                                                @endif
 
-                                            <form class="d-inline" action="{{ route('purchaseOrderItems.completed', [$purchaseOrder->id, $purchaseOrderItem->id]) }}" method="post">
-                                                @csrf
-                                                <button class="btn btn-sm btn-clean btn-icon" type="submit">
-                                                    <i class="la la-check"></i>
-                                                </button>
-                                            </form>
-                                        @elseif($purchaseOrderItem->quantity > ($purchaseOrderItem->inventory ? $purchaseOrderItem->inventory->quantity : 0))
-                                            <form class="d-inline" action="{{ route('purchaseOrderItems.addToInventory', [$purchaseOrder->id, $purchaseOrderItem->id]) }}" method="post">
-                                                @csrf
-                                                <button class="btn btn-sm btn-primary" type="submit">
-                                                    <i class="flaticon2-plus-1"></i> To Inventory
-                                                </button>
-                                            </form>
-                                        @endif
+                                                <form class="d-inline" action="{{ route('purchaseOrderItems.completed', [$purchaseOrder->id, $purchaseOrderItem->id]) }}" method="post">
+                                                    @csrf
+                                                    <button class="btn btn-sm btn-clean btn-icon" type="submit">
+                                                        <i class="la la-check"></i>
+                                                    </button>
+                                                </form>
+                                            @elseif($purchaseOrderItem->quantity > ($purchaseOrderItem->inventory ? $purchaseOrderItem->inventory->quantity : 0))
+                                                <form class="d-inline" action="{{ route('purchaseOrderItems.addToInventory', [$purchaseOrder->id, $purchaseOrderItem->id]) }}" method="post">
+                                                    @csrf
+                                                    <button class="btn btn-sm btn-primary" type="submit">
+                                                        <i class="flaticon2-plus-1"></i> To Inventory
+                                                    </button>
+                                                </form>
+                                            @endif
+                                        </div>
                                     </td>
                                 </tr>
                             @endforeach

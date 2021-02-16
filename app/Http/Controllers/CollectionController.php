@@ -23,7 +23,7 @@ class CollectionController extends Controller
      */
     public function index(Request $request)
     {
-        $customers = Customer::whereHas('collections')->get();
+        $customers = Customer::whereHas('collections')->paginate(15);
 
         $collections = Collection::where('collect_type', '!=', 'App\Models\Payment')
                                 ->paginate(15)->sortBy('due_date_at');

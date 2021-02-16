@@ -6,6 +6,7 @@ use App\Enums\ModeOfPayment;
 use App\Enums\Waybill as EnumsWaybill;
 use App\Http\Requests\WaybillRequest;
 use App\Models\Waybill;
+use Carbon\Carbon;
 use Illuminate\Http\Request;
 
 class WaybillController extends Controller
@@ -48,6 +49,10 @@ class WaybillController extends Controller
     public function store(WaybillRequest $request)
     {
         $waybill = new Waybill($request->validated());
+
+        $waybill->shipped_date = Carbon::createFromFormat('m/d/Y', $request->shipped_date);
+
+        $waybill->received_date = Carbon::createFromFormat('m/d/Y', $request->received_date);
 
         $waybill->save();
 
@@ -94,7 +99,13 @@ class WaybillController extends Controller
      */
     public function update(WaybillRequest $request, Waybill $waybill)
     {
-        $waybill->fill($request->validated())->save();
+        $waybill->fill($request->validated());
+        
+        $waybill->shipped_date = Carbon::createFromFormat('m/d/Y', $request->shipped_date);
+
+        $waybill->received_date = Carbon::createFromFormat('m/d/Y', $request->received_date);
+        
+        $waybill->save();
 
         return redirect()->route('waybills.show', compact('waybill'))->withStatus('Waybill was updated!');
     }

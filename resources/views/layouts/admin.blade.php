@@ -198,7 +198,11 @@
     <!--end::Page Scripts-->
 
     <script src="{{ asset('js/Chart.min.js') }}" defer></script>
-    
+
+    <script src="{{ asset('js/datepicker.js') }}" defer></script>
+
+    <script src="{{ asset('js/searchable-select.js') }}" defer></script>
+
     @yield('scripts')
     @yield('script1')
 
