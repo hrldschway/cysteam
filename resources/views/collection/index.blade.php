@@ -91,7 +91,7 @@
                                         <th>Outstanding Balance</th>
                                         <th>Last Payment</th>
                                         <th>Last Payment At</th>
-                                        <th>Credit</th>
+                                        <th>Credit Limit</th>
                                         <th></th>
                                     </tr>
                                 </thead>
