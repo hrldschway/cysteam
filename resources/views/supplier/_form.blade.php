@@ -58,7 +58,7 @@
     <label for="tin" class="col-md-4 col-form-label text-md-right">TIN:</label>
 
     <div class="col-md-6">
-        <input id="tin" type="text" class="form-control @error('tin') is-invalid @enderror" name="tin" value="{{ old('tin', $supplier->tin ?? null) }}" placeholder="TIN" required autofocus>
+        <input id="tin" type="text" class="form-control @error('tin') is-invalid @enderror" name="tin" value="{{ old('tin', $supplier->tin ?? null) }}" placeholder="TIN">
 
         @error('tin')
             <span class="invalid-feedback" role="alert">
@@ -72,7 +72,7 @@
     <label for="mode_of_payment" class="col-md-4 col-form-label text-md-right">Mode of payment:</label>
 
     <div class="col-md-6">
-        <select name="mode_of_payment" class="form-control @error('mode_of_payment') is-invalid @enderror" id="mode_of_payment">
+        <select name="mode_of_payment" class="form-control searchable-select @error('mode_of_payment') is-invalid @enderror" id="mode_of_payment">
             @foreach ($modes as $mode)
                 <option value="{{ $mode }}" {{ (isset($supplier) && $supplier->mode_of_payment == $mode ? 'selected' : null) }}>{{ ucwords($mode) }}</option>
             @endforeach
@@ -90,7 +90,7 @@
     <label for="terms" class="col-md-4 col-form-label text-md-right">Payment Terms:</label>
 
     <div class="col-md-6">
-        <select name="terms" class="form-control @error('terms') is-invalid @enderror" id="terms">
+        <select name="terms" class="form-control searchable-select @error('terms') is-invalid @enderror" id="terms">
             @foreach ($paymentTerms as $paymentTerm)
                 <option value="{{ $paymentTerm }}" {{ (isset($supplier) && $supplier->terms == $paymentTerm ? 'selected' : null) }}>({{ str_replace('_', ' ', App\Enums\PaymentTerms::getKey($paymentTerm)) }}) - {{ $paymentTerm }}</option>
             @endforeach
