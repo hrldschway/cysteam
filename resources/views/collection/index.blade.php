@@ -7,65 +7,43 @@
 <div class="row">
     {{-- Total Outstanding Balance --}}
     <div class="col-xl-4">
-        <!--begin::Stats Widget 29-->
-        <div class="card card-custom bgi-no-repeat card-stretch gutter-b"
-            style="background-position: right top; background-size: 30% auto; background-image: url({{ asset('metronic/media/svg/shapes/abstract-1.svg') }})">
-            <!--begin::Body-->
+        <div class="card card-custom bgi-no-repeat gutter-b" style="background-position: right top; background-size: 30% auto; background-image: url({{ asset('metronic/media/svg/shapes/abstract-1.svg')  }})">
             <div class="card-body">
-                <i class="flaticon2-analytics-2 text-success"></i>
-                <span class="card-title font-weight-bolder text-dark-75 font-size-h2 mb-0 mt-6 d-block">
-                    @money($customers->sum('outstanding_balance') ?? 0, 'PHP')
-                </span>
-                <span class="font-weight-bold text-muted font-size-sm">
-                    Total Outstanding Balance
+                <span class="card-title font-weight-bolder text-dark-75 font-size-h3 mb-0 mt-0 d-block">@money($customers->sum('outstanding_balance') ?? 0, 'PHP')</span>
+                <span class="font-weight-bold text-muted  font-size-sm">
+                        Total Outstanding Balance
                 </span>
             </div>
-            <!--end::Body-->
         </div>
-        <!--end::Stats Widget 29-->
     </div>
     {{-- Total Outstanding Balance --}}
 
     {{-- Customers --}}
     <div class="col-xl-4">
-        <!--begin::Stats Widget 29-->
-        <div class="card card-custom bgi-no-repeat card-stretch gutter-b"
-            style="background-position: right top; background-size: 30% auto; background-image: url({{ asset('metronic/media/svg/shapes/abstract-1.svg') }})">
-            <!--begin::Body-->
+        <div class="card card-custom bgi-no-repeat gutter-b" style="background-position: right top; background-size: 30% auto; background-image: url({{ asset('metronic/media/svg/shapes/abstract-1.svg')  }})">
             <div class="card-body">
-                <i class="flaticon2-analytics-2 text-success"></i>
-                <span
-                    class="card-title font-weight-bolder text-dark-75 font-size-h2 mb-0 mt-6 d-block">{{ $customers->count() }}</span>
+                <span class="card-title font-weight-bolder text-dark-75 font-size-h3 mb-0 mt-0 d-block">{{ $customers->count() }}</span>
                 <span class="font-weight-bold text-muted  font-size-sm">
-                    Total Customers
+                        Total Customers
                 </span>
             </div>
-            <!--end::Body-->
         </div>
-        <!--end::Stats Widget 29-->
     </div>
     {{-- Customers --}}
-
+    {{-- Collection Due --}}
     <div class="col-xl-4">
-        <!--begin::Stats Widget 29-->
-        <div class="card card-custom bgi-no-repeat card-stretch gutter-b"
-            style="background-position: right top; background-size: 30% auto; background-image: url({{ asset('metronic/media/svg/shapes/abstract-1.svg') }})">
-            <!--begin::Body-->
+        <div class="card card-custom bgi-no-repeat gutter-b" style="background-position: right top; background-size: 30% auto; background-image: url({{ asset('metronic/media/svg/shapes/abstract-1.svg')  }})">
             <div class="card-body">
-                <i class="flaticon2-analytics-2 text-success"></i>
-                <span class="card-title font-weight-bolder text-dark-75 font-size-h2 mb-0 mt-6 d-block">
-                    {{ $dueCount }}
-                </span>
+                <span class="card-title font-weight-bolder text-dark-75 font-size-h3 mb-0 mt-0 d-block">{{ $dueCount }}</span>
                 <span class="font-weight-bold text-muted  font-size-sm">
                     <a href="{{ route('collections.dues') }}">
                         Collection Due
                     </a>
                 </span>
             </div>
-            <!--end::Body-->
         </div>
-        <!--end::Stats Widget 29-->
     </div>
+    {{-- Collection Due --}}
 </div>
 
 <div class="card card-custom mb-10">
