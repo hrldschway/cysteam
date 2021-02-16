@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Enums\CartItemState;
+use App\Enums\CartPaymentType;
 use App\Enums\CartState;
 use App\Enums\CostingMethod;
 use App\Models\Brand;
@@ -11,13 +12,13 @@ use App\Models\CartItem;
 use App\Models\Customer;
 use App\Models\Label;
 use App\Models\Item;
+use App\Models\User;
+use App\Http\Requests\CartRequest;
 use App\Traits\ItemAdjustmentTrait;
 use App\Traits\ComputeSaleTrait;
+use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
-use App\Enums\CartPaymentType;
-use App\Http\Requests\CartRequest;
-use App\Models\User;
 
 class CartController extends Controller
 {
@@ -353,6 +354,8 @@ class CartController extends Controller
     public function storeDueDate(CartRequest $request, Cart $cart)
     {
         $cart->fill($request->validated());
+
+        $cart->due_date_at = Carbon::createFromFormat('m/d/Y', $request->due_date_at);
 
         $cart->user()->associate($request->user())->save();
         

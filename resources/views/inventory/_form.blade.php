@@ -3,8 +3,7 @@
     <label for="item" class="col-md-4 col-form-label text-md-right">Item:</label>
     @if(request()->route()->getName() == 'inventories.create' && empty(request()->itemId))
         <div class="col-md-6">
-            <select name="item_id" class="form-control @error('item_id') is-invalid @enderror" id="item_id">
-                <option val=""></option>
+            <select name="item_id" class="form-control searchable-select @error('item_id') is-invalid @enderror" data-placeholder="Select an item." autofocus>
                 @foreach($items as $item)
                     <option value="{{ $item->id }}" 
                         @if((isset($inventory->item) && $inventory->item->id == $item->id) 
@@ -52,7 +51,7 @@
     <label for="purchase_price" class="col-md-4 col-form-label text-md-right">Purchase Price:</label>
 
     <div class="col-md-6">
-        <input id="purchase_price" type="text" class="form-control @error('purchase_price') is-invalid @enderror" name="purchase_price" value="{{ old('purchase_price', $inventory->purchase_price ?? null) }}" placeholder="Purchase Price" required autofocus>
+        <input id="purchase_price" type="text" class="form-control @error('purchase_price') is-invalid @enderror" name="purchase_price" value="{{ old('purchase_price', $inventory->purchase_price ?? null) }}" placeholder="Purchase Price" required>
 
         @error('purchase_price')
             <span class="invalid-feedback" role="alert">
@@ -68,7 +67,7 @@
     <label for="quantity" class="col-md-4 col-form-label text-md-right">Quantity:</label>
 
     <div class="col-md-6">
-        <input id="quantity" type="number" min="0" class="form-control @error('quantity') is-invalid @enderror" name="quantity" value="{{ old('quantity', $inventory->quantity ?? null) }}" placeholder="Quantity" required autofocus>
+        <input id="quantity" type="number" min="0" class="form-control @error('quantity') is-invalid @enderror" name="quantity" value="{{ old('quantity', $inventory->quantity ?? null) }}" placeholder="Quantity" required>
 
         @error('quantity')
             <span class="invalid-feedback" role="alert">
@@ -105,7 +104,7 @@
     @if((request()->route()->getName() == 'inventories.create' && empty(request()->warehouseId)) 
         || request()->route()->getName() == 'inventories.edit' && !$inventory->warehouse)
         <div class="col-md-6">
-            <select name="warehouse_id" class="form-control @error('warehouse_id') is-invalid @enderror" id="warehouse_id">
+            <select name="warehouse_id" class="form-control clearable-searchable-select @error('warehouse_id') is-invalid @enderror" data-placeholder="Select a warehouse.">
                 <option value=""></option>
                 @foreach($warehouses as $warehouse)
                     <option value="{{ $warehouse->id }}" 
@@ -151,16 +150,22 @@
 
 {{-- Purchase Date --}}
 <div class="form-group row">
-    <label for="purchase_date" class="col-md-4 col-form-label text-md-right">Purchase Date:</label>
-
+    <label class="col-md-4 col-form-label text-md-right">Purchase Date:</label>
     <div class="col-md-6">
-        <input id="purchase_date" type="date" class="form-control @error('purchase_date') is-invalid @enderror" name="purchase_date" value="{{ old('purchase_date', $inventory->purchase_date ?? date('Y-m-d')) }}" placeholder="Purchase Date" required autofocus>
-
-        @error('purchase_date')
-            <span class="invalid-feedback" role="alert">
-                <strong>{{ $message }}</strong>
-            </span>
-         @enderror
+        <div class="input-group date">
+            <input type="text" class="form-control datepicker" name="purchase_date" value="{{ old('purchase_date', isset($inventory) ? date('m/d/Y', strtotime($inventory->purchase_date)) : date('m/d/Y')) }}" readonly placeholder="Select date"/>
+            <div class="input-group-append">
+                <span class="input-group-text">
+                    <i class="la la-calendar-check-o"></i>
+                </span>
+            </div>
+            
+            @error('purchase_date')
+                <span class="invalid-feedback" role="alert">
+                    <strong>{{ $message }}</strong>
+                </span>
+            @enderror
+        </div>
     </div>
 </div>
 {{-- Purchase Date --}}
@@ -183,32 +188,22 @@
 
 {{-- Lot expiration date --}}
 <div class="form-group row">
-    <label for="quantity" class="col-md-4 col-form-label text-md-right">Lot Expiration Date:</label>
+    <label class="col-md-4 col-form-label text-md-right">Lot Expiration Date:</label>
     <div class="col-md-6">
-        <input id="lot_expiration_date" type="date" class="form-control @error('lot_expiration_date') is-invalid @enderror" name="lot_expiration_date" value="{{ old('lot_expiration_date', $lot->expiration_date ?? date('Y-m-d')) }}" placeholder="Lot Expiration Date:" autofocus>
-
-        @error('lot_expiration_date')
-            <span class="invalid-feedback" role="alert">
-                <strong>{{ $message }}</strong>
-            </span>
-         @enderror
+        <div class="input-group date">
+            <input type="text" class="form-control datepicker" name="lot_expiration_date" value="{{ old('purchase_date', isset($lot) ? date('m/d/Y', strtotime($lot->expiration_date)) : date('m/d/Y')) }}" readonly placeholder="Select date"/>
+            <div class="input-group-append">
+                <span class="input-group-text">
+                    <i class="la la-calendar-check-o"></i>
+                </span>
+            </div>
+            
+            @error('lot_expiration_date')
+                <span class="invalid-feedback" role="alert">
+                    <strong>{{ $message }}</strong>
+                </span>
+            @enderror
+        </div>
     </div>
 </div>
 {{-- Lot expiration date --}}
-
-<script>
-    $(document).ready(function() {
-        $('#item_id').select2({
-            placeholder: 'Select an item.',
-            width: 'resolve',
-            dropdownAutoWidth: true,
-        });
-
-        $('#warehouse_id').select2({
-            placeholder: 'Select a warehouse.',
-            width: 'resolve',
-            allowClear: true,
-            dropdownAutoWidth: true,
-        });
-    });
-</script>

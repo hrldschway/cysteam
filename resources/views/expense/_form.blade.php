@@ -3,7 +3,7 @@
     <label for="user" class="col-md-4 col-form-label text-md-right">User:</label>
 
     <div class="col-md-6">
-        <select name="user_id" class="form-control" id="user_id">
+        <select name="user_id" class="form-control searchable-select" data-placeholder="Select a user.">
             @foreach ($users as $user)
                 <option value="{{ $user->id }}" {{ (isset($expense) && $expense->user_id == $user->id ? 'selected' : null) }}>{{ ucwords($user->name) }}</option>
             @endforeach
@@ -23,7 +23,7 @@
     <label for="expense_category" class="col-md-4 col-form-label text-md-right">Expense Category:</label>
 
     <div class="col-md-6">
-        <select name="expense_category" class="form-control jquery-select2-customer" id="expense_category">
+        <select name="expense_category" class="form-control searchable-select" data-placeholder="Select an expense category.">
             @foreach ($expenseCategories as $expenseCategory)
                 <option value="{{ $expenseCategory }}" {{ (isset($expense) && $expense->expense_category == $expenseCategory ? 'selected' : null) }}>{{ ucwords($expenseCategory) }}</option>
             @endforeach
@@ -104,16 +104,22 @@
 
 {{-- Date Expense --}}
 <div class="form-group row">
-    <label for="date_expense" class="col-md-4 col-form-label text-md-right">Date Expense:</label>
-
+    <label class="col-md-4 col-form-label text-md-right">Date Expense:</label>
     <div class="col-md-6">
-        <input id="date_expense" type="date" class="form-control @error('date_expense') is-invalid @enderror" name="date_expense" value="{{ old('date_expense', $expense->date_expense ?? date('Y-m-d')) }}" placeholder="Date Expense" required autofocus>
-
-        @error('date_expense')
-            <span class="invalid-feedback" role="alert">
-                <strong>{{ $message }}</strong>
-            </span>
-         @enderror
+        <div class="input-group date">
+            <input type="text" class="form-control datepicker" name="date_expense" value="{{ old('date_expense', isset($expense) ? date('m/d/Y', strtotime($expense->date_expense)) : date('m/d/Y')) }}" readonly placeholder="Select date"/>
+            <div class="input-group-append">
+                <span class="input-group-text">
+                    <i class="la la-calendar-check-o"></i>
+                </span>
+            </div>
+            
+            @error('date_expense')
+                <span class="invalid-feedback" role="alert">
+                    <strong>{{ $message }}</strong>
+                </span>
+            @enderror
+        </div>
     </div>
 </div>
 {{-- Date Expense --}}
