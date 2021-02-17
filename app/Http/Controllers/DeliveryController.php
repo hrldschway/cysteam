@@ -44,7 +44,7 @@ class DeliveryController extends Controller
     {
         $delivery = new Delivery($request->validated());
 
-        $delivery->delivery_date_at = Carbon::createFromFormat('m/d/Y', $request->delivery_date_at);
+        $delivery->delivered_at = Carbon::createFromFormat('m/d/Y', $request->delivered_at);
 
         $delivery->user_id = auth()->user()->id;
 
@@ -74,7 +74,7 @@ class DeliveryController extends Controller
     {
         $delivery->fill($request->validated());
         
-        $delivery->delivery_date_at = Carbon::createFromFormat('m/d/Y', $request->delivery_date_at);
+        $delivery->delivered_at = Carbon::createFromFormat('m/d/Y', $request->delivered_at);
 
         $delivery->user_id = auth()->user()->id;
         
@@ -89,6 +89,13 @@ class DeliveryController extends Controller
         }
 
         return redirect()->route('deliveries.show', compact('delivery'));
+    }
+
+    public function destroy(Delivery $delivery)
+    {
+        $delivery->delete();
+        
+        return redirect()->route('deliveries.index')->withStatus('Delivery was deleted.');
     }
 
     public function attachCartForm(Delivery $delivery)
