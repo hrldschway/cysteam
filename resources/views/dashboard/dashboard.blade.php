@@ -62,11 +62,6 @@
 @endsection
 
 @section('scripts')
-    <!-- Charting library -->
-    <script src="{{ asset('js/charts/echarts.min.js') }}"></script>
-    <!-- Chartisan -->
-    <script src="{{ asset('js/charts/chartisan_echarts.js') }}"></script>
-    <!-- Your application script -->
     <script>
     const chart = new Chartisan({
         el: '#sales_chart',
