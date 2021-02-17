@@ -49,11 +49,11 @@
                                 <td style="width: 25%;">
                                     <span class="text-muted">Deliverer</span>
                                 </td>
-                                @if($delivery->deliverer)
-                                    <td>
+                                <td>
+                                    @if($delivery->deliverer)
                                         <a href="{{ route('users.show', $delivery->deliverer->id) }}">{{ $delivery->deliverer->name }}</a>
-                                    </td>
-                                @endif
+                                    @endif
+                                </td>
                             </tr>
 
                             <tr>
@@ -114,15 +114,14 @@
                                 </td>
                             </tr>
 
-{{-- 
                             <tr>
                                 <td style="width: 25%;">
-                                    <span class="text-muted"> Documents: </span>
+                                    <span class="text-muted"> Map Sketch Images: </span>
                                 </td>
                                 <td>
-                                    <a href="{{ route('medias.show', ['deliveries', $delivery->id]) }}" class="btn-link"> View Supporting Documents </a>
+                                    <a href="{{ route('medias.show', ['deliveries', $delivery->id]) }}" class="btn-link"> View Images </a>
                                 </td>
-                            </tr> --}}
+                            </tr>
                         </tbody>
                     </table>
                     <!--end: Datatable-->
@@ -132,4 +131,7 @@
     </div>
 </div>
 <!--end::Card-->
+
+@include('delivery.related.carts')
+
 @endsection
