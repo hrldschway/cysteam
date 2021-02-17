@@ -228,14 +228,17 @@ Route::group(['middleware' => ['auth']], function () {
     Route::name('deliveries.')->group(function() {
         Route::get('deliveries', [DeliveryController::class, 'index'])->name('index');
         Route::get('deliveries/create', [DeliveryController::class, 'create'])->name('create');
+        Route::get('deliveries/attach-cart/{delivery}', [DeliveryController::class, 'attachCartForm'])->name('attachCartForm');
         Route::get('deliveries/edit/{delivery}', [DeliveryController::class, 'edit'])->name('edit');
         Route::get('deliveries/{delivery}', [DeliveryController::class, 'show'])->name('show');
 
         Route::post('deliveries', [DeliveryController::class, 'store'])->name('store');
+        Route::post('deliveries/{delivery}/attachCart', [DeliveryController::class, 'attachCart'])->name('attachCart');
 
         Route::put('deliveries/{delivery}', [DeliveryController::class, 'update'])->name('update');
 
         Route::delete('deliveries/{delivery}', [DeliveryController::class, 'destroy'])->name('destroy');
+        Route::delete('deliveries/{delivery}/carts/{cart}/detach-cart', [DeliveryController::class, 'detachCart'])->name('detachCart');
     });
 
     /**
@@ -269,6 +272,7 @@ Route::group(['middleware' => ['auth']], function () {
         Route::get('customers/create', [CustomerController::class, 'create'])->middleware('can:create,' . Customer::class)->name('create');
         Route::get('customers/export', [CustomerController::class, 'export'])->middleware('can:viewAny,' . Customer::class)->name('export');
         Route::get('customers/importForm', [CustomerController::class, 'importForm'])->middleware('can:create,' . Customer::class)->name('importForm');
+        Route::get('customers/getAttributes', [CustomerController::class, 'getAttributes'])->name('getAttributes');
         Route::get('customers/edit/{customer}', [CustomerController::class, 'edit'])->middleware('can:update,customer')->name('edit');
         Route::get('customers/{customer}', [CustomerController::class, 'show'])->middleware('can:view,customer')->name('show');
         Route::get('customers/{customer}/purchase-order/attach', [CustomerController::class, 'attachPurchaseOrderForm'])->middleware('can:update,customer')->name('attachPurchaseOrderForm');
