@@ -224,4 +224,12 @@ class Cart extends Model
     {
         return $this->getMedia('thumbnails');
     }
+
+    /**
+     * Get all of the deliveries for the cart.
+     */
+    public function deliveries()
+    {
+        return $this->morphToMany(Delivery::class, 'deliverable');
+    }
 }
