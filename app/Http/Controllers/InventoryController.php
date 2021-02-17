@@ -17,6 +17,7 @@ use App\Models\Warehouse;
 use App\Traits\AttachTrait;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Validator;
 
 class InventoryController extends Controller
@@ -128,14 +129,16 @@ class InventoryController extends Controller
                     $newRecord->setTable('expired_inventories');
                     // $newRecord->save();
 
-                    $inventory->quantity = 0;
-                    $inventory->state = InventoryState::EXPIRED;
+                    // $inventory->quantity = 0;
+                    // $inventory->state = InventoryState::EXPIRED;
                     // $inventory->save();
+                    // dd($inventory);
 
                     $expiredInventory = ExpiredInventory::latest()->first();
                     $expiredInventory->lot_number = $lot->lot_number;
                     $expiredInventory->expiration_date = $lot->expiration_date;
-                    $expiredInventory->save();
+                    $expiredInventory->user()->associate(Auth::user())->save();
+                    // $expiredInventory->save();
                     dd($expiredInventory);
                 }
             }
