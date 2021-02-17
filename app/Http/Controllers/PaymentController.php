@@ -40,9 +40,6 @@ class PaymentController extends Controller
         $payment->customer_id = $customer->id;
         $payment->collection_id = $collection->id;
 
-        // dump($collection->collect->amount_due - $collection->payments->sum('amount'));
-        // dd($payment->amount);
-
         $debt = new Collection();
         $debt->customer_id = $payment->customer_id;
         $debt->collect_type = get_class($payment);
@@ -59,7 +56,6 @@ class PaymentController extends Controller
 
                 $collection->is_paid = 1;
                 $collection->save();
-                dump('a');
             }
 
             if ($payment->amount == $balance) {
@@ -68,7 +64,6 @@ class PaymentController extends Controller
 
                 $collection->is_paid = 1;
                 $collection->save();
-                dump('b');
             }
 
         } elseif ($collection->collect_type == "App\Models\Debt") {
@@ -83,7 +78,6 @@ class PaymentController extends Controller
 
                 $collection->is_paid = 1;
                 $collection->save();
-                dump('c');
             }
 
             if ($payment->amount == $balance) {
@@ -92,7 +86,6 @@ class PaymentController extends Controller
 
                 $collection->is_paid = 1;
                 $collection->save();
-                dump('d');
             }
 
         }
