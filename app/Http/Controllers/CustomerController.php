@@ -13,6 +13,7 @@ use App\Traits\AttachTrait;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
 use App\Models\Cart;
+use Illuminate\Support\Carbon;
 
 class CustomerController extends Controller
 {
@@ -28,9 +29,19 @@ class CustomerController extends Controller
     {
         $customers = Customer::searchCustomers($request->get('searchCustomer'))->orderByDesc('created_at')->paginate(15);
 
+        $totalCustomerCounts = Customer::all()->count();
+
+        $totalCustomerIndebted = Customer::whereHas('collections', function ($query) {
+            $query->where('is_paid', 0);
+        })->count();
+
+        $totalCustomerTransactions = Customer::wherehas('carts', function ($query){
+            $query->whereDate('created_at', '>=', Carbon::today()->subDays(30));
+        })->count();
+
         $customers->appends(['searchCustomer' => $request->get('searchCustomer')]);
 
-        return view('customer.index', compact('customers'));
+        return view('customer.index', compact('customers', 'totalCustomerCounts', 'totalCustomerIndebted', 'totalCustomerTransactions'));
     }
 
     /**
