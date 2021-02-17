@@ -12,7 +12,7 @@
                 </div>
 
                 <div class="card-body">
-                    <form method="POST" action="{{ route('deliveries.update', $delivery->id) }}">
+                    <form method="POST" action="{{ route('deliveries.update', $delivery->id) }}" enctype="multipart/form-data">
                         @csrf
                         @method('PUT')
                         @include('delivery._form')
