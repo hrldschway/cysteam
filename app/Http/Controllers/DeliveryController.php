@@ -2,12 +2,14 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Cart;
 use App\Models\Customer;
 use App\Models\Delivery;
 use App\Models\User;
 use App\Http\Requests\DeliveryRequest;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
+use Optix\Media\MediaUploader;
 
 class DeliveryController extends Controller
 {
@@ -29,9 +31,13 @@ class DeliveryController extends Controller
         return view('delivery.create', compact('customers', 'users'));
     }
 
-    public function show(Delivery $delivery)
+    public function show(Request $request, Delivery $delivery)
     {
-        return view('delivery.show', compact('delivery'));
+        $carts = $delivery->carts()->paginate();
+
+        $carts->appends(['searchCart' => $request->searchCart]);
+
+        return view('delivery.show', compact('delivery', 'carts'));
     }
 
     public function store(DeliveryRequest $request)
@@ -43,6 +49,14 @@ class DeliveryController extends Controller
         $delivery->user_id = auth()->user()->id;
 
         $delivery->save();
+
+        if($request->hasFile('image')) {
+            $media = MediaUploader::fromFile($request->file('image'))->upload();
+
+            $delivery->attachMedia($media, 'images');
+
+            $delivery->attachMedia($media, 'thumbnails');
+        }
 
         return redirect()->route('deliveries.show', compact('delivery'))->withStatus('The delivery was created.');
     }
@@ -65,7 +79,47 @@ class DeliveryController extends Controller
         $delivery->user_id = auth()->user()->id;
         
         $delivery->save();
+        
+        if($request->hasFile('image')) {
+            $media = MediaUploader::fromFile($request->file('image'))->upload();
+
+            $delivery->attachMedia($media, 'images');
+
+            $delivery->attachMedia($media, 'thumbnails');
+        }
 
         return redirect()->route('deliveries.show', compact('delivery'));
     }
+
+    public function attachCartForm(Delivery $delivery)
+    {
+        $customerCarts = Cart::where('customer_id', $delivery->customer->id)->orderBy('reference_number')->get();
+
+        $carts = $customerCarts->diff($delivery->carts);
+
+        return view('delivery.attach.cart', compact('delivery', 'carts'));
+    }
+
+    public function attachCart(Request $request, Delivery $delivery)
+    {
+        $cart = Cart::find($request->cart_id);
+
+        $delivery->carts()->attach($cart);
+
+        $delivery->amount = $delivery->carts->sum('total_sales');
+
+        $delivery->save();
+
+        return redirect()->route('deliveries.show', compact('delivery'))
+            ->withStatus(($delivery->carts()->count() > 1 ? 'Carts were' : 'Cart was') . ' attached to delivery.');
+    }
+
+    public function detachCart(Delivery $delivery, Cart $cart)
+    {
+        $delivery->carts()->detach($cart);
+
+        return redirect()->route('deliveries.show', compact('delivery'))
+            ->withStatus('Cart was detached to delivery.');
+    }
+
 }
