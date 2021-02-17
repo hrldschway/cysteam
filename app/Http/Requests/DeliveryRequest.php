@@ -16,7 +16,7 @@ class DeliveryRequest extends FormRequest
         return [
             'customer_id' => ['bail', 'required', 'exists:customers,id'],
             'delivered_by' => ['bail', 'nullable', 'exists:users,id'],
-            'delivery_date_at' => ['bail', 'required', 'date'],
+            'delivered_at' => ['bail', 'required', 'date'],
             'contact_number' => ['bail', 'required', 'numeric'],
             'address' => ['bail', 'nullable'],
             'remarks' => ['bail', 'nullable'],
