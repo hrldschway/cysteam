@@ -218,6 +218,7 @@ Route::group(['middleware' => ['auth']], function () {
         Route::get('collections/customers/{customer}/transaction', [CollectionController::class, 'transaction'])->middleware('can:viewAny,' . Customer::class)->name('transaction');
         Route::get('collections/dues', [CollectionController::class, 'dues'])->name('dues');
         Route::get('collections/dues/overdue', [CollectionController::class, 'overdue'])->name('overdue');
+        ROute::get('collections/{collection}/payments', [CollectionController::class, 'payments'])->name('payments');
     });
 
     /**
@@ -659,9 +660,9 @@ Route::group(['middleware' => ['auth']], function () {
         // Route::get('payments', [PaymentController::class, 'index'])->middleware('can:viewAny,' . Customer::class)->name('index');
         // Route::get('payments/details', [PaymentController::class, 'details'])->middleware('can:viewAny,' . Customer::class)->name('details');
         Route::get('customers/{customer}/payments/{payment}/receipt', [PaymentController::class, 'receipt'])->name('receipt');
-        Route::get('payments/{customer}/create', [PaymentController::class, 'create'])->name('create');
+        Route::get('payments/{collection}/create', [PaymentController::class, 'create'])->name('create');
         Route::get('payments/customers/{customer}/transaction', [PaymentController::class, 'transaction'])->name('transaction');
-        Route::post('payments/{customer}', [PaymentController::class, 'store'])->name('store');
+        Route::post('payments/{collection}', [PaymentController::class, 'store'])->name('store');
     });
 
     /**
