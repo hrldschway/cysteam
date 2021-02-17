@@ -4,7 +4,7 @@
     <a href="{{ route(request()->route()->getName(), array_merge(['filter' => 'today'], Route::current()->parameters())) }}" class="btn btn-clean {{ $filter === null || $filter == "today" ? "btn-light" : "" }} btn-sm font-weight-bold font-size-base mr-1">
         Today
     </a>
-    <a href="{{ route(request()->route()->getName(), array_merge(['filter' => 'yesterday'], Route::current()->parameters())) }}" class="btn btn-clean {{ $filter == "yesterday" ? "btn-light" : "" }} btn-sm font-weight-bold font-size-base  mr-1">
+    {{-- <a href="{{ route(request()->route()->getName(), array_merge(['filter' => 'yesterday'], Route::current()->parameters())) }}" class="btn btn-clean {{ $filter == "yesterday" ? "btn-light" : "" }} btn-sm font-weight-bold font-size-base  mr-1">
         Yesterday
     </a>
     <a href="{{ route(request()->route()->getName(), array_merge(['filter' => 'last7days'], Route::current()->parameters())) }}" class="btn btn-clean {{ $filter == "last7days" ? "btn-light" : "" }} btn-sm font-weight-bold font-size-base  mr-1">
@@ -15,7 +15,7 @@
     </a>
     <a href="{{ route(request()->route()->getName(), array_merge(['filter' => 'lastmonth'], Route::current()->parameters())) }}" class="btn btn-clean {{ $filter == "lastmonth" ? "btn-light" : "" }} btn-sm font-weight-bold font-size-base  mr-1">
         Last Month
-    </a>
+    </a> --}}
     <!--end::Actions-->
 
     <!--begin::Daterange-->

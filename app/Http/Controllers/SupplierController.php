@@ -29,7 +29,9 @@ class SupplierController extends Controller
 
         $suppliers->appends(['searchSupplier' => $request->get('searchSupplier')]);
 
-        return view('supplier.index', compact('suppliers'));
+        $totalSuppliers = Supplier::all()->count();
+        
+        return view('supplier.index', compact('suppliers', 'totalSuppliers'));
     }
 
     /**
