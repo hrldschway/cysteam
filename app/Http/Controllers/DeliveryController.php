@@ -118,6 +118,10 @@ class DeliveryController extends Controller
     {
         $delivery->carts()->detach($cart);
 
+        $delivery->amount = $delivery->carts->sum('total_sales');
+
+        $delivery->save();
+
         return redirect()->route('deliveries.show', compact('delivery'))
             ->withStatus('Cart was detached to delivery.');
     }
