@@ -17,10 +17,8 @@ class CreateDeliveriesTable extends Migration
             $table->id();
             $table->foreignId('user_id');
             $table->foreignId('customer_id');
-            $table->string('deliver_type')->nullable();
-            $table->integer('deliver_id')->unsigned()->nullable();
-            $table->foreignId('delivered_by');
-            $table->decimal('amount', 16, 2);
+            $table->foreignId('delivered_by')->nullable();
+            $table->decimal('amount', 16, 2)->nullable();
             $table->string('address');
             $table->string('contact_number');
             $table->date('delivery_date_at');
