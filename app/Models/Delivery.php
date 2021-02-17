@@ -15,7 +15,6 @@ class Delivery extends Model
         'customer_id',
         'delivered_by',
         'delivery_date_at',
-        'amount',
         'contact_number',
         'address',
         'remarks',
@@ -67,4 +66,8 @@ class Delivery extends Model
         return $this->getMedia('thumbnails');
     }
 
+    public function carts()
+    {
+        return $this->morphedByMany(Cart::class, 'deliverable')->withTimestamps();
+    }
 }
