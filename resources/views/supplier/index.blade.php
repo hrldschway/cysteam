@@ -11,9 +11,7 @@
                 <span
                     class="card-title font-weight-bolder text-dark-75 font-size-h3 mb-0 mt-0 d-block">{{ $totalSuppliers }}</span>
                 <span class="font-weight-bold text-muted  font-size-sm">
-                    <a href="{{ route('purchaseOrders.dues') }}">
                         Total Suppliers
-                    </a>
                 </span>
             </div>
         </div>

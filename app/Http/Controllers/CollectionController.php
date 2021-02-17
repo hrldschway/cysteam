@@ -25,12 +25,18 @@ class CollectionController extends Controller
     {
         $customers = Customer::whereHas('collections')->paginate(15);
 
+        $totalCustomers = Customer::whereHas('collections')->count();
+
+        $totalReceivables = Customer::whereHas('collections', function ($query) {
+            $query->where('is_paid', 0);
+        })->get();
+
         $collections = Collection::where('collect_type', '!=', 'App\Models\Payment')
                                 ->paginate(15)->sortBy('due_date_at');
 
         $dueCount = $collections->where('is_paid', '!=', 1)->count();
         
-        return view('collection.index', compact('customers', 'collections', 'dueCount'));
+        return view('collection.index', compact('customers', 'collections', 'dueCount', 'totalCustomers', 'totalReceivables'));
     }
 
     /**
