@@ -20,9 +20,9 @@ class PaymentController extends Controller
      *
      * @return \Illuminate\Http\Response
      */
-    public function create(Customer $customer)
+    public function create(Collection $collection)
     {
-        return view('payment.create', compact('customer'));
+        return view('payment.create', compact('collection'));
     }
 
     /**
@@ -31,42 +31,77 @@ class PaymentController extends Controller
      * @param  \Illuminate\Http\Request  $request
      * @return \Illuminate\Http\Response
      */
-    public function store(PaymentRequest $request, Customer $customer)
+    public function store(PaymentRequest $request, Collection $collection)
     {
-        // Todo: mark collection paid if amount is enough to mark as paid one or more collection (debts and cart credit)
+        $customer = $collection->customer;
+        
         $payment = new Payment($request->validated());
         $payment->date = Carbon::createFromFormat('m/d/Y', $request->date);
         $payment->customer_id = $customer->id;
+        $payment->collection_id = $collection->id;
 
-        $collection = new Collection();
-        $collection->customer_id = $payment->customer_id;
-        $collection->collect_type = get_class($payment);
+        // dump($collection->collect->amount_due - $collection->payments->sum('amount'));
+        // dd($payment->amount);
+
+        $debt = new Collection();
+        $debt->customer_id = $payment->customer_id;
+        $debt->collect_type = get_class($payment);
         
+        if ($collection->collect_type == "App\Models\Cart") {
+            
+            $balance = $collection->collect->total_sales - $collection->payments->sum('amount');
 
-        if ($payment->amount > $customer->outstanding_balance) {
-            $change = $payment->amount -  $customer->outstanding_balance;
-            $payment->change = $change;
-            $payment->is_full = 1;
-            $collection->is_paid = 1;
-        }
+            if ($payment->amount > $balance) {
+                $change = $payment->amount -  $balance;
+                $payment->change = $change;
+                $payment->is_full = 1;
+                $debt->is_paid = 1;
 
-        if ($payment->amount == $customer->outstanding_balance) {
-            $payment->is_full = 1;
-            $collection->is_paid = 1;
+                $collection->is_paid = 1;
+                $collection->save();
+                dump('a');
+            }
+
+            if ($payment->amount == $balance) {
+                $payment->is_full = 1;
+                $debt->is_paid = 1;
+
+                $collection->is_paid = 1;
+                $collection->save();
+                dump('b');
+            }
+
+        } elseif ($collection->collect_type == "App\Models\Debt") {
+            
+            $balance = $collection->collect->amount_due - $collection->payments->sum('amount');
+
+            if ($payment->amount > $balance) {
+                $change = $payment->amount - $balance;
+                $payment->change = $change;
+                $payment->is_full = 1;
+                $debt->is_paid = 1;
+
+                $collection->is_paid = 1;
+                $collection->save();
+                dump('c');
+            }
+
+            if ($payment->amount == $balance) {
+                $payment->is_full = 1;
+                $debt->is_paid = 1;
+
+                $collection->is_paid = 1;
+                $collection->save();
+                dump('d');
+            }
+
         }
 
         $payment->user_id = auth()->user()->id;
         $payment->save();
         
-        $collection->collect_id = $payment->id;
-        $collection->save();
-
-        foreach ($customer->collections as $due) {
-            if ($payment->amount > $customer->outstanding_balance || $payment->amount == $customer->outstanding_balance) {
-                $due->is_paid = 1;
-                $due->save();
-            }
-        }
+        $debt->collect_id = $payment->id;
+        $debt->save();
 
         return redirect()->route('collections.transaction', $customer->id)->withStatus("Payment was added!");
     }
