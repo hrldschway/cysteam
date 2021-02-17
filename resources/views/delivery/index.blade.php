@@ -49,6 +49,7 @@
                                     <th>Delivered By</th>
                                     <th class="text-center">Contact No</th>
                                     <th class="text-center">Amount</th>
+                                    <th class="text-center">Deliver Status</th>
                                     <th class="text-right"></th>
                                 </tr>
                             </thead>
@@ -105,6 +106,14 @@
                                                     </span>
                                                 </div>
                                             </div>
+                                        </td>
+
+                                        <td class="text-center">
+                                            @if($delivery->is_delivered)
+                                                <i class="la la-check text-success"></i>
+                                            @else
+                                                <i class="la la-remove text-danger"></i>
+                                            @endif
                                         </td>
 
                                         <td class="text-right">

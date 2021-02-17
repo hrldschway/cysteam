@@ -61,7 +61,7 @@
                                     <span class="text-muted">Delivery Date</span>
                                 </td>
                                 <td>
-                                    {{ Carbon\Carbon::parse($delivery->delivery_date_at)->diffForHumans() }} 
+                                    {{ Carbon\Carbon::parse($delivery->delivered_at)->format('F j, Y') }} 
                                 </td>
                             </tr>
 

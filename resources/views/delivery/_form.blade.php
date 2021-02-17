@@ -64,14 +64,14 @@
     <label class="col-md-4 col-form-label text-md-right">Delivery Date</label>
     <div class="col-md-6">
         <div class="input-group date">
-            <input type="text" class="form-control datepicker" name="delivery_date_at" value="{{ old('delivery_date_at', isset($delivery) && $delivery->delivery_date_at ? date('m/d/Y', strtotime($delivery->delivery_date_at)) : date('m/d/Y')) }}" readonly placeholder="Select date"/>
+            <input type="text" class="form-control datepicker" name="delivered_at" value="{{ old('delivered_at', isset($delivery) && $delivery->delivered_at ? date('m/d/Y', strtotime($delivery->delivered_at)) : date('m/d/Y')) }}" readonly placeholder="Select date"/>
             <div class="input-group-append">
                 <span class="input-group-text">
                     <i class="la la-calendar-check-o"></i>
                 </span>
             </div>
             
-            @error('delivery_date_at')
+            @error('delivered_at')
                 <span class="invalid-feedback" role="alert">
                     <strong>{{ $message }}</strong>
                 </span>

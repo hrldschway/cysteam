@@ -14,7 +14,7 @@ class Delivery extends Model
     protected $fillable = [
         'customer_id',
         'delivered_by',
-        'delivery_date_at',
+        'delivered_at',
         'contact_number',
         'address',
         'remarks',
