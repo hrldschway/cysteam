@@ -2,10 +2,10 @@
 <div class="form-group row">
     <label for="customer_id" class="col-md-4 col-form-label text-md-right">Customer:</label>
     <div class="col-md-6">
-        <select name="customer_id" class="form-control searchable-select @error('customer_id') is-invalid @enderror" data-placeholder="Select a customer.">
+        <select name="customer_id" id="customer" class="form-control searchable-select @error('customer_id') is-invalid @enderror" data-placeholder="Select a customer.">
             @foreach($customers as $customer)
-                <option value="{{ $customer->id }}" 
-                    @if((isset($delivery) && $delivery->customer_id == $customer->id)
+            <option value="{{ $customer->id }}" 
+                @if((isset($delivery) && $delivery->customer_id == $customer->id)
                         || (request('customerId') && request('customerId') == $customer->id))
                         selected="selected"
                     @endif>
@@ -13,7 +13,7 @@
                 </option>
             @endforeach
         </select>
-
+        
         @error('customer_id')
             <span class="invalid-feedback" role="alert">
                 <strong>{{ $message }}</strong>
@@ -32,7 +32,8 @@
 <div class="form-group row">
     <label for="delivered_by" class="col-md-4 col-form-label text-md-right">Delivered By:</label>
     <div class="col-md-6">
-        <select name="delivered_by" class="form-control searchable-select @error('delivered_by') is-invalid @enderror" data-placeholder="Select a deliverer.">
+        <select name="delivered_by" class="form-control clearable-searchable-select @error('delivered_by') is-invalid @enderror" data-placeholder="Select a deliverer.">
+            <option value=""></option>
             @foreach($users as $user)
                 <option value="{{ $user->id }}" 
                     @if((isset($delivery) && $delivery->delivered_by == $user->id)
@@ -80,29 +81,6 @@
 </div>
 {{-- Delivery Date --}}
 
-{{-- Amount --}}
-<div class="form-group row">
-    <label for="amount" class="col-md-4 col-form-label text-md-right">Amount:</label>
-
-    <div class="col-md-6">
-        <div class="input-group">
-            <div class="input-group-prepend">
-                <span class="input-group-text">
-                    ₱
-                </span>
-            </div>
-            <input id="amount" type="text" class="form-control text-right @error('amount') is-invalid @enderror" name="amount" value="{{ old('amount', $delivery->amount ?? null) }}" placeholder="Amount">
-
-            @error('amount')
-                <span class="invalid-feedback" role="alert">
-                    <strong>{{ $message }}</strong>
-                </span>
-            @enderror
-        </div>
-    </div>
-</div>
-{{-- Amount --}}
-
 {{-- Contact No. --}}
 <div class="form-group row">
     <label for="contact_number" class="col-md-4 col-form-label text-md-right">Contact No.:</label>
@@ -110,11 +88,18 @@
     <div class="col-md-6">
         <input id="contact_number" type="text" class="form-control @error('contact_number') is-invalid @enderror" name="contact_number" value="{{ old('contact_number', $delivery->contact_number ?? null) }}" placeholder="Contact No.">
 
+        <div class="form-check mt-2">
+            <input class="form-check-input" id="useCustomerContactNo" type="checkbox" name="useCustomerContactNo">
+            <label class="form-check-label" for="useCustomerContactNo">
+                Use customer contact no?
+            </label>
+        </div>
+
         @error('contact_number')
             <span class="invalid-feedback" role="alert">
                 <strong>{{ $message }}</strong>
             </span>
-         @enderror
+        @enderror
     </div>
 </div>
 {{-- Contact No. --}}
@@ -125,6 +110,13 @@
 
     <div class="col-md-6">
         <textarea id="address" placeholder="Address" class="form-control @error('address') is-invalid @enderror" rows="3" name="address">{{ old('address', $delivery->address ?? null) }}</textarea>
+
+        <div class="form-check mt-2">
+            <input class="form-check-input" id="useCustomerAddress" type="checkbox" name="useCustomerAddress">
+            <label class="form-check-label" for="useCustomerAddress">
+                Use customer address?
+            </label>
+        </div>
 
         @error('address')
             <span class="invalid-feedback" role="alert">
@@ -164,3 +156,94 @@
     </div>
 </div>
 {{-- Is Delivered --}}
+
+{{-- Image Input Field --}}
+<div class="form-group row">
+    <label for="image" class="col-md-4 col-form-label text-md-right pb-4">Map Sketch Image:</label>
+
+    <div class="col-md-6">
+        <input class="form-control-file @error('image') is-invalid @enderror" type="file" name="image" accept="image/*">
+
+        @error('image')
+            <span class="invalid-feedback" role="alert">
+                <strong>{{ $message }}</strong>
+            </span>
+        @enderror
+    </div>
+</div>
+{{-- Image Input Field --}}
+
+<script>
+$(document).ready(function() {
+    getCustomer();
+
+    $('#customer').on('select2:select', function(e) {
+        getCustomer();
+    });
+
+    $('#useCustomerContactNo').click(function() {
+        if($(this).is(":checked")) {
+            getCustomer();
+        }
+        
+        if($(this).is(":not(:checked)")) {
+            $('#contact_number').val(null);
+        }
+    });
+
+    $('#useCustomerAddress').click(function(){
+        if($(this).is(":checked")){
+            getCustomer();
+        }
+        
+        if($(this).is(":not(:checked)")) {
+            $('#address').val(null);
+        }
+    });
+
+    $(document).on('change paste keyup', '#contact_number', function() {
+        if($('#contact_number').val() == "{{ isset($delivery) && $delivery->contact_number ? $delivery->contact_number : null }}" && $('#contact_number').val() != '') {
+            $('#useCustomerContactNo').prop('checked', true);
+        } else {
+            $('#useCustomerContactNo').prop('checked', false);
+        }
+    });
+
+    $(document).on('change paste keyup', '#address', function() {
+        if($('#address').val() == "{{ isset($delivery) && $delivery->address ? $delivery->address : null }}" && $('#address').val() != '') {
+            $('#useCustomerAddress').prop('checked', true);
+        } else {
+            $('#useCustomerAddress').prop('checked', false);
+        }
+    });
+
+    function getCustomer()
+    {
+        let customer = $('#customer').select2().val();
+        $.ajax({
+            url:"{{ route('customers.getAttributes') }}",
+            method:"GET",
+            data:{
+                customer: customer,
+            },
+            success:function(customer) {
+                if($('#useCustomerContactNo').is(":checked")) {
+                    $('#contact_number').val(customer.contact_number);
+                }
+
+                if($('#contact_number').val() == "{{ isset($delivery) && $delivery->contact_number ? $delivery->contact_number : null }}" && $('#contact_number').val() != '') {
+                    $('#useCustomerContactNo').prop('checked', true);
+                }
+
+                if($('#useCustomerAddress').is(":checked")) {
+                    $('#address').val(customer.address);
+                }
+
+                if($('#address').val() == "{{ isset($delivery) && $delivery->address ? $delivery->address : null }}" && $('#address').val() != '') {
+                    $('#useCustomerAddress').prop('checked', true);
+                }
+            }
+        });
+    }
+});
+</script>
