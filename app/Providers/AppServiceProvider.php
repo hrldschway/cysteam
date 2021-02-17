@@ -96,7 +96,9 @@ class AppServiceProvider extends ServiceProvider
         Paginator::useBootstrap();
 
         $charts->register([
-            \App\Charts\SalesChart::class
+            \App\Charts\SalesChart::class,
+            \App\Charts\ModeOfPaymentChart::class,
+            \App\Charts\TermsChart::class
         ]);
 
         view()->share('purchaseRequestStates', array_merge(['ALL' => 'All'], collect(PurchaseRequestState::getKeys())->combine(PurchaseRequestState::getValues())->toArray()));
