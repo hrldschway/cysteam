@@ -203,4 +203,15 @@ class CustomerController extends Controller
 
         return redirect()->route('customers.index')->withStatus('Customers was imported!');
     }
+
+    public function getAttributes(Request $request)
+    {
+        $customer = null;
+
+        if($request->customer && Customer::whereId($request->customer)->exists()) {
+            $customer = Customer::find($request->customer);
+        }
+
+        return $customer;
+    }
 }
