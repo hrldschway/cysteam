@@ -68,4 +68,9 @@ class CollectionController extends Controller
 
         return view('collection.overdue', compact('collections'));
     }
+
+    public function payments(Collection $collection)
+    {
+        return view('collection.payment', compact('collection'));
+    }
 }
