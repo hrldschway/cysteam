@@ -11,7 +11,7 @@
             <div class="card-body">
                 <span class="card-title font-weight-bolder text-dark-75 font-size-h3 mb-0 mt-0 d-block">@money($customers->sum('outstanding_balance') ?? 0, 'PHP')</span>
                 <span class="font-weight-bold text-muted  font-size-sm">
-                        Total Outstanding Balance
+                        Total Receivables
                 </span>
             </div>
         </div>
