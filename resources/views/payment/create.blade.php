@@ -9,16 +9,16 @@
             <div class="card-header">
                 <h3>Collect</h3>
             </div>
-
+            
             <div class="card-body">
                 {{-- Customer --}}
                 <div class="form-group row">
                     <label for="name" class="col-md-4 col-form-label text-md-right">Customer:</label>
-                    <a href="{{ route('customers.show', $customer->id) }}" class="col-md-4 col-form-label">
-                        @if (!$customer->company)
-                            {{ $customer->personnel_name }}
+                    <a href="{{ route('customers.show', $collection->customer->id) }}" class="col-md-4 col-form-label">
+                        @if (!$collection->customer->company)
+                            {{ $collection->customer->personnel_name }}
                         @else
-                            {{ $customer->company }}
+                            {{ $collection->customer->company }}
                         @endif
                     </a>
                 </div>
@@ -27,11 +27,25 @@
                 {{-- Outstanding Balance --}}
                 <div class="form-group row">
                     <label for="balance" class="col-md-4 col-form-label text-md-right">Outstanding Balance:</label>
-                    <span class="col-md-6 col-form-label">@money($customer->outstanding_balance ?? 0, 'PHP')</span>
+                    <span class="col-md-6 col-form-label">
+                        @php
+                            switch($collection->collect_type)
+                            {
+                                case "App\Models\Cart":
+                                    $debt = $collection->collect->total_sales - $collection->payments->sum('amount');
+                                    echo money($debt, 'PHP');
+                                    break;
+                                case "App\Models\Debt":
+                                    $debt = $collection->collect->amount_due - $collection->payments->sum('amount');
+                                    echo money($debt, 'PHP');
+                                    break;
+                            }
+                        @endphp
+                    </span>
                 </div>
                 {{-- Outstanding Balance --}}
-
-                <form method="POST" action="{{ route('payments.store', $customer->id) }}">
+                
+                <form method="POST" action="{{ route('payments.store', $collection) }}">
                     @csrf
                     @include('payment._form')
 

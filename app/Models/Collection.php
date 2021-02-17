@@ -39,4 +39,9 @@ class Collection extends Model
     {
         return $this->morphTo('collect');
     }
+
+    public function payments()
+    {
+        return $this->hasMany(Payment::class);
+    }
 }

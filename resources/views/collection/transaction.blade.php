@@ -67,7 +67,7 @@
                 Payment
             </a> --}}
             <!--end::Button-->
-        </div>
+        </div> 
     </div>
 
     <div class="card-body">
@@ -82,7 +82,7 @@
                             <tr>
                                 <th>Date</th>
                                 <th>Debt</th>
-                                {{-- <th>Payment</th> --}}
+                                <th>Payment</th>
                                 <th></th>
                             </tr>
                         </thead>
@@ -107,14 +107,20 @@
                                         @endphp
                                     </td>
 
-                                    {{-- <td>
+                                    <td>
                                         @php
                                             if ($collection->collect_type === "App\Models\Payment") {
                                                 echo money($collection->collect->amount, 'PHP');
                                             }
                                         @endphp
-                                    </td> --}}
+                                    </td>
                                     <td class="text-right">
+                                        @if ($collection->collect_type != 'App\Models\Payment' && $collection->is_paid == 0)
+                                            <a href="{{ route('collections.payments', $collection->id) }}" class="btn btn-sm btn-clean btn-icon"> 
+                                                <i class="fas fa-cash-register"></i>
+                                            </a>
+                                        @endif
+
                                         @if ($collection->collect_type == 'App\Models\Cart')
                                             @if (!$collection->collect->due_date_at)
                                                 <a href="{{ route('cart.setDueDate', $collection->collect_id) }}" class="btn btn-sm btn-primary">
