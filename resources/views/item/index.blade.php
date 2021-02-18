@@ -183,9 +183,4 @@
     </div>
 </div>
 
-
-{{-- Items Table --}}
-{{-- <x-items-table :items="$items" :modelName="'Item'" :columns="['name', 'category:name', 'brand:name', 'section:name', 'price', 'costing_method', 'reorder_point']"/> --}}
-{{-- Items Table --}}
-
 @endsection
