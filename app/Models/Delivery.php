@@ -70,4 +70,15 @@ class Delivery extends Model
     {
         return $this->morphedByMany(Cart::class, 'deliverable')->withTimestamps();
     }
+
+    public function scopeSearchDeliveries($query, $searchQuery = null) {
+        return $query->where(function($query) use($searchQuery) {
+                    $query->whereHas('customer', function($query) use($searchQuery) {
+                        $query->where('company', 'LIKE', '%' . $searchQuery . '%')
+                            ->orWhere('personnel_name', 'LIKE', '%' . $searchQuery . '%');
+                    })->orWhereHas('deliverer', function($query) use($searchQuery) {
+                        $query->where('name', 'LIKE', '%' . $searchQuery . '%');
+                    });
+                });
+    }
 }
