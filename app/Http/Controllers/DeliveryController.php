@@ -15,11 +15,13 @@ class DeliveryController extends Controller
 {
     public function index(Request $request)
     {
-        $deliveries = Delivery::latest()->paginate();
+        $totalDeliveredDelivery = Delivery::where('is_delivered', 1)->count();
 
-        $deliveries->appends(['searchQuery' => $request->searchQuery]);
+        $totalPendingDelivery = Delivery::where('delivered_at', '>=', Carbon::today())->where('is_delivered', 0)->count();
 
-        return view('delivery.index', compact('deliveries'));
+        $totalOverdueDelivery = Delivery::where('delivered_at', '<', Carbon::today())->where('is_delivered', 0)->count();
+
+        return view('delivery.index', compact('totalDeliveredDelivery', 'totalPendingDelivery', 'totalOverdueDelivery'));
     }
 
     public function create()
@@ -56,6 +58,16 @@ class DeliveryController extends Controller
             $delivery->attachMedia($media, 'images');
 
             $delivery->attachMedia($media, 'thumbnails');
+        }
+
+        if($request->cartId && Cart::where('id', $request->cartId)->exists()) {
+            $cart = Cart::find($request->cartId);
+
+            $delivery->carts()->attach($cart);
+    
+            $delivery->amount = $delivery->carts->sum('total_sales');
+    
+            $delivery->save();
         }
 
         return redirect()->route('deliveries.show', compact('delivery'))->withStatus('The delivery was created.');
@@ -100,9 +112,7 @@ class DeliveryController extends Controller
 
     public function attachCartForm(Delivery $delivery)
     {
-        $customerCarts = Cart::where('customer_id', $delivery->customer->id)->orderBy('reference_number')->get();
-
-        $carts = $customerCarts->diff($delivery->carts);
+        $carts = Cart::whereDoesntHave('deliveries')->get();
 
         return view('delivery.attach.cart', compact('delivery', 'carts'));
     }

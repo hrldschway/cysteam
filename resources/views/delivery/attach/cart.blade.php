@@ -7,7 +7,7 @@
     <div class="col-md-8">
         <div class="card">
             <div class="card-header">
-                <h3>Attach Cart</h3>
+                <h3>Attach Receipt</h3>
             </div>
 
             <div class="card-body">
@@ -16,7 +16,7 @@
                     
                     {{-- Cart --}}
                     <div class="form-group row">
-                        <label for="cart_id" class="col-md-4 col-form-label text-md-right">Cart:</label>
+                        <label for="cart_id" class="col-md-4 col-form-label text-md-right">Receipt:</label>
                         <div class="col-md-6">
                             <select name="cart_id" id="cart" class="form-control searchable-select @error('cart_id') is-invalid @enderror" data-placeholder="Select a cart.">
                                 @foreach($carts as $cart)

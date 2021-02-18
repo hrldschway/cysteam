@@ -1,11 +1,11 @@
 <div class="card card-custom mb-10">
     <div class="card-header flex-wrap">
         <div class="card-title">
-            <h3 class="card-label">Carts</h3>
+            <h3 class="card-label">Receipts</h3>
         </div>
         <div class="card-toolbar">
             <a href="{{ route('deliveries.attachCartForm', $delivery->id) }}" class="btn btn-primary font-weight-bolder">
-                <i class="icon-xl la la-plus" text-success mr-5></i> Attach Cart
+                <i class="icon-xl la la-plus" text-success mr-5></i> Attach Receipt
             </a>
         </div>
     </div>
