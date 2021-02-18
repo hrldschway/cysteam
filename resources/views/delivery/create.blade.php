@@ -11,7 +11,7 @@
             </div>
 
             <div class="card-body">
-                <form method="POST" action="{{ route('deliveries.store') }}" enctype="multipart/form-data">
+                <form method="POST" action="{{ route('deliveries.store', ['cartId' => request()->cartId]) }}" enctype="multipart/form-data">
                     @csrf
                     
                     @include('delivery._form')
