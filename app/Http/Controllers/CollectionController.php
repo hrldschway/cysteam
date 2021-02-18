@@ -58,7 +58,7 @@ class CollectionController extends Controller
                                 
         $dueCount = $collections->where('due_date_at', '>=', Carbon::today()->toDateString())->count();
 
-        $dueTodayCount = $collections->where('due_date_at', Carbon::today()->toDateString())->count();
+        $dueTodayCount = $collections->where('due_date_at', Carbon::today())->count();
 
         $overdueCount = $collections->where('due_date_at', '<', Carbon::today()->toDateString())->count();
 
