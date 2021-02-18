@@ -24,8 +24,7 @@ class ReportController extends Controller
     {
         $filter = $request->filter;
 
-        $totalCarts = Cart::whereState(CartState::COMPLETED)->whereHas('user')
-            ->filterByDate($filter)->get();
+        $totalCarts = Cart::whereState(CartState::COMPLETED)->whereHas('user')->get();
 
         $totalCartsCount = $totalCarts->count();
 
@@ -40,9 +39,13 @@ class ReportController extends Controller
                 ->orWhereHas('user', function ($query) use ($request) {
                     $query->where('name', 'LIKE', '%' . $request->searchQuery . "%");
                 });
-        })->filterByDate($filter)->orderByDesc('id')->paginate(15);
+        })->filterByDate($filter)->orderByDesc('id')->paginate();
 
-        $carts->appends(['filter' => $request->filter, 'searchQuery' => $request->searchQuery]);
+        $carts->appends([
+            'filter' => $request->filter, 
+            'start' => $request->start,
+            'end' => $request->end,
+            'searchQuery' => $request->searchQuery]);
 
         return view('reports.receipts', compact('totalCartsCount', 'totalCustomersCount', 'totalEmployeesCount', 'totalSales', 'carts', 'filter'));
     }
