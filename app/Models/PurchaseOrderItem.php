@@ -93,4 +93,9 @@ class PurchaseOrderItem extends Model
     public function supplier() {
        return $this->belongsTo(Supplier::class);
     }
+
+    public function expiredInventory()
+    {
+        return $this->hasOne(ExpiredInventory::class);
+    }
 }
