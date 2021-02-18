@@ -12,6 +12,7 @@ use App\Models\CartItem;
 use App\Models\Collection;
 use App\Models\Customer;
 use App\Models\Expense;
+use App\Models\ExpiredInventory;
 use App\Models\Inventory;
 use App\Models\Lot;
 use App\Models\Payable;
@@ -149,9 +150,9 @@ class DashboardController extends Controller
                                         $query->whereDate('expiration_date', '>', Carbon::today());
                                     })->count();
         $productsReturned = Refund::whereDate('created_at', Carbon::today())->count();
-        $expiredProducts = Inventory::whereHas('lots', function ($query) {
-                                    $query->whereDate('expiration_date', Carbon::today());
-                                })->count();
+
+        $expiredProducts = ExpiredInventory::whereDate('expiration_date', Carbon::today())->count();
+
         $purchaseRequests = PurchaseRequest::where('state', PurchaseRequestState::REVIEW)->count();
         $purchaseOrders = PurchaseOrder::whereDate('created_at', Carbon::today())->count();
 
