@@ -20,7 +20,7 @@
         </div>
         <div class="card-toolbar">
             <a href="{{ route('customers.create') }}" class="btn btn-primary font-weight-bolder">
-                <i class="icon-xl la la-plus" text-success mr-5></i> New Record
+                <i class="icon-xl la la-plus" text-success mr-5></i> Create Customer
             </a>
         </div>
     </div>

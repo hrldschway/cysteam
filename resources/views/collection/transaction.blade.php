@@ -83,6 +83,7 @@
                                 <th>Date</th>
                                 <th>Debt</th>
                                 <th>Payment</th>
+                                <th>Due Date</th>
                                 <th></th>
                             </tr>
                         </thead>
@@ -114,15 +115,24 @@
                                             }
                                         @endphp
                                     </td>
+                                    <td>
+                                        @if ($collection->collect_type != 'App\Models\Payment')
+                                            @if (!is_null($collection->collect->due_date_at))
+                                                {{ date('F j, Y', strtotime($collection->collect->due_date_at)) }}
+                                            @else
+                                                Set Due Date
+                                            @endif
+                                        @endif
+                                    </td>
                                     <td class="text-right">
-                                        @if ($collection->collect_type != 'App\Models\Payment' && $collection->is_paid == 0)
+                                        @if ($collection->collect_type != 'App\Models\Payment' && $collection->is_paid == 0 && !is_null($collection->collect->due_date_at))
                                             <a href="{{ route('collections.payments', $collection->id) }}" class="btn btn-sm btn-clean btn-icon"> 
                                                 <i class="fas fa-cash-register"></i>
                                             </a>
                                         @endif
 
                                         @if ($collection->collect_type == 'App\Models\Cart')
-                                            @if (!$collection->collect->due_date_at)
+                                            @if (is_null($collection->collect->due_date_at))
                                                 <a href="{{ route('cart.setDueDate', $collection->collect_id) }}" class="btn btn-sm btn-primary">
                                                     Set Due Date
                                                 </a>  

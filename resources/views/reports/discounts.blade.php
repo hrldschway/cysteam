@@ -131,9 +131,7 @@
                                             <div class="d-flex align-items-center">
                                                 <div class="ml-3">
                                                     <span class="text-dark-75 line-height-sm d-block pb-2">
-                                                        @foreach ($cart->cartItems as $cartItem)
-                                                            @money($cartItem->discount ?? 0, 'PHP')
-                                                        @endforeach
+                                                            @money($cart->cartItems->sum('discount') ?? 0, 'PHP')
                                                     </span>
                                                 </div>
                                             </div>

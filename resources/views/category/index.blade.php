@@ -5,7 +5,7 @@
 @section('content')
 
 {{-- Category Items table --}}
-<x-items-table :items="$categories" :modeName="'Category'" :columns="['name']" />
+<x-items-table :items="$categories" :modeName="'Category'" :columns="['name']" :header="['routeText' => 'Create Category']"/>
 {{-- Category Items table --}}
 
 @endsection
