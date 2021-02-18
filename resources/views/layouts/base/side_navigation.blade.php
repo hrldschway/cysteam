@@ -147,7 +147,7 @@
                 {{-- Collection --}}
 
                 {{-- Inventory --}}
-                <li class="menu-item menu-item-submenu @route(['truckings.*', 'subInventories.*', 'inventories.*']) menu-item-active menu-item-open @endroute" aria-haspopup="true" data-menu-toggle="hover">
+                <li class="menu-item menu-item-submenu @route(['truckings.*', 'subInventories.*', 'inventories.*', 'expiredInventories.*']) menu-item-active menu-item-open @endroute" aria-haspopup="true" data-menu-toggle="hover">
                     <a href="javascript:;" class="menu-link menu-toggle">
                         <span class="menu-text">Inventory</span>
                         <i class="menu-arrow"></i>
@@ -203,6 +203,17 @@
                                 </a>
                             </li>
                             {{-- Subinventory --}}
+
+                            {{-- Expired Inventory --}}
+                            <li class="menu-item menu-item-submenu @route('expiredInventories.*') menu-item-active @endroute" aria-haspopup="true" data-menu-toggle="hover">
+                                <a href="{{ route('expiredInventories.index') }}" class="menu-link menu-toggle">
+                                    <i class="menu-bullet menu-bullet-line">
+                                        <span></span>
+                                    </i>
+                                    <span class="menu-text">Expired Inventory</span>
+                                </a>
+                            </li>
+                            {{-- Expired Inventory --}}
                         </ul>
                     </div>
                 </li>
