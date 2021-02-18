@@ -417,4 +417,19 @@ class Item extends Model
             $query->where('quantity', '>', 0);
         });
     }
+
+    public function expiredInventories($searchQuery = '')
+    {
+        if(!empty($searchQuery)) {
+            return $this->hasMany(ExpiredInventory::class)
+                        ->where(function ($query) use ($searchQuery) {
+                            $query->wherePurchasePrice($searchQuery)
+                                ->orWhere('quantity', $searchQuery)
+                                ->orWhere('warehouse', $searchQuery);
+                        })->orderBy('purchase_date');
+        }
+
+        return $this->hasMany(ExpiredInventory::class)
+            ->orderBy('purchase_date');
+    }
 }
