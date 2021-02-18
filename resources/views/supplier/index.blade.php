@@ -30,7 +30,7 @@
             <!--end::Header-->
             <!--begin::Body-->
             <div class="card-body pt-2">
-                <div id="mode_of_payment_chart" style="height: 300px;"></div>
+                <div id="mode_of_payment_chart" style="height: 150px;"></div>
             </div>
             <!--end::Body-->
         </div>
@@ -47,7 +47,7 @@
             <!--end::Header-->
             <!--begin::Body-->
             <div class="card-body pt-2">
-                <div id="term_chart" style="height: 300px;"></div>
+                <div id="term_chart" style="height: 150px;"></div>
             </div>
             <!--end::Body-->
         </div>
@@ -67,7 +67,7 @@
 </div>
 
 {{-- Items Table --}}
-<x-items-table :items="$suppliers" :columns="['name', 'email', 'contacts', 'mode_of_payment', 'terms']" />
+<x-items-table :items="$suppliers" :columns="['name', 'email', 'contacts', 'mode_of_payment', 'terms']" :header="['routeText' => 'Create Supplier']" />
 {{-- Items Table --}}
 
 @endsection
