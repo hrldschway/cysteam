@@ -6,10 +6,10 @@
 
 <div class="card-toolbar text-right font-weight-bolder m-2 offset-md-4 d-flex justify-content-end">
     <!--begin::Button-->
-    @if(!$cart->is_paid)
-    <a href="{{ route('reports.collectReceivableStore', $cart->id) }}" class="btn btn-warning font-weight-bolder no-printme m-1">
-        Collect Payment
-    </a>
+    @if($cart->deliveries->isEmpty())
+        <a href="{{ route('deliveries.create', ['cartId' => $cart->id]) }}" class="btn btn-primary font-weight-bolder no-printme m-1">
+            Create Delivery
+        </a>
     @endif
 
     <a href="{{ route('cart.details', $cart->id) }}" class="btn btn-primary font-weight-bolder no-printme m-1">

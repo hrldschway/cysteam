@@ -30,6 +30,17 @@ class CartItem extends Model
         'state' => CartItemState::class
     ];
 
+    public function getQuantityAttribute($value)
+    {
+        $whole = (int) $value;
+        $fraction = $value - $whole;
+        if($fraction == '.0') {
+            return $whole;
+        }
+        
+        return $value;
+    }
+
     /**
      * Get the item that owns the cart item.
      *

@@ -273,4 +273,9 @@ class Customer extends Model
     {
         return $this->hasMany(Payment::class);
     }
+
+    public function deliveries()
+    {
+        return $this->hasMany(Delivery::class);
+    }
 }
