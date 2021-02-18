@@ -144,6 +144,7 @@
 {{-- Remarks --}}
 
 {{-- Is Delivered --}}
+@if(request()->route()->getName() == 'deliveries.edit')
 <div class="form-group row">
     <div class="col-md-6 offset-md-4">
         <div class="form-check">
@@ -155,6 +156,9 @@
         </div>
     </div>
 </div>
+@else
+<input type="hidden" name="is_delivered" value="0">
+@endif
 {{-- Is Delivered --}}
 
 {{-- Image Input Field --}}
