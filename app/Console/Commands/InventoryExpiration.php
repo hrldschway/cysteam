@@ -2,6 +2,8 @@
 
 namespace App\Console\Commands;
 
+use App\Enums\InventoryState;
+use App\Models\ExpiredInventory;
 use App\Models\Lot;
 use Illuminate\Console\Command;
 use Illuminate\Support\Carbon;
@@ -40,11 +42,23 @@ class InventoryExpiration extends Command
     public function handle()
     {
         $lots = Lot::whereHas('inventories')->get();
-
+        
         foreach ($lots as $lot) {
             if (Carbon::parse($lot->expiration_date) >= Carbon::today()) {
-                if (Carbon::parse($lot->expiration_date)->subDays(15)->diffInDays(Carbon::today()) <= 15) {
-                    dump($lot->expiration_date);
+                foreach ($lot->inventories as $inventory) {
+                    if (Carbon::parse($lot->expiration_date)->subDays(15)->diffInDays(Carbon::today()) <= 15 && $inventory->state != InventoryState::EXPIRED) {
+                        $expiredInventory = new ExpiredInventory($inventory->getOriginal());
+                        $expiredInventory->state = InventoryState::EXPIRED;
+                        $expiredInventory->lot_number = $lot->lot_number;
+                        $expiredInventory->expiration_date = $lot->expiration_date;
+                        $expiredInventory->save();
+    
+                        $inventory->quantity = 0;
+                        $inventory->state = InventoryState::EXPIRED;
+                        $inventory->save();
+    
+                        $lot->delete();
+                    }
                 }
             }
         }
