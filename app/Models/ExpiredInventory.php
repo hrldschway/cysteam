@@ -46,4 +46,27 @@ class ExpiredInventory extends Model
     {
         return $this->belongsTo(PurchaseOrderItem::class);
     }
+
+    public function scopeExpiredInventoriesGroupByItem($query, $searchQuery)
+    {
+        return $query->select('item_id')->selectRaw('sum(quantity) as quantity')
+            ->where(function ($query) use ($searchQuery) {
+                $query->whereHas('item', function ($query) use ($searchQuery) {
+                        $query->where('name', 'LIKE', '%' . $searchQuery . '%');
+                    });
+            })->groupBy('item_id');
+    }
+
+    public function scopeRelatedExpiredInventoriesOfItem($query, $searchQuery)
+    {
+        return $query->where(function ($query) use ($searchQuery) {
+            $query->wherePurchasePrice($searchQuery)
+                ->orWhere('quantity', $searchQuery)
+                ->orWhereHas('warehouse', function ($query) use ($searchQuery) {
+                    $query->where('name', 'LIKE', '%' . $searchQuery . '%');
+                })->orWhereHas('item', function ($query) use ($searchQuery) {
+                    $query->where('name', 'LIKE', '%' . $searchQuery . '%');
+                });
+        });
+    }
 }
