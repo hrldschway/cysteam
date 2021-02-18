@@ -34,7 +34,7 @@ class CollectionController extends Controller
         $collections = Collection::where('collect_type', '!=', 'App\Models\Payment')
                                 ->paginate(15)->sortBy('due_date_at');
 
-        $dueCount = $collections->where('is_paid', '!=', 1)->count();
+        $dueCount = $collections->where('is_paid', '!=', 1)->whereNotNull('due_date_at')->count();
         
         return view('collection.index', compact('customers', 'collections', 'dueCount', 'totalCustomers', 'totalReceivables'));
     }
@@ -58,9 +58,9 @@ class CollectionController extends Controller
                                 
         $dueCount = $collections->where('due_date_at', '>=', Carbon::today()->toDateString())->count();
 
-        $dueTodayCount = $collections->where('due_date_at', Carbon::today()->toDateString())->count();
+        $dueTodayCount = $collections->where('due_date_at', Carbon::today())->count();
 
-        $overdueCount = $collections->where('due_date_at', '<', Carbon::today()->toDateString())->count();
+        $overdueCount = $collections->where('due_date_at', '<', Carbon::today()->toDateString())->whereNotNull('due_date_at')->count();
 
         return view('collection.due', compact('collections', 'dueCount', 'overdueCount', 'dueTodayCount'));
     }
@@ -70,6 +70,7 @@ class CollectionController extends Controller
         $collections = Collection::where('collect_type', '!=', 'App\Models\Payment')
                                 ->where('is_paid', '!=', 1)
                                 ->where('due_date_at', '<', Carbon::today()->toDateString())
+                                ->whereNotNull('due_date_at')
                                 ->paginate(15)->sortBy('due_date_at');
 
         return view('collection.overdue', compact('collections'));

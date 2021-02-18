@@ -8,7 +8,7 @@
         <div class="card-toolbar">
             <!--begin::Button-->
             <a href="{{ route('purchaseRequests.create') }}" class="btn btn-primary font-weight-bolder">
-                <i class="icon-xl la la-plus" text-success mr-5></i> New Record
+                <i class="icon-xl la la-plus" text-success mr-5></i> Create Purchase Request
             </a>
             <!--end::Button-->
         </div>

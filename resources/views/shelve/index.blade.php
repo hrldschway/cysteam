@@ -4,7 +4,7 @@
 
 @section('content')
 {{-- Items Table --}}
-<x-items-table :items="$shelves" :modelName="'Shelve'" :columns="['name']"/>
+<x-items-table :items="$shelves" :modelName="'Shelve'" :columns="['name']" :header="['routeText' => 'Create Shelve']"/>
 {{-- Items Table --}}
 @endsection
 

@@ -35,6 +35,17 @@ class Inventory extends Model
         return $this->item->brand;
     }
 
+    public function getQuantityAttribute($value)
+    {
+        $whole = (int) $value;
+        $fraction = $value - $whole;
+        if($fraction == '.0') {
+            return $whole;
+        }
+        
+        return $value;
+    }
+
     public function item()
     {
         return $this->belongsTo(Item::class);
