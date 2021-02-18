@@ -40,14 +40,6 @@
                 </li>
                 {{-- POS --}}
 
-                {{-- Receipt --}}
-                <li class="menu-item menu-item-submenu @route('pos.*') menu-item-active @endroute" aria-haspopup="true" data-menu-toggle="hover">
-                    <a href="{{ route('reports.receipts') }}" class="menu-link">
-                        <span class="menu-text">Receipts</span>
-                    </a>
-                </li>
-                {{-- Receipt --}}
-
                 {{-- Inventory --}}
                 <li class="menu-item menu-item-submenu @route(['truckings.*', 'subInventories.*', 'inventories.*']) menu-item-active menu-item-open @endroute"
                     aria-haspopup="true" data-menu-toggle="hover">
