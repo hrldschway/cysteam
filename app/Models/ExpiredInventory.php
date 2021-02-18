@@ -19,6 +19,12 @@ class ExpiredInventory extends Model
         // 'trade_type',
         'purchase_date',
         'state',
+        'lot_number',
+        'expiration_date'
+    ];
+
+    protected $dates = [
+        'expiration_date',
     ];
 
     public function item()
