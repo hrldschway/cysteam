@@ -50,6 +50,7 @@ use App\Http\Controllers\UserController;
 use App\Http\Controllers\SubInventoryController;
 use App\Http\Controllers\DebtController;
 use App\Http\Controllers\PaymentController;
+use App\Http\Controllers\ExpiredInventoryController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -641,6 +642,16 @@ Route::group(['middleware' => ['auth']], function () {
         Route::post('payments/{customer}', [PaymentController::class, 'store'])->name('store');
     });
 
+    Route::name('expiredInventories.')->group(function () {
+        Route::get('expired-inventories', [ExpiredInventoryController::class, 'index'])->name('index');
+    });
+
+
+    Route::name('expiredInventories.')->group(function () {
+        Route::get('expired-inventories', [ExpiredInventoryController::class, 'index'])->name('index');
+        Route::get('expired-inventories/item/{item}', [ExpiredInventoryController::class, 'item'])->name('item');
+        Route::get('expired-inventories/{expiredInventory}', [ExpiredInventoryController::class, 'show'])->name('show');
+    });
     /**
      * Routes for roles
      *
