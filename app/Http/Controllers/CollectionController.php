@@ -23,14 +23,20 @@ class CollectionController extends Controller
      */
     public function index(Request $request)
     {
-        $customers = Customer::whereHas('collections')->get();
+        $customers = Customer::whereHas('collections')->paginate(15);
+
+        $totalCustomers = Customer::whereHas('collections')->count();
+
+        $totalReceivables = Customer::whereHas('collections', function ($query) {
+            $query->where('is_paid', 0);
+        })->get();
 
         $collections = Collection::where('collect_type', '!=', 'App\Models\Payment')
                                 ->paginate(15)->sortBy('due_date_at');
 
-        $dueCount = $collections->where('is_paid', '!=', 1)->count();
+        $dueCount = $collections->where('is_paid', '!=', 1)->whereNotNull('due_date_at')->count();
         
-        return view('collection.index', compact('customers', 'collections', 'dueCount'));
+        return view('collection.index', compact('customers', 'collections', 'dueCount', 'totalCustomers', 'totalReceivables'));
     }
 
     /**
@@ -52,9 +58,9 @@ class CollectionController extends Controller
                                 
         $dueCount = $collections->where('due_date_at', '>=', Carbon::today()->toDateString())->count();
 
-        $dueTodayCount = $collections->where('due_date_at', Carbon::today()->toDateString())->count();
+        $dueTodayCount = $collections->where('due_date_at', Carbon::today())->count();
 
-        $overdueCount = $collections->where('due_date_at', '<', Carbon::today()->toDateString())->count();
+        $overdueCount = $collections->where('due_date_at', '<', Carbon::today()->toDateString())->whereNotNull('due_date_at')->count();
 
         return view('collection.due', compact('collections', 'dueCount', 'overdueCount', 'dueTodayCount'));
     }
@@ -64,8 +70,14 @@ class CollectionController extends Controller
         $collections = Collection::where('collect_type', '!=', 'App\Models\Payment')
                                 ->where('is_paid', '!=', 1)
                                 ->where('due_date_at', '<', Carbon::today()->toDateString())
+                                ->whereNotNull('due_date_at')
                                 ->paginate(15)->sortBy('due_date_at');
 
         return view('collection.overdue', compact('collections'));
+    }
+
+    public function payments(Collection $collection)
+    {
+        return view('collection.payment', compact('collection'));
     }
 }

@@ -1,22 +1,19 @@
 @if(isset($productAvailable) && !$productAvailable)
-<div class="alert alert-custom alert-outline-danger fade show mb-5" role="alert">
-    <div class="alert-icon"><i class="flaticon-warning"></i></div>
-    <div class="alert-text"><b>{{ $item->name }}</b> is not enough.</div>
-    <div class="alert-close">
-        <button type="button" class="close" data-dismiss="alert" aria-label="Close">
-            <span aria-hidden="true"><i class="ki ki-close"></i></span>
-        </button>
+    <div class="alert alert-custom alert-outline-danger fade show mb-5" role="alert">
+        <div class="alert-icon"><i class="flaticon-warning"></i></div>
+        <div class="alert-text"><b>{{ $item->name }}</b> is not enough.</div>
+        <div class="alert-close">
+            <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+                <span aria-hidden="true"><i class="ki ki-close"></i></span>
+            </button>
+        </div>
     </div>
-</div>
 @endif
 
 <div class="card card-custom gutter-b">
     <!--begin::Header-->
-    <div class="card-header border-0 pt-5 pl-5">
-        <h3 class="card-title align-items-start flex-column mb-2">
-            <span class="card-label font-weight-bolder text-dark mb-1">Cart</span>
-            <span class="text-muted mt-2 font-weight-bold font-size-sm">Basket</span>
-        </h3>
+    <div class="card-header pt-5 pl-5">
+        <h3 class="card-title align-items-start flex-column mb-2"> Cart </h3>
     </div>
     <!--end::Header-->
     <!--begin::Body-->
@@ -31,14 +28,16 @@
                         <tr>
                             <th style="width: 30%">Item</th>
                             <th class="text-center">Qty</th>
-                            <th class="text-center" style="width: 18%">Discount</th>
+                            @if(env('ITEM_DISCOUNT') == 1)
+                                <th class="text-center" style="width: 18%">Discount</th>
+                            @endif
                             <th class="text-center" >Price</th>
                             <th class="text-right"  style="width: 5%"></th>
                         </tr>
                     </thead>
                     <!--end::Cart Header-->
                     <tbody>
-                        <?php $subTotal = 0; ?>
+                        <?php $vatableSales = 0; ?>
 
                         @if (isset($cart->cartItems))
                             @foreach ($cart->cartItems as $cartItem)
@@ -46,12 +45,12 @@
                                     <td class="align-middle">
                                         <div class="d-inline-flex flex-column">
                                             <span>{{ $cartItem->item->name }}</span>
-                                            @if($cartItem->item->brand)
-                                                <span class="label label-sm label-light-success label-inline text-truncate">
+                                        </div>
+                                        @if($cartItem->item->brand)
+                                                <span class="label label-sm label-light-gray label-inline text-truncate">
                                                     {{ $cartItem->item->brand->name }}
                                                 </span>
                                             @endif
-                                        </div>
                                     </td>
                                     <td class="text-center align-middle qty-wrapper item-wrapper">
                                         <input type="hidden" class="jquery-item-id" value="{{ $cartItem->item_id }}" />
@@ -65,13 +64,15 @@
                                             <i class="ki ki-plus icon-xs"></i>
                                         </button>
                                     </td>
-                                    <td class="align-middle font-weight-bolder d-flex">
-                                        <input type="text" value="{{ $cartItem->discount }}" class="text-center form-control flex-fill jquery-cart-item-discount" data-element="input" data-cartitem="{{ $cartItem->id }}" data-item="{{ $cartItem->item_id }}" />
-                                    </td>
+                                    @if(env('ITEM_DISCOUNT') == 1)
+                                        <td class="align-middle font-weight-bolder d-flex">
+                                            <input type="text" value="{{ $cartItem->discount }}" class="text-center form-control flex-fill jquery-cart-item-discount" data-element="input" data-cartitem="{{ $cartItem->id }}" data-item="{{ $cartItem->item_id }}" />
+                                        </td>
+                                    @endif
                                     <td class="text-center align-middle font-weight-bolder">
                                         <span class="jquery-cart-total-price">
                                             @money(($cartItem->quantity * $cartItem->item->price) - $cartItem->discount ?? 0, 'PHP')
-                                            @php $subTotal = $subTotal + (($cartItem->quantity * $cartItem->item->price) - $cartItem->discount); @endphp
+                                            @php $vatableSales = $vatableSales + (($cartItem->quantity * $cartItem->item->price) - $cartItem->discount); @endphp
                                         </span>
                                     </td>
                                     <td class="text-right align-middle font-weight-bolder">
@@ -83,15 +84,6 @@
                             @endforeach
                         @endif
 
-                        {{-- <tr>
-                            <td class="font-weight-bolder text-right pt-6" colspan="2">
-                                Delivery Charge
-                            </td>
-                            <td class="font-weight-bolder font-size-h4 text-right" colspan="2">
-                                <input type="text" class="form-control text-right jquery-delivery-charge" placeholder="Delivery Charge" value="{{ number_format($cart->delivery_charge, 2) }}">
-                            </td>
-                        </tr> --}}
-
                         <tr>
                             <td class="font-weight-bolder text-right border-bottom-0" colspan="2">
                                 @if(env('VATABLE') == 1)
@@ -100,13 +92,13 @@
                                     Gross Sales
                                 @endif
                             </td>
-                            <td class="font-weight-bolder font-size-h4 text-right border-bottom-0" colspan="2">@money($subTotal ?? 0, 'PHP')</td>
+                            <td class="font-weight-bolder font-size-h4 text-right border-bottom-0" colspan="2">@money($vatableSales ?? 0, 'PHP')</td>
                         </tr>
 
                         @if(env('VATABLE') == 1)
                             <tr>
                                 <td class="font-weight-bolder text-right border-0" colspan="2">Vat Amount</td>
-                                <td class="font-weight-bolder font-size-h4 text-right border-0" colspan="2">@money(($subTotal * 0.12) ?? 0, 'PHP')</td>
+                                <td class="font-weight-bolder font-size-h4 text-right border-0" colspan="2">@money(($vatableSales * 0.12) ?? 0, 'PHP')</td>
                             </tr>
                         @endif
 
@@ -114,53 +106,48 @@
                             <td class="font-weight-bolder text-right border-0" colspan="2">Total Sales</td>
                             <td class="font-weight-bolder font-size-h4 text-right border-0" colspan="2">
                                 @if(env('VATABLE') == 1)
-                                    @money(($subTotal + ($subTotal * 0.12) + $cart->delivery_charge) ?? 0, 'PHP')
+                                    @money((($vatableSales - $cart->discount) + ($vatableSales * 0.12) + $cart->delivery_charge) ?? 0, 'PHP')
                                 @endif
                                 @if(env('VATABLE') == 0)
-                                    @money($subTotal ?? 0, 'PHP')
+                                    @money($vatableSales ?? 0, 'PHP')
                                 @endif
-                            </td>
-                        </tr>
-
-                        <tr>
-                            <td colspan="2" class="border-0 pt-10">
-                                {{-- <form>
-                                    <div class="form-group row">
-                                        <div class="col-md-3 d-flex align-items-center">
-                                            <label class="font-weight-bolder">Discount</label>
-                                        </div>
-                                        <div class="col-md-7">
-                                            <div class="input-group">
-                                                <input type="text" class="form-control jquery-discount" placeholder="Add discount" value="{{ number_format($cart->discount, 2) }}">
-                                            </div>
-                                        </div>
-                                    </div>
-                                </form> --}}
-
-                                <form>
-                                    <div class="form-group row">
-                                        <div class="col-md-12">
-                                            <label class="font-weight-bolder">Delivery Charge</label>
-                                            <div class="input-group">
-                                                <input type="text" class="form-control text-right jquery-delivery-charge" placeholder="Delivery Charge" value="{{ number_format($cart->delivery_charge, 2) }}">
-                                            </div>
-                                        </div>
-                                    </div>
-                                </form>
-
-                                
-                            </td>
-                            <td colspan="2" class="border-0 text-right pt-18">
-                                <button class="btn btn-success font-weight-bolder px-8 jquery-open-checkout-modal" data-toggle="modal" data-target="#checkoutModal" data-route="{{ route('cart.checkout', $cart->id) }}">Check Out</button>
                             </td>
                         </tr>
                     </tbody>
                 </table>
+
+                <div class="p-5">
+                    <div class="row">
+                        <div class="col-md-6">
+                            
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group ">
+                                <label class="font-weight-bolder">Delivery Charge</label>
+                                <div class="input-group">
+                                    <input type="text" class="form-control text-right jquery-delivery-charge" placeholder="Delivery Charge" value="{{ number_format($cart->delivery_charge, 2) }}">
+                                </div>
+                            </div>
+                            @if(env('CART_DISCOUNT') == 1)
+                                <div class="form-group">
+                                    <label class="font-weight-bolder">Discount</label>
+                                    <div class="input-group">
+                                        <input type="text" class="form-control text-right jquery-discount" placeholder="Discount" value="{{ number_format($cart->discount, 2) }}">
+                                    </div>
+                                </div>
+                            @endif
+                        </div>
+                    </div>
+                </div>
             </div>
             <!--end::Shopping Cart-->
         @endif
     </div>
     <!--end::Body-->
+
+    <div class="card-footer text-right">
+        <button class="btn btn-success font-weight-bolder px-8 jquery-open-checkout-modal" data-toggle="modal" data-target="#checkoutModal" data-route="{{ route('cart.checkout', $cart->id) }}">Check Out</button>
+    </div>
 </div>
 
 <div class="modal fade" id="checkoutModal" data-backdrop="static" tabindex="-1" role="dialog" aria-labelledby="staticBackdrop" aria-hidden="true">

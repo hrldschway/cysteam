@@ -18,61 +18,54 @@
 </div>
 
 <div class="row">
+    {{-- Customer --}}
     <div class="col-xl-3">
-        <!--begin::Stats Widget 29-->
-        <div class="card card-custom bgi-no-repeat card-stretch gutter-b" style="background-position: right top; background-size: 30% auto; background-image: url({{ asset('metronic/media/svg/shapes/abstract-1.svg') }})">
-            <!--begin::Body-->
+        <div class="card card-custom bgi-no-repeat gutter-b" style="background-position: right top; background-size: 30% auto; background-image: url({{ asset('metronic/media/svg/shapes/abstract-1.svg')  }})">
             <div class="card-body">
-                <i class="fas fa-users icon-xl text-warning"></i>
-                <span class="card-title font-weight-bolder text-dark-75 font-size-h2 mb-0 mt-6 d-block">{{ $totalCustomers }}</span>
-                <span class="font-weight-bold text-muted  font-size-sm">@if($totalCustomers > 1) Customers @else Customer @endif</span>
+                <span class="card-title font-weight-bolder text-dark-75 font-size-h3 mb-0 mt-0 d-block">{{ $totalCustomers }}</span>
+                <span class="font-weight-bold text-muted  font-size-sm">
+                    @if($totalCustomers > 1) Customers @else Customer @endif
+                </span>
             </div>
-            <!--end::Body-->
         </div>
-        <!--end::Stats Widget 29-->
     </div>
-
+    {{-- Customer --}}
+    {{-- Transaction --}}
     <div class="col-xl-3">
-        <!--begin::Stats Widget 29-->
-        <div class="card card-custom bgi-no-repeat card-stretch gutter-b" style="background-position: right top; background-size: 30% auto; background-image: url({{ asset('metronic/media/svg/shapes/abstract-1.svg') }})">
-            <!--begin::Body-->
+        <div class="card card-custom bgi-no-repeat gutter-b" style="background-position: right top; background-size: 30% auto; background-image: url({{ asset('metronic/media/svg/shapes/abstract-1.svg')  }})">
             <div class="card-body">
-                <i class="fas fa-chart-bar icon-xl text-warning"></i>
-                <span class="card-title font-weight-bolder text-dark-75 font-size-h2 mb-0 mt-6 d-block">{{ $totalTransactions }}</span>
-                <span class="font-weight-bold text-muted  font-size-sm">@if($totalTransactions > 1) Transactions @else Transaction @endif</span>
+                <span class="card-title font-weight-bolder text-dark-75 font-size-h3 mb-0 mt-0 d-block">{{ $totalTransactions }}</span>
+                <span class="font-weight-bold text-muted  font-size-sm">
+                    @if($totalTransactions > 1) Transactions @else Transaction @endif
+                </span>
             </div>
-            <!--end::Body-->
         </div>
-        <!--end::Stats Widget 29-->
     </div>
-
+    {{-- Transaction --}}
+    {{-- Total Vatable Sales --}}
     <div class="col-xl-3">
-        <!--begin::Stats Widget 29-->
-        <div class="card card-custom bgi-no-repeat card-stretch gutter-b bg-danger">
-            <!--begin::Body-->
+        <div class="card card-custom bgi-no-repeat gutter-b bg-danger">
             <div class="card-body">
-                <i class="fas fa-university icon-xl text-white"></i>
-                <span class="card-title font-weight-bolder text-white font-size-h2 mb-0 mt-6 d-block">@money($totalVatableSales ?? 0, 'PHP')</span>
-                <span class="font-weight-bold text-white  font-size-sm">Total Vatable Sales</span>
+                <span class="card-title font-weight-bolder text-dark-75 font-size-h3 mb-0 mt-0 d-block">@money($totalVatableSales ?? 0, 'PHP')</span>
+                <span class="font-weight-bold text-white  font-size-sm">
+                    Total Vatable Sales
+                </span>
             </div>
-            <!--end::Body-->
         </div>
-        <!--end::Stats Widget 29-->
     </div>
-
+    {{-- Total Vatable Sales --}}
+    {{-- Total VAT Amount --}}
     <div class="col-xl-3">
-        <!--begin::Stats Widget 29-->
-        <div class="card card-custom bgi-no-repeat card-stretch gutter-b bg-danger">
-            <!--begin::Body-->
+        <div class="card card-custom bgi-no-repeat gutter-b bg-danger">
             <div class="card-body">
-                <i class="fas fa-university icon-xl text-white"></i>
-                <span class="card-title font-weight-bolder text-white font-size-h2 mb-0 mt-6 d-block">@money($totalVatAmount ?? 0, 'PHP')</span>
-                <span class="font-weight-bold text-white  font-size-sm">Total Vat Amount</span>
+                <span class="card-title font-weight-bolder text-dark-75 font-size-h3 mb-0 mt-0 d-block">@money($totalVatAmount ?? 0, 'PHP')</span>
+                <span class="font-weight-bold text-white  font-size-sm">
+                    Total Vat Amount
+                </span>
             </div>
-            <!--end::Body-->
         </div>
-        <!--end::Stats Widget 29-->
     </div>
+    {{-- Total VAT Amount --}}
 </div>
 
 <!--begin::Card-->

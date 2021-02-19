@@ -28,7 +28,7 @@
         <div class="card-toolbar">
             <!--begin::Button-->
             <a href="{{ route('items.create') }}" class="btn btn-primary font-weight-bolder">
-                <i class="icon-xl la la-plus" text-success mr-5></i> Add Item
+                <i class="icon-xl la la-plus" text-success mr-5></i> Create Item
             </a>
             <!--end::Button-->
         </div>
@@ -182,10 +182,5 @@
         </div>
     </div>
 </div>
-
-
-{{-- Items Table --}}
-{{-- <x-items-table :items="$items" :modelName="'Item'" :columns="['name', 'category:name', 'brand:name', 'section:name', 'price', 'costing_method', 'reorder_point']"/> --}}
-{{-- Items Table --}}
 
 @endsection

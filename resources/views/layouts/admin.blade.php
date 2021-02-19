@@ -198,7 +198,17 @@
     <!--end::Page Scripts-->
 
     <script src="{{ asset('js/Chart.min.js') }}" defer></script>
-    
+
+    <script src="{{ asset('js/datepicker.js') }}" defer></script>
+
+    <script src="{{ asset('js/searchable-select.js') }}" defer></script>
+
+    <!-- Charting library -->
+    <script src="{{ asset('js/charts/echarts.min.js') }}"></script>
+    <!-- Chartisan -->
+    <script src="{{ asset('js/charts/chartisan_echarts.js') }}"></script>
+    <!-- Your application script -->
+
     @yield('scripts')
     @yield('script1')
 

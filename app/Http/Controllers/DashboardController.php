@@ -142,7 +142,10 @@ class DashboardController extends Controller
         $credit = $cart->where('payment_type', CartPaymentType::CREDIT);
 
         
-        $customers = Customer::whereHas('collections')->get();
+        $customers = Customer::whereHas('collections', function ($query){
+            $query->whereDate('due_date_at', Carbon::today());
+        })->get();
+
         $receivables = $customers->sum('outstanding_balance');
         $newCustomers = Customer::whereDate('created_at', Carbon::today())->count();
         $availableProducts = Inventory::where('quantity', '>', 0)

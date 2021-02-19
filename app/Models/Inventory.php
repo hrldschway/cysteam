@@ -16,7 +16,6 @@ class Inventory extends Model
         'purchase_order_item_id',
         'purchase_price',
         'quantity',
-        // 'trade_type',
         'purchase_date',
         'state',
     ];
@@ -34,6 +33,17 @@ class Inventory extends Model
     public function getBrandAttribute()
     {
         return $this->item->brand;
+    }
+
+    public function getQuantityAttribute($value)
+    {
+        $whole = (int) $value;
+        $fraction = $value - $whole;
+        if($fraction == '.0') {
+            return $whole;
+        }
+        
+        return $value;
     }
 
     public function item()

@@ -24,25 +24,30 @@
 </div>
 
 <div class="row">
+    {{-- Customer --}}
     <div class="col-xl-3">
-        <div class="card card-custom bgi-no-repeat card-stretch gutter-b" style="background-position: right top; background-size: 30% auto; background-image: url({{ asset('metronic/media/svg/shapes/abstract-1.svg') }})">
+        <div class="card card-custom bgi-no-repeat gutter-b" style="background-position: right top; background-size: 30% auto; background-image: url({{ asset('metronic/media/svg/shapes/abstract-1.svg')  }})">
             <div class="card-body">
-                <i class="fas fa-users icon-xl text-warning"></i>
-                <span class="card-title font-weight-bolder text-dark-75 font-size-h2 mb-0 mt-6 d-block">{{ $totalCustomer }}</span>
-                <span class="font-weight-bold text-muted  font-size-sm">@if($totalCustomer > 1) Customers @else Customer @endif</span>
+                <span class="card-title font-weight-bolder text-dark-75 font-size-h3 mb-0 mt-0 d-block">{{ $totalCustomer }}</span>
+                <span class="font-weight-bold text-muted  font-size-sm">
+                    @if($totalCustomer > 1) Customers @else Customer @endif
+                </span>
             </div>
         </div>
     </div>
-
+    {{-- Customer --}}
+    {{-- Discounts --}}
     <div class="col-xl-3">
-        <div class="card card-custom bgi-no-repeat card-stretch gutter-b" style="background-position: right top; background-size: 30% auto; background-image: url({{ asset('metronic/media/svg/shapes/abstract-1.svg') }})">
+        <div class="card card-custom bgi-no-repeat gutter-b" style="background-position: right top; background-size: 30% auto; background-image: url({{ asset('metronic/media/svg/shapes/abstract-1.svg')  }})">
             <div class="card-body">
-                <i class="fas fa-university icon-xl text-warning"></i>
-                <span class="card-title font-weight-bolder text-dark-75 font-size-h2 mb-0 mt-6 d-block">@money($totalDiscount ?? 0, 'PHP')</span>
-                <span class="font-weight-bold text-muted  font-size-sm">Discounts</span>
+                <span class="card-title font-weight-bolder text-dark-75 font-size-h3 mb-0 mt-0 d-block">@money($totalDiscount ?? 0, 'PHP')</span>
+                <span class="font-weight-bold text-muted  font-size-sm">
+                    Discounts
+                </span>
             </div>
         </div>
-    </div> 
+    </div>
+    {{-- Discounts --}}
 </div>
 
 <div class="card card-custom mb-10">
@@ -126,9 +131,7 @@
                                             <div class="d-flex align-items-center">
                                                 <div class="ml-3">
                                                     <span class="text-dark-75 line-height-sm d-block pb-2">
-                                                        @foreach ($cart->cartItems as $cartItem)
-                                                            @money($cartItem->discount ?? 0, 'PHP')
-                                                        @endforeach
+                                                            @money($cart->cartItems->sum('discount') ?? 0, 'PHP')
                                                     </span>
                                                 </div>
                                             </div>

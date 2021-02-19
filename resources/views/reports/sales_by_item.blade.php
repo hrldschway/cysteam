@@ -25,61 +25,54 @@
 </div>
 
 <div class="row">
+    {{-- Items --}}
     <div class="col-xl-3">
-        <!--begin::Stats Widget 29-->
-        <div class="card card-custom bgi-no-repeat card-stretch gutter-b" style="background-position: right top; background-size: 30% auto; background-image: url({{ asset('metronic/media/svg/shapes/abstract-1.svg') }})">
-            <!--begin::Body-->
+        <div class="card card-custom bgi-no-repeat gutter-b" style="background-position: right top; background-size: 30% auto; background-image: url({{ asset('metronic/media/svg/shapes/abstract-1.svg')  }})">
             <div class="card-body">
-                <i class="fas fa-users icon-xl text-warning"></i>
-                <span class="card-title font-weight-bolder text-dark-75 font-size-h2 mb-0 mt-6 d-block">{{ $totalItemCount }}</span>
-                <span class="font-weight-bold text-muted  font-size-sm">@if($totalItemCount > 1) Items @else Item @endif</span>
+                <span class="card-title font-weight-bolder text-dark-75 font-size-h3 mb-0 mt-0 d-block">{{ $totalItemCount }}</span>
+                <span class="font-weight-bold text-muted  font-size-sm">
+                    @if($totalItemCount > 1) Items @else Item @endif
+                </span>
             </div>
-            <!--end::Body-->
         </div>
-        <!--end::Stats Widget 29-->
     </div>
-
+    {{-- Items --}}
+    {{-- Quantity --}}
     <div class="col-xl-3">
-        <!--begin::Stats Widget 29-->
-        <div class="card card-custom bgi-no-repeat card-stretch gutter-b" style="background-position: right top; background-size: 30% auto; background-image: url({{ asset('metronic/media/svg/shapes/abstract-1.svg') }})">
-            <!--begin::Body-->
+        <div class="card card-custom bgi-no-repeat gutter-b" style="background-position: right top; background-size: 30% auto; background-image: url({{ asset('metronic/media/svg/shapes/abstract-1.svg')  }})">
             <div class="card-body">
-                <i class="fas fa-chart-bar icon-xl text-warning"></i>
-                <span class="card-title font-weight-bolder text-dark-75 font-size-h2 mb-0 mt-6 d-block">{{ $totalQuantityCount }}</span>
-                <span class="font-weight-bold text-muted  font-size-sm">Quantity</span>
+                <span class="card-title font-weight-bolder text-dark-75 font-size-h3 mb-0 mt-0 d-block">{{ $totalQuantityCount }}</span>
+                <span class="font-weight-bold text-muted  font-size-sm">
+                    Quantity
+                </span>
             </div>
-            <!--end::Body-->
         </div>
-        <!--end::Stats Widget 29-->
     </div>
-
+    {{-- Quantity --}}
+    {{-- Cost of Sales --}}
     <div class="col-xl-3">
-        <!--begin::Stats Widget 29-->
-        <div class="card card-custom bgi-no-repeat card-stretch gutter-b" style="background-position: right top; background-size: 30% auto; background-image: url({{ asset('metronic/media/svg/shapes/abstract-1.svg') }})">
-            <!--begin::Body-->
+        <div class="card card-custom bgi-no-repeat gutter-b" style="background-position: right top; background-size: 30% auto; background-image: url({{ asset('metronic/media/svg/shapes/abstract-1.svg')  }})">
             <div class="card-body">
-                <i class="fas fa-university icon-xl text-warning"></i>
-                <span class="card-title font-weight-bolder text-dark-75 font-size-h2 mb-0 mt-6 d-block">@money($totalCostOfSaleCount ?? 0, 'PHP')</span>
-                <span class="font-weight-bold text-muted  font-size-sm">Cost Of Sales</span>
+                <span class="card-title font-weight-bolder text-dark-75 font-size-h3 mb-0 mt-0 d-block">@money($totalCostOfSaleCount ?? 0, 'PHP')</span>
+                <span class="font-weight-bold text-muted  font-size-sm">
+                    Cost of Sales
+                </span>
             </div>
-            <!--end::Body-->
         </div>
-        <!--end::Stats Widget 29-->
     </div>
-
+    {{-- Cost of Sales --}}
+    {{-- Gross Profit --}}
     <div class="col-xl-3">
-        <!--begin::Stats Widget 29-->
-        <div class="card card-custom bgi-no-repeat card-stretch gutter-b" style="background-position: right top; background-size: 30% auto; background-image: url({{ asset('metronic/media/svg/shapes/abstract-1.svg') }})">
-            <!--begin::Body-->
+        <div class="card card-custom bgi-no-repeat gutter-b" style="background-position: right top; background-size: 30% auto; background-image: url({{ asset('metronic/media/svg/shapes/abstract-1.svg')  }})">
             <div class="card-body">
-                <i class="fas fa-university icon-xl text-warning"></i>
-                <span class="card-title font-weight-bolder text-dark-75 font-size-h2 mb-0 mt-6 d-block">@money($totalGrossProfit ?? 0, 'PHP')</span>
-                <span class="font-weight-bold text-muted  font-size-sm">Gross Profit</span>
+                <span class="card-title font-weight-bolder text-dark-75 font-size-h3 mb-0 mt-0 d-block">@money($totalGrossProfit ?? 0, 'PHP')</span>
+                <span class="font-weight-bold text-muted  font-size-sm">
+                    Gross Profit
+                </span>
             </div>
-            <!--end::Body-->
         </div>
-        <!--end::Stats Widget 29-->
     </div>
+    {{-- Gross Profit --}}
 </div>
 
 <div class="card  table-responsive card-custom mb-10">
@@ -118,11 +111,12 @@
                         <table class="table table-separate table-head-custom table-checkable dataTable no-footer dtr-inline" id="kt_datatable">
                             <thead>
                                 <tr>
+                                    <th>Receipt Number</th>
                                     <th style="width: 25%;">Item</th>
                                     <th>Brand</th>
-                                    <th>Item Price</th>
-                                    <th>Receipt Number</th>
                                     <th>Quantity</th>
+                                    <th>Item Price</th>
+                                    <th>Total Sales</th>
                                     <th>Cost of Sale</th>
                                     <th>Gross Profit</th>
                                 </tr>
@@ -131,6 +125,16 @@
                             <tbody>
                                 @foreach($items as $item)
                                     <tr>
+                                        <td>
+                                            <div class="d-flex align-items-center">
+                                                <div class="ml-3">
+                                                    <span class="text-dark-75 line-height-sm d-block pb-2">
+                                                        <a href="{{ route('reports.receiptDetail', $item->cart->id) }}">{{ $item->cart->reference_number }}</a>
+                                                    </span>
+                                                </div>
+                                            </div>
+                                        </td>
+
                                         <td>
                                             <div class="d-flex align-items-center">
                                                 @if ($item->item->thumbnails()->isNotEmpty())
@@ -175,27 +179,27 @@
                                             <div class="d-flex align-items-center">
                                                 <div class="ml-3">
                                                     <span class="text-dark-75 line-height-sm d-block pb-2">
-                                                        {{ $item->item->price }}
-                                                    </span>
-                                                </div>
-                                            </div>
-                                        </td>
-
-                                        <td>
-                                            <div class="d-flex align-items-center">
-                                                <div class="ml-3">
-                                                    <span class="text-dark-75 line-height-sm d-block pb-2">
-                                                        <a href="{{ route('reports.receiptDetail', $item->cart->id) }}">{{ $item->cart->reference_number }}</a>
-                                                    </span>
-                                                </div>
-                                            </div>
-                                        </td>
-
-                                        <td>
-                                            <div class="d-flex align-items-center">
-                                                <div class="ml-3">
-                                                    <span class="text-dark-75 line-height-sm d-block pb-2">
                                                         {{ $item->quantity }}
+                                                    </span>
+                                                </div>
+                                            </div>
+                                        </td>
+
+                                        <td>
+                                            <div class="d-flex align-items-center">
+                                                <div class="ml-3">
+                                                    <span class="text-dark-75 line-height-sm d-block pb-2">
+                                                        @money($item->item->price ?? 0, 'PHP') 
+                                                    </span>
+                                                </div>
+                                            </div>
+                                        </td>
+
+                                        <td>
+                                            <div class="d-flex align-items-center">
+                                                <div class="ml-3">
+                                                    <span class="text-dark-75 line-height-sm d-block pb-2">
+                                                        @money($item->item->price * $item->quantity ?? 0, 'PHP') 
                                                     </span>
                                                 </div>
                                             </div>

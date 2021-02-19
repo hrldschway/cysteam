@@ -12,6 +12,7 @@ class Payment extends Model
     protected $fillable = [
         'customer_id',
         'user_id',
+        'collection_id',
         'amount',
         'amount_to_words',
         'business_style',
@@ -31,5 +32,10 @@ class Payment extends Model
     public function collect()
     {
         return $this->morphTo('collect');
+    }
+
+    public function collection()
+    {
+        return $this->belongsTo(Collection::class);
     }
 }

@@ -100,7 +100,7 @@
     <label for="mode_of_payment" class="col-md-4 col-form-label text-md-right">Mode of payment:</label>
 
     <div class="col-md-6">
-        <select name="mode_of_payment" class="form-control" id="mode_of_payment">
+        <select name="mode_of_payment" class="form-control searchable-select" id="mode_of_payment" data-placeholder="Select a mode of payment.">
             @foreach ($modes as $mode)
                 <option value="{{ $mode }}" {{ (isset($customer) && $customer->mode_of_payment == $mode ? 'selected' : null) }}>{{ ucwords($mode) }}</option>
             @endforeach
@@ -114,26 +114,36 @@
     </div>
 </div>
 
+
+{{-- Credit Limit --}}
 <div class="form-group row">
     <label for="credit_limit" class="col-md-4 col-form-label text-md-right">Credit Limit:</label>
 
     <div class="col-md-6">
-        <input id="credit_limit" type="text" class="form-control @error('credit_limit') is-invalid @enderror" name="credit_limit" value="{{ old('credit_limit', $customer->credit_limit ?? null) }}"  placeholder="Credit Limit" required autofocus>
+        <div class="input-group">
+            <div class="input-group-prepend">
+                <span class="input-group-text">
+                    ₱
+                </span>
+            </div>
+            <input id="credit_limit" type="text" class="form-control text-right @error('credit_limit') is-invalid @enderror" name="credit_limit" value="{{ old('credit_limit', $customer->credit_limit ?? null) }}" placeholder="Credit Limit">
 
-        @error('credit_limit')
-            <span class="invalid-feedback" role="alert">
-                <strong>{{ $message }}</strong>
-            </span>
-         @enderror
+            @error('credit_limit')
+                <span class="invalid-feedback" role="alert">
+                    <strong>{{ $message }}</strong>
+                </span>
+            @enderror
+        </div>
     </div>
 </div>
+{{-- Credit Limit --}}
 
 {{-- Subinventory --}}
 <div class="form-group row">
     <label for="sub_inventory_id" class="col-md-4 col-form-label text-md-right">Subinventory:</label>
 
     <div class="col-md-6 d-inline">
-        <select name="sub_inventory_id" class="form-control jquery-select2-customer" id="sub_inventory_id" data-placeholder="Select a subinventory.">
+        <select name="sub_inventory_id" class="form-control searchable-select" id="sub_inventory_id" data-placeholder="Select a subinventory.">
             <option value="" name="sub_inventory_id">No Selected Subinventory</option>
             @forelse ($subInventories as $subInventory)
                 <option value="{{ $subInventory->id }}" {{ isset($customer) && $customer->sub_inventory_id == $subInventory->id ? 'selected' : null }}>

@@ -6,10 +6,14 @@
 
 <div class="card-toolbar text-right font-weight-bolder m-2 offset-md-4 d-flex justify-content-end">
     <!--begin::Button-->
-    @if(!$cart->is_paid)
-    <a href="{{ route('reports.collectReceivableStore', $cart->id) }}" class="btn btn-warning font-weight-bolder no-printme m-1">
-        Collect Payment
-    </a>
+    @if($cart->deliveries->isEmpty())
+        <a href="{{ route('deliveries.create', ['cartId' => $cart->id]) }}" class="btn btn-primary font-weight-bolder no-printme m-1">
+            Create Delivery
+        </a>
+    @else
+        <a href="{{ route('deliveries.show', $cart->deliveries->first()->id) }}" class="btn btn-primary font-weight-bolder no-printme m-1">
+            View Delivery
+        </a>
     @endif
 
     <a href="{{ route('cart.details', $cart->id) }}" class="btn btn-primary font-weight-bolder no-printme m-1">
@@ -28,14 +32,14 @@
         <!-- begin: Invoice-->
         <div class="printme">
             <!-- begin: Invoice header-->
-            <div class="row justify-content-center py-8 px-8 py-md-27 px-md-0">
+            <div class="row justify-content-center py-8 px-8 py-md-10 px-md-0">
                 <div class="col-md-10">
                     <div class="d-flex justify-content-between pb-10 pb-md-20 flex-column flex-md-row">
-                        <h1 class="display-4 font-weight-boldest mb-10">{{ $cart->is_paid && $cart->state == "Completed" ? "RECEIPT DETAILS" : "SALES INVOICE" }}</h1>
+                        <h1 class="display-5 font-weight-boldest mb-5">{{ $cart->is_paid && $cart->state == "Completed" ? "RECEIPT DETAILS" : "SALES INVOICE" }}</h1>
                         <div class="d-flex flex-column align-items-md-end px-0">
                             <span class=" d-flex flex-column align-items-md-end opacity-70">
                                 <span>
-                                    <img src="{{ env("COMPANY_RECEIPT_LOGO") }}" class="w-180px h-70px">
+                                    <img src="{{ env("COMPANY_RECEIPT_LOGO") }}" class="h-40px">
                                 </span>
                                 <span>{{ env('COMPANY') }}</span>
                                 <span>{{ env('COMPANY_ADDRESS') }}</span>
@@ -43,7 +47,7 @@
                         </div>
                     </div>
                     <div class="border-bottom w-100"></div>
-                    <div class="d-flex justify-content-between pt-6">
+                    <div class="d-flex justify-content-between pt-5">
                         <div class="d-flex flex-column flex-root">
                             <span class="font-weight-bolder mb-2">REFERENCE NO.</span>
                             <span class="opacity-70">{{ $cart->reference_number }}</span>
@@ -78,14 +82,16 @@
                                     <th class="text-center font-weight-bold text-muted text-uppercase"> Qty</th>
                                     <th class="text-center font-weight-bold text-muted text-uppercase"> Unit Price</th>
                                     <th class="text-center font-weight-bold text-muted text-uppercase"> Total</th>
-                                    <th class="text-center font-weight-bold text-muted text-uppercase"> Discount</th>
+                                    @if(env('ITEM_DISCOUNT') == 1)
+                                        <th class="text-center font-weight-bold text-muted text-uppercase"> Item Discount</th>
+                                    @endif
                                     <th class="text-right pr-0 font-weight-bold text-muted text-uppercase">Amount Due</th>
                                 </tr>
                             </thead>
                             <tbody>
                                 @foreach ($cart->cartItems as $cartItem)
                                 <tr>
-                                    <td class="pt-7 d-flex align-items-center">
+                                    <td class="pt-2 d-flex align-items-center">
                                         <ul>
                                             <li>
                                                 <span class="font-weight-boldest">
@@ -114,45 +120,49 @@
                                             </li>
                                         </ul>
                                     </td>
-                                    <td class="text-right pt-7 text-center">{{ $cartItem->quantity }}x</td>
-                                    <td class="text-right pt-7 text-center">{{ $cartItem->price }}</td>
-                                    <td class="text-right pt-7 text-center">@money($cartItem->quantity * $cartItem->price ?? 0 , 'PHP')</td>
-                                    <td class="text-right pt-7 text-center">@money($cartItem->discount ?? 0, 'PHP')</td>
-                                    <td class="pr-0 pt-7 text-right">@money(($cartItem->quantity * $cartItem->price) - $cartItem->discount ?? 0, 'PHP')</td>
+                                    <td class="text-right pt-2 text-center">{{ $cartItem->quantity }}x</td>
+                                    <td class="text-right pt-2 text-center">{{ $cartItem->price }}</td>
+                                    <td class="text-right pt-2 text-center">@money($cartItem->quantity * $cartItem->price ?? 0 , 'PHP')</td>
+                                    @if(env('ITEM_DISCOUNT') == 1)
+                                        <td class="text-right pt-2 text-center">@money($cartItem->discount ?? 0, 'PHP')</td>
+                                    @endif
+                                    <td class="pr-0 pt-2 text-right">@money(($cartItem->quantity * $cartItem->price) - $cartItem->discount ?? 0, 'PHP')</td>
                                 </tr>
                                 @endforeach
                                 <tr class="font-weight-boldest">
-                                    <td class="pt-0 pt-7 d-flex align-items-center"></td>
-                                    <td class="text-right pt-7 align-middle"></td>
-                                    <td class="text-right pt-7 align-middle"></td>
-                                    <td class="text-right pt-7 align-middle"></td>
-                                    <td class="text-right pt-7 align-middle">Delivery Charge</td>
-                                    <td class="pr-0 pt-7 text-right align-middle">@money($cart->delivery_charge ?? 0, 'PHP')</td>
+                                    <td class="pt-0 pt-2 d-flex align-items-center"></td>
+                                    <td class="text-right pt-2 align-middle"></td>
+                                    <td class="text-right pt-2 align-middle"></td>
+                                    <td class="text-right pt-2 align-middle"></td>
+                                    <td class="text-right pt-2 align-middle" style="width:180px;">Delivery Charge</td>
+                                    <td class="pr-0 pt-2 text-right align-middle">@money($cart->delivery_charge ?? 0, 'PHP')</td>
                                 </tr>
                                 <tr class="font-weight-boldest">
-                                    <td class="pt-0 pt-7 d-flex align-items-center"></td>
-                                    <td class="text-right pt-7 align-middle"></td>
-                                    <td class="border-0 text-right pt-7 align-middle"></td>
-                                    <td class="text-right pt-7 align-middle"></td>
-                                    <td class="text-right pt-7 align-middle">Vatable Sales</td>
-                                    <td class="pr-0 pt-7 text-right align-middle">@money($cart->vatable_sales ?? 0, 'PHP')</td>
+                                    <td class="border-0 pt-0 pt-2 d-flex align-items-center"></td>
+                                    <td class="border-0 text-right pt-2 align-middle"></td>
+                                    <td class="border-0 text-right pt-2 align-middle"></td>
+                                    <td class="border-0 text-right pt-2 align-middle"></td>
+                                    <td class="border-0 text-right pt-2 align-middle">Vatable Sales</td>
+                                    <td class="border-0 pr-0 pt-2 text-right align-middle">@money($cart->vatable_sales ?? 0, 'PHP')</td>
                                 </tr>
                                 <tr class="font-weight-boldest border-0">
-                                    <td class="border-0 pt-0 pt-7 d-flex align-items-center"></td>
-                                    <td class="border-0 text-right pt-7 align-middle"></td>
-                                    <td class="border-0 text-right pt-7 align-middle"></td>
-                                    <td class="text-right pt-7 align-middle"></td>
-                                    <td class="border-0 text-right pt-7 align-middle">Vat Amount</td>
-                                    <td class="border-0 pr-0 pt-7 text-right align-middle">@money($cart->vat_amount ?? 0, 'PHP')</td>
+                                    <td class="border-0 pt-0 pt-2 d-flex align-items-center"></td>
+                                    <td class="border-0 text-right pt-2 align-middle"></td>
+                                    <td class="border-0 text-right pt-2 align-middle"></td>
+                                    <td class="border-0 text-right pt-2 align-middle"></td>
+                                    <td class="border-0 text-right pt-2 align-middle">Vat Amount</td>
+                                    <td class="border-0 pr-0 pt-2 text-right align-middle">@money($cart->vat_amount ?? 0, 'PHP')</td>
                                 </tr>
-                                {{-- <tr class="font-weight-boldest border-0">
-                                    <td class="border-0 border-0 pt-0 pt-7 d-flex align-items-center"></td>
-                                    <td class="border-0 text-right pt-7 align-middle"></td>
-                                    <td class="border-0 text-right pt-7 align-middle"></td>
-                                    <td class="text-right pt-7 align-middle"></td>
-                                    <td class="border-0 text-right pt-7 align-middle">Discount</td>
-                                    <td class="border-0 pr-0 pt-7 text-right align-middle">@money($cart->discount ?? 0, 'PHP')</td>
-                                </tr> --}}
+                                @if(env('CART_DISCOUNT') == 1)
+                                    <tr class="font-weight-boldest border-0">
+                                        <td class="border-0 border-0 pt-0 pt-2 d-flex align-items-center"></td>
+                                        <td class="border-0 text-right pt-2 align-middle"></td>
+                                        <td class="border-0 text-right pt-2 align-middle"></td>
+                                        <td class="border-0 text-right pt-2 align-middle"></td>
+                                        <td class="border-0 text-right pt-2 align-middle">Discount</td>
+                                        <td class="border-0 pr-0 pt-2 text-right align-middle">@money($cart->discount ?? 0, 'PHP')</td>
+                                    </tr>
+                                @endif
                             </tbody>
                         </table>
                     </div>
@@ -183,7 +193,7 @@
                                     <td>{{ $cart->payment_type }}</td>
                                     <td>Success</td>
                                     <td>{{ date('F j, Y H:i:s A', strtotime($cart->created_at)) }}</td>
-                                    <td class="text-primary font-size-h3 font-weight-boldest text-right">@money($cart->total_sales ?? 0, 'PHP')</td>
+                                    <td class="text-primary font-size-h3 font-weight-boldest text-right">@money(($cart->total_sales - $cart->discount) ?? 0, 'PHP')</td>
                                 </tr>
                             </tbody>
                         </table>
@@ -194,7 +204,7 @@
         </div>
 
         <div class="row justify-content-center py-8 px-8 py-md-10 px-md-0">
-            <div class="ml-4 col-md-6 mt-10 d-flex-column">
+            <div class="col-md-4 mt-5 d-flex-column">
                 <span class="font-weight-bolder mb-2">Delivered by: </span>
                 <div>
                     @if ($cart->driver_id)
@@ -205,7 +215,7 @@
                     @endif
                 </div>
             </div>
-            <div class="col-md-4 mt-10 text-center font-weight-bolder inline-flex mb-2">
+            <div class="col-md-4 mt-5 text-center font-weight-bolder inline-flex mb-2">
                 <span class="font-weight-bolder mb-2">Received by: </span>
             </div>
         </div>

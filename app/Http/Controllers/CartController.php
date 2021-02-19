@@ -3,21 +3,21 @@
 namespace App\Http\Controllers;
 
 use App\Enums\CartItemState;
+use App\Enums\CartPaymentType;
 use App\Enums\CartState;
 use App\Enums\CostingMethod;
-use App\Models\Brand;
 use App\Models\Cart;
 use App\Models\CartItem;
 use App\Models\Customer;
-use App\Models\Label;
 use App\Models\Item;
+use App\Models\User;
+use App\Http\Requests\CartRequest;
 use App\Traits\ItemAdjustmentTrait;
 use App\Traits\ComputeSaleTrait;
+use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
-use App\Enums\CartPaymentType;
-use App\Http\Requests\CartRequest;
-use App\Models\User;
+use Illuminate\Support\Facades\DB;
 
 class CartController extends Controller
 {
@@ -69,6 +69,10 @@ class CartController extends Controller
             return response()->json(['status' => 'error', 'message' => 'Cash must greater than or equal to payable.']);
         }
 
+        if (!$cart->customer) {
+            return response()->json(['status' => 'error', 'message' => 'Please add customer to this cart.']);
+        }
+        
         foreach ($cart->cartItems as $cartItem) {
             if ($cartItem->item->costing_method == CostingMethod::FIFO) {
                 $inventories = $cartItem->item->inventories->sortBy('purchase_date');
@@ -76,31 +80,47 @@ class CartController extends Controller
                 $inventories = $cartItem->item->inventories->sortByDesc('purchase_date');
             }
 
+            if ($cartItem->quantity <= 0) {
+                return response()->json(['status' => 'error', 'message' => $cartItem->item->name . ' quantity is 0. Please consider removing the item.']);
+            }
+
+            if ($inventories->sum('quantity') <= 0) {
+                return response()->json(['status' => 'error', 'message' => $cartItem->item->name . ' is now out of stock.']);
+            }
+
             $quantity = $cartItem->quantity;
 
-            foreach ($inventories as $inventory) {
-                if ($inventory->quantity >= $quantity) {
-                    $cartItem->inventories()->attach($inventory, ["quantity" => $quantity]);
-                    $removeQuantity = $inventory->quantity - $quantity;
-                    $quantity = 0;
-                } else {
-                    $cartItem->inventories()->attach($inventory, ["quantity" => $inventory->quantity]);
-                    $removeQuantity = 0;
-                    $quantity = $quantity - $inventory->quantity;
-                }
+            $cartItem->inventories()->detach(); // make sure to remove all pivot data
 
-                $inventory->quantity = $removeQuantity;
-                $inventory->save();
+            DB::transaction(function () use ($cartItem, $inventories, $quantity) {
+                foreach ($inventories as $inventory) {
+                    if ($inventory->quantity >= $quantity) {
+                        $pivotQty = $quantity;
+                        $removeQuantity = $inventory->quantity - $quantity;
+                        $quantity = 0;
+                    } else {
+                        $pivotQty = $inventory->quantity;
+                        $removeQuantity = 0;
+                        $quantity = $quantity - $inventory->quantity;
+                    }
 
-                if ($quantity === 0) {
-                    continue;
+                    if ($pivotQty > 0) {
+                        $cartItem->inventories()->attach($inventory, ["quantity" => $pivotQty]);
+                    }
+                    
+                    $inventory->quantity = $removeQuantity;
+                    $inventory->save();
+
+                    if ($quantity === 0) {
+                        continue;
+                    }
                 }
-            }
+            });
         }
 
-         if (!$this->computeSales($request, $cart)) {
-             
-         }
+    
+        $this->computeSales($request, $cart);
+        
 
         return response()->json(['status' => 'success', 'message' => 'success', 'cartId' => $cart->id]);
     }
@@ -353,6 +373,8 @@ class CartController extends Controller
     public function storeDueDate(CartRequest $request, Cart $cart)
     {
         $cart->fill($request->validated());
+
+        $cart->due_date_at = Carbon::createFromFormat('m/d/Y', $request->due_date_at);
 
         $cart->user()->associate($request->user())->save();
         

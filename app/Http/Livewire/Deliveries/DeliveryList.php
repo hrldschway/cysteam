@@ -1,0 +1,33 @@
+<?php
+
+namespace App\Http\Livewire\Deliveries;
+
+use App\Models\Delivery;
+use Carbon\Carbon;
+use Livewire\Component;
+use Livewire\WithPagination;
+
+class DeliveryList extends Component
+{
+    use WithPagination;
+
+    protected $paginationTheme = 'bootstrap';
+
+    public $searchQuery = '';
+
+    public $selectedStatus;
+
+    public function render()
+    {
+        $deliveries = Delivery::searchDeliveries($this->searchQuery)
+            ->when($this->selectedStatus == 'isDelivered', function($query) {
+                $query->where('is_delivered', 1);
+            })->when($this->selectedStatus == 'isPending', function($query) {
+                $query->where('delivered_at', '>=', Carbon::today())->where('is_delivered', 0);
+            })->when($this->selectedStatus == 'isOverdue', function($query) {
+                $query->where('delivered_at', '<', Carbon::today())->where('is_delivered', 0);
+            })->latest()->paginate();
+
+        return view('livewire.deliveries.delivery-list', compact('deliveries'));
+    }
+}

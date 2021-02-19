@@ -1,34 +1,29 @@
 {{-- Item --}}
 <div class="form-group row">
     <label for="item" class="col-md-4 col-form-label text-md-right">Item:</label>
-
-    <div class="col-md-6 d-inline">
-        <select name="item" class="form-control" id="item">
-            @forelse ($items as $item)
-                @if(session()->get('active'))
-                    <option value="{{ $item->id }}" {{ session()->get('active') == $item->id ? 'selected' : null }}>
-                        {{ ucwords($item->name) }}
+        <div class="col-md-6">
+            <select name="item_id" class="form-control @error('item_id') is-invalid @enderror" id="item_id" @if(Session::has('fromModelId')) {{ 'disabled' }} @endif>
+                @foreach($items as $item)
+                    <option value="{{ $item->id }}" 
+                        @if((isset($supplierItem) && $supplierItem->item_id == $item->id) 
+                        || (request()->itemId && request()->itemId == $item->id))
+                        selected="selected" 
+                        @endif>
+                        {{ ucwords($item->name) }} @if ($item->brand) - ({{ $item->brand->name ?? "" }}) @endif
                     </option>
-                    @continue
-                @endif
-                <option value="{{ $item->id }}" {{ (isset($supplierItem) && $supplierItem->item_id == $item->id ? 'selected' : null) }}>
-                    {{ ucwords($item->name) }}
-                </option>
-            @empty
-                <option selected="selected" disabled>No items.</option>
-            @endforelse
-        </select>
+                @endforeach
+            </select>
 
-        @error('item_id')
-            <span class="invalid-feedback" role="alert">
-                <strong>{{ $message }}</strong>
-            </span>
-         @enderror
-    </div>
-            
-    <a href="{{ route('items.create', ['from' => url()->current()]) }}" class="btn-sm btn-light font-weight-bolder">
-        <i class="icon-xl la la-plus"></i>
-    </a>
+            @error('item_id')
+                <span class="invalid-feedback" role="alert">
+                    <strong>{{ $message }}</strong>
+                </span>
+            @enderror
+        </div>
+
+        <a href="{{ route('items.create', ['from' => url()->current()]) }}" class="btn-sm btn-light font-weight-bolder">
+            <i class="icon-xl la la-plus"></i>
+        </a>
 </div>
 {{-- Item --}}
 
@@ -76,3 +71,13 @@
     </div>
 </div>
 {{-- Remarks --}}
+
+<script>
+    $(document).ready(function() {
+        $('#item_id').select2({
+            placeholder: 'Select an item.',
+            width: 'resolve',
+            dropdownAutoWidth: true,
+        });
+    });
+</script>

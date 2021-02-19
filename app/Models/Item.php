@@ -134,7 +134,12 @@ class Item extends Model
                     $total = $this->cartItems->sum('quantity');
                 break;
         }
-
+        
+        $whole = (int) $total;
+        $fraction = $total - $whole;
+        if($fraction == '.0') {
+            return $whole;
+        }
 
         return $total;
     }
