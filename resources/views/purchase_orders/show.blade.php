@@ -6,9 +6,7 @@
 
 <div class="row">
     <div class="col-md-12">
-        <a href="{{ route('purchaseOrders.print', $purchaseOrder) }}" class="btn btn-primary font-weight-bolder m-2 mr-5 float-right">
-            <i class="icon-xl la la-clock-o"></i> Print
-        </a>
+        <a href="{{ route('purchaseOrders.print', $purchaseOrder) }}" class="btn btn-primary font-weight-bolder m-2 mr-5 float-right"><i class="icon-xl la la-print"></i></a>
     </div>
 
     <div class="col-md-12">

@@ -87,6 +87,16 @@
     <body>
         <div class="header">
             <table width="100%">
+                @if($companyLogo)
+                    <tr class="logo">
+                        <img src="{{ $companyLogo->content }}"/>
+                    </tr>
+                @endif
+                <tr class="info">
+                    <span>PURCHASE ORDER</span>
+                </tr>
+            </table>
+            <table width="100%">
                 <tr>
                     <td class="logo">
                         <img src="{{ env("COMPANY_LOGO_PO") }}"/>

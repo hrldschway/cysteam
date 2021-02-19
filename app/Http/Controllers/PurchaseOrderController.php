@@ -3,9 +3,11 @@
 namespace App\Http\Controllers;
 
 use App\Enums\AccountType;
+use App\Enums\CompanyDetailType;
 use App\Enums\PaymentTerms;
 use App\Enums\PurchaseOrderModeOfPayment;
 use App\Enums\PurchaseOrderState;
+use App\Models\CompanyDetail;
 use App\Models\PurchaseOrder;
 use App\Traits\AttachTrait;
 use App\Http\Requests\PurchaseOrderRequest;
@@ -115,7 +117,13 @@ class PurchaseOrderController extends Controller
 
     public function print(PurchaseOrder $purchaseOrder)
     {
-        $pdf = PDF::loadView('pdf.purchase-order', compact('purchaseOrder'));
+        $companyLogo = CompanyDetail::where('type', CompanyDetailType::LOGO())->first();
+
+        $companyAddress = CompanyDetail::where('type', CompanyDetailType::ADDRESS())->first();
+
+        $companyDetails = CompanyDetail::all();
+
+        $pdf = PDF::loadView('pdf.purchase-order', compact('purchaseOrder', 'companyLogo', 'companyAddress', 'companyDetails'));
 
         return $pdf->stream($purchaseOrder->purchase_order_no . '-purchase-order.pdf');
     }
