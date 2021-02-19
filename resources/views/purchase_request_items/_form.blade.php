@@ -92,7 +92,7 @@
     <label for="quantity" class="col-md-4 col-form-label text-md-right">Quantity:</label>
 
     <div class="col-md-6">
-        <input id="quantity" type="text" class="form-control text-right @error('quantity') is-invalid @enderror" name="quantity" value="{{ old('quantity', $purchaseRequestItem->quantity ?? null) }}" placeholder="Enter the quantity." required>
+        <input id="quantity" type="text" step=".01" min="0" class="form-control text-right @error('quantity') is-invalid @enderror" name="quantity" value="{{ old('quantity', $purchaseRequestItem->quantity ?? null) }}" placeholder="Enter the quantity." required>
 
         @error('quantity')
             <span class="invalid-feedback mr-2" role="alert">

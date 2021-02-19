@@ -100,4 +100,15 @@ class PurchaseRequestItem extends Model
     {
         return $this->belongsTo(Supplier::class);
     }
+
+    public function getQuantityAttribute($value)
+    {
+        $whole = (int) $value;
+        $fraction = $value - $whole;
+        if($fraction == '.0') {
+            return $whole;
+        }
+        
+        return $value;
+    }
 }
