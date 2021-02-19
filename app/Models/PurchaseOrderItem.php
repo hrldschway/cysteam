@@ -98,4 +98,15 @@ class PurchaseOrderItem extends Model
     {
         return $this->hasOne(ExpiredInventory::class);
     }
+    
+    public function getQuantityAttribute($value)
+    {
+        $whole = (int) $value;
+        $fraction = $value - $whole;
+        if($fraction == '.0') {
+            return $whole;
+        }
+        
+        return $value;
+    }
 }

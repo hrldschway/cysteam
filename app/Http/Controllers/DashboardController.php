@@ -42,62 +42,6 @@ class DashboardController extends Controller
         $filter = $request->filter;
 
         switch($filter) {
-            case "yesterday":
-                $cart = Cart::where('state', CartState::COMPLETED)->whereDate('updated_at', Carbon::yesterday())->get();
-
-                $items = Item::withCount('cartItems')->whereHas('cartItems', function($query) {
-                    $query->whereDate('created_at', Carbon::yesterday());
-                })->orderByDesc('cart_items_count')->take(5)->get();
-
-                $expenses = Expense::whereDate('date_expense', Carbon::yesterday())->sum('amount');
-
-                $refunds = Refund::whereDate('created_at', Carbon::yesterday())->sum('amount');
-                break;
-            case "last7days":
-                $cart = Cart::where('state', CartState::COMPLETED)->whereDate('updated_at', '>=', Carbon::now()->subDays(7))->get();
-
-                $items = Item::withCount('cartItems')->whereHas('cartItems', function($query) {
-                            $query->whereDate('created_at', '>=', Carbon::now()->subDays(7));
-                })->orderByDesc('cart_items_count')->take(5)->get();
-
-                $expenses = Expense::whereDate('date_expense', '>=', Carbon::now()->subDays(7))->sum('amount');
-
-                $refunds = Refund::whereDate('created_at', '>=', Carbon::now()->subDays(7))->sum('amount');
-                break;
-            case "thismonth":
-                $cart = Cart::where('state', CartState::COMPLETED)
-                    ->whereMonth('updated_at', Carbon::now()->month)
-                    ->whereYear('updated_at', Carbon::now()->year)
-                    ->get();
-
-                $items = Item::withCount('cartItems')->whereHas('cartItems', function($query) {
-                    $query->whereMonth('created_at', Carbon::now()->month)
-                            ->whereYear('created_at', Carbon::now()->year);
-                })->orderByDesc('cart_items_count')->take(5)->get();
-
-                $expenses = Expense::whereMonth('date_expense', Carbon::now()->month)
-                ->whereYear('date_expense', Carbon::now()->year)->sum('amount');
-
-                $refunds = Refund::whereMonth('created_at', Carbon::now()->month)
-                ->whereYear('created_at', Carbon::now()->year)->sum('amount');
-                break;
-            case "lastmonth":
-                $cart = Cart::where('state', CartState::COMPLETED)
-                    ->whereMonth('updated_at', Carbon::now()->subMonth(1)->month)
-                    ->whereYear('updated_at', Carbon::now()->subMonth(1)->year)
-                    ->get();
-
-                $items = Item::withCount('cartItems')->whereHas('cartItems', function($query) {
-                    $query->whereMonth('created_at', Carbon::now()->subMonth(1)->month)
-                        ->whereYear('created_at', Carbon::now()->subMonth(1)->year);
-                })->orderByDesc('cart_items_count')->take(5)->get();
-
-                $expenses = Expense::whereMonth('date_expense', Carbon::now()->subMonth(1)->month)
-                ->whereYear('date_expense', Carbon::now()->subMonth(1)->year)->sum('amount');
-
-                $refunds = Refund::whereMonth('created_at', Carbon::now()->subMonth(1)->month)
-                ->whereYear('created_at', Carbon::now()->subMonth(1)->year)->sum('amount');
-                break;
             case "range":
                 $cart = Cart::where('state', CartState::COMPLETED)->whereDate('updated_at', '>=' , $request->start)->whereDate('updated_at', '<=' , $request->end)->get();
 
@@ -148,9 +92,8 @@ class DashboardController extends Controller
 
         $receivables = $customers->sum('outstanding_balance');
         $newCustomers = Customer::whereDate('created_at', Carbon::today())->count();
-        $availableProducts = Inventory::where('quantity', '>', 0)
-                                    ->whereHas('lots', function ($query) {
-                                        $query->whereDate('expiration_date', '>', Carbon::today());
+        $availableProducts = Item::whereHas('inventories', function ($query) {
+                                        $query->where('quantity', '>', 0);
                                     })->count();
         $productsReturned = Refund::whereDate('created_at', Carbon::today())->count();
 

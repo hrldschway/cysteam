@@ -145,6 +145,7 @@
                                     </div>
                                 </td>
                                 <td>
+                                    @if ($purchaseOrder->supplier)
                                     <div class="ml-3">
                                         <span class="text-dark-75 line-height-sm d-block pb-2">
                                             <a href="{{ route('suppliers.show', $purchaseOrder->supplier->id) }}">
@@ -152,6 +153,7 @@
                                             </a>
                                         </span>
                                     </div>
+                                    @endif
                                 </td>
                                 <td>
                                     <div class="d-flex align-items-center">
