@@ -48,7 +48,7 @@
                                     <span class="text-muted"> Code</span>
                                 </td>
                                 <td>
-                                    {{ $chartOfAccount->code }} 
+                                    {{ $chartOfAccount->code }}
                                 </td>
                             </tr>
                         </tbody>
@@ -71,20 +71,20 @@
         </div>
         <div class="card-toolbar">
             <!--begin::Button-->
-            <a href="{{ route('chartOfAccounts.accountTitleForm', $chartOfAccount->id) }}" class="btn btn-primary font-weight-bolder">
+            <a href="{{ route('chartOfAccounts.accountTitleCreate', $chartOfAccount->id) }}" class="btn btn-primary font-weight-bolder">
                 <i class="icon-xl la la-plus" text-success mr-5></i>Create Account Title
             </a>
             <!--end::Button-->
         </div>
     </div>
     <div class="card-body">
-        {{-- @if ($lots->isNotEmpty())
+        @if ($accountTitles->isNotEmpty())
             <div class="row justify-content-end">
                 <div class="w-100">
                     <form action="" method="GET">
                         <div class="form-group">
                             <div class="input-group">
-                                <input type="text" class="form-control" name="searchLots" value="{{ request()->get('searchLots') }}" placeholder="Search for..."/>
+                                <input type="text" class="form-control" name="searchAccountTitle" value="{{ request()->get('searchAccountTitle') }}" placeholder="Search for..."/>
 
                                 <div class="input-group-append">
                                     <button class="btn btn-secondary" type="submit">Search</button>
@@ -94,7 +94,7 @@
                     </form>
                 </div>
             </div>
-        @endif --}}
+        @endif
         <div class="dataTables_wrapper dt-bootstrap4 no-footer">
             <div class="row">
                 <div class="col-md-12">
@@ -130,21 +130,18 @@
                                             </div>
                                         </td>
                                         <td class="text-right">
-                                            {{-- <a href="{{ route('lots.show', $lot->id) }}" class="btn btn-sm btn-clean btn-icon"> 
-                                                <i class="la la-eye"></i>
-                                            </a>
-                                            <a href="{{ route('lots.edit', $lot->id) }}" class="btn btn-sm btn-clean btn-icon" title="Edit details"> 
+                                            <a href="{{ route('chartOfAccounts.accountTitleEdit', [$chartOfAccount->id, $accountTitle->id]) }}" class="btn btn-sm btn-clean btn-icon" title="Edit details"> 
                                                 <i class="la la-edit"></i> 
                                             </a>
                                         
-                                            <form class="d-inline" action="{{ route('lots.destroy', $lot->id)}}" method="post">
+                                            <form class="d-inline" action="{{ route('chartOfAccounts.deleteAccountTitle', [$chartOfAccount->id, $accountTitle->id])}}" method="post">
                                                 @csrf
                                                 @method('DELETE')
                                                 <button class="btn btn-sm btn-clean btn-icon"
                                                     type="submit">
                                                     <i class="la la-trash"></i>
                                                 </button>
-                                            </form> --}}
+                                            </form>
                                         </td>
                                     </tr>
                                 @endforeach
