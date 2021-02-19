@@ -24,4 +24,10 @@ class ChartOfAccount extends Model
     {
         return $this->hasMany(ChartOfAccount::class, 'parent_id');
     }
+
+    public function scopeSearchChartOfAccounts($query, $searchQuery = '')
+    {
+        return $query->where('name', 'LIKE', '%' . $searchQuery . '%')
+                    ->OrWhere('code', 'LIKE', '%' . $searchQuery . '%');
+    }
 }
