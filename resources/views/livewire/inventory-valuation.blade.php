@@ -1,0 +1,138 @@
+<div class="card card-custom mb-10">
+    <div class="card-header flex-wrap">
+        <div class="card-title d-flex justify-content-between w-100">
+            <h3 class="card-label">
+                Inventory Valuation
+            </h3>
+            <div class="col-md-3">
+                <div wire:ignore>
+                    <div class="input-group">
+                        <select wire:model="status" name="status" id="status" class="form-control searchable-select">
+                            <option value="all">All</option>
+                            <option value="positive">Positive Margin</option>
+                            <option value="negative">Negative Margin</option>
+                        </select>
+                        <div class="input-group-append">
+                            <span class="input-group-text" type="submit"><i class="la la-filter"></i></span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="card-body">
+        <div class="dataTables_wrapper dt-bootstrap4 no-footer">
+            <div class="row">
+                <div class="col-sm-12">
+                    <!--begin: Datatable-->
+                    <table class="table table-separate table-head-custom table-checkable dataTable no-footer dtr-inline">
+                        <thead>
+                            <tr>
+                                <th>Item</th>
+                                <th>In Stock</th>
+                                <th>Cost</th>
+                                <th>Inventory Value</th>
+                                <th>Retail Value</th>
+                                <th>Potential Profit</th>
+                                <th>Margin</th>
+                                <th></th>
+                            </tr>
+                        </thead>
+
+
+
+                        <tbody>
+                            @foreach($items as $item)
+
+                            @if($item->margin <= 0)
+                                <tr class="table-danger">
+                            @else
+                                <tr>
+                            @endif
+                                    <td>    
+                                        <div class="ml-3">
+                                            <span class="text-dark-75 font-weight-bold line-height-sm d-block pb-2">
+                                                <a href="{{ route('items.show', $item->id) }}">{{ $item->name }}</a>
+                                            </span>
+                                        </div>
+                                    </td>
+
+                                    <td>    
+                                        <div class="ml-3">
+                                            <span class="text-dark-75 font-weight-bold line-height-sm d-block pb-2">
+                                                {{ $item->in_stock }}
+                                            </span>
+                                        </div>
+                                    </td>
+
+                                    <td>
+                                        <div class="ml-3">
+                                            <span class="text-dark-75 font-weight-bold line-height-sm d-block pb-2">
+                                                @money($item->purchase_price, 'PHP')
+                                            </span>
+                                        </div>
+                                    </td>
+
+                                    <td>
+                                        <div class="ml-3">
+                                            <span class="text-dark-75 font-weight-bold line-height-sm d-block pb-2">
+                                                @money($item->inventory_value, 'PHP')
+                                            </span>
+                                        </div>
+                                    </td>
+
+                                    <td>
+                                        <div class="ml-3">
+                                            <span class="text-dark-75 font-weight-bold line-height-sm d-block pb-2">
+                                                @money($item->retail_value, 'PHP')
+                                            </span>
+                                        </div>
+                                    </td>
+
+                                    <td>
+                                        <div class="ml-3">
+                                            <span class="text-dark-75 font-weight-bold line-height-sm d-block pb-2">
+                                                @money($item->potential_profit, 'PHP')
+                                            </span>
+                                        </div>
+                                    </td>
+
+                                    <td>
+                                        <div class="ml-3">
+                                            <span class="text-dark-75 font-weight-bold line-height-sm d-block pb-2">
+
+
+                                                {{ number_format($item->margin, 2) }}%
+                                            </span>
+                                        </div>
+                                    </td>
+
+                                    <td>
+                                        <a href="{{ route('inventories.valuationDetails', $item->id) }}"
+                                            class="btn btn-sm btn-clean btn-icon">
+                                            <i class="la la-eye"></i>
+                                        </a>
+                                    </td>
+                                </tr>
+                        </tbody>
+                    @endforeach
+                    </table>
+                    <!--end: Datatable-->
+                    @if(method_exists($items, 'links'))
+                        <div class="d-flex justify-content-center">
+                            {{ $items->links() }}
+                        </div>
+                    @endif
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@push('scripts')
+    <script>
+        $('#status').on('change', function (e) {
+            @this.set('status', e.target.value);
+        });
+    </script>
+@endpush
