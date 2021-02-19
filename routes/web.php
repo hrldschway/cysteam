@@ -197,14 +197,18 @@ Route::group(['middleware' => ['auth']], function () {
         Route::delete('inventories/{inventory}/waybill/{waybill}/detach', [InventoryController::class, 'detachWaybill'])->middleware('can:update,inventory')->name('detachWaybill');
     });
 
-    /**
-     * Routes for trucking.
-     *
-     * @return route
-     */
-    Route::name('truckings.')->group(function() {
-        Route::get('truckings', [TruckingController::class, 'index'])->middleware('can:viewAny,' . Cart::class)->name('index');
-        Route::get('truckings/{cart}', [TruckingController::class, 'show'])->middleware('can:viewTrucking,cart')->name('show');
+    Route::name('truckings.')->group(function () {
+        Route::get('truckings', [TruckingController::class, 'index'])->name('index');
+        Route::get('truckings/create', [TruckingController::class, 'create'])->name('create');
+        Route::get('truckings/edit/{trucking}', [TruckingController::class, 'edit'])->name('edit');
+        Route::get('truckings/{trucking}', [TruckingController::class, 'show'])->name('show');
+
+        Route::post('truckings', [TruckingController::class, 'store'])->name('store');
+
+        Route::put('truckings/{trucking}', [TruckingController::class, 'update'])->name('update');
+
+        Route::delete('truckings/{trucking}', [TruckingController::class, 'destroy'])->name('destroy');
+
     });
 
 
