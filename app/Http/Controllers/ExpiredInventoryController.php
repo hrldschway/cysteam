@@ -34,27 +34,6 @@ class ExpiredInventoryController extends Controller
     }
 
     /**
-     * Show the form for creating a new resource.
-     *
-     * @return \Illuminate\Http\Response
-     */
-    public function create()
-    {
-        //
-    }
-
-    /**
-     * Store a newly created resource in storage.
-     *
-     * @param  \Illuminate\Http\Request  $request
-     * @return \Illuminate\Http\Response
-     */
-    public function store(Request $request)
-    {
-        //
-    }
-
-    /**
      * Display the specified resource.
      *
      * @param  \App\Models\ExpiredInventory  $expiredInventory
@@ -63,39 +42,5 @@ class ExpiredInventoryController extends Controller
     public function show(Request $request, ExpiredInventory $expiredInventory)
     {
         return view('expired_inventory.show', compact('expiredInventory'));
-    }
-
-    /**
-     * Show the form for editing the specified resource.
-     *
-     * @param  \App\Models\ExpiredInventory  $expiredInventory
-     * @return \Illuminate\Http\Response
-     */
-    public function edit(ExpiredInventory $expiredInventory)
-    {
-        //
-    }
-
-    /**
-     * Update the specified resource in storage.
-     *
-     * @param  \Illuminate\Http\Request  $request
-     * @param  \App\Models\ExpiredInventory  $expiredInventory
-     * @return \Illuminate\Http\Response
-     */
-    public function update(Request $request, ExpiredInventory $expiredInventory)
-    {
-        //
-    }
-
-    /**
-     * Remove the specified resource from storage.
-     *
-     * @param  \App\Models\ExpiredInventory  $expiredInventory
-     * @return \Illuminate\Http\Response
-     */
-    public function destroy(ExpiredInventory $expiredInventory)
-    {
-        //
     }
 }
