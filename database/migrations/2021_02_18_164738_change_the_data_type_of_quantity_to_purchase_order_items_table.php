@@ -26,7 +26,7 @@ class ChangeTheDataTypeOfQuantityToPurchaseOrderItemsTable extends Migration
     public function down()
     {
         Schema::table('purchase_order_items', function (Blueprint $table) {
-            //
+            $table->decimal('quantity', 8, 2)->change();
         });
     }
 }

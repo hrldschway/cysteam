@@ -26,7 +26,7 @@ class ChangeTheDataTypeOfQuantityToPurchaseRequestItemsTable extends Migration
     public function down()
     {
         Schema::table('purchase_request_items', function (Blueprint $table) {
-            //
+            $table->decimal('quantity', 8, 2)->change();
         });
     }
 }
