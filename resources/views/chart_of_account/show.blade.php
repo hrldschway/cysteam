@@ -130,6 +130,10 @@
                                             </div>
                                         </td>
                                         <td class="text-right">
+                                            <a href="{{ route('chartOfAccounts.show', [$accountTitle->id]) }}" class="btn btn-sm btn-clean btn-icon" title="View details"> 
+                                                <i class="la la-eye"></i> 
+                                            </a>
+
                                             <a href="{{ route('chartOfAccounts.accountTitleEdit', [$chartOfAccount->id, $accountTitle->id]) }}" class="btn btn-sm btn-clean btn-icon" title="Edit details"> 
                                                 <i class="la la-edit"></i> 
                                             </a>
