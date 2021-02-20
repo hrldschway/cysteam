@@ -353,6 +353,17 @@
         </li>
         {{-- User --}}
 
+        {{-- Company Details --}}
+        @if(auth()->user()->isSuperAdmin())
+            <li class="menu-item menu-item-submenu @route('companyDetails.*') menu-item-active @endroute" aria-haspopup="true"
+                data-menu-toggle="hover">
+                <a href="{{ route('companyDetails.index') }}" class="menu-link menu-toggle">
+                    <span class="menu-text">Company Details</span>
+                </a>
+            </li>
+        @endif
+        {{-- Company Details --}}
+
         {{-- Settings --}}
         </ul>
         <!--end::Menu Nav-->
