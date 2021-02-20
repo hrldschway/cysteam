@@ -53,7 +53,12 @@
                                         <td style="width: 63%">
                                             @php $companyDetail = App\Models\CompanyDetail::where('type', $companyDetailType)->first() @endphp
                                             @if(($companyDetail && $companyDetail->type) && ($companyDetail->type == $companyDetailType))
-                                                {{ $companyDetail->content }}
+                                                @if(strpos($companyDetail->content, ':') !== false)
+                                                    @php $content = explode(':', $companyDetail->content) @endphp
+                                                    {{ $content[0] }} - ({{ $content[1] }})
+                                                @else
+                                                    {{ $companyDetail->content }}
+                                                @endif
                                             @endif
                                         </td>
                                         <td width="width: 12%" class="d-flex justify-content-end">
