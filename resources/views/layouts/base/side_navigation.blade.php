@@ -41,7 +41,7 @@
                 {{-- POS --}}
 
                 {{-- Inventory --}}
-                <li class="menu-item menu-item-submenu @route(['truckings.*', 'subInventories.*', 'inventories.*', 'truckings.*']) menu-item-active menu-item-open @endroute"
+                <li class="menu-item menu-item-submenu @route(['truckings.*', 'subInventories.*', 'inventories.*', 'items.*']) menu-item-active menu-item-open @endroute"
                     aria-haspopup="true" data-menu-toggle="hover">
                     <a href="javascript:;" class="menu-link menu-toggle">
                         <span class="menu-text">Inventory</span>
@@ -122,7 +122,7 @@
         {{-- Inventory --}}
 
         {{-- Purchases --}}
-        <li class="menu-item menu-item-submenu @route('purchaseRequests.*') menu-item-active menu-item-open @endroute @route('purchaseOrders.*') menu-item-active menu-item-open @endroute"
+        <li class="menu-item menu-item-submenu @route(['purchaseRequests.*', 'purchaseOrders.*', 'purchaseRequestItems.*', 'purchaseOrderItems.*']) menu-item-active menu-item-open @endroute @route('purchaseOrders.*') menu-item-active menu-item-open @endroute"
             aria-haspopup="true" data-menu-toggle="hover">
             <a href="javascript:;" class="menu-link menu-toggle">
                 <span class="menu-text">Purchases</span>
@@ -132,7 +132,7 @@
             <div class="menu-submenu ">
                 <i class="menu-arrow"></i>
                 <ul class="menu-subnav">
-                    <li class="menu-item menu-item-submenu @route('purchaseRequests.*') menu-item-active @endroute"
+                    <li class="menu-item menu-item-submenu @route(['purchaseRequests.*', 'purchaseRequestItems.*']) menu-item-active @endroute"
                         aria-haspopup="true" data-menu-toggle="hover">
                         <a href="{{ route('purchaseRequests.index', strtolower(str_replace(' ', '-', $purchaseRequestStates['ALL']))) }}"
                             class="menu-link menu-toggle">
@@ -142,7 +142,7 @@
                             <span class="menu-text">Purchase Request</span>
                         </a>
                     </li>
-                    <li class="menu-item menu-item-submenu @route('purchaseOrders.*') menu-item-active @endroute"
+                    <li class="menu-item menu-item-submenu @route(['purchaseOrders.*', 'purchaseOrderItems.*']) menu-item-active @endroute"
                         aria-haspopup="true" data-menu-toggle="hover">
                         <a href="{{ route('purchaseOrders.index', strtolower(str_replace(' ', '-', $purchaseOrderStates['ALL']))) }}"
                             class="menu-link menu-toggle">

@@ -12,6 +12,7 @@ use App\Models\Item;
 use App\Models\PurchaseOrder;
 use App\Models\PurchaseOrderItem;
 use App\Http\Requests\PurchaseOrderItemRequest;
+use App\Models\SupplierItem;
 use Illuminate\Http\Request;
 
 class PurchaseOrderItemController extends Controller
@@ -81,16 +82,7 @@ class PurchaseOrderItemController extends Controller
      */
     public function edit(PurchaseOrder $purchaseOrder, PurchaseOrderItem $purchaseOrderItem)
     {
-        $items = Item::all('id', 'name');
-
-        if(!$items->count()) {
-            return redirect()->route('items.index')->withStatus('Create a item first!');
-        }
-
-        // Get the value of PurchaseOrderItemState enum class.
-        $purchaseOrderItemStates = array_values(PurchaseOrderItemState::asArray());
-
-        return view('purchaseOrderItem.edit', compact('purchaseOrder', 'purchaseOrderItem', 'items', 'purchaseOrderItemStates'));
+        return view('purchase_order_items.edit', compact('purchaseOrder', 'purchaseOrderItem'));
     }
 
     /**
@@ -105,12 +97,10 @@ class PurchaseOrderItemController extends Controller
     {
         $purchaseOrderItem = $purchaseOrderItem->fill($request->validated());
 
+        $purchaseOrderItem->price = $request->discounted_price * $request->quantity;
+
         $purchaseOrderItem->purchaseOrder()->associate($purchaseOrder)->save();
 
-        if(in_array($purchaseOrder->state, array_values(PurchaseRequestState::asArray())) && $purchaseOrder->state != 'Approved') {
-            return redirect()->route('purchaseRequests.show', compact('purchaseOrder'))->withStatus('Purchase request item was updated!');
-
-        }
 
         return redirect()->route('purchaseOrders.show', compact('purchaseOrder'))->withStatus('Purchase order item was updated!');
     }
