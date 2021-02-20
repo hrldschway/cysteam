@@ -51,6 +51,7 @@ use App\Http\Controllers\UserController;
 use App\Http\Controllers\SubInventoryController;
 use App\Http\Controllers\DebtController;
 use App\Http\Controllers\PaymentController;
+use App\Http\Controllers\ChartOfAccountController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -667,6 +668,24 @@ Route::group(['middleware' => ['auth']], function () {
         Route::get('payments/{collection}/create', [PaymentController::class, 'create'])->name('create');
         Route::get('payments/customers/{customer}/transaction', [PaymentController::class, 'transaction'])->name('transaction');
         Route::post('payments/{collection}', [PaymentController::class, 'store'])->name('store');
+    });
+
+    Route::name('chartOfAccounts.')->group(function () {
+        Route::get('chart-of-accounts', [ChartOfAccountController::class, 'index'])->name('index');
+        Route::get('chart-of-accounts/create', [ChartOfAccountController::class, 'create'])->name('create');
+        Route::get('chart-of-accounts/edit/{chartOfAccount}', [ChartOfAccountController::class, 'edit'])->name('edit');
+        Route::get('chart-of-accounts/{chartOfAccount}', [ChartOfAccountController::class, 'show'])->name('show');
+        Route::get('chart-of-accounts/{chartOfAccount}/account-title/create', [ChartOfAccountController::class, 'accountTitleCreate'])->name('accountTitleCreate');
+        Route::get('chart-of-accounts/{chartOfAccount}/account-title/edit/{accountTitle}', [ChartOfAccountController::class, 'accountTitleEdit'])->name('accountTitleEdit');
+
+        Route::post('chart-of-accounts', [ChartOfAccountController::class, 'store'])->name('store');
+        Route::post('chart-of-accounts/{chartOfAccount}/account-title', [ChartOfAccountController::class, 'accountTitleStore'])->name('accountTitleStore');
+
+        Route::put('chart-of-accounts/{chartOfAccount}', [ChartOfAccountController::class, 'update'])->name('update');
+        Route::put('chart-of-accounts/{chartOfAccount}/account-title/{accountTitle}', [ChartOfAccountController::class, 'accountTitleUpdate'])->name('accountTitleUpdate');
+
+        Route::delete('chart-of-accounts/{chartOfAccount}', [ChartOfAccountController::class, 'destroy'])->name('destroy');
+        Route::delete('chart-of-accounts/{chartOfAccount}/account-title/{accountTitle}', [ChartOfAccountController::class, 'deleteAccountTitle'])->name('deleteAccountTitle');
     });
 
     /**

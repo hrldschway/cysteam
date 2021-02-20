@@ -313,6 +313,29 @@
             </div>
         </li>
 
+        <li class="menu-item menu-item-submenu @route('chartOfAccounts.*') menu-item-active menu-item-open @endroute"
+            aria-haspopup="true" data-menu-toggle="hover">
+            <a href="javascript:;" class="menu-link menu-toggle">
+                <span class="menu-text">Accounting</span>
+                <i class="menu-arrow"></i>
+            </a>
+
+            <div class="menu-submenu ">
+                <ul class="menu-subnav">
+                    <i class="menu-arrow"></i>
+                    <li class="menu-item menu-item-submenu @route('chartOfAccounts.*') menu-item-active @endroute"
+                        aria-haspopup="true" data-menu-toggle="hover">
+                        <a href="{{ route('chartOfAccounts.index') }}" class="menu-link menu-toggle">
+                            <i class="menu-bullet menu-bullet-line">
+                                <span></span>
+                            </i>
+                            <span class="menu-text">Chart Of Accounts</span>
+                        </a>
+                    </li>
+                </ul>
+            </div>
+        </li>
+
         {{-- Main Application --}}
 
         {{-- Settings --}}
