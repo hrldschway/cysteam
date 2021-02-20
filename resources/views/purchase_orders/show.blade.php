@@ -292,6 +292,11 @@
                                         <div class="d-inline-flex">
                                             @if($purchaseOrderItem->state != $purchaseOrderItemStates['COMPLETED'])
                                                 @if($purchaseOrderItem->state != $purchaseOrderItemStates['PENDING'])
+                                                    <a href="{{ route('purchaseOrderItems.edit', [$purchaseOrder->id, $purchaseOrderItem->id]) }}"
+                                                        class="btn btn-sm btn-clean btn-icon">
+                                                        <i class="la la-edit"></i>
+                                                    </a>
+
                                                     <a class="btn btn-sm btn-clean" href="{{ route('purchaseOrderItems.comment', [$purchaseOrder->id, $purchaseOrderItem->id]) }}">
                                                         <i class="la la-clock"></i>
                                                     </a>
