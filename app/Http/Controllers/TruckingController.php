@@ -2,9 +2,10 @@
 
 namespace App\Http\Controllers;
 
-use App\Enums\CartPaymentType;
-use App\Models\Cart;
+use App\Http\Requests\TruckingRequest;
+use App\Models\Trucking;
 use Illuminate\Http\Request;
+use Illuminate\Support\Carbon;
 
 class TruckingController extends Controller
 {
@@ -16,27 +17,59 @@ class TruckingController extends Controller
      */
     public function index(Request $request)
     {
-        $truckings = Cart::wherePaymentType(CartPaymentType::getValue('TRUCKING'))->paginate(15);
+        $truckings = Trucking::searchTruckings($request->get('searchTrucking'))->paginate(15);
 
-        $truckings->appends(['searchTrucking' => $request->searchTrucking]);
+        $truckings->appends(['searchTrucking' => $request->get('searchTrucking')]);
 
-        return view('truckings.index', compact('truckings'));
+        return view('trucking.index', compact('truckings'));
+    }
+
+    public function create()
+    {
+        return view('trucking.create');
+    }
+
+    public function store(TruckingRequest $request)
+    {
+        $trucking = new Trucking($request->validated());
+        $trucking->start_at = Carbon::createFromFormat('m/d/Y', $request->start_at);
+        $trucking->end_at = Carbon::createFromFormat('m/d/Y', $request->end_at);
+        $trucking->save();
+
+        return redirect()->route('truckings.show', $trucking->id)->withStatus('Trucking was added!');
+    }
+
+    public function edit(Trucking $trucking)
+    {
+        return view('trucking.edit', compact('trucking'));
+    }
+
+    public function update(TruckingRequest $request, Trucking $trucking)
+    {
+        $trucking->fill($request->validated());
+        $trucking->start_at = Carbon::createFromFormat('m/d/Y', $request->start_at);
+        $trucking->end_at = Carbon::createFromFormat('m/d/Y', $request->end_at);
+        $trucking->save();
+
+        return redirect()->route('truckings.show', $trucking->id)->withStatus('Trucking was updated!');
     }
 
     /**
      * Display the specified trucking.
      *
      * @param  \Illuminate\Http\Request  $request
-     * @param  \App\Models\Cart  $cart
      * @return \Illuminate\Http\Response
      */
-    public function show(Request $request, Cart $cart)
+    public function show(Trucking $trucking)
     {
-        $cartItems = $cart->cartItems($request->searchCartItem)->paginate(15);
+        return view('trucking.show', compact('trucking'));
+    }
 
-        $cartItems->appends(['searchCartItem' => $request->searchCartItem]);
+    public function destroy(Trucking $trucking)
+    {
+        $trucking->delete();
 
-        return view('truckings.show', compact('cart', 'cartItems'));
+        return redirect()->route('truckings.index')->withStatus('Trucking was deleted!');
     }
 
 }
