@@ -4,7 +4,7 @@
     <div class="container-fluid  d-flex flex-column flex-md-row align-items-center justify-content-between no-printme">
         <!--begin::Copyright-->
         <div class="text-dark order-2 order-md-1">
-            <span class="text-muted font-weight-bold mr-2 no-printme">2020&copy;</span>
+            <span class="text-muted font-weight-bold mr-2 no-printme">2021&copy;</span>
             <a href="http://sprintydigital.com" target="_blank" class="text-dark-75 text-hover-primary no-printme">SprintyDigital</a>
         </div>
         <!--end::Copyright-->
