@@ -61,7 +61,6 @@
 </div>
 <!--end::Card-->
 
-
 <div class="card card-custom mb-10">
     <div class="card-header flex-wrap">
         <div class="card-title">
@@ -159,7 +158,7 @@
             </div>
         </div>
     </div>
-</div
+</div>
 
 
 @endsection
