@@ -16,13 +16,14 @@ class PurchaseOrderItem extends Model
      * @var array
      */
     protected $fillable = [
+        'purchase_order_id',
+        'item_id',
         'quantity',
         'price',
         'discount_rate',
         'discount',
         'discounted_price',
         'state',
-        'item_id',
     ];
 
     /**

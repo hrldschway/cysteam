@@ -29,7 +29,15 @@
             .invoice h3 {
                 margin-left: 15px;
             }
-
+            .header {
+                width: 100%;
+                background-color: #0070c0;
+                color: #ffffff;
+            }
+            .header hr {
+                height: 5px;
+                background: #ffffff;
+            }
             .header h3 {
                 text-align: center;
             }
@@ -41,12 +49,45 @@
                 width: 30%;
             }
             .header .logo img {
-                align: left;
+                text-align: left;
+                padding-top: 5px;
+                padding-left: 5px;
                 width: 100;
+            }
+            .header .text {
+                text-align: right;
+                padding-right: 7%;
+                width: 75%;
             }
             .header .info {
                 align: right;
                 width: 75%;
+            }
+            .header span {
+                font-weight: bold;
+                line-height: .8;
+            }
+            .header .left {
+                width: 60%;
+            }
+            .header .right {
+                width: 40%;
+            }
+            .supplier {
+                width: 100%;
+                margin-top: 16px;
+                background-color: #e7e6e6;
+                font-weight: bold;
+            }
+            .supplier td {
+                border-bottom: 1px solid #ffffff;
+            }
+            .supplier .label {
+                background-color: #1f4e78;
+                color: #ffffff;
+            }
+            .supplier .value {
+                font-weight: normal;
             }
             .purchaseOrderItems table {
                 width: 100%;
@@ -54,7 +95,33 @@
                 margin-top: 20px;
             }
             .purchaseOrderItems table, .purchaseOrderItems th, .purchaseOrderItems td {
-                border: 1px solid black;
+                border: 1px solid #ffffff;
+                border-collapse: collapse;
+            }
+            .purchaseOrderItems th {
+                background-color: #1f4e78;
+                color: #ffffff;
+            }
+            .purchaseOrderItems td {
+                background-color: #e7e6e6;
+            }
+            .purchaseOrderItems .total-price {
+                font-size: 1.3em;
+                background: #87ceeb;
+                text-align: right; 
+                padding-right: 8px;
+            }
+            #notes {
+                width: 50%;
+            }
+            #notes th {
+                background: #e7e6e6;
+            }
+            #notes td {
+                height: 100px;
+            }
+            #notest, #notes th, #notes td {
+                border: 1px solid #e7e6e6;
                 border-collapse: collapse;
             }
             .signers {
@@ -66,6 +133,10 @@
             }
             .company-person .signer {
                 text-decoration: underline;
+            }
+            #notice {
+                width: 100%;
+                text-align: center;
             }
             #footer { 
                 position: fixed;
@@ -89,48 +160,114 @@
             <table width="100%">
                 <tr>
                     <td class="logo">
-                        <img src="{{ env("COMPANY_LOGO_PO") }}"/>
+                        <img src="@if($companyLogo && $companyLogo->content){{ $companyLogo->content }}@endif">
                     </td>
-                    <td class="info">
-                        <h2>{{ env('COMPANY') }}</h2>
-                        <p>{{ env('COMPANY_ADDRESS') }}</p>
-                        <p>Tel. No.: {{ env('COMPANY_TELEPHONE_NUMBER') }}</p>
-                        <p>Mobile No.: {{ env('COMPANY_CELLPHONE_NUMBER') }}</p>
-                        <p>Email Address: {{ env('COMPANY_EMAIL') }}</p>
-                    </td>
-                </tr>
-                <tr>
-                    <h3>PURCHASE ORDER</h3>
-                </tr>
-            </table>
-            <table>
-                <tr>
-                    <td>
-                        <p style="display: inline;">P.O Number: </p><span>{{ $purchaseOrder->purchase_order_no }}</span>
-                    </td>
-                </tr>
-                <tr>
-                    <td>
-                        <p style="display: inline;">Date: </p>
-                        <span>{{ date('F j, Y', strtotime($purchaseOrder->updated_at)) }}</span>
+                    <td class="text">
+                        <h1>PURCHASE ORDER</h1>
                     </td>
                 </tr>
             </table>
-            <table>
+            <hr>
+            <table width="100%">
                 <tr>
-                    <td>
-                        <p style="display: inline;">Terms: </p>
-                        <span>{{ $purchaseOrder->supplier->terms }}</span>
+                    <td class="left">
+                        <span>
+                            @if($companyAddress && $companyAddress->content) 
+                                {{ $companyAddress->content }}
+                            @endif
+                        </span>
+                    </td>
+                    <td class="right">
+                        <span>
+                            Date: 
+                            @if($purchaseOrder && $purchaseOrder->supplier && $purchaseOrder->supplier->updated_at) 
+                                {{ date('F j, Y', strtotime($purchaseOrder->supplier->updated_at)) }}  
+                            @endif
+                        </span>
                     </td>
                 </tr>
                 <tr>
-                    <td>
-                        <p style="display: inline;">Supplier: </p>
-                        <span>{{ $purchaseOrder->supplier->name }}</span>
+                    <td class="left">
+                        <span>
+                            Tel No.: @if($companyTelNo && $companyTelNo->content) 
+                                {{ $companyTelNo->content }} 
+                            @endif
+                        </span>
+                    </td>
+                    <td class="right">
+                        <span>
+                            PO #: @if($purchaseOrder && $purchaseOrder->purchase_order_no) 
+                                {{ $purchaseOrder->purchase_order_no }}
+                            @endif
+                        </span>
+                    </td>
+                </tr>
+                <tr>
+                    <td class="left">
+                        <span>
+                            Mobile No.: @if($companyMobileNo && $companyMobileNo->content) 
+                                {{ $companyMobileNo->content }} 
+                            @endif
+                        </span>
+                    </td>
+                    <td class="right">
+                        <span>
+                            Terms: @if($purchaseOrder && $purchaseOrder->terms) 
+                                {{ $purchaseOrder->terms }}
+                            @endif
+                        </span>
+                    </td>
+                </tr>
+                <tr>
+                    <td class="left">
+                        <span>
+                            Email Address: @if($companyEmailAddress && $companyEmailAddress->content) 
+                                {{ $companyEmailAddress->content }} 
+                            @endif
+                        </span>
                     </td>
                 </tr>
             </table>
         </div>
+        
+        <table class="supplier">
+            <tr class="label">
+                <td>
+                    <span>Vendor:</span>
+                </td>
+            </tr>
+            <tr>
+                <td>
+                    <span>Company Name:</span>
+                    <span class="value">
+                        @if($purchaseOrder->supplier && $purchaseOrder->supplier->name)
+                            {{ $purchaseOrder->supplier->name }}
+                        @endif
+                    </span>
+                </td>
+            </tr>
+            <tr>
+                <td>
+                    <span>Address:</span>
+                    <span class="value">
+                        @if($purchaseOrder->supplier && $purchaseOrder->supplier->address)
+                        {{ $purchaseOrder->supplier->address }}
+                        @endif
+                    </span>
+                </td>
+            </tr>
+            <tr>
+                <td>
+                    <span>Phone Number:</span>
+                    <span class="value">
+                        @if($purchaseOrder->supplier && $purchaseOrder->supplier->contacts)
+                            {{ $purchaseOrder->supplier->contacts }}
+                        @endif
+                    </span>
+                </td>
+            </tr>
+        </table>
+
         <div class="purchaseOrderItems">
             <table>
                 <thead>
@@ -153,50 +290,114 @@
                             <td>{{ $purchaseOrderItem->item->name }}</td>
                             <td>&#8369;{{ number_format($purchaseOrderItem->price / $purchaseOrderItem->quantity, 2) }}</td>
                             <td>{{ $purchaseOrderItem->discount_rate }}%</td>
-                            <td>{{ $purchaseOrderItem->discount }}</td>
+                            <td>&#8369;{{ $purchaseOrderItem->discount }}</td>
                             <td>&#8369;{{ number_format($purchaseOrderItem->discounted_price, 2) }}</td>
                             <td class="text-align: right">&#8369;{{ number_format($purchaseOrderItem->price, 2) }}</td>
                         </tr>
                     @endforeach
+                    <tr>
+                        <td colspan="8" class="total-price">
+                            <span>
+                                <strong>Total: </strong>
+                                &#8369;{{ number_format($purchaseOrder->purchaseOrderItems->sum('price'), 2) }}
+                            </span>
+                        </td>
+                    </tr>
                 </tbody>
             </table>
-            <span style="float: right; font-size: x-small">
-                <strong>Total: </strong>&#8369;{{ number_format($purchaseOrder->purchaseOrderItems->sum('price'), 2) }}
-            </span>
         </div>
+
+        <table id="notes">
+            <tr>
+                <th>Notes and Instructions:</th>
+            </tr>
+            <tr>
+                <td></td>
+            </tr>
+        </table>
 
         <div class="signers">
             <table width="100%">
                 <tr>
-                    <td align="left" style="width: 50%;">
+                    <td style="width: 50%;">
                         <div class="company-person">
-                            <p class="signer">Prepared By: {{ env('COMPANY_PERSONNEL_1') }}<p>
-                            <p class="position">{{ env('COMPANY_POSITION_1') }}<p>
+                            <p class="signer">Requested By<p>
+                            @if($requestedBy && $requestedBy->content)
+                                @php $requestedBy = explode(':', $requestedBy->content) @endphp
+                                <p class="position">
+                                    <strong>
+                                        @if(array_key_exists(0, $requestedBy))
+                                            {{ $requestedBy[0] }}
+                                        @endif
+                                    </strong>
+                                <p>
+                                <p class="position">
+                                    @if(array_key_exists(1, $requestedBy))
+                                        {{ $requestedBy[1] }}
+                                    @endif
+                                <p>
+                            @endif
                         </div>
                     </td>
-                    <td align="right" style="width: 50%;">
+                    <td style="width: 50%;">
                         <div class="company-person">
-                            <p class="signer">Checked By: {{ env('COMPANY_PERSONNEL_2') }}<p>
-                            <p class="position">{{ env('COMPANY_POSITION_2') }}<p>
+                            <p class="signer">Prepared By<p>
+                            @if($preparedBy && $preparedBy->content)
+                                @php $preparedBy = explode(':', $preparedBy->content) @endphp
+                                <p class="position">
+                                    <strong>
+                                        @if(array_key_exists(0, $preparedBy))
+                                            {{ $preparedBy[0] }}
+                                        @endif
+                                    </strong>
+                                <p>
+                                <p class="position">
+                                    @if(array_key_exists(1, $preparedBy))
+                                        {{ $preparedBy[1] }}
+                                    @endif
+                                <p>
+                            @endif
                         </div>
                     </td>
                 </tr>
                 <tr>
-                    <td align="left" style="width: 50%;">
+                    <td style="width: 50%;">
                         <div class="company-person">
-                            <p class="signer">Requested By: {{ env('COMPANY_PERSONNEL_3') }}<p>
-                            <p class="position">{{ env('COMPANY_POSITION_3') }}<p>
+                            <p class="signer">Checked By<p>
+                            @if($checkedBy && $checkedBy->content)
+                                @php $checkedBy = explode(':', $checkedBy->content) @endphp
+                                <p class="position">
+                                    <strong>{{ $checkedBy[0] }}</strong>
+                                <p>
+                                <p class="position">
+                                    {{ $checkedBy[1] }}
+                                <p>
+                            @endif
                         </div>
                     </td>
-                    <td align="right" style="width: 50%;">
+                    <td style="width: 50%;">
                         <div class="company-person">
-                            <p class="signer">Approved By: {{ env('COMPANY_PERSONNEL_4') }}<p>
-                            <p class="position">{{ env('COMPANY_POSITION_4') }}<p>
+                            <p class="signer">Approved By<p>
+                            @if($approvedBy && $approvedBy->content)
+                                @php $approvedBy = explode(':', $approvedBy->content) @endphp
+                                <p class="position">
+                                    <strong>{{ $approvedBy[0] }}</strong>
+                                <p>
+                                <p class="position">
+                                    {{ $approvedBy[1] }}
+                                <p>
+                            @endif
                         </div>
                     </td>
                 </tr>
             </table>
         </div>
+
+        <table id="notice">
+            <tr>
+                <td>If you have any questions concerning this purchase order, please contact Renz Arevalo at +63 919-6553-007 or email us at a26trading@yahoo.com</td>
+            </tr>
+        </table>
 
         <div id="footer">
             <span class="page">Page</span>

@@ -20,9 +20,9 @@ class ChartOfAccount extends Model
         return $this->belongsTo(ChartOfAccount::class, 'parent_id');
     }
 
-    public function children()
+    public function childrens()
     {
-        return $this->hasMany(ChartOfAccount::class, 'parent_id');
+        return $this->hasMany(ChartOfAccount::class, 'parent_id', 'id');
     }
 
     public function scopeSearchChartOfAccounts($query, $searchQuery = '')
