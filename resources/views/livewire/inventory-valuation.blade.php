@@ -7,8 +7,9 @@
             <div class="col-md-3">
                 <div wire:ignore>
                     <div class="input-group">
-                        <select wire:model="status" name="status" id="status" class="form-control searchable-select">
+                        <select wire:model="marginStatus" name="marginStatus" id="marginStatus" class="form-control searchable-select">
                             <option value="all">All</option>
+                            <option value="zero">Zero Margin</option>
                             <option value="positive">Positive Margin</option>
                             <option value="negative">Negative Margin</option>
                         </select>
@@ -131,8 +132,8 @@
 
 @push('scripts')
     <script>
-        $('#status').on('change', function (e) {
-            @this.set('status', e.target.value);
+        $('#marginStatus').on('change', function (e) {
+            @this.set('marginStatus', e.target.value);
         });
     </script>
 @endpush
