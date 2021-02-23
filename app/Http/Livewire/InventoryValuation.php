@@ -5,14 +5,17 @@ namespace App\Http\Livewire;
 use App\Models\Item;
 use App\Models\Inventory;
 use Livewire\Component;
+use Livewire\WithPagination;
 
 class InventoryValuation extends Component
 {
+    use WithPagination;
+    
     protected $paginationTheme = 'bootstrap';
 
     public $searchQuery = '';
 
-    public $status;
+    public $marginStatus;
 
     public function render()
     {
@@ -22,17 +25,23 @@ class InventoryValuation extends Component
 
         $items = Item::whereHas('inventories', function ($query) {
             return $query->where('quantity', '>', 0);
-        })->paginate(15);
-
-        $inventories = Inventory::where('quantity', '>', 0)->get();                        
-
+        })->get();
         
-        // $allItems = Item::searchItems($this->searchQuery)
-        //     ->when($this->status == 'positive', function($query){
-        //         $query->where('margin', '>', 0);
-        //     })->when($this->status == 'negative', function($query){
-        //         $query->where('margin', '<=', 0);
-        //     });
+        $filtered = $items->filter(function($value) {
+            if($this->marginStatus == 'positive') {
+                return $value->margin > 0;
+            } elseif($this->marginStatus == 'negative') {
+                return $value->margin < 0;
+            } elseif($this->marginStatus == 'zero') {
+                return $value->margin == 0;
+            } else {
+                return true;
+            }
+        });
+
+        $items = collect($filtered->all())->paginate(15);
+
+        $inventories = Inventory::where('quantity', '>', 0)->get();
 
         return view('livewire.inventory-valuation', compact('items', 'inventories', 'allItems'));
     }
