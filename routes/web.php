@@ -54,6 +54,7 @@ use App\Http\Controllers\SubInventoryController;
 use App\Http\Controllers\DebtController;
 use App\Http\Controllers\PaymentController;
 use App\Http\Controllers\ChartOfAccountController;
+use App\Http\Controllers\NewPosController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -704,6 +705,10 @@ Route::group(['middleware' => ['auth']], function () {
 
         Route::delete('chart-of-accounts/{chartOfAccount}', [ChartOfAccountController::class, 'destroy'])->name('destroy');
         Route::delete('chart-of-accounts/{chartOfAccount}/account-title/{accountTitle}', [ChartOfAccountController::class, 'deleteAccountTitle'])->name('deleteAccountTitle');
+    });
+
+    Route::name('new_pos.')->group(function () {
+        Route::get('new_pos', [NewPosController::class, 'index'])->name('index');
     });
 
     /**
