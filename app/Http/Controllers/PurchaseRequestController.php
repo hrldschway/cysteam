@@ -24,20 +24,9 @@ class PurchaseRequestController extends Controller
      * @param  \Illuminate\Http\Request  $request
      * @return \Illuminate\Http\Response
      */
-    public function index(Request $request, $state = 'all')
+    public function index(Request $request)
     {
-        $state = ucwords(str_replace('-', ' ', $state));
-
-        $purchaseRequestStates = PurchaseRequestState::getValues();
-
-        if(!in_array($state, array_merge(['All'], $purchaseRequestStates))) return abort(404);
-
-        $purchaseRequests = PurchaseRequest::purchaseRequests($state, $request->get('searchPurchaseRequest'))
-            ->orderByDesc('created_at')->orderBy('state')->paginate(15);
-
-        $purchaseRequests->appends(['state' => $state, 'searchPurchaseRequest' => $request->get('searchPurchaseRequest')]);
-
-        return view('purchase_requests.index', compact('purchaseRequests', 'state'));
+        return view('purchase_requests.index');
     }
 
     /**

@@ -16,20 +16,30 @@
 
     <div class="card-body">
         <div class="row justify-content-end">
-            <div class="w-100">
-                <form action="" method="GET">
-                    <div class="form-group">
-                        <div class="input-group">
-                            <input type="text" class="form-control" name="searchPurchaseRequest" value="{{ request()->searchPurchaseRequest }}" placeholder="Search for..."/>
-
-                            <input type="hidden" name="state" value="{{ $state }}">
-
-                            <div class="input-group-append">
-                                <button class="btn btn-secondary" type="submit">Search</button>
-                            </div>
+            <div class="col-md-6">
+                <div class="form-group">
+                    <div class="input-group">
+                        <input wire:model="searchQuery" type="text" class="form-control" placeholder="Search for..." />
+                        <div class="input-group-append">
+                            <button class="btn btn-secondary" type="submit">Search</button>
                         </div>
                     </div>
-                </form>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div wire:ignore>
+                    <div class="input-group">
+                        <select wire:model="selectedState" name="state" id="state" class="form-control searchable-select" style="width: 87%">
+                            <option>All</option>
+                            @foreach($purchaseRequestStates as $purchaseRequestState)
+                                <option value="{{ $purchaseRequestState }}">{{ $purchaseRequestState }}</option>
+                            @endforeach
+                        </select>
+                        <div class="input-group-append">
+                            <span class="input-group-text" type="submit"><i class="la la-filter"></i></span>
+                        </div>
+                    </div>
+                </div>
             </div>
         </div>
 
@@ -103,27 +113,29 @@
                                             </div>
                                         </td>
 
-                                        <td>
-                                            <a href="{{ route('purchaseRequests.show', $purchaseRequest->id) }}"
-                                                class="btn btn-sm btn-clean btn-icon">
-                                                <i class="la la-eye"></i>
-                                            </a>
-
-                                            @if($state != $purchaseRequestStates['APPROVED'])
-                                                <a href="{{ route('purchaseRequests.edit', $purchaseRequest->id) }}"
+                                        <td class="text-right">
+                                            <div class="d-inline-flex">
+                                                <a href="{{ route('purchaseRequests.show', $purchaseRequest->id) }}"
                                                     class="btn btn-sm btn-clean btn-icon">
-                                                    <i class="la la-edit"></i>
+                                                    <i class="la la-eye"></i>
                                                 </a>
 
-                                                <form class="d-inline" action="{{ route('purchaseRequests.destroy', $purchaseRequest->id) }}"
-                                                    method="post">
-                                                    @csrf
-                                                    @method('DELETE')
-                                                    <button class="btn btn-sm btn-clean btn-icon" type="submit">
-                                                        <i class="la la-trash"></i>
-                                                    </button>
-                                                </form>
-                                            @endif
+                                                @if($selectedState != App\Enums\PurchaseRequestState::APPROVED())
+                                                    <a href="{{ route('purchaseRequests.edit', $purchaseRequest->id) }}"
+                                                        class="btn btn-sm btn-clean btn-icon">
+                                                        <i class="la la-edit"></i>
+                                                    </a>
+
+                                                    <form class="d-inline" action="{{ route('purchaseRequests.destroy', $purchaseRequest->id) }}"
+                                                        method="post">
+                                                        @csrf
+                                                        @method('DELETE')
+                                                        <button class="btn btn-sm btn-clean btn-icon" type="submit">
+                                                            <i class="la la-trash"></i>
+                                                        </button>
+                                                    </form>
+                                                @endif
+                                            </div>
                                         </td>
                                     </tr>
                                 @endforeach
@@ -142,3 +154,11 @@
         </div>
     </div>
 </div>
+
+@push('scripts')
+    <script>
+        $('#state').on('change', function (e) {
+            @this.set('selectedState', e.target.value);
+        });
+    </script>
+@endpush

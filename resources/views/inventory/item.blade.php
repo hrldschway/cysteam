@@ -2,6 +2,15 @@
 
 @section('title', 'Inventories of ' . $item->name)
 
+@section('breadcrumb-items')
+    <li class="breadcrumb-item">
+        <a href="{{ route('inventories.index') }}" class="text-muted">Inventories</a>
+    </li>
+    <li class="breadcrumb-item">
+        <a class="text-primary">{{ $item->name }}</a>
+    </li>
+@endsection
+
 @section('content')
 
 <div class="card card-custom mb-10">
@@ -10,7 +19,7 @@
             <h3 class="card-label">Inventory</h3>
         </div>
         <div class="card-toolbar">
-            <a href="{{ route('inventories.create', ['from' => url()->current(), 'itemId' => request()->itemId]) }}" class="btn btn-primary font-weight-bolder">
+            <a href="{{ route('inventories.create', ['from' => url()->current(), 'itemId' => isset($item) && $item->id ? $item->id : request()->itemId ]) }}" class="btn btn-primary font-weight-bolder">
                 <i class="icon-xl la la-plus" text-success mr-5></i> Add Inventory
             </a>
         </div>
@@ -151,22 +160,24 @@
                                             </div>
                                         </td> --}}
 
-                                        <td class="d-inline-flex">
-                                            <a href="{{ route('inventories.show', $inventory->id) }}"
-                                                class="btn btn-sm btn-clean btn-icon">
-                                                <i class="la la-eye"></i>
-                                            </a>
-                                            <a href="{{ route('inventories.edit', $inventory->id) }}"
-                                                class="btn btn-sm btn-clean btn-icon">
-                                                <i class="la la-edit"></i>
-                                            </a>
-                                            <form class="d-inline" action="{{ route('inventories.destroy', $inventory->id) }}" method="post">
-                                                @csrf
-                                                @method('DELETE')
-                                                <button class="btn btn-sm btn-clean btn-icon" type="submit">
-                                                    <i class="la la-trash"></i>
-                                                </button>
-                                            </form>
+                                        <td>
+                                            <div class="d-inline-flex">
+                                                <a href="{{ route('inventories.show', $inventory->id) }}"
+                                                    class="btn btn-sm btn-clean btn-icon">
+                                                    <i class="la la-eye"></i>
+                                                </a>
+                                                <a href="{{ route('inventories.edit', $inventory->id) }}"
+                                                    class="btn btn-sm btn-clean btn-icon">
+                                                    <i class="la la-edit"></i>
+                                                </a>
+                                                <form class="d-inline" action="{{ route('inventories.destroy', $inventory->id) }}" method="post">
+                                                    @csrf
+                                                    @method('DELETE')
+                                                    <button class="btn btn-sm btn-clean btn-icon" type="submit">
+                                                        <i class="la la-trash"></i>
+                                                    </button>
+                                                </form>
+                                            </div>
                                         </td>
                                     </tr>
                                 @endforeach

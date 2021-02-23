@@ -134,7 +134,7 @@
                 <ul class="menu-subnav">
                     <li class="menu-item menu-item-submenu @route(['purchaseRequests.*', 'purchaseRequestItems.*']) menu-item-active @endroute"
                         aria-haspopup="true" data-menu-toggle="hover">
-                        <a href="{{ route('purchaseRequests.index', strtolower(str_replace(' ', '-', $purchaseRequestStates['ALL']))) }}"
+                        <a href="{{ route('purchaseRequests.index') }}"
                             class="menu-link menu-toggle">
                             <i class="menu-bullet menu-bullet-line">
                                 <span></span>
@@ -144,7 +144,7 @@
                     </li>
                     <li class="menu-item menu-item-submenu @route(['purchaseOrders.*', 'purchaseOrderItems.*']) menu-item-active @endroute"
                         aria-haspopup="true" data-menu-toggle="hover">
-                        <a href="{{ route('purchaseOrders.index', strtolower(str_replace(' ', '-', $purchaseOrderStates['ALL']))) }}"
+                        <a href="{{ route('purchaseOrders.index') }}"
                             class="menu-link menu-toggle">
                             <i class="menu-bullet menu-bullet-line">
                                 <span></span>

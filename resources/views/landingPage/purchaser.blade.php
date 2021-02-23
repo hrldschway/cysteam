@@ -25,7 +25,7 @@
             </span>
         </a>
 
-        <a class="nav-link py-10 rounded  feature-card" href="{{ route('purchaseRequests.index', strtolower(str_replace(' ', '-', $purchaseRequestStates['ALL']))) }}">
+        <a class="nav-link py-10 rounded  feature-card" href="{{ route('purchaseRequests.index') }}">
             <i class="fas fa-shopping-cart feature-card__icon"></i>
             <span class="nav-text font-size-lg py-2 font-weight-bolder text-center feature-card__text">
                 Purchases

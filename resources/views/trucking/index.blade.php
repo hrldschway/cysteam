@@ -2,6 +2,12 @@
 
 @section('title', 'Trucking')
 
+@section('breadcrumb-items')
+    <li class="breadcrumb-item">
+        <a class="text-primary">Truckings</a>
+    </li>
+@endsection
+
 @section('content')
 <div class="card card-custom mb-10">
     <div class="card-header flex-wrap">
