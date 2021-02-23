@@ -1,0 +1,139 @@
+.container1 {
+    font-family: 'poppins';
+    width: 100%;
+    height: 100vh;
+    background-color: #ffffff;
+}
+
+.left-side {
+    width: 70%;
+    padding: 5px;
+
+    .search {
+        width: 40%;
+        
+        &__field {
+            background-color: transparent;
+            border-bottom: 1px solid #292929;
+            outline: none;
+            font-size: 15px;
+        }
+
+        &__icon {
+            margin-left:  -30px;
+        }
+    }
+
+    .menu {
+        margin: 0 15px;
+        overflow-x: scroll;
+        &::-webkit-scrollbar { width: 0 ! important }
+
+        &__item {
+            padding: 5px;
+            font-size: 18px;
+
+            &:focus {
+                border-radius: 5px;
+                background-color: #5bc0de;
+                color: #ffffff !important;
+            }
+        }
+    }
+
+    .items {
+        height: 75%;
+        overflow-y: scroll;
+        &::-webkit-scrollbar { width: 0 ! important }
+
+        &__item {
+            padding: 10px;
+            border-radius: 10px;
+            border: 1px solid #bbbbbb;
+            width: 30%;
+            height: 150px;
+
+            &-info{
+
+                &-title {
+
+                    &--name {
+                        font-size: 18px;
+                        font-weight: 500;
+                    }
+
+                    &--desc {
+                        color: #808080;
+                    }
+                }
+
+                &-price {
+                    font-size: 20px;
+                }
+
+                &-pic {
+                    padding: 2px;
+                    height: 80px;
+                    width: 80px;
+                    border: 1px solid #bbbbbb;
+                    border-radius: 10px;
+                }
+            }
+        }
+    }
+}
+
+.right-side {
+    width: 40%;
+    background-color: rgb(226, 226, 226);
+
+    .transaction {
+
+        &__header {
+
+            &--1 {
+                font-size: 20px;
+                font-weight: 600;
+            }
+
+            &-2 {
+                
+                &--icon {
+                    background-color: #5bc0de;
+                    padding: 5px;
+                    border-radius: 5px;
+                    width: 50px;
+                }
+
+                &--btn {
+                    padding: 5px;
+                    border-radius: 5px;
+                    color: #bb2124;
+                    background-color: rgb(252, 151, 151);
+                    width: 70px;
+                    text-align: center;
+                }
+            }
+        }
+
+        &__customer {
+            margin-top: 10px;
+            width: 100%;
+
+            &-field {
+                background-color: transparent;
+                border-bottom: 1px solid #292929;
+                outline: none;
+                font-size: 17px;
+                width: 95%;
+                padding: 5px 0;
+            }
+
+            &-icon {
+                background-color: #cccccc;
+                padding: 1px;
+                border-radius: 5px;
+            }
+        }
+    }
+}
