@@ -104,6 +104,7 @@
                 </li>
                 {{-- Subinventory --}}
                 
+                @if(env("TRUCKING"))
                 {{-- Trucking --}}
                 <li class="menu-item menu-item-submenu @route('truckings.*') menu-item-active @endroute"
                     aria-haspopup="true" data-menu-toggle="hover">
@@ -115,6 +116,7 @@
                     </a>
                 </li>
                 {{-- Trucking --}}
+                @endif
 
             </ul>
         </div>
@@ -313,6 +315,7 @@
             </div>
         </li>
 
+        @if(env("ACCOUNTING"))
         <li class="menu-item menu-item-submenu @route('chartOfAccounts.*') menu-item-active menu-item-open @endroute"
             aria-haspopup="true" data-menu-toggle="hover">
             <a href="javascript:;" class="menu-link menu-toggle">
@@ -335,6 +338,7 @@
                 </ul>
             </div>
         </li>
+        @endif
 
         {{-- Main Application --}}
 
