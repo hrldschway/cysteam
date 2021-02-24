@@ -80,6 +80,14 @@
 </div>
 <!--end::Card-->
 
-@include('trucking.agent')
+<div class="row">
+    <div class="col-md-6">
+        @include('trucking.agent')
+    </div>
+
+    <div class="col-md-6">
+        @include('trucking.trucking-item')
+    </div>
+</div>
 
 @endsection
