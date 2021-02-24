@@ -2,7 +2,7 @@
 <div class="font-size-h3 font-weight-bold text-align-center mb-5">Today's Statistic</div>
 
 <div class="row">
-    <div class="col-xl-3">
+    <div class="col-xl-2">
         <div class="card card-custom bgi-no-repeat gutter-b" style="background-position: right top; background-size: 30% auto; background-image: url({{ asset('metronic/media/svg/shapes/abstract-1.svg')  }})">
             <div class="card-body">
                 <span class="card-title font-weight-bolder text-dark-75 font-size-h3 mb-0 mt-0 d-block">@money($receivables ?? 0, 'PHP')</span>
@@ -11,7 +11,7 @@
         </div>
     </div>
 
-    <div class="col-xl-3">
+    <div class="col-xl-2">
         <div class="card card-custom bgi-no-repeat gutter-b" style="background-position: right top; background-size: 30% auto; background-image: url({{ asset('metronic/media/svg/shapes/abstract-1.svg')  }})">
             <div class="card-body">
                 <span class="card-title font-weight-bolder text-dark-75 font-size-h5 mb-0 mt-0 d-block">Coming Soon</span>
@@ -46,9 +46,9 @@
             </div>
         </div>
     </div>
-</div>
+{{-- </div>
 
-<div class="row">
+<div class="row"> --}}
     <div class="col-xl-2">
         <div class="card card-custom bgi-no-repeat gutter-b" style="background-position: right top; background-size: 30% auto; background-image: url({{ asset('metronic/media/svg/shapes/abstract-1.svg')  }})">
             <div class="card-body">
