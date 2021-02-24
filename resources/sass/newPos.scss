@@ -1,13 +1,41 @@
+// RESPONSIVE BREAKPOINTS
+
+$bp-desktop: 86em;   //1400
+$bp-ipad-pro: 85.4em;   //1366px
+$bp-largest: 75em;   // 1200px
+$bp-ipad: 71em;   // 1136px
+
 .container1 {
     font-family: 'poppins';
     width: 100%;
     height: 100vh;
     background-color: #ffffff;
+
+    @media only screen and (max-width: $bp-ipad-pro) {
+        height: 91vh;
+        width: auto;
+    }
 }
 
 .left-side {
     width: 70%;
     padding: 5px;
+
+    @media only screen and (max-width: $bp-ipad-pro) {
+        width: 65%;
+    }
+
+    .pos_header {
+
+        &_logo {
+
+            &--name {
+                @media only screen and (max-width: $bp-ipad-pro) {
+                    font-size: 90rem;
+                }
+            }
+        }
+    }
 
     .search {
         width: 40%;
@@ -17,25 +45,43 @@
             border-bottom: 1px solid #292929;
             outline: none;
             font-size: 15px;
+
+            @media only screen and (max-width: $bp-ipad-pro) {
+                font-size: 20px;
+            }
+
+            &:focus {
+                border-bottom: 1px solid #1BC5BD;
+            }
         }
 
         &__icon {
             margin-left:  -30px;
+            font-size: 30px !important;
+
+            @media only screen and (max-width: $bp-ipad-pro) {
+                font-size: 50px;
+            }
         }
     }
 
     .menu {
         margin: 0 15px;
         overflow-x: scroll;
+        // box-shadow: inset 0px 0px 50px -10px #808080;
         &::-webkit-scrollbar { width: 0 ! important }
 
         &__item {
             padding: 5px;
             font-size: 18px;
 
+            @media only screen and (max-width: $bp-ipad-pro) {
+                font-size: 25px;
+            }
+
             &:focus {
                 border-radius: 5px;
-                background-color: #5bc0de;
+                background-color: #5AD7FF;
                 color: #ffffff !important;
             }
         }
@@ -52,6 +98,11 @@
             border: 1px solid #bbbbbb;
             width: 30%;
             height: 150px;
+
+            @media only screen and (max-width: $bp-ipad-pro) {
+                height: 130px;
+                margin-top: 15px !important;
+            }
 
             &-info{
 
@@ -77,6 +128,11 @@
                     width: 80px;
                     border: 1px solid #bbbbbb;
                     border-radius: 10px;
+
+                    @media only screen and (max-width: $bp-ipad-pro) {
+                        height: 60px;
+                        width: 60px;
+                    }
                 }
             }
         }
@@ -84,8 +140,12 @@
 }
 
 .right-side {
-    width: 40%;
-    background-color: rgb(226, 226, 226);
+    width: 35%;
+    background-color: #F0F0EE;
+
+    @media only screen and (max-width: $bp-ipad-pro) {
+        height: 91vh;
+    }
 
     .transaction {
 
@@ -94,15 +154,26 @@
             &--1 {
                 font-size: 20px;
                 font-weight: 600;
+
+                @media only screen and (max-width: $bp-ipad-pro) {
+                    font-size: 30px;
+                    font-weight: 600;
+                }
             }
 
             &-2 {
                 
                 &--icon {
-                    background-color: #5bc0de;
+                    background-color: #1BC5BD;
                     padding: 5px;
                     border-radius: 5px;
                     width: 50px;
+                    height: 30px;
+
+                    @media only screen and (max-width: $bp-ipad-pro) {
+                        width: 80px;
+                        height: 50px;
+                    }
                 }
 
                 &--btn {
@@ -112,6 +183,12 @@
                     background-color: rgb(252, 151, 151);
                     width: 70px;
                     text-align: center;
+
+                    @media only screen and (max-width: $bp-ipad-pro) {
+                        width: 100px;
+                        height: 50px;
+                        font-size: 20px;
+                    }
                 }
             }
         }
@@ -120,19 +197,194 @@
             margin-top: 10px;
             width: 100%;
 
+            @media only screen and (max-width: $bp-ipad-pro) {
+
+            }
+
             &-field {
                 background-color: transparent;
                 border-bottom: 1px solid #292929;
                 outline: none;
                 font-size: 17px;
-                width: 95%;
-                padding: 5px 0;
+                width: 100%;
+                padding: 5px;
+
+                &:focus {
+                    border-bottom: 1px solid #1BC5BD;
+                }
+
+                @media only screen and (max-width: $bp-ipad-pro) {
+                    font-size: 25px;
+                }
             }
 
             &-icon {
                 background-color: #cccccc;
                 padding: 1px;
                 border-radius: 5px;
+            }
+        }
+
+        &__items {
+            height: 45%;
+            overflow-y: scroll;
+            &::-webkit-scrollbar { width: 0 ! important }
+
+            @media only screen and (max-width: $bp-ipad-pro) {
+                height: 35%;
+            }
+
+            &-item{
+                width: 91%;
+
+                &-label {
+                    justify-self: flex-start;
+
+                    &--pic {
+                        height: 35px;
+                        width: 35px;
+                        border-radius: 5px;
+
+                        @media only screen and (max-width: $bp-ipad-pro) {
+                            height: 40px;
+                            width: 40px;
+                        }
+                    }
+    
+                    &-labels {
+    
+                        &--name {
+                            font-size: 15px;
+                            max-width: 120px;
+
+                            @media only screen and (max-width: $bp-ipad-pro) {
+                                font-size: 20px;
+                                max-width: 130px;
+                            }
+                        }
+    
+                        &--desc {
+                            color: #808080;
+                        }
+                    }
+                }
+    
+                &-quantity {
+                    width: 40%;
+                    margin-left: 10%;
+
+                    &-sub {
+                        background-color: #DEDCDC;
+                        padding: 2px;
+                        border-radius: 5px;
+
+                        @media only screen and (max-width: $bp-ipad-pro) {
+                            padding: 5px;
+                        }
+                    }
+    
+                    &-field {
+                        width: 30%;
+                        background-color: transparent;
+                        border-bottom: 1px solid #292929;
+                        outline: none;
+                        font-size: 17px;
+                        text-align: center;
+
+                        &:focus {
+                            border-bottom: 1px solid #1BC5BD;
+                        }
+
+                        @media only screen and (max-width: $bp-ipad-pro) {
+                            font-size: 20px;
+                            width: 35%;
+                        }
+                    }
+    
+                    &-add {
+                        background-color: #DEDCDC;
+                        padding: 2px;
+                        border-radius: 5px;
+
+                        @media only screen and (max-width: $bp-ipad-pro) {
+                            padding: 5px;
+                        }
+                    }
+
+                    &-del {
+                        background-color: rgb(252, 151, 151);
+                        padding: 2px;
+                        border-radius: 5px;
+                        color: #bb2124 !important;
+
+                        @media only screen and (max-width: $bp-ipad-pro) {
+                            padding: 5px;
+                        }
+                    }
+                }
+    
+                &-price {
+                    font-size: 17px;
+
+                    @media only screen and (max-width: $bp-ipad-pro) {
+                        font-size: 20px;
+                    }
+                }
+            }
+        }
+
+        &__vat {
+            padding: 10px;
+            height: 16%;
+            width: auto;
+            box-shadow: 0px 10px 13px -7px #808080;
+            background-color: #ececeb;
+
+            .label-text {
+                font-size: 16px;
+
+                @media only screen and (max-width: $bp-ipad-pro) {
+                    font-size: 20px;
+                }
+            }
+
+            .total-text {
+                font-size: 20px;
+
+                @media only screen and (max-width: $bp-ipad-pro) {
+                    font-size: 25px;
+                }
+            }
+
+            &-discount {
+                border-bottom: 2px solid #808080;
+            }
+        }
+
+        &__btn {
+            @media only screen and (max-width: $bp-ipad-pro) {
+                margin-top: 15px;
+            }
+            &-checkout {
+                background-color: #1BC5BD;
+                padding: 10px;
+                border-radius: 5px;
+                width: auto;
+                font-weight: 600;
+                text-align: center;
+                letter-spacing: 2px;
+                font-size: 25px;
+            }
+
+            &-save {
+                background-color: #5AD7FF;
+                padding: 10px;
+                border-radius: 5px;
+                width: auto;
+                font-weight: 600;
+                text-align: center;
+                letter-spacing: 2px;
+                font-size: 25px;
             }
         }
     }

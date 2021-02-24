@@ -284,9 +284,28 @@
   background-color: #ffffff;
 }
 
+@media only screen and (max-width: 85.4em) {
+  .container1 {
+    height: 91vh;
+    width: auto;
+  }
+}
+
 .left-side {
   width: 70%;
   padding: 5px;
+}
+
+@media only screen and (max-width: 85.4em) {
+  .left-side {
+    width: 65%;
+  }
+}
+
+@media only screen and (max-width: 85.4em) {
+  .left-side .pos_header_logo--name {
+    font-size: 90rem;
+  }
 }
 
 .left-side .search {
@@ -300,8 +319,25 @@
   font-size: 15px;
 }
 
+@media only screen and (max-width: 85.4em) {
+  .left-side .search__field {
+    font-size: 20px;
+  }
+}
+
+.left-side .search__field:focus {
+  border-bottom: 1px solid #1BC5BD;
+}
+
 .left-side .search__icon {
   margin-left: -30px;
+  font-size: 30px !important;
+}
+
+@media only screen and (max-width: 85.4em) {
+  .left-side .search__icon {
+    font-size: 50px;
+  }
 }
 
 .left-side .menu {
@@ -318,9 +354,15 @@
   font-size: 18px;
 }
 
+@media only screen and (max-width: 85.4em) {
+  .left-side .menu__item {
+    font-size: 25px;
+  }
+}
+
 .left-side .menu__item:focus {
   border-radius: 5px;
-  background-color: #5bc0de;
+  background-color: #5AD7FF;
   color: #ffffff !important;
 }
 
@@ -339,6 +381,13 @@
   border: 1px solid #bbbbbb;
   width: 30%;
   height: 150px;
+}
+
+@media only screen and (max-width: 85.4em) {
+  .left-side .items__item {
+    height: 130px;
+    margin-top: 15px !important;
+  }
 }
 
 .left-side .items__item-info-title--name {
@@ -362,9 +411,22 @@
   border-radius: 10px;
 }
 
+@media only screen and (max-width: 85.4em) {
+  .left-side .items__item-info-pic {
+    height: 60px;
+    width: 60px;
+  }
+}
+
 .right-side {
-  width: 40%;
-  background-color: #e2e2e2;
+  width: 35%;
+  background-color: #F0F0EE;
+}
+
+@media only screen and (max-width: 85.4em) {
+  .right-side {
+    height: 91vh;
+  }
 }
 
 .right-side .transaction__header--1 {
@@ -372,11 +434,26 @@
   font-weight: 600;
 }
 
+@media only screen and (max-width: 85.4em) {
+  .right-side .transaction__header--1 {
+    font-size: 30px;
+    font-weight: 600;
+  }
+}
+
 .right-side .transaction__header-2--icon {
-  background-color: #5bc0de;
+  background-color: #1BC5BD;
   padding: 5px;
   border-radius: 5px;
   width: 50px;
+  height: 30px;
+}
+
+@media only screen and (max-width: 85.4em) {
+  .right-side .transaction__header-2--icon {
+    width: 80px;
+    height: 50px;
+  }
 }
 
 .right-side .transaction__header-2--btn {
@@ -386,6 +463,14 @@
   background-color: #fc9797;
   width: 70px;
   text-align: center;
+}
+
+@media only screen and (max-width: 85.4em) {
+  .right-side .transaction__header-2--btn {
+    width: 100px;
+    height: 50px;
+    font-size: 20px;
+  }
 }
 
 .right-side .transaction__customer {
@@ -398,13 +483,207 @@
   border-bottom: 1px solid #292929;
   outline: none;
   font-size: 17px;
-  width: 95%;
-  padding: 5px 0;
+  width: 100%;
+  padding: 5px;
+}
+
+.right-side .transaction__customer-field:focus {
+  border-bottom: 1px solid #1BC5BD;
+}
+
+@media only screen and (max-width: 85.4em) {
+  .right-side .transaction__customer-field {
+    font-size: 25px;
+  }
 }
 
 .right-side .transaction__customer-icon {
   background-color: #cccccc;
   padding: 1px;
   border-radius: 5px;
+}
+
+.right-side .transaction__items {
+  height: 45%;
+  overflow-y: scroll;
+}
+
+.right-side .transaction__items::-webkit-scrollbar {
+  width: 0 !important;
+}
+
+@media only screen and (max-width: 85.4em) {
+  .right-side .transaction__items {
+    height: 35%;
+  }
+}
+
+.right-side .transaction__items-item {
+  width: 91%;
+}
+
+.right-side .transaction__items-item-label {
+  justify-self: flex-start;
+}
+
+.right-side .transaction__items-item-label--pic {
+  height: 35px;
+  width: 35px;
+  border-radius: 5px;
+}
+
+@media only screen and (max-width: 85.4em) {
+  .right-side .transaction__items-item-label--pic {
+    height: 40px;
+    width: 40px;
+  }
+}
+
+.right-side .transaction__items-item-label-labels--name {
+  font-size: 15px;
+  max-width: 120px;
+}
+
+@media only screen and (max-width: 85.4em) {
+  .right-side .transaction__items-item-label-labels--name {
+    font-size: 20px;
+    max-width: 130px;
+  }
+}
+
+.right-side .transaction__items-item-label-labels--desc {
+  color: #808080;
+}
+
+.right-side .transaction__items-item-quantity {
+  width: 40%;
+  margin-left: 10%;
+}
+
+.right-side .transaction__items-item-quantity-sub {
+  background-color: #DEDCDC;
+  padding: 2px;
+  border-radius: 5px;
+}
+
+@media only screen and (max-width: 85.4em) {
+  .right-side .transaction__items-item-quantity-sub {
+    padding: 5px;
+  }
+}
+
+.right-side .transaction__items-item-quantity-field {
+  width: 30%;
+  background-color: transparent;
+  border-bottom: 1px solid #292929;
+  outline: none;
+  font-size: 17px;
+  text-align: center;
+}
+
+.right-side .transaction__items-item-quantity-field:focus {
+  border-bottom: 1px solid #1BC5BD;
+}
+
+@media only screen and (max-width: 85.4em) {
+  .right-side .transaction__items-item-quantity-field {
+    font-size: 20px;
+    width: 35%;
+  }
+}
+
+.right-side .transaction__items-item-quantity-add {
+  background-color: #DEDCDC;
+  padding: 2px;
+  border-radius: 5px;
+}
+
+@media only screen and (max-width: 85.4em) {
+  .right-side .transaction__items-item-quantity-add {
+    padding: 5px;
+  }
+}
+
+.right-side .transaction__items-item-quantity-del {
+  background-color: #fc9797;
+  padding: 2px;
+  border-radius: 5px;
+  color: #bb2124 !important;
+}
+
+@media only screen and (max-width: 85.4em) {
+  .right-side .transaction__items-item-quantity-del {
+    padding: 5px;
+  }
+}
+
+.right-side .transaction__items-item-price {
+  font-size: 17px;
+}
+
+@media only screen and (max-width: 85.4em) {
+  .right-side .transaction__items-item-price {
+    font-size: 20px;
+  }
+}
+
+.right-side .transaction__vat {
+  padding: 10px;
+  height: 16%;
+  width: auto;
+  box-shadow: 0px 10px 13px -7px #808080;
+  background-color: #ececeb;
+}
+
+.right-side .transaction__vat .label-text {
+  font-size: 16px;
+}
+
+@media only screen and (max-width: 85.4em) {
+  .right-side .transaction__vat .label-text {
+    font-size: 20px;
+  }
+}
+
+.right-side .transaction__vat .total-text {
+  font-size: 20px;
+}
+
+@media only screen and (max-width: 85.4em) {
+  .right-side .transaction__vat .total-text {
+    font-size: 25px;
+  }
+}
+
+.right-side .transaction__vat-discount {
+  border-bottom: 2px solid #808080;
+}
+
+@media only screen and (max-width: 85.4em) {
+  .right-side .transaction__btn {
+    margin-top: 15px;
+  }
+}
+
+.right-side .transaction__btn-checkout {
+  background-color: #1BC5BD;
+  padding: 10px;
+  border-radius: 5px;
+  width: auto;
+  font-weight: 600;
+  text-align: center;
+  letter-spacing: 2px;
+  font-size: 25px;
+}
+
+.right-side .transaction__btn-save {
+  background-color: #5AD7FF;
+  padding: 10px;
+  border-radius: 5px;
+  width: auto;
+  font-weight: 600;
+  text-align: center;
+  letter-spacing: 2px;
+  font-size: 25px;
 }
 
