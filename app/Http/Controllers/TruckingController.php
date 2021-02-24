@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\TruckingRequest;
+use App\Models\Agent;
 use App\Models\Trucking;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
@@ -62,7 +63,9 @@ class TruckingController extends Controller
      */
     public function show(Trucking $trucking)
     {
-        return view('trucking.show', compact('trucking'));
+        $agents = $trucking->users->paginate(15);
+
+        return view('trucking.show', compact('trucking', 'agents'));
     }
 
     public function destroy(Trucking $trucking)
