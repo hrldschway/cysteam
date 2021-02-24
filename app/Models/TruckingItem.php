@@ -1,0 +1,32 @@
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+
+class TruckingItem extends Model
+{
+    use HasFactory;
+
+    protected $fillable = [
+        'trucking_id',
+        'item_id',
+        'quantity'
+    ];
+
+    public function trucking()
+    {
+        return $this->belongsTo(Trucking::class);
+    }
+
+    public function item()
+    {
+        return $this->belongsTo(Item::class);
+    }
+
+    public function inventoryTruckingItems()
+    {
+        return $this->hasMany(InventoryTruckingItem::class);
+    }
+}
