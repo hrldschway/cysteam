@@ -2,6 +2,15 @@
 
 @section('title', 'Edit Warehouse')
 
+@section('breadcrumb-items')
+    <li class="breadcrumb-item">
+        <a href="{{ route('warehouses.index') }}" class="text-muted">Warehouses</a>
+    </li>
+    <li class="breadcrumb-item">
+        <a class="text-primary">Edit Warehouse</a>
+    </li>
+@endsection
+
 @section('content')
 <div class="container">
     <div class="row">

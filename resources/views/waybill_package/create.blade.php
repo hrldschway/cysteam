@@ -2,6 +2,15 @@
 
 @section('title', 'Add Package')
 
+@section('breadcrumb-items')
+    <li class="breadcrumb-item">
+        <a href="{{ route('packages.index') }}" class="text-muted">Packages</a>
+    </li>
+    <li class="breadcrumb-item">
+        <a class="text-primary">Create Package</a>
+    </li>
+@endsection
+
 @section('content')
 <div class="container">
     <div class="row">

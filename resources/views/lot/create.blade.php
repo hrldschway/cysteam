@@ -7,7 +7,7 @@
         <a href="{{ route('lots.index') }}" class="text-muted">Lots</a>
     </li>
     <li class="breadcrumb-item">
-        <a class="text-primary">Create Shelve</a>
+        <a class="text-primary">Create Lot</a>
     </li>
 @endsection
 

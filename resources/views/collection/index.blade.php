@@ -2,6 +2,12 @@
 
 @section('title', 'Collection')
 
+@section('breadcrumb-items')
+    <li class="breadcrumb-item">
+        <a class="text-primary">Collections</a>
+    </li>
+@endsection
+
 @section('content')
 
 <div class="row">

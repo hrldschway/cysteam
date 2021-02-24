@@ -1,0 +1,144 @@
+<div class="card card-custom mb-10 mt-5">
+    <div class="card-header flex-wrap">
+        <div class="card-title">
+            <div class="input-group">
+                <input wire:model="search" type="text" class="form-control" placeholder="Search for..."/>
+
+                <div class="input-group-append">
+                    <button class="btn btn-sm btn-secondary" type="submit">Search</button>
+                </div>
+            </div>
+        </div>
+        <div class="card-toolbar">
+            @if(auth()->user()->isSuperAdmin())
+                <a class="btn btn-primary font-weight-bolder mr-2" href="{{ route('inventories.export') }}">
+                    <i class="icon-xl la la-download"></i> Export
+                </a>
+
+                <a class="btn btn-primary font-weight-bolder mr-2" href="{{ route('inventories.importForm') }}">
+                    <i class="icon-xl la la-upload"></i> Import
+                </a>
+            @endif
+
+            <a class="btn btn-primary font-weight-bolder" href="{{ route('inventories.create') }}">
+                <i class="icon-xl la la-plus"></i> Create Inventory
+            </a>
+        </div>
+    </div>
+    <div class="card-header flex-wrap">
+        <div class="card-title">
+            <h3 class="card-label">
+                Inventories
+            </h3>
+        </div>
+        <div class="card-toolbar">
+            <div wire:ignore>
+                <div class="input-group mr-2">
+                    <select wire:model="selectedBrand" name="brand" id="brand" class="form-control searchable-select">
+                        <option value="All">All</option>
+                        @foreach($brands as $brand)
+                            <option value="{{ $brand->id }}">{{ $brand->name }}</option>
+                        @endforeach
+                    </select>
+                    <div class="input-group-append">
+                        <span class="input-group-text" type="submit"><i class="la la-filter"></i></span>
+                    </div>
+                </div>
+            </div>
+
+            <div wire:ignore>
+                <div class="input-group">
+                    <select wire:model="sortBy" name="sort" id="sort" class="form-control searchable-select">
+                        <option value="desc">Highest</option>
+                        <option value="asc">Lowest</option>
+                    </select>
+                    <div class="input-group-append">
+                        <span class="input-group-text" type="submit"><i class="la la-filter"></i></span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card-body">
+        <div class="dataTables_wrapper dt-bootstrap4 no-footer">
+            <div class="row">
+                <div class="col-md-12">
+                    <!--begin: Datatable-->
+                    <table class="table table-responsive-md table-separate table-head-custom table-checkable dataTable no-footer dtr-inline">
+                        <thead>
+                            <tr>
+                                <th>Item</th>
+                                <th>Quantity</th>
+                                <th></th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            @foreach($inventories as $inventory)
+                            <tr>
+                                <td>
+                                    <div class="d-flex align-items-center">
+                                        @if((method_exists($inventory->item, 'thumbnails') && $inventory->item->thumbnails()->isNotEmpty()))
+                                            <img src="{{ $inventory->item->thumbnails()->first()->thumbnail_url }}" class="img-thumbnail text-center" style="height: 50px">
+                                        @else
+                                            <div class="symbol symbol-50 symbol-light-success">
+                                                <div class="symbol-label font-size-h5">
+                                                    {{ strToUpper(substr($inventory->item->name, 0, 3)) }}
+                                                </div>
+                                            </div>
+                                        @endif
+                                        <div class="ml-3">
+                                            <span class="text-dark-75 line-height-sm d-block pb-2">
+                                                <a href="{{ route('items.show', $inventory->item->id) }}">
+                                                    {{ $inventory->item->name }}
+                                                </a>
+                                            </span>
+                                        </div>
+                                    </div>
+                                </td>
+
+                                <td>
+                                    <div class="d-flex align-items-center">
+                                        <div class="ml-3">
+                                            <span class="text-dark-75 line-height-md d-block pb-2">
+                                                {{ $inventory->quantity }}
+                                            </span>
+                                        </div>
+                                    </div>
+                                </td>
+
+                                <td class="text-center">
+                                    <div class="d-inline-flex">
+                                        <a href="{{ route('inventories.item', $inventory->item->id) }}" class="btn btn-sm btn-clean btn-icon">
+                                            <i class="la la-eye"></i>
+                                        </a>
+                                    </div>
+                                </td>
+                            </tr>
+                            @endforeach
+                        </tbody>
+                    </table>
+
+                    @if(method_exists($inventories, 'links'))
+                        <div class="d-flex justify-content-center">
+                            {{ $inventories->links() }}
+                        </div>
+                    @endif
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@push('scripts')
+    <script>
+        $('#brand').on('change', function (e) {
+            @this.set('selectedBrand', e.target.value);
+        });
+
+        $('#sort').on('change', function (e) {
+            @this.set('sortBy', e.target.value);
+        });
+    </script>
+@endpush
