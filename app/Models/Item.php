@@ -422,4 +422,9 @@ class Item extends Model
             $query->where('quantity', '>', 0);
         });
     }
+
+    public function truckingItems()
+    {
+        return $this->hasMany(TruckingItem::class);
+    }
 }
