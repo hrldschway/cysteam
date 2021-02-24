@@ -116,4 +116,9 @@ class Inventory extends Model
     {
         return $this->belongsTo(PurchaseOrderItem::class);
     }
+
+    public function inventoryTruckingItems()
+    {
+        return $this->belongsToMany(InventoryTruckingItem::class)->withTimestamps();
+    }
 }
