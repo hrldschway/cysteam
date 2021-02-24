@@ -59,7 +59,7 @@
 
 <!--begin::Body-->
 
-<body id="kt_body">
+<body id="kt_body" class="header-fixed header-mobile-fixed page-loading">
      
     <!--begin::Global Config(global config for global JS scripts)-->
     <script>
