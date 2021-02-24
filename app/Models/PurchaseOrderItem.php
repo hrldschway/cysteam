@@ -16,13 +16,14 @@ class PurchaseOrderItem extends Model
      * @var array
      */
     protected $fillable = [
+        'purchase_order_id',
+        'item_id',
         'quantity',
         'price',
         'discount_rate',
         'discount',
         'discounted_price',
         'state',
-        'item_id',
     ];
 
     /**
@@ -92,5 +93,16 @@ class PurchaseOrderItem extends Model
 
     public function supplier() {
        return $this->belongsTo(Supplier::class);
+    }
+
+    public function getQuantityAttribute($value)
+    {
+        $whole = (int) $value;
+        $fraction = $value - $whole;
+        if($fraction == '.0') {
+            return $whole;
+        }
+        
+        return $value;
     }
 }

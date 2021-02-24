@@ -4,6 +4,7 @@ use App\Models\Brand;
 use App\Models\Cart;
 use App\Models\Category;
 use App\Models\Collection;
+use App\Models\CompanyDetail;
 use App\Models\Customer;
 use App\Models\Expense;
 use App\Models\Inventory;
@@ -22,6 +23,7 @@ use App\Http\Controllers\BrandController;
 use App\Http\Controllers\CartController;
 use App\Http\Controllers\CategoryController;
 use App\Http\Controllers\CollectionController;
+use App\Http\Controllers\CompanyDetailController;
 use App\Http\Controllers\CustomerController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\DeliveryController;
@@ -51,6 +53,7 @@ use App\Http\Controllers\UserController;
 use App\Http\Controllers\SubInventoryController;
 use App\Http\Controllers\DebtController;
 use App\Http\Controllers\PaymentController;
+use App\Http\Controllers\ChartOfAccountController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -101,6 +104,21 @@ Route::group(['middleware' => ['auth']], function () {
         Route::put('categories/{category}', [CategoryController::class, 'update'])->middleware('can:update,category')->name('update');
 
         Route::delete('categories/{category}', [CategoryController::class, 'destroy'])->middleware('can:forceDelete,category')->name('destroy');
+    });
+
+    /**
+     * Routes for company details
+     */
+    Route::name('companyDetails.')->group(function() {
+        Route::get('company-details', [CompanyDetailController::class, 'index'])->middleware('can:viewAny,' . CompanyDetail::class)->name('index');
+        Route::get('company-details/type/{type}/create', [CompanyDetailController::class, 'create'])->middleware('can:create,' . CompanyDetail::class)->name('create');
+        Route::get('company-details/{companyDetail}/type/{type}/edit', [CompanyDetailController::class, 'edit'])->middleware('can:update,companyDetail')->name('edit');
+
+        Route::post('company-details/type/{type}', [CompanyDetailController::class, 'store'])->middleware('can:create,' . CompanyDetail::class)->name('store');
+
+        Route::put('company-details/{companyDetail}/type/{type}', [CompanyDetailController::class, 'update'])->middleware('can:update,companyDetail')->name('update');
+
+        Route::delete('company-details/{companyDetail}', [CompanyDetailController::class, 'destroy'])->middleware('can:forceDelete,companyDetail')->name('destroy');
     });
 
     /**
@@ -197,14 +215,18 @@ Route::group(['middleware' => ['auth']], function () {
         Route::delete('inventories/{inventory}/waybill/{waybill}/detach', [InventoryController::class, 'detachWaybill'])->middleware('can:update,inventory')->name('detachWaybill');
     });
 
-    /**
-     * Routes for trucking.
-     *
-     * @return route
-     */
-    Route::name('truckings.')->group(function() {
-        Route::get('truckings', [TruckingController::class, 'index'])->middleware('can:viewAny,' . Cart::class)->name('index');
-        Route::get('truckings/{cart}', [TruckingController::class, 'show'])->middleware('can:viewTrucking,cart')->name('show');
+    Route::name('truckings.')->group(function () {
+        Route::get('truckings', [TruckingController::class, 'index'])->name('index');
+        Route::get('truckings/create', [TruckingController::class, 'create'])->name('create');
+        Route::get('truckings/edit/{trucking}', [TruckingController::class, 'edit'])->name('edit');
+        Route::get('truckings/{trucking}', [TruckingController::class, 'show'])->name('show');
+
+        Route::post('truckings', [TruckingController::class, 'store'])->name('store');
+
+        Route::put('truckings/{trucking}', [TruckingController::class, 'update'])->name('update');
+
+        Route::delete('truckings/{trucking}', [TruckingController::class, 'destroy'])->name('destroy');
+
     });
 
 
@@ -218,7 +240,7 @@ Route::group(['middleware' => ['auth']], function () {
         Route::get('collections/customers/{customer}/transaction', [CollectionController::class, 'transaction'])->middleware('can:viewAny,' . Customer::class)->name('transaction');
         Route::get('collections/dues', [CollectionController::class, 'dues'])->name('dues');
         Route::get('collections/dues/overdue', [CollectionController::class, 'overdue'])->name('overdue');
-        ROute::get('collections/{collection}/payments', [CollectionController::class, 'payments'])->name('payments');
+        Route::get('collections/{collection}/payments', [CollectionController::class, 'payments'])->name('payments');
     });
 
     /**
@@ -663,6 +685,25 @@ Route::group(['middleware' => ['auth']], function () {
         Route::get('payments/{collection}/create', [PaymentController::class, 'create'])->name('create');
         Route::get('payments/customers/{customer}/transaction', [PaymentController::class, 'transaction'])->name('transaction');
         Route::post('payments/{collection}', [PaymentController::class, 'store'])->name('store');
+    });
+
+    Route::name('chartOfAccounts.')->group(function () {
+        Route::get('chart-of-accounts', [ChartOfAccountController::class, 'index'])->name('index');
+        Route::get('chart-of-accounts/tree-view', [ChartOfAccountController::class, 'treeView'])->name('treeView');
+        Route::get('chart-of-accounts/create', [ChartOfAccountController::class, 'create'])->name('create');
+        Route::get('chart-of-accounts/edit/{chartOfAccount}', [ChartOfAccountController::class, 'edit'])->name('edit');
+        Route::get('chart-of-accounts/{chartOfAccount}', [ChartOfAccountController::class, 'show'])->name('show');
+        Route::get('chart-of-accounts/{chartOfAccount}/account-title/create', [ChartOfAccountController::class, 'accountTitleCreate'])->name('accountTitleCreate');
+        Route::get('chart-of-accounts/{chartOfAccount}/account-title/edit/{accountTitle}', [ChartOfAccountController::class, 'accountTitleEdit'])->name('accountTitleEdit');
+
+        Route::post('chart-of-accounts', [ChartOfAccountController::class, 'store'])->name('store');
+        Route::post('chart-of-accounts/{chartOfAccount}/account-title', [ChartOfAccountController::class, 'accountTitleStore'])->name('accountTitleStore');
+
+        Route::put('chart-of-accounts/{chartOfAccount}', [ChartOfAccountController::class, 'update'])->name('update');
+        Route::put('chart-of-accounts/{chartOfAccount}/account-title/{accountTitle}', [ChartOfAccountController::class, 'accountTitleUpdate'])->name('accountTitleUpdate');
+
+        Route::delete('chart-of-accounts/{chartOfAccount}', [ChartOfAccountController::class, 'destroy'])->name('destroy');
+        Route::delete('chart-of-accounts/{chartOfAccount}/account-title/{accountTitle}', [ChartOfAccountController::class, 'deleteAccountTitle'])->name('deleteAccountTitle');
     });
 
     /**

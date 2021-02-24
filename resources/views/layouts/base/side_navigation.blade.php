@@ -41,7 +41,7 @@
                 {{-- POS --}}
 
                 {{-- Inventory --}}
-                <li class="menu-item menu-item-submenu @route(['truckings.*', 'subInventories.*', 'inventories.*']) menu-item-active menu-item-open @endroute"
+                <li class="menu-item menu-item-submenu @route(['truckings.*', 'subInventories.*', 'inventories.*', 'items.*']) menu-item-active menu-item-open @endroute"
                     aria-haspopup="true" data-menu-toggle="hover">
                     <a href="javascript:;" class="menu-link menu-toggle">
                         <span class="menu-text">Inventory</span>
@@ -103,13 +103,28 @@
                     </a>
                 </li>
                 {{-- Subinventory --}}
+                
+                @if(env("TRUCKING"))
+                {{-- Trucking --}}
+                <li class="menu-item menu-item-submenu @route('truckings.*') menu-item-active @endroute"
+                    aria-haspopup="true" data-menu-toggle="hover">
+                    <a href="{{ route('truckings.index') }}" class="menu-link menu-toggle">
+                        <i class="menu-bullet menu-bullet-line">
+                            <span></span>
+                        </i>
+                        <span class="menu-text">Trucking</span>
+                    </a>
+                </li>
+                {{-- Trucking --}}
+                @endif
+
             </ul>
         </div>
         </li>
         {{-- Inventory --}}
 
         {{-- Purchases --}}
-        <li class="menu-item menu-item-submenu @route('purchaseRequests.*') menu-item-active menu-item-open @endroute @route('purchaseOrders.*') menu-item-active menu-item-open @endroute"
+        <li class="menu-item menu-item-submenu @route(['purchaseRequests.*', 'purchaseOrders.*', 'purchaseRequestItems.*', 'purchaseOrderItems.*']) menu-item-active menu-item-open @endroute @route('purchaseOrders.*') menu-item-active menu-item-open @endroute"
             aria-haspopup="true" data-menu-toggle="hover">
             <a href="javascript:;" class="menu-link menu-toggle">
                 <span class="menu-text">Purchases</span>
@@ -119,7 +134,7 @@
             <div class="menu-submenu ">
                 <i class="menu-arrow"></i>
                 <ul class="menu-subnav">
-                    <li class="menu-item menu-item-submenu @route('purchaseRequests.*') menu-item-active @endroute"
+                    <li class="menu-item menu-item-submenu @route(['purchaseRequests.*', 'purchaseRequestItems.*']) menu-item-active @endroute"
                         aria-haspopup="true" data-menu-toggle="hover">
                         <a href="{{ route('purchaseRequests.index', strtolower(str_replace(' ', '-', $purchaseRequestStates['ALL']))) }}"
                             class="menu-link menu-toggle">
@@ -129,7 +144,7 @@
                             <span class="menu-text">Purchase Request</span>
                         </a>
                     </li>
-                    <li class="menu-item menu-item-submenu @route('purchaseOrders.*') menu-item-active @endroute"
+                    <li class="menu-item menu-item-submenu @route(['purchaseOrders.*', 'purchaseOrderItems.*']) menu-item-active @endroute"
                         aria-haspopup="true" data-menu-toggle="hover">
                         <a href="{{ route('purchaseOrders.index', strtolower(str_replace(' ', '-', $purchaseOrderStates['ALL']))) }}"
                             class="menu-link menu-toggle">
@@ -258,15 +273,6 @@
                             <span class="menu-text">Taxes</span>
                         </a>
                     </li>
-                    <li class="menu-item menu-item-submenu @route('reports.expenses') menu-item-active @endroute"
-                        aria-haspopup="true" data-menu-toggle="hover">
-                        <a href="{{ route('reports.expenses') }}" class="menu-link menu-toggle">
-                            <i class="menu-bullet menu-bullet-line">
-                                <span></span>
-                            </i>
-                            <span class="menu-text">Expenses</span>
-                        </a>
-                    </li>
                 </ul>
             </div>
         </li>
@@ -309,6 +315,31 @@
             </div>
         </li>
 
+        @if(env("ACCOUNTING"))
+        <li class="menu-item menu-item-submenu @route('chartOfAccounts.*') menu-item-active menu-item-open @endroute"
+            aria-haspopup="true" data-menu-toggle="hover">
+            <a href="javascript:;" class="menu-link menu-toggle">
+                <span class="menu-text">Accounting</span>
+                <i class="menu-arrow"></i>
+            </a>
+
+            <div class="menu-submenu ">
+                <ul class="menu-subnav">
+                    <i class="menu-arrow"></i>
+                    <li class="menu-item menu-item-submenu @route('chartOfAccounts.*') menu-item-active @endroute"
+                        aria-haspopup="true" data-menu-toggle="hover">
+                        <a href="{{ route('chartOfAccounts.index') }}" class="menu-link menu-toggle">
+                            <i class="menu-bullet menu-bullet-line">
+                                <span></span>
+                            </i>
+                            <span class="menu-text">Chart Of Accounts</span>
+                        </a>
+                    </li>
+                </ul>
+            </div>
+        </li>
+        @endif
+
         {{-- Main Application --}}
 
         {{-- Settings --}}
@@ -325,6 +356,17 @@
             </a>
         </li>
         {{-- User --}}
+
+        {{-- Company Details --}}
+        @if(auth()->user()->isSuperAdmin())
+            <li class="menu-item menu-item-submenu @route('companyDetails.*') menu-item-active @endroute" aria-haspopup="true"
+                data-menu-toggle="hover">
+                <a href="{{ route('companyDetails.index') }}" class="menu-link menu-toggle">
+                    <span class="menu-text">Company Details</span>
+                </a>
+            </li>
+        @endif
+        {{-- Company Details --}}
 
         {{-- Settings --}}
         </ul>

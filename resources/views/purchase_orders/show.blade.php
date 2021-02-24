@@ -6,9 +6,7 @@
 
 <div class="row">
     <div class="col-md-12">
-        <a href="{{ route('purchaseOrders.print', $purchaseOrder) }}" class="btn btn-primary font-weight-bolder m-2 mr-5 float-right">
-            <i class="icon-xl la la-clock-o"></i> Print
-        </a>
+        <a href="{{ route('purchaseOrders.print', $purchaseOrder) }}" class="btn btn-primary font-weight-bolder m-2 mr-5 float-right"><i class="icon-xl la la-print"></i></a>
     </div>
 
     <div class="col-md-12">
@@ -292,6 +290,11 @@
                                         <div class="d-inline-flex">
                                             @if($purchaseOrderItem->state != $purchaseOrderItemStates['COMPLETED'])
                                                 @if($purchaseOrderItem->state != $purchaseOrderItemStates['PENDING'])
+                                                    <a href="{{ route('purchaseOrderItems.edit', [$purchaseOrder->id, $purchaseOrderItem->id]) }}"
+                                                        class="btn btn-sm btn-clean btn-icon">
+                                                        <i class="la la-edit"></i>
+                                                    </a>
+
                                                     <a class="btn btn-sm btn-clean" href="{{ route('purchaseOrderItems.comment', [$purchaseOrder->id, $purchaseOrderItem->id]) }}">
                                                         <i class="la la-clock"></i>
                                                     </a>
