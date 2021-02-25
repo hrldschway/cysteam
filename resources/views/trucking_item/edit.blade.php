@@ -1,6 +1,6 @@
 @extends('layouts.admin')
 
-@section('title', 'Edit Trucking Item')
+@section('title', 'Adjust Trucking Item')
 
 @section('content')
     <div class="row">
@@ -8,7 +8,7 @@
             <!--begin::Card-->
             <div class="card card-custom gutter-b example example-compact">
                 <div class="card-header">
-                    <h3 class="card-title"> Edit Trucking Item </h3>
+                    <h3 class="card-title"> Adjust Trucking Item </h3>
                 </div>
 
                 <!--begin::Form-->
@@ -18,7 +18,7 @@
                     @include('trucking_item._form')
 
                     <div class="card-footer">
-                        <button type="submit" class="btn btn-primary mr-2">Update</button>
+                        <button type="submit" class="btn btn-primary mr-2">Adjust</button>
                     </div>
                 </form>
                 <!--end::Form-->
