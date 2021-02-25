@@ -1,5 +1,5 @@
 <div class="card card-custom mb-10 mt-5">
-    <div class="card-header flex-wrap bg-light">
+    <div class="card-header flex-wrap">
         <div class="card-title">
             <div class="input-group">
                 <input wire:model="search" type="text" class="form-control" placeholder="Search for..."/>
@@ -10,12 +10,11 @@
             </div>
         </div>
         <div class="card-toolbar">
-            <a class="btn btn-primary font-weight-bolder" href="{{ route('inventories.create', ['from' => url()->current(), 'itemId' => isset($item) && $item->id ? $item->id : request()->itemId ]) }}">
-                <i class="icon-xl la la-plus"></i> Create Inventory
+            <a href="{{ route('inventories.create', ['from' => url()->current(), 'itemId' => isset($itemId) ? $itemId : request()->itemId ]) }}" class="btn btn-primary font-weight-bolder">
+                <i class="icon-xl la la-plus" text-success mr-5></i> Create Inventory
             </a>
         </div>
     </div>
-
     <div class="card-header flex-wrap">
         <div class="card-title">
             <h3 class="card-label">
@@ -24,12 +23,11 @@
         </div>
         <div class="card-toolbar">
             <div wire:ignore>
-                <div class="input-group mr-2">
-                    <select wire:model="selectedWarehouse" name="warehouse" id="warehouse" class="form-control searchable-select">
-                        <option value="All">All</option>
-                        @foreach($warehouses as $warehouse)
-                            <option value="{{ $warehouse->id }}">{{ $warehouse->name }}</option>
-                        @endforeach
+                <div class="input-group">
+                    <select wire:model="sortBy" name="sort" id="sort" class="form-control searchable-select">
+                        <option value="none">None</option>
+                        <option value="desc">Highest</option>
+                        <option value="asc">Lowest</option>
                     </select>
                     <div class="input-group-append">
                         <span class="input-group-text" type="submit"><i class="la la-filter"></i></span>
@@ -38,21 +36,8 @@
             </div>
         </div>
     </div>
+
     <div class="card-body">
-        <div class="row justify-content-end">
-            <div class="w-100">
-                <div class="form-group">
-                    <div class="input-group">
-                        <input wire:model="search" type="text" class="form-control" placeholder="Search for..."/>
-
-                        <div class="input-group-append">
-                            <button class="btn btn-secondary" type="submit">Search</button>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-
         <div class="dataTables_wrapper dt-bootstrap4 no-footer">
             <div class="row">
                 <div class="col-md-12">
@@ -64,9 +49,11 @@
                                     <th>Item</th>
                                     <th>Purchase Price</th>
                                     <th>Quantity</th>
+                                    {{-- <th>Trade Type</th> --}}
                                     <th>Warehouse</th>
                                     <th>Purchase Date</th>
                                     <th>Purchase Order</th>
+                                    {{-- <th>State</th> --}}
                                     <th></th>
                                 </tr>
                             </thead>
@@ -113,6 +100,16 @@
                                             </div>
                                         </td>
 
+                                        {{-- <td>
+                                            <div class="d-flex align-items-center">
+                                                <div class="ml-3">
+                                                    <span class="text-dark-75 line-height-sm d-block pb-2">
+                                                        {{ $inventory->trade_type }}
+                                                    </span>
+                                                </div>
+                                            </div>
+                                        </td> --}}
+
                                         <td>
                                             <div class="d-flex align-items-center">
                                                 <div class="ml-3">
@@ -148,6 +145,16 @@
                                                 </div>
                                             </div>
                                         </td>
+
+                                        {{-- <td>
+                                            <div class="d-flex align-items-center">
+                                                <div class="ml-3">
+                                                    <span class="text-dark-75 line-height-sm d-block pb-2">
+                                                        {{ $inventory->state }}
+                                                    </span>
+                                                </div>
+                                            </div>
+                                        </td> --}}
 
                                         <td>
                                             <div class="d-inline-flex">
@@ -187,8 +194,8 @@
 
 @push('scripts')
     <script>
-        $('#warehouse').on('change', function (e) {
-            @this.set('selectedWarehouse', e.target.value);
+        $('#sort').on('change', function (e) {
+            @this.set('sortBy', e.target.value);
         });
     </script>
 @endpush

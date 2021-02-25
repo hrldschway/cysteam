@@ -2,6 +2,15 @@
 
 @section('title', 'Add User')
 
+@section('breadcrumb-items')
+    <li class="breadcrumb-item">
+        <a href="{{ route('users.index') }}" class="text-muted">Users</a>
+    </li>
+    <li class="breadcrumb-item">
+        <a class="text-primary">Create User</a>
+    </li>
+@endsection
+
 @section('content')
 <div class="row">
     <div class="col-md-8">

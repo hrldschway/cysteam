@@ -1,6 +1,12 @@
 @extends('layouts.admin')
 
-@section('title', 'Add Stock Adjustment')
+@section('title', 'Stock Adjustments')
+
+@section('breadcrumb-items')
+    <li class="breadcrumb-item">
+        <a class="text-primary">Stock Adjustments</a>
+    </li>
+@endsection
 
 @section('content')
 

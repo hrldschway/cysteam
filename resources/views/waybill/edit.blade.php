@@ -7,6 +7,9 @@
         <a href="{{ route('waybills.index') }}" class="text-muted">Waybills</a>
     </li>
     <li class="breadcrumb-item">
+        <a href="{{ route('waybills.show', $waybill->id) }}" class="text-muted">Waybill Details</a>
+    </li>
+    <li class="breadcrumb-item">
         <a class="text-primary">Edit Waybill</a>
     </li>
 @endsection

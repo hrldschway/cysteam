@@ -12,7 +12,7 @@
         </a>
     </li>
     <li class="breadcrumb-item">
-        <a class="text-primary">Lots</a>
+        <a class="text-primary">Attach Lot</a>
     </li>
 @endsection
 

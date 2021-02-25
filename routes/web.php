@@ -54,6 +54,7 @@ use App\Http\Controllers\SubInventoryController;
 use App\Http\Controllers\DebtController;
 use App\Http\Controllers\PaymentController;
 use App\Http\Controllers\ChartOfAccountController;
+use App\Http\Livewire\Inventories\ItemInventories;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -682,9 +683,9 @@ Route::group(['middleware' => ['auth']], function () {
         // Route::get('payments', [PaymentController::class, 'index'])->middleware('can:viewAny,' . Customer::class)->name('index');
         // Route::get('payments/details', [PaymentController::class, 'details'])->middleware('can:viewAny,' . Customer::class)->name('details');
         Route::get('customers/{customer}/payments/{payment}/receipt', [PaymentController::class, 'receipt'])->name('receipt');
-        Route::get('payments/{collection}/create', [PaymentController::class, 'create'])->name('create');
+        Route::get('collections/{collection}/payment/create', [PaymentController::class, 'create'])->name('create');
         Route::get('payments/customers/{customer}/transaction', [PaymentController::class, 'transaction'])->name('transaction');
-        Route::post('payments/{collection}', [PaymentController::class, 'store'])->name('store');
+        Route::post('collections/{collection}/payment', [PaymentController::class, 'store'])->name('store');
     });
 
     Route::name('chartOfAccounts.')->group(function () {

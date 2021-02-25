@@ -7,6 +7,9 @@
         <a href="{{ route('packages.index') }}" class="text-muted">Packages</a>
     </li>
     <li class="breadcrumb-item">
+        <a href="{{ route('packages.show') }}" class="text-muted">Package Details</a>
+    </li>
+    <li class="breadcrumb-item">
         <a class="text-primary">Edit Package</a>
     </li>
 @endsection

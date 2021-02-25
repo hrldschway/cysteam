@@ -2,6 +2,15 @@
 
 @section('title', 'Import Items')
 
+@section('breadcrumb-items')
+    <li class="breadcrumb-item">
+        <a href="{{ route('items.index') }}" class="text-muted">Items</a>
+    </li>
+    <li class="breadcrumb-item">
+        <a class="text-primary">Import Items</a>
+    </li>
+@endsection
+
 @section('content')
 <div class="row">
     <div class="col-md-8">

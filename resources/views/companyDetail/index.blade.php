@@ -2,6 +2,12 @@
 
 @section('title', 'Company Details')
 
+@section('breadcrumb-items')
+    <li class="breadcrumb-item">
+        <a class="text-primary">Company Details</a>
+    </li>
+@endsection
+
 @section('content')
 <!--begin::Card-->
 <div class="card card-custom mb-10">

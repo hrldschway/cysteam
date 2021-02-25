@@ -7,6 +7,9 @@
         <a href="{{ route('lots.index') }}" class="text-muted">Lots</a>
     </li>
     <li class="breadcrumb-item">
+        <a href="{{ route('lots.show', $lot->id) }}" class="text-muted">Lot Details</a>
+    </li>
+    <li class="breadcrumb-item">
         <a class="text-primary">Edit Lot</a>
     </li>
 @endsection

@@ -7,8 +7,8 @@
         <a href="{{ route('inventories.index') }}" class="text-muted">Inventories</a>
     </li>
     <li class="breadcrumb-item">
-        <a href="{{ route('inventories.item', $inventory->item->id) }}" class="text-muted">
-            {{ $inventory->item->name }}
+        <a href="{{ route('inventories.show', $inventory->id) }}" class="text-muted">
+            Inventory Details
         </a>
     </li>
     <li class="breadcrumb-item">

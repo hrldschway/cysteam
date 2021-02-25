@@ -7,6 +7,9 @@
         <a href="{{ route('purchaseOrders.index') }}" class="text-muted">Purchase Orders</a>
     </li>
     <li class="breadcrumb-item">
+        <a href="{{ route('purchaseOrders.show', $purchaseOrder->id) }}" class="text-muted">Purchase Order Details</a>
+    </li>
+    <li class="breadcrumb-item">
         <a class="text-primary">Edit Purchase Order</a>
     </li>
 @endsection

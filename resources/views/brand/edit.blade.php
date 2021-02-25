@@ -2,6 +2,18 @@
 
 @section('title', 'Edit Brand')
 
+@section('breadcrumb-items')
+    <li class="breadcrumb-item">
+        <a href="{{ route('brands.index') }}" class="text-muted">Brands</a>
+    </li>
+    <li class="breadcrumb-item">
+        <a href="{{ route('brands.show', $brand->id) }}" class="text-muted">Brand Details</a>
+    </li>
+    <li class="breadcrumb-item">
+        <a class="text-primary">Edit Brand</a>
+    </li>
+@endsection
+
 @section('content')
 <div class="container">
     <div class="row">

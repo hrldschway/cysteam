@@ -2,6 +2,12 @@
 
 @section('title', 'Create Category')
 
+@section('breadcrumb-items')
+    <li class="breadcrumb-item">
+        <a class="text-primary">Categories</a>
+    </li>
+@endsection
+
 @section('content')
 
 {{-- Category Items table --}}
