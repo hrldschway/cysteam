@@ -69,11 +69,6 @@
 <!--begin::Body-->
 
 <body id="kt_body" class="header-fixed header-mobile-fixed page-loading">
-
-    <div class="d-flex flex-row flex-column-fluid page">
-        <div class="d-flex flex-column flex-row-fluid wrapper" id="kt_wrapper">
-        </div>
-    </div>
      
     <!--begin::Global Config(global config for global JS scripts)-->
     <script>
