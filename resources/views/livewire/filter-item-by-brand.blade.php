@@ -3,12 +3,12 @@
         <div class="card-body">
             <div class="row justify-content-end">
                 {{-- Brand Searchable Select Filter --}}
-                <div class="col-md-6">
+                <div class="col-md-5">
                     <div class="form-group">
                         <div class="input-group">
                             <label class="col-form-label mr-4" for="brands">Brand:</label>
                             <div wire:ignore>
-                                <select wire:model="selectedBrand" name="brands" id="brands" class="form-control"  style="width:100% !important;">
+                                <select wire:model="selectedBrand" name="brands" id="brands" class="form-control text-truncate"  style="width:100% !important;">
                                     <option value=" ">All</option>
                                     @foreach($brands as $brand)
                                         <option value="{{ $brand->id }}" key="{{ $brand->id }}">{{ $brand->name }}</option>
@@ -21,12 +21,12 @@
                 {{-- Brand Searchable Select Filter --}}
 
                 {{-- Brand Searchable Select Filter --}}
-                <div class="col-md-6">
+                <div class="col-md-7">
                     <div class="form-group">
                         <div class="input-group text-right">
                             <label class="col-form-label mr-4" for="category">Category:</label>
                             <div wire:ignore>
-                                <select wire:model="selectedCategory" name="category" id="category" class="form-control"  style="width:auto;">
+                                <select wire:model="selectedCategory" name="category" id="category" class="form-control text-truncate" style="width:150px !important;">
                                     <option value=" ">All</option>
                                     @foreach($categories as $category)
                                         <option value="{{ $category->id }}" key="{{ $category->id }}">{{ $category->name }}</option>
