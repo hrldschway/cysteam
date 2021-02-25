@@ -25,8 +25,8 @@ class TruckingItem extends Model
         return $this->belongsTo(Item::class);
     }
 
-    public function inventoryTruckingItems()
+    public function inventories()
     {
-        return $this->hasMany(InventoryTruckingItem::class);
+        return $this->belongsToMany(Inventory::class)->withPivot('inventory_id', 'quantity')->withTimestamps();
     }
 }
