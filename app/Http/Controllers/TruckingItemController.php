@@ -4,15 +4,16 @@ namespace App\Http\Controllers;
 
 use App\Enums\CostingMethod;
 use App\Http\Requests\TruckingItemRequest;
-use App\Models\InventoryTruckingItem;
 use App\Models\Item;
 use App\Models\Trucking;
 use App\Models\TruckingItem;
+use App\Traits\TruckingItemAdjustmentTrait;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
 class TruckingItemController extends Controller
 {
+    use TruckingItemAdjustmentTrait;
     /**
      * Show the form for creating a new resource.
      *
@@ -44,14 +45,10 @@ class TruckingItemController extends Controller
 
         $quantity = $truckingItem->quantity;
 
+        $truckingItem->inventories()->detach();
 
         DB::transaction(function () use ($truckingItem, $inventories, $quantity) {
             foreach ($inventories as $inventory) {
-                $inventoryTruckingItem = new InventoryTruckingItem();
-                $inventoryTruckingItem->trucking_item_id = $truckingItem->id;
-                $inventoryTruckingItem->inventory_id = $inventory->id;
-                $inventoryTruckingItem->quantity = $truckingItem->quantity;
-
                 if ($inventory->quantity >= $quantity) {
                     $pivotQty = $quantity;
                     $removeQuantity = $inventory->quantity - $quantity;
@@ -100,7 +97,7 @@ class TruckingItemController extends Controller
      */
     public function update(TruckingItemRequest $request, Trucking $trucking, TruckingItem $truckingItem)
     {
-        $truckingItem->fill($request->validated())->save();
+        $this->adjust($request, $truckingItem->inventories, $truckingItem);
 
         return redirect()->route('truckings.show', $trucking->id)->withStatus('Trucking item was updated!');
     }
