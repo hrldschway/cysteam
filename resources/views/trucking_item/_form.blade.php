@@ -9,10 +9,7 @@
     <div class="col-md-6">
         <select name="item_id" class="form-control searchable-select @error('item_id') is-invalid @enderror" data-placeholder="Select item.">
             @foreach($items as $item)
-                <option value="{{ $item->id }}" 
-                    {{-- @if((request('itemId') && request('itemId') == $item->id))
-                        selected="selected"
-                    @endif> --}}
+                <option value="{{ $item->id }}"
                     @if((isset($truckingItem) && $truckingItem->item_id == $item->id) 
                             || (request('itemId') && request('itemId') == $item->id)
                             || (session('itemId') && session('itemId') == $item->id))
