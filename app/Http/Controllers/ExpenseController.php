@@ -14,16 +14,11 @@ class ExpenseController extends Controller
     /**
      * Display a listing of the resource.
      *
-     * @param  \Illuminate\Http\Request  $request
      * @return \Illuminate\Http\Response
      */
-    public function index(Request $request)
+    public function index()
     {
-        $expenses = Expense::searchExpenses($request->get('searchExpense'))->orderBy('date_expense', 'desc')->paginate(15);
-
-        $expenses->appends(['searchExpense' => $request->get('searchExpense')]);
-
-        return view('expense.index', compact('expenses'));
+        return view('expense.index');
     }
 
     /**
