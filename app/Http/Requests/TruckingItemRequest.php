@@ -27,7 +27,6 @@ class TruckingItemRequest extends FormRequest
             'trucking_id' => ['bail', 'required', 'exists:truckings,id'],
             'item_id' => ['bail', 'required', 'exists:items,id'],
             'quantity' => ['bail', 'required', 'numeric'],
-            'price' => ['bail', 'required', 'numeric'],
         ];
     }
 }
