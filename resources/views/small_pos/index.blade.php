@@ -32,16 +32,16 @@
                 <a href="#" class="menu__items-item text-secondary mr-8 text-nowrap">Tea</a>
             </div>
         </div>
-        <div class="items d-flex justify-content-evenly align-items-start flex-wrap">
+        <div class="items d-flex justify-content-start align-items-start flex-wrap">
             <a href="#" class="items__item d-flex flex-col justify-content-between">
                 <div class="items__item-info d-flex flex-col justify-content-between">
                     <div class="items__item-info-title d-flex flex-col justify-content-start">
-                        <span class="items__item-info-title--name text-secondary">Coca-cola</span>
+                        <span class="items__item-info-title--name text-secondary d-inline-block text-truncate">Coca-colaasdasdasdasdasd</span>
                         <span class="items__item-info-title--desc">350ml</span>
                     </div>
                 </div>
                 <div class="d-flex justify-content-between">
-                    <span class="items__item-info-price d-flex align-self-end text-danger">₱20.00</span>
+                    <span class="items__item-info-price d-flex align-self-end">₱200000.00</span>
                     <div class="items__item-info-pic d-flex align-self-end">
                         <img src="{{ asset('/images/logo/coke.jpg') }}" class="h-30 w-30 d-flex align-self-center" alt="">
                     </div>
@@ -51,14 +51,14 @@
             <a href="#" class="items__item d-flex flex-col justify-content-between">
                 <div class="items__item-info d-flex flex-col justify-content-between">
                     <div class="items__item-info-title d-flex flex-col justify-content-start">
-                        <span class="items__item-info-title--name text-secondary">Coca-cola</span>
+                        <span class="items__item-info-title--name text-secondary d-inline-block text-truncate">Coca-cola</span>
                         <span class="items__item-info-title--desc">350ml</span>
                     </div>
                 </div>
                 <div class="d-flex justify-content-between">
-                    <span class="items__item-info-price d-flex align-self-end text-danger">₱20.00</span>
+                    <span class="items__item-info-price d-flex align-self-end">₱175.00</span>
                     <div class="items__item-info-pic d-flex align-self-end">
-                        <img src="{{ asset('/images/logo/coke.jpg') }}" class="h-30 w-30 d-flex align-self-center" alt="">
+                        <img src="{{ asset('/images/logo/coke.jpg') }}" class="h-35 w-35 d-flex align-self-center" alt="">
                     </div>
                 </div>
             </a>  
@@ -66,12 +66,12 @@
             <a href="#" class="items__item d-flex flex-col justify-content-between">
                 <div class="items__item-info d-flex flex-col justify-content-between">
                     <div class="items__item-info-title d-flex flex-col justify-content-start">
-                        <span class="items__item-info-title--name text-secondary">Coca-cola</span>
+                        <span class="items__item-info-title--name text-secondary d-inline-block text-truncate">Coca-cola</span>
                         <span class="items__item-info-title--desc">350ml</span>
                     </div>
                 </div>
                 <div class="d-flex justify-content-between">
-                    <span class="items__item-info-price d-flex align-self-end text-danger">₱20.00</span>
+                    <span class="items__item-info-price d-flex align-self-end">₱20.00</span>
                     <div class="items__item-info-pic d-flex align-self-end">
                         <img src="{{ asset('/images/logo/coke.jpg') }}" class="h-30 w-30 d-flex align-self-center" alt="">
                     </div>
@@ -81,12 +81,12 @@
             <a href="#" class="items__item d-flex flex-col justify-content-between">
                 <div class="items__item-info d-flex flex-col justify-content-between">
                     <div class="items__item-info-title d-flex flex-col justify-content-start">
-                        <span class="items__item-info-title--name text-secondary">Coca-cola</span>
+                        <span class="items__item-info-title--name text-secondary d-inline-block text-truncate">Coca-cola</span>
                         <span class="items__item-info-title--desc">350ml</span>
                     </div>
                 </div>
                 <div class="d-flex justify-content-between">
-                    <span class="items__item-info-price d-flex align-self-end text-danger">₱20.00</span>
+                    <span class="items__item-info-price d-flex align-self-end">₱20.00</span>
                     <div class="items__item-info-pic d-flex align-self-end">
                         <img src="{{ asset('/images/logo/coke.jpg') }}" class="h-30 w-30 d-flex align-self-center" alt="">
                     </div>
@@ -96,12 +96,12 @@
             <a href="#" class="items__item d-flex flex-col justify-content-between">
                 <div class="items__item-info d-flex flex-col justify-content-between">
                     <div class="items__item-info-title d-flex flex-col justify-content-start">
-                        <span class="items__item-info-title--name text-secondary">Coca-cola</span>
+                        <span class="items__item-info-title--name text-secondary d-inline-block text-truncate">Coca-cola</span>
                         <span class="items__item-info-title--desc">350ml</span>
                     </div>
                 </div>
                 <div class="d-flex justify-content-between">
-                    <span class="items__item-info-price d-flex align-self-end text-danger">₱20.00</span>
+                    <span class="items__item-info-price d-flex align-self-end">₱20.00</span>
                     <div class="items__item-info-pic d-flex align-self-end">
                         <img src="{{ asset('/images/logo/coke.jpg') }}" class="h-30 w-30 d-flex align-self-center" alt="">
                     </div>
@@ -111,12 +111,12 @@
             <a href="#" class="items__item d-flex flex-col justify-content-between">
                 <div class="items__item-info d-flex flex-col justify-content-between">
                     <div class="items__item-info-title d-flex flex-col justify-content-start">
-                        <span class="items__item-info-title--name text-secondary">Coca-cola</span>
+                        <span class="items__item-info-title--name text-secondary d-inline-block text-truncate">Coca-cola</span>
                         <span class="items__item-info-title--desc">350ml</span>
                     </div>
                 </div>
                 <div class="d-flex justify-content-between">
-                    <span class="items__item-info-price d-flex align-self-end text-danger">₱20.00</span>
+                    <span class="items__item-info-price d-flex align-self-end">₱20.00</span>
                     <div class="items__item-info-pic d-flex align-self-end">
                         <img src="{{ asset('/images/logo/coke.jpg') }}" class="h-30 w-30 d-flex align-self-center" alt="">
                     </div>
@@ -126,12 +126,12 @@
             <a href="#" class="items__item d-flex flex-col justify-content-between">
                 <div class="items__item-info d-flex flex-col justify-content-between">
                     <div class="items__item-info-title d-flex flex-col justify-content-start">
-                        <span class="items__item-info-title--name text-secondary">Coca-cola</span>
+                        <span class="items__item-info-title--name text-secondary d-inline-block text-truncate">Coca-cola</span>
                         <span class="items__item-info-title--desc">350ml</span>
                     </div>
                 </div>
                 <div class="d-flex justify-content-between">
-                    <span class="items__item-info-price d-flex align-self-end text-danger">₱20.00</span>
+                    <span class="items__item-info-price d-flex align-self-end">₱20.00</span>
                     <div class="items__item-info-pic d-flex align-self-end">
                         <img src="{{ asset('/images/logo/coke.jpg') }}" class="h-30 w-30 d-flex align-self-center" alt="">
                     </div>
@@ -141,12 +141,12 @@
             <a href="#" class="items__item d-flex flex-col justify-content-between">
                 <div class="items__item-info d-flex flex-col justify-content-between">
                     <div class="items__item-info-title d-flex flex-col justify-content-start">
-                        <span class="items__item-info-title--name text-secondary">Coca-cola</span>
+                        <span class="items__item-info-title--name text-secondary d-inline-block text-truncate">Coca-cola</span>
                         <span class="items__item-info-title--desc">350ml</span>
                     </div>
                 </div>
                 <div class="d-flex justify-content-between">
-                    <span class="items__item-info-price d-flex align-self-end text-danger">₱20.00</span>
+                    <span class="items__item-info-price d-flex align-self-end">₱20.00</span>
                     <div class="items__item-info-pic d-flex align-self-end">
                         <img src="{{ asset('/images/logo/coke.jpg') }}" class="h-30 w-30 d-flex align-self-center" alt="">
                     </div>
@@ -156,12 +156,12 @@
             <a href="#" class="items__item d-flex flex-col justify-content-between">
                 <div class="items__item-info d-flex flex-col justify-content-between">
                     <div class="items__item-info-title d-flex flex-col justify-content-start">
-                        <span class="items__item-info-title--name text-secondary">Coca-cola</span>
+                        <span class="items__item-info-title--name text-secondary d-inline-block text-truncate">Coca-cola</span>
                         <span class="items__item-info-title--desc">350ml</span>
                     </div>
                 </div>
                 <div class="d-flex justify-content-between">
-                    <span class="items__item-info-price d-flex align-self-end text-danger">₱20.00</span>
+                    <span class="items__item-info-price d-flex align-self-end">₱20.00</span>
                     <div class="items__item-info-pic d-flex align-self-end">
                         <img src="{{ asset('/images/logo/coke.jpg') }}" class="h-30 w-30 d-flex align-self-center" alt="">
                     </div>
@@ -171,12 +171,12 @@
             <a href="#" class="items__item d-flex flex-col justify-content-between">
                 <div class="items__item-info d-flex flex-col justify-content-between">
                     <div class="items__item-info-title d-flex flex-col justify-content-start">
-                        <span class="items__item-info-title--name text-secondary">Coca-cola</span>
+                        <span class="items__item-info-title--name text-secondary d-inline-block text-truncate">Coca-cola</span>
                         <span class="items__item-info-title--desc">350ml</span>
                     </div>
                 </div>
                 <div class="d-flex justify-content-between">
-                    <span class="items__item-info-price d-flex align-self-end text-danger">₱20.00</span>
+                    <span class="items__item-info-price d-flex align-self-end">₱20.00</span>
                     <div class="items__item-info-pic d-flex align-self-end">
                         <img src="{{ asset('/images/logo/coke.jpg') }}" class="h-30 w-30 d-flex align-self-center" alt="">
                     </div>
@@ -186,12 +186,12 @@
             <a href="#" class="items__item d-flex flex-col justify-content-between">
                 <div class="items__item-info d-flex flex-col justify-content-between">
                     <div class="items__item-info-title d-flex flex-col justify-content-start">
-                        <span class="items__item-info-title--name text-secondary">Coca-cola</span>
+                        <span class="items__item-info-title--name text-secondary d-inline-block text-truncate">Coca-cola</span>
                         <span class="items__item-info-title--desc">350ml</span>
                     </div>
                 </div>
                 <div class="d-flex justify-content-between">
-                    <span class="items__item-info-price d-flex align-self-end text-danger">₱20.00</span>
+                    <span class="items__item-info-price d-flex align-self-end">₱20.00</span>
                     <div class="items__item-info-pic d-flex align-self-end">
                         <img src="{{ asset('/images/logo/coke.jpg') }}" class="h-30 w-30 d-flex align-self-center" alt="">
                     </div>
@@ -201,12 +201,12 @@
             <a href="#" class="items__item d-flex flex-col justify-content-between">
                 <div class="items__item-info d-flex flex-col justify-content-between">
                     <div class="items__item-info-title d-flex flex-col justify-content-start">
-                        <span class="items__item-info-title--name text-secondary">Coca-cola</span>
+                        <span class="items__item-info-title--name text-secondary d-inline-block text-truncate">Coca-cola</span>
                         <span class="items__item-info-title--desc">350ml</span>
                     </div>
                 </div>
                 <div class="d-flex justify-content-between">
-                    <span class="items__item-info-price d-flex align-self-end text-danger">₱20.00</span>
+                    <span class="items__item-info-price d-flex align-self-end">₱20.00</span>
                     <div class="items__item-info-pic d-flex align-self-end">
                         <img src="{{ asset('/images/logo/coke.jpg') }}" class="h-30 w-30 d-flex align-self-center" alt="">
                     </div>
@@ -216,12 +216,12 @@
             <a href="#" class="items__item d-flex flex-col justify-content-between">
                 <div class="items__item-info d-flex flex-col justify-content-between">
                     <div class="items__item-info-title d-flex flex-col justify-content-start">
-                        <span class="items__item-info-title--name text-secondary">Coca-cola</span>
+                        <span class="items__item-info-title--name text-secondary d-inline-block text-truncate">Coca-cola</span>
                         <span class="items__item-info-title--desc">350ml</span>
                     </div>
                 </div>
                 <div class="d-flex justify-content-between">
-                    <span class="items__item-info-price d-flex align-self-end text-danger">₱20.00</span>
+                    <span class="items__item-info-price d-flex align-self-end">₱20.00</span>
                     <div class="items__item-info-pic d-flex align-self-end">
                         <img src="{{ asset('/images/logo/coke.jpg') }}" class="h-30 w-30 d-flex align-self-center" alt="">
                     </div>
@@ -231,12 +231,12 @@
             <a href="#" class="items__item d-flex flex-col justify-content-between">
                 <div class="items__item-info d-flex flex-col justify-content-between">
                     <div class="items__item-info-title d-flex flex-col justify-content-start">
-                        <span class="items__item-info-title--name text-secondary">Coca-cola</span>
+                        <span class="items__item-info-title--name text-secondary d-inline-block text-truncate">Coca-cola</span>
                         <span class="items__item-info-title--desc">350ml</span>
                     </div>
                 </div>
                 <div class="d-flex justify-content-between">
-                    <span class="items__item-info-price d-flex align-self-end text-danger">₱20.00</span>
+                    <span class="items__item-info-price d-flex align-self-end">₱20.00</span>
                     <div class="items__item-info-pic d-flex align-self-end">
                         <img src="{{ asset('/images/logo/coke.jpg') }}" class="h-30 w-30 d-flex align-self-center" alt="">
                     </div>
@@ -249,9 +249,11 @@
             <div class="transaction__header d-flex justify-content-between">
                 <span class="transaction__header--1">Transaction</span>
                 <div class="transaction__header-2 d-flex align-items-center">
-                    <svg class="transaction__header-2--icon  mr-5 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z" />
-                    </svg>
+                    <a href="#">
+                        <svg class="transaction__header-2--icon  mr-5 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z" />
+                        </svg>
+                    </a>
                     <button type="submit" class="transaction__header-2--btn">Clear all</button>
                 </div>
             </div>
@@ -269,19 +271,19 @@
                     </div>
                     <div class="transaction__items-item-quantity d-flex justify-content-center col-4 justify-self-center">
                         <a href="#" class="transaction__items-item-quantity-del text-danger">
-                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <svg class="transaction__items-item-quantity-del--icon" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
                               </svg>
                         </a>
                         <input type="text" class="transaction__items-item-quantity-field mx-1" value="1">
                         <a href="#" class="transaction__items-item-quantity-add text-secondary">
-                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <svg class="transaction__items-item-quantity-add--icon" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6" />
                               </svg>
                         </a>
                     </div>
                     <div class="transaction__items-item-price col-4">
-                        <span class="transaction__items-item-price-label">₱20.00</span>
+                        <span class="transaction__items-item-price-label">₱200000.00</span>
                     </div>
                 </div>
                 
@@ -295,13 +297,13 @@
                     </div>
                     <div class="transaction__items-item-quantity d-flex justify-content-center col-4">
                         <a href="#" class="transaction__items-item-quantity-sub text-secondary">
-                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <svg class="transaction__items-item-quantity-sub--icon" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18 12H6" />
                               </svg>
                         </a>
                         <input type="text" class="transaction__items-item-quantity-field mx-1" value="2">
                         <a href="#" class="transaction__items-item-quantity-add text-secondary">
-                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <svg class="transaction__items-item-quantity-add--icon" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6" />
                               </svg>
                         </a>
@@ -321,13 +323,13 @@
                     </div>
                     <div class="transaction__items-item-quantity d-flex justify-content-center col-4">
                         <a href="#" class="transaction__items-item-quantity-sub text-secondary">
-                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <svg class="transaction__items-item-quantity-sub--icon" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18 12H6" />
                               </svg>
                         </a>
                         <input type="text" class="transaction__items-item-quantity-field mx-1" value="2">
                         <a href="#" class="transaction__items-item-quantity-add text-secondary">
-                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <svg class="transaction__items-item-quantity-add--icon" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6" />
                               </svg>
                         </a>
@@ -347,13 +349,13 @@
                     </div>
                     <div class="transaction__items-item-quantity d-flex justify-content-center col-4">
                         <a href="#" class="transaction__items-item-quantity-sub text-secondary">
-                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <svg class="transaction__items-item-quantity-sub--icon" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18 12H6" />
                               </svg>
                         </a>
                         <input type="text" class="transaction__items-item-quantity-field mx-1" value="2">
                         <a href="#" class="transaction__items-item-quantity-add text-secondary">
-                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <svg class="transaction__items-item-quantity-add--icon" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6" />
                               </svg>
                         </a>
@@ -373,13 +375,13 @@
                     </div>
                     <div class="transaction__items-item-quantity d-flex justify-content-center col-4">
                         <a href="#" class="transaction__items-item-quantity-sub text-secondary">
-                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <svg class="transaction__items-item-quantity-sub--icon" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18 12H6" />
                               </svg>
                         </a>
                         <input type="text" class="transaction__items-item-quantity-field mx-1" value="2">
                         <a href="#" class="transaction__items-item-quantity-add text-secondary">
-                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <svg class="transaction__items-item-quantity-add--icon" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6" />
                               </svg>
                         </a>
@@ -399,13 +401,13 @@
                     </div>
                     <div class="transaction__items-item-quantity d-flex justify-content-center col-4">
                         <a href="#" class="transaction__items-item-quantity-sub text-secondary">
-                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <svg class="transaction__items-item-quantity-sub--icon" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18 12H6" />
                               </svg>
                         </a>
                         <input type="text" class="transaction__items-item-quantity-field mx-1" value="2">
                         <a href="#" class="transaction__items-item-quantity-add text-secondary">
-                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <svg class="transaction__items-item-quantity-add--icon" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6" />
                               </svg>
                         </a>
@@ -425,13 +427,13 @@
                     </div>
                     <div class="transaction__items-item-quantity d-flex justify-content-center col-4">
                         <a href="#" class="transaction__items-item-quantity-sub text-secondary">
-                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <svg class="transaction__items-item-quantity-sub--icon" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18 12H6" />
                               </svg>
                         </a>
                         <input type="text" class="transaction__items-item-quantity-field mx-1" value="2">
                         <a href="#" class="transaction__items-item-quantity-add text-secondary">
-                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <svg class="transaction__items-item-quantity-add--icon" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6" />
                               </svg>
                         </a>
