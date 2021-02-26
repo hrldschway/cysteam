@@ -84,15 +84,19 @@
                                         @else
                                             <div class="symbol symbol-50 symbol-light-success">
                                                 <div class="symbol-label font-size-h5">
-                                                    {{ strToUpper(substr($inventory->item->name, 0, 3)) }}
+                                                    @if($inventory->item)
+                                                        {{ strToUpper(substr($inventory->item->name, 0, 3)) }}
+                                                    @endif
                                                 </div>
                                             </div>
                                         @endif
                                         <div class="ml-3">
                                             <span class="text-dark-75 line-height-sm d-block pb-2">
-                                                <a href="{{ route('items.show', $inventory->item->id) }}">
-                                                    {{ $inventory->item->name }}
-                                                </a>
+                                                @if($inventory->item)
+                                                    <a href="{{ route('items.show', $inventory->item->id) }}">
+                                                        {{ $inventory->item->name }}
+                                                    </a>
+                                                @endif
                                             </span>
                                         </div>
                                     </div>
