@@ -52,7 +52,7 @@
                                         <td>
                                             <div class="ml-3">
                                                 <span class="line-height-sm d-block pb-2">
-                                                    {{ $truckingItem->price }}
+                                                    @money($truckingItem->price ?? 0, 'PHP')
                                                 </span>
                                             </div>
                                         </td>
