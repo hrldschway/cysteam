@@ -4,7 +4,7 @@ namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
 
-class NewPosController extends Controller
+class SmallPosController extends Controller
 {
     /**
      * Display a listing of the resource.
@@ -13,7 +13,7 @@ class NewPosController extends Controller
      */
     public function index()
     {
-        return view('new_pos.index');
+        return view('small_pos.index');
     }
 
     /**
