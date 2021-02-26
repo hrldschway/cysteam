@@ -12,7 +12,8 @@ class TruckingItem extends Model
     protected $fillable = [
         'trucking_id',
         'item_id',
-        'quantity'
+        'quantity',
+        'price'
     ];
 
     public function trucking()
