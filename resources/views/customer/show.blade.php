@@ -114,11 +114,7 @@
                                     <span class="text-muted"> Credit Limit</span>
                                 </td>
                                 <td>
-                                    @if($customer->credit_limit === false)
-                                        <i class="la la-remove text-danger"></i>
-                                    @else
-                                        {{ $customer->credit_limit }}
-                                    @endif
+                                    @money($customer->credit_limit ?? 0, 'PHP')
                                 </td>
                             </tr>
 

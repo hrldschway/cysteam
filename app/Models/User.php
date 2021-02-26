@@ -483,4 +483,9 @@ class User extends Authenticatable
     {
         return $this->hasMany(Delivery::class);
     }
+
+    public function truckings()
+    {
+        return $this->belongsToMany(Trucking::class, 'agents');
+    }
 }

@@ -24,7 +24,7 @@ class ReportController extends Controller
     {
         $filter = $request->filter;
 
-        $totalCarts = Cart::whereState(CartState::COMPLETED)->whereHas('user')->get();
+        $totalCarts = Cart::whereState(CartState::COMPLETED)->whereHas('user')->filterByDate($filter)->get();
 
         $totalCartsCount = $totalCarts->count();
 
