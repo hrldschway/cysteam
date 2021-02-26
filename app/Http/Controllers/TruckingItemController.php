@@ -35,17 +35,24 @@ class TruckingItemController extends Controller
     public function store(TruckingItemRequest $request, Trucking $trucking)
     {
         $truckingItem = new TruckingItem($request->validated());
-        $truckingItem->save();
+        $truckingItem->price = $truckingItem->item->price;
+        $quantity = $truckingItem->quantity;
+        
+        $item = TruckingItem::where('trucking_id', $truckingItem->trucking_id)->where('item_id', $truckingItem->item_id)->first();
+
+        if (!empty($item)) {
+            $item->quantity += $truckingItem->quantity;
+            $item->save();
+            $truckingItem = $item;
+        } else {
+            $truckingItem->save();
+        }
 
         if ($truckingItem->item->costing_method == CostingMethod::FIFO) {
             $inventories = $truckingItem->item->inventories->sortBy('purchase_date');
         } else {
             $inventories = $truckingItem->item->inventories->sortByDesc('purchase_date');
         }
-
-        $quantity = $truckingItem->quantity;
-
-        $truckingItem->inventories()->detach();
 
         DB::transaction(function () use ($truckingItem, $inventories, $quantity) {
             foreach ($inventories as $inventory) {
