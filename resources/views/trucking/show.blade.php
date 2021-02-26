@@ -88,5 +88,9 @@
             </div>
         </div>
     </div>
-    <!--end::Card-->
+</div>
+<!--end::Card-->
+
+@include('trucking.agent')
+
 @endsection

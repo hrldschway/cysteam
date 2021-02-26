@@ -36,7 +36,7 @@
                 <!--end::Header-->
                 <!--begin::Body-->
                 <div class="card-body pt-2">
-                    <div id="mode_of_payment_chart" style="height: 150px;"></div>
+                    <div id="mode_of_payment_chart" style="height: 180px;"></div>
                 </div>
                 <!--end::Body-->
             </div>
@@ -53,7 +53,7 @@
                 <!--end::Header-->
                 <!--begin::Body-->
                 <div class="card-body pt-2">
-                    <div id="term_chart" style="height: 150px;"></div>
+                    <div id="term_chart" style="height: 180px;"></div>
                 </div>
                 <!--end::Body-->
             </div>
@@ -78,37 +78,31 @@
 @endsection
 
 @push('scripts')
-<script>
-    const chart = new Chartisan({
-        el: '#mode_of_payment_chart',
-        url: "@chart('mode_of_payment_chart')",
-        hooks: new ChartisanHooks()
-            .colors(['#114EEE', '#17E0E8', '#EEB111', '#E81F17'])
-            .datasets([{
-                type: 'pie',
-                radius: ['40%', '80%']
-            }, ])
-            .axis(false)
-            .tooltip()
-    });
+    <script>
+        const chart = new Chartisan({
+            el: '#mode_of_payment_chart',
+            url: "@chart('mode_of_payment_chart')",
+            hooks: new ChartisanHooks()
+                .colors(['#114EEE', '#17E0E8', '#EEB111', '#E81F17'])
+                .datasets([{
+                    type: 'pie',
+                    radius: ['40%', '80%']
+                }, ])
+                .axis(false)
+                .tooltip()
+        });
 
-</script>
-@endpush
-
-@push('scripts')
-<script>
-    const chart2 = new Chartisan({
-        el: '#term_chart',
-        url: "@chart('term_chart')",
-        hooks: new ChartisanHooks()
-            .colors(['#ff0000', '#ffa500', '#dedede', '#ffff00', '#008000', '#0000ff', '#4b0082', '#ee82ee'])
-            .datasets([{
-                type: 'pie',
-                radius: ['40%', '80%']
-            }, ])
-            .axis(false)
-            .tooltip()
-    });
-
-</script>
+        const chart2 = new Chartisan({
+            el: '#term_chart',
+            url: "@chart('term_chart')",
+            hooks: new ChartisanHooks()
+                .colors(['#ff0000', '#ffa500', '#dedede', '#ffff00', '#008000', '#0000ff', '#4b0082', '#ee82ee'])
+                .datasets([{
+                    type: 'pie',
+                    radius: ['40%', '80%']
+                }, ])
+                .axis(false)
+                .tooltip()
+        });
+    </script>
 @endpush

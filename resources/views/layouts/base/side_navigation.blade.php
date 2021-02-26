@@ -41,7 +41,7 @@
                 {{-- POS --}}
 
                 {{-- Inventory --}}
-                <li class="menu-item menu-item-submenu @route(['truckings.*', 'subInventories.*', 'inventories.*', 'items.*']) menu-item-active menu-item-open @endroute"
+                <li class="menu-item menu-item-submenu @route(['truckings.*', 'subInventories.*', 'inventories.*', 'items.*', 'agents.*']) menu-item-active menu-item-open @endroute"
                     aria-haspopup="true" data-menu-toggle="hover">
                     <a href="javascript:;" class="menu-link menu-toggle">
                         <span class="menu-text">Inventory</span>
@@ -104,8 +104,9 @@
                 </li>
                 {{-- Subinventory --}}
                 
+                @if(env("TRUCKING"))
                 {{-- Trucking --}}
-                <li class="menu-item menu-item-submenu @route('truckings.*') menu-item-active @endroute"
+                <li class="menu-item menu-item-submenu @route(['truckings.*', 'agents.*']) menu-item-active @endroute"
                     aria-haspopup="true" data-menu-toggle="hover">
                     <a href="{{ route('truckings.index') }}" class="menu-link menu-toggle">
                         <i class="menu-bullet menu-bullet-line">
@@ -115,6 +116,7 @@
                     </a>
                 </li>
                 {{-- Trucking --}}
+                @endif
 
             </ul>
         </div>
@@ -158,7 +160,7 @@
         {{-- Purchases --}}
         
         {{-- Collection --}}
-        <li class="menu-item menu-item-submenu @route(['collections.*', 'debts.*']) menu-item-active menu-item-open @endroute" aria-haspopup="true" data-menu-toggle="hover">
+        <li class="menu-item menu-item-submenu @route(['collections.*', 'debts.*', 'payments.*']) menu-item-active menu-item-open @endroute" aria-haspopup="true" data-menu-toggle="hover">
             <a href="javascript:;" class="menu-link menu-toggle">
                 <span class="menu-text">Collections</span>
                 <i class="menu-arrow"></i>
@@ -167,7 +169,7 @@
             <div class="menu-submenu ">
                 <i class="menu-arrow"></i>
                 <ul class="menu-subnav">
-                    <li class="menu-item menu-item-submenu @route('collections.index') menu-item-active @endroute" aria-haspopup="true" data-menu-toggle="hover">
+                    <li class="menu-item menu-item-submenu @route('collections.*', 'payments.*') menu-item-active @endroute" aria-haspopup="true" data-menu-toggle="hover">
                         <a href="{{ route('collections.index') }}" class="menu-link menu-toggle">
                             <i class="menu-bullet menu-bullet-line">
                                 <span></span>
@@ -313,6 +315,7 @@
             </div>
         </li>
 
+        @if(env("ACCOUNTING"))
         <li class="menu-item menu-item-submenu @route('chartOfAccounts.*') menu-item-active menu-item-open @endroute"
             aria-haspopup="true" data-menu-toggle="hover">
             <a href="javascript:;" class="menu-link menu-toggle">
@@ -335,6 +338,7 @@
                 </ul>
             </div>
         </li>
+        @endif
 
         {{-- Main Application --}}
 
