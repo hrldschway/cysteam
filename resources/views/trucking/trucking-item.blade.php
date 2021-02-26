@@ -52,14 +52,6 @@
                                             <a href="{{ route('truckingItems.edit', [$trucking->id, $truckingItem->id]) }}" class="btn btn-sm btn-clean btn-icon"> 
                                                 <i class="la la-edit"></i>
                                             </a>
-                                            <form class="d-inline" action="{{ route('truckingItems.destroy', [$trucking->id, $truckingItem->id]) }}" method="post">
-                                                @csrf
-                                                @method('DELETE')
-                                                <button class="btn btn-sm btn-clean btn-icon"
-                                                    type="submit">
-                                                    <i class="la la-trash"></i>
-                                                </button>
-                                            </form>
                                         </td>
                                     </tr>
                                 @endforeach
