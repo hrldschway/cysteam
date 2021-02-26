@@ -10,8 +10,6 @@
 
 @section('content')
 
-{{-- Items table --}}
-<x-items-table :items="$subInventories" :modelName="'SubInventory'" :columns="['name']" />
-{{-- Items table --}}
+    @livewire('sub-inventories.index')
 
 @endsection

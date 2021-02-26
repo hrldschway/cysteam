@@ -1,0 +1,173 @@
+<div class="card card-custom mb-10 mt-5">
+    <div class="card-header flex-wrap">
+        <div class="card-title">
+            <div class="input-group">
+                <input wire:model="search" type="text" class="form-control" placeholder="Search for..."/>
+
+                <div class="input-group-append">
+                    <span class="input-group-text" type="submit">Search</span>
+                </div>
+            </div>
+        </div>
+        <div class="card-toolbar">
+            <a href="{{ route('expenses.create') }}" class="btn btn-primary font-weight-bolder">
+                <i class="icon-xl la la-plus"></i>Create Expense
+            </a>
+        </div>
+    </div>
+
+    <div class="card-header flex-wrap">
+        <div class="card-title">
+            <h3 class="card-label">
+                Expenses
+            </h3>
+        </div>
+        <div class="card-toolbar">
+            <div wire:ignore>
+                <div class="input-group mr-2">
+                    <select wire:model="expenseCategory" name="expenseCategory" id="expenseCategory" class="form-control searchable-select">
+                        <option value="all">All</option>
+                        @foreach($expenseCategories as $expenseCategory)
+                            <option value="{{ $expenseCategory }}">{{ $expenseCategory }}</option>
+                        @endforeach
+                    </select>
+                    <div class="input-group-append">
+                        <span class="input-group-text" type="submit"><i class="la la-filter"></i></span>
+                    </div>
+                </div>
+            </div>
+            <div wire:ignore>
+                <div class="input-group">
+                    <select wire:model="sortBy" name="sort" id="sort" class="form-control searchable-select">
+                        <option value="all">All</option>
+                        <option value="desc">Newest</option>
+                        <option value="asc">Oldest</option>
+                    </select>
+                    <div class="input-group-append">
+                        <span class="input-group-text" type="submit"><i class="la la-filter"></i></span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card-body">
+        <div class="dataTables_wrapper dt-bootstrap4 no-footer">
+            <div class="row">
+                <div class="col-md-12">
+                    <!--begin: Datatable-->
+                    <table class="table table-responsive-md table-separate table-head-custom table-checkable dataTable no-footer dtr-inline">
+                        <thead>
+                            <tr>
+                                <th>User</th>
+                                <th>Expense Category</th>
+                                <th class="text-center">Particulars</th>
+                                <th class="text-center">Payee</th>
+                                <th class="text-center">Amount</th>
+                                <th class="text-center">Date Expense</th>
+                                <th class="text-right"></th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            @foreach($expenses as $expense)
+                                <tr>
+                                    <td>
+                                        <div class="d-flex align-items-center">
+                                            @if($expense->user && (method_exists($expense->user, 'thumbnails') && $expense->user->thumbnails()->isNotEmpty()))
+                                                <img src="{{ $expense->user->thumbnails()->first()->thumbnail_url }}" class="img-thumbnail text-center" style="height: 50px">
+                                            @else
+                                                <div class="symbol symbol-50 symbol-light-success">
+                                                    <div class="symbol-label font-size-h5">
+                                                        {{ strToUpper(substr($expense->user->name, 0, 3)) }}
+                                                    </div>
+                                                </div>
+                                            @endif
+                                            <div class="ml-3">
+                                                <span class="text-dark-75 line-height-sm d-block pb-2">
+                                                    <a href="{{ route('users.show', $expense->user->id) }}">
+                                                        {{ $expense->user->name }}
+                                                    </a>
+                                                </span>
+                                            </div>
+                                        </div>
+                                    </td>
+
+                                    <td class="text-center">
+                                        <span class="text-dark-75 line-height-sm d-block pb-2">
+                                            {{ $expense->expense_category }}
+                                        </span>
+                                    </td>
+
+                                    <td class="text-center">
+                                        <span class="text-dark-75 line-height-sm d-block pb-2">
+                                            {{ $expense->particulars }}
+                                        </span>
+                                    </td>
+
+                                    <td class="text-center">
+                                        <span class="text-dark-75 line-height-sm d-block pb-2">
+                                            {{ $expense->payee }}
+                                        </span>
+                                    </td>
+
+                                    <td class="text-center">
+                                        <span class="text-dark-75 line-height-sm d-block pb-2">
+                                            @money($expense->amount ?? 0, 'PHP')
+                                        </span>
+                                    </td>
+
+                                    <td class="text-center">
+                                        <div class="d-flex align-items-center">
+                                            <div class="ml-3">
+                                                <span class="text-dark-75 line-height-sm d-block pb-2">
+                                                    {{ Carbon\Carbon::parse($expense->date_expense)->format('F j, Y') }}
+                                                </span>
+                                            </div>
+                                        </div>
+                                    </td>
+
+                                    <td class="text-right">
+                                        <div class="d-inline-flex">
+                                            <a href="{{ route('expenses.show', $expense->id) }}" class="btn btn-sm btn-clean btn-icon">
+                                                <i class="la la-eye"></i>
+                                            </a>
+                                            <a href="{{ route('expenses.edit', $expense->id) }}" class="btn btn-sm btn-clean btn-icon">
+                                                <i class="la la-edit"></i>
+                                            </a>
+                                            <form class="d-inline" action="{{ route('expenses.destroy', $expense->id) }}" method="post">
+                                                @csrf
+                                                @method('DELETE')
+                                                <button class="btn btn-sm btn-clean btn-icon" type="submit">
+                                                    <i class="la la-trash"></i>
+                                                </button>
+                                            </form>
+                                        </div>
+                                    </td>
+                                </tr>
+                            @endforeach
+                        </tbody>
+                    </table>
+                    <!--end: Datatable-->
+
+                    @if(method_exists($expenses, 'links'))
+                        <div class="d-flex justify-content-center">
+                            {{ $expenses->links() }}
+                        </div>
+                    @endif
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@push('scripts')
+    <script>
+        $('#expenseCategory').on('change', function (e) {
+            @this.set('expenseCategory', e.target.value);
+        });
+        $('#sort').on('change', function (e) {
+            @this.set('sortBy', e.target.value);
+        });
+    </script>
+@endpush
