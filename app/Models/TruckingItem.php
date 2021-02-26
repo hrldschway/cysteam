@@ -16,6 +16,17 @@ class TruckingItem extends Model
         'price'
     ];
 
+    public function getQuantityAttribute($value)
+    {
+        $whole = (int) $value;
+        $fraction = $value - $whole;
+        if($fraction == '.0') {
+            return $whole;
+        }
+        
+        return $value;
+    }
+
     public function trucking()
     {
         return $this->belongsTo(Trucking::class);
