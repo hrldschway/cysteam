@@ -43,8 +43,8 @@
                 {{-- NEW POS --}}
                 <li class="menu-item menu-item-submenu @route('pos.*') menu-item-active @endroute" aria-haspopup="true"
                     data-menu-toggle="hover">
-                    <a href="{{ route('new_pos.index') }}" class="menu-link">
-                        <span class="menu-text">NEW POS</span>
+                    <a href="{{ route('small_pos.index') }}" class="menu-link">
+                        <span class="menu-text">SMALL POS</span>
                     </a>
                 </li>
                 {{-- POS --}}
