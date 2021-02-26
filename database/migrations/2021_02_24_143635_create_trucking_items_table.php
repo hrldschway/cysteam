@@ -18,6 +18,7 @@ class CreateTruckingItemsTable extends Migration
             $table->unsignedBigInteger('trucking_id');
             $table->unsignedBigInteger('item_id');
             $table->decimal('quantity');
+            $table->decimal('price');
             $table->timestamps();
 
             $table->foreign('trucking_id')->references('id')->on('truckings')->onDelete('cascade');
