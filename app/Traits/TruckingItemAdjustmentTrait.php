@@ -18,11 +18,10 @@ trait TruckingItemAdjustmentTrait {
     public function adjust(TruckingItemRequest $request, $inventories, $truckingItem)
     {
         $totalReturnItemQuantity = $request->quantity;
-
+        
         foreach($inventories as $index => $inventory) {
             if($inventory->pivot->quantity >= $totalReturnItemQuantity) {
                 $inventory->quantity += $totalReturnItemQuantity;
-
                 if($inventory->pivot->quantity - $totalReturnItemQuantity > 0) {
                     $pivotQuantity = $inventory->pivot->quantity - $totalReturnItemQuantity;
                     $truckingItem->quantity = $pivotQuantity;
