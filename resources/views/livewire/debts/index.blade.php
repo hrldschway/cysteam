@@ -118,12 +118,12 @@
                         </tbody>
                     </table>
 
-
-                @if(method_exists($debts, 'links'))
-                    <div class="d-flex justify-content-center">
-                        {{ $debts->links() }}
-                    </div>
-                @endif
+                    @if(method_exists($debts, 'links'))
+                        <div class="d-flex justify-content-center">
+                            {{ $debts->links() }}
+                        </div>
+                    @endif
+                </div>
             </div>
         </div>
     </div>
