@@ -8,7 +8,7 @@
     <div class="row">
         <div class="col-md-8">
             <!--begin::Card-->
-            <div class="card card-custom gutter-b example example-compact">
+            <div class="card">
                 <div class="card-header">
                     <h3> Adjust Trucking Item </h3>
                 </div>
