@@ -401,6 +401,8 @@ $bp-ipad: 64rem;   // 1024
                         height: 35px;
                         width: 35px;
                         border-radius: 5px;
+                        border: 1px solid #bbbbbb;
+                        padding: 2px;
 
                         @media only screen and (max-width: $bp-ipad-pro) {
                             height: 40px;
