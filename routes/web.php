@@ -55,6 +55,7 @@ use App\Http\Controllers\DebtController;
 use App\Http\Controllers\PaymentController;
 use App\Http\Controllers\ChartOfAccountController;
 use App\Http\Controllers\AgentController;
+use App\Http\Controllers\SmallPosController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -713,6 +714,10 @@ Route::group(['middleware' => ['auth']], function () {
         Route::post('truckings/{trucking}/agents', [AgentController::class, 'store'])->name('store');
 
         Route::delete('truckings/{trucking}/agents/{agent}', [AgentController::class, 'destroy'])->name('destroy');
+    });
+    
+    Route::name('small_pos.')->group(function () {
+        Route::get('small_pos', [SmallPosController::class, 'index'])->name('index');
     });
 
     /**
