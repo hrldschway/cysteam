@@ -16,6 +16,11 @@ class SmallPosController extends Controller
         return view('small_pos.index');
     }
 
+    public function kitchen_monitor ()
+    {
+        return view('small_pos.kitchen_monitor');
+    }
+
     /**
      * Show the form for creating a new resource.
      *
