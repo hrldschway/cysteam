@@ -21,7 +21,9 @@ class TruckingItemController extends Controller
      */
     public function create(Trucking $trucking)
     {
-        $items = Item::all('id', 'name');
+        $items = Item::whereHas('inventories', function ($query) {
+                $query->where('quantity', '!=', 0);
+        })->get();
 
         return view('trucking_item.create', compact('trucking', 'items'));
     }
@@ -91,7 +93,7 @@ class TruckingItemController extends Controller
     public function edit(Trucking $trucking, TruckingItem $truckingItem)
     {
         $items = Item::all('id', 'name');
-
+        
         return view('trucking_item.edit', compact('truckingItem', 'trucking', 'items'));
     }
 
@@ -105,7 +107,7 @@ class TruckingItemController extends Controller
     public function update(TruckingItemRequest $request, Trucking $trucking, TruckingItem $truckingItem)
     {
         $this->adjust($request, $truckingItem->inventories, $truckingItem);
-
+        
         return redirect()->route('truckings.show', $trucking->id)->withStatus('Trucking item was updated!');
     }
 
