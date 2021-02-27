@@ -24,9 +24,13 @@ trait TruckingItemAdjustmentTrait {
                 $inventory->quantity += $totalReturnItemQuantity;
                 if($inventory->pivot->quantity - $totalReturnItemQuantity > 0) {
                     $pivotQuantity = $inventory->pivot->quantity - $totalReturnItemQuantity;
-                    $truckingItem->quantity = $pivotQuantity;
+                    if($truckingItem->quantity > $inventory->pivot->quantity) {
+                        $truckingItem->quantity = $truckingItem->quantity - $request->quantity;
+                    } else {
+                        $truckingItem->quantity = $pivotQuantity;
+                    }
                     $truckingItem->save();
-                    $truckingItem->inventories()->updateExistingPivot($inventory->id, ['quantity' => $pivotQuantity]);
+                    $truckingItem->inventories()->wherePivot('quantity', $inventory->pivot->quantity)->updateExistingPivot($inventory->id, ['quantity' => $pivotQuantity]);
                 } else {
                     $truckingItem->quantity = 0;
                     $truckingItem->save();
@@ -41,10 +45,10 @@ trait TruckingItemAdjustmentTrait {
                 $totalReturnItemQuantity -= $inventory->pivot->quantity;
                 if($index === 0) {
                     $inventory->quantity += $inventory->pivot->quantity;
-                    $truckingItem->inventories()->detach($inventory->id);
+                    $truckingItem->inventories()->wherePivot('quantity', $inventory->pivot->quantity)->detach();
                 } else {
                     $inventory->quantity += $totalReturnItemQuantity;
-                    $truckingItem->inventories()->detach($inventory->id);
+                    $truckingItem->inventories()->wherePivot('quantity', $inventory->pivot->quantity)->detach();
                 }
                 $inventory->save();
             }
