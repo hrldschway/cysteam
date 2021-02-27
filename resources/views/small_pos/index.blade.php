@@ -20,48 +20,174 @@
         </div>
         <div class="menu">
             <div class="menu__items d-flex justify-content-start align-items-center">
-                <a href="#" class="menu__items-item text-secondary mr-8 text-nowrap">All Items</a>
-                <a href="#" class="menu__items-item text-secondary mr-8 text-nowrap">Food</a>
-                <a href="#" class="menu__items-item text-secondary mr-8 text-nowrap">Alcohol</a>
-                <a href="#" class="menu__items-item text-secondary mr-8 text-nowrap">Cold Drinks</a>
-                <a href="#" class="menu__items-item text-secondary mr-8 text-nowrap">Appliances</a>
-                <a href="#" class="menu__items-item text-secondary mr-8 text-nowrap">Essentials</a>
-                <a href="#" class="menu__items-item text-secondary mr-8 text-nowrap">Kitchenomics</a>
-                <a href="#" class="menu__items-item text-secondary mr-8 text-nowrap">Hardware</a>
-                <a href="#" class="menu__items-item text-secondary mr-8 text-nowrap">Beverages</a>
-                <a href="#" class="menu__items-item text-secondary mr-8 text-nowrap">Tea</a>
+                <button type="radio" class="menu__items-item text-secondary mr-8 text-nowrap">All Items</button>
+                <button type="radio" class="menu__items-item text-secondary mr-8 text-nowrap">Food</button>
+                <button type="radio" class="menu__items-item text-secondary mr-8 text-nowrap">Alcohol</button>
+                <button type="radio" class="menu__items-item text-secondary mr-8 text-nowrap">Cold Drinks</button>
+                <button type="radio" class="menu__items-item text-secondary mr-8 text-nowrap">Appliances</button>
+                <button type="radio" class="menu__items-item text-secondary mr-8 text-nowrap">Essentials</button>
+                <button type="radio" class="menu__items-item text-secondary mr-8 text-nowrap">Kitchenomics</button>
+                <button type="radio" class="menu__items-item text-secondary mr-8 text-nowrap">Hardware</button>
+                <button type="radio" class="menu__items-item text-secondary mr-8 text-nowrap">Beverages</button>
+                <button type="radio" class="menu__items-item text-secondary mr-8 text-nowrap">Tea</button>
             </div>
         </div>
         <div class="items d-flex justify-content-start align-items-start flex-wrap">
             <a href="#" class="items__item d-flex flex-col justify-content-between">
                 <div class="items__item-info d-flex flex-col justify-content-between">
                     <div class="items__item-info-title d-flex flex-col justify-content-start">
-                        <span class="items__item-info-title--name text-secondary d-inline-block text-truncate">Coca-colaasdasdasdasdasd</span>
-                        <span class="items__item-info-title--desc">350ml</span>
+                        <span class="items__item-info-title--name text-secondary d-inline-block text-truncate">Ice Cream Float</span>
+                        <span class="items__item-info-title--desc">300ml</span>
                     </div>
                 </div>
                 <div class="d-flex justify-content-between">
-                    <span class="items__item-info-price d-flex align-self-end">₱200000.00</span>
-                    <div class="items__item-info-pic d-flex align-self-end">
-                        <img src="{{ asset('/images/logo/coke.jpg') }}" class="h-30 w-30 d-flex align-self-center" alt="">
+                    <span class="items__item-info-price d-flex align-self-end">₱89.00</span>
+                    <img src="{{ asset('/images/logo/float.jfif') }}" class="items__item-info-pic d-flex align-self-end" alt="">
+                </div>
+            </a>
+
+            <a href="#" class="items__item d-flex flex-col justify-content-between">
+                <div class="items__item-info d-flex flex-col justify-content-between">
+                    <div class="items__item-info-title d-flex flex-col justify-content-start">
+                        <span class="items__item-info-title--name text-secondary d-inline-block text-truncate">Lasagna</span>
+                        <span class="items__item-info-title--desc">Half Meal</span>
                     </div>
+                </div>
+                <div class="d-flex justify-content-between">
+                    <span class="items__item-info-price d-flex align-self-end">₱150.00</span>
+                    <img src="{{ asset('/images/logo/lasagna.jpg') }}" class="items__item-info-pic d-flex align-self-end" alt="">
                 </div>
             </a> 
 
             <a href="#" class="items__item d-flex flex-col justify-content-between">
                 <div class="items__item-info d-flex flex-col justify-content-between">
                     <div class="items__item-info-title d-flex flex-col justify-content-start">
-                        <span class="items__item-info-title--name text-secondary d-inline-block text-truncate">Coca-cola</span>
+                        <span class="items__item-info-title--name text-secondary d-inline-block text-truncate">Hot Choco</span>
+                        <span class="items__item-info-title--desc">Couple Choco</span>
+                    </div>
+                </div>
+                <div class="d-flex justify-content-between">
+                    <span class="items__item-info-price d-flex align-self-end">₱240.00</span>
+                    <img src="{{ asset('/images/logo/hot-choco.jfif') }}" class="items__item-info-pic d-flex align-self-end" alt="">
+                </div>
+            </a>
+
+            <a href="#" class="items__item d-flex flex-col justify-content-between">
+                <div class="items__item-info d-flex flex-col justify-content-between">
+                    <div class="items__item-info-title d-flex flex-col justify-content-start">
+                        <span class="items__item-info-title--name text-secondary d-inline-block text-truncate">Milktea</span>
                         <span class="items__item-info-title--desc">350ml</span>
                     </div>
                 </div>
                 <div class="d-flex justify-content-between">
-                    <span class="items__item-info-price d-flex align-self-end">₱175.00</span>
-                    <div class="items__item-info-pic d-flex align-self-end">
-                        <img src="{{ asset('/images/logo/coke.jpg') }}" class="h-35 w-35 d-flex align-self-center" alt="">
+                    <span class="items__item-info-price d-flex align-self-end">₱120.00</span>
+                    <img src="{{ asset('/images/logo/milk-tea.jpeg') }}" class="items__item-info-pic d-flex align-self-end" alt="">
+                </div>
+            </a>
+
+            <a href="#" class="items__item d-flex flex-col justify-content-between">
+                <div class="items__item-info d-flex flex-col justify-content-between">
+                    <div class="items__item-info-title d-flex flex-col justify-content-start">
+                        <span class="items__item-info-title--name text-secondary d-inline-block text-truncate">Fried Chicken</span>
+                        <span class="items__item-info-title--desc">8pcs Bucket</span>
                     </div>
                 </div>
-            </a>  
+                <div class="d-flex justify-content-between">
+                    <span class="items__item-info-price d-flex align-self-end">₱550.00</span>
+                    <img src="{{ asset('/images/logo/fried-chicken.jpg') }}" class="items__item-info-pic d-flex align-self-end" alt="">
+                </div>
+            </a>
+
+            <a href="#" class="items__item d-flex flex-col justify-content-between">
+                <div class="items__item-info d-flex flex-col justify-content-between">
+                    <div class="items__item-info-title d-flex flex-col justify-content-start">
+                        <span class="items__item-info-title--name text-secondary d-inline-block text-truncate">Special Burger</span>
+                        <span class="items__item-info-title--desc">1/4kg</span>
+                    </div>
+                </div>
+                <div class="d-flex justify-content-between">
+                    <span class="items__item-info-price d-flex align-self-end">₱149.00</span>
+                    <img src="{{ asset('/images/logo/burger.jpg') }}" class="items__item-info-pic d-flex align-self-end" alt="">
+                </div>
+            </a>
+
+            <a href="#" class="items__item d-flex flex-col justify-content-between">
+                <div class="items__item-info d-flex flex-col justify-content-between">
+                    <div class="items__item-info-title d-flex flex-col justify-content-start">
+                        <span class="items__item-info-title--name text-secondary d-inline-block text-truncate">French Fries</span>
+                        <span class="items__item-info-title--desc">5grams</span>
+                    </div>
+                </div>
+                <div class="d-flex justify-content-between">
+                    <span class="items__item-info-price d-flex align-self-end">₱75.00</span>
+                    <img src="{{ asset('/images/logo/french-fries.jfif') }}" class="items__item-info-pic d-flex align-self-end" alt="">
+                </div>
+            </a> 
+
+            <a href="#" class="items__item d-flex flex-col justify-content-between">
+                <div class="items__item-info d-flex flex-col justify-content-between">
+                    <div class="items__item-info-title d-flex flex-col justify-content-start">
+                        <span class="items__item-info-title--name text-secondary d-inline-block text-truncate">Pesto Pasta</span>
+                        <span class="items__item-info-title--desc">1 Bowl</span>
+                    </div>
+                </div>
+                <div class="d-flex justify-content-between">
+                    <span class="items__item-info-price d-flex align-self-end">₱119.00</span>
+                    <img src="{{ asset('/images/logo/pesto-pasta.jfif') }}" class="items__item-info-pic d-flex align-self-end" alt="">
+                </div>
+            </a>
+
+            <a href="#" class="items__item d-flex flex-col justify-content-between">
+                <div class="items__item-info d-flex flex-col justify-content-between">
+                    <div class="items__item-info-title d-flex flex-col justify-content-start">
+                        <span class="items__item-info-title--name text-secondary d-inline-block text-truncate">Spaghetti</span>
+                        <span class="items__item-info-title--desc">Tuna Sauce</span>
+                    </div>
+                </div>
+                <div class="d-flex justify-content-between">
+                    <span class="items__item-info-price d-flex align-self-end">₱99.00</span>
+                    <img src="{{ asset('/images/logo/spaghetti.jfif') }}" class="items__item-info-pic d-flex align-self-end" alt="">
+                </div>
+            </a> 
+
+            <a href="#" class="items__item d-flex flex-col justify-content-between">
+                <div class="items__item-info d-flex flex-col justify-content-between">
+                    <div class="items__item-info-title d-flex flex-col justify-content-start">
+                        <span class="items__item-info-title--name text-secondary d-inline-block text-truncate">Crispy Pata</span>
+                        <span class="items__item-info-title--desc">1.5kg</span>
+                    </div>
+                </div>
+                <div class="d-flex justify-content-between">
+                    <span class="items__item-info-price d-flex align-self-end">₱510.00</span>
+                    <img src="{{ asset('/images/logo/crispy-pata.jfif') }}" class="items__item-info-pic d-flex align-self-end" alt="">
+                </div>
+            </a>
+
+            <a href="#" class="items__item d-flex flex-col justify-content-between">
+                <div class="items__item-info d-flex flex-col justify-content-between">
+                    <div class="items__item-info-title d-flex flex-col justify-content-start">
+                        <span class="items__item-info-title--name text-secondary d-inline-block text-truncate">Spare Ribs</span>
+                        <span class="items__item-info-title--desc">3 Cuts</span>
+                    </div>
+                </div>
+                <div class="d-flex justify-content-between">
+                    <span class="items__item-info-price d-flex align-self-end">₱750.00</span>
+                    <img src="{{ asset('/images/logo/spare-ribs.jfif') }}" class="items__item-info-pic d-flex align-self-end" alt="">
+                </div>
+            </a>
+
+            <a href="#" class="items__item d-flex flex-col justify-content-between">
+                <div class="items__item-info d-flex flex-col justify-content-between">
+                    <div class="items__item-info-title d-flex flex-col justify-content-start">
+                        <span class="items__item-info-title--name text-secondary d-inline-block text-truncate">Scrambled Eggs</span>
+                        <span class="items__item-info-title--desc">2pcs Eggs</span>
+                    </div>
+                </div>
+                <div class="d-flex justify-content-between">
+                    <span class="items__item-info-price d-flex align-self-end">₱45.00</span>
+                    <img src="{{ asset('/images/logo/scrambled-egg.jfif') }}" class="items__item-info-pic d-flex align-self-end" alt="">
+                </div>
+            </a>
 
             <a href="#" class="items__item d-flex flex-col justify-content-between">
                 <div class="items__item-info d-flex flex-col justify-content-between">
@@ -72,159 +198,7 @@
                 </div>
                 <div class="d-flex justify-content-between">
                     <span class="items__item-info-price d-flex align-self-end">₱20.00</span>
-                    <div class="items__item-info-pic d-flex align-self-end">
-                        <img src="{{ asset('/images/logo/coke.jpg') }}" class="h-30 w-30 d-flex align-self-center" alt="">
-                    </div>
-                </div>
-            </a> 
-
-            <a href="#" class="items__item d-flex flex-col justify-content-between">
-                <div class="items__item-info d-flex flex-col justify-content-between">
-                    <div class="items__item-info-title d-flex flex-col justify-content-start">
-                        <span class="items__item-info-title--name text-secondary d-inline-block text-truncate">Coca-cola</span>
-                        <span class="items__item-info-title--desc">350ml</span>
-                    </div>
-                </div>
-                <div class="d-flex justify-content-between">
-                    <span class="items__item-info-price d-flex align-self-end">₱20.00</span>
-                    <div class="items__item-info-pic d-flex align-self-end">
-                        <img src="{{ asset('/images/logo/coke.jpg') }}" class="h-30 w-30 d-flex align-self-center" alt="">
-                    </div>
-                </div>
-            </a> 
-
-            <a href="#" class="items__item d-flex flex-col justify-content-between">
-                <div class="items__item-info d-flex flex-col justify-content-between">
-                    <div class="items__item-info-title d-flex flex-col justify-content-start">
-                        <span class="items__item-info-title--name text-secondary d-inline-block text-truncate">Coca-cola</span>
-                        <span class="items__item-info-title--desc">350ml</span>
-                    </div>
-                </div>
-                <div class="d-flex justify-content-between">
-                    <span class="items__item-info-price d-flex align-self-end">₱20.00</span>
-                    <div class="items__item-info-pic d-flex align-self-end">
-                        <img src="{{ asset('/images/logo/coke.jpg') }}" class="h-30 w-30 d-flex align-self-center" alt="">
-                    </div>
-                </div>
-            </a> 
-
-            <a href="#" class="items__item d-flex flex-col justify-content-between">
-                <div class="items__item-info d-flex flex-col justify-content-between">
-                    <div class="items__item-info-title d-flex flex-col justify-content-start">
-                        <span class="items__item-info-title--name text-secondary d-inline-block text-truncate">Coca-cola</span>
-                        <span class="items__item-info-title--desc">350ml</span>
-                    </div>
-                </div>
-                <div class="d-flex justify-content-between">
-                    <span class="items__item-info-price d-flex align-self-end">₱20.00</span>
-                    <div class="items__item-info-pic d-flex align-self-end">
-                        <img src="{{ asset('/images/logo/coke.jpg') }}" class="h-30 w-30 d-flex align-self-center" alt="">
-                    </div>
-                </div>
-            </a> 
-
-            <a href="#" class="items__item d-flex flex-col justify-content-between">
-                <div class="items__item-info d-flex flex-col justify-content-between">
-                    <div class="items__item-info-title d-flex flex-col justify-content-start">
-                        <span class="items__item-info-title--name text-secondary d-inline-block text-truncate">Coca-cola</span>
-                        <span class="items__item-info-title--desc">350ml</span>
-                    </div>
-                </div>
-                <div class="d-flex justify-content-between">
-                    <span class="items__item-info-price d-flex align-self-end">₱20.00</span>
-                    <div class="items__item-info-pic d-flex align-self-end">
-                        <img src="{{ asset('/images/logo/coke.jpg') }}" class="h-30 w-30 d-flex align-self-center" alt="">
-                    </div>
-                </div>
-            </a> 
-
-            <a href="#" class="items__item d-flex flex-col justify-content-between">
-                <div class="items__item-info d-flex flex-col justify-content-between">
-                    <div class="items__item-info-title d-flex flex-col justify-content-start">
-                        <span class="items__item-info-title--name text-secondary d-inline-block text-truncate">Coca-cola</span>
-                        <span class="items__item-info-title--desc">350ml</span>
-                    </div>
-                </div>
-                <div class="d-flex justify-content-between">
-                    <span class="items__item-info-price d-flex align-self-end">₱20.00</span>
-                    <div class="items__item-info-pic d-flex align-self-end">
-                        <img src="{{ asset('/images/logo/coke.jpg') }}" class="h-30 w-30 d-flex align-self-center" alt="">
-                    </div>
-                </div>
-            </a> 
-
-            <a href="#" class="items__item d-flex flex-col justify-content-between">
-                <div class="items__item-info d-flex flex-col justify-content-between">
-                    <div class="items__item-info-title d-flex flex-col justify-content-start">
-                        <span class="items__item-info-title--name text-secondary d-inline-block text-truncate">Coca-cola</span>
-                        <span class="items__item-info-title--desc">350ml</span>
-                    </div>
-                </div>
-                <div class="d-flex justify-content-between">
-                    <span class="items__item-info-price d-flex align-self-end">₱20.00</span>
-                    <div class="items__item-info-pic d-flex align-self-end">
-                        <img src="{{ asset('/images/logo/coke.jpg') }}" class="h-30 w-30 d-flex align-self-center" alt="">
-                    </div>
-                </div>
-            </a> 
-
-            <a href="#" class="items__item d-flex flex-col justify-content-between">
-                <div class="items__item-info d-flex flex-col justify-content-between">
-                    <div class="items__item-info-title d-flex flex-col justify-content-start">
-                        <span class="items__item-info-title--name text-secondary d-inline-block text-truncate">Coca-cola</span>
-                        <span class="items__item-info-title--desc">350ml</span>
-                    </div>
-                </div>
-                <div class="d-flex justify-content-between">
-                    <span class="items__item-info-price d-flex align-self-end">₱20.00</span>
-                    <div class="items__item-info-pic d-flex align-self-end">
-                        <img src="{{ asset('/images/logo/coke.jpg') }}" class="h-30 w-30 d-flex align-self-center" alt="">
-                    </div>
-                </div>
-            </a> 
-
-            <a href="#" class="items__item d-flex flex-col justify-content-between">
-                <div class="items__item-info d-flex flex-col justify-content-between">
-                    <div class="items__item-info-title d-flex flex-col justify-content-start">
-                        <span class="items__item-info-title--name text-secondary d-inline-block text-truncate">Coca-cola</span>
-                        <span class="items__item-info-title--desc">350ml</span>
-                    </div>
-                </div>
-                <div class="d-flex justify-content-between">
-                    <span class="items__item-info-price d-flex align-self-end">₱20.00</span>
-                    <div class="items__item-info-pic d-flex align-self-end">
-                        <img src="{{ asset('/images/logo/coke.jpg') }}" class="h-30 w-30 d-flex align-self-center" alt="">
-                    </div>
-                </div>
-            </a> 
-
-            <a href="#" class="items__item d-flex flex-col justify-content-between">
-                <div class="items__item-info d-flex flex-col justify-content-between">
-                    <div class="items__item-info-title d-flex flex-col justify-content-start">
-                        <span class="items__item-info-title--name text-secondary d-inline-block text-truncate">Coca-cola</span>
-                        <span class="items__item-info-title--desc">350ml</span>
-                    </div>
-                </div>
-                <div class="d-flex justify-content-between">
-                    <span class="items__item-info-price d-flex align-self-end">₱20.00</span>
-                    <div class="items__item-info-pic d-flex align-self-end">
-                        <img src="{{ asset('/images/logo/coke.jpg') }}" class="h-30 w-30 d-flex align-self-center" alt="">
-                    </div>
-                </div>
-            </a> 
-
-            <a href="#" class="items__item d-flex flex-col justify-content-between">
-                <div class="items__item-info d-flex flex-col justify-content-between">
-                    <div class="items__item-info-title d-flex flex-col justify-content-start">
-                        <span class="items__item-info-title--name text-secondary d-inline-block text-truncate">Coca-cola</span>
-                        <span class="items__item-info-title--desc">350ml</span>
-                    </div>
-                </div>
-                <div class="d-flex justify-content-between">
-                    <span class="items__item-info-price d-flex align-self-end">₱20.00</span>
-                    <div class="items__item-info-pic d-flex align-self-end">
-                        <img src="{{ asset('/images/logo/coke.jpg') }}" class="h-30 w-30 d-flex align-self-center" alt="">
-                    </div>
+                    <img src="{{ asset('/images/logo/coke.jpg') }}" class="items__item-info-pic d-flex align-self-end" alt="">
                 </div>
             </a>
             
@@ -237,9 +211,7 @@
                 </div>
                 <div class="d-flex justify-content-between">
                     <span class="items__item-info-price d-flex align-self-end">₱20.00</span>
-                    <div class="items__item-info-pic d-flex align-self-end">
-                        <img src="{{ asset('/images/logo/coke.jpg') }}" class="h-30 w-30 d-flex align-self-center" alt="">
-                    </div>
+                    <img src="{{ asset('/images/logo/coke.jpg') }}" class="items__item-info-pic d-flex align-self-end" alt="">
                 </div>
             </a> 
         </div>
