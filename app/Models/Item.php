@@ -61,7 +61,12 @@ class Item extends Model
         'purchase_price',
         'quantity',
         'cost_of_sales',
-        'gross_profit'
+        'gross_profit',
+        'in_stock',
+        'inventory_value',
+        'retail_value',
+        'potential_profit',
+        'margin'
     ];
 
     /**
@@ -72,6 +77,42 @@ class Item extends Model
     public function getPurchasePriceAttribute()
     {
         return $this->inventories->avg('purchase_price');
+    }
+
+    public function getInStockAttribute()
+    {
+        return $this->inventories->sum('quantity');
+    }
+
+    public function getInventoryValueAttribute()
+    {
+        return $this->in_stock * $this->purchase_price;
+    }
+
+    public function getRetailValueAttribute()
+    {
+        return $this->in_stock * $this->price;
+    }
+
+    public function getPotentialProfitAttribute()
+    {
+        return $this->retail_value - $this->inventory_value;
+    }
+
+    public function getMarginAttribute()
+    {
+        $retailValue = $this->retail_value;
+        $itemCost = 0;
+        foreach ($this->inventories as $inventory) {
+            $itemCost += $inventory->quantity * $this->purchase_price;
+        }
+        $salesLessCost = $retailValue - $itemCost;
+
+        if ($salesLessCost && $retailValue) {
+           return $margin = ($salesLessCost / $retailValue) * 100;
+        } else {
+           return $margin = 0;
+        } 
     }
 
     /**
