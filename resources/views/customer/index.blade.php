@@ -1,6 +1,12 @@
 @extends('layouts.admin')
 
-@section('title', 'Create Customer')
+@section('title', 'Customers')
+
+@section('breadcrumb-items')
+    <li class="breadcrumb-item">
+        <a class="text-primary">Customers</a>
+    </li>
+@endsection
 
 @section('content')
 <div class="row">

@@ -2,6 +2,15 @@
 
 @section('title', 'Show Package')
 
+@section('breadcrumb-items')
+    <li class="breadcrumb-item">
+        <a href="{{ route('packages.index') }}" class="text-muted">Packages</a>
+    </li>
+    <li class="breadcrumb-item">
+        <a class="text-primary">Package Details</a>
+    </li>
+@endsection
+
 @section('content')<!--begin::Card-->
 <div class="card card-custom mb-10">
     <div class="card-header flex-wrap">

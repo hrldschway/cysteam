@@ -2,12 +2,26 @@
 
 @section('title', 'Add Supplier Item')
 
+@section('breadcrumb-items')
+    <li class="breadcrumb-item">
+        <a href="{{ route('suppliers.index') }}" class="text-muted">Suppliers</a>
+    </li>
+    <li class="breadcrumb-item">
+        <a href="{{ route('suppliers.show', $supplier->id) }}" class="text-muted">{{ $supplier->name }}</a>
+    </li>
+    <li class="breadcrumb-item">
+        <a class="text-primary">Create Supplier Item</a>
+    </li>
+@endsection
+
 @section('content')
     <div class="row">
         <div class="col-md-8">
             <div class="card">
                 <div class="card-header">
-                    <h3 class="card-title"> Add Supplier Item </h3>
+                    <div class="card-title">
+                        <h3>Create Supplier Item</h3>
+                    </div>
                 </div>
 
                 <div class="card-body">

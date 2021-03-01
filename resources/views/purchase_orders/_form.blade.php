@@ -126,7 +126,7 @@
     </div>
 </div>
 
-@if($purchaseOrder && $purchaseOrder->state == $purchaseOrderStates['COMPLETED'])
+@if($purchaseOrder && $purchaseOrder->state == App\Enums\PurchaseOrderState::COMPLETED())
     {{-- Is Paid --}}
     <div class="form-group row">
         <div class="col-md-6 offset-md-4">

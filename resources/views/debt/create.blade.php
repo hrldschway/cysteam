@@ -2,6 +2,15 @@
 
 @section('title', 'Add Debt')
 
+@section('breadcrumb-items')
+    <li class="breadcrumb-item">
+        <a href="{{ route('debts.index') }}" class="text-muted">Debts</a>
+    </li>
+    <li class="breadcrumb-item">
+        <a class="text-primary">Create Debt</a>
+    </li>
+@endsection
+
 @section('content')
 <div class="row">
     <div class="col-md-8">

@@ -2,12 +2,21 @@
 
 @section('title', 'Add Brand')
 
+@section('breadcrumb-items')
+    <li class="breadcrumb-item">
+        <a href="{{ route('brands.index') }}" class="text-muted">Brands</a>
+    </li>
+    <li class="breadcrumb-item">
+        <a class="text-primary">Create Brand</a>
+    </li>
+@endsection
+
 @section('content')
 <div class="row">
     <div class="col-md-8">
         <div class="card">
             <div class="card-header">
-                <h3>Add Brand</h3>
+                <h3>Create Brand</h3>
             </div>
 
             <div class="card-body">

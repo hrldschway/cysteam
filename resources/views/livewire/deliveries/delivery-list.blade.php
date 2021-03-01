@@ -1,53 +1,47 @@
 <div class="card card-custom mb-10 mt-5">
     <div class="card-header flex-wrap">
         <div class="card-title">
+            <div class="input-group">
+                <input wire:model="search" type="text" class="form-control" placeholder="Search for..."/>
+
+                <div class="input-group-append">
+                    <span class="input-group-text" type="submit">Search</span>
+                </div>
+            </div>
+        </div>
+        <div class="card-toolbar">
+            <div wire:ignore>
+                <div class="input-group">
+                    <select wire:model="selectedStatus" name="status" id="status" class="form-control searchable-select">
+                        <option value="all">All</option>
+                        <option value="isDelivered">Delivered</option>
+                        <option value="isPending">Pending</option>
+                        <option value="isOverdue">Overdue</option>
+                    </select>
+                    <div class="input-group-append">
+                        <span class="input-group-text" type="submit"><i class="la la-filter"></i></span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card-header flex-wrap">
+        <div class="card-title">
             <h3 class="card-label">
-                Delivery
+                Deliveries
             </h3>
         </div>
         <div class="card-toolbar">
             <!--begin::Button-->
             <a href="{{ route('deliveries.create') }}" class="btn btn-primary font-weight-bolder">
-                <i class="icon-xl la la-plus" text-success mr-5></i> Add New Delivery
+                <i class="icon-xl la la-plus"></i>Create Delivery
             </a>
             <!--end::Button-->
         </div>
     </div>
 
     <div class="card-body">
-        <div class="row justify-content-end">
-            <div class="col-md-6">
-                <div class="input-group">
-                    <input wire:model="searchQuery" type="text" class="form-control" name="searchQuery" value="{{ request()->searchQuery }}" placeholder="Search for..."/>
-
-                    <div class="input-group-append">
-                        <span class="input-group-text" type="submit">Search</span>
-                    </div>
-                </div>
-            </div>
-            <div class="col-md-6">
-                <div wire:ignore>
-                    <div class="input-group">
-                        <select wire:model="selectedStatus" name="status" id="status" class="form-control searchable-select">
-                            <option value="all">All</option>
-                            <option value="isDelivered">Delivered</option>
-                            <option value="isPending">Pending</option>
-                            <option value="isOverdue">Overdue</option>
-                        </select>
-                        <div class="input-group-append">
-                            <span class="input-group-text" type="submit"><i class="la la-filter"></i></span>
-                        </div>
-                    </div>
-                </div>
-            </div>
-            <div class="w-100">
-                <form action="" method="GET">
-                    <div class="form-group">
-                    </div>
-                </form>
-            </div>
-        </div>
-
         <div class="dataTables_wrapper dt-bootstrap4 no-footer">
             <div class="row">
                 <div class="col-md-12">

@@ -2,6 +2,15 @@
 
 @section('title', 'Lots')
 
+@section('breadcrumb-items')
+    <li class="breadcrumb-item">
+        <a href="{{ route('lots.index') }}" class="text-muted">Lots</a>
+    </li>
+    <li class="breadcrumb-item">
+        <a class="text-primary">Expirations</a>
+    </li>
+@endsection
+
 @section('content')
 <div class="card card-custom mb-10">
     <div class="card-header flex-wrap">
@@ -9,6 +18,13 @@
             <h3 class="card-label">
                 Lots
             </h3>
+        </div>
+        <div class="card-toolbar">
+            <!--begin::Button-->
+            <a href="{{ route('lots.create') }}" class="btn btn-primary font-weight-bolder">
+                <i class="icon-xl la la-plus" text-success mr-5></i>Create Lot
+            </a>
+            <!--end::Button-->
         </div>
     </div>
     <div class="card-body">

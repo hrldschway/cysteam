@@ -1,6 +1,12 @@
 @extends('layouts.admin')
 
-@section('title', 'Create Section')
+@section('title', 'Sections')
+
+@section('breadcrumb-items')
+    <li class="breadcrumb-item">
+        <a class="text-primary">Sections</a>
+    </li>
+@endsection
 
 @section('content')
 

@@ -1,12 +1,23 @@
 @extends('layouts.admin')
 
-@section('title', 'Stock Adjustment')
+@section('title', 'Create Stock Adjustment')
+
+@section('breadcrumb-items')
+    <li class="breadcrumb-item">
+        <a href="{{ route('stockAdjustments.index') }}" class="text-muted">Stock Adjustments</a>
+    </li>
+    <li class="breadcrumb-item">
+        <a class="text-primary">Create Stock Adjustment</a>
+    </li>
+@endsection
 
 @section('content')
 <div class="row">
     <div class="col-md-8">
         <div class="card">
-            <div class="card-header">Stock Adjustment</div>
+            <div class="card-header">
+                Create Stock Adjustment
+            </div>
 
             <div class="card-body">
                 <form method="POST" action="{{ route('stockAdjustments.store') }}">

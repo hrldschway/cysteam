@@ -82,7 +82,7 @@ class Inventory extends Model
             })->groupBy('item_id');
     }
 
-    public function scopeRelatedInventoriesOfItem($query, $searchQuery)
+    public function scopeRelatedInventoriesOfItem($query, $searchQuery, $sortBy = 'none')
     {
         return $query->where(function ($query) use ($searchQuery) {
             $query->wherePurchasePrice($searchQuery)
@@ -92,6 +92,10 @@ class Inventory extends Model
                 })->orWhereHas('item', function ($query) use ($searchQuery) {
                     $query->where('name', 'LIKE', '%' . $searchQuery . '%');
                 });
+        })->when($sortBy == 'desc' || $sortBy == 'asc', function($query) use($sortBy) {
+            $query->orderBy('quantity', $sortBy);
+        })->when($sortBy == 'none', function($query) {
+            $query->orderBy('purchase_date', 'desc');
         });
     }
 

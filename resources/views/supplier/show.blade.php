@@ -2,6 +2,15 @@
 
 @section('title', 'Show Supplier')
 
+@section('breadcrumb-items')
+    <li class="breadcrumb-item">
+        <a href="{{ route('suppliers.index') }}" class="text-muted">Suppliers</a>
+    </li>
+    <li class="breadcrumb-item">
+        <a class="text-primary">Supplier Details</a>
+    </li>
+@endsection
+
 @section('content')
 <div class="card card-custom mb-10">
     <div class="card-header flex-wrap">

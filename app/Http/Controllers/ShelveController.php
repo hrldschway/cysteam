@@ -48,7 +48,7 @@ class ShelveController extends Controller
 
         $shelve->save();
 
-        return redirect()->route('shelves.index')->withStatus('Supplier was added!');
+        return redirect()->route('shelves.index')->withStatus('Shelve was added!');
     }
 
     /**

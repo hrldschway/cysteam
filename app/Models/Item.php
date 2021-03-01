@@ -280,12 +280,11 @@ class Item extends Model
                                 // ->orWhere('trade_type', $searchQuery)
                                 ->orWhere('warehouse', $searchQuery);
                                 // ->orWhere('state', $searchQuery);
-                        })->orderBy('purchase_date');
+                        });
         }
 
         return $this->hasMany(Inventory::class)
-            ->where('quantity', '>', 0)
-            ->orderBy('purchase_date');
+            ->where('quantity', '>', 0);
     }
 
     /**

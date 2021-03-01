@@ -2,6 +2,15 @@
 
 @section('title', 'Show Shelve')
 
+@section('breadcrumb-items')
+    <li class="breadcrumb-item">
+        <a href="{{ route('shelves.index') }}" class="text-muted">Shelves</a>
+    </li>
+    <li class="breadcrumb-item">
+        <a class="text-primary">Shelve Details</a>
+    </li>
+@endsection
+
 @section('content')<!--begin::Card-->
 <div class="card card-custom mb-10">
     <div class="card-header flex-wrap">

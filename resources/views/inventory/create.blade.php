@@ -2,12 +2,28 @@
 
 @section('title', 'Add Inventory')
 
+@section('breadcrumb-items')
+    <li class="breadcrumb-item">
+        <a href="{{ route('inventories.index') }}" class="text-muted">Inventories</a>
+    </li>
+    @if(App\Models\Item::whereId(request()->itemId)->exists())
+        <li class="breadcrumb-item">
+            <a href="{{ route('inventories.item', request()->itemId) }}" class="text-muted">
+                {{ App\Models\Item::find(request()->itemId)->name }}
+            </a>
+        </li>
+    @endif
+    <li class="breadcrumb-item">
+        <a class="text-primary">Create Inventory</a>
+    </li>
+@endsection
+
 @section('content')
 <div class="row">
     <div class="col-md-12">
         <div class="card">
             <div class="card-header">
-                <h3>Add Inventory</h3>
+                <h3>Create Inventory</h3>
             </div>
 
             <div class="card-body">
