@@ -25,4 +25,9 @@ class Trucking extends Model
     {
         return $this->belongsToMany(User::class, 'agents');
     }
+
+    public function truckingItems()
+    {
+        return $this->hasMany(TruckingItem::class);
+    }
 }
