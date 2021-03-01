@@ -120,4 +120,9 @@ class Inventory extends Model
     {
         return $this->belongsTo(PurchaseOrderItem::class);
     }
+
+    public function truckingItems()
+    {
+        return $this->belongsToMany(TruckingItem::class)->withPivot('trucking_item_id')->withTimestamps();
+    }
 }
