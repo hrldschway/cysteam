@@ -10,13 +10,6 @@
                 Lots
             </h3>
         </div>
-        <div class="card-toolbar">
-            <!--begin::Button-->
-            <a href="{{ route('lots.create') }}" class="btn btn-primary font-weight-bolder">
-                <i class="icon-xl la la-plus" text-success mr-5></i>New Record
-            </a>
-            <!--end::Button-->
-        </div>
     </div>
     <div class="card-body">
         <div class="dataTables_wrapper dt-bootstrap4 no-footer">
@@ -52,14 +45,7 @@
                                             <td>{{ $lot->expiration_date }}</td>
                                             <td>
                                                 <span class="text-danger line-height-sm d-block">
-                                                    {{-- @if (Carbon\Carbon::parse($lot->expiration_date)->diffInDays(Carbon\Carbon::now()) < 7)
-                                                        Expiration in {{ number_format(Carbon\Carbon::parse($lot->expiration_date)->diffInDays(Carbon\Carbon::now())) }} days
-                                                    @elseif (Carbon\Carbon::parse($lot->expiration_date)->diffInDays(Carbon\Carbon::now()) < 31)
-                                                        Expiration in {{ number_format(Carbon\Carbon::parse($lot->expiration_date)->diffInWeeks(Carbon\Carbon::now())) }} weeks
-                                                    @else
-                                                        Expiration in {{ number_format(Carbon\Carbon::parse($lot->expiration_date)->diffInMonths(Carbon\Carbon::now())) }} months
-                                                    @endif --}}
-                                                    {{ $lot->expiration_date->diffForHumans()  }}
+                                                    {{ Carbon\Carbon::parse($lot->expiration_date)->diffForHumans()  }}
                                                 </span>
                                             </td>
                                             <td>{{ $lot->quantity }}</td>
@@ -81,6 +67,7 @@
             </div>
         </div>
     </div>
-</div
+</div>
+
 
 @endsection
