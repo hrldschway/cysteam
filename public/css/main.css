@@ -1124,12 +1124,18 @@
 .container2 {
   font-family: 'poppins';
   height: 100vh;
+  width: 100% !important;
   background-color: #ffffff;
 }
 
 .kitchen {
-  width: 100%;
   padding: 10px;
+}
+
+.kitchen__header {
+  border-bottom: 1px solid #bbbbbb;
+  padding: 0 0 10px 0;
+  margin-bottom: 20px;
 }
 
 .kitchen__header-logo--name-fine {
@@ -1218,17 +1224,21 @@
 }
 
 .kitchen__cart {
-  width: 100%;
-  height: 100%;
-  padding: 0 10px;
+  height: 86vh;
+  overflow-x: scroll !important;
+}
+
+.kitchen__cart::-webkit-scrollbar {
+  width: 0 !important;
+  height: 0 !important;
 }
 
 .kitchen__cart-item {
   padding: 10px;
-  width: 20%;
-  border: 1px solid #bbbbbb;
-  border-radius: 10px;
-  height: auto;
+  border-right: 1px solid #bbbbbb;
+  border-left: 1px solid #bbbbbb;
+  width: 350px !important;
+  margin-right: 25px;
 }
 
 .kitchen__cart-item-header {
@@ -1249,8 +1259,13 @@
   color: #fc9797;
 }
 
+.kitchen__cart-item-header--done {
+  font-size: 15px;
+  color: #22bb33;
+}
+
 .kitchen__cart-item-items {
-  width: 100%;
+  width: 350px;
   margin-top: 5px;
 }
 
@@ -1271,12 +1286,19 @@
 
 .kitchen__cart-item-items-body {
   width: 90%;
-  height: 200px;
   margin-top: 5px;
+  height: auto;
+  max-height: 90%;
+  overflow-y: scroll !important;
+}
+
+.kitchen__cart-item-items-body::-webkit-scrollbar {
+  width: 0 !important;
+  height: 0 !important;
 }
 
 .kitchen__cart-item-items-body-list {
-  margin-bottom: 5px;
+  margin-bottom: 8px;
 }
 
 .kitchen__cart-item-items-body-list-label--pic {
@@ -1291,6 +1313,7 @@
 
 .kitchen__cart-item-items-body-list-label-labels--name {
   font-size: 15px;
+  max-width: 100px;
 }
 
 .kitchen__cart-item-items-body-list-label-labels--desc {
