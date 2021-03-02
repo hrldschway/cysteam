@@ -1235,8 +1235,8 @@
 
 .kitchen__cart-item {
   padding: 10px;
-  border-right: 1px solid #bbbbbb;
-  border-left: 1px solid #bbbbbb;
+  border: 1px solid #bbbbbb;
+  border-radius: 10px;
   width: 350px !important;
   margin-right: 25px;
 }
