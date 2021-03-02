@@ -74,9 +74,6 @@ class Lot extends Model
      */
     public function scopeSearchLots($query, $searchQuery = '')
     {
-        if(!empty($searchQuery)) {
-            return  $query->whereLotNumber($searchQuery)
-                        ->orWhere('expiration_date', $searchQuery);
-        }
+        return $query->where('lot_number', 'LIKE', '%' . $searchQuery . '%');
     }
 }

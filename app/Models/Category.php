@@ -33,4 +33,8 @@ class Category extends Model
     {
         return $this->getMedia('thumbnails');
     }
+    public function scopeSearchCategories($query, $searchQuery = '')
+    {
+        return $query->where('name', 'LIKE', '%' . $searchQuery . '%');
+    }
 }

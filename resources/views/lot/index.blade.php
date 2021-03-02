@@ -31,7 +31,7 @@
                     <form action="" method="GET">
                         <div class="form-group">
                             <div class="input-group">
-                                <input type="text" class="form-control" name="searchLots" value="{{ request()->get('searchLots') }}" placeholder="Search for..."/>
+                                <input type="text" class="form-control" name="searchLot" value="{{ request()->get('searchLot') }}" placeholder="Search for..."/>
 
                                 <div class="input-group-append">
                                     <button class="btn btn-secondary" type="submit">Search</button>
