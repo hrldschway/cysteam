@@ -16,4 +16,9 @@ class LossesBrokerage extends Model
         'quantity',
         'reason',
     ];
+
+    public function item()
+    {
+        return $this->belongsTo(Item::class);
+    }
 }
