@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers;
 
+use App\Enums\PurchaseOrderState;
+use App\Models\PurchaseOrder;
 use App\Models\Supplier;
 use Illuminate\Http\Request;
 
@@ -15,7 +17,9 @@ class ReceiptEntryController extends Controller
      */
     public function index(Request $request)
     {
-        $suppliers = Supplier::whereHas('purchaseOrders')->suppliers($request->get('searchSupplier'))->paginate(15);
+        $suppliers = Supplier::whereHas('purchaseOrders', function ($query) {
+                            $query->where('state', PurchaseOrderState::IN_PROGRESS);
+                        })->suppliers($request->get('searchSupplier'))->paginate(15);
 
         $suppliers->appends(['searchSupplier' => $request->get('searchSupplier')]);
 
@@ -24,7 +28,7 @@ class ReceiptEntryController extends Controller
 
     public function supplierPurchaseOrder(Request $request, Supplier $supplier)
     {
-        $purchaseOrders = $supplier->purchaseOrders()->searchPurchaseOrders($request->get('searchPurchaseOrder'))->paginate(15);
+        $purchaseOrders = $supplier->purchaseOrders()->where('state', PurchaseOrderState::IN_PROGRESS)->searchPurchaseOrders($request->get('searchPurchaseOrder'))->paginate(15);
 
         $purchaseOrders->appends(['searchPurchaseOrder' => $request->get('searchPurchaseOrder')]);
 
