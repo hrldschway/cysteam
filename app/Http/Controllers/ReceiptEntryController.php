@@ -13,16 +13,20 @@ class ReceiptEntryController extends Controller
      * @param  \Illuminate\Http\Request  $request
      * @return \Illuminate\Http\Response
      */
-    public function index()
+    public function index(Request $request)
     {
-        $suppliers = Supplier::whereHas('purchaseOrders')->get();
+        $suppliers = Supplier::whereHas('purchaseOrders')->suppliers($request->get('searchSupplier'))->paginate(15);
+
+        $suppliers->appends(['searchSupplier' => $request->get('searchSupplier')]);
 
         return view('receipt_entry.index', compact('suppliers'));
     }
 
-    public function supplierPurchaseOrder(Supplier $supplier)
+    public function supplierPurchaseOrder(Request $request, Supplier $supplier)
     {
-        $purchaseOrders = $supplier->purchaseOrders;
+        $purchaseOrders = $supplier->purchaseOrders()->searchPurchaseOrders($request->get('searchPurchaseOrder'))->paginate(15);
+
+        $purchaseOrders->appends(['searchPurchaseOrder' => $request->get('searchPurchaseOrder')]);
 
         return view('receipt_entry.supplier_purchase_order', compact('purchaseOrders'));
     }
