@@ -56,6 +56,7 @@ use App\Http\Controllers\PaymentController;
 use App\Http\Controllers\ChartOfAccountController;
 use App\Http\Controllers\AgentController;
 use App\Http\Controllers\TruckingItemController;
+use App\Http\Controllers\ReceiptEntryController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -726,6 +727,11 @@ Route::group(['middleware' => ['auth']], function () {
 
         Route::delete('truckings/{trucking}/trucking-items/{truckingItem}', [TruckingItemController::class, 'destroy'])->name('destroy');
 
+    });
+
+    Route::name('receiptEntries.')->group(function () {
+        Route::get('receipt-entries', [ReceiptEntryController::class, 'index'])->name('index');
+        Route::get('receipt-entries/suppliers/{supplier}/purchase-orders', [ReceiptEntryController::class, 'supplierPurchaseOrder'])->name('supplierPurchaseOrder');
     });
 
     /**
