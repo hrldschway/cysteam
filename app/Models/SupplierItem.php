@@ -22,7 +22,10 @@ class SupplierItem extends Model
         'item_id'
     ];
 
-
+    protected $attributes = [
+        'discount_rate' => 0
+    ];
+    
     /**
      * Accessor for price attribute.
      *
