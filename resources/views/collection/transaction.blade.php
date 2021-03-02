@@ -2,6 +2,15 @@
 
 @section('title', 'Collection')
 
+@section('breadcrumb-items')
+    <li class="breadcrumb-item">
+        <a href="{{ route('collections.index') }}" class="text-muted">Collections</a>
+    </li>
+    <li class="breadcrumb-item">
+        <a class="text-primary">Transactions</a>
+    </li>
+@endsection
+
 @section('content')
 
 <div class="card card-custom mb-10">

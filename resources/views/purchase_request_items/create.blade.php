@@ -2,10 +2,19 @@
 
 @section('title', 'Add Purchase Request Item')
 
+@section('breadcrumb-items')
+    <li class="breadcrumb-item">
+        <a href="{{ route('purchaseRequests.index') }}" class="text-muted">Purchase Requests</a>
+    </li>
+    <li class="breadcrumb-item">
+        <a href="{{ route('purchaseRequests.show', $purchaseRequest->id) }}" class="text-muted">Purchase Request Details</a>
+    </li>
+    <li class="breadcrumb-item">
+        <a class="text-primary">Create Purchase Request Item</a>
+    </li>
+@endsection
+
 @section('content')
-    <script src="https://code.jquery.com/jquery-3.5.1.min.js" integrity="sha256-9/aliU8dGd2tb6OSsuzixeV4y/faTqgFtohetphbbj0=" crossorigin="anonymous"></script>
-
-
     <div class="row">
         <div class="col-md-8">
             <!--begin::Card-->

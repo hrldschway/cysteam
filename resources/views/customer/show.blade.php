@@ -2,6 +2,15 @@
 
 @section('title', 'Show Customer')
 
+@section('breadcrumb-items')
+    <li class="breadcrumb-item">
+        <a href="{{ route('customers.index') }}" class="text-muted">Customers</a>
+    </li>
+    <li class="breadcrumb-item">
+        <a class="text-primary">Customer Details</a>
+    </li>
+@endsection
+
 @section('content')
 
 <!--begin::Card-->
@@ -114,11 +123,7 @@
                                     <span class="text-muted"> Credit Limit</span>
                                 </td>
                                 <td>
-                                    @if($customer->credit_limit === false)
-                                        <i class="la la-remove text-danger"></i>
-                                    @else
-                                        {{ $customer->credit_limit }}
-                                    @endif
+                                    @money($customer->credit_limit ?? 0, 'PHP')
                                 </td>
                             </tr>
 

@@ -1,13 +1,22 @@
 @extends('layouts.admin')
 
-@section('title', 'Add Section')
+@section('title', 'Create Section')
+
+@section('breadcrumb-items')
+    <li class="breadcrumb-item">
+        <a href="{{ route('sections.show') }}" class="text-muted">Sections</a>
+    </li>
+    <li class="breadcrumb-item">
+        <a class="text-primary">Create Section</a>
+    </li>
+@endsection
 
 @section('content')
     <div class="row">
         <div class="col-md-8">
             <div class="card">
                 <div class="card-header">
-                    <h3>Add Section</h3>
+                    <h3>Create Section</h3>
                 </div>
 
                 <div class="card-body">

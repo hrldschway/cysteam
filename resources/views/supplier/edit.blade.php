@@ -2,6 +2,18 @@
 
 @section('title', 'Edit Manufacturer')
 
+@section('breadcrumb-items')
+    <li class="breadcrumb-item">
+        <a href="{{ route('suppliers.index') }}" class="text-muted">Suppliers</a>
+    </li>
+    <li class="breadcrumb-item">
+        <a href="{{ route('suppliers.show', $supplier->id) }}" class="text-muted">Supplier Details</a>
+    </li>
+    <li class="breadcrumb-item">
+        <a class="text-primary">Edit Supplier</a>
+    </li>
+@endsection
+
 @section('content')
 <div class="container">
     <div class="row">

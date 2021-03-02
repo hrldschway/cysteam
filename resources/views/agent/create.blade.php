@@ -1,19 +1,19 @@
 @extends('layouts.admin')
 
-@section('title', 'Add Supplier Product')
+@section('title', 'Attach Agent')
 
 @section('content')
 <div class="row">
     <div class="col-md-8">
         <div class="card">
             <div class="card-header">
-                <h3>Add Supplier Product</h3>
+                <h3>Attach Agent</h3>
             </div>
 
             <div class="card-body">
-                <form method="POST" action="{{ route('supplier_products.store') }}">
+                <form method="POST" action="{{ route('agents.store', $trucking->id) }}">
                     @csrf
-                    @include('supplier_product._form')
+                    @include('agent._form')
 
                     <div class="form-group row mb-0">
                         <div class="col-md-6 offset-md-4 d-flex justify-content-end">
@@ -22,6 +22,7 @@
                             </button>
                         </div>
                     </div>
+
                 </form>
             </div>
         </div>

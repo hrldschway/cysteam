@@ -2,6 +2,20 @@
 
 @section('title', 'Collect')
 
+@section('breadcrumb-items')
+    <li class="breadcrumb-item">
+        <a href="{{ route('collections.index') }}" class="text-muted">Collections</a>
+    </li>
+    <li class="breadcrumb-item">
+        <a href="{{ route('collections.payments', $collection->id) }}" class="text-muted">
+            Payments
+        </a>
+    </li>
+    <li class="breadcrumb-item">
+        <a class="text-primary">Create Payment</a>
+    </li>
+@endsection
+
 @section('content')
 <div class="row">
     <div class="col-md-8">

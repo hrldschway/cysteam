@@ -2,6 +2,15 @@
 
 @section('title', 'Inventory Valuation')
 
+@section('breadcrumb-items')
+    <li class="breadcrumb-item">
+        <a href="{{ route('inventories.index') }}" class="text-muted">Inventories</a>
+    </li>
+    <li class="breadcrumb-item">
+        <a class="text-primary">Valuations</a>
+    </li>
+@endsection
+
 @section('content')
 <!--begin::Card-->
 <div class="card card-custom mb-10">

@@ -2,12 +2,20 @@
 
 @section('title', 'Show Purchase Request')
 
-@section('content')
+@section('breadcrumb-items')
+    <li class="breadcrumb-item">
+        <a href="{{ route('purchaseRequests.index') }}" class="text-muted">Purchase Requests</a>
+    </li>
+    <li class="breadcrumb-item">
+        <a class="text-primary">Purchase Request Details</a>
+    </li>
+@endsection
 
+@section('content')
 <div class="row">
     <div class="col-lg-12">
 
-        @if($purchaseRequest->state == $purchaseRequestStates['REVIEW'] && (auth()->user()->isSuperAdmin() || auth()->user()->isManager()))
+        @if($purchaseRequest->state == App\Enums\PurchaseRequestState::REVIEW() && (auth()->user()->isSuperAdmin() || auth()->user()->isManager()))
             <a class="btn btn-danger font-weight-bolder m-2 float-right"
                 href="{{ route('purchaseRequests.comment', $purchaseRequest->id) }}">
                 <i class="icon-xl la la-remove"></i> Reject
@@ -22,8 +30,9 @@
             </form>
         @endif
 
-        @if(($purchaseRequest->state == $purchaseRequestStates['IN_PROGRESS'] || $purchaseRequest->state ==
-        $purchaseRequestStates['REJECTED']) && $purchaseRequest->purchaseRequestItems->isNotEmpty())
+        @if(($purchaseRequest->state == App\Enums\PurchaseRequestState::IN_PROGRESS() 
+            || $purchaseRequest->state == App\Enums\PurchaseRequestState::REJECTED()) 
+            && $purchaseRequest->purchaseRequestItems->isNotEmpty())
             <form action="{{ route('purchaseRequests.review', $purchaseRequest->id) }}" method="POST">
                 @csrf
 
@@ -44,7 +53,7 @@
                     </h3>
                 </div>
 
-                @if($purchaseRequest->state != $purchaseRequestStates['APPROVED'])
+                @if($purchaseRequest->state != App\Enums\PurchaseRequestState::APPROVED())
                 <div class="card-toolbar">
                     <!--begin::Button-->
                     <a href="{{ route('purchaseRequests.edit', $purchaseRequest->id) }}"
@@ -192,7 +201,7 @@
                 Purchase Request Item
             </h3>
         </div>
-        @if($purchaseRequest->state == $purchaseRequestStates['IN_PROGRESS'] || $purchaseRequest->state == $purchaseRequestStates['REJECTED'])
+        @if($purchaseRequest->state == App\Enums\PurchaseRequestState::IN_PROGRESS() || $purchaseRequest->state == App\Enums\PurchaseRequestState::REJECTED())
             <div class="card-toolbar">
                 <a href="{{ route('purchaseRequestItems.create', [$purchaseRequest->id]) }}" class="btn btn-primary font-weight-bolder">
                     <i class="icon-xl la la-plus" text-success mr-5></i> Add Item
@@ -335,20 +344,22 @@
                                         </td>
 
                                         <td>
-                                            @if($purchaseRequest->state !== $purchaseRequestStates['APPROVED'])
-                                                <a href="{{ route('purchaseRequestItems.edit', [$purchaseRequest->id, $purchaseRequestItem->id]) }}"
-                                                    class="btn btn-sm btn-clean btn-icon">
-                                                    <i class="la la-edit"></i>
-                                                </a>
+                                            @if($purchaseRequest->state !== App\Enums\PurchaseRequestState::APPROVED())
+                                                <div class="d-inline-flex">
+                                                    <a href="{{ route('purchaseRequestItems.edit', [$purchaseRequest->id, $purchaseRequestItem->id]) }}"
+                                                        class="btn btn-sm btn-clean btn-icon">
+                                                        <i class="la la-edit"></i>
+                                                    </a>
 
-                                                <form class="d-inline" action="{{ route('purchaseRequestItems.destroy', [$purchaseRequest->id, $purchaseRequestItem->id]) }}"
-                                                    method="post">
-                                                    @csrf
-                                                    @method('DELETE')
-                                                    <button class="btn btn-sm btn-clean btn-icon" type="submit">
-                                                        <i class="la la-trash"></i>
-                                                    </button>
-                                                </form>
+                                                    <form class="d-inline" action="{{ route('purchaseRequestItems.destroy', [$purchaseRequest->id, $purchaseRequestItem->id]) }}"
+                                                        method="post">
+                                                        @csrf
+                                                        @method('DELETE')
+                                                        <button class="btn btn-sm btn-clean btn-icon" type="submit">
+                                                            <i class="la la-trash"></i>
+                                                        </button>
+                                                    </form>
+                                                </div>
                                             @endif
                                         </td>
                                     </tr>

@@ -2,12 +2,21 @@
 
 @section('title', 'Add Shelve')
 
+@section('breadcrumb-items')
+    <li class="breadcrumb-item">
+        <a href="{{ route('shelves.index') }}" class="text-muted">Shelves</a>
+    </li>
+    <li class="breadcrumb-item">
+        <a class="text-primary">Create Shelve</a>
+    </li>
+@endsection
+
 @section('content')
 <div class="row">
     <div class="col-md-8">
         <div class="card">
             <div class="card-header">
-                <h3>Add Shelve</h3>
+                <h3>Create Shelve</h3>
             </div>
 
             <div class="card-body">
