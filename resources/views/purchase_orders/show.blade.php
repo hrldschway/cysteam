@@ -16,6 +16,9 @@
 <div class="row">
     <div class="col-md-12">
         <a href="{{ route('purchaseOrders.print', $purchaseOrder) }}" class="btn btn-primary font-weight-bolder m-2 mr-5 float-right"><i class="icon-xl la la-print"></i></a>
+        <a href="{{ route('medias.show', ['purchaseOrders', $purchaseOrder->id]) }}" class="btn btn-white font-weight-bolder no-printme m-2 float-right">
+            Sales Invoice
+        </a>
     </div>
 
     <div class="col-md-12">
@@ -313,13 +316,6 @@
                                                     @csrf
                                                     <button class="btn btn-sm btn-clean btn-icon" type="submit">
                                                         <i class="la la-check"></i>
-                                                    </button>
-                                                </form>
-                                            @elseif($purchaseOrderItem->quantity > ($purchaseOrderItem->inventory ? $purchaseOrderItem->inventory->quantity : 0))
-                                                <form class="d-inline" action="{{ route('purchaseOrderItems.addToInventory', [$purchaseOrder->id, $purchaseOrderItem->id]) }}" method="post">
-                                                    @csrf
-                                                    <button class="btn btn-sm btn-primary" type="submit">
-                                                        <i class="flaticon2-plus-1"></i> To Inventory
                                                     </button>
                                                 </form>
                                             @endif
