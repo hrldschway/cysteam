@@ -61,6 +61,14 @@ class PurchaseOrder extends Model
             });
     }
 
+    public function scopeSearchPurchaseOrders($query, $searchQuery = '')
+    {
+        return  $query->where(function($query) use($searchQuery) {
+                    $query->where('name', 'LIKE', '%' . $searchQuery . '%')
+                    ->orWhere('purchase_order_no', 'LIKE', '%' . $searchQuery . '%');
+                });
+    }
+
     /**
      * Get the purchase order items for the purchase order.
      *
