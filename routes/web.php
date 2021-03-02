@@ -717,7 +717,7 @@ Route::group(['middleware' => ['auth']], function () {
     });
     
     Route::name('small_pos.')->group(function () {
-        Route::get('small_pos', [SmallPosController::class, 'index'])->name('index');
+        Route::get('small-pos', [SmallPosController::class, 'index'])->name('index');
     });
 
     /**
