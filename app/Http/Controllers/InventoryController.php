@@ -24,18 +24,11 @@ class InventoryController extends Controller
     /**
      * Display the list of inventories.
      *
-     * @param  \Illuminate\Http\Request $request
      * @return \Illuminate\Http\Response
      */
-    public function index(Request $request)
+    public function index()
     {
-        $sort = $request->input('sort', 'desc');
-
-        $inventories = Inventory::orderBy('quantity', $sort)->inventoriesGroupByItem($request->get('searchInventory'))->where('quantity', '!=', 0)->paginate(15);
-
-        $inventories->appends(['searchInventory' => $request->get('searchInventory'), 'sort' => $sort]);
-
-        return view('inventory.index', compact('inventories'));
+        return view('inventory.index');
     }
 
     public function item(Request $request, Item $item)

@@ -2,6 +2,18 @@
 
 @section('title', 'Edit Label')
 
+@section('breadcrumb-items')
+    <li class="breadcrumb-item">
+        <a href="{{ route('labels.index') }}" class="text-muted">Labels</a>
+    </li>
+    <li class="breadcrumb-item">
+        <a href="{{ route('labels.show', $label->id) }}" class="text-muted">Label Details</a>
+    </li>
+    <li class="breadcrumb-item">
+        <a class="text-primary">Edit Label</a>
+    </li>
+@endsection
+
 @section('content')
 <div class="container">
     <div class="row">

@@ -36,13 +36,7 @@ class PurchaseOrderController extends Controller
 
         $totalPendingPurchaseOrder = PurchaseOrder::where('state', PurchaseOrderState::IN_PROGRESS())->count();
 
-        $state = ucwords(str_replace('-', ' ', $state));
-
-        $purchaseOrders = PurchaseOrder::purchaseOrders($state, $request->get('searchPurchaseOrder'))->orderByDesc('created_at')->orderBy('state')->paginate(15);
-
-        $purchaseOrders->appends(['searchPurchaseOrder' => $request->get('searchPurchaseOrder')]);
-
-        return view('purchase_orders.index', compact('purchaseOrders', 'state', 'totalDuePurchaseOrder', 'totalPaidPurchaseOrder', 'totalPendingPurchaseOrder', 'deliveryToday'));
+        return view('purchase_orders.index', compact('totalDuePurchaseOrder', 'totalPaidPurchaseOrder', 'totalPendingPurchaseOrder', 'deliveryToday'));
     }
 
     public function edit(PurchaseOrder $purchaseOrder)

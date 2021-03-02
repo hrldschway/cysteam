@@ -101,10 +101,6 @@ class AppServiceProvider extends ServiceProvider
             \App\Charts\TermsChart::class
         ]);
 
-        view()->share('purchaseRequestStates', array_merge(['ALL' => 'All'], collect(PurchaseRequestState::getKeys())->combine(PurchaseRequestState::getValues())->toArray()));
-
-        view()->share('purchaseOrderStates', array_merge(['ALL' => 'All'], collect(PurchaseOrderState::getKeys())->combine(PurchaseOrderState::getValues())->toArray()));
-
         view()->share('stockAdjustmentTransactions', array_merge(['ALL' => 'All'], collect(StockAdjustmentTransaction::getKeys())->combine(StockAdjustmentTransaction::getValues())->toArray()));
 
         view()->share('purchaseOrderItemStates', array_merge(['ALL' => 'All'], collect(PurchaseOrderItemState::getKeys())->combine(PurchaseOrderItemState::getValues())->toArray()));

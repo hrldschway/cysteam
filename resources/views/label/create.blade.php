@@ -2,12 +2,21 @@
 
 @section('title', 'Add Label')
 
+@section('breadcrumb-items')
+    <li class="breadcrumb-item">
+        <a href="{{ route('labels.index') }}" class="text-muted">Labels</a>
+    </li>
+    <li class="breadcrumb-item">
+        <a class="text-primary">Create Label</a>
+    </li>
+@endsection
+
 @section('content')
 <div class="row">
     <div class="col-md-8">
         <div class="card">
             <div class="card-header">
-                <h3>Add Label</h3>
+                <h3>Create Label</h3>
             </div>
 
             <div class="card-body">

@@ -2,6 +2,12 @@
 
 @section('title', 'Create Brand')
 
+@section('breadcrumb-items')
+    <li class="breadcrumb-item">
+        <a class="text-primary">Brands</a>
+    </li>
+@endsection
+
 @section('content')
 
 {{-- Label Items table --}}

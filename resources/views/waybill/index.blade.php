@@ -2,16 +2,14 @@
 
 @section('title', 'Create Waybill')
 
+@section('breadcrumb-items')
+    <li class="breadcrumb-item">
+        <a class="text-primary">Waybills</a>
+    </li>
+@endsection
+
 @section('content')
-
-{{-- Waybills Items Table --}}
-<x-items-table 
-    :items="$waybills" 
-    :modelName="'Waybill'" 
-    :columns="['transaction_number', 'voy_no', 'carrier', 'shipper', 'consignee', 'origin', 'destination']"
-/>
-{{-- Waybills Items Table --}}
-
+    @livewire('waybills.index')
 @endsection
 
 

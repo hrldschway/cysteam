@@ -2,52 +2,60 @@
 
 @section('title', 'Import Customers')
 
+@section('breadcrumb-items')
+    <li class="breadcrumb-item">
+        <a href="{{ route('customers.index') }}" class="text-muted">Customers</a>
+    </li>
+    <li class="breadcrumb-item">
+        <a class="text-primary">Import Customers</a>
+    </li>
+@endsection
+
 @section('content')
+    <div class="row">
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-header">Import Customers</div>
 
-<div class="row">
-    <div class="col-md-8">
-        <div class="card">
-            <div class="card-header">Import Customers</div>
+                <div class="card-body">
+                    <form method="POST" action="{{ route('customers.import') }}" enctype="multipart/form-data">
+                        @csrf
 
-            <div class="card-body">
-                <form method="POST" action="{{ route('customers.import') }}" enctype="multipart/form-data">
-                    @csrf
+                        @foreach($errors->all() as $error)
+                            <div class="text-center">
+                                <div class="alert alert-danger" role="alert">
+                                    {{ $error }}
+                                </div>
+                            </div>
+                        @endforeach
 
-                    @foreach($errors->all() as $error)
-                        <div class="text-center">
-                            <div class="alert alert-danger" role="alert">
-                                {{ $error }}
+                        {{-- Excel file --}}
+                        <div class="form-group row">
+                            <label for="file" class="col-md-4 col-form-label text-md-right">Upload File:</label>
+
+                            <div class="col-md-6">
+                                <input id="file" type="file" class="form-control @error('file') is-invalid @enderror" name="file" placeholder="Import file." required>
+
+                                @error('file')
+                                    <span class="invalid-feedback mr-2" role="alert">
+                                        <strong>{{ $message }}</strong>
+                                    </span>
+                                @enderror
                             </div>
                         </div>
-                    @endforeach
+                        {{-- Excel file --}}
 
-                    {{-- Excel file --}}
-                    <div class="form-group row">
-                        <label for="file" class="col-md-4 col-form-label text-md-right">Upload File:</label>
-
-                        <div class="col-md-6">
-                            <input id="file" type="file" class="form-control @error('file') is-invalid @enderror" name="file" placeholder="Import file." required>
-
-                            @error('file')
-                                <span class="invalid-feedback mr-2" role="alert">
-                                    <strong>{{ $message }}</strong>
-                                </span>
-                            @enderror
+                        <div class="form-group row mb-0">
+                            <div class="col-md-6 offset-md-4 d-flex justify-content-end">
+                                <button type="submit" class="btn btn-primary">
+                                    Import
+                                </button>
+                            </div>
                         </div>
-                    </div>
-                    {{-- Excel file --}}
 
-                    <div class="form-group row mb-0">
-                        <div class="col-md-6 offset-md-4 d-flex justify-content-end">
-                            <button type="submit" class="btn btn-primary">
-                                Import
-                            </button>
-                        </div>
-                    </div>
-
-                </form>
+                    </form>
+                </div>
             </div>
         </div>
     </div>
-</div>
 @endsection

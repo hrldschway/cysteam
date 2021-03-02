@@ -12,7 +12,7 @@
     <div class="">
         <form action="{{ route('pos.searchReference') }}" method="post">
             @csrf
-            <div class="form-group d-lg-block d-sm-none">
+            <div class="form-group d-lg-block d-sm-none d-none">
                 <div class="input-group">
                     <input type="text" class="form-control" name="reference_number" placeholder="Type Reference Number">
                     <div class="input-group-append">

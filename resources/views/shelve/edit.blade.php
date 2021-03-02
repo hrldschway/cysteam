@@ -2,6 +2,18 @@
 
 @section('title', 'Edit Shelve')
 
+@section('breadcrumb-items')
+    <li class="breadcrumb-item">
+        <a href="{{ route('shelves.index') }}" class="text-muted">Shelves</a>
+    </li>
+    <li class="breadcrumb-item">
+        <a href="{{ route('shelves.show', $shelve->id) }}" class="text-muted">Shelve Details</a>
+    </li>
+    <li class="breadcrumb-item">
+        <a class="text-primary">Edit Shelve</a>
+    </li>
+@endsection
+
 @section('content')
 <div class="container">
     <div class="row">

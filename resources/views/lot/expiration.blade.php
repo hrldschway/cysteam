@@ -2,6 +2,15 @@
 
 @section('title', 'Lots')
 
+@section('breadcrumb-items')
+    <li class="breadcrumb-item">
+        <a href="{{ route('lots.index') }}" class="text-muted">Lots</a>
+    </li>
+    <li class="breadcrumb-item">
+        <a class="text-primary">Expirations</a>
+    </li>
+@endsection
+
 @section('content')
 <div class="card card-custom mb-10">
     <div class="card-header flex-wrap">
@@ -13,7 +22,7 @@
         <div class="card-toolbar">
             <!--begin::Button-->
             <a href="{{ route('lots.create') }}" class="btn btn-primary font-weight-bolder">
-                <i class="icon-xl la la-plus" text-success mr-5></i>New Record
+                <i class="icon-xl la la-plus" text-success mr-5></i>Create Lot
             </a>
             <!--end::Button-->
         </div>
@@ -52,14 +61,7 @@
                                             <td>{{ $lot->expiration_date }}</td>
                                             <td>
                                                 <span class="text-danger line-height-sm d-block">
-                                                    {{-- @if (Carbon\Carbon::parse($lot->expiration_date)->diffInDays(Carbon\Carbon::now()) < 7)
-                                                        Expiration in {{ number_format(Carbon\Carbon::parse($lot->expiration_date)->diffInDays(Carbon\Carbon::now())) }} days
-                                                    @elseif (Carbon\Carbon::parse($lot->expiration_date)->diffInDays(Carbon\Carbon::now()) < 31)
-                                                        Expiration in {{ number_format(Carbon\Carbon::parse($lot->expiration_date)->diffInWeeks(Carbon\Carbon::now())) }} weeks
-                                                    @else
-                                                        Expiration in {{ number_format(Carbon\Carbon::parse($lot->expiration_date)->diffInMonths(Carbon\Carbon::now())) }} months
-                                                    @endif --}}
-                                                    {{ $lot->expiration_date->diffForHumans()  }}
+                                                    {{ Carbon\Carbon::parse($lot->expiration_date)->diffForHumans()  }}
                                                 </span>
                                             </td>
                                             <td>{{ $lot->quantity }}</td>
@@ -81,6 +83,7 @@
             </div>
         </div>
     </div>
-</div
+</div>
+
 
 @endsection

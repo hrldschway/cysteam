@@ -2,13 +2,22 @@
 
 @section('title', 'Add Purchase Order')
 
+@section('breadcrumb-items')
+    <li class="breadcrumb-item">
+        <a href="{{ route('purchaseOrders.index') }}" class="text-muted">Purchase Order</a>
+    </li>
+    <li class="breadcrumb-item">
+        <a class="text-primary">Create Purchase Order</a>
+    </li>
+@endsection
+
 @section('content')
     <div class="row">
         <div class="col-md-8">
             <!--begin::Card-->
             <div class="card card-custom gutter-b example example-compact">
                 <div class="card-header">
-                    <h3 class="card-title"> Add Purchase Order </h3>
+                    <h3 class="card-title">Create Purchase Order </h3>
                 </div>
 
                 <div class="card-body">

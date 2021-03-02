@@ -52,11 +52,12 @@ class PurchaseOrder extends Model
     public function scopePurchaseOrders($query, $state = 'All', $searchQuery = '')
     {
         return $query->when(in_array($state, PurchaseOrderState::getValues()), function ($query) use ($state) {
-            $query->whereState($state);
-        })->where(function ($query) use ($searchQuery) {
-            $query->where('name', 'LIKE', '%' . $searchQuery . '%')
-                ->orWhere('description', 'LIKE', '%' . $searchQuery . '%');
-        });
+                $query->whereState($state);
+            })->where(function ($query) use ($searchQuery) {
+                $query->where('name', 'LIKE', '%' . $searchQuery . '%')
+                    ->orWhere('purchase_order_no', 'LIKE', '%' . $searchQuery . '%')
+                    ->orWhere('description', 'LIKE', '%' . $searchQuery . '%');
+            });
     }
 
     /**

@@ -39,7 +39,7 @@
                 {{-- POS --}}
 
                 {{-- Inventory --}}
-                <li class="menu-item menu-item-submenu @route(['truckings.*', 'subInventories.*', 'inventories.*', 'items.*', 'expiredInventories.*', 'agents.*']) menu-item-active menu-item-open @endroute"
+                <li class="menu-item menu-item-submenu @route(['truckings.*', 'subInventories.*', 'inventories.*', 'items.*', 'expiredInventories.*', 'agents.*', 'truckingItems.*']) menu-item-active menu-item-open @endroute"
                     aria-haspopup="true" data-menu-toggle="hover">
                     <a href="javascript:;" class="menu-link menu-toggle">
                         <span class="menu-text">Inventory</span>
@@ -101,23 +101,22 @@
                             </li>
                             {{-- Expired Inventory --}}
 
-                @if(env("TRUCKING"))
-                {{-- Trucking --}}
-                <li class="menu-item menu-item-submenu @route(['truckings.*', 'agents.*']) menu-item-active @endroute"
-                    aria-haspopup="true" data-menu-toggle="hover">
-                    <a href="{{ route('truckings.index') }}" class="menu-link menu-toggle">
-                        <i class="menu-bullet menu-bullet-line">
-                            <span></span>
-                        </i>
-                        <span class="menu-text">Trucking</span>
-                    </a>
-                </li>
-                {{-- Trucking --}}
-                @endif
+                            @if(env("TRUCKING"))
+                            {{-- Trucking --}}
+                            <li class="menu-item menu-item-submenu @route(['truckings.*', 'agents.*', 'truckingItems.*']) menu-item-active @endroute"
+                                aria-haspopup="true" data-menu-toggle="hover">
+                                <a href="{{ route('truckings.index') }}" class="menu-link menu-toggle">
+                                    <i class="menu-bullet menu-bullet-line">
+                                        <span></span>
+                                    </i>
+                                    <span class="menu-text">Trucking</span>
+                                </a>
+                            </li>
+                            {{-- Trucking --}}
+                            @endif
 
             </ul>
         </div>
-        </li>
         {{-- Inventory --}}
 
         {{-- Purchases --}}
@@ -133,7 +132,7 @@
                 <ul class="menu-subnav">
                     <li class="menu-item menu-item-submenu @route(['purchaseRequests.*', 'purchaseRequestItems.*']) menu-item-active @endroute"
                         aria-haspopup="true" data-menu-toggle="hover">
-                        <a href="{{ route('purchaseRequests.index', strtolower(str_replace(' ', '-', $purchaseRequestStates['ALL']))) }}"
+                        <a href="{{ route('purchaseRequests.index') }}"
                             class="menu-link menu-toggle">
                             <i class="menu-bullet menu-bullet-line">
                                 <span></span>
@@ -143,7 +142,7 @@
                     </li>
                     <li class="menu-item menu-item-submenu @route(['purchaseOrders.*', 'purchaseOrderItems.*']) menu-item-active @endroute"
                         aria-haspopup="true" data-menu-toggle="hover">
-                        <a href="{{ route('purchaseOrders.index', strtolower(str_replace(' ', '-', $purchaseOrderStates['ALL']))) }}"
+                        <a href="{{ route('purchaseOrders.index') }}"
                             class="menu-link menu-toggle">
                             <i class="menu-bullet menu-bullet-line">
                                 <span></span>
@@ -297,7 +296,6 @@
                             </li>
                             {{-- Customer --}}
 
-<<<<<<< HEAD
                             {{-- Supplier --}}
                             <li class="menu-item menu-item-submenu @route('suppliers.*') menu-item-active @endroute"
                                 aria-haspopup="true" data-menu-toggle="hover">
@@ -313,38 +311,13 @@
                     </div>
                 </li>
 
+                @if(env("ACCOUNTING"))
                 <li class="menu-item menu-item-submenu @route('chartOfAccounts.*') menu-item-active menu-item-open @endroute"
                     aria-haspopup="true" data-menu-toggle="hover">
                     <a href="javascript:;" class="menu-link menu-toggle">
                         <span class="menu-text">Accounting</span>
                         <i class="menu-arrow"></i>
                     </a>
-=======
-        @if(env("ACCOUNTING"))
-        <li class="menu-item menu-item-submenu @route('chartOfAccounts.*') menu-item-active menu-item-open @endroute"
-            aria-haspopup="true" data-menu-toggle="hover">
-            <a href="javascript:;" class="menu-link menu-toggle">
-                <span class="menu-text">Accounting</span>
-                <i class="menu-arrow"></i>
-            </a>
-
-            <div class="menu-submenu ">
-                <ul class="menu-subnav">
-                    <i class="menu-arrow"></i>
-                    <li class="menu-item menu-item-submenu @route('chartOfAccounts.*') menu-item-active @endroute"
-                        aria-haspopup="true" data-menu-toggle="hover">
-                        <a href="{{ route('chartOfAccounts.index') }}" class="menu-link menu-toggle">
-                            <i class="menu-bullet menu-bullet-line">
-                                <span></span>
-                            </i>
-                            <span class="menu-text">Chart Of Accounts</span>
-                        </a>
-                    </li>
-                </ul>
-            </div>
-        </li>
-        @endif
->>>>>>> develop
 
                     <div class="menu-submenu ">
                         <ul class="menu-subnav">
@@ -361,7 +334,7 @@
                         </ul>
                     </div>
                 </li>
-
+                @endif
                 {{-- Main Application --}}
 
                 {{-- Settings --}}

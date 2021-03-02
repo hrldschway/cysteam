@@ -2,8 +2,18 @@
 
 @section('title', 'Show Waybill')
 
-@section('content')<!--begin::Card-->
+@section('breadcrumb-items')
+    <li class="breadcrumb-item">
+        <a href="{{ route('waybills.index') }}" class="text-muted">Waybills</a>
+    </li>
+    <li class="breadcrumb-item">
+        <a class="text-primary">Waybill Details</a>
+    </li>
+@endsection
 
+@section('content')
+
+<!--begin::Card-->
 <div class="card card-custom mb-10">
     <div class="card-header flex-wrap">
         <div class="card-title">
