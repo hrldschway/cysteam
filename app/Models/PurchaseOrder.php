@@ -5,10 +5,11 @@ namespace App\Models;
 use App\Enums\PurchaseOrderState;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Optix\Media\HasMedia;
 
 class PurchaseOrder extends Model
 {
-    use HasFactory;
+    use HasFactory,HasMedia;
 
     /**
      * Set the fillable columns.
@@ -101,5 +102,34 @@ class PurchaseOrder extends Model
     public function payable()
     {
         return $this->morphOne(Payable::class, 'payable');
+    }
+
+    /**
+     * Register thumbnails media group.
+     *
+     * @return void
+     */
+    public function registerMediaGroups()
+    {
+        $this->addMediaGroup('thumbnails')->performConversions('thumbnail');
+    }
+    /**
+     * Get the images of item.
+     *
+     * @return void
+     */
+    public function images()
+    {
+        return $this->getMedia('images');
+    }
+
+    /**
+     * Get the thumbnails of item.
+     *
+     * @return void
+     */
+    public function thumbnails()
+    {
+        return $this->getMedia('thumbnails');
     }
 }
