@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers;
 
+use App\Enums\TransactionType;
+use App\Models\Item;
 use App\Models\LossesBrokerage;
 use Illuminate\Http\Request;
 
@@ -24,7 +26,10 @@ class LossesBrokerageController extends Controller
      */
     public function create()
     {
-        //
+        $transactionTypes = TransactionType::getValues();
+        $items = Item::all('id', 'name');
+
+        return view('losses_brokerage.create', compact('transactionTypes', 'items'));
     }
 
     /**
