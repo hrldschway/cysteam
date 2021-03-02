@@ -95,6 +95,11 @@ class PurchaseOrderItem extends Model
        return $this->belongsTo(Supplier::class);
     }
 
+    public function expiredInventory()
+    {
+        return $this->hasOne(ExpiredInventory::class);
+    }
+    
     public function getQuantityAttribute($value)
     {
         $whole = (int) $value;

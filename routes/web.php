@@ -53,6 +53,7 @@ use App\Http\Controllers\UserController;
 use App\Http\Controllers\SubInventoryController;
 use App\Http\Controllers\DebtController;
 use App\Http\Controllers\PaymentController;
+use App\Http\Controllers\ExpiredInventoryController;
 use App\Http\Controllers\ChartOfAccountController;
 use App\Http\Controllers\AgentController;
 use App\Http\Controllers\TruckingItemController;
@@ -690,6 +691,11 @@ Route::group(['middleware' => ['auth']], function () {
         Route::post('collections/{collection}/payment', [PaymentController::class, 'store'])->name('store');
     });
 
+    Route::name('expiredInventories.')->group(function () {
+        Route::get('expired-inventories', [ExpiredInventoryController::class, 'index'])->name('index');
+        Route::get('expired-inventories/item/{item}', [ExpiredInventoryController::class, 'item'])->name('item');
+        Route::get('expired-inventories/{expiredInventory}', [ExpiredInventoryController::class, 'show'])->name('show');
+    });
     Route::name('chartOfAccounts.')->group(function () {
         Route::get('chart-of-accounts', [ChartOfAccountController::class, 'index'])->name('index');
         Route::get('chart-of-accounts/tree-view', [ChartOfAccountController::class, 'treeView'])->name('treeView');

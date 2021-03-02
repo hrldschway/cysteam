@@ -79,6 +79,11 @@ class User extends Authenticatable
         return $this->hasMany(Inventory::class);
     }
 
+    public function expiredInventories()
+    {
+        return $this->hasMany(ExpiredInventory::class);
+    }
+
     /**
      * The roles that belong to the user.
      */
