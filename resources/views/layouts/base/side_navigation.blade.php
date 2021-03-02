@@ -124,7 +124,7 @@
         {{-- Inventory --}}
 
         {{-- Purchases --}}
-        <li class="menu-item menu-item-submenu @route(['purchaseRequests.*', 'purchaseOrders.*', 'purchaseRequestItems.*', 'purchaseOrderItems.*', 'receiptEntries.*']) menu-item-active menu-item-open @endroute"
+        <li class="menu-item menu-item-submenu @route(['purchaseRequests.*', 'purchaseOrders.*', 'purchaseRequestItems.*', 'purchaseOrderItems.*']) menu-item-active menu-item-open @endroute"
         aria-haspopup="true" data-menu-toggle="hover">
             <a href="javascript:;" class="menu-link menu-toggle">
                 <span class="menu-text">Purchases</span>
@@ -154,20 +154,19 @@
                             <span class="menu-text">Purchase Order</span>
                         </a>
                     </li>
-                    <li class="menu-item menu-item-submenu @route('receiptEntries.*') menu-item-active @endroute"
-                        aria-haspopup="true" data-menu-toggle="hover">
-                        <a href="{{ route('receiptEntries.index') }}"
-                            class="menu-link menu-toggle">
-                            <i class="menu-bullet menu-bullet-line">
-                                <span></span>
-                            </i>
-                            <span class="menu-text">Receipt Entry</span>
-                        </a>
-                    </li>
                 </ul>
             </div>
         </li>
         {{-- Purchases --}}
+
+        {{-- Receipt Entry --}}
+        <li class="menu-item menu-item-submenu @route('receiptEntries.*') menu-item-active @endroute" aria-haspopup="true"
+            data-menu-toggle="hover">
+            <a href="{{ route('receiptEntries.index') }}" class="menu-link menu-toggle">
+                <span class="menu-text">Receipt Entry</span>
+            </a>
+        </li>
+        {{-- Receipt Entry --}}
         
         {{-- Collection --}}
         <li class="menu-item menu-item-submenu @route(['collections.*', 'debts.*', 'payments.*']) menu-item-active menu-item-open @endroute" aria-haspopup="true" data-menu-toggle="hover">
