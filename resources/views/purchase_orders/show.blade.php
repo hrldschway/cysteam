@@ -16,6 +16,9 @@
 <div class="row">
     <div class="col-md-12">
         <a href="{{ route('purchaseOrders.print', $purchaseOrder) }}" class="btn btn-primary font-weight-bolder m-2 mr-5 float-right"><i class="icon-xl la la-print"></i></a>
+        <a href="{{ route('medias.show', ['purchaseOrders', $purchaseOrder->id]) }}" class="btn btn-white font-weight-bolder no-printme m-2 float-right">
+            Sales Invoice
+        </a>
     </div>
 
     <div class="col-md-12">
