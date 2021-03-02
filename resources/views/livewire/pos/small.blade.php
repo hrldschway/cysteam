@@ -18,7 +18,7 @@
         </div>
         <div class="menu">
             <div class="menu__items d-flex justify-content-start align-items-center">
-                <button value="all" class="menu__items-item text-secondary mr-8 text-nowrap">All</button>
+                <button value="all" class="menu__items-item text-secondary mr-8 text-nowrap">All Items</button>
                 @foreach($sections as $section)
                     <input class="menu__items-item text-secondary mr-8 text-nowrap" type="radio" name="section" value="{{ $section->id }}">
                 @endforeach
@@ -49,13 +49,13 @@
                     </div>
                     <div class="d-flex justify-content-between">
                         <span class="items__item-info-price d-flex align-self-end">@money($item->price ?? 0, 'PHP')</span>
-                        @if($item->thumbnails()->first())
+                        @if($item->thumbnails()->first() && $item->thumbnails()->first()->thumbnail_url)
                             <div class="items__item-info-pic d-flex align-self-end">
-                                <img src="{{ $item->thumbnails()->first()->thumbnail_url }}" class="h-30 w-30 d-flex align-self-center" alt="{{ $item->name }} image.">
+                                <img src="{{ $item->thumbnails()->first()->thumbnail_url }}" class="h-30 w-30 d-flex align-self-center rounded-md" alt="{{ $item->name }} image.">
                             </div>
                         @else
                             <div class="symbol symbol-50 symbol-light-success">
-                                <div class="symbol-label font-size-h5">
+                                <div class="symbol-label font-size-h3">
                                     @if($item)
                                         {{ strToUpper(substr($item->name, 0, 3)) }}
                                     @endif
@@ -87,10 +87,10 @@
                 @foreach($basketItems as $basketItem)
                     <div class="transaction__items-item d-flex align-items-center">
                         <div class="transaction__items-item-label d-flex align-items-center col-4">
-                            @if($basketItem->thumbnails()->first())
-                                <img src="{{ $item->thumbnails()->first()->thumbnail_url }}" class="transaction__items-item-label--pic mr-2" alt="{{ $item->name }} image.">
+                            @if($basketItem->thumbnails()->first() && $basketItem->thumbnails()->first()->thumbnail_url)
+                                <img src="{{ $basketItem->thumbnails()->first()->thumbnail_url }}" class="transaction__items-item-label--pic mr-2" alt="{{ $item->name }} image.">
                             @else
-                                <div class="symbol symbol-50 symbol-light-success">
+                                <div class="symbol symbol-35 symbol-light-success">
                                     <div class="symbol-label font-size-h5 mr-2">
                                         @if($basketItem)
                                             {{ strToUpper(substr($basketItem->name, 0, 3)) }}
