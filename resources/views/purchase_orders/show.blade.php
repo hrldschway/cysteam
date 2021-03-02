@@ -198,7 +198,7 @@
                                             <span class="text-muted"> Created at</span>
                                         </td>
                                         <td>
-                                            {{ $purchaseOrder->created_at }}
+                                            {{ date_format($purchaseOrder->created_at, 'F j, Y H:i:s A')  }}
                                         </td>
                                     </tr>
 
@@ -207,7 +207,7 @@
                                             <span class="text-muted"> Updated at</span>
                                         </td>
                                         <td>
-                                            {{ $purchaseOrder->updated_at }}
+                                            {{ date_format($purchaseOrder->updated_at, 'F j, Y H:i:s A')  }}
                                         </td>
                                     </tr>   
                                 </tbody>
