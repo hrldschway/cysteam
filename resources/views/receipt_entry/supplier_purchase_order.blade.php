@@ -21,13 +21,13 @@
         </div>
     </div>
     <div class="card-body">
-        {{-- @if ($lots->isNotEmpty())
+        @if ($purchaseOrders->isNotEmpty())
             <div class="row justify-content-end">
                 <div class="w-100">
                     <form action="" method="GET">
                         <div class="form-group">
                             <div class="input-group">
-                                <input type="text" class="form-control" name="searchLots" value="{{ request()->get('searchLots') }}" placeholder="Search for..."/>
+                                <input type="text" class="form-control" name="searchPurchaseOrder" value="{{ request()->get('searchPurchaseOrder') }}" placeholder="Search for..."/>
 
                                 <div class="input-group-append">
                                     <button class="btn btn-secondary" type="submit">Search</button>
@@ -37,7 +37,7 @@
                     </form>
                 </div>
             </div>
-        @endif --}}
+        @endif
         <div class="dataTables_wrapper dt-bootstrap4 no-footer">
             <div class="row">
                 <div class="col-md-12">
@@ -90,7 +90,7 @@
                             </tbody>
                         </table>
                         {{-- <div class="d-flex justify-content-center">
-                            {{ $suppliers->links() }}
+                            {{ $purchaseOrders->links() }}
                         </div> --}}
                     @endif
                 </div>
