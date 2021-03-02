@@ -56,6 +56,7 @@ use App\Http\Controllers\PaymentController;
 use App\Http\Controllers\ChartOfAccountController;
 use App\Http\Controllers\AgentController;
 use App\Http\Controllers\TruckingItemController;
+use App\Http\Controllers\LossesBrokerageController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -726,6 +727,13 @@ Route::group(['middleware' => ['auth']], function () {
 
         Route::delete('truckings/{trucking}/trucking-items/{truckingItem}', [TruckingItemController::class, 'destroy'])->name('destroy');
 
+    });
+
+    Route::name('lossesBrokerages.')->group(function () {
+        Route::get('losses-brokerages', [LossesBrokerageController::class, 'index'])->name('index');
+        Route::get('losses-brokerages/create', [LossesBrokerageController::class, 'create'])->name('create');
+
+        Route::post('losses-brokerages', [LossesBrokerageController::class, 'store'])->name('store');
     });
 
     /**
