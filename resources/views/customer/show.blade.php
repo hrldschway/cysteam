@@ -167,7 +167,7 @@
                         @foreach ($carts as $cart)
                         <tr>
                             <td>{{ $cart->reference_number }}</td>
-                            <td>{{ $cart->created_at }}</td>
+                            <td>{{ Carbon\Carbon::parse($cart->created_at)->format('F j, Y') }}</td>
                             <td><a href="{{ route('users.show', $cart->user->id) }}">{{ $cart->user->name }}</a></td>
                             <td>@money($cart->total_sales ?? 0, 'PHP')</td>
                             <td>{{ $cart->payment_type }}</td>

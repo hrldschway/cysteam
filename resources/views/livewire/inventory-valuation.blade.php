@@ -25,100 +25,103 @@
         <div class="dataTables_wrapper dt-bootstrap4 no-footer">
             <div class="row">
                 <div class="col-sm-12">
-                    <!--begin: Datatable-->
-                    <table class="table table-separate table-head-custom table-checkable dataTable no-footer dtr-inline">
-                        <thead>
-                            <tr>
-                                <th>Item</th>
-                                <th>In Stock</th>
-                                <th>Cost</th>
-                                <th>Inventory Value</th>
-                                <th>Retail Value</th>
-                                <th>Potential Profit</th>
-                                <th>Margin</th>
-                                <th></th>
-                            </tr>
-                        </thead>
-
-
-
-                        <tbody>
-                            @foreach($items as $item)
-
-                            @if($item->margin <= 0)
-                                <tr class="table-danger">
-                            @else
+                    @if ($items->isNotEmpty())
+                        <!--begin: Datatable-->
+                        <table class="table table-separate table-head-custom table-checkable dataTable no-footer dtr-inline">
+                            <thead>
                                 <tr>
-                            @endif
-                                    <td>    
-                                        <div class="ml-3">
-                                            <span class="text-dark-75 font-weight-bold line-height-sm d-block pb-2">
-                                                <a href="{{ route('items.show', $item->id) }}">{{ $item->name }}</a>
-                                            </span>
-                                        </div>
-                                    </td>
-
-                                    <td>    
-                                        <div class="ml-3">
-                                            <span class="text-dark-75 font-weight-bold line-height-sm d-block pb-2">
-                                                {{ $item->in_stock }}
-                                            </span>
-                                        </div>
-                                    </td>
-
-                                    <td>
-                                        <div class="ml-3">
-                                            <span class="text-dark-75 font-weight-bold line-height-sm d-block pb-2">
-                                                @money($item->purchase_price, 'PHP')
-                                            </span>
-                                        </div>
-                                    </td>
-
-                                    <td>
-                                        <div class="ml-3">
-                                            <span class="text-dark-75 font-weight-bold line-height-sm d-block pb-2">
-                                                @money($item->inventory_value, 'PHP')
-                                            </span>
-                                        </div>
-                                    </td>
-
-                                    <td>
-                                        <div class="ml-3">
-                                            <span class="text-dark-75 font-weight-bold line-height-sm d-block pb-2">
-                                                @money($item->retail_value, 'PHP')
-                                            </span>
-                                        </div>
-                                    </td>
-
-                                    <td>
-                                        <div class="ml-3">
-                                            <span class="text-dark-75 font-weight-bold line-height-sm d-block pb-2">
-                                                @money($item->potential_profit, 'PHP')
-                                            </span>
-                                        </div>
-                                    </td>
-
-                                    <td>
-                                        <div class="ml-3">
-                                            <span class="text-dark-75 font-weight-bold line-height-sm d-block pb-2">
-
-
-                                                {{ number_format($item->margin, 2) }}%
-                                            </span>
-                                        </div>
-                                    </td>
-
-                                    <td>
-                                        <a href="{{ route('inventories.valuationDetails', $item->id) }}"
-                                            class="btn btn-sm btn-clean btn-icon">
-                                            <i class="la la-eye"></i>
-                                        </a>
-                                    </td>
+                                    <th>Item</th>
+                                    <th>In Stock</th>
+                                    <th>Cost</th>
+                                    <th>Inventory Value</th>
+                                    <th>Retail Value</th>
+                                    <th>Potential Profit</th>
+                                    <th>Margin</th>
+                                    <th></th>
                                 </tr>
-                        </tbody>
-                    @endforeach
-                    </table>
-                    <!--end: Datatable-->
+                            </thead>
+
+
+
+                            <tbody>
+                                @foreach($items as $item)
+
+                                @if($item->margin <= 0)
+                                    <tr class="table-danger">
+                                @else
+                                    <tr>
+                                @endif
+                                        <td>    
+                                            <div class="ml-3">
+                                                <span class="text-dark-75 font-weight-bold line-height-sm d-block pb-2">
+                                                    <a href="{{ route('items.show', $item->id) }}">{{ $item->name }}</a>
+                                                </span>
+                                            </div>
+                                        </td>
+
+                                        <td>    
+                                            <div class="ml-3">
+                                                <span class="text-dark-75 font-weight-bold line-height-sm d-block pb-2">
+                                                    {{ $item->in_stock }}
+                                                </span>
+                                            </div>
+                                        </td>
+
+                                        <td>
+                                            <div class="ml-3">
+                                                <span class="text-dark-75 font-weight-bold line-height-sm d-block pb-2">
+                                                    @money($item->purchase_price, 'PHP')
+                                                </span>
+                                            </div>
+                                        </td>
+
+                                        <td>
+                                            <div class="ml-3">
+                                                <span class="text-dark-75 font-weight-bold line-height-sm d-block pb-2">
+                                                    @money($item->inventory_value, 'PHP')
+                                                </span>
+                                            </div>
+                                        </td>
+
+                                        <td>
+                                            <div class="ml-3">
+                                                <span class="text-dark-75 font-weight-bold line-height-sm d-block pb-2">
+                                                    @money($item->retail_value, 'PHP')
+                                                </span>
+                                            </div>
+                                        </td>
+
+                                        <td>
+                                            <div class="ml-3">
+                                                <span class="text-dark-75 font-weight-bold line-height-sm d-block pb-2">
+                                                    @money($item->potential_profit, 'PHP')
+                                                </span>
+                                            </div>
+                                        </td>
+
+                                        <td>
+                                            <div class="ml-3">
+                                                <span class="text-dark-75 font-weight-bold line-height-sm d-block pb-2">
+
+
+                                                    {{ number_format($item->margin, 2) }}%
+                                                </span>
+                                            </div>
+                                        </td>
+
+                                        <td>
+                                            <a href="{{ route('inventories.valuationDetails', $item->id) }}"
+                                                class="btn btn-sm btn-clean btn-icon">
+                                                <i class="la la-eye"></i>
+                                            </a>
+                                        </td>
+                                    </tr>
+                            </tbody>
+                        @endforeach
+                        </table>
+                        <!--end: Datatable-->
+                    @endif
+                    
                     @if(method_exists($items, 'links'))
                         <div class="d-flex justify-content-center">
                             {{ $items->links() }}

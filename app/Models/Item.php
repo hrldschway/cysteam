@@ -463,8 +463,28 @@ class Item extends Model
         });
     }
 
+    public function expiredInventories($searchQuery = '')
+    {
+        if(!empty($searchQuery)) {
+            return $this->hasMany(ExpiredInventory::class)
+                        ->where(function ($query) use ($searchQuery) {
+                            $query->wherePurchasePrice($searchQuery)
+                                ->orWhere('quantity', $searchQuery)
+                                ->orWhere('warehouse', $searchQuery);
+                        })->orderBy('purchase_date');
+        }
+
+        return $this->hasMany(ExpiredInventory::class)
+            ->orderBy('purchase_date');
+    }
+    
     public function truckingItems()
     {
         return $this->hasMany(TruckingItem::class);
+    }
+
+    public function lossesBrokerages()
+    {
+        return $this->hasMany(LossesBrokerage::class);
     }
 }

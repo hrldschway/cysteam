@@ -79,6 +79,11 @@ class User extends Authenticatable
         return $this->hasMany(Inventory::class);
     }
 
+    public function expiredInventories()
+    {
+        return $this->hasMany(ExpiredInventory::class);
+    }
+
     /**
      * The roles that belong to the user.
      */
@@ -482,5 +487,10 @@ class User extends Authenticatable
     public function truckings()
     {
         return $this->belongsToMany(Trucking::class, 'agents');
+    }
+
+    public function lossesBrokerages()
+    {
+        return $this->hasMany(LossesBrokerage::class);
     }
 }

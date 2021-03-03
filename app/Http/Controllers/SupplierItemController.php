@@ -33,6 +33,9 @@ class SupplierItemController extends Controller
     public function store(SupplierItemRequest $request, Supplier $supplier)
     {
         $supplierItem = new SupplierItem($request->validated());
+        if(!$request->validated()['discount_rate']) {
+            $supplierItem->discount_rate = 0;
+        }
         
         $supplierItem->supplier()->associate($supplier)->save();
 

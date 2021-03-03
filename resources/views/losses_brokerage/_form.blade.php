@@ -1,0 +1,112 @@
+{{-- Date --}}
+<div class="form-group row">
+    <label class="col-md-4 col-form-label text-md-right">Date:</label>
+
+    <div class="col-md-6">
+        <div class="input-group date">
+            <input type="text" class="form-control datepicker" name="date" value="{{ old('date', isset($lossesBrokerage) ? date('m/d/Y', strtotime($lossesBrokerage->date)) : date('m/d/Y')) }}" readonly placeholder="Select date"/>
+            <div class="input-group-append">
+                <span class="input-group-text">
+                    <i class="la la-calendar-check-o"></i>
+                </span>
+            </div>
+            
+            @error('date')
+                <span class="invalid-feedback" role="alert">
+                    <strong>{{ $message }}</strong>
+                </span>
+            @enderror
+        </div>
+    </div>
+</div>
+{{-- Date --}}
+
+{{-- Item --}}
+<div class="form-group row">
+    <label for="item" class="col-md-4 col-form-label text-md-right">Item:</label>
+        <div class="col-md-6">
+            <select name="item_id" class="form-control @error('item_id') is-invalid @enderror" id="item_id" @if(Session::has('fromModelId')) {{ 'disabled' }} @endif>
+                @foreach($items as $item)
+                    <option value="{{ $item->id }}" 
+                        @if((isset($lossesBrokerage) && $lossesBrokerage->item_id == $item->id) 
+                        || (request()->itemId && request()->itemId == $item->id))
+                        selected="selected" 
+                        @endif>
+                        {{ ucwords($item->name) }} @if ($item->brand) - ({{ $item->brand->name ?? "" }}) @endif
+                    </option>
+                @endforeach
+            </select>
+
+            @error('item_id')
+                <span class="invalid-feedback" role="alert">
+                    <strong>{{ $message }}</strong>
+                </span>
+            @enderror
+        </div>
+
+        <a href="{{ route('items.create', ['from' => url()->current()]) }}" class="btn-sm btn-light font-weight-bolder">
+            <i class="icon-xl la la-plus"></i>
+        </a>
+</div>
+{{-- Item --}}
+
+{{-- Transaction Type --}}
+<div class="form-group row">
+    <label for="transaction_type" class="col-md-4 col-form-label text-md-right">Transaction Type:</label>
+
+    <div class="col-md-6">
+        <select name="transaction_type" class="form-control" data-placeholder="Select a transaction type.">
+            @foreach ($transactionTypes as $transactionType)
+                <option value="{{ $transactionType }}" {{ (isset($lossesBrokerage) && $lossesBrokerage->transaction_type == $transactionType ? 'selected' : null) }}>{{ ucwords($transactionType) }}</option>
+            @endforeach
+        </select>
+
+        @error('transaction_type')
+            <span class="invalid-feedback" role="alert">
+                <strong>{{ $message }}</strong>
+            </span>
+         @enderror
+    </div>
+</div>
+{{-- Transaction Type --}}
+
+{{-- Quantity --}}
+<div class="form-group row">
+    <label for="quantity" class="col-md-4 col-form-label text-md-right">Quantity:</label>
+
+    <div class="col-md-6">
+        <input id="quantity" type="text" class="form-control @error('quantity') is-invalid @enderror" name="quantity" value="{{ old('quantity', $lossesBrokerage->quantity ?? null) }}" placeholder="Quantity" required autofocus>
+
+        @error('quantity')
+            <span class="invalid-feedback" role="alert">
+                <strong>{{ $message }}</strong>
+            </span>
+         @enderror
+    </div>
+</div>
+{{-- Quantity --}}
+
+{{-- Reason --}}
+<div class="form-group row">
+    <label for="reason" class="col-md-4 col-form-label text-md-right">Reason:</label>
+
+    <div class="col-md-6">
+    <textarea id="reason" placeholder="Enter reason." class="form-control @error('reason') is-invalid @enderror" rows="3" name="reason" required>{{ old('reason', $lossesBrokerage->reason ?? null) }}</textarea>
+    @error('reason')
+        <span class="invalid-feedback ml-4" role="alert">
+            <strong>{{ $message }}</strong>
+        </span>
+    @enderror
+    </div>
+</div>
+{{-- Reason --}}
+
+<script>
+    $(document).ready(function() {
+        $('#item_id').select2({
+            placeholder: 'Select an item.',
+            width: 'resolve',
+            dropdownAutoWidth: true,
+        });
+    });
+</script>

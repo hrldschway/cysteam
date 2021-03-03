@@ -53,9 +53,12 @@ use App\Http\Controllers\UserController;
 use App\Http\Controllers\SubInventoryController;
 use App\Http\Controllers\DebtController;
 use App\Http\Controllers\PaymentController;
+use App\Http\Controllers\ExpiredInventoryController;
 use App\Http\Controllers\ChartOfAccountController;
 use App\Http\Controllers\AgentController;
 use App\Http\Controllers\TruckingItemController;
+use App\Http\Controllers\LossesBrokerageController;
+use App\Http\Controllers\ReceiptEntryController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -677,7 +680,6 @@ Route::group(['middleware' => ['auth']], function () {
         Route::put('debts/{debt}', [DebtController::class, 'update'])->name('update');
 
         Route::delete('debts/{debt}', [DebtController::class, 'destroy'])->name('destroy');
-
     });
 
     Route::name('payments.')->group(function () {
@@ -689,6 +691,11 @@ Route::group(['middleware' => ['auth']], function () {
         Route::post('collections/{collection}/payment', [PaymentController::class, 'store'])->name('store');
     });
 
+    Route::name('expiredInventories.')->group(function () {
+        Route::get('expired-inventories', [ExpiredInventoryController::class, 'index'])->name('index');
+        Route::get('expired-inventories/item/{item}', [ExpiredInventoryController::class, 'item'])->name('item');
+        Route::get('expired-inventories/{expiredInventory}', [ExpiredInventoryController::class, 'show'])->name('show');
+    });
     Route::name('chartOfAccounts.')->group(function () {
         Route::get('chart-of-accounts', [ChartOfAccountController::class, 'index'])->name('index');
         Route::get('chart-of-accounts/tree-view', [ChartOfAccountController::class, 'treeView'])->name('treeView');
@@ -726,6 +733,19 @@ Route::group(['middleware' => ['auth']], function () {
 
         Route::delete('truckings/{trucking}/trucking-items/{truckingItem}', [TruckingItemController::class, 'destroy'])->name('destroy');
 
+    });
+
+    Route::name('lossesBrokerages.')->group(function () {
+        Route::get('losses-brokerages', [LossesBrokerageController::class, 'index'])->name('index');
+        Route::get('losses-brokerages/create', [LossesBrokerageController::class, 'create'])->name('create');
+        Route::get('losses-brokerages/{lossesBrokerage}', [LossesBrokerageController::class, 'show'])->name('show');
+
+        Route::post('losses-brokerages', [LossesBrokerageController::class, 'store'])->name('store');
+    });
+
+    Route::name('receiptEntries.')->group(function () {
+        Route::get('receipt-entries', [ReceiptEntryController::class, 'index'])->name('index');
+        Route::get('receipt-entries/suppliers/{supplier}/purchase-orders', [ReceiptEntryController::class, 'supplierPurchaseOrder'])->name('supplierPurchaseOrder');
     });
 
     /**
