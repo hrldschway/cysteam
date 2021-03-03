@@ -738,14 +738,9 @@ Route::group(['middleware' => ['auth']], function () {
     Route::name('lossesBrokerages.')->group(function () {
         Route::get('losses-brokerages', [LossesBrokerageController::class, 'index'])->name('index');
         Route::get('losses-brokerages/create', [LossesBrokerageController::class, 'create'])->name('create');
-        Route::get('losses-brokerages/edit/{lossesBrokerage}', [LossesBrokerageController::class, 'edit'])->name('edit');
         Route::get('losses-brokerages/{lossesBrokerage}', [LossesBrokerageController::class, 'show'])->name('show');
 
         Route::post('losses-brokerages', [LossesBrokerageController::class, 'store'])->name('store');
-
-        Route::put('losses-brokerages/{lossesBrokerage}', [LossesBrokerageController::class, 'update'])->name('update');
-        
-        Route::delete('losses-brokerages/{lossesBrokerage}', [LossesBrokerageController::class, 'destroy'])->name('destroy');
     });
 
     Route::name('receiptEntries.')->group(function () {
