@@ -21,4 +21,16 @@ class LossesBrokerage extends Model
     {
         return $this->belongsTo(Item::class);
     }
+
+    public function user()
+    {
+        return $this->belongsTo(User::class);
+    }
+
+    public function scopeSearchLossesBrokerages($query, $searchQuery = '')
+    {
+        return $query->whereHas('item', function ($query) use ($searchQuery) {
+                        $query->where('name', 'LIKE', '%' . $searchQuery . '%');
+                    });
+    }
 }
