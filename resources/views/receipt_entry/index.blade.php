@@ -65,7 +65,7 @@
                                         <td>
                                             <div class="ml-3">
                                                 <span class="text-dark-75 line-height-sm d-block pb-2">
-                                                    {{ $supplier->purchaseOrders->count() }}
+                                                    {{ $supplier->purchaseOrders->where('state', 'In Progress')->count() }}
                                                 </span>
                                             </div>
                                         </td>

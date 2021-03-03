@@ -482,4 +482,9 @@ class Item extends Model
     {
         return $this->hasMany(TruckingItem::class);
     }
+
+    public function lossesBrokerages()
+    {
+        return $this->hasMany(LossesBrokerage::class);
+    }
 }
