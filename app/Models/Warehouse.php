@@ -21,6 +21,11 @@ class Warehouse extends Model
         return $this->hasMany(Inventory::class);
     }
 
+    public function expiredInventories()
+    {
+        return $this->hasMany(ExpiredInventory::class);
+    }
+
     /**
      * Local scope for searching warehouses.
      *

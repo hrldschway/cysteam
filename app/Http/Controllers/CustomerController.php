@@ -89,7 +89,7 @@ class CustomerController extends Controller
      */
     public function show(Request $request, Customer $customer)
     {
-        $carts = $customer->carts($request->get('searchCart'))->paginate(15);
+        $carts = $customer->carts($request->get('searchCart'))->orderBy('created_at', 'desc')->paginate(15);
         
         $carts->appends(['searchCart' => $request->get('searchCart')]);
         

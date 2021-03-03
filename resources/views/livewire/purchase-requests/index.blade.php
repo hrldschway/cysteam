@@ -97,7 +97,7 @@
                                             <div class="d-flex align-items-center">
                                                 <div class="ml-3">
                                                     <span class="text-dark-75 line-height-sm d-block pb-2">
-                                                        {{ date_format($purchaseRequest->created_at, 'Y-m-d')  }}
+                                                        {{ date_format($purchaseRequest->created_at, 'F j, Y')  }}
                                                     </span>
                                                 </div>
                                             </div>
@@ -107,7 +107,7 @@
                                             <div class="d-flex align-items-center">
                                                 <div class="ml-3">
                                                     <span class="text-dark-75 line-height-sm d-block pb-2">
-                                                        {{ date_format($purchaseRequest->updated_at, 'Y-m-d') }}
+                                                        {{ date_format($purchaseRequest->updated_at, 'F j, Y') }}
                                                     </span>
                                                 </div>
                                             </div>
