@@ -19,7 +19,6 @@ class CreateGeneralInventoriesTable extends Migration
             $table->foreignId('item_id');
             $table->morphs('source');
             $table->date('date')->default(date('Y-m-d'));
-            $table->string('transaction_code');
             $table->string('reference_number');
             $table->unsignedBigInteger('debit')->nullable();
             $table->unsignedBigInteger('credit')->nullable();
