@@ -339,7 +339,12 @@
             </div>
         </li>
         @endif
-
+        <li class="menu-item menu-item-submenu @route('lossesBrokerages.*') menu-item-active @endroute" aria-haspopup="true"
+        data-menu-toggle="hover">
+            <a href="{{ route('lossesBrokerages.index') }}" class="menu-link menu-toggle">
+                <span class="menu-text">Losses and Brokerage</span>
+            </a>
+        </li>
         {{-- Main Application --}}
 
         {{-- Settings --}}
