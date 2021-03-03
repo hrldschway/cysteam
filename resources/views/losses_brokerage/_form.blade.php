@@ -55,7 +55,7 @@
     <label for="transaction_type" class="col-md-4 col-form-label text-md-right">Transaction Type:</label>
 
     <div class="col-md-6">
-        <select name="transaction_type" class="form-control searchable-select" data-placeholder="Select a transaction type.">
+        <select name="transaction_type" class="form-control" data-placeholder="Select a transaction type.">
             @foreach ($transactionTypes as $transactionType)
                 <option value="{{ $transactionType }}" {{ (isset($lossesBrokerage) && $lossesBrokerage->transaction_type == $transactionType ? 'selected' : null) }}>{{ ucwords($transactionType) }}</option>
             @endforeach
