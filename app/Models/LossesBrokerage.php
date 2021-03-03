@@ -26,6 +26,11 @@ class LossesBrokerage extends Model
     {
         return $this->belongsTo(User::class);
     }
+    
+     public function generalInventory()
+     {
+         return $this->morphOne(GeneralInventory::class, 'source');
+     }
 
     public function scopeSearchLossesBrokerages($query, $searchQuery = '')
     {
