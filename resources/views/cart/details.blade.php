@@ -243,7 +243,7 @@
                                 <td>{{ $cartItem->quantity }}</td>
                                 <td>{{ $cartItem->price }}</td>
                                 <td>{{ $cartItem->gross_profit }}</td>
-                                <td>{{ $cartItem->created_at }}</td>
+                                <td>{{ date('F j, Y H:i:s A', strtotime($cartItem->created_at)) }}</td>
                                 <td class="text-right">
                                     <a class="btn btn-primary" href="{{ route('cart.adjustment', [$cart->id, $cartItem->id]) }}">Adjustment</a>
                                 </td>
