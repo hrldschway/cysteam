@@ -2,15 +2,19 @@
 
 namespace App\Http\Controllers;
 
+use App\Enums\GeneralInventoryType;
 use App\Enums\TransactionType;
 use App\Http\Requests\LossesBrokerageRequest;
 use App\Models\Item;
 use App\Models\LossesBrokerage;
+use App\Traits\GeneralInventorable;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 
 class LossesBrokerageController extends Controller
 {
+    use GeneralInventorable;
+
     /**
      * Display a listing of the resource.
      *
@@ -54,6 +58,8 @@ class LossesBrokerageController extends Controller
         $lossesBrokerage->user_id = auth()->user()->id;
 
         $lossesBrokerage->save();
+
+        $this->generateGeneralInventory($lossesBrokerage, GeneralInventoryType::CREDIT());
 
         return redirect()->route('lossesBrokerages.index')->withStatus('Losses and Brokerage was added!');
     }

@@ -493,4 +493,9 @@ class User extends Authenticatable
     {
         return $this->hasMany(LossesBrokerage::class);
     }
+
+    public function generalInventories()
+    {
+        return $this->hasMany(GeneralInventory::class);
+    }
 }

@@ -28,6 +28,7 @@ use App\Http\Controllers\CustomerController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\DeliveryController;
 use App\Http\Controllers\ExpenseController;
+use App\Http\Controllers\GeneralInventoryController;
 use App\Http\Controllers\ItemController;
 use App\Http\Controllers\InventoryController;
 use App\Http\Controllers\LabelController;
@@ -187,6 +188,10 @@ Route::group(['middleware' => ['auth']], function () {
         Route::put('sections/{section}', [SectionController::class, 'update'])->name('update');
 
         Route::delete('sections/{section}', [SectionController::class, 'destroy'])->name('destroy');
+    });
+
+    Route::name('generalInventories.')->group(function() {
+        Route::get('general-inventories', [GeneralInventoryController::class, 'index'])->name('index');
     });
 
     /**

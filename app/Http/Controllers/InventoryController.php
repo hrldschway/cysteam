@@ -10,16 +10,18 @@ use App\Models\Item;
 use App\Models\Shelve;
 use App\Models\Waybill;
 use App\Enums\InventoryState;
+use App\Enums\GeneralInventoryType;
 use App\Enums\TradeType;
 use App\Http\Requests\InventoryRequest;
 use App\Models\Warehouse;
 use App\Traits\AttachTrait;
+use App\Traits\GeneralInventorable;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
 
 class InventoryController extends Controller
 {
-    use AttachTrait;
+    use AttachTrait, GeneralInventorable;
 
     /**
      * Display the list of inventories.
@@ -72,6 +74,8 @@ class InventoryController extends Controller
         $inventory = new Inventory($request->validated());
 
         $inventory->user()->associate($request->user())->save();
+
+        $this->generateGeneralInventory($inventory);
 
         if ($request->lot_number && $request->lot_expiration_date) {
 

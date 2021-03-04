@@ -125,4 +125,9 @@ class Inventory extends Model
     {
         return $this->belongsToMany(TruckingItem::class)->withPivot('trucking_item_id')->withTimestamps();
     }
+
+    public function generalInventory()
+    {
+        return $this->morphOne(GeneralInventory::class, 'source');
+    }
 }
