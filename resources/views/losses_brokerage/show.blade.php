@@ -71,6 +71,15 @@
                                     {{ $lossesBrokerage->reason }} 
                                 </td>
                             </tr>
+
+                            <tr>
+                                <td style="width: 25%;">
+                                    <span class="text-muted">Employee</span>
+                                </td>
+                                <td>
+                                    {{ $lossesBrokerage->user->name }} 
+                                </td>
+                            </tr>
                         </tbody>
                     </table>
                     <!--end: Datatable-->
