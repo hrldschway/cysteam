@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Cart;
 use Illuminate\Http\Request;
 
 class SmallPosController extends Controller
@@ -16,9 +17,11 @@ class SmallPosController extends Controller
         return view('small_pos.index');
     }
 
-    public function kitchen_monitor ()
+    public function kitchen_monitor (Request $request)
     {
-        return view('small_pos.kitchen_monitor');
+        $basketItems = $request->basketItems;
+
+        return view('small_pos.kitchen_monitor', compact('basketItems'));
     }
 
     /**
