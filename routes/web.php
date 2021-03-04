@@ -58,6 +58,8 @@ use App\Http\Controllers\ChartOfAccountController;
 use App\Http\Controllers\AgentController;
 use App\Http\Controllers\TruckingItemController;
 use App\Http\Controllers\ReceiptEntryController;
+use App\Http\Controllers\BookingController;
+use App\Http\Controllers\BookingItemController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -738,6 +740,31 @@ Route::group(['middleware' => ['auth']], function () {
     Route::name('receiptEntries.')->group(function () {
         Route::get('receipt-entries', [ReceiptEntryController::class, 'index'])->name('index');
         Route::get('receipt-entries/suppliers/{supplier}/purchase-orders', [ReceiptEntryController::class, 'supplierPurchaseOrder'])->name('supplierPurchaseOrder');
+    });
+
+    Route::name('bookings.')->group(function () {
+        Route::get('bookings', [BookingController::class, 'index'])->name('index');
+        Route::get('bookings/create', [BookingController::class, 'create'])->name('create');
+        Route::get('bookings/edit/{booking}', [BookingController::class, 'edit'])->name('edit');
+        Route::get('bookings/{booking}', [BookingController::class, 'show'])->name('show');
+
+        Route::post('bookings', [BookingController::class, 'store'])->name('store');
+
+        Route::put('bookings/{booking}', [BookingController::class, 'update'])->name('update');
+
+        Route::delete('bookings/{booking}', [BookingController::class, 'destroy'])->name('destroy');
+    });
+
+    Route::name('bookingItems.')->group(function () {
+        Route::get('bookings/{booking}/booking-items/create', [BookingItemController::class, 'create'])->name('create');
+        Route::get('bookings/{booking}/booking-items/edit/{bookingItem}', [BookingItemController::class, 'edit'])->name('edit');
+
+        Route::post('bookings/{booking}/booking-items', [BookingItemController::class, 'store'])->name('store');
+
+        Route::put('bookings/{booking}/booking-items/{bookingItem}', [BookingItemController::class, 'update'])->name('update');
+
+        Route::delete('bookings/{booking}/booking-items/{bookingItem}', [BookingItemController::class, 'destroy'])->name('destroy');
+
     });
 
     /**
