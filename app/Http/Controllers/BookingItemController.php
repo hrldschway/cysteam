@@ -23,29 +23,6 @@ class BookingItemController extends Controller
     }
 
     /**
-     * Store a newly created resource in storage.
-     *
-     * @param  \Illuminate\Http\Request  $request
-     * @return \Illuminate\Http\Response
-     */
-    public function store(BookingItemRequest $request)
-    {
-        $bookingItem = new BookingItem($request->validated());
-        dd($bookingItem);
-    }
-
-    /**
-     * Display the specified resource.
-     *
-     * @param  \App\Models\BookingItem  $bookingItem
-     * @return \Illuminate\Http\Response
-     */
-    public function show(BookingItem $bookingItem)
-    {
-        //
-    }
-
-    /**
      * Show the form for editing the specified resource.
      *
      * @param  \App\Models\BookingItem  $bookingItem
@@ -54,28 +31,5 @@ class BookingItemController extends Controller
     public function edit(Booking $booking, BookingItem $bookingItem)
     {
         return view('booking_item.edit', compact('booking', 'bookingItem'));
-    }
-
-    /**
-     * Update the specified resource in storage.
-     *
-     * @param  \Illuminate\Http\Request  $request
-     * @param  \App\Models\BookingItem  $bookingItem
-     * @return \Illuminate\Http\Response
-     */
-    public function update(Request $request, BookingItem $bookingItem)
-    {
-        //
-    }
-
-    /**
-     * Remove the specified resource from storage.
-     *
-     * @param  \App\Models\BookingItem  $bookingItem
-     * @return \Illuminate\Http\Response
-     */
-    public function destroy(BookingItem $bookingItem)
-    {
-        //
     }
 }
