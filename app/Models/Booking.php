@@ -11,6 +11,16 @@ class Booking extends Model
 
     protected $fillable = ['customer_id'];
 
+    protected $appends = [
+        'total_payment'
+    ];
+
+    
+    public function getTotalPaymentAttribute()
+    {
+        return $this->bookingItems->sum('total_price');
+    }
+
     public function customer()
     {
         return $this->belongsTo(Customer::class);
