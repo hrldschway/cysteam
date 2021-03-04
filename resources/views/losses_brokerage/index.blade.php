@@ -55,6 +55,7 @@
                                     <th>Date</th>
                                     <th>Quantity</th>
                                     <th>Transaction Type</th>
+                                    <th>Employee</th>
                                     <th></th>
                                 </tr>
                             </thead>
@@ -75,23 +76,30 @@
                                         </div>
                                     </td>
                                     <td>
-                                        <div class="ml-3">
+                                        <div class="text-left">
                                             <span class="line-height-sm d-block pb-2">
                                                 {{ Carbon\Carbon::parse($lossesBrokerage->date)->format('F j, Y') }}
                                             </span>
                                         </div>
                                     </td>
                                     <td>
-                                        <div class="ml-3">
+                                        <div class="text-left">
                                             <span class="line-height-sm d-block pb-2">
                                                 {{ $lossesBrokerage->quantity }}
                                             </span>
                                         </div>
                                     </td>
                                     <td>
-                                        <div class="ml-3">
+                                        <div class="text-left">
                                             <span class="line-height-sm d-block pb-2">
                                                 {{ $lossesBrokerage->transaction_type }}
+                                            </span>
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <div class="text-left">
+                                            <span class="line-height-sm d-block pb-2">
+                                                {{ $lossesBrokerage->user->name }}
                                             </span>
                                         </div>
                                     </td>
