@@ -56,7 +56,9 @@ class BookingController extends Controller
      */
     public function show(Booking $booking)
     {
-        return view('booking.show', compact('booking'));
+        $bookingItems = $booking->bookingItems()->paginate(15);
+        
+        return view('booking.show', compact('booking', 'bookingItems'));
     }
 
     /**
