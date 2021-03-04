@@ -4,7 +4,7 @@
             <div class="ml-8 pos__header-logo">
                 <a href="{{ route('dashboard') }}" class="text-secondary pos__header-logo--name">
                     <span class="pos__header-logo--name-fine">
-                        Sprinty<span class="pos__header-logo--name-bold">Digital
+                        sprinty<span class="pos__header-logo--name-bold">digital
                         </span>
                     </span>
                 </a>
@@ -159,8 +159,8 @@
                 </div>
             </div>
             <div class="transaction__btn d-flex flex-col">
-                <a href="#" class="transaction__btn-checkout text-white">CHECKOUT</a>
-                <a href="#" class="transaction__btn-save text-white">SAVE</a>
+                <a wire:click="checkout({{ $item->id }})" class="transaction__btn-checkout text-white">CHECKOUT</a>
+                <a wire:click="save()" class="transaction__btn-save text-white">SAVE</a>
             </div>
         </div>
     </div>
