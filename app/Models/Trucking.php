@@ -34,9 +34,11 @@ class Trucking extends Model
 
     public function getPurchasePriceAttribute()
     {   
+        $purchasePrice = 0;  
+
         foreach ($this->truckingItems as $truckingItem) {
             $item = $truckingItem->item;
-            $purchasePrice = $item->inventories->avg('purchase_price') * $truckingItem->quantity;
+            $purchasePrice += $item->inventories->avg('purchase_price') * $truckingItem->quantity;
         }
 
         return $purchasePrice;
