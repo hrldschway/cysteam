@@ -87,6 +87,20 @@ class Small extends Component
         $this->computeTotal();
     }
 
+    public function checkout()
+    {  
+        $basketItems = Item::find($this->selectedItems);
+        dd($this->selectedItems);
+        return redirect()->route('small_pos.kitchen_monitor', ['selectedItems' => $basketItems]);
+    }
+
+    public function save()
+    {
+        $basketItems = Item::all();
+
+        return redirect()->route('small_pos.kitchen_monitor', compact('basketItems'));
+    }
+
     public function render()
     {
         $selectedSection = $this->section;
