@@ -51,9 +51,9 @@ class BookingItemController extends Controller
      * @param  \App\Models\BookingItem  $bookingItem
      * @return \Illuminate\Http\Response
      */
-    public function edit(BookingItem $bookingItem)
+    public function edit(Booking $booking, BookingItem $bookingItem)
     {
-        //
+        return view('booking_item.edit', compact('booking', 'bookingItem'));
     }
 
     /**
