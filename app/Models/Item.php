@@ -483,6 +483,11 @@ class Item extends Model
         return $this->hasMany(TruckingItem::class);
     }
 
+    public function bookingItems()
+    {
+        return $this->hasMany(BookingItem::class);
+    }
+
     public function lossesBrokerages()
     {
         return $this->hasMany(LossesBrokerage::class);

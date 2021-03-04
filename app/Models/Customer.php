@@ -278,4 +278,9 @@ class Customer extends Model
     {
         return $this->hasMany(Delivery::class);
     }
+
+    public function booking()
+    {
+        return $this->hasMany(Booking::class);
+    }
 }
