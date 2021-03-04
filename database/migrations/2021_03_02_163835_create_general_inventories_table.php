@@ -20,8 +20,8 @@ class CreateGeneralInventoriesTable extends Migration
             $table->morphs('source');
             $table->date('date')->default(date('Y-m-d'));
             $table->string('reference_number');
-            $table->unsignedBigInteger('debit')->nullable();
-            $table->unsignedBigInteger('credit')->nullable();
+            $table->decimal('debit', 16, 2)->nullable();
+            $table->decimal('credit', 16, 2)->nullable();
             $table->timestamps();
         });
     }
