@@ -15,7 +15,7 @@
                         @endforeach
                     </select>
                     <div class="input-group-append">
-                        <span class="input-group-text" type="submit"><i class="la la-filter"></i></span>
+                        <span class="input-group-text" type="submit">User</span>
                     </div>
                 </div>
             </div>
@@ -29,7 +29,7 @@
                         @endforeach
                     </select>
                     <div class="input-group-append">
-                        <span class="input-group-text" type="submit"><i class="la la-filter"></i></span>
+                        <span class="input-group-text" type="submit">Source</span>
                     </div>
                 </div>
             </div>
