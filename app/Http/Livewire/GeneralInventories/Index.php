@@ -29,8 +29,6 @@ class Index extends Component
     
     public function render()
     {
-        // dump($this->startDateRange);
-        // dump($this->endDateRange);
         $users = User::whereHas('generalInventories')->get();
 
         $generalInventorySources = GeneralInventory::select('source_type')->distinct()->get();

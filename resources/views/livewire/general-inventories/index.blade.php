@@ -228,12 +228,6 @@
                 if (!startDate) {
                     @this.set('endDateRange', start.format('YYYY-MM-DD'));
                 }
-                // if (!startDate) {
-                //     window.location = "{{ route(request()->route()->getName(), Route::current()->parameters()) }}" + "?filter=range&start=" + start.format('YYYY-MM-DD') + "&end=" + start.format('YYYY-MM-DD');
-                // } else {
-                //     window.location = "{{ route(request()->route()->getName(), Route::current()->parameters()) }}" + "?filter=range&start=" + startDate.format('YYYY-MM-DD') + "&end=" + endDate.format('YYYY-MM-DD');
-                // }
-
             });
 
         })
