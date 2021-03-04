@@ -12,6 +12,67 @@
 @endsection
 
 @section('content')
+<div class="row">
+    {{-- Total Total Trucking Items --}}
+    <div class="col-xl-3">
+        <div class="card card-custom bgi-no-repeat gutter-b"
+            style="background-position: right top; background-size: 30% auto; background-image: url({{ asset('metronic/media/svg/shapes/abstract-1.svg')  }})">
+            <div class="card-body">
+                <span
+                    class="card-title font-weight-bolder text-dark-75 font-size-h3 mb-0 mt-0 d-block">{{ $trucking->total_trucking_items }}</span>
+                <span class="font-weight-bold text-muted  font-size-sm">
+                    Total Trucking Items
+                </span>
+            </div>
+        </div>
+    </div>
+    {{-- Total Total Trucking Items --}}
+    {{-- Total Value of Items --}}
+    <div class="col-xl-3">
+        <div class="card card-custom bgi-no-repeat gutter-b"
+            style="background-position: right top; background-size: 30% auto; background-image: url({{ asset('metronic/media/svg/shapes/abstract-1.svg')  }})">
+            <div class="card-body">
+                <span
+                    class="card-title font-weight-bolder text-dark-75 font-size-h3 mb-0 mt-0 d-block">@money($trucking->value_of_items
+                    ?? 0, 'PHP')</span>
+                <span class="font-weight-bold text-muted  font-size-sm">
+                    Total Trucking Items Value
+                </span>
+            </div>
+        </div>
+    </div>
+    {{-- Total Value of Items --}}
+    {{-- Total Trucking Items --}}
+    <div class="col-xl-3">
+        <div class="card card-custom bgi-no-repeat gutter-b"
+            style="background-position: right top; background-size: 30% auto; background-image: url({{ asset('metronic/media/svg/shapes/abstract-1.svg')  }})">
+            <div class="card-body">
+                <span
+                    class="card-title font-weight-bolder text-dark-75 font-size-h3 mb-0 mt-0 d-block">@money($trucking->purchase_price
+                    ?? 0, 'PHP')</span>
+                <span class="font-weight-bold text-muted  font-size-sm">
+                    Total Cost of Trucking
+                </span>
+            </div>
+        </div>
+    </div>
+    {{-- Total Trucking Items --}}
+    {{-- Potential Profit --}}
+    <div class="col-xl-3">
+        <div class="card card-custom bgi-no-repeat gutter-b"
+            style="background-position: right top; background-size: 30% auto; background-image: url({{ asset('metronic/media/svg/shapes/abstract-1.svg')  }})">
+            <div class="card-body">
+                <span
+                    class="card-title font-weight-bolder text-dark-75 font-size-h3 mb-0 mt-0 d-block">@money($trucking->potential_profit
+                    ?? 0, 'PHP')</span>
+                <span class="font-weight-bold text-muted  font-size-sm">
+                    Potential Profit
+                </span>
+            </div>
+        </div>
+    </div>
+    {{-- Potential Profit --}}
+</div>
 <!--begin::Card-->
 <div class="card card-custom mb-10">
     <div class="card-header flex-wrap">

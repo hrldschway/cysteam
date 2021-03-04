@@ -487,4 +487,14 @@ class Item extends Model
     {
         return $this->hasMany(BookingItem::class);
     }
+
+    public function lossesBrokerages()
+    {
+        return $this->hasMany(LossesBrokerage::class);
+    }
+
+    public function generalInventories()
+    {
+        return $this->hasMany(GeneralInventory::class);
+    }
 }

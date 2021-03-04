@@ -28,6 +28,7 @@ use App\Http\Controllers\CustomerController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\DeliveryController;
 use App\Http\Controllers\ExpenseController;
+use App\Http\Controllers\GeneralInventoryController;
 use App\Http\Controllers\ItemController;
 use App\Http\Controllers\InventoryController;
 use App\Http\Controllers\LabelController;
@@ -57,6 +58,7 @@ use App\Http\Controllers\ExpiredInventoryController;
 use App\Http\Controllers\ChartOfAccountController;
 use App\Http\Controllers\AgentController;
 use App\Http\Controllers\TruckingItemController;
+use App\Http\Controllers\LossesBrokerageController;
 use App\Http\Controllers\ReceiptEntryController;
 use App\Http\Controllers\BookingController;
 use App\Http\Controllers\BookingItemController;
@@ -188,6 +190,10 @@ Route::group(['middleware' => ['auth']], function () {
         Route::put('sections/{section}', [SectionController::class, 'update'])->name('update');
 
         Route::delete('sections/{section}', [SectionController::class, 'destroy'])->name('destroy');
+    });
+
+    Route::name('generalInventories.')->group(function() {
+        Route::get('general-inventories', [GeneralInventoryController::class, 'index'])->name('index');
     });
 
     /**
@@ -681,7 +687,6 @@ Route::group(['middleware' => ['auth']], function () {
         Route::put('debts/{debt}', [DebtController::class, 'update'])->name('update');
 
         Route::delete('debts/{debt}', [DebtController::class, 'destroy'])->name('destroy');
-
     });
 
     Route::name('payments.')->group(function () {
@@ -735,6 +740,14 @@ Route::group(['middleware' => ['auth']], function () {
 
         Route::delete('truckings/{trucking}/trucking-items/{truckingItem}', [TruckingItemController::class, 'destroy'])->name('destroy');
 
+    });
+
+    Route::name('lossesBrokerages.')->group(function () {
+        Route::get('losses-brokerages', [LossesBrokerageController::class, 'index'])->name('index');
+        Route::get('losses-brokerages/create', [LossesBrokerageController::class, 'create'])->name('create');
+        Route::get('losses-brokerages/{lossesBrokerage}', [LossesBrokerageController::class, 'show'])->name('show');
+
+        Route::post('losses-brokerages', [LossesBrokerageController::class, 'store'])->name('store');
     });
 
     Route::name('receiptEntries.')->group(function () {

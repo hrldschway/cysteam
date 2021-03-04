@@ -10,16 +10,18 @@ use App\Models\Item;
 use App\Models\Shelve;
 use App\Models\Waybill;
 use App\Enums\InventoryState;
+use App\Enums\GeneralInventoryType;
 use App\Enums\TradeType;
 use App\Http\Requests\InventoryRequest;
 use App\Models\Warehouse;
 use App\Traits\AttachTrait;
+use App\Traits\GeneralInventorable;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
 
 class InventoryController extends Controller
 {
-    use AttachTrait;
+    use AttachTrait, GeneralInventorable;
 
     /**
      * Display the list of inventories.
@@ -72,6 +74,8 @@ class InventoryController extends Controller
         $inventory = new Inventory($request->validated());
 
         $inventory->user()->associate($request->user())->save();
+
+        $this->generateGeneralInventory($inventory);
 
         if ($request->lot_number && $request->lot_expiration_date) {
 
@@ -323,21 +327,23 @@ class InventoryController extends Controller
         $total_retail_value = 0;
         $potential_profit = 0;
         $margin = 0;
-
-        foreach ($allItems as $item) {
-            $cost = 0;
-            $value = $item->inventories->sum('quantity') * $item->price;
-
-            foreach ($item->inventories as $inventory) {
-                $cost += $inventory->quantity * $inventory->purchase_price;
+        
+        if ($allItems->isNotEmpty()) {
+            foreach ($allItems as $item) {
+                $cost = 0;
+                $value = $item->inventories->sum('quantity') * $item->price;
+    
+                foreach ($item->inventories as $inventory) {
+                    $cost += $inventory->quantity * $inventory->purchase_price;
+                }
+    
+                $total_inventory_value += $cost;
+                $total_retail_value += $value;
+                $potential_profit += $value - $cost;
             }
-
-            $total_inventory_value += $cost;
-            $total_retail_value += $value;
-            $potential_profit += $value - $cost;
+    
+            $margin = (($total_retail_value - $total_inventory_value) / $total_retail_value) * 100;
         }
-
-        $margin = (($total_retail_value - $total_inventory_value) / $total_retail_value) * 100;
 
         return view('inventory.valuation', compact('items', 'inventories', 'total_inventory_value', 'total_retail_value', 'potential_profit', 'margin'));
     }

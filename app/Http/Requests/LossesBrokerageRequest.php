@@ -2,9 +2,11 @@
 
 namespace App\Http\Requests;
 
+use App\Enums\TransactionType;
+use BenSampo\Enum\Rules\EnumValue;
 use Illuminate\Foundation\Http\FormRequest;
 
-class BookingItemRequest extends FormRequest
+class LossesBrokerageRequest extends FormRequest
 {
     /**
      * Determine if the user is authorized to make this request.
@@ -24,10 +26,11 @@ class BookingItemRequest extends FormRequest
     public function rules()
     {
         return [
-            'booking_id' => ['bail', 'required', 'exists:bookings,id'],
             'item_id' => ['bail', 'required', 'exists:items,id'],
-            'price' => ['nullable'],
-            'quantity' => ['nullable'],
+            'date' => ['bail', 'date'],
+            'transaction_type' => ['bail', 'required', new EnumValue(TransactionType::class)],
+            'quantity' => ['bail', 'required', 'numeric'],
+            'reason' => ['bail', 'required'],
         ];
     }
 }

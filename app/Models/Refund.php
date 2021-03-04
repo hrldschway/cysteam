@@ -15,8 +15,13 @@ class Refund extends Model
         'amount'
     ];
 
-    public function cartItems()
+    public function cartItem()
     {
-        return $this->hasMany(CartItem::class);
+        return $this->belongsTo(CartItem::class);
+    }
+
+    public function generalInventory()
+    {
+        return $this->morphOne(GeneralInventory::class, 'source');
     }
 }

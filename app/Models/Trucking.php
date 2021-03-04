@@ -16,9 +16,48 @@ class Trucking extends Model
         'end_at'
     ];
 
+    protected $appends = [
+        'total_trucking_items',
+        'value_of_items',
+        'potential_profit',
+        'purchase_price'
+    ];
     public function scopeSearchTruckings($query, $searchQuery = '')
     {
         return $query->where('name', 'LIKE', '%' . $searchQuery . '%');
+    }
+
+    public function getTotalTruckingItemsAttribute()
+    {
+        return $this->truckingItems->sum('quantity');
+    }
+
+    public function getPurchasePriceAttribute()
+    {   
+        $purchasePrice = 0;  
+
+        foreach ($this->truckingItems as $truckingItem) {
+            $item = $truckingItem->item;
+            $purchasePrice += $item->inventories->avg('purchase_price') * $truckingItem->quantity;
+        }
+
+        return $purchasePrice;
+    }
+
+    public function getValueOfItemsAttribute()
+    {
+        $valueOfItems = 0;
+        foreach ($this->truckingItems as $truckingItem){
+            $value = $truckingItem->price * $truckingItem->quantity;
+
+            $valueOfItems += $value;
+        }
+        return $valueOfItems;
+    }
+
+    public function getPotentialProfitAttribute()
+    {
+        return $this->value_of_items - $this->purchase_price;
     }
 
     public function users()

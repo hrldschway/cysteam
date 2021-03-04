@@ -3,6 +3,7 @@
 namespace App\Traits;
 
 use App\Enums\CartItemState;
+use App\Enums\GeneralInventoryType;
 use App\Models\Refund;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
@@ -86,6 +87,14 @@ trait ItemAdjustmentTrait {
                     $refund->save();
                 }
             }
+        }
+
+        if($request->state == CartItemState::REFUND()) {
+            foreach($cartItem->refunds()->whereDoesntHave('generalInventory')->get() as $refund) {
+                $this->generateGeneralInventory($refund);
+            }
+        } else {
+            $this->generateGeneralInventory($cartItem, GeneralInventoryType::DEBIT(), $request->adjust_quantity);
         }
 
         if($request->notes) {

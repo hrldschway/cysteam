@@ -1,13 +1,14 @@
-<div class="card card-custom mb-10">
+<div class="card card-custom mb-10  mt-5">
     <div class="card-header flex-wrap">
-        <div class="card-title d-flex justify-content-between w-100">
+        <div class="card-title">
             <h3 class="card-label">
                 Inventory Valuation
             </h3>
-            <div class="col-md-3">
+            <div class="card-toolbar">
                 <div wire:ignore>
-                    <div class="input-group">
-                        <select wire:model="marginStatus" name="marginStatus" id="marginStatus" class="form-control searchable-select">
+                    <div class="input-group mr-2 d-flex justify-content-end">
+                        <select wire:model="marginStatus" name="marginStatus" id="marginStatus"
+                            class="form-control searchable-select">
                             <option value="all">All</option>
                             <option value="zero">Zero Margin</option>
                             <option value="positive">Positive Margin</option>
@@ -24,9 +25,11 @@
     <div class="card-body">
         <div class="dataTables_wrapper dt-bootstrap4 no-footer">
             <div class="row">
-                <div class="col-sm-12">
+                <div class="col-md-12">
+                    @if ($items->isNotEmpty())
                     <!--begin: Datatable-->
-                    <table class="table table-separate table-head-custom table-checkable dataTable no-footer dtr-inline">
+                    <table
+                        class="table table-responsive-md table-separate table-head-custom table-checkable dataTable no-footer dtr-inline">
                         <thead>
                             <tr>
                                 <th>Item</th>
@@ -45,12 +48,11 @@
                         <tbody>
                             @foreach($items as $item)
 
-                            @if($item->margin <= 0)
-                                <tr class="table-danger">
-                            @else
+                            @if($item->margin <= 0) <tr class="table-danger">
+                                @else
                                 <tr>
-                            @endif
-                                    <td>    
+                                    @endif
+                                    <td>
                                         <div class="ml-3">
                                             <span class="text-dark-75 font-weight-bold line-height-sm d-block pb-2">
                                                 <a href="{{ route('items.show', $item->id) }}">{{ $item->name }}</a>
@@ -58,7 +60,7 @@
                                         </div>
                                     </td>
 
-                                    <td>    
+                                    <td>
                                         <div class="ml-3">
                                             <span class="text-dark-75 font-weight-bold line-height-sm d-block pb-2">
                                                 {{ $item->in_stock }}
@@ -116,24 +118,26 @@
                                     </td>
                                 </tr>
                         </tbody>
-                    @endforeach
+                        @endforeach
                     </table>
                     <!--end: Datatable-->
+                    @endif
+
                     @if(method_exists($items, 'links'))
-                        <div class="d-flex justify-content-center">
-                            {{ $items->links() }}
-                        </div>
+                    <div class="d-flex justify-content-center">
+                        {{ $items->links() }}
+                    </div>
                     @endif
                 </div>
             </div>
         </div>
     </div>
 </div>
-
 @push('scripts')
-    <script>
-        $('#marginStatus').on('change', function (e) {
-            @this.set('marginStatus', e.target.value);
-        });
-    </script>
+<script>
+    $('#marginStatus').on('change', function (e) {
+        @this.set('marginStatus', e.target.value);
+    });
+
+</script>
 @endpush
