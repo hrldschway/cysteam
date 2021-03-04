@@ -16,6 +16,26 @@ class BookingItem extends Model
         'quantity'
     ];
 
+    protected $appends = [
+        'total_price'
+    ];
+
+    public function getTotalPriceAttribute()
+    {
+        return $this->quantity * $this->price;
+    }
+
+    public function getQuantityAttribute($value)
+    {
+        $whole = (int) $value;
+        $fraction = $value - $whole;
+        if($fraction == '.0') {
+            return $whole;
+        }
+        
+        return $value;
+    }
+
     public function booking()
     {
         return $this->belongsTo(Booking::class);
