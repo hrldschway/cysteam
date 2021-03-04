@@ -363,6 +363,13 @@
                     </div>
                 </li>
                 @endif
+
+                <li class="menu-item menu-item-submenu @route(['bookings.*', 'bookingItems.*']) menu-item-active @endroute" aria-haspopup="true"
+                    data-menu-toggle="hover">
+                    <a href="{{ route('bookings.index') }}" class="menu-link menu-toggle">
+                        <span class="menu-text">Bookings</span>
+                    </a>
+                </li>
                 {{-- Main Application --}}
 
                 {{-- Settings --}}

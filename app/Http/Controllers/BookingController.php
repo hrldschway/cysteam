@@ -1,0 +1,101 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Http\Requests\BookingRequest;
+use App\Models\Booking;
+use App\Models\Customer;
+use Illuminate\Http\Request;
+
+class BookingController extends Controller
+{
+    /**
+     * Display a listing of the resource.
+     *
+     * @return \Illuminate\Http\Response
+     */
+    public function index()
+    {
+        $bookings = Booking::orderBy('created_at', 'desc')->paginate(15);
+
+        return view('booking.index', compact('bookings'));
+    }
+
+    /**
+     * Show the form for creating a new resource.
+     *
+     * @return \Illuminate\Http\Response
+     */
+    public function create()
+    {
+        $customers = Customer::all('id', 'personnel_name', 'company');
+
+        return view('booking.create', compact('customers'));
+    }
+
+    /**
+     * Store a newly created resource in storage.
+     *
+     * @param  \Illuminate\Http\Request  $request
+     * @return \Illuminate\Http\Response
+     */
+    public function store(BookingRequest $request)
+    {
+        $booking = new Booking($request->validated());
+
+        $booking->save();
+
+        return redirect()->route('bookings.index')->withStatus('Booking was added!');
+    }
+
+    /**
+     * Display the specified resource.
+     *
+     * @param  \App\Models\Booking  $booking
+     * @return \Illuminate\Http\Response
+     */
+    public function show(Booking $booking)
+    {
+        $bookingItems = $booking->bookingItems()->paginate(15);
+        
+        return view('booking.show', compact('booking', 'bookingItems'));
+    }
+
+    /**
+     * Show the form for editing the specified resource.
+     *
+     * @param  \App\Models\Booking  $booking
+     * @return \Illuminate\Http\Response
+     */
+    public function edit(Booking $booking)
+    {
+        $customers = Customer::all('id', 'personnel_name', 'company');
+
+        return view('booking.edit', compact('booking', 'customers'));
+    }
+
+    /**
+     * Update the specified resource in storage.
+     *
+     * @param  \Illuminate\Http\Request  $request
+     * @param  \App\Models\Booking  $booking
+     * @return \Illuminate\Http\Response
+     */
+    public function update(BookingRequest $request, Booking $booking)
+    {
+        $booking->fill($request->validated())->save();
+
+        return redirect()->route('bookings.index')->withStatus('Booking was updated!');
+    }
+
+    /**
+     * Remove the specified resource from storage.
+     *
+     * @param  \App\Models\Booking  $booking
+     * @return \Illuminate\Http\Response
+     */
+    public function destroy(Booking $booking)
+    {
+        //
+    }
+}
