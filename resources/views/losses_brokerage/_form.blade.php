@@ -43,10 +43,6 @@
                 </span>
             @enderror
         </div>
-
-        <a href="{{ route('items.create', ['from' => url()->current()]) }}" class="btn-sm btn-light font-weight-bolder">
-            <i class="icon-xl la la-plus"></i>
-        </a>
 </div>
 {{-- Item --}}
 
