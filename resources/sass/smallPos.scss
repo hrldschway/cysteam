@@ -173,6 +173,7 @@ $bp-ipad: 64rem;   // 1024
             width: 29%;
             height: 150px;
             margin: 0 25px 25px 0;
+            cursor: pointer;
 
             @media only screen and (max-width: $bp-ipad-pro) {
                 height: 150px;
@@ -656,6 +657,7 @@ $bp-ipad: 64rem;   // 1024
                 letter-spacing: 2px;
                 font-size: 25px;
                 margin-top: 20px;
+                cursor: pointer;
 
                 &:focus,
                 &:hover {
@@ -694,6 +696,7 @@ $bp-ipad: 64rem;   // 1024
                 letter-spacing: 2px;
                 font-size: 25px;
                 margin-top: 17px;
+                cursor: pointer;
 
                 &:focus,
                 &:hover {

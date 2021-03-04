@@ -89,7 +89,6 @@
     }
 
     &__cart {
-        // background-color: lightcoral;
         height: 86vh;
         overflow-x: scroll !important;
         &::-webkit-scrollbar {
@@ -121,11 +120,6 @@
                     font-size: 15px;
                     color: #fc9797;
                 }
-
-                &--done {
-                    font-size: 15px;
-                    color: #22bb33;
-                }
             }
 
             &-items {
@@ -144,6 +138,7 @@
                     &--quantity {
                         font-size: 16px;
                         font-weight: 500;
+                        margin-right: 20px;
                     }
                 }
 
@@ -189,6 +184,7 @@
     
                         &-quantity {
                             font-size: 21px;
+                            margin-left: 25px;
                         }
                     }
                 }     
