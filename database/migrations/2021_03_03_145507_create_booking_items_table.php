@@ -17,8 +17,8 @@ class CreateBookingItemsTable extends Migration
             $table->id();
             $table->unsignedBigInteger('booking_id');
             $table->unsignedBigInteger('item_id');
-            $table->decimal('price');
-            $table->decimal('quantity');
+            $table->decimal('price', 16, 2);
+            $table->decimal('quantity', 16, 2);
             $table->timestamps();
 
             $table->foreign('booking_id')->references('id')->on('bookings')->onDelete('cascade');
