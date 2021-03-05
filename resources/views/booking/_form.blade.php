@@ -2,12 +2,10 @@
 <div class="form-group row">
     <label for="customer_id" class="col-md-4 col-form-label text-md-right">Customer:</label>
     <div class="col-md-6">
-        <select name="customer_id" id="customer_id" class="form-control searchable-select @error('customer_id') is-invalid @enderror" data-placeholder="Select a customer.">
+        <select name="customer_id" id="customer_id" class="jquery-select2-customer col-md-12" data-placeholder="Select a customer.">
             @foreach($customers as $customer)
             <option value="{{ $customer->id }}" 
-                @if((isset($booking) && $booking->customer_id == $customer->id)
-                        || (request('customerId') && request('customerId') == $customer->id))
-                        selected="selected"
+                @if((isset($booking) && $booking->customer_id == $customer->id)) selected @endif @if(session('customerId') && session('customerId') == $customer->id) selected
                     @endif>
                     {{ ucwords($customer->company) }} ({{ $customer->personnel_name }})
                 </option>
@@ -21,8 +19,7 @@
         @enderror
     </div>
 
-    <a href="{{ route('customers.create', ['from' => url()->current(), 
-        'userId' => (isset($booking) && $booking->delivered_by) ? $booking->delivered_by : request()->userId]) }}" class="btn-sm btn-light font-weight-bolder">
+    <a href="{{ route('customers.create', [request()->session()->flash('from', request()->route()->getName())]) }}" class="btn-sm btn-light font-weight-bolder">
         <i class="icon-xl la la-plus"></i>
     </a>
 </div>
