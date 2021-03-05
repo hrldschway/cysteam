@@ -58,7 +58,7 @@ use App\Http\Controllers\ExpiredInventoryController;
 use App\Http\Controllers\ChartOfAccountController;
 use App\Http\Controllers\AgentController;
 use App\Http\Controllers\TruckingItemController;
-use App\Http\Controllers\LossesBrokerageController;
+use App\Http\Controllers\LossesBreakageController;
 use App\Http\Controllers\ReceiptEntryController;
 use App\Http\Controllers\BookingController;
 use App\Http\Controllers\BookingItemController;
@@ -742,12 +742,12 @@ Route::group(['middleware' => ['auth']], function () {
 
     });
 
-    Route::name('lossesBrokerages.')->group(function () {
-        Route::get('losses-brokerages', [LossesBrokerageController::class, 'index'])->name('index');
-        Route::get('losses-brokerages/create', [LossesBrokerageController::class, 'create'])->name('create');
-        Route::get('losses-brokerages/{lossesBrokerage}', [LossesBrokerageController::class, 'show'])->name('show');
+    Route::name('lossesBreakages.')->group(function () {
+        Route::get('losses-breakages', [LossesBreakageController::class, 'index'])->name('index');
+        Route::get('losses-breakages/create', [LossesBreakageController::class, 'create'])->name('create');
+        Route::get('losses-breakages/{lossesBreakage}', [LossesBreakageController::class, 'show'])->name('show');
 
-        Route::post('losses-brokerages', [LossesBrokerageController::class, 'store'])->name('store');
+        Route::post('losses-breakages', [LossesBreakageController::class, 'store'])->name('store');
     });
 
     Route::name('receiptEntries.')->group(function () {
