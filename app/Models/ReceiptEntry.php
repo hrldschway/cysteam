@@ -9,6 +9,32 @@ class ReceiptEntry extends Model
 {
     use HasFactory;
 
+    public function getReceivedQuantityAttribute($value)
+    {
+        if(preg_match('/^[0-9]+(\.[0-9]{1,2})?$/', $value)) {
+            $whole = (int) $value;
+            $fraction = $value - $whole;
+            if($fraction == '.0') {
+                return $whole;
+            }
+        }
+        
+        return $value;
+    }
+
+    public function getBalanceAttribute($value)
+    {
+        if(preg_match('/^[0-9]+(\.[0-9]{1,2})?$/', $value)) {
+            $whole = (int) $value;
+            $fraction = $value - $whole;
+            if($fraction == '.0') {
+                return $whole;
+            }
+        }
+        
+        return $value;
+    }
+
     public function purchaseOrderItem()
     {
         return $this->belongsTo(PurchaseOrderItem::class);
