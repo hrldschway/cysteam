@@ -1,0 +1,130 @@
+.container3 {
+        font-family: 'poppins';
+        height: 100vh;
+        width: 100% !important;
+        background-color: #ffffff;
+}
+
+.sub-container {
+    height: 85%;
+    padding: 10px;
+}
+
+.payment {
+    width: 50%;
+    margin-left: 20px;
+
+    &__transaction {
+        padding: 10px;
+        border: 1px solid #bbbbbb;
+        border-radius: 10px;
+        height: 90%;
+        
+        &-header {
+                border-bottom: 1px solid #bbbbbb;
+                padding-bottom: 10px;
+            &--order {
+                font-size: 20px;
+                font-weight: 500;
+            }
+
+            &--customer {
+                font-size: 20px;
+                font-weight: 500;
+            }
+        }
+
+        &-table {
+
+            .table-input {
+                border-bottom: 1px solid #bbbbbb;
+
+                &:focus {
+                    outline: none;
+                }
+            }
+        }
+
+        &-total {
+            padding-top: 10px;
+            border-top: 1px solid #bbbbbb;
+
+            &--label {
+                font-size: 20px;
+                font-weight: 500;
+                margin-right: 20px;
+            }
+
+            &--value {
+                font-size: 20px;
+                font-weight: 500;
+                margin-right: 20px;
+            }
+        }
+    }
+}
+
+.charge {
+    margin-bottom: 100px;
+    width: 50%;
+    margin-left: 15px;
+
+    &__total {
+        width: 80%;
+        margin-top: 5px;
+
+        &--label {
+            font-size: 25px;
+            font-weight: 500;
+        }
+
+        &--value {
+            font-size: 23px;
+            font-weight: 500;
+        }
+    }
+
+    &__amount {
+        width: 80%;
+        margin-top: 5px;
+
+        &--label {
+            font-size: 25px;
+            font-weight: 500;
+        }
+
+        &--field {
+            border-bottom: 1px solid #bbbbbb;
+            font-size: 23px;
+            font-weight: 500;
+            width: 30%;
+
+            &:focus {
+                outline: none;
+            }
+        }
+    }
+
+    &__btn {
+        width: 80%;
+        margin-top: 20px;
+        background-color: #3699ff;
+        padding: 10px;
+        color: #ffffff;
+        font-size: 20px;
+        border-radius: 5px;
+        letter-spacing: 3px;
+        font-weight: 600;
+
+        &:hover {
+            box-shadow: 0 0 0 1px white, 0 0 0 2px #3699ff, 0 0 0 5px #3699ff, 0 0 0 6.5px white, 0 0 0 7px #3699ff;
+            background: none;
+            color: #3699ff !important;
+        }
+
+        &:focus {
+            background-color: #3699ff;
+            color: #ffffff !important;
+        }
+    }
+}
