@@ -35,6 +35,10 @@ class ReceiptEntryData extends Component
             $this->receiptEntry->total_cost = ($value * $this->receiptEntry->cost_per_unit);
         }
 
+        if($this->columnName == 'cost_per_unit') {
+            $this->receiptEntry->total_cost = ($this->receiptEntry->received_quantity * $value);
+        }
+
         $this->receiptEntry->save();
 
         return redirect()->route('receiptEntries.receiptEntry', $this->purchaseOrderItem->purchaseOrder->id);
