@@ -3,10 +3,7 @@
         <div class="kitchen__header d-flex justify-content-between align-items-start">
             <div class="ml-8 kitchen__header-logo">
                 <a href="{{ route('dashboard') }}" class="text-secondary pos__header-logo--name">
-                    <span class="kitchen__header-logo--name-fine">
-                        sprinty<span class="kitchen__header-logo--name-bold">digital
-                        </span>
-                    </span>
+                    <img src="{{ asset('images/logo/sd-logo-blue.png') }}" alt="" class="h-30 w-80">
                 </a>
             </div>
             <div class="kitchen__search mr-8 d-flex align-items-center">
@@ -29,7 +26,7 @@
                         <span class="kitchen__cart-item-items-head--quantity">Quantity</span>
                     </div>
                     <div class="kitchen__cart-item-items-body d-flex flex-col">
-                    @foreach($basketItems as $basketItem) 
+                        @foreach($basketItems as $basketItem) 
                         <div class="kitchen__cart-item-items-body-list d-flex justify-content-between align-items-center">
                             <div class="kitchen__cart-item-items-body-list-label d-flex justify-content-start">
                                 @if($basketItem->thumbnails()->first() && $basketItem->thumbnails()->first()->thumbnail_url)
