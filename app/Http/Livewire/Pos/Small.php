@@ -90,8 +90,8 @@ class Small extends Component
     public function checkout()
     {  
         $basketItems = Item::find($this->selectedItems);
-        dd($this->selectedItems);
-        return redirect()->route('small_pos.kitchen_monitor', ['selectedItems' => $basketItems]);
+        // dd($this->selectedItems);
+        return redirect()->route('small_pos.kitchen_monitor', ['basketItems' => $basketItems]);
     }
 
     public function save()
