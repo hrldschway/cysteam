@@ -32,7 +32,7 @@
                         @endforeach
                     </select>
                     <div class="input-group-append">
-                        <span class="input-group-text" type="submit"><i class="la la-filter"></i></span>
+                        <span class="input-group-text" type="submit">Customer<i class="la la-filter"></i></span>
                     </div>
                 </div>
             </div>

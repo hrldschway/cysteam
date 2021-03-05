@@ -39,7 +39,7 @@
                 {{-- POS --}}
 
                 {{-- Inventory --}}
-                <li class="menu-item menu-item-submenu @route(['truckings.*', 'subInventories.*', 'inventories.*', 'items.*', 'expiredInventories.*', 'agents.*', 'truckingItems.*', 'lossesBrokerages.*']) menu-item-active menu-item-open @endroute"
+                <li class="menu-item menu-item-submenu @route(['truckings.*', 'subInventories.*', 'inventories.*', 'items.*', 'expiredInventories.*', 'agents.*', 'truckingItems.*', 'lossesBreakages.*']) menu-item-active menu-item-open @endroute"
                     aria-haspopup="true" data-menu-toggle="hover">
                     <a href="javascript:;" class="menu-link menu-toggle">
                         <span class="menu-text">Inventory</span>
@@ -124,13 +124,13 @@
                             {{-- Trucking --}}
                             @endif
 
-                            <li class="menu-item menu-item-submenu @route('lossesBrokerages.*') menu-item-active @endroute"
+                            <li class="menu-item menu-item-submenu @route('lossesBreakages.*') menu-item-active @endroute"
                                 aria-haspopup="true" data-menu-toggle="hover">
-                                <a href="{{ route('lossesBrokerages.index') }}" class="menu-link menu-toggle">
+                                <a href="{{ route('lossesBreakages.index') }}" class="menu-link menu-toggle">
                                     <i class="menu-bullet menu-bullet-line">
                                         <span></span>
                                     </i>
-                                    <span class="menu-text">Losses and Brokerage</span>
+                                    <span class="menu-text">Losses and Breakage</span>
                                 </a>
                             </li>
                 </ul>

@@ -22,14 +22,14 @@
             <div class="col-md-6">
                 <div wire:ignore>
                     <div class="input-group">
-                        <select wire:model="selectedState" name="state" id="state" class="form-control searchable-select" style="width: 87%">
+                        <select wire:model="selectedState" name="state" id="state" class="form-control searchable-select" style="width: 84%">
                             <option value="all">All</option>
                             @foreach($purchaseOrderStates as $purchaseOrderState)
                                 <option value="{{ $purchaseOrderState }}">{{ $purchaseOrderState }}</option>
                             @endforeach
                         </select>
                         <div class="input-group-append">
-                            <span class="input-group-text" type="submit"><i class="la la-filter"></i></span>
+                            <span class="input-group-text" type="submit">Status<i class="la la-filter"></i></span>
                         </div>
                     </div>
                 </div>

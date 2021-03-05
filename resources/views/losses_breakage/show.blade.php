@@ -4,10 +4,10 @@
 
 @section('breadcrumb-items')
     <li class="breadcrumb-item">
-        <a href="{{ route('lossesBrokerages.index') }}" class="text-muted">Losses and Brokerages</a>
+        <a href="{{ route('lossesBreakages.index') }}" class="text-muted">Losses and Breakages</a>
     </li>
     <li class="breadcrumb-item">
-        <a class="text-primary">Losses and Brokerages Details</a>
+        <a class="text-primary">Losses and Breakages Details</a>
     </li>
 @endsection
 
@@ -16,7 +16,7 @@
     <div class="card-header flex-wrap">
         <div class="card-title">
             <h3 class="card-label">
-                Losses and Brokerages Details
+                Losses and Breakages Details
             </h3>
         </div>
     </div>
@@ -32,7 +32,7 @@
                                     <span class="text-muted">Item</span>
                                 </td>
                                 <td>
-                                    <a href="{{ route('items.show', $lossesBrokerage->item->id) }}">{{ $lossesBrokerage->item->name }}</a> 
+                                    <a href="{{ route('items.show', $lossesBreakage->item->id) }}">{{ $lossesBreakage->item->name }}</a> 
                                 </td>
                             </tr>
 
@@ -41,7 +41,7 @@
                                     <span class="text-muted">Date</span>
                                 </td>
                                 <td>
-                                    {{ $lossesBrokerage->date }} 
+                                    {{ $lossesBreakage->date }} 
                                 </td>
                             </tr>
 
@@ -50,7 +50,7 @@
                                     <span class="text-muted">Quantity</span>
                                 </td>
                                 <td>
-                                    {{ $lossesBrokerage->quantity }} 
+                                    {{ $lossesBreakage->quantity }} 
                                 </td>
                             </tr>
 
@@ -59,7 +59,7 @@
                                     <span class="text-muted">Transaction Type</span>
                                 </td>
                                 <td>
-                                    {{ $lossesBrokerage->transaction_type }} 
+                                    {{ $lossesBreakage->transaction_type }} 
                                 </td>
                             </tr>
 
@@ -68,7 +68,7 @@
                                     <span class="text-muted">Reason</span>
                                 </td>
                                 <td>
-                                    {{ $lossesBrokerage->reason }} 
+                                    {{ $lossesBreakage->reason }} 
                                 </td>
                             </tr>
 
@@ -77,7 +77,7 @@
                                     <span class="text-muted">Employee</span>
                                 </td>
                                 <td>
-                                    {{ $lossesBrokerage->user->name }} 
+                                    {{ $lossesBreakage->user->name }} 
                                 </td>
                             </tr>
                         </tbody>
