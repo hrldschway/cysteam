@@ -24,6 +24,16 @@ class SmallPosController extends Controller
         return view('small_pos.kitchen_monitor', compact('basketItems'));
     }
 
+    public function checkout()
+    {
+        return view('small_pos.checkout');
+    }
+
+    public function receipt()
+    {
+        return view('small_pos.receipt');
+    }
+
     /**
      * Show the form for creating a new resource.
      *
