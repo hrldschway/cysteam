@@ -16,9 +16,26 @@ class ReceiptEntry extends Component
 
     protected $paginationTheme = 'bootstrap';
 
+    protected function getListeners() {
+        return ['saveToInventory'];
+    }
+
     public PurchaseOrder $purchaseOrder;
     
     public $receiptEntries;
+
+    public function saveToInventory($receiptEntryId)
+    {
+        
+        request()->session()->flash('status', 'The receipt entry was added to inventory.');
+
+        redirect()->route('receiptEntries.receiptEntry', $this->purchaseOrder->id);
+    }
+
+    public function confirm($receiptEntryId)
+    {
+        $this->dispatchBrowserEvent('swal:confirm', ['receiptEntryId' => $receiptEntryId]);
+    }
 
     public function mount($purchaseOrderId)
     {

@@ -81,7 +81,7 @@
                                         key('receiptEntry-' . $purchaseOrderItem->receiptEntry->id . '-total_cost'))
                                 </td>
                                 <td class="align-middle">
-                                    <input type="submit" value="Save" class="btn-primary form-control flex-fill" disabled/>
+                                    <input wire:click="confirm({{ $purchaseOrderItem->receiptEntry->id }})" type="submit" value="Save" class="btn-primary form-control flex-fill"/>
                                 </td>
                             </tr>
                         @endforeach
@@ -93,3 +93,33 @@
     </div>
     <!--end::Body-->
 </div>
+@push('scripts')
+    <script>
+        window.addEventListener('swal:confirm', event => {
+            Swal.fire({
+                title: "Are you sure?",
+                text: "You won't be able to revert this!",
+                icon: "warning",
+                showCancelButton: true,
+                confirmButtonText: "Yes, add to inventory!",
+                cancelButtonText: "No, cancel!",
+                reverseButtons: true
+            }).then(function(result) {
+                if (result.value) {
+                    console.log(@this.saveToInventory(event.detail.receiptEntryId));
+                    Swal.fire(
+                        "Added successfully!",
+                        "The purchase order item was added to inventory.",
+                        "success"
+                    );
+                } else if (result.dismiss === "cancel") {
+                    Swal.fire(
+                        "Cancelled",
+                        "The purchase order item was not added to inventory.",
+                        "error"
+                    );
+                }
+            });
+        });
+    </script>
+@endpush
