@@ -18,10 +18,10 @@ class Kitchen extends Component
         $this->computeTotal();
     }
 
-    public function mount($basketItems)
-    {
-        $this->selectedItems = $basketItems;
-    }
+    // public function mount($basketItems)
+    // {
+    //     $this->selectedItems = $basketItems;
+    // }
 
     public function render()
     {
