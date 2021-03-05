@@ -1,3 +1,79 @@
-<div>
-    {{-- The whole world belongs to you --}}
+
+<div class="card card-custom gutter-b">
+    <!--begin::Header-->
+    <div class="card-header pt-5 pl-5">
+        <h3 class="card-title align-items-start flex-column mb-2"> Purchase Order Items</h3>
+    </div>
+    <!--end::Header-->
+    <!--begin::Body-->
+    <div class="card-body p-0">
+        @if ($purchaseOrder->purchaseOrderItems->isNotEmpty())
+            <!--begin::Shopping Cart-->
+            <div class="table-responsive">
+                <table class="table">
+                    <!--begin::Cart Header-->
+                    <thead>
+                        <tr>
+                            <th class="text-center" style="width: 20%">Item</th>
+                            <th class="text-center">Ordered Quantity</th>
+                            <th class="text-center">Received Quantity</th>
+                            <th class="text-center">Balance</th>
+                            <th class="text-center">Cost Per Unit</th>
+                            <th class="text-center">Total Cost</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+                    <!--end::Cart Header-->
+                    <tbody>
+                        @foreach($purchaseOrder->purchaseOrderItems as $purchaseOrderItem)
+                            <tr class="item-wrapper">
+                                <td class="align-middle">
+                                <div class="d-flex align-items-center">
+                                    @php $item = App\Models\Item::where('id', $purchaseOrderItem->item_id)->first() @endphp
+                                    <div class="symbol symbol-50 symbol-light-success">
+                                        <div class="symbol-label font-size-h5">
+                                            {{ Str::upper(substr($item->name, 0, 3)) }}
+                                        </div>
+                                    </div>
+                                        <div class="ml-3">
+                                            <span class="text-dark-75 line-height-sm d-block pb-1">
+                                                <a href="{{ route('items.show', $item->id) }}">
+                                                    {{ $item->name }}
+                                                </a>
+                                            </span>
+                                            <span class="label label-sm label-light-gray label-inline text-truncate">
+                                                {{ $item->brand->name }}
+                                            </span>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td class="align-middle">
+                                    <div class="text-center">
+                                        <span>{{ $purchaseOrderItem->quantity }}</span>
+                                    </div>
+                                </td>
+                                <td class="align-middle font-weight-bolder d-flex-inline">
+                                    <input wire:model="receiptEntries.{{ $purchaseOrderItem->id }}.received_quantity" type="text" class="text-center form-control flex-fill" />
+                                </td>
+                                <td class="align-middle font-weight-bolder d-flex-inline">
+                                    <input type="text" value="" class="text-center form-control flex-fill" />
+                                </td>
+                                <td class="align-middle font-weight-bolder d-flex-inline">
+                                    <input type="text" value="" class="text-center form-control flex-fill" />
+                                </td>
+                                <td class="align-middle font-weight-bolder d-flex-inline">
+                                    <input type="text" value="" class="text-center form-control flex-fill" />
+                                </td>
+                                <td class="align-middle font-weight-bolder d-flex-inline">
+                                    <input type="submit" value="Save" class="text-center form-control flex-fill" />
+                                </td>
+                            </tr>
+                        @endforeach
+                    </tbody>
+                </table>
+            </div>
+            <!--end::Shopping Cart-->
+        @endif
+    </div>
+    <!--end::Body-->
 </div>
