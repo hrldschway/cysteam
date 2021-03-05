@@ -3,10 +3,7 @@
         <div class="pos__header d-flex justify-content-between align-items-start my-5">
             <div class="ml-8 pos__header-logo">
                 <a href="{{ route('dashboard') }}" class="text-secondary pos__header-logo--name">
-                    <span class="pos__header-logo--name-fine">
-                        sprinty<span class="pos__header-logo--name-bold">digital
-                        </span>
-                    </span>
+                    <img src="{{ asset('images/logo/sd-logo-blue.png') }}" alt="" class="h-30 w-80">
                 </a>
             </div>
             <div class="search mr-8 d-flex align-items-center">
@@ -159,7 +156,8 @@
                 </div>
             </div>
             <div class="transaction__btn d-flex flex-col">
-                <a wire:click="checkout({{ $item->id }})" class="transaction__btn-checkout text-white">CHECKOUT</a>
+                {{-- <a wire:click="checkout({{ $item->id }})" class="transaction__btn-checkout text-white">CHECKOUT</a> --}}
+                <a  href="{{ route('small_pos.checkout') }}" class="transaction__btn-checkout text-white">CHECKOUT</a>
                 <a wire:click="save()" class="transaction__btn-save text-white">SAVE</a>
             </div>
         </div>
