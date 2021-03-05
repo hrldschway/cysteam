@@ -497,4 +497,9 @@ class Item extends Model
     {
         return $this->hasMany(GeneralInventory::class);
     }
+
+    public function inventoryCountDiscrepancies()
+    {
+        return $this->hasMany(InventoryCountDiscrepancy::class);
+    }
 }
