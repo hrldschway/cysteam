@@ -52,36 +52,36 @@
                                         <span>{{ $purchaseOrderItem->quantity }}</span>
                                     </div>
                                 </td>
-                                <td class="align-middle font-weight-bolder d-flex-inline">
+                                <td class="align-middle">
                                     @livewire('purchase-orders.receipt-entry-data', 
                                         ['receiptEntryId' => $purchaseOrderItem->receiptEntry->id,
                                         'columnName' => 'received_quantity',
                                         'value' => $purchaseOrderItem->receiptEntry->received_quantity], 
                                         key('receiptEntry-' . $purchaseOrderItem->receiptEntry->id . '-received_quantity'))
                                 </td>
-                                <td class="align-middle font-weight-bolder d-flex-inline">
+                                <td class="align-middle">
                                     @livewire('purchase-orders.receipt-entry-data', 
                                         ['receiptEntryId' => $purchaseOrderItem->receiptEntry->id,
                                         'columnName' => 'balance',
                                         'value' => $purchaseOrderItem->receiptEntry->balance], 
                                         key('receiptEntry-' . $purchaseOrderItem->receiptEntry->id . '-balance'))
                                 </td>
-                                <td class="align-middle font-weight-bolder d-flex-inline">
+                                <td class="align-middle">
                                     @livewire('purchase-orders.receipt-entry-data', 
                                         ['receiptEntryId' => $purchaseOrderItem->receiptEntry->id,
                                         'columnName' => 'cost_per_unit',
                                         'value' => $purchaseOrderItem->receiptEntry->cost_per_unit], 
                                         key('receiptEntry-' . $purchaseOrderItem->receiptEntry->id . '-cost_per_unit'))
                                 </td>
-                                <td class="align-middle font-weight-bolder d-flex-inline">
+                                <td class="align-middle">
                                     @livewire('purchase-orders.receipt-entry-data', 
                                         ['receiptEntryId' => $purchaseOrderItem->receiptEntry->id,
                                         'columnName' => 'total_cost',
                                         'value' => $purchaseOrderItem->receiptEntry->total_cost], 
                                         key('receiptEntry-' . $purchaseOrderItem->receiptEntry->id . '-total_cost'))
                                 </td>
-                                <td class="align-middle font-weight-bolder d-flex-inline">
-                                    <input type="submit" value="Save" class="text-center form-control flex-fill" />
+                                <td class="align-middle">
+                                    <input type="submit" value="Save" class="btn-primary form-control flex-fill" disabled/>
                                 </td>
                             </tr>
                         @endforeach
