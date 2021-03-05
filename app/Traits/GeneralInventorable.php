@@ -6,6 +6,7 @@ use App\Enums\GeneralInventoryType;
 use App\Models\Inventory;
 use App\Models\CartItem;
 use App\Models\GeneralInventory;
+use App\Models\InventoryCountDiscrepancy;
 use App\Models\PurchaseOrderItem;
 use App\Models\Refund;
 use Illuminate\Support\Str;
@@ -48,5 +49,13 @@ trait GeneralInventorable
         }
 
         $generalInventory->save();
+
+        if($generalInventory->source_type == 'App\Models\Inventory') {
+            $inventoryCountDiscrepancy = new InventoryCountDiscrepancy();
+            $inventoryCountDiscrepancy->item_id = $generalInventory->item_id;
+            $inventoryCountDiscrepancy->quantity = $generalInventory->debit;
+            $inventoryCountDiscrepancy->date = $generalInventory->date;
+            $inventoryCountDiscrepancy->save();
+        }
     }
 }
