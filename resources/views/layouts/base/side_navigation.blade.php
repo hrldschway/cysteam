@@ -39,7 +39,7 @@
                 {{-- POS --}}
 
                 {{-- Inventory --}}
-                <li class="menu-item menu-item-submenu @route(['truckings.*', 'subInventories.*', 'inventories.*', 'items.*', 'expiredInventories.*', 'agents.*', 'truckingItems.*', 'lossesBrokerages.*']) menu-item-active menu-item-open @endroute"
+                <li class="menu-item menu-item-submenu @route(['truckings.*', 'subInventories.*', 'inventories.*', 'items.*', 'expiredInventories.*', 'agents.*', 'truckingItems.*', 'lossesBrokerages.*', 'generalInventories.*']) menu-item-active menu-item-open @endroute"
                     aria-haspopup="true" data-menu-toggle="hover">
                     <a href="javascript:;" class="menu-link menu-toggle">
                         <span class="menu-text">Inventory</span>
