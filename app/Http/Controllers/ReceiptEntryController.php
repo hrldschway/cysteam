@@ -42,6 +42,8 @@ class ReceiptEntryController extends Controller
             if($purchaseOrderItem->receiptEntry) {
                 $purchaseOrderItem->receiptEntry->balance = 
                     ($purchaseOrderItem->quantity - $purchaseOrderItem->receiptEntry->received_quantity);
+                $purchaseOrderItem->receiptEntry->cost_per_unit = $purchaseOrderItem->discounted_price;
+                $purchaseOrderItem->receiptEntry->total_cost = ($purchaseOrderItem->received_quantity * $receiptEntry->cost_per_unit);
 
                 $purchaseOrderItem->receiptEntry->save();
             } else {
