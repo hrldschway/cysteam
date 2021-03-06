@@ -28,6 +28,7 @@ use App\Http\Controllers\CustomerController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\DeliveryController;
 use App\Http\Controllers\ExpenseController;
+use App\Http\Controllers\GeneralInventoryController;
 use App\Http\Controllers\ItemController;
 use App\Http\Controllers\InventoryController;
 use App\Http\Controllers\LabelController;
@@ -53,9 +54,16 @@ use App\Http\Controllers\UserController;
 use App\Http\Controllers\SubInventoryController;
 use App\Http\Controllers\DebtController;
 use App\Http\Controllers\PaymentController;
+use App\Http\Controllers\ExpiredInventoryController;
 use App\Http\Controllers\ChartOfAccountController;
 use App\Http\Controllers\AgentController;
 use App\Http\Controllers\SmallPosController;
+use App\Http\Controllers\TruckingItemController;
+use App\Http\Controllers\LossesBreakageController;
+use App\Http\Controllers\ReceiptEntryController;
+use App\Http\Controllers\BookingController;
+use App\Http\Controllers\BookingItemController;
+use App\Http\Controllers\InventoryCountDiscrepancyController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -184,6 +192,10 @@ Route::group(['middleware' => ['auth']], function () {
         Route::put('sections/{section}', [SectionController::class, 'update'])->name('update');
 
         Route::delete('sections/{section}', [SectionController::class, 'destroy'])->name('destroy');
+    });
+
+    Route::name('generalInventories.')->group(function() {
+        Route::get('general-inventories', [GeneralInventoryController::class, 'index'])->name('index');
     });
 
     /**
@@ -677,7 +689,6 @@ Route::group(['middleware' => ['auth']], function () {
         Route::put('debts/{debt}', [DebtController::class, 'update'])->name('update');
 
         Route::delete('debts/{debt}', [DebtController::class, 'destroy'])->name('destroy');
-
     });
 
     Route::name('payments.')->group(function () {
@@ -689,6 +700,11 @@ Route::group(['middleware' => ['auth']], function () {
         Route::post('collections/{collection}/payment', [PaymentController::class, 'store'])->name('store');
     });
 
+    Route::name('expiredInventories.')->group(function () {
+        Route::get('expired-inventories', [ExpiredInventoryController::class, 'index'])->name('index');
+        Route::get('expired-inventories/item/{item}', [ExpiredInventoryController::class, 'item'])->name('item');
+        Route::get('expired-inventories/{expiredInventory}', [ExpiredInventoryController::class, 'show'])->name('show');
+    });
     Route::name('chartOfAccounts.')->group(function () {
         Route::get('chart-of-accounts', [ChartOfAccountController::class, 'index'])->name('index');
         Route::get('chart-of-accounts/tree-view', [ChartOfAccountController::class, 'treeView'])->name('treeView');
@@ -722,6 +738,61 @@ Route::group(['middleware' => ['auth']], function () {
         Route::get('small-pos/checkout', [SmallPosController::class, 'checkout'])->name('checkout');
         Route::get('small-pos/checkout/receipt', [SmallPosController::class, 'receipt'])->name('receipt');
     });
+
+    Route::name('truckingItems.')->group(function () {
+        Route::get('truckings/{trucking}/trucking-items/create', [TruckingItemController::class, 'create'])->name('create');
+        Route::get('truckings/{trucking}/trucking-items/edit/{truckingItem}', [TruckingItemController::class, 'edit'])->name('edit');
+
+        Route::post('truckings/{trucking}/trucking-items', [TruckingItemController::class, 'store'])->name('store');
+
+        Route::put('truckings/{trucking}/trucking-items/{truckingItem}', [TruckingItemController::class, 'update'])->name('update');
+
+        Route::delete('truckings/{trucking}/trucking-items/{truckingItem}', [TruckingItemController::class, 'destroy'])->name('destroy');
+
+    });
+
+    Route::name('lossesBreakages.')->group(function () {
+        Route::get('losses-breakages', [LossesBreakageController::class, 'index'])->name('index');
+        Route::get('losses-breakages/create', [LossesBreakageController::class, 'create'])->name('create');
+        Route::get('losses-breakages/{lossesBreakage}', [LossesBreakageController::class, 'show'])->name('show');
+
+        Route::post('losses-breakages', [LossesBreakageController::class, 'store'])->name('store');
+    });
+
+    Route::name('receiptEntries.')->group(function () {
+        Route::get('receipt-entries', [ReceiptEntryController::class, 'index'])->name('index');
+        Route::get('receipt-entries/suppliers/{supplier}/purchase-orders', [ReceiptEntryController::class, 'supplierPurchaseOrder'])->name('supplierPurchaseOrder');
+        Route::get('receipt-entries/purchase-orders/{purchaseOrder}/receipt-entry', [ReceiptEntryController::class, 'receiptEntry'])->name('receiptEntry');
+    });
+
+    Route::name('bookings.')->group(function () {
+        Route::get('bookings', [BookingController::class, 'index'])->name('index');
+        Route::get('bookings/create', [BookingController::class, 'create'])->name('create');
+        Route::get('bookings/edit/{booking}', [BookingController::class, 'edit'])->name('edit');
+        Route::get('bookings/{booking}', [BookingController::class, 'show'])->name('show');
+
+        Route::post('bookings', [BookingController::class, 'store'])->name('store');
+
+        Route::put('bookings/{booking}', [BookingController::class, 'update'])->name('update');
+
+        Route::delete('bookings/{booking}', [BookingController::class, 'destroy'])->name('destroy');
+    });
+
+    Route::name('bookingItems.')->group(function () {
+        Route::get('bookings/{booking}/booking-items/create', [BookingItemController::class, 'create'])->name('create');
+        Route::get('bookings/{booking}/booking-items/edit/{bookingItem}', [BookingItemController::class, 'edit'])->name('edit');
+
+        Route::post('bookings/{booking}/booking-items', [BookingItemController::class, 'store'])->name('store');
+
+        Route::put('bookings/{booking}/booking-items/{bookingItem}', [BookingItemController::class, 'update'])->name('update');
+
+        Route::delete('bookings/{booking}/booking-items/{bookingItem}', [BookingItemController::class, 'destroy'])->name('destroy');
+    });
+
+    Route::name('inventoryCountDiscrepancies.')->group(function () {
+        Route::get('inventory-count-discrepancies', [InventoryCountDiscrepancyController::class, 'index'])->name('index');
+    });
+
 
     /**
      * Routes for roles

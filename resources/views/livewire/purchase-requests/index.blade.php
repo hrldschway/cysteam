@@ -29,14 +29,14 @@
             <div class="col-md-6">
                 <div wire:ignore>
                     <div class="input-group">
-                        <select wire:model="selectedState" name="state" id="state" class="form-control searchable-select" style="width: 87%">
+                        <select wire:model="selectedState" name="state" id="state" class="form-control searchable-select" style="width: 84%">
                             <option>All</option>
                             @foreach($purchaseRequestStates as $purchaseRequestState)
                                 <option value="{{ $purchaseRequestState }}">{{ $purchaseRequestState }}</option>
                             @endforeach
                         </select>
                         <div class="input-group-append">
-                            <span class="input-group-text" type="submit"><i class="la la-filter"></i></span>
+                            <span class="input-group-text" type="submit">Status<i class="la la-filter"></i></span>
                         </div>
                     </div>
                 </div>
@@ -97,7 +97,7 @@
                                             <div class="d-flex align-items-center">
                                                 <div class="ml-3">
                                                     <span class="text-dark-75 line-height-sm d-block pb-2">
-                                                        {{ date_format($purchaseRequest->created_at, 'Y-m-d')  }}
+                                                        {{ date_format($purchaseRequest->created_at, 'F j, Y')  }}
                                                     </span>
                                                 </div>
                                             </div>
@@ -107,7 +107,7 @@
                                             <div class="d-flex align-items-center">
                                                 <div class="ml-3">
                                                     <span class="text-dark-75 line-height-sm d-block pb-2">
-                                                        {{ date_format($purchaseRequest->updated_at, 'Y-m-d') }}
+                                                        {{ date_format($purchaseRequest->updated_at, 'F j, Y') }}
                                                     </span>
                                                 </div>
                                             </div>

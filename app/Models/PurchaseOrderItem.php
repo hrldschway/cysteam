@@ -33,7 +33,7 @@ class PurchaseOrderItem extends Model
      */
     protected $appends = [
         'amount',
-        'remarks_count'
+        'remarks_count',
     ];
 
     /**
@@ -95,6 +95,11 @@ class PurchaseOrderItem extends Model
        return $this->belongsTo(Supplier::class);
     }
 
+    public function expiredInventory()
+    {
+        return $this->hasOne(ExpiredInventory::class);
+    }
+    
     public function getQuantityAttribute($value)
     {
         $whole = (int) $value;
@@ -104,5 +109,10 @@ class PurchaseOrderItem extends Model
         }
         
         return $value;
+    }
+
+    public function receiptEntry()
+    {
+        return $this->hasOne(ReceiptEntry::class);
     }
 }

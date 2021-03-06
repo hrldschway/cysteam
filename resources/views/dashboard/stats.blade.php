@@ -2,7 +2,7 @@
     <!--begin::Stats-->
     <div class="bg-white card-rounded flex-grow-1 py-5">
         <!--begin::Row-->
-        <div class="font-size-h3 font-weight-bold text-align-center ml-5">Sales Summary</div>
+        <div class="font-size-h3 font-weight-bold text-align-center ml-2">Sales Summary</div>
 
         <div class="col m-0">
             <div class="col px-0 py-3 d-flex flex-column justify-content-between sales">

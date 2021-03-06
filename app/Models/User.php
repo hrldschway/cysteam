@@ -79,6 +79,11 @@ class User extends Authenticatable
         return $this->hasMany(Inventory::class);
     }
 
+    public function expiredInventories()
+    {
+        return $this->hasMany(ExpiredInventory::class);
+    }
+
     /**
      * The roles that belong to the user.
      */
@@ -271,7 +276,7 @@ class User extends Authenticatable
                     ->whereDate('created_at', '<=' , request()->end)->sum('total_sales');
                 break;
             default:
-                    $total = $this->carts->sum('total_sales');
+                    $total = $this->carts()->whereDate('created_at', Carbon::now())->sum('total_sales');
                 break;
         }
 
@@ -310,7 +315,7 @@ class User extends Authenticatable
                     ->whereDate('created_at', '<=' , request()->end)->sum('vatable_sales');
                 break;
             default:
-                    $total = $this->carts->sum('vatable_sales');
+                    $total = $this->carts()->whereDate('created_at', Carbon::now())->sum('vatable_sales');
                 break;
         }
 
@@ -349,7 +354,7 @@ class User extends Authenticatable
                     ->whereDate('created_at', '<=' , request()->end)->sum('vat_amount');
                 break;
             default:
-                    $total = $this->carts->sum('vat_amount');
+                    $total = $this->carts()->whereDate('created_at', Carbon::now())->sum('vat_amount');
                 break;
         }
 
@@ -388,7 +393,7 @@ class User extends Authenticatable
                     ->whereDate('created_at', '<=' , request()->end)->sum('gross_profit');
                 break;
             default:
-                    $total = $this->carts->sum('gross_profit');
+                    $total = $this->carts()->whereDate('created_at', Carbon::now())->sum('gross_profit');
                 break;
         }
 
@@ -427,7 +432,7 @@ class User extends Authenticatable
                     ->whereDate('created_at', '<=' , request()->end)->sum('cost_of_sales');
                 break;
             default:
-                    $total = $this->carts->sum('cost_of_sales');
+                    $total = $this->carts()->whereDate('created_at', Carbon::now())->sum('cost_of_sales');
                 break;
         }
 
@@ -482,5 +487,15 @@ class User extends Authenticatable
     public function truckings()
     {
         return $this->belongsToMany(Trucking::class, 'agents');
+    }
+
+    public function lossesBreakages()
+    {
+        return $this->hasMany(LossesBreakage::class);
+    }
+
+    public function generalInventories()
+    {
+        return $this->hasMany(GeneralInventory::class);
     }
 }

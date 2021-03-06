@@ -19,7 +19,7 @@
                         <option value="isOverdue">Overdue</option>
                     </select>
                     <div class="input-group-append">
-                        <span class="input-group-text" type="submit"><i class="la la-filter"></i></span>
+                        <span class="input-group-text" type="submit">Status<i class="la la-filter"></i></span>
                     </div>
                 </div>
             </div>

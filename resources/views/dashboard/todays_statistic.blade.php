@@ -32,7 +32,7 @@
     <div class="col-xl-2">
         <div class="card card-custom bgi-no-repeat gutter-b" style="background-position: right top; background-size: 30% auto; background-image: url({{ asset('metronic/media/svg/shapes/abstract-1.svg')  }})">
             <div class="card-body">
-                <span class="card-title font-weight-bolder text-dark-75 font-size-h5 mb-0 mt-0 d-block">Coming Soon</span>
+                <span class="card-title font-weight-bolder text-dark-75 font-size-h5 mb-0 mt-0 d-block">{{ $deliveries }}</span>
                 <span class="font-weight-bold text-muted  font-size-sm">Delivery</span>
             </div>
         </div>
@@ -93,5 +93,3 @@
         </div>
     </div>
 </div>
-
-<hr>

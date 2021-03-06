@@ -143,9 +143,14 @@ class CartItem extends Model
                 break;
         }
     }
-
-    public function refund()
+    
+    public function generalInventory()
     {
-        return $this->belongsTo(Refund::class);
+        return $this->morphOne(GeneralInventory::class, 'source');
+    }
+
+    public function refunds()
+    {
+        return $this->hasMany(Refund::class);
     }
 }

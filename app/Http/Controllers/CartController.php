@@ -6,6 +6,7 @@ use App\Enums\CartItemState;
 use App\Enums\CartPaymentType;
 use App\Enums\CartState;
 use App\Enums\CostingMethod;
+use App\Enums\GeneralInventoryType;
 use App\Models\Cart;
 use App\Models\CartItem;
 use App\Models\Customer;
@@ -14,6 +15,7 @@ use App\Models\User;
 use App\Http\Requests\CartRequest;
 use App\Traits\ItemAdjustmentTrait;
 use App\Traits\ComputeSaleTrait;
+use App\Traits\GeneralInventorable;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
@@ -21,7 +23,7 @@ use Illuminate\Support\Facades\DB;
 
 class CartController extends Controller
 {
-    use ItemAdjustmentTrait, ComputeSaleTrait;
+    use ItemAdjustmentTrait, ComputeSaleTrait, GeneralInventorable;
 
     public function index(Request $request)
     {
@@ -115,12 +117,13 @@ class CartController extends Controller
                         continue;
                     }
                 }
+                
+                $this->generateGeneralInventory($cartItem, GeneralInventoryType::getValue('CREDIT'));
             });
+     
         }
-
     
         $this->computeSales($request, $cart);
-        
 
         return response()->json(['status' => 'success', 'message' => 'success', 'cartId' => $cart->id]);
     }
