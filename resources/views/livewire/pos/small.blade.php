@@ -7,7 +7,7 @@
                 </a>
             </div>
             <div class="search mr-8 d-flex align-items-center">
-                <input type="text" class="search__field input-group h-10 p-5" placeholder="Search Item">
+                <input wire:model="search" type="text" class="search__field input-group h-10 p-5" placeholder="Search Item">
                 <svg class="search__icon" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
                 </svg>
@@ -15,9 +15,10 @@
         </div>
         <div class="menu">
             <div class="menu__items d-flex justify-content-start align-items-center">
-                <button value="all" class="menu__items-item text-secondary mr-8 text-nowrap">All Items</button>
+                {{-- <button value="all" class="menu__items-item text-secondary mr-8 text-nowrap">All Items</button> --}}
                 @foreach($sections as $section)
-                    <input class="menu__items-item text-secondary mr-8 text-nowrap" type="radio" name="section" value="{{ $section->id }}">
+                    {{-- <input class="menu__items-item text-secondary mr-8 text-nowrap" type="radio" name="section" value="{{ $section->id }}"> --}}
+                    <button value="all" class="menu__items-item text-secondary mr-8 text-nowrap">All Items</button>
                 @endforeach
                 <a href="#" class="menu__items-item text-secondary mr-8 text-nowrap">Alcohol</a>
                 <a href="#" class="menu__items-item text-secondary mr-8 text-nowrap">Cold Drinks</a>
@@ -156,8 +157,8 @@
                 </div>
             </div>
             <div class="transaction__btn d-flex flex-col">
-                {{-- <a wire:click="checkout({{ $item->id }})" class="transaction__btn-checkout text-white">CHECKOUT</a> --}}
-                <a  href="{{ route('small_pos.checkout') }}" class="transaction__btn-checkout text-white">CHECKOUT</a>
+                <a wire:click="checkout()" class="transaction__btn-checkout text-white">CHECKOUT</a>
+                {{-- <a  href="{{ route('small_pos.checkout') }}" class="transaction__btn-checkout text-white">CHECKOUT</a> --}}
                 <a wire:click="save()" class="transaction__btn-save text-white">SAVE</a>
             </div>
         </div>
