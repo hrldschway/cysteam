@@ -126,9 +126,11 @@
                                                             {{ $item->name }}
                                                         </a>
                                                     </span>
-                                                    <span class="label label-sm label-light-gray label-inline text-truncate">
-                                                        {{ $item->brand->name }}
-                                                    </span>
+                                                    @if($item->brand && $item->brand->name)
+                                                        <span class="label label-sm label-light-gray label-inline text-truncate">
+                                                            {{ $item->brand->name }}
+                                                        </span>
+                                                    @endif
                                                 </div>
                                             </div>
                                         </td>
