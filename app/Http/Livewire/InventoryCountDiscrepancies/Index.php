@@ -51,7 +51,12 @@ class Index extends Component
     {
         $inventoryCountDiscrepancy = InventoryCountDiscrepancy::first();
 
-        $this->startDateRange = $inventoryCountDiscrepancy->date;
+        if ($inventoryCountDiscrepancy->isNotEmpty()) {
+            $this->startDateRange = $inventoryCountDiscrepancy->date;
+        } else {
+            $this->endDateRange = date('Y-m-d');
+        }
+
         $this->endDateRange = date('Y-m-d');
     }
 
