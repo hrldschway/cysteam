@@ -35,8 +35,18 @@ class ReceiptEntry extends Model
         return $value;
     }
 
+    public function item()
+    {
+        return $this->belongsTo(Item::class);
+    }
+
     public function purchaseOrderItem()
     {
         return $this->belongsTo(PurchaseOrderItem::class);
+    }
+    
+    public function generalInventory()
+    {
+        return $this->morphOne(GeneralInventory::class, 'source');
     }
 }
