@@ -33,7 +33,7 @@ class PurchaseOrderItem extends Model
      */
     protected $appends = [
         'amount',
-        'remarks_count'
+        'remarks_count',
     ];
 
     /**
@@ -109,5 +109,10 @@ class PurchaseOrderItem extends Model
         }
         
         return $value;
+    }
+
+    public function receiptEntry()
+    {
+        return $this->hasOne(ReceiptEntry::class);
     }
 }
