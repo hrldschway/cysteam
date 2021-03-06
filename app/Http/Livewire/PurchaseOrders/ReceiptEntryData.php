@@ -35,7 +35,7 @@ class ReceiptEntryData extends Component
                 $this->receiptEntry->received_quantity = $value;
             }
             $this->receiptEntry->balance = ($this->purchaseOrderItem->quantity - $value);
-            $this->receiptEntry->cost_per_unit = ($value * $this->purchaseOrderItem->discounted_price);
+            $this->receiptEntry->cost_per_unit = $this->purchaseOrderItem->discounted_price;
             $this->receiptEntry->total_cost = ($value * $this->receiptEntry->cost_per_unit);
         }
 

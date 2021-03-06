@@ -43,8 +43,7 @@ class ReceiptEntryController extends Controller
                 $purchaseOrderItem->receiptEntry->balance = 
                     ($purchaseOrderItem->quantity - $purchaseOrderItem->receiptEntry->received_quantity);
                 $purchaseOrderItem->receiptEntry->cost_per_unit = $purchaseOrderItem->discounted_price;
-                $purchaseOrderItem->receiptEntry->total_cost = ($purchaseOrderItem->received_quantity * $receiptEntry->cost_per_unit);
-
+                $purchaseOrderItem->receiptEntry->total_cost = ($purchaseOrderItem->receiptEntry->received_quantity * $purchaseOrderItem->receiptEntry->cost_per_unit);
                 $purchaseOrderItem->receiptEntry->save();
             } else {
                 $receiptEntry = new ReceiptEntry();
@@ -53,7 +52,7 @@ class ReceiptEntryController extends Controller
                 $receiptEntry->received_quantity = 0;
                 $receiptEntry->balance = ($purchaseOrderItem->quantity - $receiptEntry->received_quantity);
                 $receiptEntry->cost_per_unit = $purchaseOrderItem->discounted_price;
-                $receiptEntry->total_cost = ($receiptEntry->received_quantity * $receiptEntry->cost_per_unit);
+                $receiptEntry->total_cost = ($receiptEntry->cost_per_unit * $receiptEntry->received_quantity);
                 $receiptEntry->save();
             }
         }

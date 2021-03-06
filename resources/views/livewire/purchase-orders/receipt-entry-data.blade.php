@@ -3,7 +3,7 @@
 @else
     <div class="text-center">
         <span>
-            @if($columnName == 'balance')
+            @if($columnName == 'balance' || $columnName == 'received_quantity')
                 {{ $receiptEntry->{$columnName} }}
             @else
                 @money($receiptEntry->{$columnName} ?? 0, 'PHP')
