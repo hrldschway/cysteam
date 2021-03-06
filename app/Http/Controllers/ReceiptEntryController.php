@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Enums\PurchaseOrderState;
 use App\Models\PurchaseOrder;
+use App\Models\ReceiptEntry;
 use App\Models\Supplier;
 use Illuminate\Http\Request;
 
@@ -37,6 +38,24 @@ class ReceiptEntryController extends Controller
 
     public function receiptEntry(PurchaseOrder $purchaseOrder)
     {
+        foreach($purchaseOrder->purchaseOrderItems as $purchaseOrderItem) {
+            if($purchaseOrderItem->receiptEntry) {
+                $purchaseOrderItem->receiptEntry->balance = 
+                    ($purchaseOrderItem->quantity - $purchaseOrderItem->receiptEntry->received_quantity);
+
+                $purchaseOrderItem->receiptEntry->save();
+            } else {
+                $receiptEntry = new ReceiptEntry();
+                $receiptEntry->item_id = $purchaseOrderItem->item->id;
+                $receiptEntry->purchase_order_item_id = $purchaseOrderItem->id;
+                $receiptEntry->received_quantity = 0;
+                $receiptEntry->balance = ($purchaseOrderItem->quantity - $receiptEntry->received_quantity);
+                $receiptEntry->cost_per_unit = ($receiptEntry->received_quantity * $purchaseOrderItem->discounted_price);
+                $receiptEntry->total_cost = ($receiptEntry->received_quantity * $receiptEntry->price);
+                $receiptEntry->save();
+            }
+        }
+
         return view('purchase_orders.receiptEntry', compact('purchaseOrder'));
     }
 }
