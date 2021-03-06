@@ -62,6 +62,7 @@ use App\Http\Controllers\LossesBreakageController;
 use App\Http\Controllers\ReceiptEntryController;
 use App\Http\Controllers\BookingController;
 use App\Http\Controllers\BookingItemController;
+use App\Http\Controllers\InventoryCountDiscrepancyController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -778,8 +779,12 @@ Route::group(['middleware' => ['auth']], function () {
         Route::put('bookings/{booking}/booking-items/{bookingItem}', [BookingItemController::class, 'update'])->name('update');
 
         Route::delete('bookings/{booking}/booking-items/{bookingItem}', [BookingItemController::class, 'destroy'])->name('destroy');
-
     });
+
+    Route::name('inventoryCountDiscrepancies.')->group(function () {
+        Route::get('inventory-count-discrepancies', [InventoryCountDiscrepancyController::class, 'index'])->name('index');
+    });
+
 
     /**
      * Routes for roles
