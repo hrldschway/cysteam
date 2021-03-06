@@ -39,7 +39,7 @@
                 {{-- POS --}}
 
                 {{-- Inventory --}}
-                <li class="menu-item menu-item-submenu @route(['truckings.*', 'subInventories.*', 'inventories.*', 'items.*', 'expiredInventories.*', 'agents.*', 'truckingItems.*', 'lossesBrokerages.*', 'generalInventories.*']) menu-item-active menu-item-open @endroute"
+                <li class="menu-item menu-item-submenu @route(['truckings.*', 'subInventories.*', 'inventories.*', 'items.*', 'expiredInventories.*', 'agents.*', 'truckingItems.*', 'lossesBrokerages.*', 'generalInventories.*', 'inventoryCountDiscrepancies.*']) menu-item-active menu-item-open @endroute"
                     aria-haspopup="true" data-menu-toggle="hover">
                     <a href="javascript:;" class="menu-link menu-toggle">
                         <span class="menu-text">Inventory</span>
@@ -48,7 +48,7 @@
                     <div class="menu-submenu ">
                         <i class="menu-arrow"></i>
                         <ul class="menu-subnav">
-                            <li class="menu-item menu-item-submenu @route('inventories.index') menu-item-active @endroute"
+                            <li class="menu-item menu-item-submenu @route('inventories.*') menu-item-active @endroute"
                                 aria-haspopup="true" data-menu-toggle="hover">
                                 <a href="{{ route('inventories.index') }}" class="menu-link menu-toggle">
                                     <i class="menu-bullet menu-bullet-line">
@@ -131,6 +131,16 @@
                                         <span></span>
                                     </i>
                                     <span class="menu-text">Losses and Brokerage</span>
+                                </a>
+                            </li>
+
+                            <li class="menu-item menu-item-submenu @route('inventoryCountDiscrepancies.*') menu-item-active @endroute"
+                                aria-haspopup="true" data-menu-toggle="hover">
+                                <a href="{{ route('inventoryCountDiscrepancies.index') }}" class="menu-link menu-toggle">
+                                    <i class="menu-bullet menu-bullet-line">
+                                        <span></span>
+                                    </i>
+                                    <span class="menu-text">Inventory Count Discrepancies</span>
                                 </a>
                             </li>
                 </ul>
