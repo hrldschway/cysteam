@@ -782,7 +782,6 @@ Route::group(['middleware' => ['auth']], function () {
 
     Route::name('inventoryCountDiscrepancies.')->group(function () {
         Route::get('inventory-count-discrepancies', [InventoryCountDiscrepancyController::class, 'index'])->name('index');
-        Route::get('inventory-count-discrepancies/{inventoryCountDiscrepancy}/save-to-general-inventory', [InventoryCountDiscrepancyController::class, 'saveToGeneralInventory'])->name('saveToGeneralInventory');
     });
 
 
