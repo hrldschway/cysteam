@@ -20,13 +20,4 @@ class InventoryCountDiscrepancyController extends Controller
     {
         return  view('inventory_count_discrepancy.index');
     }
-
-    public function saveToGeneralInventory(InventoryCountDiscrepancy $inventoryCountDiscrepancy)
-    {
-        $quantity = abs($inventoryCountDiscrepancy->discrepancy);
-
-        $this->generateGeneralInventory($inventoryCountDiscrepancy, GeneralInventoryType::CREDIT(), $quantity);
-
-        return redirect()->route('generalInventories.index')->withStatus('Genral Inventory was added!');
-    }
 }
