@@ -30,11 +30,6 @@
                         Purchase Order Info
                     </h3>
                 </div>
-                <div class="card-toolbar">
-                    <a href="{{ route('purchaseOrders.edit', $purchaseOrder->id) }}" class="btn btn-primary font-weight-bolder m-2">
-                        <i class="icon-xl la la-pencil"></i>
-                    </a>
-                </div>
             </div>
             <div class="card-body">
                 <div class="dataTables_wrapper dt-bootstrap4 no-footer">
