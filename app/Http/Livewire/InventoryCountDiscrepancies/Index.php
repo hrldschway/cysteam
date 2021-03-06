@@ -49,13 +49,11 @@ class Index extends Component
 
     public function mount()
     {
+        // To-do : Check if not empty
+
         $inventoryCountDiscrepancy = InventoryCountDiscrepancy::first();
 
-        if ($inventoryCountDiscrepancy->date) {
-            $this->startDateRange = $inventoryCountDiscrepancy->date;
-        } else {
-            $this->endDateRange = date('Y-m-d');
-        }
+        $this->startDateRange = $inventoryCountDiscrepancy->date;
 
         $this->endDateRange = date('Y-m-d');
     }
