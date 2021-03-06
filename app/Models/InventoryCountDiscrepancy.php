@@ -37,4 +37,13 @@ class InventoryCountDiscrepancy extends Model
     {
         return $this->morphOne(GeneralInventory::class, 'source');
     }
+
+    public function scopeSearchInventoryCountDiscrepancies($query, $search = '') 
+    {
+        return $query->where(function ($query) use ($search) {
+            $query->whereHas('item', function ($query) use ($search) {
+                $query->where('name', 'LIKE', '%' . $search . '%');
+            });
+        });
+    }
 }
