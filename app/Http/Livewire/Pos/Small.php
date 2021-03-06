@@ -105,7 +105,7 @@ class Small extends Component
     {
         $selectedSection = $this->section;
 
-        $items = Item::when($selectedSection != 'all', function($query) use($selectedSection) {
+        $items = Item::searchItems($this->search)->when($selectedSection != 'all', function($query) use($selectedSection) {
             $query->whereHas('section', function($query) use($selectedSection) {
                 $query->where('name', $selectedSection);
             });
