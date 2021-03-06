@@ -2,34 +2,72 @@
 
 namespace App\Http\Livewire\PurchaseOrders;
 
+use App\Enums\GeneralInventoryType;
+use App\Enums\PurchaseOrderState;
 use App\Models\Item;
+use App\Models\Inventory;
 use App\Models\PurchaseOrder;
 use App\Models\PurchaseOrderItem;
 use App\Models\ReceiptEntry as ReceiptEntryModel;
-use Illuminate\Support\Collection;
+use App\Traits\GeneralInventorable;
+use Illuminate\Support\Facades\DB;
 use Livewire\Component;
 use Livewire\WithPagination;
 
 class ReceiptEntry extends Component
 {
-    use WithPagination;
+    use WithPagination, GeneralInventorable;
 
     protected $paginationTheme = 'bootstrap';
-
-    protected function getListeners() {
-        return ['saveToInventory'];
-    }
 
     public PurchaseOrder $purchaseOrder;
     
     public $receiptEntries;
 
+    protected function rules()
+    {
+        return [
+            'purchaseOrder.invoice_number' => ['nullable']
+        ];
+    }
+
+    public function updatedPurchaseOrderInvoiceNumber($value)
+    {
+        $this->purchaseOrder->save();
+        session()->flash('status', 'The invoice number was added to purchase order.');
+        $refresh;
+    }
+
     public function saveToInventory($receiptEntryId)
     {
-        
-        request()->session()->flash('status', 'The receipt entry was added to inventory.');
+        $purchaseOrder = $this->purchaseOrder;
+        $receiptEntry = ReceiptEntryModel::find($receiptEntryId);
 
-        redirect()->route('receiptEntries.receiptEntry', $this->purchaseOrder->id);
+        DB::transaction(function () use ($purchaseOrder, $receiptEntry) {
+            $withGeneralInventoryCount = $purchaseOrder->purchaseOrderItems()->whereHas('receiptEntry', function($query) { $query->whereHas('generalInventory'); })->count();
+            $purchaseOrderItemsCount = $purchaseOrder->purchaseOrderItems->count();
+    
+            if(($purchaseOrderItemsCount - $withGeneralInventoryCount) === 1) {
+                $purchaseOrder->state = PurchaseOrderState::getValue('COMPLETED');
+                $purchaseOrder->save();
+            }
+            
+            $inventory = new Inventory();
+            $inventory->item_id = $receiptEntry->item_id;
+            $inventory->user_id = auth()->user()->id;
+            $inventory->purchase_order_item_id = $receiptEntry->purchase_order_item_id;
+            $inventory->purchase_price = $receiptEntry->cost_per_unit;
+            $inventory->quantity = $receiptEntry->received_quantity;
+            $inventory->purchase_date = date('Y-m-d');
+            $inventory->save();
+            
+            $this->generateGeneralInventory($receiptEntry, GeneralInventoryType::getValue('DEBIT'),        
+                $receiptEntry->received_quantity);
+        });
+
+        session()->flash('status', 'The receipt entry was added to inventory.');
+
+        $refresh;
     }
 
     public function confirm($receiptEntryId)
@@ -47,18 +85,7 @@ class ReceiptEntry extends Component
         $purchaseOrderItems = $this->purchaseOrder->purchaseOrderItems()->paginate();
         
         foreach($purchaseOrderItems as $purchaseOrderItem) {
-            if($purchaseOrderItem->receiptEntry) {
-                $receiptEntries[$purchaseOrderItem->id] = ReceiptEntryModel::where('purchase_order_item_id', $purchaseOrderItem->id)->first();
-            } else {
-                $receiptEntries[$purchaseOrderItem->id] = new ReceiptEntryModel();
-                $receiptEntries[$purchaseOrderItem->id]->item_id = $purchaseOrderItem->item->id;
-                $receiptEntries[$purchaseOrderItem->id]->purchase_order_item_id = $purchaseOrderItem->id;
-                $receiptEntries[$purchaseOrderItem->id]->received_quantity = 0;
-                $receiptEntries[$purchaseOrderItem->id]->balance = ($purchaseOrderItem->quantity - $receiptEntries[$purchaseOrderItem->id]->received_quantity);
-                $receiptEntries[$purchaseOrderItem->id]->cost_per_unit = ($receiptEntries[$purchaseOrderItem->id]->received_quantity * $purchaseOrderItem->discounted_price);
-                $receiptEntries[$purchaseOrderItem->id]->total_cost = ($receiptEntries[$purchaseOrderItem->id]->received_quantity * $receiptEntries[$purchaseOrderItem->id]->price);
-                $receiptEntries[$purchaseOrderItem->id]->save();
-            }
+            $receiptEntries[$purchaseOrderItem->id] = $purchaseOrderItem->receiptEntry;
         }
 
         return view('livewire.purchase-orders.receipt-entry', compact('purchaseOrderItems', 'receiptEntries'));
