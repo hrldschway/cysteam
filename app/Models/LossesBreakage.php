@@ -5,7 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
-class LossesBrokerage extends Model
+class LossesBreakage extends Model
 {
     use HasFactory;
 
@@ -32,10 +32,20 @@ class LossesBrokerage extends Model
          return $this->morphOne(GeneralInventory::class, 'source');
      }
 
-    public function scopeSearchLossesBrokerages($query, $searchQuery = '')
+    public function scopeSearchLossesBreakages($query, $searchQuery = '')
     {
         return $query->whereHas('item', function ($query) use ($searchQuery) {
                         $query->where('name', 'LIKE', '%' . $searchQuery . '%');
                     });
+    }
+    public function getQuantityAttribute($value)
+    {
+        $whole = (int) $value;
+        $fraction = $value - $whole;
+        if($fraction == '.0') {
+            return $whole;
+        }
+        
+        return $value;
     }
 }

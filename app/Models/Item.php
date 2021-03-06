@@ -488,9 +488,9 @@ class Item extends Model
         return $this->hasMany(BookingItem::class);
     }
 
-    public function lossesBrokerages()
+    public function lossesBreakages()
     {
-        return $this->hasMany(LossesBrokerage::class);
+        return $this->hasMany(LossesBreakage::class);
     }
 
     public function generalInventories()
@@ -501,5 +501,10 @@ class Item extends Model
     public function inventoryCountDiscrepancies()
     {
         return $this->hasMany(InventoryCountDiscrepancy::class);
+    }
+    
+    public function receiptEntry()
+    {
+        return $this->hasOne(ReceiptEntry::class);
     }
 }

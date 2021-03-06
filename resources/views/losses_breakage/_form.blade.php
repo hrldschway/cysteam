@@ -4,7 +4,7 @@
 
     <div class="col-md-6">
         <div class="input-group date">
-            <input type="text" class="form-control datepicker" name="date" value="{{ old('date', isset($lossesBrokerage) ? date('m/d/Y', strtotime($lossesBrokerage->date)) : date('m/d/Y')) }}" readonly placeholder="Select date"/>
+            <input type="text" class="form-control datepicker" name="date" value="{{ old('date', isset($lossesBreakage) ? date('m/d/Y', strtotime($lossesBreakage->date)) : date('m/d/Y')) }}" readonly placeholder="Select date"/>
             <div class="input-group-append">
                 <span class="input-group-text">
                     <i class="la la-calendar-check-o"></i>
@@ -28,7 +28,7 @@
             <select name="item_id" class="form-control @error('item_id') is-invalid @enderror" id="item_id" @if(Session::has('fromModelId')) {{ 'disabled' }} @endif>
                 @foreach($items as $item)
                     <option value="{{ $item->id }}" 
-                        @if((isset($lossesBrokerage) && $lossesBrokerage->item_id == $item->id) 
+                        @if((isset($lossesBreakage) && $lossesBreakage->item_id == $item->id) 
                         || (request()->itemId && request()->itemId == $item->id))
                         selected="selected" 
                         @endif>
@@ -53,7 +53,7 @@
     <div class="col-md-6">
         <select name="transaction_type" class="form-control" data-placeholder="Select a transaction type.">
             @foreach ($transactionTypes as $transactionType)
-                <option value="{{ $transactionType }}" {{ (isset($lossesBrokerage) && $lossesBrokerage->transaction_type == $transactionType ? 'selected' : null) }}>{{ ucwords($transactionType) }}</option>
+                <option value="{{ $transactionType }}" {{ (isset($lossesBreakage) && $lossesBreakage->transaction_type == $transactionType ? 'selected' : null) }}>{{ ucwords($transactionType) }}</option>
             @endforeach
         </select>
 
@@ -71,7 +71,7 @@
     <label for="quantity" class="col-md-4 col-form-label text-md-right">Quantity:</label>
 
     <div class="col-md-6">
-        <input id="quantity" type="text" class="form-control @error('quantity') is-invalid @enderror" name="quantity" value="{{ old('quantity', $lossesBrokerage->quantity ?? null) }}" placeholder="Quantity" required autofocus>
+        <input id="quantity" type="text" class="form-control @error('quantity') is-invalid @enderror" name="quantity" value="{{ old('quantity', $lossesBreakage->quantity ?? null) }}" placeholder="Quantity" required autofocus>
 
         @error('quantity')
             <span class="invalid-feedback" role="alert">
@@ -87,7 +87,7 @@
     <label for="reason" class="col-md-4 col-form-label text-md-right">Reason:</label>
 
     <div class="col-md-6">
-    <textarea id="reason" placeholder="Enter reason." class="form-control @error('reason') is-invalid @enderror" rows="3" name="reason" required>{{ old('reason', $lossesBrokerage->reason ?? null) }}</textarea>
+    <textarea id="reason" placeholder="Enter reason." class="form-control @error('reason') is-invalid @enderror" rows="3" name="reason" required>{{ old('reason', $lossesBreakage->reason ?? null) }}</textarea>
     @error('reason')
         <span class="invalid-feedback ml-4" role="alert">
             <strong>{{ $message }}</strong>

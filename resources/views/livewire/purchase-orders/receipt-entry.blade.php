@@ -1,0 +1,220 @@
+
+<div class="row">
+    <div class="col-md-12">
+        <!-- Display the status session message. -->
+        @if(session()->has('status'))
+            <!-- Status alert -->
+            <div class="alert alert-success alert-styled-left alert-dismissible">
+                <button type="button" class="close" data-dismiss="alert"><span>&times;</span></button>
+                {{ session()->get('status') }}
+            </div>
+            <!-- Status alert -->
+        @endif
+        <!-- Display the status session message. -->
+        
+        <!-- Display the error status message. -->
+        @if(session()->has('error'))
+            <!-- Error alert -->
+            <div class="alert alert-danger alert-styled-left alert-dismissible">
+                <button type="button" class="close" data-dismiss="alert"><span>&times;</span></button>
+                {{ session()->get('error') }}
+            </div>
+            <!-- Error alert -->
+        @endif
+        <!-- Display the error status message. -->
+
+        <div class="card card-custom mb-10">
+            <div class="card-header flex-wrap">
+                <div class="card-title">
+                    <h3 class="card-label">
+                        Purchase Order Info
+                    </h3>
+                </div>
+            </div>
+            <div class="card-body">
+                <div class="dataTables_wrapper dt-bootstrap4 no-footer">
+                    <div class="row">
+                        <div class="col-sm-12">
+
+                            <table class="table table-separate table-head-custom table-checkable dataTable no-footer dtr-inline text-left border-bottom">
+                                <tbody>
+                                    <tr>
+                                        <td style="width: 25%;">
+                                            <span class="text-muted"> Purchase Order No.</span>
+                                        </td>
+                                        <td>
+                                            {{ $purchaseOrder->purchase_order_no }}
+                                        </td>
+                                    </tr>
+
+                                    <tr>
+                                        <td style="width: 25%;">
+                                            <span class="text-muted"> Name</span>
+                                        </td>
+                                        <td>
+                                            {{ $purchaseOrder->name }}
+                                        </td>
+                                    </tr>
+
+                                    <tr>
+                                        <td style="width: 25%;">
+                                            <span class="text-muted"> State</span>
+                                        </td>
+                                        <td>
+                                            {{ $purchaseOrder->state }}
+                                        </td>
+                                    </tr>
+
+                                    <tr>
+                                        <td style="width: 25%;">
+                                            <span class="text-muted"> Invoice No</span>
+                                        </td>
+                                        <td>
+                                            <input wire:model.debounce.1000ms="purchaseOrder.invoice_number" type="text" class="form-control">
+                                        </td>
+                                    </tr>
+ 
+                                </tbody>
+
+                            </table>
+
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card card-custom gutter-b">
+            <!--begin::Header-->
+            <div class="card-header pt-5 pl-5">
+                <h3 class="card-title align-items-start flex-column mb-2"> Purchase Order Items</h3>
+            </div>
+            <!--end::Header-->
+            <!--begin::Body-->
+            <div class="card-body p-0">
+                @if ($purchaseOrder->purchaseOrderItems->isNotEmpty())
+                    <!--begin::Shopping Cart-->
+                    <div class="table-responsive">
+                        <table class="table">
+                            <!--begin::Cart Header-->
+                            <thead>
+                                <tr>
+                                    <th class="text-center" style="width: 20%">Item</th>
+                                    <th class="text-center">Ordered Quantity</th>
+                                    <th class="text-center">Received Quantity</th>
+                                    <th class="text-center">Balance</th>
+                                    <th class="text-center">Cost Per Unit</th>
+                                    <th class="text-center">Total Cost</th>
+                                    <th></th>
+                                </tr>
+                            </thead>
+                            <!--end::Cart Header-->
+                            <tbody>
+                                @foreach($purchaseOrderItems as $purchaseOrderItem)
+                                    <tr wire:key="{{ $purchaseOrder->id }}" class="item-wrapper">
+                                        <td class="align-middle">
+                                        <div class="d-flex align-items-center">
+                                            @php $item = App\Models\Item::where('id', $purchaseOrderItem->item_id)->first() @endphp
+                                            <div class="symbol symbol-50 symbol-light-success">
+                                                <div class="symbol-label font-size-h5">
+                                                    {{ Str::upper(substr($item->name, 0, 3)) }}
+                                                </div>
+                                            </div>
+                                                <div class="ml-3">
+                                                    <span class="text-dark-75 line-height-sm d-block pb-1">
+                                                        <a href="{{ route('items.show', $item->id) }}">
+                                                            {{ $item->name }}
+                                                        </a>
+                                                    </span>
+                                                    @if($item->brand && $item->brand->name)
+                                                        <span class="label label-sm label-light-gray label-inline text-truncate">
+                                                            {{ $item->brand->name }}
+                                                        </span>
+                                                    @endif
+                                                </div>
+                                            </div>
+                                        </td>
+                                        <td class="align-middle">
+                                            <div class="text-center">
+                                                <span>{{ $purchaseOrderItem->quantity }}</span>
+                                            </div>
+                                        </td>
+                                        <td class="align-middle">
+                                            @livewire('purchase-orders.receipt-entry-data', 
+                                                ['receiptEntryId' => $purchaseOrderItem->receiptEntry->id,
+                                                'columnName' => 'received_quantity',
+                                                'value' => $purchaseOrderItem->receiptEntry->received_quantity], 
+                                                key('receiptEntry-' . $purchaseOrderItem->receiptEntry->id . '-received_quantity'))
+                                        </td>
+                                        <td class="align-middle">
+                                            @livewire('purchase-orders.receipt-entry-data', 
+                                                ['receiptEntryId' => $purchaseOrderItem->receiptEntry->id,
+                                                'columnName' => 'balance',
+                                                'value' => $purchaseOrderItem->receiptEntry->balance], 
+                                                key('receiptEntry-' . $purchaseOrderItem->receiptEntry->id . '-balance'))
+                                        </td>
+                                        <td class="align-middle">
+                                            @livewire('purchase-orders.receipt-entry-data', 
+                                                ['receiptEntryId' => $purchaseOrderItem->receiptEntry->id,
+                                                'columnName' => 'cost_per_unit',
+                                                'value' => $purchaseOrderItem->receiptEntry->cost_per_unit], 
+                                                key('receiptEntry-' . $purchaseOrderItem->receiptEntry->id . '-cost_per_unit'))
+                                        </td>
+                                        <td class="align-middle">
+                                            @livewire('purchase-orders.receipt-entry-data', 
+                                                ['receiptEntryId' => $purchaseOrderItem->receiptEntry->id,
+                                                'columnName' => 'total_cost',
+                                                'value' => $purchaseOrderItem->receiptEntry->total_cost], 
+                                                key('receiptEntry-' . $purchaseOrderItem->receiptEntry->id . '-total_cost'))
+                                        </td>
+                                        <td class="align-middle">
+                                            @if($purchaseOrderItem->receiptEntry->balance === 0 && !$purchaseOrderItem->receiptEntry->generalInventory)
+                                                <input wire:click="confirm({{ $purchaseOrderItem->receiptEntry->id }})" type="submit" value="Save" class="btn-primary form-control flex-fill"/>
+                                            @endif
+                                        </td>
+                                    </tr>
+                                @endforeach
+                            </tbody>
+                        </table>
+                    </div>
+                    <!--end::Shopping Cart-->
+                @endif
+            </div>
+            <!--end::Body-->
+        </div>
+    </div>
+</div>
+
+@push('scripts')
+    <script>
+        window.addEventListener('swal:confirm', event => {
+            Swal.fire({
+                title: "Are you sure?",
+                text: "You won't be able to revert this!",
+                icon: "warning",
+                showCancelButton: true,
+                confirmButtonText: "Yes, add to inventory!",
+                cancelButtonText: "No, cancel!",
+                reverseButtons: true
+            }).then(function(result) {
+                if (result.value) {
+                    isSaved = @this.saveToInventory(event.detail.receiptEntryId);
+
+                    if(isSaved === true) {
+                        Swal.fire(
+                            "Added successfully!",
+                            "The purchase order item was added to inventory.",
+                            "success"
+                        );
+                    }
+                } else if (result.dismiss === "cancel") {
+                    Swal.fire(
+                        "Cancelled",
+                        "The purchase order item was not added to inventory.",
+                        "error"
+                    );
+                }
+            });
+        });
+    </script>
+@endpush

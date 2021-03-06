@@ -6,7 +6,7 @@ use App\Enums\TransactionType;
 use BenSampo\Enum\Rules\EnumValue;
 use Illuminate\Foundation\Http\FormRequest;
 
-class LossesBrokerageRequest extends FormRequest
+class LossesBreakageRequest extends FormRequest
 {
     /**
      * Determine if the user is authorized to make this request.
