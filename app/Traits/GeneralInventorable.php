@@ -50,7 +50,7 @@ trait GeneralInventorable
 
         $generalInventory->save();
 
-        if($generalInventory->source_type == 'App\Models\Inventory') {
+        if($generalInventory->source_type == 'App\Models\Inventory' || $generalInventory->source_type == 'App\Models\ReceiptEntry') {
             $inventoryCountDiscrepancy = new InventoryCountDiscrepancy();
             $inventoryCountDiscrepancy->item_id = $generalInventory->item_id;
             $inventoryCountDiscrepancy->quantity = $generalInventory->debit;

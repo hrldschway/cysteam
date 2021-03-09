@@ -100,8 +100,10 @@
                                         key('inventoryCountDiscrepancy-' . $inventoryCountDiscrepancy->id . '-discrepancy'))
                                 </td>
                                 <td>
-                                    @if (!$inventoryCountDiscrepancy->generalInventory)
-                                        <input wire:click="confirm({{ $inventoryCountDiscrepancy->id }})" type="submit" value="Save" class="btn-primary form-control flex-fill"/>
+                                    @if ($inventoryCountDiscrepancy->discrepancy != 0)
+                                        @if (!$inventoryCountDiscrepancy->generalInventory)
+                                            <input wire:click="confirm({{ $inventoryCountDiscrepancy->id }})" type="submit" value="Save" class="btn-primary form-control flex-fill"/>
+                                        @endif
                                     @endif
                                 </td>
                             </tr>
