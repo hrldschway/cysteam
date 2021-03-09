@@ -2,6 +2,9 @@
 
 namespace App\Http\Livewire\Pos;
 
+use App\Enums\CartState;
+use App\Models\Cart;
+use App\Models\CartItem;
 use App\Models\Item;
 use App\Models\Section;
 use Livewire\Component;
@@ -18,13 +21,13 @@ class Small extends Component
         'search' => ['except' => ['', 'All']],
     ];
 
+    public $customer;
+
     public $search;
 
     public $section = 'all';
 
-    public $selectedItems = [];
-
-    public $selectedItemsQuantity = [];
+    public $selectedItemsQuantities = [];
 
     public $vatableSales = 0;
 
@@ -32,15 +35,35 @@ class Small extends Component
 
     public $totalAmount = 0;
 
-    protected function computeTotal()
+    protected function getCart() {
+        $cart = Cart::with(['cartItems.item'])
+        ->when(!auth()->user()->isCashier(), function($query) {
+            $query->where('user_id', auth()->user()->id);
+        })->when(request()->cart_id, function($query) {
+            $query->where('id', request()->cart_id);
+        })->where('customer_id', null)
+        ->where('state', CartState::DRAFT)
+        ->first();
+        
+        if (!$cart) {
+            $cart = new Cart();
+            $cart->user()->associate(auth()->user())->save();
+        }
+
+        return $cart;
+    }
+
+    protected function computeTotal($cart)
     {
         $vatableSales = 0;
         $vatAmount = 0;
+        $totalAmount = 0;
 
-        foreach($this->selectedItems as $selectedItem) {
-            $item = Item::find($selectedItem);
-            $vatableSales += $item->price * floatval($this->selectedItemsQuantity[$selectedItem]);
-            $vatAmount = $vatableSales * 0.12;
+        if($cart->cartItems->isNotEmpty()) {
+            foreach($cart->cartItems as $cartItem) {
+                $vatableSales += $cartItem->quantity * $cartItem->item->price;
+                $vatAmount = $vatableSales * 0.12;
+            }
         }
 
         $this->vatableSales = $vatableSales;
@@ -48,50 +71,83 @@ class Small extends Component
         $this->totalAmount = $vatableSales + $vatAmount;
     }
 
-    public function updatedSelectedItemsQuantity()
+    public function updatedSelectedItemsQuantities()
     {
-        $this->computeTotal();
-    }
-
-    public function addToBasket($itemId) {
-        if(!in_array($itemId, $this->selectedItems)) {
-            array_push($this->selectedItems, $itemId);
-            $this->selectedItemsQuantity[$itemId] = 1;
-        } else {
-            $this->selectedItemsQuantity[$itemId] += 1;
+        foreach($this->selectedItemsQuantities as $cartItemId => $cartItemQuantity) {
+            if(is_string($cartItemQuantity)) {
+                $cartItem = CartItem::find($cartItemId);
+                $cartItem->quantity = $cartItemQuantity;
+                (empty($cartItemQuantity) || $cartItemQuantity < 0) && $cartItem->quantity = 1;
+                $cartItem->save();
+            }
         }
-        $this->computeTotal();
     }
 
-    public function increaseQuantity($itemId)
+    public function addToBasket($cartId, $itemId) {
+        $cart = Cart::find($cartId);
+        $item = Item::find($itemId);
+        $cartItem = CartItem::where('cart_id', $cart->id)->where('item_id', $itemId)->first();
+
+        $productAvailable = false;
+
+        $cartItem && $cartItem->quantity++;
+
+        if (!$cartItem) {
+            $cartItem = new CartItem;
+            $cartItem->item_id = $itemId;
+            $cartItem->cart()->associate($cart)->item()->associate($item);
+            $cartItem->price = $item->price;
+            $cartItem->quantity = 1;
+        }
+
+        $cartItem->save();
+    }
+
+    public function increaseQuantity($cartItemId)
     {
-        $this->selectedItemsQuantity[$itemId] += 1;
-        $this->computeTotal();
+        $cartItem = CartItem::find($cartItemId);
+        $cartItem->quantity++;
+        $cartItem->save();
     }
 
-    public function decreaseQuantity($itemId)
+    public function decreaseQuantity($cartItemId)
     {
-        $this->selectedItemsQuantity[$itemId] -= 1;
-        $this->computeTotal();
+        $cartItem = CartItem::find($cartItemId);
+        $cartItem->quantity--;
+        $cartItem->save();
     }
 
-    public function removeBasketItem($itemId)
+    public function confirmDelete($cartItemId)
     {
-        unset($this->selectedItems[$itemId]);
-        $this->computeTotal();
+        $this->dispatchBrowserEvent('swal:confirmDelete', ['cartItemId' => $cartItemId]);
     }
 
-    public function clearAll()
+    public function removeBasketItem($cartItemId)
     {
-        $this->selectedItems = [];
-        $this->computeTotal();
+        $cartItem = CartItem::find($cartItemId);
+        $cartItem->delete();
+        $refresh;
     }
 
-    public function checkout()
-    {  
-        $basketItems = Item::find($this->selectedItems);
-        // dd($this->selectedItems);
-        return redirect()->route('small_pos.kitchen_monitor', ['basketItems' => $basketItems]);
+    public function confirmClear($cartId)
+    {
+        $this->dispatchBrowserEvent('swal:confirmClear', ['cartId' => $cartId]);
+    }
+
+    public function clearAll($cartId)
+    {
+        $cart = Cart::find($cartId);
+        foreach($cart->cartItems as $cartItem) {
+            $cartItem->delete();
+        }
+    }
+
+    public function checkout($cartId)
+    {
+        $cart = Cart::with('cartItems')->get();
+
+        dd($cart);
+        // return redirect()->route('small_pos.kitchen_monitor', ['basketItems' => $basketItems]);
     }
 
     public function save()
@@ -101,11 +157,25 @@ class Small extends Component
         return redirect()->route('small_pos.kitchen_monitor', compact('basketItems'));
     }
 
+    public function mount()
+    {
+        
+    }
+
     public function render()
     {
+        $cart = $this->getCart();
+
+        $this->computeTotal($cart);
+
+        $this->selectedItems = $cart->cartItems()->pluck('id')->toArray();
+
+        $this->selectedItemsQuantities = $cart->cartItems()->pluck('quantity', 'id')->toArray();
+
         $selectedSection = $this->section;
 
-        $items = Item::searchItems($this->search)->when($selectedSection != 'all', function($query) use($selectedSection) {
+        $items = Item::searchItems($this->search)
+        ->when($selectedSection != 'all', function($query) use($selectedSection) {
             $query->whereHas('section', function($query) use($selectedSection) {
                 $query->where('name', $selectedSection);
             });
@@ -113,8 +183,6 @@ class Small extends Component
 
         $sections = Section::all();
 
-        $basketItems = Item::find($this->selectedItems);
-
-        return view('livewire.pos.small', compact('items', 'sections', 'basketItems'));
+        return view('livewire.pos.small', compact('cart', 'items', 'sections'));
     }
 }
