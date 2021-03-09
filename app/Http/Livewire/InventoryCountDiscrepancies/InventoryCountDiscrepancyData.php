@@ -27,7 +27,7 @@ class InventoryCountDiscrepancyData extends Component
         $this->inventoryCountDiscrepancy->{$this->columnName} = $value;
 
         if($this->columnName == 'actual_inventory') {
-            $this->inventoryCountDiscrepancy->discrepancy = ($this->inventoryCountDiscrepancy->quantity - $value);
+            $this->inventoryCountDiscrepancy->discrepancy = ($value - $this->inventoryCountDiscrepancy->quantity);
         }
 
         $this->inventoryCountDiscrepancy->save();

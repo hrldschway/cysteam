@@ -37,8 +37,12 @@ class Index extends Component
         
         $quantity = abs($inventoryCountDiscrepancy->discrepancy);
 
-        $this->generateGeneralInventory($inventoryCountDiscrepancy, GeneralInventoryType::CREDIT(), $quantity);
-        
+        if ($inventoryCountDiscrepancy->actual_inventory > $inventoryCountDiscrepancy->quantity) {
+            $this->generateGeneralInventory($inventoryCountDiscrepancy, GeneralInventoryType::DEBIT(), $quantity);
+        } elseif ($inventoryCountDiscrepancy->actual_inventory < $inventoryCountDiscrepancy->quantity) {
+            $this->generateGeneralInventory($inventoryCountDiscrepancy, GeneralInventoryType::CREDIT(), $quantity);
+        }
+
         $refresh;
     }
 
@@ -51,10 +55,7 @@ class Index extends Component
     {
         // To-do : Check if not empty
 
-        $inventoryCountDiscrepancy = InventoryCountDiscrepancy::first();
-
-        $this->startDateRange = $inventoryCountDiscrepancy->date;
-
+        $this->startDateRange = date('Y-m-d');
         $this->endDateRange = date('Y-m-d');
     }
 
