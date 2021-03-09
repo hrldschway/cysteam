@@ -135,9 +135,9 @@
                                     </td>
                                     <td class="text-right">
                                         @if ($collection->collect_type != 'App\Models\Payment' && $collection->is_paid == 0 && !is_null($collection->collect->due_date_at))
-                                            <a href="{{ route('collections.payments', $collection->id) }}" class="btn btn-sm btn-clean btn-icon"> 
-                                                <i class="fas fa-cash-register"></i>
-                                            </a>
+                                            <a href="{{ route('collections.payments', $collection->id) }}"> 
+                                                <button class="btn btn-success font-weight-bolder text-nowrap">Collect Payment</button>
+                                            </a> 
                                         @endif
 
                                         @if ($collection->collect_type == 'App\Models\Cart')
