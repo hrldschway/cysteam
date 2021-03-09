@@ -371,21 +371,26 @@ $bp-ipad: 64rem;   // 1024
         }
 
         &__items {
-            height: 45%;
+            height: 340px !important;
             margin-top: 15px;
-            overflow-y: scroll;
+            overflow-y: scroll !important;
             &::-webkit-scrollbar { 
                 width: 0 !important;
                 height: 0 !important; 
             }
 
             @media only screen and (max-width: $bp-ipad-pro) {
-                height: 40%;
+                height: 420px !important;
                 margin-top: 20px;
             }
 
             @media only screen and (max-width: $bp-samsungGalaxy-tab10) {
+                height: 315px !important;
                 margin-top: 20px;
+            }
+
+            @media only screen and (max-width: $bp-ipad) {
+                height: 310px !important;
             }
 
             &-item{
