@@ -1,3 +1,5 @@
 @extends('layouts.admin_blank')
 
-@livewire('pos.kitchen', ['selectedItems' => $basketItems])
+@section('content')
+@livewire('pos.kitchen')
+@endsection

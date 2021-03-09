@@ -1,5 +1,6 @@
 @extends('layouts.admin_blank')
 
+@section('content')
 <div class="container4">
     <div class="kitchen">
         <div class="kitchen__header d-flex align-self-start">
@@ -32,3 +33,4 @@
         </div>
     </div>
 </div>
+@endsection
