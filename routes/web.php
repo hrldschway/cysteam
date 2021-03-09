@@ -57,6 +57,7 @@ use App\Http\Controllers\PaymentController;
 use App\Http\Controllers\ExpiredInventoryController;
 use App\Http\Controllers\ChartOfAccountController;
 use App\Http\Controllers\AgentController;
+use App\Http\Controllers\SmallPosController;
 use App\Http\Controllers\TruckingItemController;
 use App\Http\Controllers\LossesBreakageController;
 use App\Http\Controllers\ReceiptEntryController;
@@ -729,6 +730,14 @@ Route::group(['middleware' => ['auth']], function () {
         Route::post('truckings/{trucking}/agents', [AgentController::class, 'store'])->name('store');
 
         Route::delete('truckings/{trucking}/agents/{agent}', [AgentController::class, 'destroy'])->name('destroy');
+    });
+    
+    Route::name('small_pos.')->group(function () {
+        Route::get('small-pos', [SmallPosController::class, 'index'])->name('index');
+        Route::get('kitchen_monitor', [SmallPosController::class, 'kitchen_monitor'])->name('kitchen_monitor');
+        Route::get('small-pos/checkout', [SmallPosController::class, 'checkout'])->name('checkout');
+        Route::get('small-pos/checkout/receipt', [SmallPosController::class, 'receipt'])->name('receipt');
+        Route::get('small-pos/cart', [SmallPosController::class, 'cart'])->name('cart');
     });
 
     Route::name('truckingItems.')->group(function () {

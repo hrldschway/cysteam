@@ -1,0 +1,733 @@
+// RESPONSIVE BREAKPOINTS
+
+$bp-desktop: 86em;   //1400
+$bp-ipad-pro: 85.4em;   //1366px
+$bp-samsungGalaxy-tab10: 80rem; //1280
+$bp-ipad: 64rem;   // 1024
+
+.container1 {
+    font-family: 'poppins';
+    height: 100vh;
+    background-color: #ffffff;
+}
+
+.left-side {
+    width: 70%;
+    padding: 5px;
+
+    @media only screen and (max-width: $bp-ipad-pro) {
+        width: 65%;
+    }
+
+    @media only screen and (max-width: $bp-ipad) {
+        width: 60%;
+    }
+
+    .pos__header {
+
+        &-logo {
+
+            &--name {
+                
+
+                &-fine {
+                    font-size: 30px !important;
+                    font-weight: 400;
+
+                    @media only screen and (max-width: $bp-ipad-pro) {
+                        font-size: 30px !important;
+                    }
+
+                    @media only screen and (max-width: $bp-ipad) {
+                        font-size: 25px !important;
+                    }
+                }
+
+                &-bold {
+                    font-size: 30px !important;
+                    font-weight: 600;
+
+                    @media only screen and (max-width: $bp-ipad-pro) {
+                        font-size: 30px !important;
+                    }
+
+                    @media only screen and (max-width: $bp-ipad) {
+                        font-size: 25px !important;
+                    }
+                }
+            }
+        }
+    }
+
+    .search {
+        width: 40%;
+        
+        &__field {
+            background-color: transparent;
+            border-bottom: 1px solid #bbbbbb;
+            outline: none;
+            font-size: 18px;
+
+            @media only screen and (max-width: $bp-ipad-pro) {
+                font-size: 25px;
+            }
+
+            @media only screen and (max-width: $bp-samsungGalaxy-tab10) {
+                font-size: 20px;
+            }
+
+            @media only screen and (max-width: $bp-ipad) {
+                font-size: 18px;
+            }
+        }
+
+        &__icon {
+            margin-left:  -40px;
+            font-size: 30px !important;
+            height: 23px;
+            width: 25px;
+            color: #bbbbbb;
+
+            @media only screen and (max-width: $bp-ipad-pro) {
+                height: 26px;
+                width: 28px;
+            }
+
+            @media only screen and (max-width: $bp-ipad) {
+                height: 22px;
+                width: 24px;
+            }
+        }
+    }
+
+    .menu {
+        border: 1px solid #bbbbbb;
+        border-radius: 5px;
+        margin: 0 15px 25px 15px;
+
+        &__items{
+            margin: 0 20px;
+            padding: 3px 0;
+            overflow-x: scroll;
+            &::-webkit-scrollbar { 
+                width: 0 !important;
+                height: 0 !important;
+             }
+
+            &-item {
+                padding: 5px;
+                font-size: 18px;
+    
+                &:focus {
+                    border-radius: 5px;
+                    background-color: #0bb7af;
+                    color: #ffffff !important;
+                }
+    
+                @media only screen and (max-width: $bp-ipad-pro) {
+                    font-size: 22px;
+                }
+
+                @media only screen and (max-width: $bp-samsungGalaxy-tab10) {
+                    font-size: 20px;
+                }
+
+                @media only screen and (max-width: $bp-ipad) {
+                    font-size: 17px;
+                }
+            }
+        }
+    }
+
+    .items {
+        height: auto !important;
+        max-height: 77% !important;
+        margin-left: 70px;
+        overflow-y: scroll;
+        &::-webkit-scrollbar {
+            width: 0 !important;
+            height: 0 !important;
+         }
+
+         @media only screen and (max-width: $bp-ipad-pro) {
+            height: auto !important;
+            max-height: 82% !important;
+        }
+
+        @media only screen and (max-width: $bp-samsungGalaxy-tab10) {
+            height: auto !important;
+            max-height: 79% !important;
+            margin-left: 42px;
+        }
+
+        @media only screen and (max-width: $bp-ipad) {
+            height: auto !important;
+            max-height: 78% !important;
+            margin-left: 25px;
+        }
+
+        &__item {
+            padding: 10px;
+            border-radius: 10px;
+            border: 1px solid #bbbbbb;
+            width: 29%;
+            height: 150px;
+            margin: 0 25px 25px 0;
+            cursor: pointer;
+
+            @media only screen and (max-width: $bp-ipad-pro) {
+                height: 150px;
+                margin-bottom: 30px !important;
+                margin-right: 30px;
+            }
+
+            @media only screen and (max-width: $bp-ipad) {
+                height: 120px;
+                margin-bottom: 25px !important;
+                margin-right: 25px;
+            }
+
+            &-info{
+
+                &-title {
+
+                    &--name {
+                        font-size: 18px;
+                        font-weight: 500;
+
+                        @media only screen and (max-width: $bp-ipad-pro) {
+                            font-size: 21px;
+                        }
+                        
+                        @media only screen and (max-width: $bp-ipad) {
+                            font-size: 18px;
+                            font-weight: 500;
+                        }
+
+                    }
+
+                    &--desc {
+                        color: #808080;
+                        font-size: 14px;
+
+                        @media only screen and (max-width: $bp-ipad-pro) {
+                            font-size: 17px;
+                        }
+
+                        @media only screen and (max-width: $bp-ipad) {
+                            font-size: 14px;
+                        }
+                    }
+                }
+
+                &-price {
+                    font-size: 20px;
+                    color: #0bb7af !important;
+
+                    @media only screen and (max-width: $bp-ipad-pro) {
+                        font-size: 23px;
+                    }
+
+                    @media only screen and (max-width: $bp-ipad) {
+                        font-size: 17px;
+                    }
+                }
+
+                &-pic {
+                    padding: 2px;
+                    height: 80px;
+                    width: 80px;
+                    border: 1px solid #bbbbbb;
+                    border-radius: 10px;
+
+                    @media only screen and (max-width: $bp-ipad-pro) {
+                        height: 60px;
+                        width: 60px;
+                    }
+
+                    @media only screen and (max-width: $bp-ipad) {
+                        height: 50px;
+                        width: 50px;
+                    }
+                }
+            }
+        }
+    }
+}
+
+.right-side {
+    width: 35%;
+    // background-color: #F0F0EE;
+    background-color: #ffffff;
+    border-left: .3px solid #bbbbbb;
+
+    @media only screen and (max-width: $bp-ipad) {
+        width: 40%;
+    }
+
+    .transaction {
+
+        &__header {
+
+            &--1 {
+                font-size: 20px;
+                font-weight: 600;
+
+                @media only screen and (max-width: $bp-ipad-pro) {
+                    font-size: 30px;
+                    font-weight: 600;
+                }
+
+                @media only screen and (max-width: $bp-samsungGalaxy-tab10) {
+                    font-size: 23px;
+                    font-weight: 500;
+                }
+
+                @media only screen and (max-width: $bp-ipad) {
+                    font-size: 23px;
+                    font-weight: 500;
+                }
+            }
+
+            &-2 {
+                
+                &--icon {
+                    background-color: #3699ff;
+                    padding: 5px;
+                    border-radius: 5px;
+                    width: 50px;
+                    height: 30px;
+
+                    @media only screen and (max-width: $bp-ipad-pro) {
+                        width: 80px;
+                        height: 40px;
+                    }
+
+                    @media only screen and (max-width: $bp-samsungGalaxy-tab10) {
+                        width: 70px;
+                        height: 35px;
+                    }
+
+                    @media only screen and (max-width: $bp-ipad) {
+                        width: 70px;
+                        height: 35px;
+                    }
+                }
+
+                &--btn {
+                    padding: 5px;
+                    border-radius: 5px;
+                    color: #bb2124;
+                    background-color: #fc9797;
+                    width: 70px;
+                    height: 30px;
+                    text-align: center;
+
+                    @media only screen and (max-width: $bp-ipad-pro) {
+                        width: 100px;
+                        height: 40px;
+                        font-size: 20px;
+                    }
+
+                    @media only screen and (max-width: $bp-samsungGalaxy-tab10) {
+                        width: 75px;
+                        height: 35px;
+                        font-size: 15px;
+                    }
+
+                    @media only screen and (max-width: $bp-ipad) {
+                        width: 90px;
+                        height: 35px;
+                        font-size: 18px;
+                    }
+                }
+            }
+        }
+
+        &__customer {
+            margin-top: 10px;
+            width: 100%;
+
+            &-field {
+                background-color: transparent;
+                border-bottom: 1px solid #bbbbbb;
+                outline: none;
+                font-size: 17px;
+                width: 100%;
+                padding: 5px;
+
+                @media only screen and (max-width: $bp-ipad-pro) {
+                    font-size: 25px;
+                }
+
+                @media only screen and (max-width: $bp-samsungGalaxy-tab10) {
+                    font-size: 20px;
+                }
+
+                @media only screen and (max-width: $bp-ipad) {
+                    font-size: 20px;
+                }
+            }
+        }
+
+        &__items {
+            height: 340px !important;
+            margin-top: 15px;
+            overflow-y: scroll !important;
+            &::-webkit-scrollbar { 
+                width: 0 !important;
+                height: 0 !important; 
+            }
+
+            @media only screen and (max-width: $bp-ipad-pro) {
+                height: 420px !important;
+                margin-top: 20px;
+            }
+
+            @media only screen and (max-width: $bp-samsungGalaxy-tab10) {
+                height: 315px !important;
+                margin-top: 20px;
+            }
+
+            @media only screen and (max-width: $bp-ipad) {
+                height: 310px !important;
+            }
+
+            &-item{
+                width: 91%;
+                margin-bottom: 15px;
+
+                @media only screen and (max-width: $bp-ipad) {
+                    margin-bottom: 10px;
+                }
+
+                &-label {
+
+                    &--pic {
+                        height: 35px;
+                        width: 35px;
+                        border-radius: 5px;
+                        border: 1px solid #bbbbbb;
+                        padding: 2px;
+
+                        @media only screen and (max-width: $bp-ipad-pro) {
+                            height: 40px;
+                            width: 40px;
+                        }
+
+                        @media only screen and (max-width: $bp-ipad) {
+                            height: 35px;
+                            width: 35px;
+                        }
+                    }
+    
+                    &-labels {
+    
+                        &--name {
+                            font-size: 16px;
+                            max-width: 120px;
+
+                            @media only screen and (max-width: $bp-ipad-pro) {
+                                font-size: 20px;
+                                max-width: 130px;
+                            }
+
+                            @media only screen and (max-width: $bp-samsungGalaxy-tab10) {
+                                font-size: 18px;
+                                max-width: 100px;
+                            }
+
+                            @media only screen and (max-width: $bp-ipad) {
+                                font-size: 15px;
+                                max-width: 100px;
+                            }
+                        }
+    
+                        &--desc {
+                            font-size: 14px;
+                            color: #808080;
+
+                            @media only screen and (max-width: $bp-ipad-pro) {
+                                font-size: 18px;
+                            }
+
+                            @media only screen and (max-width: $bp-samsungGalaxy-tab10) {
+                                font-size: 16px;
+                            }
+
+                            @media only screen and (max-width: $bp-ipad) {
+                                font-size: 14fpx;
+                            }   
+                        }
+                    }
+                }
+    
+                &-quantity {
+                    width: 40%;
+                    margin-left: 10%;
+
+                    &-sub {
+                        background-color: #DEDCDC;
+                        padding: 2px;
+                        border-radius: 5px;
+                        height: 33px;
+                        width: 33px;
+
+                        @media only screen and (max-width: $bp-ipad-pro) {
+                            padding: 5px;
+                            height: 40px;
+                            width: 40px;
+                        }
+
+                        @media only screen and (max-width: $bp-samsungGalaxy-tab10) {
+                            padding: 2px 2px 0 2px;
+                            height: 36px;
+                            width: 50px;;
+                        }
+
+                        @media only screen and (max-width: $bp-ipad) {
+                            padding: 2px;
+                            height: 33px;
+                            width: 33px;
+                        }
+                    }
+    
+                    &-field {
+                        width: 30%;
+                        background-color: transparent;
+                        border-bottom: 1px solid #292929;
+                        outline: none;
+                        font-size: 17px;
+                        text-align: center;
+
+                        &:focus {
+                            border-bottom: 1px solid #1BC5BD;
+                        }
+
+                        @media only screen and (max-width: $bp-ipad-pro) {
+                            font-size: 20px;
+                            width: 40%;
+                        }
+                        
+                        @media only screen and (max-width: $bp-samsungGalaxy-tab10) {
+                            font-size: 20px;
+                            width: 67%;
+                        }
+
+                        @media only screen and (max-width: $bp-ipad) {
+                            font-size: 17px;
+                            width: 50%;
+                        }
+
+                    }
+    
+                    &-add {
+                        background-color: #DEDCDC;
+                        padding: 2px;
+                        border-radius: 5px;
+                        height: 33px;
+                        width: 33px;
+
+                        @media only screen and (max-width: $bp-ipad-pro) {
+                            padding: 5px;
+                            height: 40px;
+                            width: 40px;
+                        }
+
+                        @media only screen and (max-width: $bp-samsungGalaxy-tab10) {
+                            padding: 2px 2px 0 2px;
+                            height: 36px;
+                            width: 50px;;
+                        }
+
+                        @media only screen and (max-width: $bp-ipad) {
+                            padding: 2px;
+                            height: 33px;
+                            width: 33px;
+                        }
+                    }
+
+                    &-del {
+                        background-color: #fc9797;
+                        padding: 2px;
+                        border-radius: 5px;
+                        color: #bb2124 !important;
+                        height: 33px;
+                        width: 33px;
+
+                        @media only screen and (max-width: $bp-ipad-pro) {
+                            padding: 5px;
+                            height: 40px;
+                            width: 40px;
+                        }
+
+                        @media only screen and (max-width: $bp-samsungGalaxy-tab10) {
+                            padding: 2px 2px 0 2px;
+                            height: 35px;
+                            width: 50px;
+                        }
+
+                        @media only screen and (max-width: $bp-ipad) {
+                            padding: 2px;
+                            height: 30px;
+                            width: 35px;
+                        }
+                    }
+                }
+    
+                &-price {
+                    font-size: 17px;
+
+                    @media only screen and (max-width: $bp-ipad-pro) {
+                        font-size: 20px;
+                    }
+
+                    @media only screen and (max-width: $bp-samsungGalaxy-tab10) {
+                        font-size: 17px;
+                    }
+
+                    @media only screen and (max-width: $bp-ipad) {
+                        font-size: 17px;
+                    }
+                }
+            }
+        }
+
+        &__vat {
+            margin-top: 15px;
+            padding: 10px;
+            height: auto;
+            width: auto;
+            border: 1px solid #bbbbbb;
+            border-radius: 10px;
+
+            @media only screen and (max-width: $bp-ipad-pro) {
+                margin-top: 40px;
+            }
+
+            @media only screen and (max-width: $bp-samsungGalaxy-tab10) {
+                margin-top: 20px;
+            }
+
+            @media only screen and (max-width: $bp-ipad) {
+                margin-top: 20px;
+            }
+
+            .label-text {
+                font-size: 16px;
+
+                @media only screen and (max-width: $bp-ipad-pro) {
+                    font-size: 25px;
+                }
+
+                @media only screen and (max-width: $bp-samsungGalaxy-tab10) {
+                    font-size: 21px;
+                }
+
+                @media only screen and (max-width: $bp-ipad) {
+                    font-size: 18px;
+                }
+            }
+
+            .total-text {
+                font-size: 20px;
+
+                @media only screen and (max-width: $bp-ipad-pro) {
+                    font-size: 28px;
+                }
+
+                @media only screen and (max-width: $bp-samsungGalaxy-tab10) {
+                    font-size: 23px;
+                }
+
+                @media only screen and (max-width: $bp-ipad) {
+                    font-size: 22px;
+                }
+            }
+
+            &-discount {
+                border-bottom: 1px solid #bbbbbb;
+            }
+        }
+
+        &__btn {
+
+            &-checkout {
+                background-color: #0bb7af;
+                padding: 10px;
+                border-radius: 5px;
+                width: auto;
+                font-weight: 600;
+                text-align: center;
+                letter-spacing: 2px;
+                font-size: 25px;
+                margin-top: 20px;
+                cursor: pointer;
+
+                &:focus,
+                &:hover {
+                    box-shadow: 0 0 0 1px white, 0 0 0 2px #0bb7af, 0 0 0 5px #0bb7af, 0 0 0 6.5px white, 0 0 0 7px #0bb7af;
+                    // border-radius: 100px;
+                    background: none;
+                    color: #0bb7af !important;
+                }
+
+                @media only screen and (max-width: $bp-ipad-pro) {
+                    padding: 15px;
+                    font-size: 32px;
+                    margin-top: 40px;
+                }
+
+                @media only screen and (max-width: $bp-samsungGalaxy-tab10) {
+                    padding: 10px;
+                    font-size: 30px;
+                    margin-top: 25px;
+                }
+
+                @media only screen and (max-width: $bp-ipad) {
+                    padding: 12px;
+                    font-size: 26px;
+                    margin-top: 23px;
+                }
+            }
+
+            &-save {
+                background-color: #3699ff;
+                padding: 10px;
+                border-radius: 5px;
+                width: auto;
+                font-weight: 600;
+                text-align: center;
+                letter-spacing: 2px;
+                font-size: 25px;
+                margin-top: 17px;
+                cursor: pointer;
+
+                &:focus,
+                &:hover {
+                    box-shadow: 0 0 0 1px white, 0 0 0 2px #3699ff, 0 0 0 5px #3699ff, 0 0 0 6.5px white, 0 0 0 7px #3699ff;
+                    // border-radius: 100px;
+                    background: none;
+                    color: #3699ff !important;
+                }
+          
+
+                @media only screen and (max-width: $bp-ipad-pro) {
+                    padding: 15px;
+                    font-size: 32px;
+                }
+
+                @media only screen and (max-width: $bp-samsungGalaxy-tab10) {
+                    padding: 10px;
+                    font-size: 30px;
+                    margin-top: 15px;
+                }
+
+                @media only screen and (max-width: $bp-ipad) {
+                    padding: 12px;
+                    font-size: 26px;
+                }
+            }
+        }
+    }
+}
