@@ -737,6 +737,7 @@ Route::group(['middleware' => ['auth']], function () {
         Route::get('kitchen_monitor', [SmallPosController::class, 'kitchen_monitor'])->name('kitchen_monitor');
         Route::get('small-pos/checkout', [SmallPosController::class, 'checkout'])->name('checkout');
         Route::get('small-pos/checkout/receipt', [SmallPosController::class, 'receipt'])->name('receipt');
+        Route::get('small-pos/cart', [SmallPosController::class, 'cart'])->name('cart');
     });
 
     Route::name('truckingItems.')->group(function () {
