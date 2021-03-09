@@ -34,6 +34,11 @@ class SmallPosController extends Controller
         return view('small_pos.receipt');
     }
 
+    public function cart()
+    {
+        return view('small_pos.cart');
+    }
+
     /**
      * Show the form for creating a new resource.
      *
