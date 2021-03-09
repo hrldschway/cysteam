@@ -700,9 +700,9 @@
 }
 
 .right-side .transaction__items {
-  height: 45%;
+  height: 340px !important;
   margin-top: 15px;
-  overflow-y: scroll;
+  overflow-y: scroll !important;
 }
 
 .right-side .transaction__items::-webkit-scrollbar {
@@ -712,14 +712,21 @@
 
 @media only screen and (max-width: 85.4em) {
   .right-side .transaction__items {
-    height: 40%;
+    height: 420px !important;
     margin-top: 20px;
   }
 }
 
 @media only screen and (max-width: 80rem) {
   .right-side .transaction__items {
+    height: 315px !important;
     margin-top: 20px;
+  }
+}
+
+@media only screen and (max-width: 64rem) {
+  .right-side .transaction__items {
+    height: 310px !important;
   }
 }
 
@@ -1346,7 +1353,7 @@
   padding: 10px;
   border: 1px solid #bbbbbb;
   border-radius: 10px;
-  height: 90%;
+  height: 580px !important;
 }
 
 .payment__transaction-header {
