@@ -49,8 +49,10 @@
             <div wire:ignore>
                 <div class="input-group">
                     <select wire:model="sortBy" name="sort" id="sort" class="form-control searchable-select">
-                        <option value="desc">Highest</option>
-                        <option value="asc">Lowest</option>
+                        <option value="quantity-desc">Highest to Lowest Qty</option>
+                        <option value="quantity-asc">Lowest to Highest Qty</option>
+                        <option value="item-asc">Alphabetical (A-Z)</option>
+                        <option value="item-desc">Alphabetical (Z-A)</option>
                     </select>
                     <div class="input-group-append">
                         <span class="input-group-text" type="submit">Sort by<i class="la la-filter"></i></span>
