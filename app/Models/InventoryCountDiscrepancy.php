@@ -28,6 +28,28 @@ class InventoryCountDiscrepancy extends Model
         return $value;
     }
 
+    public function getActualInventoryAttribute($value)
+    {
+        $whole = (int) $value;
+        $fraction = $value - $whole;
+        if($fraction == '.0') {
+            return $whole;
+        }
+        
+        return $value;
+    }
+
+    public function getDiscrepancyAttribute($value)
+    {
+        $whole = (int) $value;
+        $fraction = $value - $whole;
+        if($fraction == '.0') {
+            return $whole;
+        }
+        
+        return $value;
+    }
+
     public function item()
     {
         return $this->belongsTo(Item::class);
