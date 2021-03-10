@@ -5,6 +5,7 @@ namespace App\Http\Livewire\Pos;
 use App\Enums\CartState;
 use App\Models\Cart;
 use App\Models\CartItem;
+use App\Models\Category;
 use App\Models\Item;
 use App\Models\Section;
 use Livewire\Component;
@@ -20,6 +21,12 @@ class Small extends Component
         'page' => ['except' => 1],
         'search' => ['except' => ['', 'All']],
     ];
+
+    public $categories;
+
+    public $selectedCategory;
+
+    public $selectedCheckCategories = [];
 
     public $customer;
 
@@ -159,7 +166,7 @@ class Small extends Component
 
     public function mount()
     {
-        
+        $this->categories = Category::all('id', 'name');
     }
 
     public function render()
@@ -174,15 +181,20 @@ class Small extends Component
 
         $selectedSection = $this->section;
 
+        $categories = Category::all();
+
         $items = Item::searchItems($this->search)
         ->when($selectedSection != 'all', function($query) use($selectedSection) {
             $query->whereHas('section', function($query) use($selectedSection) {
                 $query->where('name', $selectedSection);
+            })
+            ->when(!empty(trim($this->selectedCategory)), function($query) {
+                $query->orWhere('category_id', $this->selectedCategory);
             });
         })->get();
 
         $sections = Section::all();
 
-        return view('livewire.pos.small', compact('cart', 'items', 'sections'));
+        return view('livewire.pos.small', compact('cart', 'items', 'sections', 'categories'));
     }
 }
