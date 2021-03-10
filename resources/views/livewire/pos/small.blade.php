@@ -15,19 +15,17 @@
         </div>
         <div class="menu">
             <div class="menu__items d-flex justify-content-start align-items-center">
-                {{-- <button value="all" class="menu__items-item text-secondary mr-8 text-nowrap">All Items</button> --}}
                 @foreach($sections as $section)
                     {{-- <input class="menu__items-item text-secondary mr-8 text-nowrap" type="radio" name="section" value="{{ $section->id }}"> --}}
-                    <button value="all" class="menu__items-item text-secondary mr-8 text-nowrap">All Items</button>
+                    <button type="radio" value="all" class="menu__items-item text-secondary mr-8 text-nowrap">All Items</button>
                 @endforeach
-                <a href="#" class="menu__items-item text-secondary mr-8 text-nowrap">Alcohol</a>
-                <a href="#" class="menu__items-item text-secondary mr-8 text-nowrap">Cold Drinks</a>
-                <a href="#" class="menu__items-item text-secondary mr-8 text-nowrap">Appliances</a>
-                <a href="#" class="menu__items-item text-secondary mr-8 text-nowrap">Essentials</a>
-                <a href="#" class="menu__items-item text-secondary mr-8 text-nowrap">Kitchenomics</a>
-                <a href="#" class="menu__items-item text-secondary mr-8 text-nowrap">Hardware</a>
-                <a href="#" class="menu__items-item text-secondary mr-8 text-nowrap">Beverages</a>
-                <a href="#" class="menu__items-item text-secondary mr-8 text-nowrap">Tea</a>
+                <div wire:ignore>
+                    <div wire:model="selectedCategory" name="category" id="category">
+                        @foreach($categories as $category)
+                            <button type="radio" value="{{ $category->id }}" key="{{ $category->id }}" class="menu__items-item text-secondary mr-8 text-nowrap">{{ $category->name }}</button>
+                        @endforeach
+                    </div>
+                </div>
             </div>
         </div>
         <div class="items d-flex justify-content-start align-items-start flex-wrap">
