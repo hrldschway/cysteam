@@ -19,13 +19,15 @@ class Index extends Component
     {
         $endingInventories = GeneralInventory::select('item_id')
             ->selectRaw("SUM(CASE WHEN source_type = 'App\\\Models\\\ReceiptEntry' 
-                THEN TRIM(TRAILING '0' FROM debit) ELSE 0 end) AS purchase")
+                THEN TRIM(debit)+0 ELSE 0 end) AS purchase")
             ->selectRaw("SUM(CASE WHEN source_type = 'App\\\Models\\\Inventory' 
-                THEN TRIM(TRAILING '0' FROM debit) ELSE 0 end) AS beginning_inventory")
+                THEN TRIM(debit)+0 ELSE 0 end) AS beginning_inventory")
             ->selectRaw("SUM(CASE WHEN source_type = 'App\\\Models\\\Refund' 
-                THEN TRIM(TRAILING '0' FROM debit) ELSE 0 end) AS sales_return")
+                THEN TRIM(debit)+0 ELSE 0 end) AS sales_return")
             ->selectRaw("SUM(CASE WHEN source_type = 'App\\\Models\\\CartItem' 
-                THEN TRIM(TRAILING '0' FROM credit) ELSE 0 end) AS items_sold")
+                THEN TRIM(credit)+0 ELSE 0 end) AS items_sold")
+            ->selectRaw("SUM(CASE WHEN source_type = 'App\\\Models\\\InventoryAdjustment' 
+                THEN TRIM(credit)+0 ELSE 0 end) AS inventory_adjustment")
             ->groupBy('item_id')->paginate();
 
         return view('livewire.ending-inventories.index', compact('endingInventories'));
