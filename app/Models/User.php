@@ -489,9 +489,9 @@ class User extends Authenticatable
         return $this->belongsToMany(Trucking::class, 'agents');
     }
 
-    public function lossesBreakages()
+    public function inventoryAdjustments()
     {
-        return $this->hasMany(LossesBreakage::class);
+        return $this->hasMany(InventoryAdjustment::class);
     }
 
     public function generalInventories()

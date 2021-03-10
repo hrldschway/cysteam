@@ -1,13 +1,13 @@
 @extends('layouts.admin')
 
-@section('title', 'Show Expense')
+@section('title', 'Show Inventory Adjustment')
 
 @section('breadcrumb-items')
     <li class="breadcrumb-item">
-        <a href="{{ route('lossesBreakages.index') }}" class="text-muted">Losses and Breakages</a>
+        <a href="{{ route('inventoryAdjustments.index') }}" class="text-muted">Inventory Adjustments</a>
     </li>
     <li class="breadcrumb-item">
-        <a class="text-primary">Losses and Breakages Details</a>
+        <a class="text-primary">Inventory Adjustments Details</a>
     </li>
 @endsection
 
@@ -16,7 +16,7 @@
     <div class="card-header flex-wrap">
         <div class="card-title">
             <h3 class="card-label">
-                Losses and Breakages Details
+                Inventory Adjustment Details
             </h3>
         </div>
     </div>
@@ -32,7 +32,7 @@
                                     <span class="text-muted">Item</span>
                                 </td>
                                 <td>
-                                    <a href="{{ route('items.show', $lossesBreakage->item->id) }}">{{ $lossesBreakage->item->name }}</a> 
+                                    <a href="{{ route('items.show', $inventoryAdjustment->item->id) }}">{{ $inventoryAdjustment->item->name }}</a> 
                                 </td>
                             </tr>
 
@@ -41,7 +41,7 @@
                                     <span class="text-muted">Date</span>
                                 </td>
                                 <td>
-                                    {{ $lossesBreakage->date }} 
+                                    {{ $inventoryAdjustment->date }} 
                                 </td>
                             </tr>
 
@@ -50,7 +50,16 @@
                                     <span class="text-muted">Quantity</span>
                                 </td>
                                 <td>
-                                    {{ $lossesBreakage->quantity }} 
+                                    {{ $inventoryAdjustment->quantity }} 
+                                </td>
+                            </tr>
+
+                            <tr>
+                                <td style="width: 25%;">
+                                    <span class="text-muted">Adjustment Type</span>
+                                </td>
+                                <td>
+                                    {{ $inventoryAdjustment->adjustment_type }} 
                                 </td>
                             </tr>
 
@@ -59,7 +68,7 @@
                                     <span class="text-muted">Transaction Type</span>
                                 </td>
                                 <td>
-                                    {{ $lossesBreakage->transaction_type }} 
+                                    {{ $inventoryAdjustment->transaction_type }} 
                                 </td>
                             </tr>
 
@@ -68,7 +77,7 @@
                                     <span class="text-muted">Reason</span>
                                 </td>
                                 <td>
-                                    {{ $lossesBreakage->reason }} 
+                                    {{ $inventoryAdjustment->reason }} 
                                 </td>
                             </tr>
 
@@ -77,7 +86,7 @@
                                     <span class="text-muted">Employee</span>
                                 </td>
                                 <td>
-                                    {{ $lossesBreakage->user->name }} 
+                                    {{ $inventoryAdjustment->user->name }} 
                                 </td>
                             </tr>
                         </tbody>
