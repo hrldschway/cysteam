@@ -4,7 +4,7 @@
 
 @section('breadcrumb-items')
     <li class="breadcrumb-item">
-        <a class="text-primary">Losses and Breakages</a>
+        <a class="text-primary">Inventory Adjustments</a>
     </li>
 @endsection
 
@@ -13,26 +13,26 @@
         <div class="card-header flex-wrap">
             <div class="card-title">
                 <h3 class="card-label">
-                    Losses and Breakages
+                    Inventory Adjustments
                 </h3>
             </div>
             <div class="card-toolbar">
                 <!--begin::Button-->
-                <a href="{{ route('lossesBreakages.create') }}" class="btn btn-primary font-weight-bolder">
-                    <i class="icon-xl la la-plus" text-success mr-5></i>Create Losses and Breakages
+                <a href="{{ route('inventoryAdjustments.create') }}" class="btn btn-primary font-weight-bolder">
+                    <i class="icon-xl la la-plus" text-success mr-5></i>Create Inventory Adjustment
                 </a>
                 <!--end::Button-->
             </div>
         </div>
         <div class="card-body">
-            @if ($lossesBreakages->isNotEmpty())
+            @if ($inventoryAdjustments->isNotEmpty())
             <div class="row justify-content-end">
                 <div class="w-100">
                     <form action="" method="GET">
                         <div class="form-group">
                             <div class="input-group">
-                                <input type="text" class="form-control" name="searchLossesBreakage"
-                                    value="{{ request()->get('searchLossesBreakage') }}" placeholder="Search for..." />
+                                <input type="text" class="form-control" name="searchInventoryAdjustment"
+                                    value="{{ request()->get('searchInventoryAdjustment') }}" placeholder="Search for..." />
 
                                 <div class="input-group-append">
                                     <button class="btn btn-secondary" type="submit">Search</button>
@@ -46,7 +46,7 @@
             <div class="dataTables_wrapper dt-bootstrap4 no-footer">
                 <div class="row">
                     <div class="col-md-12">
-                        @if ($lossesBreakages->isNotEmpty())
+                        @if ($inventoryAdjustments->isNotEmpty())
                         <table
                             class="table table-responsive-md table-separate table-head-custom table-checkable dataTable no-footer dtr-inline">
                             <thead>
@@ -54,23 +54,24 @@
                                     <th>Item</th>
                                     <th>Date</th>
                                     <th>Quantity</th>
+                                    <th>Adjustment Type</th>
                                     <th>Transaction Type</th>
                                     <th>Employee</th>
                                     <th></th>
                                 </tr>
                             </thead>
                             <tbody>
-                                @foreach ($lossesBreakages as $lossesBreakage)
+                                @foreach ($inventoryAdjustments as $inventoryAdjustment)
                                 <tr>
                                     <td>
                                         <div class="d-flex align-items-center">
                                             <div class="symbol symbol-50 symbol-light-success">
                                                 <div class="symbol-label font-size-h5">
-                                                    {{ strToUpper(substr($lossesBreakage->item->name, 0, 3)) }}</div>
+                                                    {{ strToUpper(substr($inventoryAdjustment->item->name, 0, 3)) }}</div>
                                             </div>
                                             <div class="ml-3">
                                                 <span class="text-dark-75 line-height-sm d-block pb-2">
-                                                    {{ $lossesBreakage->item->name }}
+                                                    {{ $inventoryAdjustment->item->name }}
                                                 </span>
                                             </div>
                                         </div>
@@ -78,33 +79,40 @@
                                     <td>
                                         <div class="text-left">
                                             <span class="line-height-sm d-block pb-2">
-                                                {{ Carbon\Carbon::parse($lossesBreakage->date)->format('F j, Y') }}
+                                                {{ Carbon\Carbon::parse($inventoryAdjustment->date)->format('F j, Y') }}
                                             </span>
                                         </div>
                                     </td>
                                     <td>
                                         <div class="text-left">
                                             <span class="line-height-sm d-block pb-2">
-                                                {{ $lossesBreakage->quantity }}
+                                                {{ $inventoryAdjustment->quantity }}
                                             </span>
                                         </div>
                                     </td>
                                     <td>
                                         <div class="text-left">
                                             <span class="line-height-sm d-block pb-2">
-                                                {{ $lossesBreakage->transaction_type }}
+                                                {{ $inventoryAdjustment->adjustment_type }}
                                             </span>
                                         </div>
                                     </td>
                                     <td>
                                         <div class="text-left">
                                             <span class="line-height-sm d-block pb-2">
-                                                {{ $lossesBreakage->user->name }}
+                                                {{ $inventoryAdjustment->transaction_type }}
+                                            </span>
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <div class="text-left">
+                                            <span class="line-height-sm d-block pb-2">
+                                                {{ $inventoryAdjustment->user->name }}
                                             </span>
                                         </div>
                                     </td>
                                     <td class="text-right">
-                                        <a href="{{ route('lossesBreakages.show', $lossesBreakage->id) }}"
+                                        <a href="{{ route('inventoryAdjustments.show', $inventoryAdjustment->id) }}"
                                             class="btn btn-sm btn-clean btn-icon">
                                             <i class="la la-eye"></i>
                                         </a>
@@ -114,7 +122,7 @@
                             </tbody>
                         </table>
                         <div class="d-flex justify-content-center">
-                            {{ $lossesBreakages->links() }}
+                            {{ $inventoryAdjustments->links() }}
                         </div>
                         @endif
                     </div>
