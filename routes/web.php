@@ -59,7 +59,7 @@ use App\Http\Controllers\ChartOfAccountController;
 use App\Http\Controllers\AgentController;
 use App\Http\Controllers\SmallPosController;
 use App\Http\Controllers\TruckingItemController;
-use App\Http\Controllers\LossesBreakageController;
+use App\Http\Controllers\InventoryAdjustmentController;
 use App\Http\Controllers\ReceiptEntryController;
 use App\Http\Controllers\BookingController;
 use App\Http\Controllers\BookingItemController;
@@ -752,12 +752,12 @@ Route::group(['middleware' => ['auth']], function () {
 
     });
 
-    Route::name('lossesBreakages.')->group(function () {
-        Route::get('losses-breakages', [LossesBreakageController::class, 'index'])->name('index');
-        Route::get('losses-breakages/create', [LossesBreakageController::class, 'create'])->name('create');
-        Route::get('losses-breakages/{lossesBreakage}', [LossesBreakageController::class, 'show'])->name('show');
+    Route::name('inventoryAdjustments.')->group(function () {
+        Route::get('inventory-adjustments', [InventoryAdjustmentController::class, 'index'])->name('index');
+        Route::get('inventory-adjustments/create', [InventoryAdjustmentController::class, 'create'])->name('create');
+        Route::get('inventory-adjustments/{inventoryAdjustment}', [InventoryAdjustmentController::class, 'show'])->name('show');
 
-        Route::post('losses-breakages', [LossesBreakageController::class, 'store'])->name('store');
+        Route::post('inventory-adjustments', [InventoryAdjustmentController::class, 'store'])->name('store');
     });
 
     Route::name('receiptEntries.')->group(function () {
