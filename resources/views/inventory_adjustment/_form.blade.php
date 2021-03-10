@@ -107,7 +107,7 @@
     <label for="reason" class="col-md-4 col-form-label text-md-right">Reason:</label>
 
     <div class="col-md-6">
-    <textarea id="reason" placeholder="Enter reason." class="form-control @error('reason') is-invalid @enderror" rows="3" name="reason" required>{{ old('reason', $inventoryAdjustment->reason ?? null) }}</textarea>
+    <textarea id="reason" placeholder="Enter reason." class="form-control @error('reason') is-invalid @enderror" rows="3" name="reason">{{ old('reason', $inventoryAdjustment->reason ?? null) }}</textarea>
     @error('reason')
         <span class="invalid-feedback ml-4" role="alert">
             <strong>{{ $message }}</strong>
