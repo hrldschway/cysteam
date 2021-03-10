@@ -7,7 +7,6 @@ use App\Models\Cart;
 use App\Models\CartItem;
 use App\Models\Category;
 use App\Models\Item;
-use App\Models\Section;
 use Livewire\Component;
 use Livewire\WithPagination;
 
@@ -22,17 +21,15 @@ class Small extends Component
         'search' => ['except' => ['', 'All']],
     ];
 
+    public $customer;
+
+    public $search;
+
     public $categories;
 
     public $selectedCategory;
 
     public $selectedCheckCategories = [];
-
-    public $customer;
-
-    public $search;
-
-    public $section = 'all';
 
     public $selectedItemsQuantities = [];
 
@@ -179,22 +176,11 @@ class Small extends Component
 
         $this->selectedItemsQuantities = $cart->cartItems()->pluck('quantity', 'id')->toArray();
 
-        $selectedSection = $this->section;
+        $items = Item::when(!empty(trim($this->selectedCategory)), function($query) {
+            $query->orWhere('category_id', $this->selectedCategory);
+        })
+        ->searchItems($this->search)->paginate(10);
 
-        $categories = Category::all();
-
-        $items = Item::searchItems($this->search)
-        ->when($selectedSection != 'all', function($query) use($selectedSection) {
-            $query->whereHas('section', function($query) use($selectedSection) {
-                $query->where('name', $selectedSection);
-            })
-            ->when(!empty(trim($this->selectedCategory)), function($query) {
-                $query->orWhere('category_id', $this->selectedCategory);
-            });
-        })->get();
-
-        $sections = Section::all();
-
-        return view('livewire.pos.small', compact('cart', 'items', 'sections', 'categories'));
+        return view('livewire.pos.small', compact('cart', 'items'));
     }
 }

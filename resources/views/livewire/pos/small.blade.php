@@ -15,17 +15,10 @@
         </div>
         <div class="menu">
             <div class="menu__items d-flex justify-content-start align-items-center">
-                @foreach($sections as $section)
-                    {{-- <input class="menu__items-item text-secondary mr-8 text-nowrap" type="radio" name="section" value="{{ $section->id }}"> --}}
                     <button type="radio" value="all" class="menu__items-item text-secondary mr-8 text-nowrap">All Items</button>
+                @foreach($categories as $category)
+                    <button type="radio" wire:model="selectedCategory" name="category" id="category" value="{{ $category->id }}" key="{{ $category->id }}" class="menu__items-item text-secondary mr-8 text-nowrap">{{ $category->name }}</button>
                 @endforeach
-                <div wire:ignore>
-                    <div wire:model="selectedCategory" name="category" id="category">
-                        @foreach($categories as $category)
-                            <button type="radio" value="{{ $category->id }}" key="{{ $category->id }}" class="menu__items-item text-secondary mr-8 text-nowrap">{{ $category->name }}</button>
-                        @endforeach
-                    </div>
-                </div>
             </div>
         </div>
         <div class="items d-flex justify-content-start align-items-start flex-wrap">
@@ -234,6 +227,10 @@
                     );
                 }
             });
+        });
+
+        $('#category').on('change', function (e) {
+            @this.set('selectedCategory', e.target.value);
         });
     </script>
 @endpush
