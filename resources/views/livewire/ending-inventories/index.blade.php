@@ -82,7 +82,7 @@
 
                                             <td>
                                                 <div class="text-center pb-2">
-                                                    Inventory Adjustment
+                                                    {{ $endingInventory->inventory_adjustment }}
                                                 </div>
                                             </td>
 
@@ -94,7 +94,13 @@
 
                                             <td>
                                                 <div class="text-center pb-2">
-                                                    Ending Inventory
+                                                    @php $endingInventoryTotal = ($endingInventory->beginning_inventory 
+                                                        + $endingInventory->purchase
+                                                        + $endingInventory->sales_return) 
+                                                        - ($endingInventory->inventory_adjustment
+                                                        + $endingInventory->items_sold) 
+                                                    @endphp
+                                                    {{ $endingInventoryTotal }}
                                                 </div>
                                             </td>
 
@@ -112,7 +118,7 @@
 
                                             <td>
                                                 <div class="text-center pb-2">
-                                                    Cost, Ending
+                                                    Cost Ending Inventory
                                                 </div>
                                             </td>
                                         </tr>
