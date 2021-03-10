@@ -83,6 +83,10 @@
         </div>
         <div class="card-toolbar">
             <!--begin::Button-->
+            <a href="{{ route('truckings.endingInventory', $trucking->id) }}" class="btn btn-primary font-weight-bolder m-2">
+                Generate Ending Inventory
+            </a>
+
             <a href="{{ route('truckings.edit', $trucking->id) }}" class="btn btn-primary font-weight-bolder m-2">
                 <i class="icon-xl la la-pencil" text-success mr-5></i>
             </a>
@@ -161,3 +165,4 @@
 </div>
 
 @endsection
+

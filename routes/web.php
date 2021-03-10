@@ -234,6 +234,7 @@ Route::group(['middleware' => ['auth']], function () {
         Route::get('truckings/create', [TruckingController::class, 'create'])->name('create');
         Route::get('truckings/edit/{trucking}', [TruckingController::class, 'edit'])->name('edit');
         Route::get('truckings/{trucking}', [TruckingController::class, 'show'])->name('show');
+        Route::get('truckings/{trucking}/trucking-items/ending-inventory', [TruckingController::class, 'endingInventory'])->name('endingInventory');
 
         Route::post('truckings', [TruckingController::class, 'store'])->name('store');
 

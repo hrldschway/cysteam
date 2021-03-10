@@ -77,4 +77,8 @@ class TruckingController extends Controller
         return redirect()->route('truckings.index')->withStatus('Trucking was deleted!');
     }
 
+    public function endingInventory(Trucking $trucking)
+    {
+        return view('trucking.ending_inventory', compact('trucking'));
+    }
 }
