@@ -21,16 +21,14 @@
                 @endforeach
             </div>
         </div>
-        <div class="items d-flex justify-content-start align-items-start flex-wrap">
+        <div wire:loading.delay.class="opacity-50" class="items d-flex justify-content-start align-items-start flex-wrap">
             @foreach($items as $item)
-                <a wire:click="addToBasket({{ $cart->id }}, {{ $item->id }})" class="items__item d-flex flex-col justify-content-between">
+                <a wire:click="addToBasket({{ $cart->id }}, {{ $item->id }})" @if($loop->last) id="last_item"@endif class="items__item d-flex flex-col justify-content-between">
                     <div class="items__item-info d-flex flex-col justify-content-between">
                         <div class="items__item-info-title d-flex flex-col justify-content-start">
-                            {{-- <a href="{{ route('items.show', $item->id) }}"> --}}
                                 <span class="items__item-info-title--name text-secondary d-inline-block text-truncate">
                                     {{ $item->name }}
                                 </span>
-                            {{-- </a> --}}
                             <span class="items__item-info-title--desc">
                                 @if($item->brand && $item->brand->name) {{ $item->brand->name }} @endif
                             </span>
@@ -54,15 +52,21 @@
                     </div>
                 </a>
             @endforeach
+
+            @if($loadAmount >= $totalItems)
+            <div class="items__item">
+                <p class="text-gray-600 text-center text-lg font-medium my-auto mt-10">No more items remaining!</p>
+            </div>
+            @endif
         </div>
     </div>
     <div class="right-side">
         <div class="transaction p-5">
-            <div class="transaction__header d-flex justify-content-between">
+            <div class="transaction__header d-flex justify-content-between align-items-center">
                 <span class="transaction__header--1">Transaction</span>
                 <div class="transaction__header-2 d-flex align-items-center">
                     <a href="{{ route('small_pos.cart') }}">
-                        <svg class="transaction__header-2--icon  mr-5 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <svg class="transaction__header-2--icon text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z" />
                         </svg>
                     </a>
@@ -227,5 +231,22 @@
         $('#category').on('change', function (e) {
             @this.set('selectedCategory', e.target.value);
         });
+        
+        const lastItem = document.getElementById('last_item')
+                    const options = {
+                        root: null,
+                        threshold: 1,
+                        rootMargin: '0px'
+                    }
+   
+        const observer = new IntersectionObserver((entries, observer) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    @this.loadMore()
+                }
+            })
+        })
+
+        observer.observe(lastItem)
     </script>
 @endpush

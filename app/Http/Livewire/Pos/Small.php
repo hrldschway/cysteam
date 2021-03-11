@@ -39,6 +39,21 @@ class Small extends Component
 
     public $totalAmount = 0;
 
+    public $loadAmount = 15;
+
+    public $totalItems;
+
+    public function loadMore()
+    {
+        $this->loadAmount += 15;
+    }
+
+    public function mount()
+    {
+        $this->categories = Category::all('id', 'name');
+        $this->totalItems = Item::count();
+    }
+
     protected function getCart() {
         $cart = Cart::with(['cartItems.item'])
         ->when(!auth()->user()->isCashier(), function($query) {
@@ -55,6 +70,11 @@ class Small extends Component
         }
 
         return $cart;
+    }
+
+    public function loadPosts()
+    {
+        $this->readyToLoad = true;
     }
 
     protected function computeTotal($cart)
@@ -165,11 +185,6 @@ class Small extends Component
         return redirect()->route('small_pos.kitchen_monitor', compact('basketItems'));
     }
 
-    public function mount()
-    {
-        $this->categories = Category::all('id', 'name');
-    }
-
     public function render()
     {
         $cart = $this->getCart();
@@ -185,6 +200,9 @@ class Small extends Component
         })
         ->searchItems($this->search)->paginate(10);
 
-        return view('livewire.pos.small', compact('cart', 'items'));
+        return view('livewire.pos.small', compact('cart', 'items') )->with(
+                'items',
+                Item::limit($this->loadAmount)->get()
+        );
     }
 }

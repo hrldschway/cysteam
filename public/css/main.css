@@ -585,7 +585,7 @@
 
 @media only screen and (max-width: 85.4em) {
   .right-side .transaction__header--1 {
-    font-size: 30px;
+    font-size: 25px;
     font-weight: 600;
   }
 }
@@ -599,7 +599,7 @@
 
 @media only screen and (max-width: 64rem) {
   .right-side .transaction__header--1 {
-    font-size: 23px;
+    font-size: 20px;
     font-weight: 500;
   }
 }
@@ -610,12 +610,14 @@
   border-radius: 5px;
   width: 50px;
   height: 30px;
+  margin-right: 15px;
 }
 
 @media only screen and (max-width: 85.4em) {
   .right-side .transaction__header-2--icon {
     width: 80px;
     height: 40px;
+    margin-right: 10px;
   }
 }
 
@@ -1538,7 +1540,11 @@
 }
 
 .receipt__form-btn:hover {
-  box-shadow: 0 0 0 1px white, 0 0 0 2px #3699ff, 0 0 0 5px #3699ff, 0 0 0 6.5px white, 0 0 0 7px #3699ff;
+  box-shadow: 0 0 0 1px white,
+ 0 0 0 2px #3699ff,
+ 0 0 0 5px #3699ff,
+ 0 0 0 6.5px white,
+ 0 0 0 7px #3699ff;
   background: none;
   color: #3699ff !important;
 }
