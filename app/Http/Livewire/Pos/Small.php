@@ -97,6 +97,7 @@ class Small extends Component
     public function selectCategory($categoryId)
     {
         $this->selectedCategory = $categoryId;
+        $this->loadAmount = 15;
     }
 
     public function updatedSelectedItemsQuantities()
