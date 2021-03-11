@@ -22,9 +22,9 @@
             <div class="menu__items d-flex justify-content-start align-items-center">
                 <button type="radio" wire:click="selectCategory('all')" class="menu__items-item text-secondary mr-8 text-nowrap @if($this->selectedCategory == 'all') menu__items-item-selected @endif" >All Items</button>
                 @foreach($categories as $category)
-                <div wire:click="selectCategory({{ $category->id }})" class="d-flex justify-content-center align-items-center mr-1">
-                    <button type="radio" wire:click="selectCategory({{ $category->id }})" name="category" id="category" value="{{ $category->id }}" key="{{ $category->id }}" class="menu__items-item text-secondary mr-8 text-nowrap">{{ $category->name }}</button>
-                </div>
+                    <div wire:click="selectCategory({{ $category->id }})" class="d-flex justify-content-center align-items-center mr-1">
+                        <button type="radio" wire:click="selectCategory({{ $category->id }})" name="category" id="category" value="{{ $category->id }}" key="{{ $category->id }}" class="menu__items-item text-secondary mr-8 text-nowrap">{{ $category->name }}</button>
+                    </div>
                 @endforeach
             </div>
         </div>
@@ -59,12 +59,6 @@
                     </div>
                 </a>
             @endforeach
-
-            @if($loadAmount >= $totalItems)
-            <div class="items__item">
-                <p class="text-gray-600 text-center text-lg font-medium my-auto mt-10">No more items remaining!</p>
-            </div>
-            @endif
         </div>
     </div>
     <div class="right-side">
@@ -191,20 +185,7 @@
                 cancelButtonText: "No, cancel!",
                 reverseButtons: true
             }).then(function(result) {
-                if (result.value) {
-                    Swal.fire(
-                        "Added successfully!",
-                        "The cart item was removed.",
-                        "success"
-                    );
                     @this.removeBasketItem(event.detail.cartItemId);
-                } else if (result.dismiss === "cancel") {
-                    Swal.fire(
-                        "Cancelled",
-                        "The cart item was not removed.",
-                        "error"
-                    );
-                }
             });
         });
 
@@ -218,20 +199,7 @@
                 cancelButtonText: "No, cancel!",
                 reverseButtons: true
             }).then(function(result) {
-                if (result.value) {
-                    Swal.fire(
-                        "Added successfully!",
-                        "The cart items was cleared.",
-                        "success"
-                    );
-                    @this.clearAll(event.detail.cartId);
-                } else if (result.dismiss === "cancel") {
-                    Swal.fire(
-                        "Cancelled",
-                        "The cart item was not cleared.",
-                        "error"
-                    );
-                }
+                @this.clearAll(event.detail.cartId);
             });
         });
 
