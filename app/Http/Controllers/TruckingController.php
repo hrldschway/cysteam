@@ -63,11 +63,11 @@ class TruckingController extends Controller
      */
     public function show(Trucking $trucking)
     {
-        $agents = $trucking->users()->paginate(15, ['*'], 'agents_page');
+        // $agents = $trucking->users()->paginate(15, ['*'], 'agents_page');
 
-        $truckingItems = $trucking->truckingItems()->paginate(15, ['*'], 'trucking_items_page');
+        // $truckingItems = $trucking->truckingItems()->paginate(15, ['*'], 'trucking_items_page');
 
-        return view('trucking.show', compact('trucking', 'agents', 'truckingItems'));
+        return view('trucking.show', compact('trucking'));
     }
 
     public function destroy(Trucking $trucking)
@@ -77,4 +77,8 @@ class TruckingController extends Controller
         return redirect()->route('truckings.index')->withStatus('Trucking was deleted!');
     }
 
+    public function endingInventory(Trucking $trucking)
+    {
+        return view('trucking.ending_inventory', compact('trucking'));
+    }
 }
