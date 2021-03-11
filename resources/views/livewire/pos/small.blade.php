@@ -7,9 +7,9 @@
                 </a>
             </div>
             <div wire:loading>
-                <div class="spinner-grow text-muted"></div>
-                <div class="spinner-grow text-muted"></div>
-                <div class="spinner-grow text-muted"></div>
+                <div class="spinner-grow spinner-grow-sm text-muted"></div>
+                <div class="spinner-grow spinner-grow-sm text-muted"></div>
+                <div class="spinner-grow spinner-grow-sm text-muted"></div>
             </div>
             <div class="search mr-8 d-flex align-items-center">
                 <input wire:model="search" type="text" class="search__field input-group h-10 p-5" placeholder="Search Item">
