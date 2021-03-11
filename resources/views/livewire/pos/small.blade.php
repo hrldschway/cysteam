@@ -15,7 +15,7 @@
         </div>
         <div class="menu">
             <div class="menu__items d-flex justify-content-start align-items-center">
-                    <button type="radio" value="all" class="menu__items-item text-secondary mr-8 text-nowrap">All Items</button>
+                    <button type="radio" wire:click="selectCategory('all')" class="menu__items-item text-secondary mr-8 text-nowrap @if($this->selectedCategory == 'all') menu__items-item-selected @endif" >All Items</button>
                 @foreach($categories as $category)
                     <button type="radio" wire:click="selectCategory({{ $category->id }})" name="category" id="category" value="{{ $category->id }}" key="{{ $category->id }}" class="menu__items-item text-secondary mr-8 text-nowrap">{{ $category->name }}</button>
                 @endforeach
