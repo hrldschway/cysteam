@@ -61,7 +61,6 @@ class Small extends Component
     {
         $vatableSales = 0;
         $vatAmount = 0;
-        $totalAmount = 0;
 
         if($cart->cartItems->isNotEmpty()) {
             foreach($cart->cartItems as $cartItem) {
@@ -73,6 +72,11 @@ class Small extends Component
         $this->vatableSales = $vatableSales;
         $this->vatAmount = $vatAmount;
         $this->totalAmount = $vatableSales + $vatAmount;
+    }
+
+    public function selectCategory($categoryId)
+    {
+        $this->selectedCategory = $categoryId;
     }
 
     public function updatedSelectedItemsQuantities()
