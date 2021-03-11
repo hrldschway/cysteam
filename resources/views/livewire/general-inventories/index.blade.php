@@ -138,7 +138,7 @@
                                             Receipt Entry
                                         </a>
                                         @elseif($generalInventory->source_type == App\Models\InventoryCountDiscrepancy::class)
-                                        <a href="{{ route('inventoryCountDiscrepancies.index', $generalInventory->item_id) }}">
+                                        <a href="{{ route('inventoryCountDiscrepancies.index', ['id'=>$generalInventory->source_id]) }}">
                                             Inventory Count Discrepancy
                                         </a>
                                         @elseif(Route::has(lcfirst(Str::plural(class_basename($generalInventory->source)))
