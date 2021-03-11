@@ -1,10 +1,15 @@
 <div class="container1 d-flex justify-content-between">
     <div class="left-side">
-        <div class="pos__header d-flex justify-content-between align-items-start my-5">
+        <div class="pos__header d-flex justify-content-between align-items-center my-5">
             <div class="ml-8 pos__header-logo">
                 <a href="{{ route('dashboard') }}" class="text-secondary pos__header-logo--name">
                     <img src="{{ asset('images/logo/sd-logo-blue.png') }}" alt="" class="h-30 w-80">
                 </a>
+            </div>
+            <div wire:loading wire:target="loadMore">
+                <div class="spinner-grow text-muted"></div>
+                <div class="spinner-grow text-muted"></div>
+                <div class="spinner-grow text-muted"></div>
             </div>
             <div class="search mr-8 d-flex align-items-center">
                 <input wire:model="search" type="text" class="search__field input-group h-10 p-5" placeholder="Search Item">
@@ -15,9 +20,11 @@
         </div>
         <div class="menu">
             <div class="menu__items d-flex justify-content-start align-items-center">
-                    <button type="radio" wire:click="selectCategory('all')" class="menu__items-item text-secondary mr-8 text-nowrap @if($this->selectedCategory == 'all') menu__items-item-selected @endif" >All Items</button>
+                <button type="radio" wire:click="selectCategory('all')" class="menu__items-item text-secondary mr-8 text-nowrap @if($this->selectedCategory == 'all') menu__items-item-selected @endif" ><i wire:loading wire:target="selectCategory('all')" class="text-center text-white spinner-border spinner-border-sm mr-2 mb-1"></i>All Items</button>
                 @foreach($categories as $category)
-                    <button type="radio" wire:click="selectCategory({{ $category->id }})" name="category" id="category" value="{{ $category->id }}" key="{{ $category->id }}" class="menu__items-item text-secondary mr-8 text-nowrap">{{ $category->name }}</button>
+                <div wire:click="selectCategory({{ $category->id }})" class="d-flex justify-content-center align-items-center mr-1">
+                    <button type="radio" wire:click="selectCategory({{ $category->id }})" name="category" id="category" value="{{ $category->id }}" key="{{ $category->id }}" class="menu__items-item text-secondary mr-8 text-nowrap"><i wire:loading wire:target="selectCategory({{ $category->id }})" class="text-center text-white spinner-border spinner-border-sm mr-2 mb-1"></i>{{ $category->name }}</button>
+                </div>
                 @endforeach
             </div>
         </div>
