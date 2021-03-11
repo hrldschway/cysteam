@@ -109,13 +109,6 @@
                                         'truckingId' => $trucking->id],
                                         key('truckingItem-' . $truckingItem->id . '-ending_inventory'))
                                 </td>
-                                {{-- <td>
-                                    @if ($truckingItem->discrepancy != 0)
-                                        @if (!$truckingItem->generalInventory)
-                                            <input wire:click="confirm({{ $truckingItem->id }})" type="submit" value="Save" class="btn-primary form-control flex-fill"/>
-                                        @endif
-                                    @endif
-                                </td> --}}
                             </tr>
                         @endforeach
                     </tbody>
@@ -129,34 +122,3 @@
         @endif
     </div>
 </div>
-
-{{-- @push('scripts')
-    <script>
-        window.addEventListener('swal:confirm', event => {
-            Swal.fire({
-                title: "Are you sure?",
-                text: "You won't be able to revert this!",
-                icon: "warning",
-                showCancelButton: true,
-                confirmButtonText: "Yes, generate ending inventory!",
-                cancelButtonText: "No, cancel!",
-                reverseButtons: true
-            }).then(function(result) {
-                if (result.value) {
-                    console.log(@this.generateEndingInventory(event.detail.truckingId));
-                    Swal.fire(
-                        "Confirmed!",
-                        "You are now able to generate ending inventory.",
-                        "success"
-                    );
-                } else if (result.dismiss === "cancel") {
-                    Swal.fire(
-                        "Cancelled",
-                        "You are unable to generate ending inventory.",
-                        "error"
-                    );
-                }
-            });
-        });
-    </script>
-@endpush --}}
