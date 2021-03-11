@@ -123,6 +123,12 @@ $bp-ipad: 64rem;   // 1024
                     background-color: #0bb7af;
                     color: #ffffff !important;
                 }
+
+                &-selected {
+                    border-radius: 5px;
+                    background-color: #0bb7af;
+                    color: #ffffff !important;
+                }
     
                 @media only screen and (max-width: $bp-ipad-pro) {
                     font-size: 22px;

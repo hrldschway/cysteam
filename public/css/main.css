@@ -413,6 +413,12 @@
   color: #ffffff !important;
 }
 
+.left-side .menu__items-item-selected {
+  border-radius: 5px;
+  background-color: #0bb7af;
+  color: #ffffff !important;
+}
+
 @media only screen and (max-width: 85.4em) {
   .left-side .menu__items-item {
     font-size: 22px;
@@ -1540,11 +1546,7 @@
 }
 
 .receipt__form-btn:hover {
-  box-shadow: 0 0 0 1px white,
- 0 0 0 2px #3699ff,
- 0 0 0 5px #3699ff,
- 0 0 0 6.5px white,
- 0 0 0 7px #3699ff;
+  box-shadow: 0 0 0 1px white, 0 0 0 2px #3699ff, 0 0 0 5px #3699ff, 0 0 0 6.5px white, 0 0 0 7px #3699ff;
   background: none;
   color: #3699ff !important;
 }
