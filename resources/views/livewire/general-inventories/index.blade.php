@@ -11,7 +11,7 @@
                     <select wire:model="user" name="user" id="user" class="form-control searchable-select">
                         <option value="All">All</option>
                         @foreach($users as $user)
-                            <option value="{{ $user->id }}">{{ $user->name }}</option>
+                        <option value="{{ $user->id }}">{{ $user->name }}</option>
                         @endforeach
                     </select>
                     <div class="input-group-append">
@@ -25,7 +25,8 @@
                     <select wire:model="source" name="source" id="source" class="form-control searchable-select">
                         <option value="All">All</option>
                         @foreach($generalInventorySources as $source)
-                            <option value="{{ $source->source_type }}">{{ preg_replace('/(?<!\ )[A-Z]/', ' $0', class_basename($source->source_type)) }}</option>
+                        <option value="{{ $source->source_type }}">
+                            {{ preg_replace('/(?<!\ )[A-Z]/', ' $0', class_basename($source->source_type)) }}</option>
                         @endforeach
                     </select>
                     <div class="input-group-append">
@@ -35,14 +36,16 @@
             </div>
 
             <div wire:ignore>
-                <a class="btn btn-sm font-weight-bold mr-2" id="kt_dashboard_daterangepicker" data-toggle="tooltip" title="Select dashboard daterange" data-placement="left">
-                    <span class="text-muted font-size-base font-weight-bold mr-2" id="kt_dashboard_daterangepicker_title">Custom Date</span>
+                <a class="btn btn-sm font-weight-bold mr-2" id="kt_dashboard_daterangepicker" data-toggle="tooltip"
+                    title="Select dashboard daterange" data-placement="left">
+                    <span class="text-muted font-size-base font-weight-bold mr-2"
+                        id="kt_dashboard_daterangepicker_title">Custom Date</span>
                     <span class="text-primary font-size-base font-weight-bolder" id="kt_dashboard_daterangepicker_date">
                         @if(request()->start)
-                            {{ date('M j', strtotime(request()->start)) . ' - ' }}
+                        {{ date('M j', strtotime(request()->start)) . ' - ' }}
                         @endif
                         @if(request()->end)
-                            {{ date('M j', strtotime(request()->end)) }}
+                        {{ date('M j', strtotime(request()->end)) }}
                         @endif
                     </span>
                 </a>
@@ -55,7 +58,8 @@
             <div class="row">
                 <div class="col-md-12">
                     <!--begin: Datatable-->
-                    <table class="table table-responsive-md table-separate table-head-custom table-checkable dataTable no-footer dtr-inline">
+                    <table
+                        class="table table-responsive-md table-separate table-head-custom table-checkable dataTable no-footer dtr-inline">
                         <thead>
                             <tr>
                                 <th>Item</th>
@@ -75,23 +79,25 @@
                             <tr>
                                 <td>
                                     <div class="d-flex align-items-center">
-                                        @if((method_exists($generalInventory->item, 'thumbnails') && $generalInventory->item->thumbnails()->isNotEmpty()))
-                                            <img src="{{ $generalInventory->item->thumbnails()->first()->thumbnail_url }}" class="img-thumbnail text-center" style="height: 50px">
+                                        @if((method_exists($generalInventory->item, 'thumbnails') &&
+                                        $generalInventory->item->thumbnails()->isNotEmpty()))
+                                        <img src="{{ $generalInventory->item->thumbnails()->first()->thumbnail_url }}"
+                                            class="img-thumbnail text-center" style="height: 50px">
                                         @else
-                                            <div class="symbol symbol-50 symbol-light-success">
-                                                <div class="symbol-label font-size-h5">
-                                                    @if($generalInventory->item)
-                                                        {{ strToUpper(substr($generalInventory->item->name, 0, 3)) }}
-                                                    @endif
-                                                </div>
+                                        <div class="symbol symbol-50 symbol-light-success">
+                                            <div class="symbol-label font-size-h5">
+                                                @if($generalInventory->item)
+                                                {{ strToUpper(substr($generalInventory->item->name, 0, 3)) }}
+                                                @endif
                                             </div>
+                                        </div>
                                         @endif
                                         <div class="ml-3">
                                             <span class="text-dark-75 line-height-sm d-block pb-2">
                                                 @if($generalInventory->item)
-                                                    <a href="{{ route('items.show', $generalInventory->item->id) }}">
-                                                        {{ $generalInventory->item->name }}
-                                                    </a>
+                                                <a href="{{ route('items.show', $generalInventory->item->id) }}">
+                                                    {{ $generalInventory->item->name }}
+                                                </a>
                                                 @endif
                                             </span>
                                         </div>
@@ -100,11 +106,11 @@
 
                                 <td>
                                     @if($generalInventory->user)
-                                        <div class="pb-2">
-                                            <a href="{{ route('users.show', $generalInventory->user->id) }}">
-                                                {{ $generalInventory->user->name }}
-                                            </a>
-                                        </div>
+                                    <div class="pb-2">
+                                        <a href="{{ route('users.show', $generalInventory->user->id) }}">
+                                            {{ $generalInventory->user->name }}
+                                        </a>
+                                    </div>
                                     @endif
                                 </td>
 
@@ -122,19 +128,29 @@
 
                                 <td>
                                     @if($generalInventory->source)
-                                        <div class="pb-2">
-                                            @if($generalInventory->source_type == App\Models\CartItem::class)
-                                                <a href="{{ route('cart.details', $generalInventory->source->cart->id) }}">
-                                                    Cart
-                                                </a>
-                                            @elseif(Route::has(lcfirst(Str::plural(class_basename($generalInventory->source))) . '.show'))
-                                                <a href="{{ route(lcfirst(Str::plural(class_basename($generalInventory->source))) . '.show', $generalInventory->source->id) }}">
-                                                    {{ preg_replace('/(?<!\ )[A-Z]/', ' $0', class_basename($generalInventory->source_type)) }}
-                                                </a>
-                                            @else
-                                                {{ preg_replace('/(?<!\ )[A-Z]/', ' $0', class_basename($generalInventory->source_type)) }}
-                                            @endif
-                                        </div>
+                                    <div class="pb-2">
+                                        @if($generalInventory->source_type == App\Models\CartItem::class)
+                                        <a href="{{ route('cart.details', $generalInventory->source->cart->id) }}">
+                                            POS
+                                        </a>
+                                        @elseif($generalInventory->source_type == App\Models\ReceiptEntry::class)
+                                        <a href="{{ route('purchaseOrders.show', $generalInventory->source->purchaseOrderItem->purchaseOrder->id) }}">
+                                            Receipt Entry
+                                        </a>
+                                        @elseif($generalInventory->source_type == App\Models\InventoryCountDiscrepancy::class)
+                                        <a href="{{ route('inventoryCountDiscrepancies.index', ['id'=>$generalInventory->source_id]) }}">
+                                            Inventory Count Discrepancy
+                                        </a>
+                                        @elseif(Route::has(lcfirst(Str::plural(class_basename($generalInventory->source)))
+                                        . '.show'))
+                                        <a
+                                            href="{{ route(lcfirst(Str::plural(class_basename($generalInventory->source))) . '.show', $generalInventory->source->id) }}">
+                                            {{ preg_replace('/(?<!\ )[A-Z]/', ' $0', class_basename($generalInventory->source_type)) }}
+                                        </a>
+                                        @else
+                                        {{ preg_replace('/(?<!\ )[A-Z]/', ' $0', class_basename($generalInventory->source_type)) }}
+                                        @endif
+                                    </div>
                                     @endif
                                 </td>
 
@@ -161,9 +177,9 @@
                     </table>
 
                     @if(method_exists($generalInventories, 'links'))
-                        <div class="d-flex justify-content-center">
-                            {{ $generalInventories->links() }}
-                        </div>
+                    <div class="d-flex justify-content-center">
+                        {{ $generalInventories->links() }}
+                    </div>
                     @endif
                 </div>
             </div>
@@ -172,47 +188,49 @@
 </div>
 
 @push('scripts')
-    <script>
-        $(function(){
-            var start = moment("{{ request()->start ?? now() }}");
-            var end = moment("{{ request()->end ?? now() }}");
-            var startDate = "";
-            var endDate = "";
-            function cb(start, end, label) {
-                var title = '';
-                var range = '';
+<script>
+    $(function () {
+        var start = moment("{{ request()->start ?? now() }}");
+        var end = moment("{{ request()->end ?? now() }}");
+        var startDate = "";
+        var endDate = "";
 
-                if ((end - start) < 100 || label == 'Today') {
-                    title = 'Today:';
-                    range = start.format('MMM D');
-                } else {
-                    range = start.format('MMM D') + ' - ' + end.format('MMM D');
+        function cb(start, end, label) {
+            var title = '';
+            var range = '';
+
+            if ((end - start) < 100 || label == 'Today') {
+                title = 'Today:';
+                range = start.format('MMM D');
+            } else {
+                range = start.format('MMM D') + ' - ' + end.format('MMM D');
+            }
+
+            $('#kt_dashboard_daterangepicker_date').html(range);
+            $('#kt_dashboard_daterangepicker_title').html(title);
+        }
+
+        $('#kt_dashboard_daterangepicker').daterangepicker({
+                startDate: start,
+                endDate: end,
+                opens: 'left',
+                buttonClasses: ['btn btn-default'],
+                applyClass: 'btn-small btn-primary',
+                cancelClass: 'btn-small',
+                format: 'YYYY-MM-DD',
+                separator: ' to ',
+                locale: {
+                    applyLabel: 'Submit',
+                    fromLabel: 'From',
+                    toLabel: 'To',
+                    customRangeLabel: 'Custom Range',
+                    monthNames: ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August',
+                        'September', 'October', 'November', 'December'
+                    ],
+                    firstDay: 1
                 }
-
-                $('#kt_dashboard_daterangepicker_date').html(range);
-                $('#kt_dashboard_daterangepicker_title').html(title);
-            }
-
-            $('#kt_dashboard_daterangepicker').daterangepicker(
-        {
-            startDate: start,
-            endDate: end,
-            opens: 'left',
-            buttonClasses: ['btn btn-default'],
-            applyClass: 'btn-small btn-primary',
-            cancelClass: 'btn-small',
-            format: 'YYYY-MM-DD',
-            separator: ' to ',
-            locale: {
-                applyLabel: 'Submit',
-                fromLabel: 'From',
-                toLabel: 'To',
-                customRangeLabel: 'Custom Range',
-                monthNames: ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'],
-                firstDay: 1
-            }
             },
-            function(start, end, label) {
+            function (start, end, label) {
                 console.log("Callback has been called!");
                 startDate = start;
                 endDate = end;
@@ -221,24 +239,26 @@
 
             });
 
-            $(document).on('click', '.daterangepicker .applyBtn', function(e) {
-                @this.set('startDateRange', startDate.format('YYYY-MM-DD'));
-                @this.set('endDateRange', endDate.format('YYYY-MM-DD'));
+        $(document).on('click', '.daterangepicker .applyBtn', function (e) {
+            @this.set('startDateRange', startDate.format('YYYY-MM-DD'));
+            @this.set('endDateRange', endDate.format('YYYY-MM-DD'));
 
-                if (!startDate) {
-                    @this.set('endDateRange', start.format('YYYY-MM-DD'));
-                }
-            });
-
-        })
-    </script>
-    <script>
-        $('#user').on('change', function (e) {
-            @this.set('user', e.target.value);
+            if (!startDate) {
+                @this.set('endDateRange', start.format('YYYY-MM-DD'));
+            }
         });
 
-        $('#source').on('change', function (e) {
-            @this.set('source', e.target.value);
-        });
-    </script>
+    })
+
+</script>
+<script>
+    $('#user').on('change', function (e) {
+        @this.set('user', e.target.value);
+    });
+
+    $('#source').on('change', function (e) {
+        @this.set('source', e.target.value);
+    });
+
+</script>
 @endpush
