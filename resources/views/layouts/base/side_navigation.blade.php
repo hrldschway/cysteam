@@ -75,6 +75,15 @@
                                     <span class="menu-text">General Inventories</span>
                                 </a>
                             </li>
+                            <li class="menu-item menu-item-submenu @route('endingInventories.*') menu-item-active @endroute"
+                                aria-haspopup="true" data-menu-toggle="hover">
+                                <a href="{{ route('endingInventories.index') }}" class="menu-link menu-toggle">
+                                    <i class="menu-bullet menu-bullet-line">
+                                        <span></span>
+                                    </i>
+                                    <span class="menu-text">Ending Inventories</span>
+                                </a>
+                            </li>
                             {{-- Item --}}
                             <li class="menu-item menu-item-submenu @route('items.*') menu-item-active @endroute"
                                 aria-haspopup="true" data-menu-toggle="hover">

@@ -27,6 +27,7 @@ use App\Http\Controllers\CompanyDetailController;
 use App\Http\Controllers\CustomerController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\DeliveryController;
+use App\Http\Controllers\EndingInventoryController;
 use App\Http\Controllers\ExpenseController;
 use App\Http\Controllers\GeneralInventoryController;
 use App\Http\Controllers\ItemController;
@@ -192,6 +193,19 @@ Route::group(['middleware' => ['auth']], function () {
         Route::put('sections/{section}', [SectionController::class, 'update'])->name('update');
 
         Route::delete('sections/{section}', [SectionController::class, 'destroy'])->name('destroy');
+    });
+
+    Route::name('endingInventories.')->group(function() {
+        Route::get('ending-inventories', [EndingInventoryController::class, 'index'])->name('index');
+        Route::get('ending-inventories/create', [EndingInventoryController::class, 'create'])->name('create');
+        Route::get('ending-inventories/{endingInventory}', [EndingInventoryController::class, 'show'])->name('show');
+        Route::get('ending-inventories/edit/{endingInventory}', [EndingInventoryController::class, 'edit'])->name('edit');
+
+        Route::post('ending-inventories', [EndingInventoryController::class, 'store'])->name('store');
+
+        Route::post('ending-inventories/{endingInventory}', [EndingInventoryController::class, 'update'])->name('update');
+
+        Route::delete('ending-inventories/{endingInventory}', [EndingInventoryController::class, 'destroy'])->name('destroy');
     });
 
     Route::name('generalInventories.')->group(function() {
