@@ -27,7 +27,7 @@ class Small extends Component
 
     public $categories;
 
-    public $selectedCategory;
+    public $selectedCategory = 'all';
 
     public $selectedCheckCategories = [];
 
@@ -195,14 +195,12 @@ class Small extends Component
 
         $this->selectedItemsQuantities = $cart->cartItems()->pluck('quantity', 'id')->toArray();
 
-        $items = Item::when(!empty(trim($this->selectedCategory)), function($query) {
+        $items = Item::when(!empty(trim($this->selectedCategory) && $this->selectedCategory != 'all'), function($query) {
             $query->orWhere('category_id', $this->selectedCategory);
         })
-        ->searchItems($this->search)->paginate(10);
+        ->searchItems($this->search)
+        ->limit($this->loadAmount)->get();
 
-        return view('livewire.pos.small', compact('cart', 'items') )->with(
-                'items',
-                Item::limit($this->loadAmount)->get()
-        );
+        return view('livewire.pos.small', compact('cart', 'items') );
     }
 }
