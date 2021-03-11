@@ -6,7 +6,7 @@
                     <img src="{{ asset('images/logo/sd-logo-blue.png') }}" alt="" class="h-30 w-80">
                 </a>
             </div>
-            <div wire:loading wire:target="loadMore">
+            <div wire:loading>
                 <div class="spinner-grow text-muted"></div>
                 <div class="spinner-grow text-muted"></div>
                 <div class="spinner-grow text-muted"></div>
@@ -20,15 +20,15 @@
         </div>
         <div class="menu">
             <div class="menu__items d-flex justify-content-start align-items-center">
-                <button type="radio" wire:click="selectCategory('all')" class="menu__items-item text-secondary mr-8 text-nowrap @if($this->selectedCategory == 'all') menu__items-item-selected @endif" ><i wire:loading wire:target="selectCategory('all')" class="text-center text-white spinner-border spinner-border-sm mr-2 mb-1"></i>All Items</button>
+                <button type="radio" wire:click="selectCategory('all')" class="menu__items-item text-secondary mr-8 text-nowrap @if($this->selectedCategory == 'all') menu__items-item-selected @endif" >All Items</button>
                 @foreach($categories as $category)
                 <div wire:click="selectCategory({{ $category->id }})" class="d-flex justify-content-center align-items-center mr-1">
-                    <button type="radio" wire:click="selectCategory({{ $category->id }})" name="category" id="category" value="{{ $category->id }}" key="{{ $category->id }}" class="menu__items-item text-secondary mr-8 text-nowrap"><i wire:loading wire:target="selectCategory({{ $category->id }})" class="text-center text-white spinner-border spinner-border-sm mr-2 mb-1"></i>{{ $category->name }}</button>
+                    <button type="radio" wire:click="selectCategory({{ $category->id }})" name="category" id="category" value="{{ $category->id }}" key="{{ $category->id }}" class="menu__items-item text-secondary mr-8 text-nowrap">{{ $category->name }}</button>
                 </div>
                 @endforeach
             </div>
         </div>
-        <div wire:loading.delay.class="opacity-50" class="items d-flex justify-content-start align-items-start flex-wrap">
+        <div wire:loading.delay class="items d-flex justify-content-start align-items-start flex-wrap">
             @foreach($items as $item)
                 <a wire:click="addToBasket({{ $cart->id }}, {{ $item->id }})" @if($loop->last) id="last_item"@endif class="items__item d-flex flex-col justify-content-between">
                     <div class="items__item-info d-flex flex-col justify-content-between">
