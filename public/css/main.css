@@ -413,6 +413,12 @@
   color: #ffffff !important;
 }
 
+.left-side .menu__items-item-selected {
+  border-radius: 5px;
+  background-color: #0bb7af;
+  color: #ffffff !important;
+}
+
 @media only screen and (max-width: 85.4em) {
   .left-side .menu__items-item {
     font-size: 22px;

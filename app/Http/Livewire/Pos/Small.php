@@ -5,8 +5,8 @@ namespace App\Http\Livewire\Pos;
 use App\Enums\CartState;
 use App\Models\Cart;
 use App\Models\CartItem;
+use App\Models\Category;
 use App\Models\Item;
-use App\Models\Section;
 use Livewire\Component;
 use Livewire\WithPagination;
 
@@ -25,7 +25,11 @@ class Small extends Component
 
     public $search;
 
-    public $section = 'all';
+    public $categories;
+
+    public $selectedCategory = 'all';
+
+    public $selectedCheckCategories = [];
 
     public $selectedItemsQuantities = [];
 
@@ -46,6 +50,7 @@ class Small extends Component
 
     public function mount()
     {
+        $this->categories = Category::all('id', 'name');
         $this->totalItems = Item::count();
     }
 
@@ -76,7 +81,6 @@ class Small extends Component
     {
         $vatableSales = 0;
         $vatAmount = 0;
-        $totalAmount = 0;
 
         if($cart->cartItems->isNotEmpty()) {
             foreach($cart->cartItems as $cartItem) {
@@ -88,6 +92,12 @@ class Small extends Component
         $this->vatableSales = $vatableSales;
         $this->vatAmount = $vatAmount;
         $this->totalAmount = $vatableSales + $vatAmount;
+    }
+
+    public function selectCategory($categoryId)
+    {
+        $this->selectedCategory = $categoryId;
+        $this->loadAmount = 15;
     }
 
     public function updatedSelectedItemsQuantities()
@@ -186,20 +196,12 @@ class Small extends Component
 
         $this->selectedItemsQuantities = $cart->cartItems()->pluck('quantity', 'id')->toArray();
 
-        $selectedSection = $this->section;
+        $items = Item::when(!empty(trim($this->selectedCategory) && $this->selectedCategory != 'all'), function($query) {
+            $query->orWhere('category_id', $this->selectedCategory);
+        })
+        ->searchItems($this->search)
+        ->limit($this->loadAmount)->get();
 
-        $items = Item::searchItems($this->search)
-        ->when($selectedSection != 'all', function($query) use($selectedSection) {
-            $query->whereHas('section', function($query) use($selectedSection) {
-                $query->where('name', $selectedSection);
-            });
-        })->get();
-
-        $sections = Section::all();
-
-        return view('livewire.pos.small', compact('cart', 'items', 'sections') )->with(
-                'items',
-                Item::limit($this->loadAmount)->get()
-        );
+        return view('livewire.pos.small', compact('cart', 'items') );
     }
 }
