@@ -15,6 +15,7 @@ class CreateItemEndingInventoriesTable extends Migration
     {
         Schema::create('item_ending_inventories', function (Blueprint $table) {
             $table->id();
+            $table->foreignId('item_id');
             $table->foreignId('ending_inventory_id');
             $table->decimal('beginning_inventory', 16, 2);
             $table->decimal('purchase', 16, 2);
@@ -26,6 +27,9 @@ class CreateItemEndingInventoriesTable extends Migration
             $table->decimal('cost_of_sales', 16, 2);
             $table->decimal('cost_ending_inventory', 16, 2);
             $table->timestamps();
+
+            $table->foreign('item_id')->references('id')->on('items')->onDelete('cascade');
+            $table->foreign('ending_inventory_id')->references('id')->on('ending_inventories')->onDelete('cascade');
         });
     }
 
