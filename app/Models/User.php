@@ -498,4 +498,9 @@ class User extends Authenticatable
     {
         return $this->hasMany(GeneralInventory::class);
     }
+
+    public function endingInventories()
+    {
+        return $this->hasMany(endingInventory::class);
+    }
 }

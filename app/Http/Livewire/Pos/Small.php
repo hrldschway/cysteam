@@ -50,7 +50,7 @@ class Small extends Component
 
     public function mount()
     {
-        $this->categories = Category::all('id', 'name');
+        $this->categories = Category::whereHas('items')->get();
         $this->totalItems = Item::count();
     }
 
@@ -97,7 +97,10 @@ class Small extends Component
     public function selectCategory($categoryId)
     {
         $this->selectedCategory = $categoryId;
-        $this->loadAmount = 15;
+
+        if($this->totalItems > 15) {
+            $this->loadAmount = 15;
+        }
     }
 
     public function updatedSelectedItemsQuantities()
@@ -196,11 +199,14 @@ class Small extends Component
 
         $this->selectedItemsQuantities = $cart->cartItems()->pluck('quantity', 'id')->toArray();
 
-        $items = Item::when(!empty(trim($this->selectedCategory) && $this->selectedCategory != 'all'), function($query) {
+        $itemQuery = Item::query();
+
+        $itemQuery->when(!empty(trim($this->selectedCategory) && $this->selectedCategory != 'all'), function($query) {
             $query->orWhere('category_id', $this->selectedCategory);
-        })
-        ->searchItems($this->search)
-        ->limit($this->loadAmount)->get();
+        })->searchItems($this->search);
+
+        $this->totalItems = $itemQuery->count();
+        $items = $itemQuery->limit($this->loadAmount)->get();
 
         return view('livewire.pos.small', compact('cart', 'items') );
     }

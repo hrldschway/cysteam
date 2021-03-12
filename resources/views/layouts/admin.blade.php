@@ -83,11 +83,11 @@
                                 <ul class="breadcrumb breadcrumb-transparent breadcrumb-dot font-weight-bold p-0 my-2 font-size-sm">
                                     @if(request()->route()->getName() == 'dashboard')
                                         <li class="breadcrumb-item">
-                                            <a class="text-primary">Dashboard</a>
+                                            <a class="text-muted">Dashboard</a>
                                         </li>
                                     @else
                                         <li class="breadcrumb-item">
-                                            <a href="{{ route('dashboard') }}" class="text-muted">Dashboard</a>
+                                            <a href="{{ route('dashboard') }}" class="text-primary">Dashboard</a>
                                         </li>
                                         @yield('breadcrumb-items')
                                     @endif

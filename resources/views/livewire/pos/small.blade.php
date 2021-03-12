@@ -1,10 +1,15 @@
 <div class="container1 d-flex justify-content-between">
     <div class="left-side">
-        <div class="pos__header d-flex justify-content-between align-items-start my-5">
+        <div class="pos__header d-flex justify-content-between align-items-center my-5">
             <div class="ml-8 pos__header-logo">
                 <a href="{{ route('dashboard') }}" class="text-secondary pos__header-logo--name">
                     <img src="{{ asset('images/logo/sd-logo-blue.png') }}" alt="" class="h-30 w-80">
                 </a>
+            </div>
+            <div wire:loading>
+                <div class="spinner-grow spinner-grow-sm text-muted"></div>
+                <div class="spinner-grow spinner-grow-sm text-muted"></div>
+                <div class="spinner-grow spinner-grow-sm text-muted"></div>
             </div>
             <div class="search mr-8 d-flex align-items-center">
                 <input wire:model="search" type="text" class="search__field input-group h-10 p-5" placeholder="Search Item">
@@ -15,13 +20,15 @@
         </div>
         <div class="menu">
             <div class="menu__items d-flex justify-content-start align-items-center">
-                    <button type="radio" wire:click="selectCategory('all')" class="menu__items-item text-secondary mr-8 text-nowrap @if($this->selectedCategory == 'all') menu__items-item-selected @endif" >All Items</button>
+                <button type="radio" wire:click="selectCategory('all')" class="menu__items-item text-secondary mr-8 text-nowrap @if($this->selectedCategory == 'all') menu__items-item-selected @endif" >All Items</button>
                 @foreach($categories as $category)
-                    <button type="radio" wire:click="selectCategory({{ $category->id }})" name="category" id="category" value="{{ $category->id }}" key="{{ $category->id }}" class="menu__items-item text-secondary mr-8 text-nowrap">{{ $category->name }}</button>
+                    <div wire:click="selectCategory({{ $category->id }})" class="d-flex justify-content-center align-items-center mr-1">
+                        <button type="radio" wire:click="selectCategory({{ $category->id }})" name="category" id="category" value="{{ $category->id }}" key="{{ $category->id }}" class="menu__items-item text-secondary mr-8 text-nowrap">{{ $category->name }}</button>
+                    </div>
                 @endforeach
             </div>
         </div>
-        <div wire:loading.delay.class="opacity-50" class="items d-flex justify-content-start align-items-start flex-wrap">
+        <div wire:loading.delay class="items d-flex justify-content-start align-items-start flex-wrap">
             @foreach($items as $item)
                 <a wire:click="addToBasket({{ $cart->id }}, {{ $item->id }})" @if($loop->last) id="last_item"@endif class="items__item d-flex flex-col justify-content-between">
                     <div class="items__item-info d-flex flex-col justify-content-between">
@@ -52,12 +59,6 @@
                     </div>
                 </a>
             @endforeach
-
-            @if($loadAmount >= $totalItems)
-            <div class="items__item">
-                <p class="text-gray-600 text-center text-lg font-medium my-auto mt-10">No more items remaining!</p>
-            </div>
-            @endif
         </div>
     </div>
     <div class="right-side">
@@ -70,7 +71,9 @@
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z" />
                         </svg>
                     </a>
+                    @if($cart->cartItems->count() > 0)
                     <button wire:click="confirmClear({{ $cart->id }})" type="submit" class="transaction__header-2--btn">Clear all</button>
+                    @endif
                 </div>
             </div>
             <div class="transaction__customer d-flex align-items-center">
@@ -184,20 +187,7 @@
                 cancelButtonText: "No, cancel!",
                 reverseButtons: true
             }).then(function(result) {
-                if (result.value) {
-                    Swal.fire(
-                        "Added successfully!",
-                        "The cart item was removed.",
-                        "success"
-                    );
                     @this.removeBasketItem(event.detail.cartItemId);
-                } else if (result.dismiss === "cancel") {
-                    Swal.fire(
-                        "Cancelled",
-                        "The cart item was not removed.",
-                        "error"
-                    );
-                }
             });
         });
 
@@ -211,20 +201,7 @@
                 cancelButtonText: "No, cancel!",
                 reverseButtons: true
             }).then(function(result) {
-                if (result.value) {
-                    Swal.fire(
-                        "Added successfully!",
-                        "The cart items was cleared.",
-                        "success"
-                    );
-                    @this.clearAll(event.detail.cartId);
-                } else if (result.dismiss === "cancel") {
-                    Swal.fire(
-                        "Cancelled",
-                        "The cart item was not cleared.",
-                        "error"
-                    );
-                }
+                @this.clearAll(event.detail.cartId);
             });
         });
 

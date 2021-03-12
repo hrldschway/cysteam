@@ -9,5 +9,5 @@
 @endsection
 
 @section('content')
-    @livewire('inventory-count-discrepancies.index')
+    @livewire('inventory-count-discrepancies.index', ['id' => request()->id])
 @endsection
