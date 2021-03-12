@@ -118,7 +118,7 @@
                                     </td>
                                     <td>
                                         @if ($truckingItem->is_ended != 1 )
-                                            <input wire:click="confirm({{ $truckingItem->id }})" type="submit" value="End Trucking" class="btn-primary form-control flex-fill"/>
+                                            <input wire:click="confirm({{ $truckingItem->id }})" type="submit" value="Save" class="btn-primary form-control flex-fill"/>
                                         @endif
                                     </td>
                                 </tr>
