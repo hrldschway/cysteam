@@ -125,7 +125,19 @@
                                         <div class="pb-2">
                                             @if($generalInventory->source_type == App\Models\CartItem::class)
                                                 <a href="{{ route('cart.details', $generalInventory->source->cart->id) }}">
-                                                    Cart
+                                                    POS
+                                                </a>
+                                            @elseif($generalInventory->source_type == App\Models\ReceiptEntry::class)
+                                                <a href="{{ route('purchaseOrders.show', $generalInventory->source->purchaseOrderItem->purchaseOrder->id) }}">
+                                                    Receipt Entry
+                                                </a>
+                                            @elseif($generalInventory->source_type == App\Models\InventoryCountDiscrepancy::class)
+                                                <a href="{{ route('inventoryCountDiscrepancies.index', ['id' => $generalInventory->source_id]) }}">
+                                                    Inventory Count Discrepancy
+                                                </a>
+                                            @elseif($generalInventory->source_type == App\Models\TruckingItem::class)
+                                                <a href="{{ route('truckings.endingInventory', $generalInventory->source->trucking->id) }}">
+                                                    Trucking
                                                 </a>
                                             @elseif(Route::has(lcfirst(Str::plural(class_basename($generalInventory->source))) . '.show'))
                                                 <a href="{{ route(lcfirst(Str::plural(class_basename($generalInventory->source))) . '.show', $generalInventory->source->id) }}">
