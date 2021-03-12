@@ -76,7 +76,7 @@
                             </button>
                         @elseif($trucking->is_closed == 1)
                             <a href="{{ route('truckings.endingInventory', $trucking->id) }}" class="btn btn-primary font-weight-bolder m-2">
-                                Generate Ending Inventory
+                                View Ending Inventory
                             </a>
                         @endif
                     </div>

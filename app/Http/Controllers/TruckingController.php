@@ -63,10 +63,6 @@ class TruckingController extends Controller
      */
     public function show(Trucking $trucking)
     {
-        // $agents = $trucking->users()->paginate(15, ['*'], 'agents_page');
-
-        // $truckingItems = $trucking->truckingItems()->paginate(15, ['*'], 'trucking_items_page');
-
         return view('trucking.show', compact('trucking'));
     }
 
