@@ -148,20 +148,7 @@
                 cancelButtonText: "No, cancel!",
                 reverseButtons: true
             }).then(function(result) {
-                if (result.value) {
-                    console.log(@this.endTrucking(event.detail.truckingItemId));
-                    Swal.fire(
-                        "Ended successfully!",
-                        "The trucking has been ended.",
-                        "success"
-                    );
-                } else if (result.dismiss === "cancel") {
-                    Swal.fire(
-                        "Cancelled",
-                        "The trucking was not ended.",
-                        "error"
-                    );
-                }
+                console.log(@this.endTrucking(event.detail.truckingItemId));
             });
         });
     </script>
