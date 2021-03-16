@@ -33,15 +33,15 @@
     </div>
     <!--end::Header-->
     <!--begin::Body-->
-    <div class="card-body p-0">
+    <div class="card-body">
         @if ($inventoryCountDiscrepancies->isNotEmpty())
             <!--begin::Shopping Cart-->
-            <div class="table-responsive">
-                <table class="table">
+            <div class="col-sm-12 table-responsive">
+                <table class="table table-separate table-head-custom table-checkable dataTable no-footer dtr-inline" id="kt_datatable">
                     <!--begin::Cart Header-->
                     <thead>
                         <tr>
-                            <th class="text-center" style="width: 20%">Item</th>
+                            <th>Item</th>
                             <th class="text-center">Quantity</th>
                             <th class="text-center">Date</th>
                             <th class="text-center">Actual Inventory</th>
@@ -52,8 +52,8 @@
                     <!--end::Cart Header-->
                     <tbody>
                         @foreach($inventoryCountDiscrepancies as $inventoryCountDiscrepancy)
-                            <tr class="item-wrapper">
-                                <td class="align-middle">
+                            <tr>
+                                <td class="w-25">
                                 <div class="d-flex align-items-center">
                                     <div class="symbol symbol-50 symbol-light-success">
                                         <div class="symbol-label font-size-h5">
@@ -69,17 +69,17 @@
                                         </div>
                                     </div>
                                 </td>
-                                <td class="align-middle">
+                                <td>
                                     <div class="text-center">
                                         <span>{{ $inventoryCountDiscrepancy->quantity }}</span>
                                     </div>
                                 </td>
-                                <td class="align-middle">
+                                <td>
                                     <div class="text-center">
                                         {{ Carbon\Carbon::parse($inventoryCountDiscrepancy->date)->format('F j, Y') }}
                                     </div>
                                 </td>
-                                <td class="align-middle font-weight-bolder d-flex-inline">
+                                <td class="font-weight-bolder d-flex-inline">
                                     @if (!$inventoryCountDiscrepancy->generalInventory)
                                         @livewire('inventory-count-discrepancies.inventory-count-discrepancy-data', 
                                         ['inventoryCountDiscrepancyId' => $inventoryCountDiscrepancy->id,
@@ -92,7 +92,7 @@
                                         </div>
                                     @endif
                                 </td>
-                                <td class="align-middle font-weight-bolder d-flex-inline">
+                                <td class="font-weight-bolder d-flex-inline">
                                     @livewire('inventory-count-discrepancies.inventory-count-discrepancy-data', 
                                         ['inventoryCountDiscrepancyId' => $inventoryCountDiscrepancy->id,
                                         'columnName' => 'discrepancy',
