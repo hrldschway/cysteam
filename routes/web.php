@@ -65,6 +65,7 @@ use App\Http\Controllers\ReceiptEntryController;
 use App\Http\Controllers\BookingController;
 use App\Http\Controllers\BookingItemController;
 use App\Http\Controllers\InventoryCountDiscrepancyController;
+use App\Http\Controllers\BatchDeliveryController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -809,6 +810,11 @@ Route::group(['middleware' => ['auth']], function () {
         Route::get('inventory-count-discrepancies', [InventoryCountDiscrepancyController::class, 'index'])->name('index');
     });
 
+    Route::name('batchDeliveries.')->group(function () {
+        Route::get('batch-deliveries/create', [BatchDeliveryController::class, 'create'])->name('create');
+
+        Route::post('batch-deliveries', [BatchDeliveryController::class, 'store'])->name('store');
+    });
 
     /**
      * Routes for roles
