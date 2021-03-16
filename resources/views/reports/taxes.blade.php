@@ -139,6 +139,12 @@
 
                     </table>
                     <!--end: Datatable-->
+
+                    @if(method_exists($carts, 'links'))
+                        <div class="d-flex justify-content-center">
+                            {{ $carts->links() }}
+                        </div>
+                    @endif
                 </div>
             </div>
         </div>
