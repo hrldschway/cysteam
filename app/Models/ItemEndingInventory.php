@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Helpers\AttributeAccessorHelper;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
@@ -16,7 +17,7 @@ class ItemEndingInventory extends Model
         'purchase',
         'sales_return',
         'inventory_adjustment',
-        'items_sold',
+        'item_sold',
         'ending_inventory'
     ];
 
@@ -25,6 +26,36 @@ class ItemEndingInventory extends Model
         'cost_of_sales' => 0,
         'cost_ending_inventory' => 0,
     ];
+
+    public function getBeginningInventoryAttribute($value)
+    {
+        return AttributeAccessorHelper::format_quantity($value);
+    }
+
+    public function getPurchaseAttribute($value)
+    {
+        return AttributeAccessorHelper::format_quantity($value);
+    }
+
+    public function getSalesReturnAttribute($value)
+    {
+        return AttributeAccessorHelper::format_quantity($value);
+    }
+
+    public function getItemSoldAttribute($value)
+    {
+        return AttributeAccessorHelper::format_quantity($value);
+    }
+
+    public function getEndingInventoryAttribute($value)
+    {
+        return AttributeAccessorHelper::format_quantity($value);
+    }
+
+    public function getInventoryAdjustmentAttribute($value)
+    {
+        return AttributeAccessorHelper::format_quantity($value);
+    }
 
     public function endingInventory()
     {
