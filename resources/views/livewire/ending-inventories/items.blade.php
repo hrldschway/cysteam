@@ -120,9 +120,9 @@
                                 </tbody>
                             </table>
 
-                            @if(method_exists($itemEndingInventory, 'links'))
+                            @if(method_exists($itemEndingInventories, 'links'))
                                 <div class="d-flex justify-content-center">
-                                    {{ $itemEndingInventory->links() }}
+                                    {{ $itemEndingInventories->links() }}
                                 </div>
                             @endif
                         </div>
