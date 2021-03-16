@@ -26,7 +26,7 @@ class Items extends Component
     {
         $endingInventory = EndingInventory::find($this->endingInventoryId);
 
-        $itemEndingInventories = $endingInventory->itemEndingInventories()->paginate(1);
+        $itemEndingInventories = $endingInventory->itemEndingInventories()->paginate();
 
         return view('livewire.ending-inventories.items', compact('itemEndingInventories'));
     }
