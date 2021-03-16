@@ -507,4 +507,9 @@ class Item extends Model
     {
         return $this->hasOne(ReceiptEntry::class);
     }
+
+    public function itemEndingInventories()
+    {
+        return $this->hasMany(ItemEndingInventory::class);
+    }
 }

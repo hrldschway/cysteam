@@ -18,4 +18,9 @@ class EndingInventory extends Model
     {
         return $this->belongsTo(User::class);
     }
+
+    public function itemEndingInventories()
+    {
+        return $this->hasMany(ItemEndingInventory::class);
+    }
 }

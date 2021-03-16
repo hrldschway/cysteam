@@ -2,7 +2,13 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Inventory;
+use App\Models\CartItem;
+use App\Models\InventoryAdjustment;
+use App\Models\ReceiptEntry;
+use App\Models\Refund;
 use App\Models\EndingInventory;
+use App\Models\ItemEndingInventory;
 use App\Models\GeneralInventory;
 use App\Http\Requests\EndingInventoryRequest;
 use Carbon\Carbon;
