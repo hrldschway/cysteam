@@ -72,18 +72,49 @@ class GenerateItemEndingInventory extends Command
             $salesReturn = 0;
             $itemsSold = 0;
             $inventoryAdjustment = 0;
+            $costPerUnit = 0;
+            $costOfSales = 0;
+            $costEndingInventory = 0;
+            $soldItemsCount = $generalInventory->sum('credit');
             foreach($generalInventory as $source) {
                 switch ($source->source_type) {
                     case Inventory::class:
                         $beginningInventory += $source->debit;
+                        $costPerUnit += $source->source->purchase_price;
+                        if($soldItemsCount > $source->debit) {
+                            $soldItemsCount -= $source->debit;
+                            $costOfSales += ($source->debit * $source->source->purchase_price);
+                        } else {
+                            $costOfSales += ($soldItemsCount * $source->source->purchase_price);
+                            $remainingQuantity = $source->debit - $soldItemsCount;
+                            $costEndingInventory = $remainingQuantity * $source->source->purchase_price;
+                        }
                         break;
                     
                     case ReceiptEntry::class:
                         $purchase += $source->debit;
+                        $costPerUnit += $source->source->cost_per_unit;
+                        if($soldItemsCount > $source->debit) {
+                            $soldItemsCount -= $source->debit;
+                            $costOfSales += ($source->debit * $source->source->cost_per_unit);
+                        } else {
+                            $costOfSales += ($soldItemsCount * $source->source->cost_per_unit);
+                            $remainingQuantity = $source->debit - $soldItemsCount;
+                            $costEndingInventory = $remainingQuantity * $source->source->cost_per_unit;
+                        }
                         break;
                     
                     case Refund::class:
                         $salesReturn += $source->debit;
+                        $costPerUnit += $source->source->cartItem->inventories->first()->purchase_price;
+                        if($soldItemsCount > $source->debit) {
+                            $soldItemsCount -= $source->debit;
+                            $costOfSales += ($source->debit * $source->source->cartItem->inventories->first()->purchase_price);
+                        } else {
+                            $costOfSales += ($soldItemsCount * $source->source->cartItem->inventories->first()->purchase_price);
+                            $remainingQuantity = $source->debit - $soldItemsCount;
+                            $costEndingInventory = $remainingQuantity * $source->source->cartItem->inventories->first()->purchase_price;
+                        }
                         break;
                     
                     case CartItem::class:
@@ -105,6 +136,9 @@ class GenerateItemEndingInventory extends Command
             $itemEndingInventory->inventory_adjustment = $inventoryAdjustment;
             $itemEndingInventory->ending_inventory = ($beginningInventory + $purchase + $salesReturn) 
                 - ($itemsSold + $inventoryAdjustment);
+            $itemEndingInventory->cost_per_unit = $costPerUnit;
+            $itemEndingInventory->cost_of_sales = $costOfSales;
+            $itemEndingInventory->cost_ending_inventory = $costEndingInventory;
             $itemEndingInventory->save();
         }
         
