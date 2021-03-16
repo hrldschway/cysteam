@@ -58,20 +58,6 @@ class PurchaseRequestItem extends Model
     }
 
     /**
-     * Accessor for price attribute.
-     *
-     * @return void
-     */
-    public function getPriceAttribute($value)
-    {
-        if((strpos(request()->route()->getName(), 'index') !== false) || (strpos(request()->route()->getName(), 'show') !== false)) {
-            return Money::PHP($value ?? 0)->format();
-        }
-
-        return $value;
-    }
-
-    /**
      * Get the purchase order that owns the purchase order item.
      *
      * @return void
