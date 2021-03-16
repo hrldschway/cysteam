@@ -70,14 +70,16 @@
                 </div>
                 <div class="card-toolbar">
                     <div>
-                        @if ($trucking->is_closed != 1)
-                            <button wire:click="confirm({{ $trucking->id }})" type="submit" class="btn-primary form-control flex-fill">
-                                Generate Ending Inventory
-                            </button>
-                        @elseif($trucking->is_closed == 1)
-                            <a href="{{ route('truckings.endingInventory', $trucking->id) }}" class="btn btn-primary font-weight-bolder m-2">
-                                Generate Ending Inventory
-                            </a>
+                        @if ($trucking->end_at <= Carbon\Carbon::today())
+                            @if ($trucking->is_closed != 1)
+                                <button wire:click="confirm({{ $trucking->id }})" type="submit" class="btn-primary form-control flex-fill">
+                                    Generate Ending Inventory
+                                </button>
+                            @elseif($trucking->is_closed == 1)
+                                <a href="{{ route('truckings.endingInventory', $trucking->id) }}" class="btn btn-primary font-weight-bolder m-2">
+                                    View Ending Inventory
+                                </a>
+                            @endif
                         @endif
                     </div>
     
