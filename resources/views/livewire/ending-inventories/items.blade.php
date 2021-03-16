@@ -27,9 +27,9 @@
                                         <th class="text-center">Inventory Adjustment</th>
                                         <th class="text-center">Item Sold</th>
                                         <th class="text-center">Ending Inventory</th>
-                                        <th class="text-center">CPU</th>
-                                        <th class="text-center">COS</th>
-                                        <th class="text-center">Cost, Ending</th>
+                                        <th class="text-center">Cost Per Unit</th>
+                                        <th class="text-center">Cost Of Sales</th>
+                                        <th class="text-center">Cost Ending Inventory</th>
                                         <th></th>
                                     </tr>
                                 </thead>
@@ -100,19 +100,19 @@
 
                                             <td>
                                                 <div class="text-center pb-2">
-                                                    {{ $itemEndingInventory->cost_per_unit }}
+                                                    @money($itemEndingInventory->cost_per_unit ?? 0, 'PHP')
                                                 </div>
                                             </td>
 
                                             <td>
                                                 <div class="text-center pb-2">
-                                                    {{ $itemEndingInventory->cost_of_sales }}
+                                                    @money($itemEndingInventory->cost_of_sales ?? 0, 'PHP')
                                                 </div>
                                             </td>
 
                                             <td>
                                                 <div class="text-center pb-2">
-                                                    {{ $itemEndingInventory->cost_ending_inventory }}
+                                                    @money($itemEndingInventory->cost_ending_inventory ?? 0, 'PHP')
                                                 </div>
                                             </td>
                                         </tr>
