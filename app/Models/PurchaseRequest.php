@@ -23,7 +23,16 @@ class PurchaseRequest extends Model
         'state'
     ];
 
-    /**
+    protected $appends = [
+        'total_amount',
+    ];
+
+    public function getTotalAmountAttribute()
+    {
+        return $this->purchaseRequestItems->sum('price');
+    }
+
+      /**
      * Get all purchase requests.
      * 
      * @return void
