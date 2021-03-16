@@ -4,9 +4,14 @@ namespace App\Http\Livewire\EndingInventories;
 
 use App\Models\EndingInventory;
 use Livewire\Component;
+use Livewire\WithPagination;
 
 class Items extends Component
 {
+    use WithPagination;
+
+    protected $paginationTheme = 'bootstrap';
+
     public $endingInventoryId;
 
     public function mount($endingInventoryId) {
@@ -21,7 +26,7 @@ class Items extends Component
     {
         $endingInventory = EndingInventory::find($this->endingInventoryId);
 
-        $itemEndingInventories = $endingInventory->itemEndingInventories()->paginate();
+        $itemEndingInventories = $endingInventory->itemEndingInventories()->paginate(1);
 
         return view('livewire.ending-inventories.items', compact('itemEndingInventories'));
     }
