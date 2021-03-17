@@ -355,7 +355,7 @@
                                         </td>
 
                                         <td>
-                                            @if($purchaseRequest->state !== App\Enums\PurchaseRequestState::APPROVED())
+                                            @if($purchaseRequest->state != App\Enums\PurchaseRequestState::APPROVED())
                                                 <div class="d-inline-flex">
                                                     <a href="{{ route('purchaseRequestItems.edit', [$purchaseRequest->id, $purchaseRequestItem->id]) }}"
                                                         class="btn btn-sm btn-clean btn-icon">
