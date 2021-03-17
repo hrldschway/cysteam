@@ -54,7 +54,7 @@
                                         <div class="d-flex align-items-center">
                                             <div class="ml-3">
                                                 <span class="text-dark-75 line-height-sm d-block pb-2">
-                                                   {{ $refund->cartItem->cart->reference_number }}
+                                                    <a href="{{ route('reports.receiptDetail', $refund->id) }}">{{ $refund->cartItem->cart->reference_number }}</a>
                                                 </span>
                                             </div>
                                         </div>
