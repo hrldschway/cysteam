@@ -34,24 +34,6 @@
         </div>
     </div>
     <div class="card-body">
-        <div class="row justify-content-end">
-            <div class="w-100">
-                <form action="" method="GET">
-                    <div class="form-group">
-                        <div class="input-group">
-                            <input type="text" class="form-control" name="searchQuery" value="{{ request()->searchQuery }}" placeholder="Search for..."/>
-
-                            <input type="hidden" name="filter" value="{{ $filter }}">
-
-                            <div class="input-group-append">
-                                <button class="btn btn-secondary" type="submit">Search</button>
-                            </div>
-                        </div>
-                    </div>
-                </form>
-            </div>
-        </div>
-
         <div class="dataTables_wrapper dt-bootstrap4 no-footer">
             <div class="row">
                 <div class="col-sm-12">
@@ -68,15 +50,55 @@
                         <tbody>
                             @foreach ($refunds as $refund)
                                 <tr>
-                                    <td></td>
-                                    <td></td>
-                                    <td></td>
-                                    <td></td>
+                                    <td>
+                                        <div class="d-flex align-items-center">
+                                            <div class="ml-3">
+                                                <span class="text-dark-75 line-height-sm d-block pb-2">
+                                                   {{ $refund->cartItem->cart->reference_number }}
+                                                </span>
+                                            </div>
+                                        </div>
+                                    </td>
+
+                                    <td>
+                                        <div class="d-flex align-items-center">
+                                            <div class="ml-3">
+                                                <span class="text-dark-75 line-height-sm d-block pb-2">
+                                                   {{ $refund->cartItem->item->name }}
+                                                </span>
+                                            </div>
+                                        </div>
+                                    </td>
+                    
+                                    <td>
+                                        <div class="d-flex align-items-center">
+                                            <div class="ml-3">
+                                                <span class="text-dark-75 line-height-sm d-block pb-2">
+                                                   {{ $refund->quantity }}
+                                                </span>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    
+                                    <td>
+                                        <div class="d-flex align-items-center">
+                                            <div class="ml-3">
+                                                <span class="text-dark-75 line-height-sm d-block pb-2">
+                                                    @money($refund->amount ?? 0, 'PHP')
+                                                </span>
+                                            </div>
+                                        </div>
+                                    </td>
                                 </tr>
                             @endforeach
                         </tbody>
 
                     </table>
+                    @if(method_exists($refunds, 'links'))
+                    <div class="d-flex justify-content-center">
+                        {{ $refunds->links() }}
+                    </div>
+                @endif
                 </div>
             </div>
         </div>
