@@ -10,63 +10,46 @@ use Livewire\WithPagination;
 class Form extends Component
 {
     use WithPagination;
+    
+    protected $paginationTheme = 'bootstrap';
+
+    protected $rules = [
+        'name' => 'required'
+    ];
+
+    protected $queryString = [
+        'page' => ['except' => 1],
+        'search' => ['except' => ''],
+    ];
 
     public $selectedDeliveries = [];
+    public $name;
+    public $search;
 
-    public BatchDelivery $batchDelivery;
-
-    public function rules()
+    public function createBatchDelivery()
     {
-        return [
-            'batchDelivery.name' => ['required']
-        ];
-    }
+        $batchDelivery = new BatchDelivery($this->validate());
+        $batchDelivery->save();
 
-    public function updated($value)
-    {
-        $this->validateOnly($value);
-    }
-
-    public function save()
-    {
-        $this->validate();
+        $deliveries = Delivery::query()->whereIn('id', $this->selectedDeliveries)->get();
         
-        $isUpdate = $this->batchDelivery->id ? true : false;
-
-        $this->batchDelivery->save();
-
-        request()->session()->flash('status','The batch delivery was created.');
-
-        if($isUpdate) {
-            request()->session()->flash('status', 'The batch delivery was updated.');
+        foreach ($deliveries as $delivery) {
+            $delivery->batch_delivery_id = $batchDelivery->id;
+            $delivery->save();
         }
 
         return redirect()->route('deliveries.index');
     }
 
-    // public function createBatchDelivery()
-    // {
-    //     $deliveries = Delivery::query()->whereIn('id', $this->selectedDeliveries)->get();
-    //     dd($deliveries);
-    // }
-
     public function confirm()
     {
         $this->dispatchBrowserEvent('swal:confirm');
     }
-
-    public function mount($batchDeliveryId = null)
-    {
-        if(BatchDelivery::whereId($batchDeliveryId)->exists()) {
-            $this->batchDelivery = BatchDelivery::find($batchDeliveryId);
-        } else {
-            $this->batchDelivery = new BatchDelivery();
-        }
-    }
     
     public function render()
     {
-        $deliveries = Delivery::whereDoesntHave('batchDelivery')->where('is_delivered', '!=', 1)->paginate();
+        $deliveries = Delivery::whereDoesntHave('batchDelivery')->where('is_delivered', '!=', 1)
+                                ->searchDeliveries($this->search)->paginate();
 
         return view('livewire.batch-deliveries.form', compact('deliveries'));
     }

@@ -14,7 +14,7 @@ class BatchDeliveryController extends Controller
      */
     public function index()
     {
-        //
+        return view('batch_delivery.index');
     }
 
     /**
@@ -46,7 +46,7 @@ class BatchDeliveryController extends Controller
      */
     public function show(BatchDelivery $batchDelivery)
     {
-        //
+        return view('batch_delivery.show', compact('batchDelivery'));
     }
 
     /**
