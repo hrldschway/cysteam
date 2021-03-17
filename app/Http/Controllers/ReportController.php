@@ -356,14 +356,9 @@ class ReportController extends Controller
     {
         $filter = $request->filter;
 
-        $refunds = CartItem::where(function ($query) use ($request) {
-                $query->where('quantity', $request->searchQuery)
-                    ->orWhereHas('cart', function ($query) use ($request) {
-                        $query->where('reference_number', $request->searchQuery);
-                    })->orWhereHas('item', function ($query) use ($request) {
-                        $query->where('name', 'LIKE', '%' . $request->searchQuery . '%');
-                    });
-            })->filterByDate($filter)->orderByDesc('created_at')->paginate(15);
+        $refunds = Refund::when($request->id, function($query) {
+            $query->where('id', request()->id);
+        })->filterByDate($filter)->orderByDesc('created_at')->paginate(15);
 
         $refunds->appends(['filter' => $request->filter,
                          'start' => $request->start,
