@@ -811,7 +811,9 @@ Route::group(['middleware' => ['auth']], function () {
     });
 
     Route::name('batchDeliveries.')->group(function () {
+        Route::get('batch-deliveries', [BatchDeliveryController::class, 'index'])->name('index');
         Route::get('batch-deliveries/create', [BatchDeliveryController::class, 'create'])->name('create');
+        Route::get('batch-deliveries/{batchDelivery}', [BatchDeliveryController::class, 'show'])->name('show');
 
         Route::post('batch-deliveries', [BatchDeliveryController::class, 'store'])->name('store');
     });
