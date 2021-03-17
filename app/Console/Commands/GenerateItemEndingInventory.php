@@ -3,14 +3,15 @@
 namespace App\Console\Commands;
 
 
-use App\Models\Inventory;
 use App\Models\CartItem;
+use App\Models\EndingInventory;
+use App\Models\GeneralInventory;
+use App\Models\Inventory;
 use App\Models\InventoryAdjustment;
+use App\Models\ItemEndingInventory;
 use App\Models\ReceiptEntry;
 use App\Models\Refund;
-use App\Models\EndingInventory;
-use App\Models\ItemEndingInventory;
-use App\Models\GeneralInventory;
+use App\Models\TruckingItem;
 use Carbon\Carbon;
 use Illuminate\Console\Command;
 
@@ -76,76 +77,102 @@ class GenerateItemEndingInventory extends Command
             $costOfSales = 0;
             $costEndingInventory = 0;
             $refundedCount = 0;
+            $totalTruckingDebit = 0;
+            $totalTruckingCredit = 0;
             $soldItemsCount = $generalInventory->sum('credit');
 
             foreach($generalInventory as $source) {
                 switch ($source->source_type) {
                     case Inventory::class:
-                            $beginningInventory += $source->debit;
-                            $costPerUnit += $source->source->purchase_price;
+                        $beginningInventory += $source->debit;
+                        $costPerUnit += $source->source->purchase_price;
 
-                            if($soldItemsCount > $source->debit) {
-                                $soldItemsCount -= $source->debit;
-                                $costOfSales += ($source->debit * $source->source->purchase_price);
-                            } elseif($soldItemsCount > 0) {
-                                $costOfSales += ($soldItemsCount * $source->source->purchase_price);
-                                $remaining = $source->debit - $soldItemsCount;
-                                $costEndingInventory += ($remaining * $source->source->purchase_price);
-                                $soldItemsCount = 0;
-                            } else {
-                                $costEndingInventory += ($source->debit * $source->source->purchase_price);
-                            }
-                            break;
-                            
-                            case ReceiptEntry::class:
-                            $purchase += $source->debit;
-                            $costPerUnit += $source->source->cost_per_unit;
+                        if($soldItemsCount > $source->debit) {
+                            $soldItemsCount -= $source->debit;
+                            $costOfSales += ($source->debit * $source->source->purchase_price);
+                        } elseif($soldItemsCount > 0) {
+                            $costOfSales += ($soldItemsCount * $source->source->purchase_price);
+                            $remaining = $source->debit - $soldItemsCount;
+                            $costEndingInventory += ($remaining * $source->source->purchase_price);
+                            $soldItemsCount = 0;
+                        } else {
+                            $costEndingInventory += ($source->debit * $source->source->purchase_price);
+                        }
+                    break;
+                        
+                    case ReceiptEntry::class:
+                        $purchase += $source->debit;
+                        $costPerUnit += $source->source->cost_per_unit;
 
-                            if($soldItemsCount > $source->debit) {
-                                $soldItemsCount -= $source->debit;
-                                $costOfSales += ($source->debit * $source->source->cost_per_unit);
-                                $costEndingInventory += ($source->debit * $source->source->cost_per_unit);
-                            } elseif($soldItemsCount > 0) {
-                                $costOfSales += ($soldItemsCount * $source->source->cost_per_unit);
-                                $remaining = $source->debit - $soldItemsCount;
-                                $costEndingInventory += ($remaining * $source->source->cost_per_unit);
-                                $soldItemsCount = 0;
-                            } else {
-                                $costEndingInventory += ($source->debit * $source->source->cost_per_unit);
-                            }
-                            break;
-                            
-                            case Refund::class:
-                                $refundedCount += $source->debit;
-                                $salesReturn += $source->debit;
-                                $costPerUnit += $source->source->cartItem->inventories()->first()->purchase_price;
-                                
-                                if($soldItemsCount > $source->debit) {
-                                    $soldItemsCount -= $source->debit;
-                                    $costOfSales += ($source->debit * $source->source->cartItem->inventories()->first()->purchase_price);
-                                    $costEndingInventory += ($source->debit * $source->source->cartItem->inventories()->first()->purchase_price);
-                                } elseif($soldItemsCount > 0) {
-                                    $costOfSales += ($soldItemsCount * $source->source->cartItem->inventories()->first()->purchase_price);
-                                    $remaining = $source->debit - $soldItemsCount;
-                                    $costEndingInventory += ($remaining * $source->source->cartItem->inventories()->first()->purchase_price);
-                                    $soldItemsCount = 0;
-                                } else {
-                                    $costEndingInventory += ($source->debit * $source->source->cartItem->inventories()->first()->purchase_price);
-                                }
-                            break;
+                        if($soldItemsCount > $source->debit) {
+                            $soldItemsCount -= $source->debit;
+                            $costOfSales += ($source->debit * $source->source->cost_per_unit);
+                            $costEndingInventory += ($source->debit * $source->source->cost_per_unit);
+                        } elseif($soldItemsCount > 0) {
+                            $costOfSales += ($soldItemsCount * $source->source->cost_per_unit);
+                            $remaining = $source->debit - $soldItemsCount;
+                            $costEndingInventory += ($remaining * $source->source->cost_per_unit);
+                            $soldItemsCount = 0;
+                        } else {
+                            $costEndingInventory += ($source->debit * $source->source->cost_per_unit);
+                        }
+                    break;
+                        
+                    case Refund::class:
+                        $refundedCount += $source->debit;
+                        $salesReturn += $source->debit;
+                        $costPerUnit += $source->source->cartItem->inventories()->first()->purchase_price;
+                        
+                        if($soldItemsCount > $source->debit) {
+                            $soldItemsCount -= $source->debit;
+                            $costOfSales += ($source->debit * $source->source->cartItem->inventories()->first()->purchase_price);
+                            $costEndingInventory += ($source->debit * $source->source->cartItem->inventories()->first()->purchase_price);
+                        } elseif($soldItemsCount > 0) {
+                            $costOfSales += ($soldItemsCount * $source->source->cartItem->inventories()->first()->purchase_price);
+                            $remaining = $source->debit - $soldItemsCount;
+                            $costEndingInventory += ($remaining * $source->source->cartItem->inventories()->first()->purchase_price);
+                            $soldItemsCount = 0;
+                        } else {
+                            $costEndingInventory += ($source->debit * $source->source->cartItem->inventories()->first()->purchase_price);
+                        }
+                    break;
                     
                     case CartItem::class:
-                            $itemsSold += $source->credit;
-                        break;
+                        $itemsSold += $source->credit;
+                    break;
                     
                     case InventoryAdjustment::class:
-                            $inventoryAdjustment += $source->credit;
-                        break;
+                        $inventoryAdjustment += $source->credit;
+                    break;
+
+                    case TruckingItem::class:
+                        if($source->debit) {
+                            $costPerUnit += $source->source->price;
+                            $beginningInventory += $source->debit;
+                            $totalTruckingDebit += $source->debit;
+
+                            if($soldItemsCount > $source->debit) {
+                                $soldItemsCount -= $source->debit;
+                                $costOfSales += ($source->debit * $source->source->price);
+                                $costEndingInventory += ($source->debit * $source->source->price);
+                            } elseif($soldItemsCount > 0) {
+                                $costOfSales += ($soldItemsCount * $source->source->price);
+                                $remaining = $source->debit - $soldItemsCount;
+                                $costEndingInventory += ($remaining * $source->source->price);
+                                $soldItemsCount = 0;
+                            } else {
+                                $costEndingInventory += ($source->debit * $source->source->price);
+                            }
+                        } elseif($source->credit) {
+                            $itemsSold += $source->credit;
+                            $totalTruckingCredit += $source->credit;
+                        }
+                    break;
                 }
             }
 
-            $totalEndingInventory = ($beginningInventory + $purchase + $salesReturn) 
-            - ($itemsSold + $inventoryAdjustment);
+            $totalEndingInventory = ($beginningInventory + $purchase + $salesReturn + $totalTruckingDebit) 
+            - ($itemsSold + $inventoryAdjustment + $totalTruckingCredit);
 
             $itemEndingInventory = new ItemEndingInventory();
             $itemEndingInventory->item_id = $itemId;
