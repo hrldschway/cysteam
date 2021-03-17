@@ -118,19 +118,19 @@ class GenerateItemEndingInventory extends Command
                             case Refund::class:
                                 $refundedCount += $source->debit;
                                 $salesReturn += $source->debit;
-                                $costPerUnit += $source->source->cartItem->inventories->first()->purchase_price;
+                                $costPerUnit += $source->source->cartItem->inventories()->first()->purchase_price;
                                 
                                 if($soldItemsCount > $source->debit) {
                                     $soldItemsCount -= $source->debit;
-                                    $costOfSales += ($source->debit * $source->source->cartItem->inventories->first()->purchase_price);
-                                    $costEndingInventory += ($source->debit * $source->source->cartItem->inventories->first()->purchase_price);
+                                    $costOfSales += ($source->debit * $source->source->cartItem->inventories()->first()->purchase_price);
+                                    $costEndingInventory += ($source->debit * $source->source->cartItem->inventories()->first()->purchase_price);
                                 } elseif($soldItemsCount > 0) {
-                                    $costOfSales += ($soldItemsCount * $source->source->cartItem->inventories->first()->purchase_price);
+                                    $costOfSales += ($soldItemsCount * $source->source->cartItem->inventories()->first()->purchase_price);
                                     $remaining = $source->debit - $soldItemsCount;
-                                    $costEndingInventory += ($remaining * $source->source->cartItem->inventories->first()->purchase_price);
+                                    $costEndingInventory += ($remaining * $source->source->cartItem->inventories()->first()->purchase_price);
                                     $soldItemsCount = 0;
                                 } else {
-                                    $costEndingInventory += ($source->debit * $source->source->cartItem->inventories->first()->purchase_price);
+                                    $costEndingInventory += ($source->debit * $source->source->cartItem->inventories()->first()->purchase_price);
                                 }
                             break;
                     
