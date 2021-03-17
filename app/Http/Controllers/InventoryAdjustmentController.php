@@ -11,6 +11,7 @@ use App\Models\InventoryAdjustment;
 use App\Traits\GeneralInventorable;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\DB;
 
 class InventoryAdjustmentController extends Controller
 {
@@ -53,16 +54,38 @@ class InventoryAdjustmentController extends Controller
      * @return \Illuminate\Http\Response
      */
     public function store(InventoryAdjustmentRequest $request)
-    {
-        $inventoryAdjustment = new InventoryAdjustment($request->validated());
+    {        
+        DB::transaction(function() use($request) {
+            $inventoryAdjustment = new InventoryAdjustment($request->validated());
 
-        $inventoryAdjustment->date = Carbon::createFromFormat('m/d/Y', $request->date);
+            $inventoryAdjustment->date = Carbon::createFromFormat('m/d/Y', $request->date);
+    
+            $inventoryAdjustment->user_id = auth()->user()->id;
+    
+            $inventoryAdjustment->save();
+    
+            $inventories = $inventoryAdjustment->item->inventories()->oldest()->get();
 
-        $inventoryAdjustment->user_id = auth()->user()->id;
+            $quantity = $inventoryAdjustment->quantity;
 
-        $inventoryAdjustment->save();
+            foreach ($inventories as $inventory) {
+                if($quantity > $inventory->quantity) {
+                    $quantity -= $inventory->quantity;
+                    $inventory->quantity = 0;
+                } else {
+                    $inventory->quantity -= $quantity;
+                    $quantity = 0;
+                }
 
-        $this->generateGeneralInventory($inventoryAdjustment, GeneralInventoryType::CREDIT());
+                $inventory->save();
+
+                if($quantity === 0) {
+                    continue;
+                }
+            }
+
+            $this->generateGeneralInventory($inventoryAdjustment, GeneralInventoryType::CREDIT());
+        });
 
         return redirect()->route('inventoryAdjustments.index')->withStatus('Inventory Adjustment was added!');
     }
