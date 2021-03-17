@@ -41,6 +41,7 @@
                         <thead>
                             <tr>
                                 <th>RECEIPT NUMBER</th>
+                                <th>CUSTOMER</th>
                                 <th>ITEM</th>
                                 <th>QUANTITY</th>
                                 <th>AMOUNT</th>
@@ -55,6 +56,16 @@
                                             <div class="ml-3">
                                                 <span class="text-dark-75 line-height-sm d-block pb-2">
                                                     <a href="{{ route('reports.receiptDetail', $refund->id) }}">{{ $refund->cartItem->cart->reference_number }}</a>
+                                                </span>
+                                            </div>
+                                        </div>
+                                    </td>
+
+                                    <td>
+                                        <div class="d-flex align-items-center">
+                                            <div class="ml-3">
+                                                <span class="text-dark-75 line-height-sm d-block pb-2">
+                                                    <a href="{{ route('customers.show', $refund->customer->id) }}">{{ $refund->cartItem->cart->customer ? $refund->cartItem->cart->customer->company : "" }}</a>
                                                 </span>
                                             </div>
                                         </div>
