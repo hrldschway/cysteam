@@ -9,6 +9,7 @@ use App\Models\Cart;
 use App\Models\CartItem;
 use App\Models\Expense;
 use App\Models\Label;
+use App\Models\Refund;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
 
@@ -349,5 +350,26 @@ class ReportController extends Controller
         $expenses->appends(['filter' => $request->filter, 'searchQuery' => $request->searchQuery]);
         
         return view('reports.expenses', compact('totalExpenses', 'filter', 'expenses'));
+    }
+
+    public function refunds(Request $request)
+    {
+        $filter = $request->filter;
+
+        $refunds = CartItem::where(function ($query) use ($request) {
+                $query->where('quantity', $request->searchQuery)
+                    ->orWhereHas('cart', function ($query) use ($request) {
+                        $query->where('reference_number', $request->searchQuery);
+                    })->orWhereHas('item', function ($query) use ($request) {
+                        $query->where('name', 'LIKE', '%' . $request->searchQuery . '%');
+                    });
+            })->filterByDate($filter)->orderByDesc('created_at')->paginate(15);
+
+        $refunds->appends(['filter' => $request->filter,
+                         'start' => $request->start,
+                         'end' => $request->end, 
+                         'searchQuery' => $request->searchQuery]);
+
+        return view('reports.refunds', compact('refunds', 'filter'));
     }
 }
