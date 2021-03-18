@@ -59,29 +59,19 @@
         </div>
     </div>
 
-    <div class="row">
-        <div class="col-md-12 mb-5">
-            @foreach($deliveries as $delivery)
-                <a wire:click="delivery({{ $delivery->id }})" class="btn btn-secondary btn-success m-2">
-                    <i class="lg-flaticon-shopping-basket"></i>
-                    <b>
-                    (#{{ $delivery->id }}) {{ $delivery->customer->company }} - {{ $delivery->customer->personnel_name }}</b>
-                    by {{ $delivery->user->name }}
+    <div class="col-md-12 mb-5">
+        @foreach($deliveries as $delivery)
+            @foreach($delivery->carts as $cart)
+                <a wire:click="delivery({{ $cart->id }})" class="btn btn-secondary btn-success m-2">
+                    #{{ $cart->reference_number }}
                 </a>
-    
-                <form class="d-inline" action="" method="post">
-                    @csrf
-                    @method('DELETE')
-                    <button class="btn btn-sm btn-clean btn-icon mr-5" type="submit">
-                        <i class="la la-close"></i>
-                    </button>
-                </form>
             @endforeach
-        </div>
+        @endforeach
     </div>
 
     <div class="col-md-12">
         @include('batch_delivery.deliveries')
+        @include('batch_delivery.items_list')
     </div>
 </div>
 
