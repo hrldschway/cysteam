@@ -88,6 +88,6 @@ class ReceiptEntry extends Component
             $receiptEntries[$purchaseOrderItem->id] = $purchaseOrderItem->receiptEntry;
         }
 
-        return view('livewire.purchase-orders.receipt-entry', compact('purchaseOrderItems', 'receiptEntries'));
+        return view('livewire.purchase-orders.receipt-entry', compact('purchaseOrderItems'));
     }
 }

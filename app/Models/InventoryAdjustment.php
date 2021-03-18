@@ -5,13 +5,14 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
-class LossesBreakage extends Model
+class InventoryAdjustment extends Model
 {
     use HasFactory;
 
     protected $fillable = [
         'item_id',
         'date',
+        'adjustment_type',
         'transaction_type',
         'quantity',
         'reason',
@@ -32,7 +33,7 @@ class LossesBreakage extends Model
          return $this->morphOne(GeneralInventory::class, 'source');
      }
 
-    public function scopeSearchLossesBreakages($query, $searchQuery = '')
+    public function scopeSearchInventoryAdjustments($query, $searchQuery = '')
     {
         return $query->whereHas('item', function ($query) use ($searchQuery) {
                         $query->where('name', 'LIKE', '%' . $searchQuery . '%');

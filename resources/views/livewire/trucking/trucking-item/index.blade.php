@@ -1,0 +1,155 @@
+<div>
+    <div class="card card-custom mb-10">
+        <div class="card-body">
+            <div class="dataTables_wrapper dt-bootstrap4 no-footer">
+                <div class="row">
+                    <div class="col-sm-12">
+                        <!--begin: Datatable-->
+                        <table
+                            class="table table-separate table-head-custom table-checkable dataTable no-footer dtr-inline text-left border-bottom">
+                            <tbody>
+                                <tr>
+                                    <td style="width: 25%;">
+                                        <span class="text-muted">Name</span>
+                                    </td>
+                                    <td>
+                                        {{ $trucking->name }}
+                                    </td>
+                                </tr>
+        
+                                <tr>
+                                    <td style="width: 25%;">
+                                        <span class="text-muted">Details</span>
+                                    </td>
+                                    <td>
+                                        {{ $trucking->details }}
+                                    </td>
+                                </tr>
+        
+                                <tr>
+                                    <td style="width: 25%;">
+                                        <span class="text-muted">Start Date</span>
+                                    </td>
+                                    <td>
+                                        {{ Carbon\Carbon::parse($trucking->start_at)->format('F j, Y') }}
+                                    </td>
+                                </tr>
+        
+                                <tr>
+                                    <td style="width: 25%;">
+                                        <span class="text-muted">End Date</span>
+                                    </td>
+                                    <td>
+                                        {{ Carbon\Carbon::parse($trucking->end_at)->format('F j, Y') }}
+                                    </td>
+                                </tr>
+        
+                            </tbody>
+                        </table>
+                        <!--end: Datatable-->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="card card-custom gutter-b">
+        <div class="card-header pt-5 pl-5">
+            <h3 class="card-title align-items-start flex-column mb-2"> Trucking Ending Inventory</h3>
+        </div>
+        <div class="card-body p-0">
+            @if ($trucking->truckingItems->isNotEmpty())
+                <div class="table-responsive">
+                    <table class="table">
+                        <thead>
+                            <tr>
+                                <th class="text-center" style="width: 20%">Item</th>
+                                <th class="text-center">Quantity</th>
+                                <th class="text-center">Actual Quantity</th>
+                                <th class="text-center">Ending Inventory</th>
+                                <th></th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach($truckingItems as $truckingItem)
+                                <tr class="item-wrapper">
+                                    <td class="align-middle">
+                                        <div class="d-flex align-items-center">
+                                            <div class="symbol symbol-50 symbol-light-success">
+                                                <div class="symbol-label font-size-h5">
+                                                    {{ Str::upper(substr($truckingItem->item->name, 0, 3)) }}
+                                                </div>
+                                            </div>
+                                            <div class="ml-3">
+                                                <span class="text-dark-75 line-height-sm d-block pb-1">
+                                                    <a href="{{ route('items.show', $truckingItem->item->id) }}">
+                                                        {{ $truckingItem->item->name }}
+                                                    </a>
+                                                </span>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td class="align-middle">
+                                        <div class="text-center">
+                                            <span>{{ $truckingItem->quantity }}</span>
+                                        </div>
+                                    </td>
+                                    <td class="align-middle font-weight-bolder d-flex-inline">
+                                        @if ($truckingItem->is_ended != 1)
+                                            @livewire('trucking.trucking-item.trucking-item-data', 
+                                                ['truckingItemId' => $truckingItem->id,
+                                                'columnName' => 'actual_quantity',
+                                                'value' => $truckingItem->actual_quantity, 
+                                                'truckingId' => $trucking->id],
+                                                key('truckingItem-' . $truckingItem->id . '-actual_quantity'))
+                                        @else
+                                            <div class="text-center">
+                                                <span>{{ $truckingItem->actual_quantity }}</span>
+                                            </div>
+                                        @endif
+                                    </td>
+                                    <td class="align-middle font-weight-bolder d-flex-inline">
+                                        @livewire('trucking.trucking-item.trucking-item-data', 
+                                            ['truckingItemId' => $truckingItem->id,
+                                            'columnName' => 'ending_inventory',
+                                            'value' => $truckingItem->ending_inventory, 
+                                            'truckingId' => $trucking->id],
+                                            key('truckingItem-' . $truckingItem->id . '-ending_inventory'))
+                                    </td>
+                                    <td>
+                                        @if ($truckingItem->is_ended != 1 )
+                                            <input wire:click="confirm({{ $truckingItem->id }})" type="submit" value="Save" class="btn-primary form-control flex-fill"/>
+                                        @endif
+                                    </td>
+                                </tr>
+                            @endforeach
+                        </tbody>
+                    </table>
+                    @if(method_exists($truckingItems, 'links'))
+                        <div class="d-flex justify-content-center">
+                            {{ $truckingItems->links() }}
+                        </div>
+                    @endif
+                </div>
+            @endif
+        </div>
+    </div>
+</div>
+
+@push('scripts')
+    <script>
+        window.addEventListener('swal:confirm', event => {
+            Swal.fire({
+                title: "Are you sure?",
+                text: "You won't be able to revert this!",
+                icon: "warning",
+                showCancelButton: true,
+                confirmButtonText: "Yes, end trucking!",
+                cancelButtonText: "No, cancel!",
+                reverseButtons: true
+            }).then(function(result) {
+                console.log(@this.endTrucking(event.detail.truckingItemId));
+            });
+        });
+    </script>
+@endpush

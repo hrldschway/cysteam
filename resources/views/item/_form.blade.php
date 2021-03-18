@@ -2,7 +2,7 @@
 <div class="form-group row">
     <label for="name" class="col-md-4 col-form-label text-md-right">Name:</label>
     <div class="col-md-6">
-        @if(request()->route()->getName() == 'items.create')
+        {{-- @if(request()->route()->getName() == 'items.create') --}}
             <input id="name" type="text" class="form-control @error('name') is-invalid @enderror" name="name" value="{{ old('name', $item->name ?? null) }}" placeholder="Name" required autofocus>
 
             @error('name')
@@ -10,12 +10,12 @@
                     <strong>{{ $message }}</strong>
                 </span>
             @enderror
-        @else
+        {{-- @else
             <div class="input-group">
                 <div class="input-group-text form-control">{{ $item->name }}</div>
                 <input type="hidden" name="name" value="{{ $item->name }}">
             </div>
-        @endif
+        @endif --}}
     </div>
 </div>
 {{-- Name --}}

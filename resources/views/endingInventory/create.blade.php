@@ -1,13 +1,13 @@
 @extends('layouts.admin')
 
-@section('title', 'Create Losses and Breakage')
+@section('title', 'Create Ending Inventory')
 
 @section('breadcrumb-items')
     <li class="breadcrumb-item">
-        <a href="{{ route('lossesBreakages.index') }}" class="text-muted">Losses and Breakages</a>
+        <a href="{{ route('endingInventories.index') }}" class="text-muted">Ending Inventories</a>
     </li>
     <li class="breadcrumb-item">
-        <a class="text-primary">Create Losses and Breakages</a>
+        <a class="text-primary">Create Ending Inventory</a>
     </li>
 @endsection
 
@@ -16,18 +16,18 @@
     <div class="col-md-8">
         <div class="card">
             <div class="card-header">
-                <h3>Create Losses and Breakages</h3>
+                <h3>Create Ending Inventory</h3>
             </div>
 
             <div class="card-body">
-                <form method="POST" action="{{ route('lossesBreakages.store') }}">
+                <form method="POST" action="{{ route('endingInventories.store') }}">
                     @csrf
-                    @include('losses_breakage._form')
+                    @include('endingInventory._form')
 
                     <div class="form-group row mb-0">
                         <div class="col-md-6 offset-md-4 d-flex justify-content-end">
                             <button type="submit" class="btn btn-primary">
-                                Add
+                                Create
                             </button>
                         </div>
                     </div>

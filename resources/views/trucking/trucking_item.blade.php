@@ -7,9 +7,11 @@
         </div>
         <div class="card-toolbar">
             <!--begin::Button-->
-            <a href="{{ route('truckingItems.create', $trucking->id) }}" class="btn btn-primary font-weight-bolder">
-                <i class="icon-xl la la-plus" text-success mr-5></i>New Item
-            </a>
+            @if ($trucking->is_closed != 1)
+                <a href="{{ route('truckingItems.create', $trucking->id) }}" class="btn btn-primary font-weight-bolder">
+                    <i class="icon-xl la la-plus" text-success mr-5></i>New Item
+                </a>
+            @endif
             <!--end::Button-->
         </div>
     </div>
@@ -56,11 +58,13 @@
                                                 </span>
                                             </div>
                                         </td>
-                                        <td class="text-right">
-                                            <a href="{{ route('truckingItems.edit', [$trucking->id, $truckingItem->id]) }}" class="btn btn-sm btn-clean btn-icon"> 
-                                                <i class="la la-edit"></i>
-                                            </a>
-                                        </td>
+                                        @if ($trucking->is_closed != 1)
+                                            <td class="text-right">
+                                                <a href="{{ route('truckingItems.edit', [$trucking->id, $truckingItem->id]) }}" class="btn btn-sm btn-clean btn-icon"> 
+                                                    <i class="la la-edit"></i>
+                                                </a>
+                                            </td>
+                                        @endif
                                     </tr>
                                 @endforeach
                             </tbody>

@@ -27,6 +27,7 @@ use App\Http\Controllers\CompanyDetailController;
 use App\Http\Controllers\CustomerController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\DeliveryController;
+use App\Http\Controllers\EndingInventoryController;
 use App\Http\Controllers\ExpenseController;
 use App\Http\Controllers\GeneralInventoryController;
 use App\Http\Controllers\ItemController;
@@ -59,7 +60,7 @@ use App\Http\Controllers\ChartOfAccountController;
 use App\Http\Controllers\AgentController;
 use App\Http\Controllers\SmallPosController;
 use App\Http\Controllers\TruckingItemController;
-use App\Http\Controllers\LossesBreakageController;
+use App\Http\Controllers\InventoryAdjustmentController;
 use App\Http\Controllers\ReceiptEntryController;
 use App\Http\Controllers\BookingController;
 use App\Http\Controllers\BookingItemController;
@@ -194,6 +195,19 @@ Route::group(['middleware' => ['auth']], function () {
         Route::delete('sections/{section}', [SectionController::class, 'destroy'])->name('destroy');
     });
 
+    Route::name('endingInventories.')->group(function() {
+        Route::get('ending-inventories', [EndingInventoryController::class, 'index'])->name('index');
+        Route::get('ending-inventories/create', [EndingInventoryController::class, 'create'])->name('create');
+        Route::get('ending-inventories/{endingInventory}', [EndingInventoryController::class, 'show'])->name('show');
+        Route::get('ending-inventories/edit/{endingInventory}', [EndingInventoryController::class, 'edit'])->name('edit');
+
+        Route::post('ending-inventories', [EndingInventoryController::class, 'store'])->name('store');
+
+        Route::post('ending-inventories/{endingInventory}', [EndingInventoryController::class, 'update'])->name('update');
+
+        Route::delete('ending-inventories/{endingInventory}', [EndingInventoryController::class, 'destroy'])->name('destroy');
+    });
+
     Route::name('generalInventories.')->group(function() {
         Route::get('general-inventories', [GeneralInventoryController::class, 'index'])->name('index');
     });
@@ -234,6 +248,7 @@ Route::group(['middleware' => ['auth']], function () {
         Route::get('truckings/create', [TruckingController::class, 'create'])->name('create');
         Route::get('truckings/edit/{trucking}', [TruckingController::class, 'edit'])->name('edit');
         Route::get('truckings/{trucking}', [TruckingController::class, 'show'])->name('show');
+        Route::get('truckings/{trucking}/trucking-items/ending-inventory', [TruckingController::class, 'endingInventory'])->name('endingInventory');
 
         Route::post('truckings', [TruckingController::class, 'store'])->name('store');
 
@@ -752,12 +767,12 @@ Route::group(['middleware' => ['auth']], function () {
 
     });
 
-    Route::name('lossesBreakages.')->group(function () {
-        Route::get('losses-breakages', [LossesBreakageController::class, 'index'])->name('index');
-        Route::get('losses-breakages/create', [LossesBreakageController::class, 'create'])->name('create');
-        Route::get('losses-breakages/{lossesBreakage}', [LossesBreakageController::class, 'show'])->name('show');
+    Route::name('inventoryAdjustments.')->group(function () {
+        Route::get('inventory-adjustments', [InventoryAdjustmentController::class, 'index'])->name('index');
+        Route::get('inventory-adjustments/create', [InventoryAdjustmentController::class, 'create'])->name('create');
+        Route::get('inventory-adjustments/{inventoryAdjustment}', [InventoryAdjustmentController::class, 'show'])->name('show');
 
-        Route::post('losses-breakages', [LossesBreakageController::class, 'store'])->name('store');
+        Route::post('inventory-adjustments', [InventoryAdjustmentController::class, 'store'])->name('store');
     });
 
     Route::name('receiptEntries.')->group(function () {

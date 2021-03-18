@@ -1,10 +1,15 @@
 <div class="container1 d-flex justify-content-between">
     <div class="left-side">
-        <div class="pos__header d-flex justify-content-between align-items-start my-5">
+        <div class="pos__header d-flex justify-content-between align-items-center my-5">
             <div class="ml-8 pos__header-logo">
                 <a href="{{ route('dashboard') }}" class="text-secondary pos__header-logo--name">
                     <img src="{{ asset('images/logo/sd-logo-blue.png') }}" alt="" class="h-30 w-80">
                 </a>
+            </div>
+            <div wire:loading>
+                <div class="spinner-grow spinner-grow-sm text-muted"></div>
+                <div class="spinner-grow spinner-grow-sm text-muted"></div>
+                <div class="spinner-grow spinner-grow-sm text-muted"></div>
             </div>
             <div class="search mr-8 d-flex align-items-center">
                 <input wire:model="search" type="text" class="search__field input-group h-10 p-5" placeholder="Search Item">
@@ -15,31 +20,22 @@
         </div>
         <div class="menu">
             <div class="menu__items d-flex justify-content-start align-items-center">
-                {{-- <button value="all" class="menu__items-item text-secondary mr-8 text-nowrap">All Items</button> --}}
-                @foreach($sections as $section)
-                    {{-- <input class="menu__items-item text-secondary mr-8 text-nowrap" type="radio" name="section" value="{{ $section->id }}"> --}}
-                    <button value="all" class="menu__items-item text-secondary mr-8 text-nowrap">All Items</button>
+                <button type="radio" wire:click="selectCategory('all')" class="menu__items-item text-secondary mr-8 text-nowrap @if($this->selectedCategory == 'all') menu__items-item-selected @endif" >All Items</button>
+                @foreach($categories as $category)
+                    <div wire:click="selectCategory({{ $category->id }})" class="d-flex justify-content-center align-items-center mr-1">
+                        <button type="radio" wire:click="selectCategory({{ $category->id }})" name="category" id="category" value="{{ $category->id }}" key="{{ $category->id }}" class="menu__items-item text-secondary mr-8 text-nowrap">{{ $category->name }}</button>
+                    </div>
                 @endforeach
-                <a href="#" class="menu__items-item text-secondary mr-8 text-nowrap">Alcohol</a>
-                <a href="#" class="menu__items-item text-secondary mr-8 text-nowrap">Cold Drinks</a>
-                <a href="#" class="menu__items-item text-secondary mr-8 text-nowrap">Appliances</a>
-                <a href="#" class="menu__items-item text-secondary mr-8 text-nowrap">Essentials</a>
-                <a href="#" class="menu__items-item text-secondary mr-8 text-nowrap">Kitchenomics</a>
-                <a href="#" class="menu__items-item text-secondary mr-8 text-nowrap">Hardware</a>
-                <a href="#" class="menu__items-item text-secondary mr-8 text-nowrap">Beverages</a>
-                <a href="#" class="menu__items-item text-secondary mr-8 text-nowrap">Tea</a>
             </div>
         </div>
-        <div class="items d-flex justify-content-start align-items-start flex-wrap">
+        <div wire:loading.delay class="items d-flex justify-content-start align-items-start flex-wrap">
             @foreach($items as $item)
-                <a wire:click="addToBasket({{ $cart->id }}, {{ $item->id }})" class="items__item d-flex flex-col justify-content-between">
+                <a wire:click="addToBasket({{ $cart->id }}, {{ $item->id }})" @if($loop->last) id="last_item"@endif class="items__item d-flex flex-col justify-content-between">
                     <div class="items__item-info d-flex flex-col justify-content-between">
                         <div class="items__item-info-title d-flex flex-col justify-content-start">
-                            {{-- <a href="{{ route('items.show', $item->id) }}"> --}}
                                 <span class="items__item-info-title--name text-secondary d-inline-block text-truncate">
                                     {{ $item->name }}
                                 </span>
-                            {{-- </a> --}}
                             <span class="items__item-info-title--desc">
                                 @if($item->brand && $item->brand->name) {{ $item->brand->name }} @endif
                             </span>
@@ -67,20 +63,17 @@
     </div>
     <div class="right-side">
         <div class="transaction p-5">
-            <div class="transaction__header d-flex justify-content-between">
+            <div class="transaction__header d-flex justify-content-between align-items-center">
                 <span class="transaction__header--1">Transaction</span>
                 <div class="transaction__header-2 d-flex align-items-center">
-                    <a href="{{ route('small_pos.kitchen_monitor') }}">
-                        <svg class="transaction__header-2--icon  mr-5 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
-                          </svg>
-                    </a>
                     <a href="{{ route('small_pos.cart') }}">
-                        <svg class="transaction__header-2--icon  mr-5 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <svg class="transaction__header-2--icon text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z" />
                         </svg>
                     </a>
+                    @if($cart->cartItems->count() > 0)
                     <button wire:click="confirmClear({{ $cart->id }})" type="submit" class="transaction__header-2--btn">Clear all</button>
+                    @endif
                 </div>
             </div>
             <div class="transaction__customer d-flex align-items-center">
@@ -194,20 +187,7 @@
                 cancelButtonText: "No, cancel!",
                 reverseButtons: true
             }).then(function(result) {
-                if (result.value) {
-                    Swal.fire(
-                        "Added successfully!",
-                        "The cart item was removed.",
-                        "success"
-                    );
                     @this.removeBasketItem(event.detail.cartItemId);
-                } else if (result.dismiss === "cancel") {
-                    Swal.fire(
-                        "Cancelled",
-                        "The cart item was not removed.",
-                        "error"
-                    );
-                }
             });
         });
 
@@ -221,21 +201,29 @@
                 cancelButtonText: "No, cancel!",
                 reverseButtons: true
             }).then(function(result) {
-                if (result.value) {
-                    Swal.fire(
-                        "Added successfully!",
-                        "The cart items was cleared.",
-                        "success"
-                    );
-                    @this.clearAll(event.detail.cartId);
-                } else if (result.dismiss === "cancel") {
-                    Swal.fire(
-                        "Cancelled",
-                        "The cart item was not cleared.",
-                        "error"
-                    );
-                }
+                @this.clearAll(event.detail.cartId);
             });
         });
+
+        $('#category').on('change', function (e) {
+            @this.set('selectedCategory', e.target.value);
+        });
+        
+        const lastItem = document.getElementById('last_item')
+                    const options = {
+                        root: null,
+                        threshold: 1,
+                        rootMargin: '0px'
+                    }
+   
+        const observer = new IntersectionObserver((entries, observer) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    @this.loadMore()
+                }
+            })
+        })
+
+        observer.observe(lastItem)
     </script>
 @endpush

@@ -29,6 +29,8 @@ class Index extends Component
 
     public $endDateRange;
 
+    public $itemId;
+
     public function saveToGeneralInventory($inventoryCountDiscrepancyId)
     {
         request()->session()->flash('status', 'The inventory count discrepancy was added to general inventory.');
@@ -60,10 +62,10 @@ class Index extends Component
     public function render()
     {
         $inventoryCountDiscrepancies = InventoryCountDiscrepancy::searchInventoryCountDiscrepancies($this->search)
-                                            ->whereDate('date', '>=' , $this->startDateRange)
-                                            ->whereDate('date', '<=' , $this->endDateRange)
-                                            ->orderBy('date', 'desc')->paginate();
-                                            
+                                            ->when(request()->id, function($query) {
+                                                $query->where('id', request()->id);
+                                            })->paginate();
+
         return view('livewire.inventory-count-discrepancies.index', compact('inventoryCountDiscrepancies'));
     }
 }

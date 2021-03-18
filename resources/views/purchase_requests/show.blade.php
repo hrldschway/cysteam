@@ -104,6 +104,17 @@
                                     </tr>
                                     {{-- Description --}}
 
+                                    {{-- Description --}}
+                                    <tr>
+                                        <td style="width: 25%;">
+                                            <span class="text-muted"> Total Amount</span>
+                                        </td>
+                                        <td>
+                                            @money($purchaseRequest->total_amount ?? 0, 'PHP')
+                                        </td>
+                                    </tr>
+                                    {{-- Description --}}
+
                                     {{-- Date Created --}}
                                     <tr>
                                         <td style="width: 25%;">
@@ -337,14 +348,14 @@
                                             <div class="d-flex align-items-center">
                                                 <div class="ml-3">
                                                     <span class="text-dark-75 line-height-sm d-block pb-2">
-                                                        {{ $purchaseRequestItem->price }}
+                                                        @money($purchaseRequestItem->price ?? 0, 'PHP')
                                                     </span>
                                                 </div>
                                             </div>
                                         </td>
 
                                         <td>
-                                            @if($purchaseRequest->state !== App\Enums\PurchaseRequestState::APPROVED())
+                                            @if($purchaseRequest->state != App\Enums\PurchaseRequestState::APPROVED())
                                                 <div class="d-inline-flex">
                                                     <a href="{{ route('purchaseRequestItems.edit', [$purchaseRequest->id, $purchaseRequestItem->id]) }}"
                                                         class="btn btn-sm btn-clean btn-icon">

@@ -5,8 +5,8 @@ namespace App\Http\Livewire\Pos;
 use App\Enums\CartState;
 use App\Models\Cart;
 use App\Models\CartItem;
+use App\Models\Category;
 use App\Models\Item;
-use App\Models\Section;
 use Livewire\Component;
 use Livewire\WithPagination;
 
@@ -25,7 +25,11 @@ class Small extends Component
 
     public $search;
 
-    public $section = 'all';
+    public $categories;
+
+    public $selectedCategory = 'all';
+
+    public $selectedCheckCategories = [];
 
     public $selectedItemsQuantities = [];
 
@@ -34,6 +38,21 @@ class Small extends Component
     public $vatAmount = 0;
 
     public $totalAmount = 0;
+
+    public $loadAmount = 15;
+
+    public $totalItems;
+
+    public function loadMore()
+    {
+        $this->loadAmount += 15;
+    }
+
+    public function mount()
+    {
+        $this->categories = Category::whereHas('items')->get();
+        $this->totalItems = Item::count();
+    }
 
     protected function getCart() {
         $cart = Cart::with(['cartItems.item'])
@@ -53,11 +72,15 @@ class Small extends Component
         return $cart;
     }
 
+    public function loadPosts()
+    {
+        $this->readyToLoad = true;
+    }
+
     protected function computeTotal($cart)
     {
         $vatableSales = 0;
         $vatAmount = 0;
-        $totalAmount = 0;
 
         if($cart->cartItems->isNotEmpty()) {
             foreach($cart->cartItems as $cartItem) {
@@ -69,6 +92,15 @@ class Small extends Component
         $this->vatableSales = $vatableSales;
         $this->vatAmount = $vatAmount;
         $this->totalAmount = $vatableSales + $vatAmount;
+    }
+
+    public function selectCategory($categoryId)
+    {
+        $this->selectedCategory = $categoryId;
+
+        if($this->totalItems > 15) {
+            $this->loadAmount = 15;
+        }
     }
 
     public function updatedSelectedItemsQuantities()
@@ -157,11 +189,6 @@ class Small extends Component
         return redirect()->route('small_pos.kitchen_monitor', compact('basketItems'));
     }
 
-    public function mount()
-    {
-        
-    }
-
     public function render()
     {
         $cart = $this->getCart();
@@ -172,17 +199,15 @@ class Small extends Component
 
         $this->selectedItemsQuantities = $cart->cartItems()->pluck('quantity', 'id')->toArray();
 
-        $selectedSection = $this->section;
+        $itemQuery = Item::query();
 
-        $items = Item::searchItems($this->search)
-        ->when($selectedSection != 'all', function($query) use($selectedSection) {
-            $query->whereHas('section', function($query) use($selectedSection) {
-                $query->where('name', $selectedSection);
-            });
-        })->get();
+        $itemQuery->when(!empty(trim($this->selectedCategory) && $this->selectedCategory != 'all'), function($query) {
+            $query->orWhere('category_id', $this->selectedCategory);
+        })->searchItems($this->search);
 
-        $sections = Section::all();
+        $this->totalItems = $itemQuery->count();
+        $items = $itemQuery->limit($this->loadAmount)->get();
 
-        return view('livewire.pos.small', compact('cart', 'items', 'sections'));
+        return view('livewire.pos.small', compact('cart', 'items') );
     }
 }

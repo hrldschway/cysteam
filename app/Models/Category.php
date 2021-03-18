@@ -16,7 +16,7 @@ class Category extends Model
 
     public function items()
     {
-        return $this->belongsTo(Category::class);
+        return $this->hasMany(Item::class);
     }
     
     public function registerMediaGroups()
