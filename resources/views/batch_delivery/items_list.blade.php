@@ -19,13 +19,13 @@
                             </tr>
                         </thead>
                         <tbody>
-                            @foreach ($deliveries as $delivery)
+                            @foreach ($items as $item)
                                 <tr>
                                     <td class="text-center">
                                         <div class="d-flex align-items-center">
                                             <div class="ml-3">
                                                 <span class="text-dark-75 line-height-sm d-block pb-2">
-                                                    {{ $cartItem->item->name }}
+                                                    {{ $item->name }}
                                                 </span>
                                             </div>
                                         </div>
@@ -34,7 +34,7 @@
                                         <div class="d-flex align-items-center">
                                             <div class="ml-3">
                                                 <span class="text-dark-75 line-height-sm d-block pb-2">
-                                                    {{ $cartItem->quantity }}
+                                                    {{ $item->quantity }}
                                                 </span>
                                             </div>
                                         </div>
