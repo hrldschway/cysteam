@@ -3,18 +3,19 @@
 namespace App\Http\Controllers;
 
 use App\Enums\CostingMethod;
+use App\Enums\GeneralInventoryType;
 use App\Http\Requests\TruckingItemRequest;
 use App\Models\Item;
 use App\Models\Trucking;
 use App\Models\TruckingItem;
 use App\Traits\TruckingItemAdjustmentTrait;
+use App\Traits\GeneralInventorable;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
 class TruckingItemController extends Controller
 {
-    use TruckingItemAdjustmentTrait;
-    
+    use TruckingItemAdjustmentTrait, GeneralInventorable;
     /**
      * Show the form for creating a new resource.
      *
@@ -80,6 +81,8 @@ class TruckingItemController extends Controller
                     continue;
                 }
             }
+
+            $this->generateGeneralInventory($truckingItem, GeneralInventoryType::getValue('CREDIT'));
         });
 
         return redirect()->route('truckings.show', $trucking->id)->withStatus('Trucking item was added!');
