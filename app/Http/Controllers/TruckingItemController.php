@@ -14,6 +14,7 @@ use Illuminate\Support\Facades\DB;
 class TruckingItemController extends Controller
 {
     use TruckingItemAdjustmentTrait;
+    
     /**
      * Show the form for creating a new resource.
      *
@@ -36,27 +37,27 @@ class TruckingItemController extends Controller
      */
     public function store(TruckingItemRequest $request, Trucking $trucking)
     {
-        $truckingItem = new TruckingItem($request->validated());
-        $truckingItem->price = $truckingItem->item->price;
-        $quantity = $truckingItem->quantity;
-        
-        $item = TruckingItem::where('trucking_id', $truckingItem->trucking_id)->where('item_id', $truckingItem->item_id)->first();
+        DB::transaction(function () use ($request) {
+            $truckingItem = new TruckingItem($request->validated());
+            $truckingItem->price = $truckingItem->item->price;
+            $quantity = $truckingItem->quantity;
+            
+            $item = TruckingItem::where('trucking_id', $truckingItem->trucking_id)->where('item_id', $truckingItem->item_id)->first();
 
-        if (!empty($item)) {
-            $item->quantity += $truckingItem->quantity;
-            $item->save();
-            $truckingItem = $item;
-        } else {
-            $truckingItem->save();
-        }
+            if (!empty($item)) {
+                $item->quantity += $truckingItem->quantity;
+                $item->save();
+                $truckingItem = $item;
+            } else {
+                $truckingItem->save();
+            }
 
-        if ($truckingItem->item->costing_method == CostingMethod::FIFO) {
-            $inventories = $truckingItem->item->inventories->sortBy('purchase_date');
-        } else {
-            $inventories = $truckingItem->item->inventories->sortByDesc('purchase_date');
-        }
-
-        DB::transaction(function () use ($truckingItem, $inventories, $quantity) {
+            if ($truckingItem->item->costing_method == CostingMethod::FIFO) {
+                $inventories = $truckingItem->item->inventories->sortBy('purchase_date');
+            } else {
+                $inventories = $truckingItem->item->inventories->sortByDesc('purchase_date');
+            }
+            
             foreach ($inventories as $inventory) {
                 if ($inventory->quantity >= $quantity) {
                     $pivotQty = $quantity;
