@@ -274,27 +274,6 @@ Route::group(['middleware' => ['auth']], function () {
     });
 
     /**
-     * Routes for deliveries
-     * 
-     * @return route
-     */
-    Route::name('deliveries.')->group(function() {
-        Route::get('deliveries', [DeliveryController::class, 'index'])->name('index');
-        Route::get('deliveries/create', [DeliveryController::class, 'create'])->name('create');
-        Route::get('deliveries/attach-cart/{delivery}', [DeliveryController::class, 'attachCartForm'])->name('attachCartForm');
-        Route::get('deliveries/edit/{delivery}', [DeliveryController::class, 'edit'])->name('edit');
-        Route::get('deliveries/{delivery}', [DeliveryController::class, 'show'])->name('show');
-
-        Route::post('deliveries', [DeliveryController::class, 'store'])->name('store');
-        Route::post('deliveries/{delivery}/attachCart', [DeliveryController::class, 'attachCart'])->name('attachCart');
-
-        Route::put('deliveries/{delivery}', [DeliveryController::class, 'update'])->name('update');
-
-        Route::delete('deliveries/{delivery}', [DeliveryController::class, 'destroy'])->name('destroy');
-        Route::delete('deliveries/{delivery}/carts/{cart}/detach-cart', [DeliveryController::class, 'detachCart'])->name('detachCart');
-    });
-
-    /**
      * Routes for shelves.
      *
      * @return route
@@ -811,11 +790,32 @@ Route::group(['middleware' => ['auth']], function () {
     });
 
     Route::name('batchDeliveries.')->group(function () {
-        Route::get('batch-deliveries', [BatchDeliveryController::class, 'index'])->name('index');
-        Route::get('batch-deliveries/create', [BatchDeliveryController::class, 'create'])->name('create');
-        Route::get('batch-deliveries/{batchDelivery}', [BatchDeliveryController::class, 'show'])->name('show');
+        Route::get('deliveries/batch-deliveries', [BatchDeliveryController::class, 'index'])->name('index');
+        Route::get('deliveries/batch-deliveries/create', [BatchDeliveryController::class, 'create'])->name('create');
+        Route::get('deliveries/batch-deliveries/{batchDelivery}', [BatchDeliveryController::class, 'show'])->name('show');
 
-        Route::post('batch-deliveries', [BatchDeliveryController::class, 'store'])->name('store');
+        Route::post('deliveries/batch-deliveries', [BatchDeliveryController::class, 'store'])->name('store');
+    });
+
+    /**
+     * Routes for deliveries
+     * 
+     * @return route
+     */
+    Route::name('deliveries.')->group(function() {
+        Route::get('deliveries', [DeliveryController::class, 'index'])->name('index');
+        Route::get('deliveries/create', [DeliveryController::class, 'create'])->name('create');
+        Route::get('deliveries/attach-cart/{delivery}', [DeliveryController::class, 'attachCartForm'])->name('attachCartForm');
+        Route::get('deliveries/edit/{delivery}', [DeliveryController::class, 'edit'])->name('edit');
+        Route::get('deliveries/{delivery}', [DeliveryController::class, 'show'])->name('show');
+
+        Route::post('deliveries', [DeliveryController::class, 'store'])->name('store');
+        Route::post('deliveries/{delivery}/attachCart', [DeliveryController::class, 'attachCart'])->name('attachCart');
+
+        Route::put('deliveries/{delivery}', [DeliveryController::class, 'update'])->name('update');
+
+        Route::delete('deliveries/{delivery}', [DeliveryController::class, 'destroy'])->name('destroy');
+        Route::delete('deliveries/{delivery}/carts/{cart}/detach-cart', [DeliveryController::class, 'detachCart'])->name('detachCart');
     });
 
     /**
