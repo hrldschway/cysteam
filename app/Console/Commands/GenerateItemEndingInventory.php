@@ -77,7 +77,6 @@ class GenerateItemEndingInventory extends Command
             $costPerUnit = 0;
             $costOfSales = 0;
             $costEndingInventory = 0;
-            $refundedCount = 0;
             $soldItemsCount = $generalInventory->sum('credit');
 
             foreach($generalInventory as $source) {
@@ -116,7 +115,6 @@ class GenerateItemEndingInventory extends Command
                     break;
                         
                     case Refund::class:
-                        $refundedCount += $source->debit;
                         $salesReturn += $source->debit;
                         $costPerUnit += $source->source->cartItem->inventories()->first()->purchase_price;
                         
@@ -134,7 +132,24 @@ class GenerateItemEndingInventory extends Command
                     break;
 
                     case CartItem::class:
-                        $itemsSold += $source->credit;
+                        if(!empty($source->debit)) {
+                            $salesReturn += $source->debit;
+                            $costPerUnit += $source->source->cost;
+                            
+                            if($soldItemsCount > $source->debit) {
+                                $soldItemsCount -= $source->debit;
+                                $costOfSales += ($source->debit * $source->source->cost);
+                            } elseif(($soldItemsCount < $source->debit) && ($soldItemsCount > 0)) {
+                                $costOfSales += ($soldItemsCount * $source->source->cost);
+                                $remaining = $source->debit - $soldItemsCount;
+                                $costEndingInventory += (($source->debit - $soldItemsCount) * $source->source->cost);
+                                $soldItemsCount = 0;
+                            } else {
+                                $costEndingInventory += ($source->debit * $source->source->cost);
+                            }
+                        } elseif($source->credit) {
+                            $itemsSold += $source->credit;
+                        }
                     break;
                             
                     case InventoryAdjustment::class:
