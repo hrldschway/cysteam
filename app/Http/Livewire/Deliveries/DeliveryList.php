@@ -32,7 +32,7 @@ class DeliveryList extends Component
                 $query->where('delivered_at', '>=', Carbon::today())->where('is_delivered', 0);
             })->when($this->selectedStatus == 'isOverdue', function($query) {
                 $query->where('delivered_at', '<', Carbon::today())->where('is_delivered', 0);
-            })->whereDoesntHave('batchDelivery')->latest()->paginate();
+            })->latest()->paginate();
 
         return view('livewire.deliveries.delivery-list', compact('deliveries'));
     }
