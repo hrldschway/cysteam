@@ -19,7 +19,7 @@
                                 </span>
                             @enderror
     
-                            <button wire:click="confirm()" type="submit" class="btn-primary py-3.5 px-4 mt-3 rounded font-weight-bolder align-self-end d-flex">
+                            <button wire:click="createBatchDelivery()" type="submit" class="btn-primary py-3.5 px-4 mt-3 rounded font-weight-bolder align-self-end d-flex">
                                 Save
                             </button>
                         </div>
@@ -118,29 +118,3 @@
         </div>
     </div>
 </div>
-
-@push('scripts')
-    <script>
-        $('#status').on('change', function (e) {
-            @this.set('selectedStatus', e.target.value);
-        });
-    </script>
-
-    <script>
-        window.addEventListener('swal:confirm', event => {
-            Swal.fire({
-                title: "Are you sure?",
-                text: "You won't be able to revert this!",
-                icon: "warning",
-                showCancelButton: true,
-                confirmButtonText: "Yes, create batch delivery!",
-                cancelButtonText: "No, cancel!",
-                reverseButtons: true
-            }).then(function(result) {
-                if (result.value) {
-                    @this.createBatchDelivery();
-                }
-            });
-        });
-    </script>
-@endpush
