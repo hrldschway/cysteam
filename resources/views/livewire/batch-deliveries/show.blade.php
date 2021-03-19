@@ -70,38 +70,10 @@
     </div>
 
     <div class="col-md-12">
-        @include('batch_delivery.deliveries')
+        @if ($cartItems)
+            @include('batch_delivery.deliveries')
+        @endif
+
         @include('batch_delivery.items_list')
     </div>
 </div>
-
-{{-- @push('scripts')
-    <script>
-        window.addEventListener('swal:confirm', event => {
-            Swal.fire({
-                title: "Are you sure?",
-                text: "You won't be able to revert this!",
-                icon: "warning",
-                showCancelButton: true,
-                confirmButtonText: "Yes, generate ending inventory!",
-                cancelButtonText: "No, cancel!",
-                reverseButtons: true
-            }).then(function(result) {
-                if (result.value) {
-                    console.log(@this.generateEndingInventory(event.detail.truckingId));
-                    Swal.fire(
-                        "Confirmed!",
-                        "You are now able to generate ending inventory.",
-                        "success"
-                    );
-                } else if (result.dismiss === "cancel") {
-                    Swal.fire(
-                        "Cancelled",
-                        "You are unable to generate ending inventory.",
-                        "error"
-                    );
-                }
-            });
-        });
-    </script>
-@endpush --}}
