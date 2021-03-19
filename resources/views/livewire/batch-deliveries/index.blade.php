@@ -26,15 +26,6 @@
                 </div>
             </div>
         </div>
-        {{-- <div class="card-toolbar">
-            <a href="{{ route('batchDeliveries.create') }}" class="btn btn-info font-weight-bolder mr-3">
-                <i class="icon-xl la la-plus"></i>Create Batch Delivery
-            </a>
-
-            <a href="{{ route('deliveries.create') }}" class="btn btn-primary font-weight-bolder">
-                <i class="icon-xl la la-plus"></i>Create Delivery
-            </a>
-        </div> --}}
     </div>
 
     <div class="card-body">
@@ -77,16 +68,6 @@
                                         <a href="{{ route('batchDeliveries.show', $batchDelivery->id) }}" class="btn btn-sm btn-clean btn-icon">
                                             <i class="la la-eye"></i>
                                         </a>
-                                        {{-- <a href="{{ route('expenses.edit', $expense->id) }}" class="btn btn-sm btn-clean btn-icon">
-                                            <i class="la la-edit"></i>
-                                        </a>
-                                        <form class="d-inline" action="{{ route('expenses.destroy', $expense->id) }}" method="post">
-                                            @csrf
-                                            @method('DELETE')
-                                            <button class="btn btn-sm btn-clean btn-icon" type="submit">
-                                                <i class="la la-trash"></i>
-                                            </button>
-                                        </form> --}}
                                     </div>
                                 </td>
                             </tr>
