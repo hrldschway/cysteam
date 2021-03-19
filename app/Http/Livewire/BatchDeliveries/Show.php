@@ -6,6 +6,7 @@ use App\Models\BatchDelivery;
 use App\Models\Cart;
 use App\Models\CartItem;
 use Livewire\Component;
+use Illuminate\Support\Facades\DB;
 
 class Show extends Component
 {
@@ -22,21 +23,21 @@ class Show extends Component
         $batchDelivery = BatchDelivery::find($this->batchDeliveryId);
 
         $deliveries = $batchDelivery->deliveries;
+        $cartIds = [];
+        foreach ($deliveries as $delivery) {
+            foreach ($delivery->carts as $cart) {
+                $cartIds[] = $cart->id;
+            }
+        }
 
-            // foreach ($deliveries as $delivery) {
-            //     $a = $delivery->carts()->whereHas('cartItems', function ($query) {
-            //         $query->groupBy('item_id');
-            //     })->get();
-            // }
-        // dd($batchDelivery);
-
-        // $a = $batchDelivery->with(['deliveries.carts.cartItems' => function ($query) {
-        //     $query->select('id', 'quantity');
-        // }])->get();
-
-        // dd($a);
-
-
+        $items = DB::table('cart_items')
+                ->selectRaw('items.name, SUM(cart_items.quantity) as quantity')
+                ->leftJoin('items', 'items.id', '=', 'cart_items.item_id')
+                ->whereIn("cart_items.cart_id", $cartIds)
+                ->groupBy('cart_items.item_id')
+                ->get();
+        dd($items);
+        
         if ($this->cartId != 0) {
             $cart = Cart::find($this->cartId);
 

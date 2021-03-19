@@ -19,17 +19,8 @@
                             </tr>
                         </thead>
                         <tbody>
-                            @foreach ($cartItems as $cartItem)
+                            @foreach ($deliveries as $delivery)
                                 <tr>
-                                    <td class="text-center">
-                                        <div class="d-flex align-items-center">
-                                            <div class="ml-3">
-                                                <span class="text-dark-75 line-height-sm d-block pb-2">
-                                                    {{ $cartItem->cart->reference_number }}
-                                                </span>
-                                            </div>
-                                        </div>
-                                    </td>
                                     <td class="text-center">
                                         <div class="d-flex align-items-center">
                                             <div class="ml-3">
