@@ -8,6 +8,7 @@ use App\Models\EndingInventory;
 use App\Models\GeneralInventory;
 use App\Models\Inventory;
 use App\Models\InventoryAdjustment;
+use App\Models\InventoryCountDiscrepancy;
 use App\Models\ItemEndingInventory;
 use App\Models\ReceiptEntry;
 use App\Models\Refund;
@@ -140,10 +141,14 @@ class GenerateItemEndingInventory extends Command
                         $inventoryAdjustment += $source->credit;
                     break;
 
+                    case InventoryCountDiscrepancy::class:
+                        $inventoryAdjustment += $source->credit;
+                    break;
+
                     case TruckingItem::class:
                         if(!empty($source->debit)) {
                             $costPerUnit += $source->source->price;
-                            $beginningInventory += $source->debit;
+                            $salesReturn += $source->debit;
 
                             if($soldItemsCount > $source->debit) {
                                 $soldItemsCount -= $source->debit;
