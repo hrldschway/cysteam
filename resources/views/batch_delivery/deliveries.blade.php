@@ -5,6 +5,9 @@
                 Deliveries
             </h3>
         </div>
+        <a wire:click="closeDelivery()" class="btn btn-danger btn-success m-5">
+            Close
+        </a>
     </div>
 
     <div class="card-body">
@@ -53,6 +56,11 @@
                             @endforeach
                         </tbody>
                     </table>
+                    @if(method_exists($cartItems, 'links'))
+                        <div class="d-flex justify-content-center">
+                            {{ $cartItems->links() }}
+                        </div>
+                    @endif
                 </div>
             </div>
         </div>
