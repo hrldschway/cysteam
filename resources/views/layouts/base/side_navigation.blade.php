@@ -235,14 +235,14 @@
                 </li>
                 {{-- Collection --}}
 
-                {{-- Expense --}}
+                {{-- Deliveries --}}
                 <li class="menu-item menu-item-submenu @route('deliveries.*') menu-item-active @endroute"
                     aria-haspopup="true" data-menu-toggle="hover">
                     <a href="{{ route('deliveries.index') }}" class="menu-link menu-toggle">
                         <span class="menu-text">Deliveries</span>
                     </a>
                 </li>
-                {{-- Expense --}}
+                {{-- Deliveries --}}
 
                 {{-- Expense --}}
                 <li class="menu-item menu-item-submenu @route('expenses.*') menu-item-active @endroute"
@@ -331,7 +331,7 @@
                 </li>
                 {{-- Report --}}
 
-                <li class="menu-item menu-item-submenu @route('suppliers.*') menu-item-active menu-item-open @endroute @route('customers.*') menu-item-active menu-item-open @endroute"
+                <li class="menu-item menu-item-submenu @route(['suppliers.*', 'customers.*', 'pricings.*']) menu-item-active menu-item-open @endroute"
                     aria-haspopup="true" data-menu-toggle="hover">
                     <a href="javascript:;" class="menu-link menu-toggle">
                         <span class="menu-text">CRM & SRM</span>
@@ -352,6 +352,18 @@
                                 </a>
                             </li>
                             {{-- Customer --}}
+
+                            {{-- Pricings --}}
+                            <li class="menu-item menu-item-submenu @route('pricings.*') menu-item-active @endroute"
+                                aria-haspopup="true" data-menu-toggle="hover">
+                                <a href="{{ route('pricings.index') }}" class="menu-link menu-toggle">
+                                    <i class="menu-bullet menu-bullet-line">
+                                        <span></span>
+                                    </i>
+                                    <span class="menu-text">Pricing</span>
+                                </a>
+                            </li>
+                            {{-- Pricings --}}
 
                             {{-- Supplier --}}
                             <li class="menu-item menu-item-submenu @route('suppliers.*') menu-item-active @endroute"
