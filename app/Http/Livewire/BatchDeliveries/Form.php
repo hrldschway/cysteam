@@ -38,12 +38,7 @@ class Form extends Component
             $delivery->save();
         }
 
-        return redirect()->route('deliveries.index');
-    }
-
-    public function confirm()
-    {
-        $this->dispatchBrowserEvent('swal:confirm');
+        return redirect()->route('batchDeliveries.show', $batchDelivery->id);
     }
     
     public function render()
