@@ -3,17 +3,19 @@
 namespace App\Http\Controllers;
 
 use App\Enums\CostingMethod;
+use App\Enums\GeneralInventoryType;
 use App\Http\Requests\TruckingItemRequest;
 use App\Models\Item;
 use App\Models\Trucking;
 use App\Models\TruckingItem;
 use App\Traits\TruckingItemAdjustmentTrait;
+use App\Traits\GeneralInventorable;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
 class TruckingItemController extends Controller
 {
-    use TruckingItemAdjustmentTrait;
+    use TruckingItemAdjustmentTrait, GeneralInventorable;
     /**
      * Show the form for creating a new resource.
      *
@@ -36,27 +38,27 @@ class TruckingItemController extends Controller
      */
     public function store(TruckingItemRequest $request, Trucking $trucking)
     {
-        $truckingItem = new TruckingItem($request->validated());
-        $truckingItem->price = $truckingItem->item->price;
-        $quantity = $truckingItem->quantity;
-        
-        $item = TruckingItem::where('trucking_id', $truckingItem->trucking_id)->where('item_id', $truckingItem->item_id)->first();
+        DB::transaction(function () use ($request) {
+            $truckingItem = new TruckingItem($request->validated());
+            $truckingItem->price = $truckingItem->item->price;
+            $quantity = $truckingItem->quantity;
+            
+            $item = TruckingItem::where('trucking_id', $truckingItem->trucking_id)->where('item_id', $truckingItem->item_id)->first();
 
-        if (!empty($item)) {
-            $item->quantity += $truckingItem->quantity;
-            $item->save();
-            $truckingItem = $item;
-        } else {
-            $truckingItem->save();
-        }
+            if (!empty($item)) {
+                $item->quantity += $truckingItem->quantity;
+                $item->save();
+                $truckingItem = $item;
+            } else {
+                $truckingItem->save();
+            }
 
-        if ($truckingItem->item->costing_method == CostingMethod::FIFO) {
-            $inventories = $truckingItem->item->inventories->sortBy('purchase_date');
-        } else {
-            $inventories = $truckingItem->item->inventories->sortByDesc('purchase_date');
-        }
-
-        DB::transaction(function () use ($truckingItem, $inventories, $quantity) {
+            if ($truckingItem->item->costing_method == CostingMethod::FIFO) {
+                $inventories = $truckingItem->item->inventories->sortBy('purchase_date');
+            } else {
+                $inventories = $truckingItem->item->inventories->sortByDesc('purchase_date');
+            }
+            
             foreach ($inventories as $inventory) {
                 if ($inventory->quantity >= $quantity) {
                     $pivotQty = $quantity;
@@ -79,6 +81,8 @@ class TruckingItemController extends Controller
                     continue;
                 }
             }
+
+            $this->generateGeneralInventory($truckingItem, GeneralInventoryType::getValue('CREDIT'));
         });
 
         return redirect()->route('truckings.show', $trucking->id)->withStatus('Trucking item was added!');
