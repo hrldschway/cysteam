@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Pricing;
+use App\Http\Requests\PricingRequest;
 use Illuminate\Http\Request;
 
 class PricingController extends Controller
@@ -37,7 +39,11 @@ class PricingController extends Controller
 
     public function update(PricingRequest $request, Pricing $pricing)
     {
-        return redirect()->route('pricings.show', $pricing->id);
+        $pricing->fill($request->validated());
+
+        $pricing->save();
+
+        return redirect()->route('pricings.show', $pricing->id)->withStatus('Pricing was updated.');
     }
 
     public function destroy(Pricing $pricing)
