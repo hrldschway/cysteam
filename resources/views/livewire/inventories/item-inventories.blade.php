@@ -156,7 +156,7 @@
                                             </div>
                                         </td> --}}
 
-                                        <td>
+                                        <td class="text-right">
                                             <div class="d-inline-flex">
                                                 <a href="{{ route('inventories.show', $inventory->id) }}"
                                                     class="btn btn-sm btn-clean btn-icon">

@@ -4,6 +4,7 @@ namespace App\Http\Requests;
 
 use App\Rules\TruckingItemUnique;
 use Illuminate\Foundation\Http\FormRequest;
+use App\Models\Item;
 
 class TruckingItemRequest extends FormRequest
 {
@@ -26,8 +27,12 @@ class TruckingItemRequest extends FormRequest
     {
         return [
             'trucking_id' => ['bail', 'required', 'exists:truckings,id'],
-            'item_id' => ['bail', 'required', 'exists:items,id', ($this->isMethod('post') ? new TruckingItemUnique($this->route('trucking')) : null)],
-            'quantity' => ['bail', 'required', 'numeric'],
+            'item_id' => ['bail', 'required', 'exists:items,id'],
+            'quantity' => ['bail', 
+                        'required',
+                         'numeric',
+                         'max:' . Item::find($this->item_id)->inventories->sum('quantity')
+                        ],
         ];
     }
 }

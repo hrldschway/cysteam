@@ -1,4 +1,3 @@
-
 <div class="row">
     <div class="col-lg-12">
         <a class="btn btn-primary font-weight-bolder m-2 float-right" href="{{ route('customers.export') }}">
@@ -31,7 +30,8 @@
                 <form action="" method="GET">
                     <div class="form-group">
                         <div class="input-group">
-                            <input type="text" class="form-control" name="searchCustomer" value="{{ request()->searchCustomer }}" placeholder="Search for..."/>
+                            <input type="text" class="form-control" name="searchCustomer"
+                                value="{{ request()->searchCustomer }}" placeholder="Search for..." />
 
                             <div class="input-group-append">
                                 <button class="btn btn-secondary" type="submit">Search</button>
@@ -46,90 +46,94 @@
             <div class="row">
                 <div class="col-md-12">
                     @if($customers->isNotEmpty())
-                        <!--begin: Datatable-->
-                        <table class="table table-responsive-md table-separate table-head-custom table-checkable dataTable no-footer dtr-inline">
-                            <thead>
-                                <tr>
-                                    <th>Company</th>
-                                    <th>Personnel Name</th>
-                                    <th>Contact No.</th>
-                                    <th>Mode Of Payment</th>
-                                    <th></th>
-                                </tr>
-                            </thead>
+                    <!--begin: Datatable-->
+                    <table
+                        class="table table-responsive-md table-separate table-head-custom table-checkable dataTable no-footer dtr-inline">
+                        <thead>
+                            <tr>
+                                <th>Company</th>
+                                <th>Personnel Name</th>
+                                <th>Contact No.</th>
+                                <th>Mode Of Payment</th>
+                                <th></th>
+                            </tr>
+                        </thead>
 
-                            <tbody>
-                                @foreach($customers as $customer)
-                                    <tr>
-                                        <td>
-                                            <div class="d-flex align-items-center">
-                                                <div class="ml-3">
-                                                    <span class="text-dark-75 line-height-sm d-block pb-2">
-                                                       {{ $customer->company  }}
-                                                    </span>
-                                                </div>
-                                            </div>
-                                        </td>
+                        <tbody>
+                            @foreach($customers as $customer)
+                            <tr>
+                                <td>
+                                    <div class="d-flex align-items-center">
+                                        <div class="ml-3">
+                                            <span class="text-dark-75 line-height-sm d-block pb-2">
+                                                {{ $customer->company  }}
+                                            </span>
+                                        </div>
+                                    </div>
+                                </td>
 
-                                        <td>
-                                            <div class="d-flex align-items-center">
-                                                <div class="ml-3">
-                                                    <span class="text-dark-75 line-height-sm d-block pb-2">
-                                                        {{ $customer->personnel_name }}
-                                                    </span>
-                                                </div>
-                                            </div>
-                                        </td>
+                                <td>
+                                    <div class="d-flex align-items-center">
+                                        <div class="ml-3">
+                                            <span class="text-dark-75 line-height-sm d-block pb-2">
+                                                {{ $customer->personnel_name }}
+                                            </span>
+                                        </div>
+                                    </div>
+                                </td>
 
-                                        <td>
-                                            <div class="d-flex align-items-center">
-                                                <div class="ml-3">
-                                                    <span class="text-dark-75 line-height-sm d-block pb-2">
-                                                        {{ $customer->contact_number }}
-                                                    </span>
-                                                </div>
-                                            </div>
-                                        </td>
+                                <td>
+                                    <div class="d-flex align-items-center">
+                                        <div class="ml-3">
+                                            <span class="text-dark-75 line-height-sm d-block pb-2">
+                                                {{ $customer->contact_number }}
+                                            </span>
+                                        </div>
+                                    </div>
+                                </td>
 
-                                        <td>
-                                            <div class="d-flex align-items-center">
-                                                <div class="ml-3">
-                                                    <span class="text-dark-75 line-height-sm d-block pb-2">
-                                                       {{ $customer->mode_of_payment }}
-                                                    </span>
-                                                </div>
-                                            </div>
-                                        </td>
+                                <td>
+                                    <div class="d-flex align-items-center">
+                                        <div class="ml-3">
+                                            <span class="text-dark-75 line-height-sm d-block pb-2">
+                                                {{ $customer->mode_of_payment }}
+                                            </span>
+                                        </div>
+                                    </div>
+                                </td>
 
-                                        <td>
-                                            <a href="{{ route('customers.show', $customer->id) }}"
-                                                class="btn btn-sm btn-clean btn-icon">
-                                                <i class="la la-eye"></i>
-                                            </a>
+                                <td class="text-right">
+                                    <div class="d-inline-flex">
+                                        <a href="{{ route('customers.show', $customer->id) }}"
+                                            class="btn btn-sm btn-clean btn-icon">
+                                            <i class="la la-eye"></i>
+                                        </a>
 
-                                            <a href="{{ route('customers.edit', $customer->id) }}"
-                                                class="btn btn-sm btn-clean btn-icon">
-                                                <i class="la la-edit"></i>
-                                            </a>
+                                        <a href="{{ route('customers.edit', $customer->id) }}"
+                                            class="btn btn-sm btn-clean btn-icon">
+                                            <i class="la la-edit"></i>
+                                        </a>
 
-                                            <form class="d-inline" action="{{ route('customers.destroy', $customer->id) }}" method="post">
-                                                @csrf
-                                                @method('DELETE')
-                                                <button class="btn btn-sm btn-clean btn-icon" type="submit">
-                                                    <i class="la la-trash"></i>
-                                                </button>
-                                            </form>
-                                        </td>
-                                    </tr>
-                                @endforeach
-                            </tbody>
-                        </table>
+                                        <form class="d-inline" action="{{ route('customers.destroy', $customer->id) }}"
+                                            method="post">
+                                            @csrf
+                                            @method('DELETE')
+                                            <button class="btn btn-sm btn-clean btn-icon" type="submit">
+                                                <i class="la la-trash"></i>
+                                            </button>
+                                        </form>
+                                    </div>
+                                </td>
+                            </tr>
+                            @endforeach
+                        </tbody>
+                    </table>
                     @endif
 
                     @if(method_exists($customers, 'links'))
-                        <div class="d-flex justify-content-center">
-                            {{ $customers->links() }}
-                        </div>
+                    <div class="d-flex justify-content-center">
+                        {{ $customers->links() }}
+                    </div>
                     @endif
                 </div>
             </div>

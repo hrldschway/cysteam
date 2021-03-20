@@ -153,7 +153,7 @@
 
                                         @if(!in_array('none', $actionLinks))
                                         <td class="text-right">
-
+                                            <div class="d-inline-flex">
                                             @if(in_array('checkout', $actionLinks))
                                                 @if(array_key_exists('findColumns', $checkoutRouteParameters))
                                                     @foreach($checkoutParameters() as $parameter)
@@ -241,7 +241,7 @@
                                                     </form>
                                                 @endif
                                             @endif
-
+                                            </div>
                                         </td>
                                         @endif
                                     </tr>
