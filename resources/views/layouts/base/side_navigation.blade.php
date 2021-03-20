@@ -352,6 +352,18 @@
                                 </a>
                             </li>
                             {{-- Customer --}}
+                            
+                            {{-- Supplier --}}
+                            <li class="menu-item menu-item-submenu @route('suppliers.*') menu-item-active @endroute"
+                            aria-haspopup="true" data-menu-toggle="hover">
+                                <a href="{{ route('suppliers.index') }}" class="menu-link menu-toggle">
+                                    <i class="menu-bullet menu-bullet-line">
+                                        <span></span>
+                                    </i>
+                                    <span class="menu-text">Supplier</span>
+                                </a>
+                            </li>
+                            {{-- Supplier --}}
 
                             {{-- Pricings --}}
                             <li class="menu-item menu-item-submenu @route('pricings.*') menu-item-active @endroute"
@@ -364,18 +376,6 @@
                                 </a>
                             </li>
                             {{-- Pricings --}}
-
-                            {{-- Supplier --}}
-                            <li class="menu-item menu-item-submenu @route('suppliers.*') menu-item-active @endroute"
-                                aria-haspopup="true" data-menu-toggle="hover">
-                                <a href="{{ route('suppliers.index') }}" class="menu-link menu-toggle">
-                                    <i class="menu-bullet menu-bullet-line">
-                                        <span></span>
-                                    </i>
-                                    <span class="menu-text">Supplier</span>
-                                </a>
-                            </li>
-                            {{-- Supplier --}}
                         </ul>
                     </div>
                 </li>
