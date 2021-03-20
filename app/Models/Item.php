@@ -512,4 +512,9 @@ class Item extends Model
     {
         return $this->hasMany(ItemEndingInventory::class);
     }
+
+    public function pricingItems()
+    {
+        return $this->hasMany(PricingItem::class);
+    }
 }
