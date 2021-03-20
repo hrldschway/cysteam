@@ -17,6 +17,8 @@ class CreatePricingItemsTable extends Migration
             $table->id();
             $table->foreignId('item_id');
             $table->foreignId('pricing_id');
+            $table->decimal('price', 16, 2);
+            $table->tinyInteger('discount_rate');
             $table->timestamps();
 
             $table->foreign('item_id')->references('id')->on('items');
