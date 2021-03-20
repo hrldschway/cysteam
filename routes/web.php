@@ -792,9 +792,10 @@ Route::group(['middleware' => ['auth']], function () {
     Route::name('batchDeliveries.')->group(function () {
         Route::get('deliveries/batch-deliveries', [BatchDeliveryController::class, 'index'])->name('index');
         Route::get('deliveries/batch-deliveries/create', [BatchDeliveryController::class, 'create'])->name('create');
+        Route::get('deliveries/batch-deliveries/edit/{batchDelivery}', [BatchDeliveryController::class, 'edit'])->name('edit');
         Route::get('deliveries/batch-deliveries/{batchDelivery}', [BatchDeliveryController::class, 'show'])->name('show');
 
-        Route::post('deliveries/batch-deliveries', [BatchDeliveryController::class, 'store'])->name('store');
+        Route::delete('deliveries/batch-deliveries/{batchDelivery}', [BatchDeliveryController::class, 'destroy'])->name('destroy');
     });
 
     /**
