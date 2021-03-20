@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests;
 
+use App\Rules\TruckingItemUnique;
 use Illuminate\Foundation\Http\FormRequest;
 use App\Models\Item;
 

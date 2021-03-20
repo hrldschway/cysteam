@@ -55,15 +55,15 @@ class Index extends Component
 
     public function mount()
     {
-        // To-do : Check if not empty
-
-        $this->startDateRange = date('Y-m-d');
+        $this->startDateRange = '0000-00-00';
         $this->endDateRange = date('Y-m-d');
     }
 
     public function render()
     {
         $inventoryCountDiscrepancies = InventoryCountDiscrepancy::searchInventoryCountDiscrepancies($this->search)
+                                            ->whereDate('date', '>=' , $this->startDateRange)
+                                            ->whereDate('date', '<=' , $this->endDateRange)
                                             ->when(request()->id, function($query) {
                                                 $query->where('id', request()->id);
                                             })->paginate();
