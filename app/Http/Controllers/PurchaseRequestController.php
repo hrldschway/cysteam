@@ -122,6 +122,8 @@ class PurchaseRequestController extends Controller
 
         $purchaseRequest->save();
 
+        $companyAbbreviation = env('COMPANY_ABBREVIATION');
+
         $itemsBySupplier = $purchaseRequest->purchaseRequestItems->groupBy('supplier_id');
 
         foreach($itemsBySupplier as $itemBySupplier) {
@@ -134,7 +136,8 @@ class PurchaseRequestController extends Controller
 
             $purchaseOrder->purchase_request_id = $purchaseRequest->id;
 
-            $purchaseOrder->purchase_order_no = 'A26' . '-' . str_pad($purchaseRequest->id, 6, '0', STR_PAD_LEFT);
+            $purchaseOrder->purchase_order_no = env('COMPANY_ABBREVIATION')
+                 . '-' . str_pad($purchaseRequest->id, 6, '0', STR_PAD_LEFT);
 
             $purchaseOrder->terms = Supplier::find($itemBySupplier->first()->supplier_id)->terms;
 
@@ -155,7 +158,7 @@ class PurchaseRequestController extends Controller
                 $purchaseOrderItem->save();
             }
             
-            $purchaseOrder->purchase_order_no = 'A26' . '-' . str_pad($purchaseOrder->id, 6, '0', STR_PAD_LEFT);
+            $purchaseOrder->purchase_order_no = env('COMPANY_ABBREVIATION') . '-' . str_pad($purchaseOrder->id, 6, '0', STR_PAD_LEFT);
 
             $purchaseOrder->save();
 
