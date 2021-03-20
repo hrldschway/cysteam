@@ -9,8 +9,13 @@ class Pricing extends Model
 {
     use HasFactory;
 
+    protected $fillable = [
+        'name',
+        'description'
+    ];
+
     public function pricingItems()
     {
-        return $this->hasMany(Pricing::class);
+        return $this->hasMany(PricingItem::class);
     }
 }
