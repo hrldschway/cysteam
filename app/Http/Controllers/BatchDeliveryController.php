@@ -28,17 +28,6 @@ class BatchDeliveryController extends Controller
     }
 
     /**
-     * Store a newly created resource in storage.
-     *
-     * @param  \Illuminate\Http\Request  $request
-     * @return \Illuminate\Http\Response
-     */
-    public function store(Request $request)
-    {
-        //
-    }
-
-    /**
      * Display the specified resource.
      *
      * @param  \App\Models\BatchDelivery  $batchDelivery
@@ -57,19 +46,7 @@ class BatchDeliveryController extends Controller
      */
     public function edit(BatchDelivery $batchDelivery)
     {
-        //
-    }
-
-    /**
-     * Update the specified resource in storage.
-     *
-     * @param  \Illuminate\Http\Request  $request
-     * @param  \App\Models\BatchDelivery  $batchDelivery
-     * @return \Illuminate\Http\Response
-     */
-    public function update(Request $request, BatchDelivery $batchDelivery)
-    {
-        //
+        return view('batch_delivery.edit', compact('batchDelivery'));
     }
 
     /**
@@ -80,6 +57,8 @@ class BatchDeliveryController extends Controller
      */
     public function destroy(BatchDelivery $batchDelivery)
     {
-        //
+        $batchDelivery->delete();
+
+        return redirect()->route('batchDeliveries.index')->withStatus('Batch Delivery was deleted!');
     }
 }
