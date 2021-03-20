@@ -120,11 +120,12 @@ class PurchaseOrderController extends Controller
         $checkedBy = CompanyDetail::where('type', CompanyDetailType::CHECKED_BY())->first();
         $requestedBy = CompanyDetail::where('type', CompanyDetailType::REQUESTED_BY())->first();
         $approvedBy = CompanyDetail::where('type', CompanyDetailType::APPROVED_BY())->first();
+        $footNote = CompanyDetail::where('type', CompanyDetailType::FOOT_NOTE())->first();
 
         $pdf = PDF::loadView('pdf.purchase-order', 
             compact('purchaseOrder', 'companyLogo', 'companyAddress', 
             'companyTelNo', 'companyMobileNo', 'companyEmailAddress',
-            'preparedBy', 'checkedBy', 'requestedBy', 'approvedBy'
+            'preparedBy', 'checkedBy', 'requestedBy', 'approvedBy', 'footNote'
         ));
 
         return $pdf->stream($purchaseOrder->purchase_order_no . '-purchase-order.pdf');
