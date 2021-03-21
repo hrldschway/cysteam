@@ -11,40 +11,79 @@ class Form extends Component
 {
     use WithPagination;
     
-    protected $paginationTheme = 'bootstrap';
+    public BatchDelivery $batchDelivery;
+    public $selectedDeliveries = [];
+    public $name;
+    public $search;
+    public $batchDeliveryId = 0;
 
-    protected $rules = [
-        'name' => 'required'
-    ];
+    protected $paginationTheme = 'bootstrap';
 
     protected $queryString = [
         'page' => ['except' => 1],
         'search' => ['except' => ''],
     ];
 
-    public $selectedDeliveries = [];
-    public $name;
-    public $search;
+    protected $rules = [
+        'name' => 'required'
+    ];
 
-    public function createBatchDelivery()
+    public function updated($value)
     {
-        $batchDelivery = new BatchDelivery($this->validate());
-        $batchDelivery->save();
+        $this->validateOnly($value);
+    }
+
+    public function saveBatchDelivery()
+    {
+        $this->validate();
+        
+        $isUpdate = $this->batchDelivery->id ? true : false;
+
+        $this->batchDelivery->name = $this->name;
+
+        $this->batchDelivery->save();
 
         $deliveries = Delivery::query()->whereIn('id', $this->selectedDeliveries)->get();
-        
-        foreach ($deliveries as $delivery) {
-            $delivery->batch_delivery_id = $batchDelivery->id;
-            $delivery->save();
+
+        if($isUpdate) {
+            request()->session()->flash('status', 'The batch delivery was updated.');
+
+            foreach ($deliveries as $delivery) {
+                $delivery->batchDelivery()->disassociate($this->batchDelivery->id);
+                $delivery->save();
+            }
+        } else {
+            request()->session()->flash('status','The batch delivery was created.');
+
+            foreach ($deliveries as $delivery) {
+                $delivery->batch_delivery_id = $this->batchDelivery->id;
+                $delivery->save();
+            }
         }
 
-        return redirect()->route('batchDeliveries.show', $batchDelivery->id);
+        return redirect()->route('batchDeliveries.show', $this->batchDelivery->id);
     }
     
+    public function mount($batchDeliveryId = null)
+    {
+        if(BatchDelivery::whereId($batchDeliveryId)->exists()) {
+            $this->batchDeliveryId = $batchDeliveryId;
+            $this->batchDelivery = BatchDelivery::find($batchDeliveryId);
+            $this->name = $this->batchDelivery->name;
+        } else {
+            $this->batchDelivery = new BatchDelivery();
+        }
+    }
+
     public function render()
     {
-        $deliveries = Delivery::whereDoesntHave('batchDelivery')->where('is_delivered', '!=', 1)
-                                ->searchDeliveries($this->search)->paginate();
+        if ($this->batchDeliveryId != 0) {
+            $deliveries = Delivery::where('batch_delivery_id', $this->batchDeliveryId)
+                            ->searchDeliveries($this->search)->paginate();
+        } else {
+            $deliveries = Delivery::whereDoesntHave('batchDelivery')->where('is_delivered', '!=', 1)
+                            ->searchDeliveries($this->search)->paginate();
+        }
 
         return view('livewire.batch-deliveries.form', compact('deliveries'));
     }
