@@ -1,5 +1,5 @@
 <div class="card card-custom mb-10 mt-5">
-    {{-- <div class="card-header flex-wrap">
+    <div class="card-header flex-wrap">
         <div class="card-title">
             <div class="input-group">
                 <input wire:model="search" type="text" class="form-control" placeholder="Search for..."/>
@@ -9,7 +9,7 @@
                 </div>
             </div>
         </div>
-    </div> --}}
+    </div>
 
     <div class="card-header flex-wrap">
         <div class="card-title">
@@ -17,14 +17,10 @@
                 Batch Deliveries
             </h3>
         </div>
-        <div class="card-title flex-wrap">
-            <div class="input-group">
-                <input wire:model="search" type="text" class="form-control" placeholder="Search for..."/>
-
-                <div class="input-group-append">
-                    <span class="input-group-text" type="submit">Search</span>
-                </div>
-            </div>
+        <div class="card-toolbar">
+            <a href="{{ route('batchDeliveries.create') }}" class="btn btn-primary font-weight-bolder mr-3">
+                <i class="icon-xl la la-plus"></i>Create Batch Delivery
+            </a>
         </div>
     </div>
 
@@ -68,6 +64,16 @@
                                         <a href="{{ route('batchDeliveries.show', $batchDelivery->id) }}" class="btn btn-sm btn-clean btn-icon">
                                             <i class="la la-eye"></i>
                                         </a>
+                                        <a href="{{ route('batchDeliveries.edit', $batchDelivery->id) }}" class="btn btn-sm btn-clean btn-icon">
+                                            <i class="la la-edit"></i>
+                                        </a>
+                                        <form class="d-inline" action="{{ route('batchDeliveries.destroy', $batchDelivery->id) }}" method="post">
+                                            @csrf
+                                            @method('DELETE')
+                                            <button class="btn btn-sm btn-clean btn-icon" type="submit">
+                                                <i class="la la-trash"></i>
+                                            </button>
+                                        </form>
                                     </div>
                                 </td>
                             </tr>
