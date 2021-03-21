@@ -3,13 +3,19 @@
         <div class="col-md-12">
             <div class="card">
                 <div class="card-header">
-                    <h3>Create Batch Delivery</h3>
+                    <h3>
+                        @if ($batchDelivery->id)
+                            Edit Batch Delivery
+                        @else
+                            Create Batch Delivery
+                        @endif
+                    </h3>
                 </div>
     
                 <div class="card-body">
                     <div class="form-group row">
                         <label for="name" class="col-md-4 col-form-label text-md-right">Batch Delivery Name:</label>
-                    
+                
                         <div class="col-md-6 d-flex flex-col">
                             <input wire:model="name" type="text" class="form-control @error('name') is-invalid @enderror" placeholder="Batch Delivery Name" required autofocus>
                     
@@ -19,8 +25,8 @@
                                 </span>
                             @enderror
     
-                            <button wire:click="createBatchDelivery()" type="submit" class="btn-primary py-3.5 px-4 mt-3 rounded font-weight-bolder align-self-end d-flex">
-                                Save
+                            <button wire:click="saveBatchDelivery()" type="submit" class="btn-primary py-3.5 px-4 mt-3 rounded font-weight-bolder align-self-end d-flex">
+                                @if($batchDelivery->id) Update @else Create @endif
                             </button>
                         </div>
                     </div>
@@ -61,8 +67,13 @@
                                 @foreach($deliveries as $delivery)
                                     <tr>
                                         <td>
-                                            <div class="d-flex align-items-center">
-                                                <input type="checkbox" wire:model="selectedDeliveries" value="{{ $delivery->id }}" class="form-checkbox h-6 w-6 text-green-500 mr-3">
+                                            <div class="d-flex align-items-center" wire:ignore>
+                                                @if ($batchDelivery->id)
+                                                    <input type="checkbox" wire:model="selectedDeliveries" value="{{ $delivery->id }}" class="form-checkbox h-6 w-6 text-red-500 mr-3">
+                                                @else
+                                                    <input type="checkbox" wire:model="selectedDeliveries" value="{{ $delivery->id }}" class="form-checkbox h-6 w-6 text-green-500 mr-3">
+                                                @endif
+                                                
                                                 @if($delivery->customer && (method_exists($delivery->customer, 'thumbnails') && $delivery->customer->thumbnails()->isNotEmpty()))
                                                     <img src="{{ $delivery->customer->thumbnails()->first()->thumbnail_url }}" class="img-thumbnail text-center" style="height: 50px">
                                                 @else
