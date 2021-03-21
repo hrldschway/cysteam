@@ -245,7 +245,7 @@
                     <div class="menu-submenu ">
                         <i class="menu-arrow"></i>
                         <ul class="menu-subnav">
-                            <li class="menu-item menu-item-submenu @route('deliveries.index') menu-item-active @endroute"
+                            <li class="menu-item menu-item-submenu @route('deliveries.*') menu-item-active @endroute"
                                 aria-haspopup="true" data-menu-toggle="hover">
                                 <a href="{{ route('deliveries.index') }}" class="menu-link menu-toggle">
                                     <i class="menu-bullet menu-bullet-line">
@@ -255,7 +255,7 @@
                                 </a>
                             </li>
 
-                            <li class="menu-item menu-item-submenu @route('batchDeliveries.index') menu-item-active @endroute"
+                            <li class="menu-item menu-item-submenu @route('batchDeliveries.*') menu-item-active @endroute"
                                 aria-haspopup="true" data-menu-toggle="hover">
                                 <a href="{{ route('batchDeliveries.index') }}" class="menu-link menu-toggle">
                                     <i class="menu-bullet menu-bullet-line">
