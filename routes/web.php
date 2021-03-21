@@ -67,6 +67,7 @@ use App\Http\Controllers\ReceiptEntryController;
 use App\Http\Controllers\BookingController;
 use App\Http\Controllers\BookingItemController;
 use App\Http\Controllers\InventoryCountDiscrepancyController;
+use App\Http\Controllers\BatchDeliveryController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -272,27 +273,6 @@ Route::group(['middleware' => ['auth']], function () {
         Route::get('collections/dues', [CollectionController::class, 'dues'])->name('dues');
         Route::get('collections/dues/overdue', [CollectionController::class, 'overdue'])->name('overdue');
         Route::get('collections/{collection}/payments', [CollectionController::class, 'payments'])->name('payments');
-    });
-
-    /**
-     * Routes for deliveries
-     * 
-     * @return route
-     */
-    Route::name('deliveries.')->group(function() {
-        Route::get('deliveries', [DeliveryController::class, 'index'])->name('index');
-        Route::get('deliveries/create', [DeliveryController::class, 'create'])->name('create');
-        Route::get('deliveries/attach-cart/{delivery}', [DeliveryController::class, 'attachCartForm'])->name('attachCartForm');
-        Route::get('deliveries/edit/{delivery}', [DeliveryController::class, 'edit'])->name('edit');
-        Route::get('deliveries/{delivery}', [DeliveryController::class, 'show'])->name('show');
-
-        Route::post('deliveries', [DeliveryController::class, 'store'])->name('store');
-        Route::post('deliveries/{delivery}/attachCart', [DeliveryController::class, 'attachCart'])->name('attachCart');
-
-        Route::put('deliveries/{delivery}', [DeliveryController::class, 'update'])->name('update');
-
-        Route::delete('deliveries/{delivery}', [DeliveryController::class, 'destroy'])->name('destroy');
-        Route::delete('deliveries/{delivery}/carts/{cart}/detach-cart', [DeliveryController::class, 'detachCart'])->name('detachCart');
     });
 
     /**
@@ -838,6 +818,35 @@ Route::group(['middleware' => ['auth']], function () {
         Route::get('inventory-count-discrepancies', [InventoryCountDiscrepancyController::class, 'index'])->name('index');
     });
 
+    Route::name('batchDeliveries.')->group(function () {
+        Route::get('deliveries/batch-deliveries', [BatchDeliveryController::class, 'index'])->name('index');
+        Route::get('deliveries/batch-deliveries/create', [BatchDeliveryController::class, 'create'])->name('create');
+        Route::get('deliveries/batch-deliveries/edit/{batchDelivery}', [BatchDeliveryController::class, 'edit'])->name('edit');
+        Route::get('deliveries/batch-deliveries/{batchDelivery}', [BatchDeliveryController::class, 'show'])->name('show');
+
+        Route::delete('deliveries/batch-deliveries/{batchDelivery}', [BatchDeliveryController::class, 'destroy'])->name('destroy');
+    });
+
+    /**
+     * Routes for deliveries
+     * 
+     * @return route
+     */
+    Route::name('deliveries.')->group(function() {
+        Route::get('deliveries', [DeliveryController::class, 'index'])->name('index');
+        Route::get('deliveries/create', [DeliveryController::class, 'create'])->name('create');
+        Route::get('deliveries/attach-cart/{delivery}', [DeliveryController::class, 'attachCartForm'])->name('attachCartForm');
+        Route::get('deliveries/edit/{delivery}', [DeliveryController::class, 'edit'])->name('edit');
+        Route::get('deliveries/{delivery}', [DeliveryController::class, 'show'])->name('show');
+
+        Route::post('deliveries', [DeliveryController::class, 'store'])->name('store');
+        Route::post('deliveries/{delivery}/attachCart', [DeliveryController::class, 'attachCart'])->name('attachCart');
+
+        Route::put('deliveries/{delivery}', [DeliveryController::class, 'update'])->name('update');
+
+        Route::delete('deliveries/{delivery}', [DeliveryController::class, 'destroy'])->name('destroy');
+        Route::delete('deliveries/{delivery}/carts/{cart}/detach-cart', [DeliveryController::class, 'detachCart'])->name('detachCart');
+    });
 
     /**
      * Routes for roles
