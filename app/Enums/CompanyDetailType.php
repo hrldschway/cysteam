@@ -14,6 +14,7 @@ use BenSampo\Enum\Enum;
  * @method static static CHECKED_BY()
  * @method static static REQUESTED_BY()
  * @method static static APPROVED_BY()
+ *  @method static static FOOT_NOTE()
  */
 final class CompanyDetailType extends Enum
 {
@@ -26,4 +27,5 @@ final class CompanyDetailType extends Enum
     const CHECKED_BY = 'Checked By';
     const REQUESTED_BY = 'Requested By';
     const APPROVED_BY = 'Approved By';
+    const FOOT_NOTE = 'Foot Note';
 }

@@ -3,6 +3,7 @@
 namespace App\Http\Livewire\GeneralInventories;
 
 use App\Models\User;
+use App\Models\Item;
 use App\Models\GeneralInventory;
 use Livewire\Component;
 use Livewire\WithPagination;
@@ -10,12 +11,16 @@ use Livewire\WithPagination;
 class Index extends Component
 {
     use WithPagination;
-
+ 
     protected $paginationTheme = 'bootstrap';
+    
+    public $search;
     
     public $source = 'All';
 
     public $user = 'All';
+
+    public $item = 'All';
 
     public $startDateRange;
 
@@ -31,16 +36,21 @@ class Index extends Component
     {
         $users = User::whereHas('generalInventories')->get();
 
+        $items = Item::whereHas('generalInventories')->get();
+
         $generalInventorySources = GeneralInventory::select('source_type')->distinct()->get();
 
-        $generalInventories = GeneralInventory::whereDate('created_at', '>=' , $this->startDateRange)
+        $generalInventories = GeneralInventory::whereDate('created_at', '>=' , $this->
+        startDateRange)
             ->whereDate('created_at', '<=' , $this->endDateRange)
             ->when($this->user != 'All', function($query) {
                 $query->where('user_id', $this->user);
             })->when($this->source != 'All', function($query) {
                 $query->where('source_type', $this->source);
+            })->when($this->item != 'All', function($query) {
+                $query->where('item_id', $this->item);
             })->latest()->paginate();
 
-        return view('livewire.general-inventories.index', compact('users', 'generalInventorySources', 'generalInventories'));
+        return view('livewire.general-inventories.index', compact('users', 'items', 'generalInventorySources', 'generalInventories'));
     }
 }

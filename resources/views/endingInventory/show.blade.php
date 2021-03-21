@@ -96,4 +96,6 @@
     </div>
 </div>
 <!--end::Card-->
+
+@livewire('ending-inventories.items', ['endingInventoryId' => $endingInventory->id], key('ending-inventory-' . auth()->user()->id))
 @endsection

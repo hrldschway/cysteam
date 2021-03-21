@@ -9,6 +9,7 @@ use App\Models\Cart;
 use App\Models\CartItem;
 use App\Models\Expense;
 use App\Models\Label;
+use App\Models\Refund;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
 
@@ -142,7 +143,10 @@ class ReportController extends Controller
                     });
             })->filterByDate($filter)->orderByDesc('created_at')->paginate(15);
 
-        $items->appends(['filter' => $request->filter, 'searchQuery' => $request->searchQuery]);
+        $items->appends(['filter' => $request->filter,
+                         'start' => $request->start,
+                         'end' => $request->end, 
+                         'searchQuery' => $request->searchQuery]);
 
         return view('reports.sales_by_item', compact('totalItemCount', 'totalQuantityCount', 'totalCostOfSaleCount', 'totalGrossProfit', 'items', 'filter'));
     }
@@ -178,7 +182,10 @@ class ReportController extends Controller
                 $query->filterByDate($filter);
             })->paginate(15);
 
-        $users->appends(['filter' => $request->filter, 'searchQuery' => $request->searchQuery]);
+        $users->appends(['filter' => $request->filter, 
+                        'start' => $request->start,
+                        'end' => $request->end, 
+                        'searchQuery' => $request->searchQuery]);
 
         return view('reports.sales_by_employee', compact('totalEmployeesCount', 'totalSales', 'totalVatableSales', 'totalVatAmount', 'totalGrossProfit', 'totalCostOfSales', 'users', 'filter'));
     }
@@ -289,7 +296,10 @@ class ReportController extends Controller
 
         $totalCustomer = $carts->unique('customer_id')->count();
 
-        $carts->appends(['filter' => $request->filter, 'searchQuery' => $request->searchQuery]);
+        $carts->appends(['filter' => $request->filter,
+                         'start' => $request->start,
+                         'end' => $request->end,                
+                         'searchQuery' => $request->searchQuery]);
 
         return view('reports.discounts', compact('totalCustomer', 'totalDiscount', 'carts', 'filter'));
     }
@@ -318,7 +328,10 @@ class ReportController extends Controller
                     });
             })->filterByDate($filter)->orderByDesc('id')->paginate(15);
 
-        $carts->appends(['filter' => $request->filter, 'searchQuery' => $request->searchQuery]);
+        $carts->appends(['filter' => $request->filter, 
+                        'start' => $request->start,
+                        'end' => $request->end,
+                        'searchQuery' => $request->searchQuery]);
 
         return view('reports.taxes', compact('totalCustomers', 'totalTransactions', 'totalVatableSales', 'totalVatAmount', 'carts', 'filter'));
     }
@@ -337,5 +350,21 @@ class ReportController extends Controller
         $expenses->appends(['filter' => $request->filter, 'searchQuery' => $request->searchQuery]);
         
         return view('reports.expenses', compact('totalExpenses', 'filter', 'expenses'));
+    }
+
+    public function refunds(Request $request)
+    {
+        $filter = $request->filter;
+
+        $refunds = Refund::when($request->id, function($query) {
+            $query->where('id', request()->id);
+        })->filterByDate($filter)->orderByDesc('created_at')->paginate(15);
+
+        $refunds->appends(['filter' => $request->filter,
+                         'start' => $request->start,
+                         'end' => $request->end, 
+                         'searchQuery' => $request->searchQuery]);
+
+        return view('reports.refunds', compact('refunds', 'filter'));
     }
 }

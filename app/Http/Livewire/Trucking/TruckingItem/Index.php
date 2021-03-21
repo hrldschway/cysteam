@@ -24,15 +24,11 @@ class Index extends Component
 
         if ($truckingItem->actual_quantity > 0) {
 
-            $truckingItem->is_ended = 1;
+            $truckingItem->is_ended = true;
 
             $truckingItem->save();
 
-            $quantity = abs($truckingItem->actual_quantity);
-
             $endingQuantity = abs($truckingItem->ending_inventory);
-
-            $this->generateGeneralInventory($truckingItem, GeneralInventoryType::CREDIT(), $quantity);
 
             if ($truckingItem->ending_inventory > 0) {
                 $this->generateGeneralInventory($truckingItem, GeneralInventoryType::DEBIT(), $endingQuantity);

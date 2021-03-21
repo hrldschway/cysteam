@@ -173,7 +173,7 @@
                 reverseButtons: true
             }).then(function(result) {
                 if (result.value) {
-                    console.log(@this.generateEndingInventory(event.detail.truckingId));
+                    @this.generateEndingInventory(event.detail.truckingId);
                     Swal.fire(
                         "Confirmed!",
                         "You are now able to generate ending inventory.",

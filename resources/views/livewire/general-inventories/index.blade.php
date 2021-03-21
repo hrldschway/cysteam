@@ -5,7 +5,22 @@
                 General Inventories
             </h3>
         </div>
+      
         <div class="card-toolbar">
+            <div wire:ignore>
+                <div class="input-group mr-2">
+                    <select wire:model="item" name="item" id="item" class="form-control searchable-select">
+                        <option value="All">All</option>
+                        @foreach($items as $item)
+                        <option value="{{ $item->id }}">{{ $item->name }}</option>
+                        @endforeach
+                    </select>
+                    <div class="input-group-append">
+                        <span class="input-group-text" type="submit">Item<i class="la la-filter"></i></span>
+                    </div>
+                </div>
+            </div>
+
             <div wire:ignore>
                 <div class="input-group mr-2">
                     <select wire:model="user" name="user" id="user" class="form-control searchable-select">
@@ -128,31 +143,41 @@
 
                                 <td>
                                     @if($generalInventory->source)
-                                        <div class="pb-2">
-                                            @if($generalInventory->source_type == App\Models\CartItem::class)
-                                                <a href="{{ route('cart.details', $generalInventory->source->cart->id) }}">
-                                                    POS
-                                                </a>
-                                            @elseif($generalInventory->source_type == App\Models\ReceiptEntry::class)
-                                                <a href="{{ route('purchaseOrders.show', $generalInventory->source->purchaseOrderItem->purchaseOrder->id) }}">
-                                                    Receipt Entry
-                                                </a>
-                                            @elseif($generalInventory->source_type == App\Models\InventoryCountDiscrepancy::class)
-                                                <a href="{{ route('inventoryCountDiscrepancies.index', ['id' => $generalInventory->source_id]) }}">
-                                                    Inventory Count Discrepancy
-                                                </a>
-                                            @elseif($generalInventory->source_type == App\Models\TruckingItem::class)
-                                                <a href="{{ route('truckings.endingInventory', $generalInventory->source->trucking->id) }}">
-                                                    Trucking
-                                                </a>
-                                            @elseif(Route::has(lcfirst(Str::plural(class_basename($generalInventory->source))) . '.show'))
-                                                <a href="{{ route(lcfirst(Str::plural(class_basename($generalInventory->source))) . '.show', $generalInventory->source->id) }}">
-                                                    {{ preg_replace('/(?<!\ )[A-Z]/', ' $0', class_basename($generalInventory->source_type)) }}
-                                                </a>
-                                            @else
-                                                {{ preg_replace('/(?<!\ )[A-Z]/', ' $0', class_basename($generalInventory->source_type)) }}
-                                            @endif
-                                        </div>
+                                    <div class="pb-2">
+                                        @if($generalInventory->source_type == App\Models\CartItem::class)
+                                        <a href="{{ route('cart.details', $generalInventory->source->cart->id) }}">
+                                            POS
+                                        </a>
+                                        @elseif($generalInventory->source_type == App\Models\ReceiptEntry::class)
+                                        <a
+                                            href="{{ route('purchaseOrders.show', $generalInventory->source->purchaseOrderItem->purchaseOrder->id) }}">
+                                            Receipt Entry
+                                        </a>
+                                        @elseif($generalInventory->source_type == App\Models\InventoryCountDiscrepancy::class)
+                                        <a
+                                            href="{{ route('inventoryCountDiscrepancies.index', ['id' => $generalInventory->source_id]) }}">
+                                            Inventory Count Discrepancy
+                                        </a>
+                                        @elseif($generalInventory->source_type == App\Models\TruckingItem::class)
+                                        <a
+                                            href="{{ route('truckings.endingInventory', $generalInventory->source->trucking->id) }}">
+                                            Trucking
+                                        </a>
+                                        @elseif($generalInventory->source_type == App\Models\Refund::class)
+                                        <a
+                                            href="{{ route('reports.refunds', ['id' => $generalInventory->source->id]) }}">
+                                            Refunds
+                                        </a>
+                                        @elseif(Route::has(lcfirst(Str::plural(class_basename($generalInventory->source)))
+                                        . '.show'))
+                                        <a
+                                            href="{{ route(lcfirst(Str::plural(class_basename($generalInventory->source))) . '.show', $generalInventory->source->id) }}">
+                                            {{ preg_replace('/(?<!\ )[A-Z]/', ' $0', class_basename($generalInventory->source_type)) }}
+                                        </a>
+                                        @else
+                                        {{ preg_replace('/(?<!\ )[A-Z]/', ' $0', class_basename($generalInventory->source_type)) }}
+                                        @endif
+                                    </div>
                                     @endif
                                 </td>
 
@@ -260,6 +285,10 @@
 
     $('#source').on('change', function (e) {
         @this.set('source', e.target.value);
+    });
+
+    $('#item').on('change', function (e) {
+        @this.set('item', e.target.value);
     });
 
 </script>
