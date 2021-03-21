@@ -235,14 +235,40 @@
                 </li>
                 {{-- Collection --}}
 
-                {{-- Expense --}}
-                <li class="menu-item menu-item-submenu @route('deliveries.*') menu-item-active @endroute"
+                {{-- Deliveries --}}
+                <li class="menu-item menu-item-submenu @route(['deliveries.*', 'batchDeliveries.*']) menu-item-active menu-item-open @endroute"
                     aria-haspopup="true" data-menu-toggle="hover">
-                    <a href="{{ route('deliveries.index') }}" class="menu-link menu-toggle">
+                    <a href="javascript:;" class="menu-link menu-toggle">
                         <span class="menu-text">Deliveries</span>
+                        <i class="menu-arrow"></i>
                     </a>
+
+                    <div class="menu-submenu ">
+                        <i class="menu-arrow"></i>
+                        <ul class="menu-subnav">
+                            <li class="menu-item menu-item-submenu @route('deliveries.*') menu-item-active @endroute"
+                                aria-haspopup="true" data-menu-toggle="hover">
+                                <a href="{{ route('deliveries.index') }}" class="menu-link menu-toggle">
+                                    <i class="menu-bullet menu-bullet-line">
+                                        <span></span>
+                                    </i>
+                                    <span class="menu-text">Deliveries</span>
+                                </a>
+                            </li>
+
+                            <li class="menu-item menu-item-submenu @route('batchDeliveries.*') menu-item-active @endroute"
+                                aria-haspopup="true" data-menu-toggle="hover">
+                                <a href="{{ route('batchDeliveries.index') }}" class="menu-link menu-toggle">
+                                    <i class="menu-bullet menu-bullet-line">
+                                        <span></span>
+                                    </i>
+                                    <span class="menu-text">Batch Deliveries</span>
+                                </a>
+                            </li>
+                        </ul>
+                    </div>
                 </li>
-                {{-- Expense --}}
+                {{-- Deliveries --}}
 
                 {{-- Expense --}}
                 <li class="menu-item menu-item-submenu @route('expenses.*') menu-item-active @endroute"
