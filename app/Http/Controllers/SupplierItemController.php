@@ -71,9 +71,7 @@ class SupplierItemController extends Controller
     {
         $supplierItem = $supplierItem->fill($request->validated());
 
-        $item = Item::find($request->validated()['item']);
-
-        $supplierItem->item()->associate($item)->supplier()->associate($supplier)->save();
+        $supplierItem->save();
 
         return redirect()->route('suppliers.show', compact('supplier'))->withStatus('Supplier item was updated!');
     }

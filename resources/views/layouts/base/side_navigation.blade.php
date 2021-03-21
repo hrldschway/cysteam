@@ -357,7 +357,7 @@
                 </li>
                 {{-- Report --}}
 
-                <li class="menu-item menu-item-submenu @route('suppliers.*') menu-item-active menu-item-open @endroute @route('customers.*') menu-item-active menu-item-open @endroute"
+                <li class="menu-item menu-item-submenu @route(['suppliers.*', 'customers.*', 'pricings.*']) menu-item-active menu-item-open @endroute"
                     aria-haspopup="true" data-menu-toggle="hover">
                     <a href="javascript:;" class="menu-link menu-toggle">
                         <span class="menu-text">CRM & SRM</span>
@@ -378,10 +378,10 @@
                                 </a>
                             </li>
                             {{-- Customer --}}
-
+                            
                             {{-- Supplier --}}
                             <li class="menu-item menu-item-submenu @route('suppliers.*') menu-item-active @endroute"
-                                aria-haspopup="true" data-menu-toggle="hover">
+                            aria-haspopup="true" data-menu-toggle="hover">
                                 <a href="{{ route('suppliers.index') }}" class="menu-link menu-toggle">
                                     <i class="menu-bullet menu-bullet-line">
                                         <span></span>
@@ -390,6 +390,18 @@
                                 </a>
                             </li>
                             {{-- Supplier --}}
+
+                            {{-- Pricings --}}
+                            <li class="menu-item menu-item-submenu @route('pricings.*') menu-item-active @endroute"
+                                aria-haspopup="true" data-menu-toggle="hover">
+                                <a href="{{ route('pricings.index') }}" class="menu-link menu-toggle">
+                                    <i class="menu-bullet menu-bullet-line">
+                                        <span></span>
+                                    </i>
+                                    <span class="menu-text">Pricing</span>
+                                </a>
+                            </li>
+                            {{-- Pricings --}}
                         </ul>
                     </div>
                 </li>

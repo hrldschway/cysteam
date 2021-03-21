@@ -38,6 +38,8 @@ use App\Http\Controllers\LotController;
 use App\Http\Controllers\ManufacturerController;
 use App\Http\Controllers\MediaController;
 use App\Http\Controllers\PackageController;
+use App\Http\Controllers\PricingController;
+use App\Http\Controllers\PricingItemController;
 use App\Http\Controllers\PurchaseOrderController;
 use App\Http\Controllers\PurchaseOrderItemController;
 use App\Http\Controllers\PurchaseRequestController;
@@ -316,6 +318,32 @@ Route::group(['middleware' => ['auth']], function () {
         Route::put('customers/{customer}', [CustomerController::class, 'update'])->middleware('can:update,customer')->name('update');
 
         Route::delete('customers/{customer}', [CustomerController::class, 'destroy'])->middleware('can:forceDelete,customer')->name('destroy');
+    });
+
+    Route::name('pricings.')->group(function() {
+        Route::get('pricings', [PricingController::class, 'index'])->name('index');
+        Route::get('pricings/create', [PricingController::class, 'create'])->name('create');
+        Route::get('pricings/{pricing}/edit', [PricingController::class, 'edit'])->name('edit');
+        Route::get('pricings/{pricing}', [PricingController::class, 'show'])->name('show');
+
+        Route::post('pricings', [PricingController::class, 'store'])->name('store');
+
+        Route::put('pricings/{pricing}', [PricingController::class, 'update'])->name('update');
+
+        Route::delete('pricings/{pricing}', [PricingController::class, 'destroy'])->name('destroy');
+    });
+
+    Route::name('pricingItems.')->group(function() {
+        Route::get('pricings/{pricing}/pricing-item/create', [PricingItemController::class, 'create'])->name('create');
+        Route::get('pricings/{pricing}/pricing-item/item-price', [PricingItemController::class, 'fetchItemPrice'])->name('fetchItemPrice');
+        Route::get('pricings/{pricing}/pricing-item/{pricingItem}/edit', [PricingItemController::class, 'edit'])->name('edit');
+        Route::get('pricings/{pricing}/pricing-item/{pricingItem}', [PricingItemController::class, 'show'])->name('show');
+
+        Route::post('pricings/{pricing}/pricing-item', [PricingItemController::class, 'store'])->name('store');
+
+        Route::put('pricings/{pricing}/pricing-item/{pricingItem}', [PricingItemController::class, 'update'])->name('update');
+
+        Route::delete('pricing/{pricing}/pricing-item/{pricingItem}', [PricingItemController::class, 'destroy'])->name('destroy');
     });
 
     /**
