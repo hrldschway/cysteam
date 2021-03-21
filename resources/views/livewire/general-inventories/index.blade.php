@@ -5,7 +5,22 @@
                 General Inventories
             </h3>
         </div>
+      
         <div class="card-toolbar">
+            <div wire:ignore>
+                <div class="input-group mr-2">
+                    <select wire:model="item" name="item" id="item" class="form-control searchable-select">
+                        <option value="All">All</option>
+                        @foreach($items as $item)
+                        <option value="{{ $item->id }}">{{ $item->name }}</option>
+                        @endforeach
+                    </select>
+                    <div class="input-group-append">
+                        <span class="input-group-text" type="submit">Item<i class="la la-filter"></i></span>
+                    </div>
+                </div>
+            </div>
+
             <div wire:ignore>
                 <div class="input-group mr-2">
                     <select wire:model="user" name="user" id="user" class="form-control searchable-select">
@@ -270,6 +285,10 @@
 
     $('#source').on('change', function (e) {
         @this.set('source', e.target.value);
+    });
+
+    $('#item').on('change', function (e) {
+        @this.set('item', e.target.value);
     });
 
 </script>
