@@ -7,33 +7,19 @@
                         Batch Delivery Details
                     </h3>
                 </div>
-                {{-- <div class="card-toolbar">
-                    <div>
-                        @if ($trucking->end_at <= Carbon\Carbon::today())
-                            @if ($trucking->is_closed != 1)
-                                <button wire:click="confirm({{ $trucking->id }})" type="submit" class="btn-primary form-control flex-fill">
-                                    Generate Ending Inventory
-                                </button>
-                            @elseif($trucking->is_closed == 1)
-                                <a href="{{ route('truckings.endingInventory', $trucking->id) }}" class="btn btn-primary font-weight-bolder m-2">
-                                    View Ending Inventory
-                                </a>
-                            @endif
-                        @endif
-                    </div>
-    
-                    <a href="{{ route('truckings.edit', $trucking->id) }}" class="btn btn-primary font-weight-bolder m-2">
+                <div class="card-toolbar">
+                    <a href="{{ route('batchDeliveries.edit', $batchDelivery->id) }}" class="btn btn-primary font-weight-bolder m-2">
                         <i class="icon-xl la la-pencil" text-success mr-5></i>
                     </a>
     
-                    <form class="d-inline" action="{{ route('truckings.destroy', $trucking->id)}}" method="post">
+                    <form class="d-inline" action="{{ route('batchDeliveries.destroy', $batchDelivery->id)}}" method="post">
                         @csrf
                         @method('DELETE')
                         <button class="btn btn-danger font-weight-bolder m-2" type="submit">
                             <i class="icon-xl la la-trash"></i>
                         </button>
                     </form>
-                </div> --}}
+                </div>
             </div>
             <div class="card-body">
                 <div class="dataTables_wrapper dt-bootstrap4 no-footer">
