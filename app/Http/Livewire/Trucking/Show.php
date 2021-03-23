@@ -43,6 +43,8 @@ class Show extends Component
 
         $truckingItems = $trucking->truckingItems()->paginate(15, ['*'], 'trucking_items_page');
 
-        return view('livewire.trucking.show', compact('trucking', 'agents', 'truckingItems'));
+        $batchDeliveries = $trucking->batchDeliveries()->paginate(15, ['*'], 'batch_deliveries_page');
+
+        return view('livewire.trucking.show', compact('trucking', 'agents', 'truckingItems', 'batchDeliveries'));
     }
 }
