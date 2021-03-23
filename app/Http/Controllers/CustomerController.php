@@ -3,7 +3,9 @@
 namespace App\Http\Controllers;
 
 use App\Enums\ModeOfPayment;
+use App\Models\Cart;
 use App\Models\Customer;
+use App\Models\Pricing;
 use App\Models\PurchaseOrder;
 use App\Exports\CustomersExport;
 use App\Imports\CustomersImport;
@@ -12,7 +14,6 @@ use App\Models\SubInventory;
 use App\Traits\AttachTrait;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
-use App\Models\Cart;
 use Illuminate\Support\Carbon;
 
 class CustomerController extends Controller
@@ -224,5 +225,27 @@ class CustomerController extends Controller
         }
 
         return $customer;
+    }
+
+    public function attachPricingForm(Customer $customer)
+    {
+        $pricings = Pricing::all('id', 'name');
+
+        return view('customer.attach.pricing', compact('customer', 'pricings'));
+    }
+
+    public function attachPricingStore(Request $request, Customer $customer)
+    {
+        Validator::make(
+            $request->all(),
+            [
+                'pricing_id' => ['nullable', 'exists:pricings,id']
+            ]
+        )->validate();
+
+        $customer->pricing_id = $request->pricing_id;
+        $customer->save();
+
+        return redirect()->route('customers.show', compact('customer'))->withStatus('The pricing was attached to the customer.');
     }
 }

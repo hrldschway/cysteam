@@ -12,7 +12,7 @@ class PricingItem extends Model
     protected $fillable = [
         'item_id',
         'pricing_id',
-        'price',
+        'discount',
         'discount_rate'
     ];
 
