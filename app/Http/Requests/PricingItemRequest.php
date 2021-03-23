@@ -15,7 +15,7 @@ class PricingItemRequest extends FormRequest
     {
         return [
             'item_id' => ['required', 'exists:items,id'],
-            'price' => ['numeric', 'min:0'],
+            'discount' => ['numeric', 'min:0'],
             'discount_rate' => ['numeric', 'min:0', 'max:100'],
         ];
     }
