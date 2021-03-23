@@ -15,28 +15,24 @@
                         <thead>
                             <tr>
                                 <th>Item Name</th>
-                                <th>Quantity</th>
+                                <th class="text-center">Quantity</th>
                             </tr>
                         </thead>
                         <tbody>
                             @foreach ($items as $item)
                                 <tr>
-                                    <td class="text-center">
-                                        <div class="d-flex align-items-center">
-                                            <div class="ml-3">
-                                                <span class="text-dark-75 line-height-sm d-block pb-2">
-                                                    {{ $item->name }}
-                                                </span>
-                                            </div>
+                                    <td class="text-left">
+                                        <div class="ml-3">
+                                            <span class="text-dark-75 line-height-sm d-block pb-2">
+                                                {{ $item->name }}
+                                            </span>
                                         </div>
                                     </td>
                                     <td class="text-center">
-                                        <div class="d-flex align-items-center">
-                                            <div class="ml-3">
-                                                <span class="text-dark-75 line-height-sm d-block pb-2">
-                                                    {{ round($item->quantity, 2) }}
-                                                </span>
-                                            </div>
+                                        <div class="ml-3">
+                                            <span class="text-dark-75 line-height-sm d-block pb-2">
+                                                {{ round($item->quantity, 2) }}
+                                            </span>
                                         </div>
                                     </td>
                                 </tr>
