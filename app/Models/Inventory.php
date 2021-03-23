@@ -27,12 +27,18 @@ class Inventory extends Model
     ];
 
     protected $appends = [
-        'brand'
+        'brand',
+        'amount',
     ];
 
     public function getBrandAttribute()
     {
         return $this->item->brand;
+    }
+
+    public function getAmountAttribute()
+    {
+        return $this->quantity * $this->purchase_price;
     }
 
     public function getQuantityAttribute($value)
