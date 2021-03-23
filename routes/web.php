@@ -68,6 +68,8 @@ use App\Http\Controllers\BookingController;
 use App\Http\Controllers\BookingItemController;
 use App\Http\Controllers\InventoryCountDiscrepancyController;
 use App\Http\Controllers\BatchDeliveryController;
+use App\Http\Controllers\CustomerCategoryController;
+use App\Models\CustomerCategory;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -324,6 +326,24 @@ Route::group(['middleware' => ['auth']], function () {
 
         Route::delete('customers/{customer}', [CustomerController::class, 'destroy'])->middleware('can:forceDelete,customer')->name('destroy');
     });
+
+        /**
+     * Routes for Customer Category model.
+     */
+    Route::name('customerCategories.')->group(function () {
+        Route::get('customer-categories', [CustomerCategoryController::class, 'index'])->name('index');
+        Route::get('customer-categories/create', [CustomerCategoryController::class, 'create'])->name('create');
+        Route::get('customer-categories/edit/{customerCategory}', [CustomerCategoryController::class, 'edit'])->name('edit');
+        Route::get('customer-categories/{customerCategory}', [CustomerCategoryController::class, 'show'])->name('show');
+
+        Route::post('customer-categories', [CustomerCategoryController::class, 'store'])->name('store');
+
+        Route::put('customer-categories/{customerCategory}', [CustomerCategoryController::class, 'update'])->name('update');
+
+        Route::delete('customer-categories/{customerCategory}', [CustomerCategoryController::class, 'destroy'])->name('destroy');
+    });
+
+    
 
     Route::name('pricings.')->group(function() {
         Route::get('pricings', [PricingController::class, 'index'])->name('index');
