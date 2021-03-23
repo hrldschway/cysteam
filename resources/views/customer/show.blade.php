@@ -149,7 +149,7 @@
                                             Replace
                                         </a>
                                     @else
-                                        <a href="{{ route('customers.attachPricingForm', $customer->id) }}" class="btn-link">
+                                        <a href="{{ route('customers.attachPricingForm', $customer->id) }}" class="btn btn-primary btn-sm">
                                             Attach Pricing
                                         </a>
                                     @endif
