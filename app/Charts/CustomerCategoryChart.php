@@ -4,6 +4,7 @@ declare(strict_types = 1);
 
 namespace App\Charts;
 
+use App\Models\CustomerCategory;
 use Chartisan\PHP\Chartisan;
 use ConsoleTVs\Charts\BaseChart;
 use Illuminate\Http\Request;
@@ -25,8 +26,14 @@ class CustomerCategoryChart extends BaseChart
                         ->get();
         $labels = [];
         $data = [];
-        foreach($customers as $customer){
-            $labels[] = $customer->customer_category_id;
+
+        foreach($customers as $customer) {
+            if($customer->customer_category_id) {
+                $labels[] = CustomerCategory::where('id', $customer->customer_category_id)->first()->category;
+            } else {
+                $labels[] = 'None';
+            }
+
             $data[] = $customer->total;
         }
         
