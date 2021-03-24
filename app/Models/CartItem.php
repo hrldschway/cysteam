@@ -51,6 +51,7 @@ class CartItem extends Model
                 $discountRate = $this->cart->customer->pricing->discount_rate;
                 $value = ($this->item->price * $discountRate) / 100;
             }
+            $value = $this->quantity * $value;
         }
 
         return $value;
