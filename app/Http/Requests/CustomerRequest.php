@@ -18,6 +18,7 @@ class CustomerRequest extends FormRequest
         return [
             'personnel_name' => ['bail', 'required'],
             'company' => ['bail', 'nullable'],
+            'customer_category_id' => ['bail', 'nullable', 'exists:customer_categories,id'],
             'details' => ['bail', 'nullable'],
             'address' => ['bail', 'nullable'],
             'contact_number' => ['bail', 'nullable', 'numeric'],
