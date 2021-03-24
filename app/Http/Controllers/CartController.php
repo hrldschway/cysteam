@@ -261,13 +261,13 @@ class CartController extends Controller
             $cart->customer()->associate($customer);
             $cart->save();
 
-            return 'Customer is attached to this basket.';
+            return ['action' => 'attach', 'message' => 'Customer is attached to this basket.'];
         }
 
         $cart->customer_id = null;
         $cart->save();
 
-        return 'Customer is detached to this basket.';
+        return ['action' => 'detach', 'message' => 'Customer is detached to this basket.'];
     }
 
     public function searchReference(Request $request)
