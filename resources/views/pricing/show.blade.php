@@ -67,6 +67,17 @@
                                         </td>
                                     </tr>
                                     {{-- Description --}}
+
+                                    {{-- Discount Rate --}}
+                                    <tr>
+                                        <td style="width: 25%;">
+                                            <span class="text-muted"> Discount Rate</span>
+                                        </td>
+                                        <td>
+                                            {{ $pricing->discount_rate }}%
+                                        </td>
+                                    </tr>
+                                    {{-- Discount Rate --}}
                                 </tbody>
 
                             </table>
