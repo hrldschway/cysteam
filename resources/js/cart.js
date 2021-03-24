@@ -269,7 +269,13 @@ function addCutomer(attach)
             attach: attach
         },
         success:function(data) {
-            toastr.success(data);
+            if(data.action == 'attach') {
+                $('.jquery-add-to-cart').show();
+            } else {
+                $('.jquery-add-to-cart').hide();
+            }
+
+            toastr.success(data.message);
         },
         error: function (error) {
             toastr.remove();
@@ -371,3 +377,4 @@ function deliveryCharge() {
         },
     });
 }
+
