@@ -75,10 +75,46 @@
 
                             <tr>
                                 <td style="width: 25%;">
-                                    <span class="text-muted"> Address</span>
+                                    <span class="text-muted"> Street</span>
                                 </td>
                                 <td>
-                                    {{ $customer->address }}
+                                    {{ $customer->street }}
+                                </td>
+                            </tr>
+
+                            <tr>
+                                <td style="width: 25%;">
+                                    <span class="text-muted"> Region</span>
+                                </td>
+                                <td>
+                                    {{ $customer->region }}
+                                </td>
+                            </tr>
+
+                            <tr>
+                                <td style="width: 25%;">
+                                    <span class="text-muted"> Province</span>
+                                </td>
+                                <td>
+                                    {{ ucwords(strtolower($customer->province)) }}
+                                </td>
+                            </tr>
+
+                            <tr>
+                                <td style="width: 25%;">
+                                    <span class="text-muted"> Municipality</span>
+                                </td>
+                                <td>
+                                    {{ ucwords(strtolower($customer->municipality)) }}
+                                </td>
+                            </tr>
+                            
+                            <tr>
+                                <td style="width: 25%;">
+                                    <span class="text-muted"> Barangay</span>
+                                </td>
+                                <td>
+                                    {{ ucwords(strtolower($customer->barangay)) }}
                                 </td>
                             </tr>
 
