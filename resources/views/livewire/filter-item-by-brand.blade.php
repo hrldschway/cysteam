@@ -82,7 +82,7 @@
                                 </span>
                             </div>
                             <div class="col-3 d-flex">
-                                <a style="height:35px; @if(!$cart->customer) display: none; @endif" href="#" class="btn btn-light-primary py-2 font-size-sm jquery-add-to-cart pull-right" data-item="{{ $item->id }}">
+                                <a style="height:35px; @if(!$cart->customer && env('DISTRIBUTOR_POS')) display: none; @endif" href="#" class="btn btn-light-primary py-2 font-size-sm jquery-add-to-cart pull-right" data-item="{{ $item->id }}">
                                     <i class="ki ki-plus icon-xs"></i> Cart
                                 </a>
                             </div>
