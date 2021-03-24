@@ -41,6 +41,17 @@ class CartItem extends Model
         return $value;
     }
 
+    public function getDiscountAttribute($value)
+    {
+        $pricingItem = $this->cart->customer->pricing->pricingItems()->where('item_id', $this->item_id)->first();
+
+        if($pricingItem && env('DISTRIBUTOR_POS')) {
+            $value = $pricingItem->discount;
+        }
+
+        return $value;
+    }
+
     /**
      * Get the item that owns the cart item.
      *
