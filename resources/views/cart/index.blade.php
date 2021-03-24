@@ -46,7 +46,7 @@
 @enderror
 
 <div class="row">
-    <livewire:filter-item-by-brand />
+    <livewire:filter-item-by-brand :cartId="$cart->id" />
 
     <div class="col-md-6">
         <div class="card card-custom gutter-b">

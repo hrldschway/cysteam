@@ -4,10 +4,10 @@
 
 @section('breadcrumb-items')
     <li class="breadcrumb-item">
-        <a href="{{ route('customers.index') }}" class="text-muted">Customers</a>
+        <a href="{{ route('customers.index') }}" class="text-primary">Customers</a>
     </li>
     <li class="breadcrumb-item">
-        <a class="text-primary">Customer Details</a>
+        <a class="text-muted">Customer Details</a>
     </li>
 @endsection
 
@@ -144,6 +144,26 @@
                                 </td>
                                 <td>
                                     <a href="{{ route('medias.show', ['customers', $customer->id]) }}" class="btn-link"> View Supporting Documents </a>
+                                </td>
+                            </tr>
+
+                            <tr>
+                                <td style="width: 25%;">
+                                    <span class="text-muted"> Pricing: </span>
+                                </td>
+                                <td>
+                                    @if($customer->pricing)
+                                        <a href="{{ route('pricings.show', $customer->pricing->id) }}" class="btn-link">
+                                            {{ $customer->pricing->name }}
+                                        </a>
+                                        <a href="{{ route('customers.attachPricingForm', $customer->id) }}" class="ml-2 btn btn-primary btn-sm">
+                                            Replace
+                                        </a>
+                                    @else
+                                        <a href="{{ route('customers.attachPricingForm', $customer->id) }}" class="btn btn-primary btn-sm">
+                                            Attach Pricing
+                                        </a>
+                                    @endif
                                 </td>
                             </tr>
                         </tbody>

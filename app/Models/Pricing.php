@@ -14,6 +14,11 @@ class Pricing extends Model
         'description'
     ];
 
+    public function customers()
+    {
+        return $this->hasMany(Customer::class);
+    }
+
     public function pricingItems()
     {
         return $this->hasMany(PricingItem::class);

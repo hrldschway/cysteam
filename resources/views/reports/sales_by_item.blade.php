@@ -113,6 +113,7 @@
                                 <tr>
                                     <th>Receipt Number</th>
                                     <th style="width: 25%;">Item</th>
+                                    <th>Customer</th>
                                     <th>Brand</th>
                                     <th>Quantity</th>
                                     <th>Item Price</th>
@@ -152,6 +153,20 @@
                                                         <a href="{{ route('items.show', $item->item->id) }}">{{ $item->item->name }}</a>
                                                     </span>
                                                 </div>
+                                            </div>
+                                        </td>
+
+                                        <td>
+                                            <div class="d-flex align-items-center">
+                                                @if($item->cart->customer)
+                                                <a href="{{ route('customers.show', $item->cart->customer->id) }}">
+                                                    @if ($item->cart->customer->company)
+                                                        {{ $item->cart->customer->company }}
+                                                    @else
+                                                        {{ $item->cart->customer->personnel_name }}
+                                                    @endif
+                                                </a>
+                                                @endif
                                             </div>
                                         </td>
 

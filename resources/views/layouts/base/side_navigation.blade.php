@@ -343,6 +343,15 @@
                                     <span class="menu-text">Taxes</span>
                                 </a>
                             </li>
+                            <li class="menu-item menu-item-submenu @route('reports.expenses') menu-item-active @endroute"
+                                aria-haspopup="true" data-menu-toggle="hover">
+                                <a href="{{ route('reports.expenses') }}" class="menu-link menu-toggle">
+                                    <i class="menu-bullet menu-bullet-line">
+                                        <span></span>
+                                    </i>
+                                    <span class="menu-text">Expenses</span>
+                                </a>
+                            </li>
                             <li class="menu-item menu-item-submenu @route('reports.refunds') menu-item-active @endroute"
                                 aria-haspopup="true" data-menu-toggle="hover">
                                 <a href="{{ route('reports.refunds') }}" class="menu-link menu-toggle">
@@ -378,10 +387,10 @@
                                 </a>
                             </li>
                             {{-- Customer --}}
-                            
+
                             {{-- Supplier --}}
                             <li class="menu-item menu-item-submenu @route('suppliers.*') menu-item-active @endroute"
-                            aria-haspopup="true" data-menu-toggle="hover">
+                                aria-haspopup="true" data-menu-toggle="hover">
                                 <a href="{{ route('suppliers.index') }}" class="menu-link menu-toggle">
                                     <i class="menu-bullet menu-bullet-line">
                                         <span></span>

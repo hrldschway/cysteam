@@ -61,11 +61,13 @@ class PricingItemController extends Controller
         $item = Item::whereId($request->item)->first();
 
         if($item) {
+            $original = $item->price;
             $price = Money::PHP($item->price ?? 0, true)->format();
         } else {
+            $original = Item::orderBy('name')->first()->price;
             $price = Money::PHP(Item::orderBy('name')->first()->price ?? 0, true)->format();
         }
 
-        return $price;
+        return ['original' => $original, 'formatted' => $price];
     }
 }

@@ -289,4 +289,9 @@ class Customer extends Model
     {
         return $this->belongsTo(CustomerCategory::class);
     }
+    
+    public function pricing()
+    {
+        return $this->belongsTo(Pricing::class);
+    }
 }
