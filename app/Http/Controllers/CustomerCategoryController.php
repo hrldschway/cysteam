@@ -38,11 +38,16 @@ class CustomerCategoryController extends Controller
      */
     public function store(CustomerCategoryRequest $request)
     {
+        $from = $request->session()->get('from');
+
         $customerCategory = new CustomerCategory($request->validated());
 
         $customerCategory->save();
 
-        return redirect()->route('customerCategories.index', ['$customerCategory' => $customerCategory->id])->withStatus('Customer Category was added!');
+        // return redirect()->route('customerCategories.index', ['$customerCategory' => $customerCategory->id])->withStatus('Customer Category was added!');
+        return $from
+        ? redirect()->route($from)->with(['status' => 'Customer was created.', 'customerCategoryId' => $customerCategory->id])
+        : redirect()->route('customers.create')->withStatus('Customer was added!');
     }
 
     /**

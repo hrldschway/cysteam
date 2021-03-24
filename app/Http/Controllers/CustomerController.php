@@ -13,6 +13,7 @@ use App\Traits\AttachTrait;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
 use App\Models\Cart;
+use App\Models\CustomerCategory;
 use Illuminate\Support\Carbon;
 
 class CustomerController extends Controller
@@ -57,7 +58,9 @@ class CustomerController extends Controller
 
         $subInventories = SubInventory::whereDoesntHave('customer')->get();
 
-        return view('customer.create', compact('modes', 'subInventories'))->withFrom($request->session()->get('from'));
+        $customerCategories = CustomerCategory::all('id', 'category');
+
+        return view('customer.create', compact('modes', 'customerCategories', 'subInventories'))->withFrom($request->session()->get('from'));
     }
 
     /**
@@ -104,11 +107,13 @@ class CustomerController extends Controller
      */
     public function edit(Customer $customer)
     {
+        $customerCategories = CustomerCategory::all();
+
         $modes = ModeOfPayment::getValues();
 
         $subInventories = SubInventory::all();
 
-        return view('customer.edit', compact('customer', 'modes', 'subInventories'));
+        return view('customer.edit', compact('customer', 'modes', 'subInventories', 'customerCategories'));
     }
 
     /**
