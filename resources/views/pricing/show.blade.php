@@ -74,7 +74,11 @@
                                             <span class="text-muted"> Discount Rate</span>
                                         </td>
                                         <td>
-                                            {{ $pricing->discount_rate }}%
+                                            @if($pricing->discount_rate)
+                                                {{ $pricing->discount_rate }}%
+                                            @else
+                                                0%
+                                            @endif
                                         </td>
                                     </tr>
                                     {{-- Discount Rate --}}
