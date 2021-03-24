@@ -29,7 +29,7 @@ class CustomerController extends Controller
      */
     public function index(Request $request)
     {
-        $customers = Customer::searchCustomers($request->get('searchCustomer'))->orderByDesc('created_at')->paginate(15);
+        $customers = Customer::searchCustomers($request->get('searchCustomer'));
 
         $totalCustomerCounts = Customer::all()->count();
 
@@ -41,7 +41,7 @@ class CustomerController extends Controller
             $query->whereDate('created_at', '>=', Carbon::today()->subDays(30));
         })->count();
 
-        $customers->appends(['searchCustomer' => $request->get('searchCustomer')]);
+        // $customers->appends(['searchCustomer' => $request->get('searchCustomer')]);
 
         return view('customer.index', compact('customers', 'totalCustomerCounts', 'totalCustomerIndebted', 'totalCustomerTransactions'));
     }

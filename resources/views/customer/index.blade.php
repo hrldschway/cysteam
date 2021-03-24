@@ -56,7 +56,7 @@
             <!--end::Header-->
             <!--begin::Body-->
             <div class="card-body pt-2">
-                <div id="customer_category_chart" style="height: 180px;"></div>
+                <div id="customer_category_chart" style="height: 280px;"></div>
             </div>
             <!--end::Body-->
         </div>
@@ -71,7 +71,7 @@
             el: '#customer_category_chart',
             url: "@chart('customer_category_chart')",
             hooks: new ChartisanHooks()
-                .colors(['#114EEE', '#17E0E8', '#EEB111', '#E81F17'])
+                .colors(['#957DAD', '#D291BC', '#BCE5E2', '#F7A8B2', '#90DAD9', '#A09CF3', '#ADEAC3', '#FF6961', '#836853', '#EED8A8', '#BDC6AF'])
                 .datasets([{
                     type: 'pie',
                     radius: ['40%', '80%']
