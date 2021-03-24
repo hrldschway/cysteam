@@ -98,7 +98,8 @@ class AppServiceProvider extends ServiceProvider
         $charts->register([
             \App\Charts\SalesChart::class,
             \App\Charts\ModeOfPaymentChart::class,
-            \App\Charts\TermsChart::class
+            \App\Charts\TermsChart::class,
+            \App\Charts\CustomerCategoryChart::class
         ]);
 
         view()->share('stockAdjustmentTransactions', array_merge(['ALL' => 'All'], collect(StockAdjustmentTransaction::getKeys())->combine(StockAdjustmentTransaction::getValues())->toArray()));
