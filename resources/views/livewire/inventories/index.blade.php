@@ -108,7 +108,7 @@
                                     <div class="d-flex align-items-center">
                                         <div class="ml-3">
                                             <span class="text-dark-75 line-height-md d-block pb-2">
-                                                {{ $inventory->quantity }}
+                                                {{ $inventory->total_value }}
                                             </span>
                                         </div>
                                     </div>
