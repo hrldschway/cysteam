@@ -30,7 +30,7 @@
             <div class="col-md-6">
                 <div class="form-group">
                     <div class="input-group">
-                        <input wire:model="searchCustomer" type="text" class="form-control" value="{{ request()->searchCustomer }}" placeholder="Search for..." />
+                        <input wire:model="searchCustomer" type="text" class="form-control" placeholder="Search for..." />
                         <div class="input-group-append">
                             <button class="btn btn-secondary" type="submit">Search</button>
                         </div>
