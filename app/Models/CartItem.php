@@ -45,7 +45,9 @@ class CartItem extends Model
     {
         if($this->cart->customer && $this->cart->customer->pricing && env('DISTRIBUTOR_POS')) {
             $pricingItem = $this->cart->customer->pricing->pricingItems()->where('item_id', $this->item_id)->first();
-            $value = $pricingItem->discount;
+            if($pricingItem) {
+                $value = $pricingItem->discount;
+            }
         }
 
         return $value;
