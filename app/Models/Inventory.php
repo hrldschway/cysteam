@@ -29,6 +29,7 @@ class Inventory extends Model
     protected $appends = [
         'brand',
         'amount',
+        'total_value'
     ];
 
     public function getBrandAttribute()
@@ -39,6 +40,11 @@ class Inventory extends Model
     public function getAmountAttribute()
     {
         return $this->quantity * $this->purchase_price;
+    }
+
+    public function getTotalValueAttribute()
+    {
+       return $total_value = $this->amount->sum();
     }
 
     public function getQuantityAttribute($value)
