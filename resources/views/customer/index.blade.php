@@ -43,6 +43,6 @@
         </div>
     </div>
 </div>
-@include('customer.index-card')
+@livewire('customer.index')
 
 @endsection

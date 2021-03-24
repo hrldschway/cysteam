@@ -66,6 +66,17 @@
 
                             <tr>
                                 <td style="width: 25%;">
+                                    <span class="text-muted"> Customer Category</span>
+                                </td>
+                                <td>
+                                    @if ($customer->customerCategory)
+                                    <a href="{{ route('customerCategories.show', $customer->customerCategory->id) }}">{{ $customer->customerCategory->category }}</a>
+                                    @endif
+                                </td>
+                            </tr>
+
+                            <tr>
+                                <td style="width: 25%;">
                                     <span class="text-muted"> Details</span>
                                 </td>
                                 <td>
