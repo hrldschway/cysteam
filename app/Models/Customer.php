@@ -23,7 +23,11 @@ class Customer extends Model
         'company',
         'customer_category_id',
         'details',
-        'address',
+        'street',
+        'region',
+        'province',
+        'municipality',
+        'barangay',
         'contact_number',
         'email',
         'tin',
@@ -204,7 +208,11 @@ class Customer extends Model
             $query->where('personnel_name', 'LIKE', '%' . $searchQuery . '%')
                 ->orWhere('company', 'LIKE', '%' . $searchQuery . '%')
                 ->orWhere('details', 'LIKE', '%' . $searchQuery . '%')
-                ->orWhere('address', 'LIKE', '%' . $searchQuery . '%')
+                ->orWhere('street', 'LIKE', '%' . $searchQuery . '%')
+                ->orWhere('region', 'LIKE', '%' . $searchQuery . '%')
+                ->orWhere('province', 'LIKE', '%' . $searchQuery . '%')
+                ->orWhere('municipality', 'LIKE', '%' . $searchQuery . '%')
+                ->orWhere('barangay', 'LIKE', '%' . $searchQuery . '%')
                 ->orWhere('contact_number', $searchQuery)
                 ->orWhere('email', $searchQuery);
         });

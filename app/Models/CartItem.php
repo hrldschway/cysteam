@@ -47,7 +47,11 @@ class CartItem extends Model
             $pricingItem = $this->cart->customer->pricing->pricingItems()->where('item_id', $this->item_id)->first();
             if($pricingItem) {
                 $value = $pricingItem->discount;
+            } elseif($this->cart->customer->pricing->discount_rate) {
+                $discountRate = $this->cart->customer->pricing->discount_rate;
+                $value = ($this->item->price * $discountRate) / 100;
             }
+            $value = $this->quantity * $value;
         }
 
         return $value;
