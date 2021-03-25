@@ -2,6 +2,7 @@
 
 namespace App\Http\Livewire\Customer\Address;
 
+use App\Models\Customer;
 use Livewire\Component;
 
 class Form extends Component
@@ -10,18 +11,37 @@ class Form extends Component
     public $provinces = [];
     public $municipalities = [];
     public $barangays = [];
+    public $customer;
 
     public $selectedRegion = NULL;
     public $selectedProvince = NULL;
     public $selectedMunicipality = NULL;
 
-    public function mount()
+    public function mount($customerId = null)
     {
         $storage = storage_path('json/philippine_provinces_cities_municipalities_and_barangays_2019v2.json');
 
         $array = json_decode(file_get_contents($storage), true);
-        
-        $this->regions = $array;
+
+        if (Customer::whereId($customerId)->exists()) {
+            $this->customer = Customer::find($customerId);
+            $this->selectedRegion = $this->customer->region;
+            $this->selectedProvince = $this->customer->province;
+            $this->selectedMunicipality = $this->customer->municipality;
+            
+            $this->regions = $array;
+
+            $region = $this->regions[$this->customer->region];
+            $this->provinces = $region['province_list'];
+
+            $province = $this->provinces[$this->customer->province];
+            $this->municipalities = $province['municipality_list'];
+            
+            $municipality = $this->municipalities[$this->customer->municipality];
+            $this->barangays = $municipality['barangay_list'];
+        } else {
+            $this->regions = $array;
+        }
     }
 
     public function render()

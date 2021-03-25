@@ -45,7 +45,7 @@
 
             <div class="col-md-6">
                 <select wire:model="selectedMunicipality" name="municipality" class="form-control">
-                    <option value="" selected>Choose Municipality</option>
+                    <option value="" selected>Choose City/Municipality</option>
                     @foreach ($municipalities as $key => $municipality)
                         <option value="{{ $key }}">{{ $key }}</option>
                     @endforeach
@@ -68,7 +68,7 @@
                 <select name="barangay" class="form-control">
                     <option value="" selected>Choose Barangay</option>
                     @foreach ($barangays as $barangay)
-                        <option value="{{ $barangay }}">{{ $barangay }}</option>
+                        <option value="{{ $barangay }}" {{ (isset($customer) && $customer->barangay == $barangay ? 'selected' : null) }}>{{ $barangay }}</option>
                     @endforeach
                 </select>
 
