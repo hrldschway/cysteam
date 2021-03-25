@@ -18,18 +18,6 @@ class Index extends Component
 
     public $customerCategory = 'All';
 
-    // public function updateCustomer($value)
-    // {
-    //     $customers = Customer::where('personnel_name', 'LIKE', '%' . $value . '%')->get();
-
-    //     foreach($customers as $customer) {
-    //         $this->customer = $customer->company . ' - (' . $customer->personnel_name . ')';
-    //         // $this->customer = $customer->personnel_name;
-    //         $this->customerId = $customer->id;
-    //     }
-
-    // }
-
     public function render()
     {
         $customerCategories = CustomerCategory::whereHas('customers')->get();
@@ -38,8 +26,6 @@ class Index extends Component
             ->when($this->customerCategory != 'All', function($query) {
                 $query->where('customer_category_id', $this->customerCategory);
             })->orderByDesc('created_at')->paginate(15);
-
-        // $customers->appends(['searchCustomer' => $request->get('searchCustomer')]);
 
         return view('livewire.customer.index', compact('customers', 'customerCategories'));
     }
