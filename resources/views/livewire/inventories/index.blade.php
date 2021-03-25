@@ -72,6 +72,7 @@
                             <tr>
                                 <th>Item</th>
                                 <th>Quantity</th>
+                                <th>Totak Value</th>
                                 <th></th>
                             </tr>
                         </thead>
@@ -108,7 +109,17 @@
                                     <div class="d-flex align-items-center">
                                         <div class="ml-3">
                                             <span class="text-dark-75 line-height-md d-block pb-2">
-                                                {{ $inventory->total_value }}
+                                                {{ $inventory->quantity }}
+                                            </span>
+                                        </div>
+                                    </div>
+                                </td>
+
+                                <td>
+                                    <div class="d-flex align-items-center">
+                                        <div class="ml-3">
+                                            <span class="text-dark-75 line-height-md d-block pb-2">
+                                                @money($inventory->total ?? 0, 'PHP')
                                             </span>
                                         </div>
                                     </div>

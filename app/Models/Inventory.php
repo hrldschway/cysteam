@@ -42,11 +42,6 @@ class Inventory extends Model
         return $this->quantity * $this->purchase_price;
     }
 
-    public function getTotalValueAttribute()
-    {
-       return $total_value = $this->amount->sum();
-    }
-
     public function getQuantityAttribute($value)
     {
         $whole = (int) $value;
@@ -85,7 +80,7 @@ class Inventory extends Model
 
     public function scopeInventoriesGroupByItem($query, $searchQuery)
     {
-        return $query->select('item_id')->selectRaw('sum(quantity) as quantity')
+        return $query->select('item_id')->selectRaw('sum(quantity) as quantity, sum(purchase_price * quantity) as total')
             ->where(function ($query) use ($searchQuery) {
                 $query->whereQuantity($searchQuery)
                     ->orWhereHas('item', function ($query) use ($searchQuery) {
