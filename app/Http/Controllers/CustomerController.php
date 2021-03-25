@@ -75,6 +75,10 @@ class CustomerController extends Controller
 
         $customer = new Customer($request->validated());
 
+        $customer->credit_limit 
+            ? $customer->credit_limit = $request->credit_limit 
+            : $customer->credit_limit = $request->credit_limit = 0;
+
         $customer->save();
 
         return $from

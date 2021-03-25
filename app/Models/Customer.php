@@ -35,6 +35,10 @@ class Customer extends Model
         'sub_inventory_id'
     ];
 
+    protected $attributes = [
+        'credit_limit' => 0,
+    ];
+
     /**
      * Set the appended attributs
      *
