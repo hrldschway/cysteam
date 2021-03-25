@@ -287,4 +287,9 @@ class Customer extends Model
     {
         return $this->hasMany(Booking::class);
     }
+
+    public function pricing()
+    {
+        return $this->belongsTo(Pricing::class);
+    }
 }

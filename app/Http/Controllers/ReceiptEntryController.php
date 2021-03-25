@@ -29,7 +29,8 @@ class ReceiptEntryController extends Controller
 
     public function supplierPurchaseOrder(Request $request, Supplier $supplier)
     {
-        $purchaseOrders = $supplier->purchaseOrders()->where('state', PurchaseOrderState::IN_PROGRESS)->searchPurchaseOrders($request->get('searchPurchaseOrder'))->paginate();
+        $purchaseOrders = $supplier->purchaseOrders()->where('state', PurchaseOrderState::IN_PROGRESS)
+            ->searchPurchaseOrders($request->get('searchPurchaseOrder'))->paginate();
 
         $purchaseOrders->appends(['searchPurchaseOrder' => $request->get('searchPurchaseOrder')]);
 

@@ -68,6 +68,8 @@ use App\Http\Controllers\BookingController;
 use App\Http\Controllers\BookingItemController;
 use App\Http\Controllers\InventoryCountDiscrepancyController;
 use App\Http\Controllers\BatchDeliveryController;
+use App\Http\Controllers\CustomerCategoryController;
+use App\Models\CustomerCategory;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -252,12 +254,15 @@ Route::group(['middleware' => ['auth']], function () {
         Route::get('truckings/edit/{trucking}', [TruckingController::class, 'edit'])->name('edit');
         Route::get('truckings/{trucking}', [TruckingController::class, 'show'])->name('show');
         Route::get('truckings/{trucking}/trucking-items/ending-inventory', [TruckingController::class, 'endingInventory'])->name('endingInventory');
+        Route::get('truckings/{trucking}/batch-delivery/attach', [TruckingController::class, 'attachBatchDeliveryForm'])->name('attachBatchDeliveryForm');
 
         Route::post('truckings', [TruckingController::class, 'store'])->name('store');
+        Route::post('truckings/{trucking}/batch-delivery', [TruckingController::class, 'attachBatchDeliveryStore'])->name('attachBatchDeliveryStore');
 
         Route::put('truckings/{trucking}', [TruckingController::class, 'update'])->name('update');
 
         Route::delete('truckings/{trucking}', [TruckingController::class, 'destroy'])->name('destroy');
+        Route::delete('truckings/{trucking}/batch-delivery/{batchDelivery}/detach', [TruckingController::class, 'detachBatchDelivery'])->name('detachBatchDelivery');
 
     });
 
@@ -310,15 +315,35 @@ Route::group(['middleware' => ['auth']], function () {
         Route::get('customers/edit/{customer}', [CustomerController::class, 'edit'])->middleware('can:update,customer')->name('edit');
         Route::get('customers/{customer}', [CustomerController::class, 'show'])->middleware('can:view,customer')->name('show');
         Route::get('customers/{customer}/purchase-order/attach', [CustomerController::class, 'attachPurchaseOrderForm'])->middleware('can:update,customer')->name('attachPurchaseOrderForm');
+        Route::get('customers/{customer}/pricings/attach', [CustomerController::class, 'attachPricingForm'])->name('attachPricingForm');
 
         Route::post('customers', [CustomerController::class, 'store'])->middleware('can:create,' . Customer::class)->name('store');
         Route::post('customers/{customer}/purchase-order', [CustomerController::class, 'attachPurchaseOrderStore'])->middleware('can:update,customer')->name('attachPurchaseOrderStore');
+        Route::post('customers/{customer}/pricings', [CustomerController::class, 'attachPricingStore'])->middleware('can:update,customer')->name('attachPricingStore');
         Route::post('customers/import', [CustomerController::class, 'import'])->middleware('can:create,' . Customer::class)->name('import');
 
         Route::put('customers/{customer}', [CustomerController::class, 'update'])->middleware('can:update,customer')->name('update');
 
         Route::delete('customers/{customer}', [CustomerController::class, 'destroy'])->middleware('can:forceDelete,customer')->name('destroy');
     });
+
+        /**
+     * Routes for Customer Category model.
+     */
+    Route::name('customerCategories.')->group(function () {
+        Route::get('customer-categories', [CustomerCategoryController::class, 'index'])->name('index');
+        Route::get('customer-categories/create', [CustomerCategoryController::class, 'create'])->name('create');
+        Route::get('customer-categories/edit/{customerCategory}', [CustomerCategoryController::class, 'edit'])->name('edit');
+        Route::get('customer-categories/{customerCategory}', [CustomerCategoryController::class, 'show'])->name('show');
+
+        Route::post('customer-categories', [CustomerCategoryController::class, 'store'])->name('store');
+
+        Route::put('customer-categories/{customerCategory}', [CustomerCategoryController::class, 'update'])->name('update');
+
+        Route::delete('customer-categories/{customerCategory}', [CustomerCategoryController::class, 'destroy'])->name('destroy');
+    });
+
+    
 
     Route::name('pricings.')->group(function() {
         Route::get('pricings', [PricingController::class, 'index'])->name('index');

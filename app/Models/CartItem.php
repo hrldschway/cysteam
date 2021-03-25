@@ -41,6 +41,22 @@ class CartItem extends Model
         return $value;
     }
 
+    public function getDiscountAttribute($value)
+    {
+        if($this->cart->customer && $this->cart->customer->pricing && env('DISTRIBUTOR_POS')) {
+            $pricingItem = $this->cart->customer->pricing->pricingItems()->where('item_id', $this->item_id)->first();
+            if($pricingItem) {
+                $value = $pricingItem->discount;
+            } elseif($this->cart->customer->pricing->discount_rate) {
+                $discountRate = $this->cart->customer->pricing->discount_rate;
+                $value = ($this->item->price * $discountRate) / 100;
+            }
+            $value = $this->quantity * $value;
+        }
+
+        return $value;
+    }
+
     /**
      * Get the item that owns the cart item.
      *

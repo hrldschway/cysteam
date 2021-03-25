@@ -178,6 +178,12 @@
                         </table>
                     </div>
                     <!--end::Shopping Cart-->
+
+                    @if(method_exists($purchaseOrderItems, 'links'))
+                        <div class="d-flex justify-content-center">
+                            {{ $purchaseOrderItems->links() }}
+                        </div>
+                    @endif
                 @endif
             </div>
             <!--end::Body-->

@@ -11,8 +11,14 @@ class Pricing extends Model
 
     protected $fillable = [
         'name',
-        'description'
+        'description',
+        'discount_rate'
     ];
+
+    public function customers()
+    {
+        return $this->hasMany(Customer::class);
+    }
 
     public function pricingItems()
     {
