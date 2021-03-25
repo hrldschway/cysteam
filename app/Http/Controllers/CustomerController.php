@@ -58,7 +58,9 @@ class CustomerController extends Controller
 
         $subInventories = SubInventory::whereDoesntHave('customer')->get();
 
-        return view('customer.create', compact('modes', 'subInventories'))->withFrom($request->session()->get('from'));
+        $customer = null;
+
+        return view('customer.create', compact('modes', 'subInventories', 'customer'))->withFrom($request->session()->get('from'));
     }
 
     /**

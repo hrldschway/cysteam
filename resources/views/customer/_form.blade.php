@@ -41,18 +41,24 @@
 </div>
 
 <div class="form-group row">
-    <label for="address" class="col-md-4 col-form-label text-md-right">Address:</label>
+    <label for="street" class="col-md-4 col-form-label text-md-right">Street:</label>
 
     <div class="col-md-6">
-        <input id="address" type="text" class="form-control @error('address') is-invalid @enderror" name="address" value="{{ old('address', $customer->address ?? null) }}"  placeholder="Company Address (OPTIONAL)" autofocus>
+        <input id="street" type="text" class="form-control @error('street') is-invalid @enderror" name="street" value="{{ old('street', $customer->street ?? null) }}"  placeholder="Street" autofocus>
 
-        @error('address')
+        @error('street')
             <span class="invalid-feedback" role="alert">
                 <strong>{{ $message }}</strong>
             </span>
          @enderror
     </div>
 </div>
+
+@if ($customer != null)
+    @livewire('customer.address.form', ['customerId' => $customer->id], key($user->id))
+@else
+    @livewire('customer.address.form', key($user->id))
+@endif
 
 <div class="form-group row">
     <label for="contact_number" class="col-md-4 col-form-label text-md-right">Contact No:</label>
