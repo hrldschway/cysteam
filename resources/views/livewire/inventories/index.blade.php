@@ -72,7 +72,7 @@
                             <tr>
                                 <th>Item</th>
                                 <th>Quantity</th>
-                                <th>Totak Value</th>
+                                <th>Total Value</th>
                                 <th></th>
                             </tr>
                         </thead>
