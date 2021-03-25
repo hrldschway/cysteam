@@ -51,6 +51,7 @@ use App\Http\Controllers\SupplierController;
 use App\Http\Controllers\SupplierItemController;
 use App\Http\Controllers\StockAdjustmentController;
 use App\Http\Controllers\TruckingController;
+use App\Http\Controllers\UnitOfMeasurementController;
 use App\Http\Controllers\WaybillController;
 use App\Http\Controllers\WarehouseController;
 use App\Http\Controllers\UserController;
@@ -343,7 +344,18 @@ Route::group(['middleware' => ['auth']], function () {
         Route::delete('customer-categories/{customerCategory}', [CustomerCategoryController::class, 'destroy'])->name('destroy');
     });
 
-    
+    Route::name('unitOfMeasurements.')->group(function() {
+        Route::get('unit-of-measurements', [UnitOfMeasurementController::class, 'index'])->name('index');
+        Route::get('unit-of-measurements/create', [UnitOfMeasurementController::class, 'create'])->name('create');
+        Route::get('unit-of-measurements/edit/{unitOfMeasurement}', [UnitOfMeasurementController::class, 'edit'])->name('edit');
+        Route::get('unit-of-measurements/{unitOfMeasurement}', [UnitOfMeasurementController::class, 'show'])->name('show');
+
+        Route::post('unit-of-measurements', [UnitOfMeasurementController::class, 'store'])->name('store');
+        
+        Route::put('unit-of-measurements/{unitOfMeasurement}', [UnitOfMeasurementController::class, 'update'])->name('update');
+
+        Route::delete('unit-of-measurements/{unitOfMeasurement}', [UnitOfMeasurementController::class, 'destroy'])->name('destroy');
+    });
 
     Route::name('pricings.')->group(function() {
         Route::get('pricings', [PricingController::class, 'index'])->name('index');
