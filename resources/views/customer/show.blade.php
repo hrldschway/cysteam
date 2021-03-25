@@ -96,7 +96,7 @@
                                     <span class="text-muted"> Province</span>
                                 </td>
                                 <td>
-                                    {{ ucwords(strtolower($customer->province)) }}
+                                    {{ ucwords(mb_strtolower($customer->province)) }}
                                 </td>
                             </tr>
 
@@ -105,7 +105,7 @@
                                     <span class="text-muted"> Municipality</span>
                                 </td>
                                 <td>
-                                    {{ ucwords(strtolower($customer->municipality)) }}
+                                    {{ ucwords(mb_strtolower($customer->municipality)) }}
                                 </td>
                             </tr>
                             
@@ -114,7 +114,7 @@
                                     <span class="text-muted"> Barangay</span>
                                 </td>
                                 <td>
-                                    {{ ucwords(strtolower($customer->barangay)) }}
+                                    {{ ucwords(mb_strtolower($customer->barangay)) }}
                                 </td>
                             </tr>
 
