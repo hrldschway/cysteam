@@ -14,7 +14,7 @@ class Index extends Component
     
     protected $paginationTheme = 'bootstrap';
 
-    public $searchCustomer;
+    public $search;
 
     public $customerCategory = 'All';
 
@@ -30,16 +30,16 @@ class Index extends Component
 
     // }
 
-    public function render(Request $request)
+    public function render()
     {
         $customerCategories = CustomerCategory::whereHas('customers')->get();
 
-        $customers = Customer::searchCustomers($request->get('searchCustomer'))
+        $customers = Customer::searchCustomers($this->search)
             ->when($this->customerCategory != 'All', function($query) {
                 $query->where('customer_category_id', $this->customerCategory);
             })->orderByDesc('created_at')->paginate(15);
 
-        $customers->appends(['searchCustomer' => $request->get('searchCustomer')]);
+        // $customers->appends(['searchCustomer' => $request->get('searchCustomer')]);
 
         return view('livewire.customer.index', compact('customers', 'customerCategories'));
     }
