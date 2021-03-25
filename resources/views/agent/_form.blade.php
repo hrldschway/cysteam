@@ -9,7 +9,7 @@
     <div class="col-md-6">
         <select name="user_id" class="form-control searchable-select @error('user_id') is-invalid @enderror" data-placeholder="Select a customer.">
             @foreach($users as $user)
-                <option value="{{ $user->id }}" 
+                <option value="{{ $user->id != 1 }}" 
                     @if((request('userId') && request('userId') == $user->id))
                         selected="selected"
                     @endif>
