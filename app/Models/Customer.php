@@ -21,6 +21,7 @@ class Customer extends Model
     protected $fillable = [
         'personnel_name',
         'company',
+        'customer_category_id',
         'details',
         'street',
         'region',
@@ -296,6 +297,11 @@ class Customer extends Model
         return $this->hasMany(Booking::class);
     }
 
+    public function customerCategory()
+    {
+        return $this->belongsTo(CustomerCategory::class);
+    }
+    
     public function pricing()
     {
         return $this->belongsTo(Pricing::class);

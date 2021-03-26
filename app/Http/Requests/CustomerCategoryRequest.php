@@ -14,7 +14,7 @@ class CustomerCategoryRequest extends FormRequest
     public function rules()
     {
         return [
-            'category' => ['bail', 'nullable']
+            'category' => ['bail', 'nullable', 'unique:customer_categories,category']
         ];
     }
 }

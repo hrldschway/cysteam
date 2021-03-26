@@ -12,4 +12,9 @@ class CustomerCategory extends Model
     protected $fillable = [
         'category'
     ];
+
+    public function customers()
+    {
+        return $this->hasMany(Customer::class);
+    }
 }
