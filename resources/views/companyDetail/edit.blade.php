@@ -4,10 +4,10 @@
 
 @section('breadcrumb-items')
     <li class="breadcrumb-item">
-        <a href="{{ route('companyDetails.index') }}" class="text-muted">Company Details</a>
+        <a href="{{ route('companyDetails.index') }}" class="text-primary">Company Details</a>
     </li>
     <li class="breadcrumb-item">
-        <a class="text-primary">Edit Company {{ ucwords(str_replace('-', ' ', $type)) }}</a>
+        <a class="text-muted">Edit Company {{ ucwords(str_replace('-', ' ', $type)) }}</a>
     </li>
 @endsection
 

@@ -4,10 +4,10 @@
 
 @section('breadcrumb-items')
     <li class="breadcrumb-item">
-        <a href="{{ route('suppliers.index') }}" class="text-muted">Suppliers</a>
+        <a href="{{ route('suppliers.index') }}" class="text-primary">Suppliers</a>
     </li>
     <li class="breadcrumb-item">
-        <a class="text-primary">Import Suppliers</a>
+        <a class="text-muted">Import Suppliers</a>
     </li>
 @endsection
 
