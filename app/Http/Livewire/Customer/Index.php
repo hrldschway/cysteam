@@ -26,9 +26,15 @@ class Index extends Component
 
     public $selectedMunicipality = 'All';
 
+
     public function updatingSearch(): void
     {
         $this->resetPage();
+    }
+
+    public function updatedSelectedMunicipality()
+    {
+        return $this->reset('page');
     }
 
     public function render()
@@ -42,7 +48,7 @@ class Index extends Component
                 $query->where('customer_category_id', $this->customerCategory);
             })->when($this->selectedMunicipality != 'All', function($query) {
                 $query->where('municipality', $this->selectedMunicipality);
-            })->orderByDesc('created_at')->paginate();
+            })->orderByDesc('created_at')->paginate(15);
 
         return view('livewire.customer.index', compact('customers', 'customerCategories', 'customerMunicipalities'));
     }
