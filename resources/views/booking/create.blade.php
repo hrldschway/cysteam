@@ -4,10 +4,10 @@
 
 @section('breadcrumb-items')
     <li class="breadcrumb-item">
-        <a href="{{ route('bookings.index') }}" class="text-muted">Bookings</a>
+        <a href="{{ route('bookings.index') }}" class="text-primary">Bookings</a>
     </li>
     <li class="breadcrumb-item">
-        <a class="text-primary">Create Booking</a>
+        <a class="text-muted">Create Booking</a>
     </li>
 @endsection
 

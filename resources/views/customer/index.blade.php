@@ -4,7 +4,7 @@
 
 @section('breadcrumb-items')
     <li class="breadcrumb-item">
-        <a class="text-primary">Customers</a>
+        <a class="text-muted">Customers</a>
     </li>
 @endsection
 

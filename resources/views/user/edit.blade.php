@@ -4,13 +4,13 @@
 
 @section('breadcrumb-items')
     <li class="breadcrumb-item">
-        <a href="{{ route('users.index') }}" class="text-muted">Users</a>
+        <a href="{{ route('users.index') }}" class="text-primary">Users</a>
     </li>
     <li class="breadcrumb-item">
-        <a href="{{ route('users.show', $user->id) }}" class="text-muted">User Details</a>
+        <a href="{{ route('users.show', $user->id) }}" class="text-primary">User Details</a>
     </li>
     <li class="breadcrumb-item">
-        <a class="text-primary">Edit User</a>
+        <a class="text-muted">Edit User</a>
     </li>
 @endsection
 

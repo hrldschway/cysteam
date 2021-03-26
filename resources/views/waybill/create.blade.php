@@ -4,10 +4,10 @@
 
 @section('breadcrumb-items')
     <li class="breadcrumb-item">
-        <a href="{{ route('waybills.index') }}" class="text-muted">Waybills</a>
+        <a href="{{ route('waybills.index') }}" class="text-primary">Waybills</a>
     </li>
     <li class="breadcrumb-item">
-        <a class="text-primary">Create Waybill</a>
+        <a class="text-muted">Create Waybill</a>
     </li>
 @endsection
 
