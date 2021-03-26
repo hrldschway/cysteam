@@ -2,6 +2,7 @@
 
 namespace App\Http\Livewire\UnitOfMeasurements;
 
+use App\Models\UnitOfMeasurement;
 use Livewire\Component;
 use Livewire\WithPagination;
 
@@ -11,12 +12,17 @@ class Index extends Component
 
     protected $paginationTheme = 'bootstrap';
 
-    public $searchQuery = null;
+    protected $queryString = [
+        'page' => ['except' => 1],
+        'search' => ['except' => ''],
+    ];
+
+    public $search = null;
 
     public function render()
     {
-        $unitOfMeasurements = UnitOfMeasurement::when($this->searchQuery, function($query) {
-
+        $unitOfMeasurements = UnitOfMeasurement::when($this->search, function($query) {
+            $query->where('name', 'LIKE', '%' . $this->search . '%');
         })->paginate();
 
         return view('livewire.unit-of-measurements.index', compact('unitOfMeasurements'));
