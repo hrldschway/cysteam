@@ -47,11 +47,11 @@ use App\Http\Controllers\PurchaseRequestItemController;
 use App\Http\Controllers\ReportController;
 use App\Http\Controllers\SectionController;
 use App\Http\Controllers\ShelveController;
+use App\Http\Controllers\SizeController;
 use App\Http\Controllers\SupplierController;
 use App\Http\Controllers\SupplierItemController;
 use App\Http\Controllers\StockAdjustmentController;
 use App\Http\Controllers\TruckingController;
-use App\Http\Controllers\UnitOfMeasurementController;
 use App\Http\Controllers\WaybillController;
 use App\Http\Controllers\WarehouseController;
 use App\Http\Controllers\UserController;
@@ -142,28 +142,53 @@ Route::group(['middleware' => ['auth']], function () {
      * Routes for Item model.
      */
     Route::name('items.')->group(function () {
-        Route::get('items', [ItemController::class, 'index'])->middleware('can:viewAny,' . Item::class)->name('index');
-        Route::get('items/create', [ItemController::class, 'create'])->middleware('can:create,' . Item::class)->name('create');
-        Route::get('items/export', [ItemController::class, 'export'])->middleware('can:viewAny,' . Item::class)->name('export');
-        Route::get('items/import', [ItemController::class, 'importForm'])->middleware('can:viewAny,' . Item::class)->name('importForm');
-        Route::get('items/edit/{item}', [ItemController::class, 'edit'])->middleware('can:update,item')->name('edit');
-        Route::get('items/{item}', [ItemController::class, 'show'])->middleware('can:view,item')->name('show');
-        Route::get('items/{item}/label/attach', [ItemController::class, 'attachLabelForm'])->middleware('can:update,item')->name('attachLabelForm');
-        Route::get('items/{item}/supplier/attach', [ItemController::class, 'attachSupplierForm'])->middleware('can:update,item')->name('attachSupplierForm');
-        Route::get('items/{item}/manufacturer/attach', [ItemController::class, 'attachManufacturerForm'])->middleware('can:update,item')->name('attachManufacturerForm');
+        Route::get('items', [ItemController::class, 'index'])
+            ->middleware('can:viewAny,' . Item::class)->name('index');
+        Route::get('items/create', [ItemController::class, 'create'])
+            ->middleware('can:create,' . Item::class)->name('create');
+        Route::get('items/export', [ItemController::class, 'export'])
+            ->middleware('can:viewAny,' . Item::class)->name('export');
+        Route::get('items/import', [ItemController::class, 'importForm'])
+            ->middleware('can:viewAny,' . Item::class)->name('importForm');
+        Route::get('items/edit/{item}', [ItemController::class, 'edit'])
+            ->middleware('can:update,item')->name('edit');
+        Route::get('items/{item}', [ItemController::class, 'show'])
+            ->middleware('can:view,item')->name('show');
+        Route::get('items/{item}/label/attach', [ItemController::class, 'attachLabelForm'])
+            ->middleware('can:update,item')->name('attachLabelForm');
+        Route::get('items/{item}/supplier/attach', [ItemController::class, 'attachSupplierForm'])
+            ->middleware('can:update,item')->name('attachSupplierForm');
+        Route::get('items/{item}/manufacturer/attach', [ItemController::class, 'attachManufacturerForm'])
+            ->middleware('can:update,item')->name('attachManufacturerForm');
+        Route::get('items/{item}/sizes/attach', [ItemController::class, 'attachSizeForm'])
+            ->middleware('can:update,item')->name('attachSizeForm');
 
-        Route::post('items', [ItemController::class, 'store'])->middleware('can:create,' . Item::class)->name('store');
-        Route::post('items/import', [ItemController::class, 'import'])->middleware('can:create,' . Item::class)->name('import');
-        Route::post('items/{item}/label', [ItemController::class, 'attachLabelStore'])->middleware('can:update,item')->name('attachLabelStore');
-        Route::post('items/{item}/supplier', [ItemController::class, 'attachSupplierStore'])->middleware('can:update,item')->name('attachSupplierStore');
-        Route::post('items/{item}/manufacturer', [ItemController::class, 'attachManufacturerStore'])->middleware('can:update,item')->name('attachManufacturerStore');
+        Route::post('items', [ItemController::class, 'store'])
+            ->middleware('can:create,' . Item::class)->name('store');
+        Route::post('items/import', [ItemController::class, 'import'])
+            ->middleware('can:create,' . Item::class)->name('import');
+        Route::post('items/{item}/label', [ItemController::class, 'attachLabelStore'])
+            ->middleware('can:update,item')->name('attachLabelStore');
+        Route::post('items/{item}/supplier', [ItemController::class, 'attachSupplierStore'])
+            ->middleware('can:update,item')->name('attachSupplierStore');
+        Route::post('items/{item}/manufacturer', [ItemController::class, 'attachManufacturerStore'])
+            ->middleware('can:update,item')->name('attachManufacturerStore');
+        Route::post('items/{item}/size', [ItemController::class, 'attachSizeStore'])
+            ->middleware('can:update,item')->name('attachSizeStore');
 
-        Route::put('items/{item}', [ItemController::class, 'update'])->middleware('can:update,item')->name('update');
+        Route::put('items/{item}', [ItemController::class, 'update'])
+            ->middleware('can:update,item')->name('update');
 
-        Route::delete('items/{item}', [ItemController::class, 'destroy'])->middleware('can:forceDelete,item')->name('destroy');
-        Route::delete('items/{item}/label/{label}/detach', [ItemController::class, 'detachLabel'])->middleware('can:update,item')->name('detachLabel');
-        Route::delete('items/{item}/supplier/{supplier}/detach', [ItemController::class, 'detachSupplier'])->middleware('can:update,item')->name('detachSupplier');
-        Route::delete('items/{item}/manufacturer/{manufacturer}/detach', [ItemController::class, 'detachManufacturer'])->middleware('can:update,item')->name('detachManufacturer');
+        Route::delete('items/{item}', [ItemController::class, 'destroy'])
+            ->middleware('can:forceDelete,item')->name('destroy');
+        Route::delete('items/{item}/label/{label}/detach', [ItemController::class, 'detachLabel'])
+            ->middleware('can:update,item')->name('detachLabel');
+        Route::delete('items/{item}/supplier/{supplier}/detach', [ItemController::class, 'detachSupplier'])
+            ->middleware('can:update,item')->name('detachSupplier');
+        Route::delete('items/{item}/manufacturer/{manufacturer}/detach', [ItemController::class, 'detachManufacturer'])
+            ->middleware('can:update,item')->name('detachManufacturer');
+        Route::delete('items/{item}/size/{size}/detach', [ItemController::class, 'detachSize'])
+            ->middleware('can:update,item')->name('detachSize');
     });
 
     /**
@@ -344,17 +369,20 @@ Route::group(['middleware' => ['auth']], function () {
         Route::delete('customer-categories/{customerCategory}', [CustomerCategoryController::class, 'destroy'])->name('destroy');
     });
 
-    Route::name('unitOfMeasurements.')->group(function() {
-        Route::get('unit-of-measurements', [UnitOfMeasurementController::class, 'index'])->name('index');
-        Route::get('unit-of-measurements/create', [UnitOfMeasurementController::class, 'create'])->name('create');
-        Route::get('unit-of-measurements/edit/{unitOfMeasurement}', [UnitOfMeasurementController::class, 'edit'])->name('edit');
-        Route::get('unit-of-measurements/{unitOfMeasurement}', [UnitOfMeasurementController::class, 'show'])->name('show');
+    Route::name('sizes.')->group(function() {
+        Route::get('sizes', [SizeController::class, 'index'])->name('index');
+        Route::get('sizes/create', [SizeController::class, 'create'])->name('create');
+        Route::get('sizes/edit/{size}', [SizeController::class, 'edit'])->name('edit');
+        Route::get('sizes/{size}/attach-item', [SizeController::class, 'attachItemForm'])->name('attachItemForm');
+        Route::get('sizes/{size}', [SizeController::class, 'show'])->name('show');
 
-        Route::post('unit-of-measurements', [UnitOfMeasurementController::class, 'store'])->name('store');
+        Route::post('sizes', [SizeController::class, 'store'])->name('store');
+        Route::post('sizes/{size}/attach-item', [SizeController::class, 'attachItemStore'])->name('attachItemStore');
         
-        Route::put('unit-of-measurements/{unitOfMeasurement}', [UnitOfMeasurementController::class, 'update'])->name('update');
+        Route::put('sizes/{size}', [SizeController::class, 'update'])->name('update');
 
-        Route::delete('unit-of-measurements/{unitOfMeasurement}', [UnitOfMeasurementController::class, 'destroy'])->name('destroy');
+        Route::delete('sizes/{size}', [SizeController::class, 'destroy'])->name('destroy');
+        Route::delete('sizes/{size}/items/{item}', [SizeController::class, 'detachItem'])->name('detachItem');
     });
 
     Route::name('pricings.')->group(function() {
