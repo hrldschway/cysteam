@@ -11,9 +11,10 @@ use App\Models\Brand;
 use App\Models\Category;
 use App\Models\Item;
 use App\Models\Label;
-use App\Models\Section;
-use App\Models\Supplier;
 use App\Models\Manufacturer;
+use App\Models\Section;
+use App\Models\Size;
+use App\Models\Supplier;
 use App\Traits\AttachTrait;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
@@ -294,6 +295,29 @@ class ItemController extends Controller
         $this->detach($item, $manufacturer);
 
         return redirect()->route('items.show', compact('item'))->withStatus('Manufacturer was detached to the item!');
+    }
+
+    public function attachSizeForm(Item $item)
+    {
+        $sizes = Size::all('id', 'name');
+
+        return view('item.attach.size', compact('item', 'sizes'));
+    }
+
+    public function attachSizeStore(Request $request, Item $item)
+    {
+        $this->attach($request, $item, 'size', 'multiple');
+
+        return redirect()->route('items.show', compact('item'))
+            ->withStatus('The size was attached to the item.');
+    }
+
+    public function detachSize(Item $item, Size $size)
+    {
+        $this->detach($item, $size);
+
+        return redirect()->route('items.show', compact('item'))
+            ->withStatus('The size was detached to the item.');
     }
 
     /**
