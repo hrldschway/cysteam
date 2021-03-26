@@ -517,4 +517,9 @@ class Item extends Model
     {
         return $this->hasMany(PricingItem::class);
     }
+
+    public function sizes()
+    {
+        return $this->belongsToMany(Size::class)->withTimestamps();
+    }
 }
