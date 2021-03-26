@@ -16,16 +16,29 @@ class Index extends Component
 
     public $search;
 
+    public $filter;
+
     public $customerCategory = 'All';
+
+    public $municipality;
+
+    public function mount()
+    {
+        $this->municipalities = Customer::all('municipality');
+    }
 
     public function render()
     {
         $customerCategories = CustomerCategory::whereHas('customers')->get();
-
+        
         $customers = Customer::searchCustomers($this->search)
             ->when($this->customerCategory != 'All', function($query) {
                 $query->where('customer_category_id', $this->customerCategory);
-            })->orderByDesc('created_at')->paginate(15);
+            })
+            ->when($this->municipality, function($query) {
+                $query->where('municipality', $this->municipality);
+            })
+            ->orderByDesc('created_at')->paginate(15);
 
         return view('livewire.customer.index', compact('customers', 'customerCategories'));
     }
