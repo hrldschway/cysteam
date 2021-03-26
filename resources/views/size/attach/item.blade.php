@@ -18,5 +18,5 @@
 
 @section('content')
     <x-attach-form :items="$items" :parentModel="$size" :modelName="'Item'" :attachMode="'multiple'" 
-        :routeName="'sizes.attachItemStore'" :routeParameters="$item->id"/>
+        :routeName="'sizes.attachItemStore'" :routeParameters="$size->id"/>
 @endsection
