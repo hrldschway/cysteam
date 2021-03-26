@@ -47,15 +47,15 @@
                             @endforeach
                         </select>
                         <div class="input-group-append">
-                            <span class="input-group-text" type="submit">Category<i
+                            <span class="input-group-text" type="submit">Customer Category<i
                                     class="la la-filter"></i></span>
                         </div>
                     </div>
                 </div>
                 <div wire:ignore>
                     <div class="input-group">
-                        <select wire:model="municipality" name="municipality" id="municipalitty"
-                            class="form-control searchable-select" style="width: 250px">
+                        <select wire:model="municipality" name="municipality" id="municipalitty" 
+                        class="form-control" style="width: 250px">
                             <option>All</option>
                             @foreach($customers as $customer)
                             <option value="{{ $customer->municipality }}">{{ ucwords(mb_strtolower($customer->municipality)) }}</option>
@@ -201,11 +201,11 @@
 <script>
     $('#customerCategory').on('change', function (e) {
         @this.set('customerCategory', e.target.value);
-    });
+        });
 
     $('#municipality').on('change', function (e) {
         @this.set('municipality', e.target.value);
-    });
+        });
 
 </script>
 @endpush

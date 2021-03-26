@@ -20,7 +20,7 @@ class Index extends Component
 
     public $customerCategory = 'All';
 
-    public $municipality;
+    public $municipality = 'All';
 
     public function mount()
     {
@@ -35,7 +35,7 @@ class Index extends Component
             ->when($this->customerCategory != 'All', function($query) {
                 $query->where('customer_category_id', $this->customerCategory);
             })
-            ->when($this->municipality, function($query) {
+            ->when($this->municipality != 'All', function($query) {
                 $query->where('municipality', $this->municipality);
             })
             ->orderByDesc('created_at')->paginate(15);
