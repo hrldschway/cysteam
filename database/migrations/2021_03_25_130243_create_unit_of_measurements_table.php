@@ -16,6 +16,7 @@ class CreateUnitOfMeasurementsTable extends Migration
         Schema::create('unit_of_measurements', function (Blueprint $table) {
             $table->id();
             $table->string('name');
+            $table->string('abbreviation');
             $table->decimal('quantity');
             $table->timestamps();
         });
