@@ -50,7 +50,7 @@
                 {{-- POS --}}
 
                 {{-- Inventory --}}
-                <li class="menu-item menu-item-submenu @route(['subInventories.*', 'inventories.*', 'items.*', 'expiredInventories.*', 'agents.*', 'truckingItems.*', 'inventoryAdjustments.*', 'generalInventories.*', 'endingInventories.*',  'inventoryCountDiscrepancies.*', 'unitOfMeasurements.*']) menu-item-active menu-item-open @endroute"
+                <li class="menu-item menu-item-submenu @route(['subInventories.*', 'inventories.*', 'items.*', 'expiredInventories.*', 'agents.*', 'truckingItems.*', 'inventoryAdjustments.*', 'generalInventories.*', 'endingInventories.*',  'inventoryCountDiscrepancies.*', 'sizes.*']) menu-item-active menu-item-open @endroute"
                     aria-haspopup="true" data-menu-toggle="hover">
                     <a href="javascript:;" class="menu-link menu-toggle">
                         <span class="menu-text">Inventory</span>
@@ -153,14 +153,14 @@
                                 </a>
                             </li>
 
-                            <li class="menu-item menu-item-submenu @route('unitOfMeasurements.*') menu-item-active @endroute"
+                            <li class="menu-item menu-item-submenu @route('sizes.*') menu-item-active @endroute"
                                 aria-haspopup="true" data-menu-toggle="hover">
-                                <a href="{{ route('unitOfMeasurements.index') }}"
+                                <a href="{{ route('sizes.index') }}"
                                     class="menu-link menu-toggle">
                                     <i class="menu-bullet menu-bullet-line">
                                         <span></span>
                                     </i>
-                                    <span class="menu-text">Unit Of Measurements</span>
+                                    <span class="menu-text">Sizes</span>
                                 </a>
                             </li>
                         </ul>
