@@ -41,29 +41,31 @@
                     <div class="input-group">
                         <select wire:model="customerCategory" name="customerCategory" id="customerCategory"
                             class="form-control searchable-select" style="width: 250px">
-                            <option>All</option>
+                            <option value="All">All</option>
                             @foreach($customerCategories as $customerCategory)
-                            <option value="{{ $customerCategory->id }}">{{ $customerCategory->category }}</option>
+                                <option value="{{ $customerCategory->id }}">{{ $customerCategory->category }}</option>
                             @endforeach
                         </select>
                         <div class="input-group-append">
-                            <span class="input-group-text" type="submit">Customer Category<i
-                                    class="la la-filter"></i></span>
+                            <span class="input-group-text" type="submit">Customer Category
+                                <i class="la la-filter"></i>
+                            </span>
                         </div>
                     </div>
                 </div>
                 <div wire:ignore>
                     <div class="input-group">
-                        <select wire:model="municipality" name="municipality" id="municipalitty" 
-                        class="form-control" style="width: 250px">
+                        <select wire:model.lazy="selectedMunicipality" name="municipality" id="selectedMunicipality" 
+                        class="form-control searchable-select" style="width: 250px">
                             <option>All</option>
-                            @foreach($customers as $customer)
-                            <option value="{{ $customer->municipality }}">{{ ucwords(mb_strtolower($customer->municipality)) }}</option>
+                            @foreach($customerMunicipalities as $customer)
+                                <option value="{{ $customer->municipality }}">{{ ucwords(mb_strtolower($customer->municipality)) }}</option>
                             @endforeach
                         </select>
                         <div class="input-group-append">
-                            <span class="input-group-text" type="submit">City/Municipality<i
-                                    class="la la-filter"></i></span>
+                            <span class="input-group-text" type="submit">
+                                City/Municipality<i class="la la-filter"></i>
+                            </span>
                         </div>
                     </div>
                 </div>
@@ -185,9 +187,9 @@
                         @endif
 
                         @if(method_exists($customers, 'links'))
-                        <div class="d-flex justify-content-center">
-                            {{ $customers->links() }}
-                        </div>
+                            <div class="d-flex justify-content-center">
+                                {{ $customers->links() }}
+                            </div>
                         @endif
                     </div>
                 </div>
@@ -202,10 +204,5 @@
     $('#customerCategory').on('change', function (e) {
         @this.set('customerCategory', e.target.value);
         });
-
-    $('#municipality').on('change', function (e) {
-        @this.set('municipality', e.target.value);
-        });
-
 </script>
 @endpush
