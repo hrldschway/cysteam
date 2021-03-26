@@ -19,11 +19,16 @@ class Index extends Component
 
     public $search = null;
 
+    public function updatedSearch()
+    {
+        $this->reset('page');
+    }
+
     public function render()
     {
         $sizes = Size::when($this->search, function($query) {
             $query->where('name', 'LIKE', '%' . $this->search . '%');
-        })->paginate();
+        })->paginate(1);
         
         return view('livewire.sizes.index', compact('sizes'));
     }
