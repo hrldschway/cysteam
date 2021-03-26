@@ -28,7 +28,7 @@ class Index extends Component
     {
         $sizes = Size::when($this->search, function($query) {
             $query->where('name', 'LIKE', '%' . $this->search . '%');
-        })->paginate(1);
+        })->paginate();
         
         return view('livewire.sizes.index', compact('sizes'));
     }
