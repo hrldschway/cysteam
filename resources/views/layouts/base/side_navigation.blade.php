@@ -150,91 +150,6 @@
                         </i>
                         <span class="menu-text">Inventory Count Discrepancies</span>
                     </a>
-                    <div class="menu-submenu ">
-                        <i class="menu-arrow"></i>
-                        <ul class="menu-subnav">
-                            <li class="menu-item menu-item-submenu @route('reports.salesByItem') menu-item-active @endroute"
-                                aria-haspopup="true" data-menu-toggle="hover">
-                                <a href="{{ route('reports.salesByItem') }}" class="menu-link menu-toggle">
-                                    <i class="menu-bullet menu-bullet-line">
-                                        <span></span>
-                                    </i>
-                                    <span class="menu-text">Sales By Item</span>
-                                </a>
-                            </li>
-                        </ul>
-                        <ul class="menu-subnav">
-                            {{-- Receipt --}}
-                            <li class="menu-item menu-item-submenu @route('pos.*') menu-item-active @endroute"
-                                aria-haspopup="true" data-menu-toggle="hover">
-                                <a href="{{ route('reports.receipts') }}" class="menu-link menu-toggle">
-                                    <i class="menu-bullet menu-bullet-line">
-                                        <span></span>
-                                    </i>
-                                    <span class="menu-text">Receipts</span>
-                                </a>
-                            </li>
-                            {{-- Receipt --}}
-                        </ul>
-                        <ul class="menu-subnav">
-                            <li class="menu-item menu-item-submenu @route('reports.salesByEmployee') menu-item-active @endroute"
-                                aria-haspopup="true" data-menu-toggle="hover">
-                                <a href="{{ route('reports.salesByEmployee') }}" class="menu-link menu-toggle">
-                                    <i class="menu-bullet menu-bullet-line">
-                                        <span></span>
-                                    </i>
-                                    <span class="menu-text">Sales By Employee</span>
-                                </a>
-                            </li>
-                        </ul>
-                        <ul class="menu-subnav">
-                            <li class="menu-item menu-item-submenu @route('reports.discounts') menu-item-active @endroute"
-                                aria-haspopup="true" data-menu-toggle="hover">
-                                <a href="{{ route('reports.discounts') }}" class="menu-link menu-toggle">
-                                    <i class="menu-bullet menu-bullet-line">
-                                        <span></span>
-                                    </i>
-                                    <span class="menu-text">Discounts</span>
-                                </a>
-                            </li>
-                            <li class="menu-item menu-item-submenu @route('reports.taxes') menu-item-active @endroute"
-                                aria-haspopup="true" data-menu-toggle="hover">
-                                <a href="{{ route('reports.taxes') }}" class="menu-link menu-toggle">
-                                    <i class="menu-bullet menu-bullet-line">
-                                        <span></span>
-                                    </i>
-                                    <span class="menu-text">Taxes</span>
-                                </a>
-                            </li>
-                            <li class="menu-item menu-item-submenu @route('reports.expenses') menu-item-active @endroute"
-                                aria-haspopup="true" data-menu-toggle="hover">
-                                <a href="{{ route('reports.expenses') }}" class="menu-link menu-toggle">
-                                    <i class="menu-bullet menu-bullet-line">
-                                        <span></span>
-                                    </i>
-                                    <span class="menu-text">Expenses</span>
-                                </a>
-                            </li>
-                            <li class="menu-item menu-item-submenu @route('reports.refunds') menu-item-active @endroute"
-                                aria-haspopup="true" data-menu-toggle="hover">
-                                <a href="{{ route('reports.refunds') }}" class="menu-link menu-toggle">
-                                    <i class="menu-bullet menu-bullet-line">
-                                        <span></span>
-                                    </i>
-                                    <span class="menu-text">Refunds</span>
-                                </a>
-                            </li>
-                            <li class="menu-item menu-item-submenu @route('reports.badOrders') menu-item-active @endroute"
-                                aria-haspopup="true" data-menu-toggle="hover">
-                                <a href="{{ route('reports.badOrders') }}" class="menu-link menu-toggle">
-                                    <i class="menu-bullet menu-bullet-line">
-                                        <span></span>
-                                    </i>
-                                    <span class="menu-text">Bad Orders</span>
-                                </a>
-                            </li>
-                        </ul>
-                    </div>
                 </li>
             </ul>
         </div>
@@ -434,6 +349,15 @@
                                 <span></span>
                             </i>
                             <span class="menu-text">Refunds</span>
+                        </a>
+                    </li>
+                    <li class="menu-item menu-item-submenu @route('reports.badOrders') menu-item-active @endroute"
+                        aria-haspopup="true" data-menu-toggle="hover">
+                        <a href="{{ route('reports.badOrders') }}" class="menu-link menu-toggle">
+                            <i class="menu-bullet menu-bullet-line">
+                                <span></span>
+                            </i>
+                            <span class="menu-text">Bad Orders</span>
                         </a>
                     </li>
                 </ul>
