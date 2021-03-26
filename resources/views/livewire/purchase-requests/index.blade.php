@@ -131,7 +131,7 @@
                                                     <i class="la la-eye"></i>
                                                 </a>
 
-                                                @if($selectedState != App\Enums\PurchaseRequestState::APPROVED())
+                                                @if($purchaseRequest->state != App\Enums\PurchaseRequestState::APPROVED())
                                                     <a href="{{ route('purchaseRequests.edit', $purchaseRequest->id) }}"
                                                         class="btn btn-sm btn-clean btn-icon">
                                                         <i class="la la-edit"></i>

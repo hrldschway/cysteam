@@ -26,6 +26,38 @@
     </div>
 </div>
 
+{{-- Brand --}}
+<div class="form-group row">
+    <label for="customer_category_id" class="col-md-4 col-form-label text-md-right">Customer Category:</label>
+
+    <div class="col-md-6 d-inline">
+        <select name="customer_category_id" class="form-control searchable-select @error('customer_category_id') is-invalid @enderror" id="customer_category_id">
+            <option val=""></option>
+            @foreach ($customerCategories as $customerCategory)
+                <option value="{{ $customerCategory->id }}" 
+                    @if((isset($customer) && $customer->customer_category_id == $customerCategory->id)
+                    || (request()->customerCategoryId && request()->customerCategoryId == $customerCategory->id))
+                    selected="selected"
+                    @endif>
+                    {{ ucwords($customerCategory->category) }}
+                </option>
+            @endforeach
+        </select>
+
+        @error('customer_category_id')
+            <span class="invalid-feedback" role="alert">
+                <strong>{{ $message }}</strong>
+            </span>
+        @enderror
+    </div>
+
+    <a href="{{ route('customerCategories.create', ['from' => url()->current(), 
+    'customerCategoryId' => isset($customer) && $customer->customer_category_id ? $customer->customer_category_id : request()->customerCategoryId]) }}" class="btn-sm btn-light font-weight-bolder">
+        <i class="icon-xl la la-plus"></i>
+    </a>
+</div>
+{{-- Brand --}}
+
 <div class="form-group row">
     <label for="details" class="col-md-4 col-form-label text-md-right">Company Details:</label>
 
@@ -41,18 +73,24 @@
 </div>
 
 <div class="form-group row">
-    <label for="address" class="col-md-4 col-form-label text-md-right">Address:</label>
+    <label for="street" class="col-md-4 col-form-label text-md-right">Street:</label>
 
     <div class="col-md-6">
-        <input id="address" type="text" class="form-control @error('address') is-invalid @enderror" name="address" value="{{ old('address', $customer->address ?? null) }}"  placeholder="Company Address (OPTIONAL)" autofocus>
+        <input id="street" type="text" class="form-control @error('street') is-invalid @enderror" name="street" value="{{ old('street', $customer->street ?? null) }}"  placeholder="Street" autofocus>
 
-        @error('address')
+        @error('street')
             <span class="invalid-feedback" role="alert">
                 <strong>{{ $message }}</strong>
             </span>
          @enderror
     </div>
 </div>
+
+@if ($customer != null)
+    @livewire('customer.address.form', ['customerId' => $customer->id], key($user->id))
+@else
+    @livewire('customer.address.form', key($user->id))
+@endif
 
 <div class="form-group row">
     <label for="contact_number" class="col-md-4 col-form-label text-md-right">Contact No:</label>

@@ -4,6 +4,7 @@ namespace App\Traits;
 
 use App\Enums\CartItemState;
 use App\Enums\GeneralInventoryType;
+use App\Models\BadOrder;
 use App\Models\Refund;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
@@ -29,11 +30,15 @@ trait ItemAdjustmentTrait {
 
         $totalReturnItemQuantity = $request->adjust_quantity;
         $refundAmount = 0;
+        $badOrderAmount = 0;
 
         foreach($inventories as $index => $inventory) {
             if($inventory->pivot->quantity >= $totalReturnItemQuantity) {
-                $inventory->quantity += $totalReturnItemQuantity;
+                if ($request->state != 'Bad Order') {
+                    $inventory->quantity += $totalReturnItemQuantity;
+                }
                 $refundAmount += (($totalReturnItemQuantity * $inventory->item->price) - $cartItem->discount);
+                $badOrderAmount += (($totalReturnItemQuantity * $inventory->item->price) - $cartItem->discount);
 
                 if($inventory->pivot->quantity - $totalReturnItemQuantity > 0) {
                     $pivotQuantity = $inventory->pivot->quantity - $totalReturnItemQuantity;
@@ -48,6 +53,14 @@ trait ItemAdjustmentTrait {
                         $refund->amount = $refundAmount;
                         $refund->save();
                     }
+
+                    if($request->state == 'Bad Order') {
+                        $badOrder = new BadOrder();
+                        $badOrder->cart_item_id = $cartItem->id;
+                        $badOrder->quantity = $totalReturnItemQuantity;
+                        $badOrder->amount = $badOrderAmount;
+                        $badOrder->save();
+                    }
                 } else {
                     $cartItem->quantity = 0;
                     $cartItem->save();
@@ -60,6 +73,14 @@ trait ItemAdjustmentTrait {
                         $refund->amount = $refundAmount;
                         $refund->save();
                     }
+
+                    if($request->state == 'Bad Order') {
+                        $badOrder = new BadOrder();
+                        $badOrder->cart_item_id = $cartItem->id;
+                        $badOrder->quantity = $totalReturnItemQuantity;
+                        $badOrder->amount = $badOrderAmount;
+                        $badOrder->save();
+                    }
                 }
                 $inventory->save();
 
@@ -69,15 +90,20 @@ trait ItemAdjustmentTrait {
             if($totalReturnItemQuantity > $inventory->pivot->quantity) {
                 $totalReturnItemQuantity -= $inventory->pivot->quantity;
                 if($index === 0) {
-                    $inventory->quantity += $inventory->pivot->quantity;
+                    if ($request->state != 'Bad Order') {
+                        $inventory->quantity += $inventory->pivot->quantity;
+                    }
                     $cartItem->inventories()->detach($inventory->id);
                 } else {
-                    $inventory->quantity += $totalReturnItemQuantity;
+                    if ($request->state != 'Bad Order') {
+                        $inventory->quantity += $totalReturnItemQuantity;
+                    }
                     $cartItem->inventories()->detach($inventory->id);
                 }
                 $inventory->save();
 
                 $refundAmount += (($totalReturnItemQuantity * $inventory->item->price) - $cartItem->discount);
+                $badOrderAmount += (($totalReturnItemQuantity * $inventory->item->price) - $cartItem->discount);
                     
                 if($request->state == 'Refund') {
                     $refund = new Refund();
@@ -85,6 +111,14 @@ trait ItemAdjustmentTrait {
                     $refund->quantity = $cartItem->quantity;
                     $refund->amount = $refundAmount;
                     $refund->save();
+                }
+
+                if($request->state == 'Bad Order') {
+                    $badOrder = new BadOrder();
+                    $badOrder->cart_item_id = $cartItem->id;
+                    $badOrder->quantity = $totalReturnItemQuantity;
+                    $badOrder->amount = $badOrderAmount;
+                    $badOrder->save();
                 }
             }
         }

@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Enums\CartState;
 use App\Models\User;
 use App\Enums\CartPaymentType;
+use App\Models\BadOrder;
 use App\Models\Cart;
 use App\Models\CartItem;
 use App\Models\Expense;
@@ -366,5 +367,34 @@ class ReportController extends Controller
                          'searchQuery' => $request->searchQuery]);
 
         return view('reports.refunds', compact('refunds', 'filter'));
+    }
+
+    public function badOrders(Request $request)
+    {
+        $filter = $request->filter;
+
+        $badOrders = BadOrder::where(function ($query) use ($request) {
+                                $query->whereHas('cartItem', function ($query) use ($request) {
+                                            $query->where('quantity', $request->searchQuery)
+                                                ->orWhereHas('cart', function ($query) use ($request) {
+                                                    $query->where('reference_number', $request->searchQuery)
+                                                            ->orWhereHas('customer', function ($query) use ($request) {
+                                                                $query->where('personnel_name', 'LIKE', '%' . $request->searchQuery . '%')
+                                                                        ->orWhere('company', 'LIKE', '%' . $request->searchQuery . '%');
+                                                            });
+                                                })->orWhereHas('item', function ($query) use ($request) {
+                                                    $query->where('name', 'LIKE', '%' . $request->searchQuery . '%');
+                                                });
+                                            });
+                                        })->when($request->id, function($query) {
+                                                $query->where('id', request()->id);
+                                            })->filterByDate($filter)->orderByDesc('created_at')->paginate(15);
+
+        $badOrders->appends(['filter' => $request->filter,
+                         'start' => $request->start,
+                         'end' => $request->end, 
+                         'searchQuery' => $request->searchQuery]);
+
+        return view('reports.bad_order', compact('badOrders', 'filter'));
     }
 }

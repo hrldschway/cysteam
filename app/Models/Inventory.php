@@ -27,12 +27,19 @@ class Inventory extends Model
     ];
 
     protected $appends = [
-        'brand'
+        'brand',
+        'amount',
+        'total_value'
     ];
 
     public function getBrandAttribute()
     {
         return $this->item->brand;
+    }
+
+    public function getAmountAttribute()
+    {
+        return $this->quantity * $this->purchase_price;
     }
 
     public function getQuantityAttribute($value)
@@ -73,7 +80,7 @@ class Inventory extends Model
 
     public function scopeInventoriesGroupByItem($query, $searchQuery)
     {
-        return $query->select('item_id')->selectRaw('sum(quantity) as quantity')
+        return $query->select('item_id')->selectRaw('sum(quantity) as quantity, sum(purchase_price * quantity) as total')
             ->where(function ($query) use ($searchQuery) {
                 $query->whereQuantity($searchQuery)
                     ->orWhereHas('item', function ($query) use ($searchQuery) {

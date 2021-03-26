@@ -21,14 +21,23 @@ class Customer extends Model
     protected $fillable = [
         'personnel_name',
         'company',
+        'customer_category_id',
         'details',
-        'address',
+        'street',
+        'region',
+        'province',
+        'municipality',
+        'barangay',
         'contact_number',
         'email',
         'tin',
         'mode_of_payment',
         'credit_limit',
         'sub_inventory_id'
+    ];
+
+    protected $attributes = [
+        'credit_limit' => 0,
     ];
 
     /**
@@ -203,7 +212,11 @@ class Customer extends Model
             $query->where('personnel_name', 'LIKE', '%' . $searchQuery . '%')
                 ->orWhere('company', 'LIKE', '%' . $searchQuery . '%')
                 ->orWhere('details', 'LIKE', '%' . $searchQuery . '%')
-                ->orWhere('address', 'LIKE', '%' . $searchQuery . '%')
+                ->orWhere('street', 'LIKE', '%' . $searchQuery . '%')
+                ->orWhere('region', 'LIKE', '%' . $searchQuery . '%')
+                ->orWhere('province', 'LIKE', '%' . $searchQuery . '%')
+                ->orWhere('municipality', 'LIKE', '%' . $searchQuery . '%')
+                ->orWhere('barangay', 'LIKE', '%' . $searchQuery . '%')
                 ->orWhere('contact_number', $searchQuery)
                 ->orWhere('email', $searchQuery);
         });
@@ -284,6 +297,11 @@ class Customer extends Model
         return $this->hasMany(Booking::class);
     }
 
+    public function customerCategory()
+    {
+        return $this->belongsTo(CustomerCategory::class);
+    }
+    
     public function pricing()
     {
         return $this->belongsTo(Pricing::class);

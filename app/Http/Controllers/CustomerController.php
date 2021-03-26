@@ -14,6 +14,7 @@ use App\Models\SubInventory;
 use App\Traits\AttachTrait;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
+use App\Models\CustomerCategory;
 use Illuminate\Support\Carbon;
 
 class CustomerController extends Controller
@@ -28,7 +29,7 @@ class CustomerController extends Controller
      */
     public function index(Request $request)
     {
-        $customers = Customer::searchCustomers($request->get('searchCustomer'))->orderByDesc('created_at')->paginate(15);
+        $customers = Customer::searchCustomers($request->get('searchCustomer'));
 
         $totalCustomerCounts = Customer::all()->count();
 
@@ -40,7 +41,7 @@ class CustomerController extends Controller
             $query->whereDate('created_at', '>=', Carbon::today()->subDays(30));
         })->count();
 
-        $customers->appends(['searchCustomer' => $request->get('searchCustomer')]);
+        // $customers->appends(['searchCustomer' => $request->get('searchCustomer')]);
 
         return view('customer.index', compact('customers', 'totalCustomerCounts', 'totalCustomerIndebted', 'totalCustomerTransactions'));
     }
@@ -58,7 +59,11 @@ class CustomerController extends Controller
 
         $subInventories = SubInventory::whereDoesntHave('customer')->get();
 
-        return view('customer.create', compact('modes', 'subInventories'))->withFrom($request->session()->get('from'));
+        $customerCategories = CustomerCategory::all('id', 'category');
+
+        $customer = null;
+
+        return view('customer.create', compact('modes', 'customerCategories', 'subInventories', 'customer'))->withFrom($request->session()->get('from'));
     }
 
     /**
@@ -72,6 +77,10 @@ class CustomerController extends Controller
         $from = $request->session()->get('from');
 
         $customer = new Customer($request->validated());
+
+        $customer->credit_limit 
+            ? $customer->credit_limit = $request->credit_limit 
+            : $customer->credit_limit = $request->credit_limit = 0;
 
         $customer->save();
 
@@ -105,11 +114,13 @@ class CustomerController extends Controller
      */
     public function edit(Customer $customer)
     {
+        $customerCategories = CustomerCategory::all();
+
         $modes = ModeOfPayment::getValues();
 
         $subInventories = SubInventory::all();
 
-        return view('customer.edit', compact('customer', 'modes', 'subInventories'));
+        return view('customer.edit', compact('customer', 'modes', 'subInventories', 'customerCategories'));
     }
 
     /**
