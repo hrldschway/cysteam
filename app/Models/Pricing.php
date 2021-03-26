@@ -11,7 +11,8 @@ class Pricing extends Model
 
     protected $fillable = [
         'name',
-        'description'
+        'description',
+        'discount_rate'
     ];
 
     public function customers()

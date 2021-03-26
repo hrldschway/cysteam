@@ -61,7 +61,9 @@ class CustomerController extends Controller
 
         $customerCategories = CustomerCategory::all('id', 'category');
 
-        return view('customer.create', compact('modes', 'customerCategories', 'subInventories'))->withFrom($request->session()->get('from'));
+        $customer = null;
+
+        return view('customer.create', compact('modes', 'customerCategories', 'subInventories', 'customer'))->withFrom($request->session()->get('from'));
     }
 
     /**
@@ -75,6 +77,10 @@ class CustomerController extends Controller
         $from = $request->session()->get('from');
 
         $customer = new Customer($request->validated());
+
+        $customer->credit_limit 
+            ? $customer->credit_limit = $request->credit_limit 
+            : $customer->credit_limit = $request->credit_limit = 0;
 
         $customer->save();
 
