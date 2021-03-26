@@ -15,6 +15,7 @@ class UnitOfMeasurementRequest extends FormRequest
     {
         return [
             'name' => ['required'],
+            'abbreviation' => ['required'],
             'quantity' => ['required', 'integer', 'min:0'],
         ];
     }
