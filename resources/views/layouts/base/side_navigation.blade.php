@@ -333,15 +333,6 @@
                             <span class="menu-text">Discounts</span>
                         </a>
                     </li>
-                    <li class="menu-item menu-item-submenu @route('reports.expenses') menu-item-active @endroute"
-                        aria-haspopup="true" data-menu-toggle="hover">
-                        <a href="{{ route('reports.expenses') }}" class="menu-link menu-toggle">
-                            <i class="menu-bullet menu-bullet-line">
-                                <span></span>
-                            </i>
-                            <span class="menu-text">Expenses</span>
-                        </a>
-                    </li>
                     <li class="menu-item menu-item-submenu @route('reports.taxes') menu-item-active @endroute"
                         aria-haspopup="true" data-menu-toggle="hover">
                         <a href="{{ route('reports.taxes') }}" class="menu-link menu-toggle">
@@ -358,6 +349,15 @@
                                 <span></span>
                             </i>
                             <span class="menu-text">Refunds</span>
+                        </a>
+                    </li>
+                    <li class="menu-item menu-item-submenu @route('reports.badOrders') menu-item-active @endroute"
+                        aria-haspopup="true" data-menu-toggle="hover">
+                        <a href="{{ route('reports.badOrders') }}" class="menu-link menu-toggle">
+                            <i class="menu-bullet menu-bullet-line">
+                                <span></span>
+                            </i>
+                            <span class="menu-text">Bad Orders</span>
                         </a>
                     </li>
                 </ul>
