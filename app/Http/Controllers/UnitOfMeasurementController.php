@@ -3,7 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\UnitOfMeasurement;
-use App\Enums\UnitOfMeasurement as UnitOfMeasurementEnum;
+use App\Http\Requests\UnitOfMeasurementRequest;
 use Illuminate\Http\Request;
 
 class UnitOfMeasurementController extends Controller
@@ -15,9 +15,7 @@ class UnitOfMeasurementController extends Controller
 
     public function create()
     {
-        $unitOfMeasurements = UnitOfMeasurementEnum::getValues();
-
-        return view('unitOfMeasurement.create', $unitOfMeasurements);
+        return view('unitOfMeasurement.create');
     }
 
     public function store(UnitOfMeasurementRequest $request)
@@ -35,9 +33,7 @@ class UnitOfMeasurementController extends Controller
 
     public function edit(UnitOfMeasurement $unitOfMeasurement)
     {
-        $unitOfMeasurements = UnitOfMeasurementEnum::getValues();
-
-        return view('unitOfMeasurement.edit', compact('unitOfMeasurement', 'unitOfMeasurements'));
+        return view('unitOfMeasurement.edit', compact('unitOfMeasurement'));
     }
 
     public function update(UnitOfMeasurementRequest $request, UnitOfMeasurement $unitOfMeasurement)
