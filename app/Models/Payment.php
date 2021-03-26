@@ -18,7 +18,7 @@ class Payment extends Model
         'business_style',
         'payment_for',
         'is_full',
-        'is_payment',
+        'payment_type',
         'bank',
         'check_number',
         'date'

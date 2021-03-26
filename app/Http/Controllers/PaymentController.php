@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Enums\CartPaymentType;
+use App\Enums\PaymentType;
 use App\Http\Requests\CollectionRequest;
 use App\Http\Requests\PaymentRequest;
 use App\Models\Cart;
@@ -22,7 +23,9 @@ class PaymentController extends Controller
      */
     public function create(Collection $collection)
     {
-        return view('payment.create', compact('collection'));
+        $paymentTypes = PaymentType::getValues();
+
+        return view('payment.create', compact('collection', 'paymentTypes'));
     }
 
     /**
