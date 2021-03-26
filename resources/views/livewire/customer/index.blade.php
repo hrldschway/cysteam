@@ -56,7 +56,7 @@
                 <div wire:ignore>
                     <div class="input-group">
                         <select wire:model.lazy="selectedMunicipality" name="municipality" id="selectedMunicipality" 
-                        class="form-control searchable-select" style="width: 250px">
+                        class="form-control" style="width: 250px">
                             <option>All</option>
                             @foreach($customerMunicipalities as $customer)
                                 <option value="{{ $customer->municipality }}">{{ ucwords(mb_strtolower($customer->municipality)) }}</option>
