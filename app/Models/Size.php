@@ -1,0 +1,28 @@
+<?php
+
+namespace App\Models;
+
+use AttributeAccessor;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+
+class Size extends Model
+{
+    use HasFactory;
+
+    protected $fillable = [
+        'name',
+        'unit_of_measurement',
+        'quantity'
+    ];
+
+    public function getQuantityAttribute($value)
+    {
+        return AttributeAccessor::format_quantity($value);
+    }
+
+    public function items()
+    {
+        return $this->belongsToMany(Item::class)->withTimestamps();
+    }
+}
