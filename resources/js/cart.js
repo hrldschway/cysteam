@@ -38,6 +38,10 @@ $(function () {
         }
     });
 
+    $(document).on('change', '.jquery-add-size-qty', function () {
+        addToCartBySize($(this), $(this).data('item-id'), $(this).val(), $(this).find('option:selected').data('quantity'), $(this).parents('.item-wrapper').find('.item-quantity').text());
+    });
+
     // AJAX
     $.ajaxSetup({
         headers: {
@@ -87,8 +91,6 @@ $(function () {
         }, 1000);
 
     });
-
-    
 
     $(document).on('keyup', '.jquery-discount', function () {
         setTimeout(function(){
@@ -270,14 +272,15 @@ function addCutomer(attach)
         },
         success:function(data) {
             if(data.action == 'attach') {
-                $('.jquery-add-to-cart').show();
+                $('.jquery-add-qty').show();
             } else {
-                $('.jquery-add-to-cart').hide();
+                $('.jquery-add-qty').hide();
             }
 
             toastr.success(data.message);
         },
         error: function (error) {
+            console.log(data);
             toastr.remove();
             toastr.error("Something went wrong. Please try again.");
         },
@@ -378,3 +381,60 @@ function deliveryCharge() {
     });
 }
 
+function addToCartBySize(__this, item_id, size_id, size_quantity, item_quantity)
+{
+    if ($('.jquery-cart-id').val().length <= 0) {
+        Swal.fire(
+            "",
+            "Something went wrong. Please try again or contact your system administrator",
+            "error")
+        .then(() => {
+            __this.prop('selectedIndex',0);
+          });
+        return;
+    }
+
+    if (size_quantity > item_quantity) {
+        Swal.fire(
+            "",
+            "Item's quantity is not enough.",
+            "warning")
+        .then(() => {
+            __this.prop('selectedIndex',0);
+          });
+        
+        return;
+    }
+
+    if ($('.jquery-select2-customer').val().length <= 0) {
+        Swal.fire(
+            "",
+            "Please select customer.",
+            "warning")
+        .then(() => {
+            __this.prop('selectedIndex',0);
+          });
+          
+        return;
+    }
+
+    $.ajax({
+        url: '/cart/' + $('.jquery-cart-id').val() + '/item/' + item_id + '/size/' + size_id,
+        type: 'POST',
+        data: {},
+        success:function(html) {
+            $('.basket-wrapper').html(html);
+            
+            $('.jquery-select2-customer').select2({
+                placeholder: 'Select a customer',
+                allowClear: true
+            });
+
+            __this.prop('selectedIndex',0);
+        },
+        error: function (error) {
+            toastr.remove();
+            toastr.error("Something went wrong. Please make sure your discount value is valid");
+        },
+    });
+}
