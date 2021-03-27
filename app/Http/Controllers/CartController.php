@@ -20,6 +20,7 @@ use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Facades\DB;
+use App\Models\Size;
 
 class CartController extends Controller
 {
@@ -169,6 +170,33 @@ class CartController extends Controller
                 $productAvailable = true;
                 $cartItem->save();
             }
+        }
+
+        $request->cart_id = $cart->id;
+
+        $cart = $this->basket($request);
+
+        return view('cart.basket', compact('cart', 'item', 'productAvailable'));
+    }
+
+    public function addToCartBySize(Request $request, Cart $cart, Item $item, Size $size)
+    {
+        $cartItem = CartItem::where('cart_id', $cart->id)->where('item_id', $item->id)->first();
+
+        $productAvailable = false;
+
+        if (!$cartItem) {
+            $cartItem = new CartItem;
+            $cartItem->cart()->associate($cart)->item()->associate($item);
+            $cartItem->price = $item->price;
+        }
+
+        if ($item->inventories->sum('quantity') > $size->quantity) {
+            $cartItem->quantity += $size->quantity;
+            $productAvailable = true;
+            $cartItem->save();
+
+            $cartItem->sizes()->attach($size);
         }
 
         $request->cart_id = $cart->id;
