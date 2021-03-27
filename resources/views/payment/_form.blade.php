@@ -60,18 +60,15 @@
 
 {{-- Payment Type --}}
 <div class="form-group row">
-    <label for="is_payment" class="col-md-4 col-form-label text-md-right">Payment Type:</label>
+    <label for="payment_type" class="col-md-4 col-form-label text-md-right">Payment Type:</label>
     <div class="col-md-6 radio-inline">
-        <label class="radio">
-            <input type="radio" class="form-check-input" id="is_payment" name="is_payment" value="0" @if(old('is_payment' == 0 ? 'checked' : 1)) checked @endif/>
-            <span></span>
-            Cash
-        </label>
-        <label class="radio">
-            <input type="radio" class="form-check-input" id="is_payment" name="is_payment" value="1" @if(old('is_payment' == 1 ? 'checked' : 0)) checked @endif/>
-            <span></span>
-            Check
-        </label>
+        @foreach ($paymentTypes as $paymentType)
+            <label class="radio">
+                <input type="radio" class="form-check-input" id="payment_type" name="payment_type" value="{{ $paymentType }}"/>
+                <span></span>
+                {{ $paymentType }}
+            </label>
+        @endforeach
     </div>
 </div>
 {{-- Payment Type --}}

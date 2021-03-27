@@ -4,14 +4,20 @@
 
 @section('breadcrumb-items')
     <li class="breadcrumb-item">
-        <a href="{{ route('collections.index') }}" class="text-muted">Collections</a>
+        <a href="{{ route('collections.index') }}" class="text-primary">Collections</a>
     </li>
     <li class="breadcrumb-item">
-        <a class="text-primary">Transactions</a>
+        <a class="text-muted">Transactions</a>
     </li>
 @endsection
 
 @section('content')
+
+<div class="card-toolbar text-right font-weight-bolder m-2 offset-md-4 d-flex justify-content-end">
+    <a href="{{ route('medias.show', ['customers', $customer->id]) }}" class="btn btn-white font-weight-bolder no-printme m-1">
+        View Documents
+    </a>
+</div>
 
 <div class="card card-custom mb-10">
     

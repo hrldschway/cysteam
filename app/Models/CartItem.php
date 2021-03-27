@@ -169,4 +169,9 @@ class CartItem extends Model
     {
         return $this->hasMany(Refund::class);
     }
+
+    public function badOrders()
+    {
+        return $this->hasMany(BadOrder::class);
+    }
 }

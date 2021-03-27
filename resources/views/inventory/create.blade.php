@@ -4,17 +4,17 @@
 
 @section('breadcrumb-items')
     <li class="breadcrumb-item">
-        <a href="{{ route('inventories.index') }}" class="text-muted">Inventories</a>
+        <a href="{{ route('inventories.index') }}" class="text-primary">Inventories</a>
     </li>
     @if(App\Models\Item::whereId(request()->itemId)->exists())
         <li class="breadcrumb-item">
-            <a href="{{ route('inventories.item', request()->itemId) }}" class="text-muted">
+            <a href="{{ route('inventories.item', request()->itemId) }}" class="text-primary">
                 {{ App\Models\Item::find(request()->itemId)->name }}
             </a>
         </li>
     @endif
     <li class="breadcrumb-item">
-        <a class="text-primary">Create Inventory</a>
+        <a class="text-muted">Create Inventory</a>
     </li>
 @endsection
 

@@ -4,10 +4,10 @@
 
 @section('breadcrumb-items')
     <li class="breadcrumb-item">
-        <a href="{{ route('subInventories.index') }}" class="text-muted">Sub Inventories</a>
+        <a href="{{ route('subInventories.index') }}" class="text-primary">Sub Inventories</a>
     </li>
     <li class="breadcrumb-item">
-        <a class="text-primary">Create Sub Inventory</a>
+        <a class="text-muted">Create Sub Inventory</a>
     </li>
 @endsection
 
