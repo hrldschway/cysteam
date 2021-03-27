@@ -185,7 +185,7 @@
                             <span class="menu-text">Purchase Order</span>
                         </a>
                     </li>
-                    <li class="menu-item menu-item-submenu @route(['purchaseOrders.*', 'purchaseOrderItems.*', 'receiptEntries.*']) menu-item-active @endroute"
+                    <li class="menu-item menu-item-submenu @route(['receiptEntries.*']) menu-item-active @endroute"
                         aria-haspopup="true" data-menu-toggle="hover">
                         <a href="{{ route('receiptEntries.index') }}" class="menu-link menu-toggle">
                             <i class="menu-bullet menu-bullet-line">
