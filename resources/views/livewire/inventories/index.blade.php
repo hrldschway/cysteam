@@ -2,7 +2,7 @@
     <div class="card-header flex-wrap">
         <div class="card-title">
             <div class="input-group">
-                <input wire:model="search" type="text" class="form-control" placeholder="Search for..."/>
+                <input wire:model.debounce.500ms="search" type="text" class="form-control" placeholder="Search for..."/>
 
                 <div class="input-group-append">
                     <button class="btn btn-sm btn-secondary" type="submit">Search</button>
