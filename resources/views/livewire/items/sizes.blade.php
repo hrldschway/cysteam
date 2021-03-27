@@ -55,7 +55,9 @@
                                             
                                             <div class="ml-3">
                                                 <span class="text-dark-75 line-height-sm d-block pb-2">
-                                                    {{ $size->name }}
+                                                    <a href="{{ route('sizes.show', $size->id) }}">
+                                                        {{ $size->name }}
+                                                    </a>
                                                 </span>
                                             </div>
                                         </div>
