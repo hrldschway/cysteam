@@ -128,7 +128,9 @@ trait ItemAdjustmentTrait {
                 $this->generateGeneralInventory($refund);
             }
         } else {
-            $this->generateGeneralInventory($cartItem, GeneralInventoryType::DEBIT(), $request->adjust_quantity);
+            if($request->state != 'Bad Order') {
+                $this->generateGeneralInventory($cartItem, GeneralInventoryType::DEBIT(), $request->adjust_quantity);
+            }
         }
 
         if($request->notes) {
