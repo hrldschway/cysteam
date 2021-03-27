@@ -31,12 +31,8 @@
                             <thead>
                                 <tr>
                                     <th>Name</th>
-                                    <th>Category</th>
-                                    <th>Brand</th>
-                                    <th>Section</th>
-                                    <th class="text-center">Price</th>
-                                    <th class="text-center">Costing Method</th>
-                                    <th class="text-center">Reorder Point</th>
+                                    <th class="text-center">Category</th>
+                                    <th class="text-center">Brand</th>
                                     <th class="text-right"></th>
                                 </tr>
                             </thead>
