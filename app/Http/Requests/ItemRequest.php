@@ -21,6 +21,7 @@ class ItemRequest extends FormRequest
             'brand_id' => ['bail', 'nullable', 'exists:brands,id'],
             'section_id' => ['bail', 'nullable', 'exists:sections,id'],
             'name' => ['bail', 'required'],
+            'item_code' => ['bail', 'nullable', 'unique:items,item_code'],
             'generic_name' => ['bail', 'nullable'],
             'effects' => ['bail', 'nullable'],
             'price' => ['bail', 'required', 'numeric'],
