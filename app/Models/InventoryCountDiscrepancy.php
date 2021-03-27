@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use AttributeAccessor;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
@@ -19,35 +20,17 @@ class InventoryCountDiscrepancy extends Model
 
     public function getQuantityAttribute($value)
     {
-        $whole = (int) $value;
-        $fraction = $value - $whole;
-        if($fraction == '.0') {
-            return $whole;
-        }
-        
-        return $value;
+        return AttributeAccessor::format_quantity($value);
     }
 
     public function getActualInventoryAttribute($value)
     {
-        $whole = (int) $value;
-        $fraction = $value - $whole;
-        if($fraction == '.0') {
-            return $whole;
-        }
-        
-        return $value;
+        return AttributeAccessor::format_quantity($value);
     }
-
+    
     public function getDiscrepancyAttribute($value)
     {
-        $whole = (int) $value;
-        $fraction = $value - $whole;
-        if($fraction == '.0') {
-            return $whole;
-        }
-        
-        return $value;
+        return AttributeAccessor::format_quantity($value);
     }
 
     public function item()
@@ -55,9 +38,9 @@ class InventoryCountDiscrepancy extends Model
         return $this->belongsTo(Item::class);
     }
 
-    public function generalInventory()
+    public function generalInventories()
     {
-        return $this->morphOne(GeneralInventory::class, 'source');
+        return $this->morphMany(GeneralInventory::class, 'source');
     }
 
     public function scopeSearchInventoryCountDiscrepancies($query, $search = '') 
