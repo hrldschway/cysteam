@@ -145,8 +145,8 @@
                                             </div>
                                         </td> --}}
 
-                                        <div class="d-inline-flex">
-                                            <td>
+                                        <td>
+                                            <div class="d-inline-flex">
                                                 <a href="{{ route('inventories.show', $inventory->id) }}"
                                                     class="btn btn-sm btn-clean btn-icon">
                                                     <i class="la la-eye"></i>
@@ -162,8 +162,8 @@
                                                         <i class="la la-trash"></i>
                                                     </button>
                                                 </form>
-                                            </td>
-                                        </div>
+                                            </div>
+                                        </td>
                                     </tr>
                                 @endforeach
                             </tbody>
