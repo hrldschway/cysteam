@@ -23,6 +23,11 @@ class DeliveryList extends Component
 
     public $selectedStatus;
 
+    public function updatingSearch(): void
+    {
+        $this->resetPage();
+    }
+
     public function render()
     {
         $deliveries = Delivery::searchDeliveries($this->search)

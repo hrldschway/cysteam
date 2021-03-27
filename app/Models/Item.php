@@ -20,6 +20,7 @@ class Item extends Model
      */
     protected $fillable = [
         'name',
+        'item_code',
         'generic_name',
         'effects',
         'price',
@@ -397,7 +398,8 @@ class Item extends Model
     {
         return $query->where(function($query) use($search) {
                     $query->where('name', 'LIKE', '%' . $search . '%')
-                        ->orWhere('generic_name', 'LIKE', '%' . $search . '%');
+                        ->orWhere('generic_name', 'LIKE', '%' . $search . '%')
+                        ->orWhere('item_code', 'LIKE', '%' . $search . '%');
                 });
     }
 
@@ -516,5 +518,10 @@ class Item extends Model
     public function pricingItems()
     {
         return $this->hasMany(PricingItem::class);
+    }
+
+    public function sizes()
+    {
+        return $this->belongsToMany(Size::class)->withTimestamps();
     }
 }

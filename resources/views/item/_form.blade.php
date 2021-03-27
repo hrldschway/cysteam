@@ -20,6 +20,22 @@
 </div>
 {{-- Name --}}
 
+{{-- Item Code --}}
+<div class="form-group row">
+    <label for="item_code" class="col-md-4 col-form-label text-md-right">Item Code:</label>
+
+    <div class="col-md-6">
+        <input id="item_code" type="text" class="form-control @error('item_code') is-invalid @enderror" name="item_code" value="{{ old('item_code', $item->item_code ?? null) }}" placeholder="Item Code" required autofocus>
+
+        @error('item_code')
+            <span class="invalid-feedback mr-2" role="alert">
+                <strong>{{ $message }}</strong>
+            </span>
+        @enderror
+    </div>
+</div>
+{{-- Item Code --}}
+
 {{-- Price --}}
 <div class="form-group row">
     <label for="price" class="col-md-4 col-form-label text-md-right">Price:</label>

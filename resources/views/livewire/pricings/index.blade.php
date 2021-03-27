@@ -90,11 +90,3 @@
         </div>
     </div>
 </div>
-{{-- 
-@push('scripts')
-    <script>
-        $('#state').on('change', function (e) {
-            @this.set('selectedState', e.target.value);
-        });
-    </script>
-@endpush --}}
