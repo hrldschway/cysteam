@@ -81,6 +81,16 @@
                                         </button>
                                     </td>
                                 </tr>
+
+                                @if ($cartItem->sizes->count() > 0)
+                                <tr>
+                                    <td colspan=5>
+                                        @foreach ($cartItem->sizes as $size)
+                                            {{ $size->name }} <br>
+                                        @endforeach
+                                    </td>
+                                </tr>
+                                @endif
                             @endforeach
                         @endif
 
