@@ -4,8 +4,10 @@ namespace App\Http\Controllers;
 
 use App\Enums\PurchaseOrderState;
 use App\Models\PurchaseOrder;
+use App\Models\PurchaseOrderItem;
 use App\Models\ReceiptEntry;
 use App\Models\Supplier;
+use App\Models\Warehouse;
 use Illuminate\Http\Request;
 
 class ReceiptEntryController extends Controller
@@ -59,5 +61,14 @@ class ReceiptEntryController extends Controller
         }
 
         return view('purchase_orders.receiptEntry', compact('purchaseOrder'));
+    }
+
+    public function inventory(ReceiptEntry $receiptEntry)
+    {
+        $item = $receiptEntry->item;
+
+        $warehouses = Warehouse::select('id', 'name')->orderBy('name')->get();
+
+        return view('receipt_entry.inventory', compact('item', 'warehouses', 'receiptEntry'));
     }
 }

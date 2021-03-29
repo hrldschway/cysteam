@@ -13,6 +13,7 @@ use App\Enums\InventoryState;
 use App\Enums\GeneralInventoryType;
 use App\Enums\TradeType;
 use App\Http\Requests\InventoryRequest;
+use App\Models\PurchaseOrderItem;
 use App\Models\Warehouse;
 use App\Traits\AttachTrait;
 use App\Traits\GeneralInventorable;
@@ -73,9 +74,24 @@ class InventoryController extends Controller
     {
         $inventory = new Inventory($request->validated());
 
-        $inventory->user()->associate($request->user())->save();
+        if ($request->purchase_order_item_id) {
+            $purchaseOrderItem = PurchaseOrderItem::find($request->purchase_order_item_id);
 
-        $this->generateGeneralInventory($inventory);
+            Validator::make($request->all(), [
+                'quantity' => ['bail', 'required', 'numeric', 'min:1', 'lte:' . abs($purchaseOrderItem->receiptEntry->received_quantity - $purchaseOrderItem->inventories->sum('quantity'))]
+            ])->validate();
+
+            $inventory->purchase_order_item_id = $request->purchase_order_item_id;
+
+            $inventory->user()->associate($request->user())->save();
+
+            $this->generateGeneralInventory($inventory->purchaseOrderItem->receiptEntry, GeneralInventoryType::getValue('DEBIT'), $inventory->quantity);
+        } else {
+            $inventory->user()->associate($request->user())->save();
+            
+            $this->generateGeneralInventory($inventory);
+        }
+        
 
         if ($request->lot_number && $request->lot_expiration_date) {
 

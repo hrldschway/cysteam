@@ -38,34 +38,13 @@ class ReceiptEntry extends Component
         $refresh;
     }
 
-    public function saveToInventory($receiptEntryId)
+    public function saveReceiptEntry($receiptEntryId)
     {
-        $purchaseOrder = $this->purchaseOrder;
         $receiptEntry = ReceiptEntryModel::find($receiptEntryId);
+        $receiptEntry->is_saved = 1;
+        $receiptEntry->save();
 
-        DB::transaction(function () use ($purchaseOrder, $receiptEntry) {
-            $withGeneralInventoryCount = $purchaseOrder->purchaseOrderItems()->whereHas('receiptEntry', function($query) { $query->whereHas('generalInventory'); })->count();
-            $purchaseOrderItemsCount = $purchaseOrder->purchaseOrderItems->count();
-    
-            if(($purchaseOrderItemsCount - $withGeneralInventoryCount) === 1) {
-                $purchaseOrder->state = PurchaseOrderState::getValue('COMPLETED');
-                $purchaseOrder->save();
-            }
-            
-            $inventory = new Inventory();
-            $inventory->item_id = $receiptEntry->item_id;
-            $inventory->user_id = auth()->user()->id;
-            $inventory->purchase_order_item_id = $receiptEntry->purchase_order_item_id;
-            $inventory->purchase_price = $receiptEntry->cost_per_unit;
-            $inventory->quantity = $receiptEntry->received_quantity;
-            $inventory->purchase_date = date('Y-m-d');
-            $inventory->save();
-            
-            $this->generateGeneralInventory($receiptEntry, GeneralInventoryType::getValue('DEBIT'),        
-                $receiptEntry->received_quantity);
-        });
-
-        session()->flash('status', 'The receipt entry was added to inventory.');
+        session()->flash('status', 'The receipt entry was saved.');
 
         $refresh;
     }
