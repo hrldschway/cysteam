@@ -79,6 +79,7 @@
             </div>
         </div>
 
+        @livewire('pos.trucking-list', ['cartId' => $cart->id], key('trucking-list-' . auth()->user()->id))
 
         <div class="basket-wrapper" id="cart">
             @include('cart.basket')
