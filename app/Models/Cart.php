@@ -38,9 +38,14 @@ class Cart extends Model
      * @var array
      */
     protected $appends = [
-        'quantity'
+        'quantity',
+        'total_discount'
     ];
 
+    public function getTotalDiscountAttribute()
+    {
+        return $this->cartItems->sum('discount');
+    }
     /**
      * Accessor for vatable sales attribute.
      *
