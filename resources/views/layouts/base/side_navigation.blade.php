@@ -28,6 +28,7 @@
                     <h4 class="menu-text">Main Application</h4>
                     <i class="menu-icon ki ki-bold-more-hor icon-md"></i>
                 </li>
+                {{-- Main Application --}}
 
                 {{-- POS --}}
                 <li class="menu-item menu-item-submenu @route('pos.*') menu-item-active @endroute" aria-haspopup="true"
@@ -47,7 +48,7 @@
                     </a>
                 </li>
                 @endif
-                {{-- POS --}}
+                {{-- New POS --}}
 
                 {{-- Inventory --}}
                 <li class="menu-item menu-item-submenu @route(['subInventories.*', 'inventories.*', 'items.*', 'expiredInventories.*', 'agents.*', 'truckingItems.*', 'inventoryAdjustments.*', 'generalInventories.*', 'endingInventories.*',  'inventoryCountDiscrepancies.*', 'sizes.*']) menu-item-active menu-item-open @endroute"
@@ -391,6 +392,7 @@
                 </li>
                 {{-- Report --}}
 
+                {{-- CRM & SRM --}}
                 <li class="menu-item menu-item-submenu @route(['suppliers.*', 'customers.*', 'pricings.*']) menu-item-active menu-item-open @endroute"
                     aria-haspopup="true" data-menu-toggle="hover">
                     <a href="javascript:;" class="menu-link menu-toggle">
@@ -439,7 +441,9 @@
                         </ul>
                     </div>
                 </li>
+                {{-- CRM & SRM --}}
 
+                {{-- Accounting --}}
                 @if(env("ACCOUNTING"))
                     <li class="menu-item menu-item-submenu @route('chartOfAccounts.*') menu-item-active menu-item-open @endroute"
                         aria-haspopup="true" data-menu-toggle="hover">
@@ -464,25 +468,27 @@
                         </div>
                     </li>
                 @endif
+                {{-- Accounting --}}
 
+                {{-- Trucking --}}
                 @if(env("TRUCKING"))
-                    {{-- Trucking --}}
                     <li class="menu-item menu-item-submenu @route(['truckings.*', 'agents.*', 'truckingItems.*']) menu-item-active @endroute"
                         aria-haspopup="true" data-menu-toggle="hover">
                         <a href="{{ route('truckings.index') }}" class="menu-link menu-toggle">
                             <span class="menu-text">Trucking</span>
                         </a>
                     </li>
-                    {{-- Trucking --}}
                 @endif
+                {{-- Trucking --}}
 
+                {{-- Bookings --}}
                 <li class="menu-item menu-item-submenu @route(['bookings.*', 'bookingItems.*']) menu-item-active @endroute"
                     aria-haspopup="true" data-menu-toggle="hover">
                     <a href="{{ route('bookings.index') }}" class="menu-link menu-toggle">
                         <span class="menu-text">Bookings</span>
                     </a>
                 </li>
-                {{-- Main Application --}}
+                {{-- Bookings --}}
 
                 {{-- Settings --}}
                 <li class="menu-section ">

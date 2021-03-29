@@ -50,12 +50,20 @@ trait GeneralInventorable
 
         $generalInventory->save();
 
-        if($generalInventory->source_type == 'App\Models\Inventory' || $generalInventory->source_type == 'App\Models\ReceiptEntry') {
+        $inventoryCountDiscrepancy = InventoryCountDiscrepancy::where('item_id', $generalInventory->item_id)->first();
+
+        if($inventoryCountDiscrepancy && $generalInventory->debit) {
+            $inventoryCountDiscrepancy->quantity += $generalInventory->debit;
+        } elseif($inventoryCountDiscrepancy && $generalInventory->credit) {
+            $inventoryCountDiscrepancy->quantity -= $generalInventory->credit;
+        } else {
             $inventoryCountDiscrepancy = new InventoryCountDiscrepancy();
             $inventoryCountDiscrepancy->item_id = $generalInventory->item_id;
             $inventoryCountDiscrepancy->quantity = $generalInventory->debit;
+            $inventoryCountDiscrepancy->actual_inventory = 0;
             $inventoryCountDiscrepancy->date = $generalInventory->date;
-            $inventoryCountDiscrepancy->save();
         }
+
+        $inventoryCountDiscrepancy->save();
     }
 }
