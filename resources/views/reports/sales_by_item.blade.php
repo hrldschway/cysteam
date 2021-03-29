@@ -93,6 +93,8 @@
                             <input type="text" class="form-control" name="searchQuery" value="{{ request()->searchQuery }}" placeholder="Search for..."/>
 
                             <input type="hidden" name="filter" value="{{ $filter }}">
+                            <input type="hidden" name="start" value="{{ request()->start }}">
+                            <input type="hidden" name="end" value="{{ request()->end }}">
 
                             <div class="input-group-append">
                                 <button class="btn btn-secondary" type="submit">Search</button>
