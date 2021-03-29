@@ -86,46 +86,30 @@
 
                             <tr>
                                 <td style="width: 25%;">
-                                    <span class="text-muted"> Street</span>
+                                    <span class="text-muted"> Customer Category</span>
                                 </td>
                                 <td>
-                                    {{ $customer->street }}
+                                    @if ($customer->municipality)
+                                    <a href="{{ route('customerCategories.show', $customer->municipality->id) }}">{{ $customer->municipality->name }}</a>
+                                    @endif
                                 </td>
                             </tr>
 
-                            <tr>
-                                <td style="width: 25%;">
-                                    <span class="text-muted"> Region</span>
-                                </td>
-                                <td>
-                                    {{ $customer->region }}
-                                </td>
-                            </tr>
-
-                            <tr>
-                                <td style="width: 25%;">
-                                    <span class="text-muted"> Province</span>
-                                </td>
-                                <td>
-                                    {{ ucwords(mb_strtolower($customer->province)) }}
-                                </td>
-                            </tr>
-
-                            <tr>
-                                <td style="width: 25%;">
-                                    <span class="text-muted"> Municipality</span>
-                                </td>
-                                <td>
-                                    {{ ucwords(mb_strtolower($customer->municipality)) }}
-                                </td>
-                            </tr>
-                            
                             <tr>
                                 <td style="width: 25%;">
                                     <span class="text-muted"> Barangay</span>
                                 </td>
                                 <td>
                                     {{ ucwords(mb_strtolower($customer->barangay)) }}
+                                </td>
+                            </tr>
+
+                            <tr>
+                                <td style="width: 25%;">
+                                    <span class="text-muted"> Street</span>
+                                </td>
+                                <td>
+                                    {{ $customer->street }}
                                 </td>
                             </tr>
 
