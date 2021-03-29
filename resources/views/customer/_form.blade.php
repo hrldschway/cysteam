@@ -26,7 +26,7 @@
     </div>
 </div>
 
-{{-- Brand --}}
+{{-- Customer Category --}}
 <div class="form-group row">
     <label for="customer_category_id" class="col-md-4 col-form-label text-md-right">Customer Category:</label>
 
@@ -56,7 +56,8 @@
         <i class="icon-xl la la-plus"></i>
     </a>
 </div>
-{{-- Brand --}}
+{{-- Customer Category --}}
+
 
 <div class="form-group row">
     <label for="details" class="col-md-4 col-form-label text-md-right">Company Details:</label>
@@ -72,6 +73,38 @@
     </div>
 </div>
 
+{{-- Municipality --}}
+<div class="form-group row">
+    <label for="municipality_id" class="col-md-4 col-form-label text-md-right">Municipality:</label>
+
+    <div class="col-md-6 d-inline">
+        <select name="municipality_id" class="form-control searchable-select @error('municipality_id') is-invalid @enderror" id="municipality_id">
+            <option val=""></option>
+            @foreach ($municipalities as $municipality)
+                <option value="{{ $municipality->id }}" 
+                    @if((isset($customer) && $customer->municipality_id == $municipality->id)
+                    || (request()->municipalityId && request()->municipalityId == $municipality->id))
+                    selected="selected"
+                    @endif>
+                    {{ ucwords($municipality->name) }}
+                </option>
+            @endforeach
+        </select>
+
+        @error('municipality_id')
+            <span class="invalid-feedback" role="alert">
+                <strong>{{ $message }}</strong>
+            </span>
+        @enderror
+    </div>
+
+    <a href="{{ route('municipalities.create', [request()->from, 
+    'municipalityId' => isset($customer) && $customer->municipality_id ? $customer->municipality_id : request()->municipalityId]) }}" class="btn-sm btn-light font-weight-bolder">
+        <i class="icon-xl la la-plus"></i>
+    </a>
+</div>
+{{-- Municipality --}}
+
 <div class="form-group row">
     <label for="street" class="col-md-4 col-form-label text-md-right">Street:</label>
 
@@ -86,11 +119,11 @@
     </div>
 </div>
 
-@if ($customer != null)
+{{-- @if ($customer != null)
     @livewire('customer.address.form', ['customerId' => $customer->id], key($user->id))
 @else
     @livewire('customer.address.form', key($user->id))
-@endif
+@endif --}}
 
 <div class="form-group row">
     <label for="contact_number" class="col-md-4 col-form-label text-md-right">Contact No:</label>
