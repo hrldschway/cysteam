@@ -855,6 +855,7 @@ Route::group(['middleware' => ['auth']], function () {
         Route::get('receipt-entries', [ReceiptEntryController::class, 'index'])->name('index');
         Route::get('receipt-entries/suppliers/{supplier}/purchase-orders', [ReceiptEntryController::class, 'supplierPurchaseOrder'])->name('supplierPurchaseOrder');
         Route::get('receipt-entries/purchase-orders/{purchaseOrder}/receipt-entry', [ReceiptEntryController::class, 'receiptEntry'])->name('receiptEntry');
+        Route::get('receipt-entries/{receiptEntry}/inventory/create', [ReceiptEntryController::class, 'inventory'])->name('inventory');
     });
 
     Route::name('bookings.')->group(function () {
