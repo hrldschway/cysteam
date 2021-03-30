@@ -4,6 +4,9 @@
 
 @section('breadcrumb-items')
     <li class="breadcrumb-item">
+        <a href="{{ route('municipalities.index') }}" class="text-primary">Municipality</a>
+    </li>
+    <li class="breadcrumb-item">
         <a class="text-muted">Barangay</a>
     </li>
 @endsection
@@ -30,8 +33,8 @@
                 <form action="" method="GET">
                     <div class="form-group">
                         <div class="input-group">
-                            <input type="text" class="form-control" name="searchMunicipality"
-                                value="{{ request()->searchMunicipality }}" placeholder="Search for..." />
+                            <input type="text" class="form-control" name="searchBarangay"
+                                value="{{ request()->searchBarangay }}" placeholder="Search for..." />
 
                             <div class="input-group-append">
                                 <button class="btn btn-secondary" type="submit">Search</button>
