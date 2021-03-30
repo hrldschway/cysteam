@@ -41,7 +41,7 @@
 
                         @if (isset($cart->cartItems))
                             @foreach ($cart->cartItems as $cartItem)
-                                <tr class="item-wrapper" data-price="{{ $cartItem->item->price }}" data-cartitem="{{ $cartItem->id }}">
+                                <tr class="item-wrapper" style="border-bottom: 0" data-price="{{ $cartItem->item->price }}" data-cartitem="{{ $cartItem->id }}">
                                     <td class="align-middle">
                                         <div class="d-inline-flex flex-column">
                                             <span>{{ $cartItem->item->name }}</span>
@@ -82,7 +82,7 @@
                                     </td>
                                 </tr>
 
-                                @if ($cartItem->sizes->count() > 0)
+                                {{-- @if ($cartItem->sizes->count() > 0) --}}
                                 <tr>
                                     <td colspan=5>
                                         @foreach ($cartItem->sizes as $size)
@@ -90,7 +90,7 @@
                                         @endforeach
                                     </td>
                                 </tr>
-                                @endif
+                                {{-- @endif --}}
                             @endforeach
                         @endif
 

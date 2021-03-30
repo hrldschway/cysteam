@@ -205,7 +205,7 @@ class CartController extends Controller
 
         return view('cart.basket', compact('cart', 'item', 'productAvailable'));
     }
-
+    
     /**
      * Update the cart items of cart.
      *
