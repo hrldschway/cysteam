@@ -341,17 +341,20 @@ Route::group(['middleware' => ['auth']], function () {
         Route::get('customers/getAttributes', [CustomerController::class, 'getAttributes'])->name('getAttributes');
         Route::get('customers/edit/{customer}', [CustomerController::class, 'edit'])->middleware('can:update,customer')->name('edit');
         Route::get('customers/{customer}', [CustomerController::class, 'show'])->middleware('can:view,customer')->name('show');
+        Route::get('customers/{customer}/municipality/attach', [CustomerController::class, 'attachMunicipalityForm'])->name('attachMunicipalityForm');
         Route::get('customers/{customer}/purchase-order/attach', [CustomerController::class, 'attachPurchaseOrderForm'])->middleware('can:update,customer')->name('attachPurchaseOrderForm');
         Route::get('customers/{customer}/pricings/attach', [CustomerController::class, 'attachPricingForm'])->name('attachPricingForm');
 
         Route::post('customers', [CustomerController::class, 'store'])->middleware('can:create,' . Customer::class)->name('store');
         Route::post('customers/{customer}/purchase-order', [CustomerController::class, 'attachPurchaseOrderStore'])->middleware('can:update,customer')->name('attachPurchaseOrderStore');
+        Route::post('customers/{customer}/municipality', [CustomerController::class, 'attachMunicipalityStore'])->name('attachMunicipalityStore');
         Route::post('customers/{customer}/pricings', [CustomerController::class, 'attachPricingStore'])->middleware('can:update,customer')->name('attachPricingStore');
         Route::post('customers/import', [CustomerController::class, 'import'])->middleware('can:create,' . Customer::class)->name('import');
 
         Route::put('customers/{customer}', [CustomerController::class, 'update'])->middleware('can:update,customer')->name('update');
 
         Route::delete('customers/{customer}', [CustomerController::class, 'destroy'])->middleware('can:forceDelete,customer')->name('destroy');
+        Route::delete('customers/{customer}/municipality/{municipality}/detach', [CustomerController::class, 'detachMunicipality'])->name('detachMunicipality');
     });
 
         /**
