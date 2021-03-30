@@ -34,14 +34,21 @@ class TruckingList extends Component
         }
     }
 
-    public function mount($modelId)
+    public function mount($modelId, $modelName)
     {
         $this->modelId = $modelId;
+        $this->modelName = $modelName;
+        request()->truckingId && $this->truckingId = request()->truckingId;
     }
 
     public function render()
     {
         $model = ("App\\Models\\{$this->modelName}")::find($this->modelId); 
+
+        if(Trucking::whereId($this->truckingId)->exists()) {
+            $model->trucking_id = $this->truckingId;
+            $model->save();
+        }
 
         $truckings = Trucking::select('id', 'name')->when($this->search, function($query) {
                 $query->where('name', 'LIKE', '%' . $this->search . '%');
