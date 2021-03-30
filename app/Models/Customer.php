@@ -5,8 +5,6 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Optix\Media\HasMedia;
-use Akaunting\Money\Money;
-use App\Enums\CartPaymentType;
 use Illuminate\Support\Carbon;
 
 class Customer extends Model
@@ -25,6 +23,7 @@ class Customer extends Model
         'details',
         'street',
         'municipality_id',
+        'barangay_id',
         'contact_number',
         'email',
         'tin',
@@ -298,6 +297,11 @@ class Customer extends Model
     public function municipality()
     {
         return $this->belongsTo(Municipality::class);
+    }
+
+    public function barangay()
+    {
+        return $this->belongsTo(Barangay::class);
     }
     
     public function pricing()
