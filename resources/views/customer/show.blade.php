@@ -86,7 +86,7 @@
 
                             <tr>
                                 <td style="width: 25%;">
-                                    <span class="text-muted"> Customer Category</span>
+                                    <span class="text-muted"> Municipality</span>
                                 </td>
                                 <td>
                                     @if ($customer->municipality)
@@ -100,7 +100,9 @@
                                     <span class="text-muted"> Barangay</span>
                                 </td>
                                 <td>
-                                    {{ ucwords(mb_strtolower($customer->barangay)) }}
+                                    @if ($customer->barangay)
+                                    <a href="{{ route('customerCategories.show', $customer->barangay->id) }}">{{ $customer->barangay->name }}</a>
+                                    @endif
                                 </td>
                             </tr>
 
@@ -196,7 +198,7 @@
     </div>
 </div>
 <!--end::Card-->
-<div class="card card-body">
+<div class="card card-body mb-10">
     <div class="dataTables_wrapper dt-bootstrap4 no-footer">
         <div class="row">
             <div class="col-sm-12  table-responsive">
@@ -244,4 +246,22 @@
     </div>
 </div>
 
+{{-- Lot Items Table --}}
+{{-- <div class="col-md-12">
+    <x-items-table 
+        :items="$municipalities" 
+        :modelName="'Municipality'" 
+        :columns="['name']" 
+        :header="['routeName' => 'customers.attachMunicipalityForm', 
+                'routeParameters' => ['customer' => $customer->id], 
+                'routeText' => 'Attach Municipality']" 
+        :listMode="'single'" 
+        :actionLinks="['show', 'destroy']" 
+        :detachParameters="[$customer->id]" 
+    />
+</div> --}}
+{{-- Lot Items Table --}}
+
+{{-- @include('customer.index-municipality') --}}
 @endsection
+
