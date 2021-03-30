@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Http\Requests\TruckingRequest;
 use App\Models\Agent;
 use App\Models\BatchDelivery;
+use App\Models\Cart;
 use App\Models\Trucking;
 use App\Traits\AttachTrait;
 use Illuminate\Http\Request;
@@ -30,9 +31,9 @@ class TruckingController extends Controller
         return view('trucking.index', compact('truckings'));
     }
 
-    public function create()
+    public function create(Request $request)
     {
-        return view('trucking.create');
+        return view('trucking.create', ['from' => $request->from]);
     }
 
     public function store(TruckingRequest $request)
@@ -41,6 +42,10 @@ class TruckingController extends Controller
         $trucking->start_at = Carbon::createFromFormat('m/d/Y', $request->start_at);
         $trucking->end_at = Carbon::createFromFormat('m/d/Y', $request->end_at);
         $trucking->save();
+
+        if($request->from) {
+            return redirect(request()->from)->withStatus('Trucking was added.');
+        }
 
         return redirect()->route('truckings.show', $trucking->id)->withStatus('Trucking was added!');
     }
@@ -104,5 +109,12 @@ class TruckingController extends Controller
         $this->detach($trucking, $batchDelivery);
 
         return redirect()->route('truckings.show', compact('trucking'))->withStatus('Batch delivery was detached to the trucking!');
+    }
+
+    public function cart(Trucking $trucking, Cart $cart)
+    {
+        $cartItems = $cart->cartItems()->paginate();
+
+        return view('trucking.cartItems', compact('trucking', 'cart', 'cartItems'));
     }
 }

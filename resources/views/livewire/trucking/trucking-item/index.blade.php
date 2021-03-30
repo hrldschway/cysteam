@@ -65,7 +65,7 @@
                             <tr>
                                 <th class="text-center" style="width: 20%">Item</th>
                                 <th class="text-center">Quantity</th>
-                                <th class="text-center">Actual Quantity</th>
+                                <th class="text-center">Quantity Sold</th>
                                 <th class="text-center">Ending Inventory</th>
                                 <th></th>
                             </tr>
