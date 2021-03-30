@@ -30,7 +30,8 @@ class DeliveryController extends Controller
 
         $users = User::whereHas('roles', function($query) {
             $query->where('name', '!=', 'Super Admin');
-        })->get();
+        })->orWhereDoesntHave('roles')->get();
+
         return view('delivery.create', compact('customers', 'users'));
     }
 

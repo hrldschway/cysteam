@@ -30,7 +30,8 @@ class ExpenseController extends Controller
     {
         $users = User::whereHas('roles', function($query) {
             $query->where('name', '!=', 'Super Admin');
-        })->get();
+        })->orWhereDoesntHave('roles')
+        ->get();
 
         $expenseCategories = ExpenseCategory::getValues();
 

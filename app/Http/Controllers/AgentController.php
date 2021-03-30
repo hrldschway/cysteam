@@ -19,7 +19,7 @@ class AgentController extends Controller
     {
         $users = User::whereHas('roles', function($query) {
             $query->where('name', '!=', 'Super Admin');
-        })->get();
+        })->orWhereDoesntHave('roles')->get();
 
         return view('agent.create', compact('users', 'trucking'));
     }
