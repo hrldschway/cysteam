@@ -10,6 +10,7 @@ use App\Models\PurchaseOrder;
 use App\Exports\CustomersExport;
 use App\Imports\CustomersImport;
 use App\Http\Requests\CustomerRequest;
+use App\Models\Barangay;
 use App\Models\SubInventory;
 use App\Traits\AttachTrait;
 use Illuminate\Http\Request;
@@ -64,9 +65,11 @@ class CustomerController extends Controller
 
         $municipalities = Municipality::all('id', 'name');
 
+        $barangays = Barangay::all('id', 'name');
+
         $customer = null;
 
-        return view('customer.create', compact('modes', 'customerCategories', 'municipalities', 'subInventories', 'customer'))->withFrom($request->session()->get('from'));
+        return view('customer.create', compact('modes', 'customerCategories', 'municipalities', 'barangays', 'subInventories', 'customer'))->withFrom($request->session()->get('from'));
     }
 
     /**
@@ -105,6 +108,8 @@ class CustomerController extends Controller
         $carts = $customer->carts($request->get('searchCart'))->orderBy('created_at', 'desc')->paginate(15);
         
         $carts->appends(['searchCart' => $request->get('searchCart')]);
+
+        // $municipalities = Municipality::all('id', 'name');
         
         return view('customer.show', compact('customer', 'carts'));
     }
@@ -121,11 +126,13 @@ class CustomerController extends Controller
 
         $municipalities = Municipality::all();
 
+        $barangays = Barangay::all();
+
         $modes = ModeOfPayment::getValues();
 
         $subInventories = SubInventory::all();
 
-        return view('customer.edit', compact('customer', 'modes', 'subInventories', 'customerCategories', 'municipalities'));
+        return view('customer.edit', compact('customer', 'modes', 'subInventories', 'customerCategories', 'municipalities', 'barangays'));
     }
 
     /**
@@ -263,5 +270,55 @@ class CustomerController extends Controller
         $customer->save();
 
         return redirect()->route('customers.show', compact('customer'))->withStatus('The pricing was attached to the customer.');
+    }
+
+    /**
+     * Show the form for attaching the municipality to customer.
+     *
+     * @param  \Illuminate\Http\Request  $request
+     * @param  \App\Models\Inventory $customer
+     * @return \Illuminate\Http\Response
+     */
+    public function attachMunicipalityForm(Request $request, Customer $customer)
+    {
+        $request->session()->keep(['active']);
+
+        $municipalities = Municipality::all('id', 'name');
+
+        return view('customer.index-municipality', compact('customer', 'municipalities'));
+
+        // $request->session()->keep(['active']);
+
+        // $municipalities = Municipality::all('id', 'name');
+
+        // return view('customer.attach.municipality', compact('customer', 'municipalities'));
+    }
+
+    /**
+     * Store the attached municipality to the database.
+     *
+     * @param  \Illuminate\Http\Request $request
+     * @param  \App\Models\Inventory $customer
+     * @return \Illuminate\Http\Response
+     */
+    public function attachMunicipalityStore(Request $request, Customer $customer)
+    {
+        $this->attach($request, $customer, 'Lot', 'single');
+
+        return redirect()->route(($request->submit === 'Add' ? 'customers.show' : 'customers.attachLotForm'), compact('customer'))->withStatus('Municipality was attached to the inventory!');
+    }
+
+    /**
+     * Detach the municipality to the customer.
+     *
+     * @param  \App\Models\Inventory $inventory
+     * @param  \App\Models\Lot $lot
+     * @return \Illuminate\Http\Response
+     */
+    public function detachMunicipality(Customer $customer, Municipality $municipality)
+    {
+        $this->detach($customer, $municipality);
+
+        return redirect()->route('customers.show', compact('customer'))->withStatus('Municipality was detached to the customer!');
     }
 }
