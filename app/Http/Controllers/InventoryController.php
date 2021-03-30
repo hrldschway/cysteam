@@ -98,7 +98,7 @@ class InventoryController extends Controller
                     $withGeneralInventoryCount = $purchaseOrder->purchaseOrderItems()->whereHas('receiptEntry', function($query) { $query->whereHas('generalInventory'); })->count();
                     $purchaseOrderItemsCount = $purchaseOrder->purchaseOrderItems->count();
             
-                    if(($purchaseOrderItemsCount - $withGeneralInventoryCount) === 1) {
+                    if(($purchaseOrderItemsCount - $withGeneralInventoryCount) >= 0) {
                         $purchaseOrder->state = PurchaseOrderState::getValue('COMPLETED');
                         $purchaseOrder->save();
                     }
