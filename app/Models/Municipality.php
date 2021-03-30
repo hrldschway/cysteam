@@ -18,6 +18,11 @@ class Municipality extends Model
         return $this->hasMany(Customer::class);
     }
 
+    public function barangays()
+    {
+        return $this->hasMany(Barangay::class);
+    }
+
         /**
      * Local scope for searching items.
      *
