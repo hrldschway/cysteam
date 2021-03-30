@@ -156,8 +156,6 @@ Route::group(['middleware' => ['auth']], function () {
             ->middleware('can:view,item')->name('show');
         Route::get('items/{item}/label/attach', [ItemController::class, 'attachLabelForm'])
             ->middleware('can:update,item')->name('attachLabelForm');
-        Route::get('items/{item}/supplier/attach', [ItemController::class, 'attachSupplierForm'])
-            ->middleware('can:update,item')->name('attachSupplierForm');
         Route::get('items/{item}/manufacturer/attach', [ItemController::class, 'attachManufacturerForm'])
             ->middleware('can:update,item')->name('attachManufacturerForm');
         Route::get('items/{item}/sizes/attach', [ItemController::class, 'attachSizeForm'])
@@ -169,8 +167,6 @@ Route::group(['middleware' => ['auth']], function () {
             ->middleware('can:create,' . Item::class)->name('import');
         Route::post('items/{item}/label', [ItemController::class, 'attachLabelStore'])
             ->middleware('can:update,item')->name('attachLabelStore');
-        Route::post('items/{item}/supplier', [ItemController::class, 'attachSupplierStore'])
-            ->middleware('can:update,item')->name('attachSupplierStore');
         Route::post('items/{item}/manufacturer', [ItemController::class, 'attachManufacturerStore'])
             ->middleware('can:update,item')->name('attachManufacturerStore');
         Route::post('items/{item}/size', [ItemController::class, 'attachSizeStore'])
@@ -183,8 +179,6 @@ Route::group(['middleware' => ['auth']], function () {
             ->middleware('can:forceDelete,item')->name('destroy');
         Route::delete('items/{item}/label/{label}/detach', [ItemController::class, 'detachLabel'])
             ->middleware('can:update,item')->name('detachLabel');
-        Route::delete('items/{item}/supplier/{supplier}/detach', [ItemController::class, 'detachSupplier'])
-            ->middleware('can:update,item')->name('detachSupplier');
         Route::delete('items/{item}/manufacturer/{manufacturer}/detach', [ItemController::class, 'detachManufacturer'])
             ->middleware('can:update,item')->name('detachManufacturer');
         Route::delete('items/{item}/size/{size}/detach', [ItemController::class, 'detachSize'])

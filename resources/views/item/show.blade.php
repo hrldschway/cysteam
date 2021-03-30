@@ -194,7 +194,7 @@
         </div>
 
         <div class="col-sm-6 table-responsive">
-            <x-items-table :items="$suppliers" :modelName="'Supplier'" :columns="['name']" :header="['routeText' => 'Attach Supplier', 'routeName' => 'items.attachSupplierForm', 'routeParameters' => $item->id]" :actionLinks="['show', 'destroy']" :detachParameters="[$item->id]"/>
+            @include('item.related.supplier')
         </div>
         <div class="col-sm-6 table-responsive">
             <x-items-table :items="$manufacturers" :modelName="'Manufacturer'" :columns="['name']" :header="['routeText' => 'Attach Manufacturer', 'routeName' => 'items.attachManufacturerForm', 'routeParameters' => $item->id]" :actionLinks="['show', 'destroy']" :detachParameters="[$item->id]"/>

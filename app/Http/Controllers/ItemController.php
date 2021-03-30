@@ -95,6 +95,8 @@ class ItemController extends Controller
      */
     public function show(Request $request, Item $item)
     {
+        $filter = $request->filter;
+
         $inventories = $item->inventories($request->get('searchInventory'))->paginate(15, ['*'], 'inventories_page');
 
         $inventories->appends(['searchInventory' => $request->get('searchInventory')]);
@@ -103,15 +105,15 @@ class ItemController extends Controller
 
         $labels->appends(['searchLabel' => $request->get('searchLabel')]);
 
-        $suppliers = $item->suppliers($request->get('searchSupplier'))->paginate(15, ['*'], 'suppliers_page');
-
-        $suppliers->appends(['searchSupplier' => $request->get('searchSupplier')]);
-
         $manufacturers = $item->manufacturers($request->get('searchManufacturer'))->paginate(15, ['*'], 'manufacturers_page');
 
         $manufacturers->appends(['searchManufacturer' => $request->get('searchManufacturer')]);
 
-        return view('item.show', compact('item', 'inventories', 'labels', 'suppliers', 'manufacturers'));
+        $supplierItems = $item->supplierItems()->paginate(15, ['*'], 'supplier_items_page');
+
+        $supplierItems->appends(['searchSupplierItem' => $request->get('searchSupplierItem')]);
+
+        return view('item.show', compact('item', 'inventories', 'labels', 'filter', 'manufacturers', 'supplierItems'));
     }
 
     /**
@@ -209,49 +211,6 @@ class ItemController extends Controller
         $this->detach($item, $label);
 
         return redirect()->route('items.show', compact('item'))->withStatus('Label was detached to the item!');
-    }
-
-    /**
-     * Show the form for attaching supplier.
-     *
-     * @param  \App\Models\Item  $item
-     * @return \Illuminate\Http\Response
-     */
-    public function attachSupplierForm(Item $item)
-    {
-        $suppliers = Supplier::all('id', 'name');
-
-        if ($suppliers->isEmpty()) return redirect()->route('suppliers.create')->withStatus('Create a supplier first!');
-
-        return view('item.supplier', compact('item', 'suppliers'));
-    }
-
-    /**
-     * Store the attached supplier to database.
-     *
-     * @param  \Illuminate\Http\Request  $request
-     * @param  \App\Models\Item  $item
-     * @return \Illuminate\Http\Response
-     */
-    public function attachSupplierStore(Request $request, Item $item)
-    {
-        $this->attach($request, $item, 'supplier', 'multiple');
-
-        return redirect()->route(($request->submit === 'Add' ? 'items.show' : 'items.attachSupplierForm'), compact('item'))->withStatus('Supplier was attached to the item!');
-    }
-
-    /**
-     * Detach the supplier to the item.
-     *
-     * @param  \App\Models\Item  $item
-     * @param  \App\Models\Supplier  $supplier
-     * @return \Illuminate\Http\Response
-     */
-    public function detachSupplier(Item $item, Supplier $supplier)
-    {
-        $this->detach($item, $supplier);
-
-        return redirect()->route('items.show', compact('item'))->withStatus('Supplier was detached to the item!');
     }
 
     /**
