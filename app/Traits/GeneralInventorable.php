@@ -56,10 +56,18 @@ trait GeneralInventorable
             $inventoryCountDiscrepancy->quantity += $generalInventory->debit;
         } elseif($inventoryCountDiscrepancy && $generalInventory->credit) {
             $inventoryCountDiscrepancy->quantity -= $generalInventory->credit;
-        } else {
+        }
+        
+        if(!$inventoryCountDiscrepancy) {
             $inventoryCountDiscrepancy = new InventoryCountDiscrepancy();
             $inventoryCountDiscrepancy->item_id = $generalInventory->item_id;
-            $inventoryCountDiscrepancy->quantity = $generalInventory->debit;
+
+            if($generalInventory->debit) {
+                $inventoryCountDiscrepancy->quantity = $generalInventory->debit;
+            } else {
+                $inventoryCountDiscrepancy->quantity = $generalInventory->credit;
+            }
+
             $inventoryCountDiscrepancy->actual_inventory = 0;
             $inventoryCountDiscrepancy->date = $generalInventory->date;
         }
