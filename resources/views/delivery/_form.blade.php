@@ -35,7 +35,7 @@
         <select name="delivered_by" class="form-control clearable-searchable-select @error('delivered_by') is-invalid @enderror" data-placeholder="Select a deliverer.">
             <option value=""></option>
             @foreach($users as $user)
-                <option value="{{ $user->id != 1 }}" 
+                <option value="{{ $user->id }}" 
                     @if((isset($delivery) && $delivery->delivered_by == $user->id)
                         || (request('userId') && request('userId') == $user->id))
                         selected="selected"

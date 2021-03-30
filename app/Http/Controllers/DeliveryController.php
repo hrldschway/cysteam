@@ -28,8 +28,9 @@ class DeliveryController extends Controller
     {
         $customers = Customer::orderBy('company')->get();
 
-        $users = User::orderBy('name')->get();
-
+        $users = User::whereHas('roles', function($query) {
+            $query->where('name', '!=', 'Super Admin');
+        })->get();
         return view('delivery.create', compact('customers', 'users'));
     }
 

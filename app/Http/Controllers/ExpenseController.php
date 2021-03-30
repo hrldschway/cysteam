@@ -28,7 +28,9 @@ class ExpenseController extends Controller
      */
     public function create()
     {
-        $users = User::select('id', 'name')->orderBy('name')->get();
+        $users = User::whereHas('roles', function($query) {
+            $query->where('name', '!=', 'Super Admin');
+        })->get();
 
         $expenseCategories = ExpenseCategory::getValues();
 
