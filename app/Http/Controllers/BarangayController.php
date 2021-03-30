@@ -14,9 +14,11 @@ class BarangayController extends Controller
      *
      * @return \Illuminate\Http\Response
      */
-    public function index()
+    public function index(Request $request)
     {
-        $barangays = Barangay::latest()->paginate(15);
+        $barangays = Barangay::searchBarangays($request->get('searchBarangay'))->latest()->paginate(15);
+
+        $barangays->appends(['searchBarangay' => $request->get('searchBarangay')]);
 
         return view('barangay.index', compact('barangays'));
     }
@@ -69,7 +71,7 @@ class BarangayController extends Controller
      */
     public function edit(Barangay $barangay)
     {
-        //
+        return view('barangay.edit', compact('barangay'));
     }
 
     /**
@@ -81,7 +83,9 @@ class BarangayController extends Controller
      */
     public function update(Request $request, Barangay $barangay)
     {
-        //
+        $barangay->fill($request->validated())->save();
+
+        return redirect()->route('barangays.show', compact('barangay'))->withStatus('The barangay was updated.');
     }
 
     /**
@@ -92,6 +96,8 @@ class BarangayController extends Controller
      */
     public function destroy(Barangay $barangay)
     {
-        //
+        $barangay->delete();
+
+        return redirect()->route('barangays.index')->withStatus('The barangay was deleted!');
     }
 }
