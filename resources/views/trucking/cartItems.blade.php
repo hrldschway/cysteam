@@ -52,7 +52,9 @@
                                             <span class="text-muted"> Reference No.</span>
                                         </td>
                                         <td>
-                                            {{ $cart->reference_no }}
+                                            <a href="{{ route('reports.receiptDetail', $cart->id) }}">
+                                                {{ $cart->reference_number }}
+                                            </a>
                                         </td>
                                     </tr>
                                     {{-- Reference No. --}}
