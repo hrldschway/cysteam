@@ -11,6 +11,7 @@ use App\Models\Shelve;
 use App\Models\Waybill;
 use App\Enums\InventoryState;
 use App\Enums\GeneralInventoryType;
+use App\Enums\PurchaseOrderState;
 use App\Enums\TradeType;
 use App\Http\Requests\InventoryRequest;
 use App\Models\PurchaseOrderItem;
@@ -18,6 +19,7 @@ use App\Models\Warehouse;
 use App\Traits\AttachTrait;
 use App\Traits\GeneralInventorable;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
 
 class InventoryController extends Controller
@@ -75,17 +77,33 @@ class InventoryController extends Controller
         $inventory = new Inventory($request->validated());
 
         if ($request->purchase_order_item_id) {
-            $purchaseOrderItem = PurchaseOrderItem::find($request->purchase_order_item_id);
+            DB::transaction(function () use ($request, $inventory) {
+                $purchaseOrderItem = PurchaseOrderItem::find($request->purchase_order_item_id);
 
-            Validator::make($request->all(), [
-                'quantity' => ['bail', 'required', 'numeric', 'min:1', 'lte:' . abs($purchaseOrderItem->receiptEntry->received_quantity - $purchaseOrderItem->inventories->sum('quantity'))]
-            ])->validate();
+                Validator::make($request->all(), [
+                    'quantity' => ['bail', 'required', 'numeric', 'min:1', 'lte:' . abs($purchaseOrderItem->receiptEntry->received_quantity - $purchaseOrderItem->inventories->sum('quantity'))]
+                ])->validate();
 
-            $inventory->purchase_order_item_id = $request->purchase_order_item_id;
+                $inventory->purchase_order_item_id = $request->purchase_order_item_id;
 
-            $inventory->user()->associate($request->user())->save();
+                $inventory->user()->associate($request->user())->save();
+                
+                $this->generateGeneralInventory($inventory->purchaseOrderItem->receiptEntry, GeneralInventoryType::getValue('DEBIT'), $inventory->quantity);
 
-            $this->generateGeneralInventory($inventory->purchaseOrderItem->receiptEntry, GeneralInventoryType::getValue('DEBIT'), $inventory->quantity);
+                $inventoryQuantity = $purchaseOrderItem->inventories->sum('quantity') + $inventory->quantity;
+
+                if ($inventoryQuantity == $purchaseOrderItem->receiptEntry->received_quantity) {
+                    $purchaseOrder = $purchaseOrderItem->purchaseOrder;
+                    
+                    $withGeneralInventoryCount = $purchaseOrder->purchaseOrderItems()->whereHas('receiptEntry', function($query) { $query->whereHas('generalInventory'); })->count();
+                    $purchaseOrderItemsCount = $purchaseOrder->purchaseOrderItems->count();
+            
+                    if(($purchaseOrderItemsCount - $withGeneralInventoryCount) === 1) {
+                        $purchaseOrder->state = PurchaseOrderState::getValue('COMPLETED');
+                        $purchaseOrder->save();
+                    }
+                }
+            });
         } else {
             $inventory->user()->associate($request->user())->save();
             
