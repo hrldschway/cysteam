@@ -14,7 +14,7 @@ class AddTruckingIdToCartsTable extends Migration
     public function up()
     {
         Schema::table('carts', function (Blueprint $table) {
-            $table->foreignId('trucking_id')->nullable();
+            $table->foreignId('trucking_id')->after('customer_id')->nullable();
             $table->foreign('trucking_id')->references('id')->on('truckings')->onDelete('cascade');
         });
     }
