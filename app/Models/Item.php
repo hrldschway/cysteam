@@ -362,9 +362,7 @@ class Item extends Model
      */
     public function supplierItems($searchQuery = '')
     {
-        return $this->hasMany(SupplierItem::class)
-                    ->select('id', 'name')
-                    ->where('name', 'LIKE', '%' . $searchQuery . '%');
+        return $this->hasMany(SupplierItem::class);
     }
 
     /**
