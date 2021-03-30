@@ -17,11 +17,16 @@
                     @endif
 
                     @foreach ($truckings as $trucking)
-                        <option value="{{ $trucking->id }}" @if ($trucking->id == $model->trucking_id) selected @endif @if(session('truckingId') && session('truckingId') == $trucking->id) selected @endif >{{ $trucking->name }}</option>
+                        <option value="{{ $trucking->id }}" 
+                            @if ($trucking->id == $model->trucking_id) selected @endif 
+                            @if(request()->truckingId && request()->truckingId == $trucking->id) selected @endif
+                            >
+                                {{ $trucking->name }}
+                        </option>
                     @endforeach
                 </select>
 
-                <a href="{{ route('truckings.create', [request()->session()->flash('from', request()->route()->getName())]) }}" class="ml-4 btn-sm btn-light font-weight-bolder">
+                <a href="{{ route('truckings.create', ['from' => url()->full()]) }}" class="ml-4 btn-sm btn-light font-weight-bolder">
                     <i class="icon-xl la la-plus float-right"></i>
                 </a>
             </div>
@@ -42,6 +47,7 @@
                 width: 'resolve',
                 allowClear: true,
                 dropdownAutoWidth: true,
+                minimumResultsForSearch: 5,
             });
         });
 
