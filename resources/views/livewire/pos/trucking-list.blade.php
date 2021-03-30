@@ -6,49 +6,47 @@
         </h3>
     </div>
     <!--end::Header-->
+
     <!--begin::Body-->
     <div class="card-body p-0">
-        <div class="p-5">
+        <div wire:ignore class="p-5">
             <div class="form-group d-flex flex-row justify-content-center">
-                <select class="jquery-select2-customer col-md-10" name="trucking_id" data-placeholder="Select a trucking.">
-                    @if (!$cart->trucking_id)
+                <select id="trucking_id" class="searchable-select col-md-10" name="trucking_id">
+                    @if (!$model->trucking_id)
                         <option value=""></option>
                     @endif
 
                     @foreach ($truckings as $trucking)
-                        <option value="{{ $trucking->id }}" @if ($trucking->id == $cart->trucking_id) selected @endif @if(session('truckingId') && session('truckingId') == $trucking->id) selected @endif >{{ $trucking->name }}</option>
+                        <option value="{{ $trucking->id }}" @if ($trucking->id == $model->trucking_id) selected @endif @if(session('truckingId') && session('truckingId') == $trucking->id) selected @endif >{{ $trucking->name }}</option>
                     @endforeach
                 </select>
+
+                <a href="{{ route('truckings.create', [request()->session()->flash('from', request()->route()->getName())]) }}" class="ml-4 btn-sm btn-light font-weight-bolder">
+                    <i class="icon-xl la la-plus float-right"></i>
+                </a>
             </div>
         </div>
     </div>
 </div>
 
 @push('scripts')
+    <script src="{{ asset('js/searchable-select.js') }}"></script>
     <script>
+        Livewire.on('attachTrucking', message => {
+            toastr.success(message);
+        });
+
         $(document).ready(function() {
             $('#trucking_id').select2({
-                placeholder: 'Select a brand.',
-                width: 'resolve',
-                allowClear: true,
-                dropdownAutoWidth: true,
-            });
-            $('#category').select2({
-                placeholder: 'Select a brand.',
+                placeholder: 'Select a trucking.',
                 width: 'resolve',
                 allowClear: true,
                 dropdownAutoWidth: true,
             });
         });
 
-        $('#brands').on('change', function (e) {
-            @this.set('selectedBrand', e.target.value);
+        $('#trucking_id').on('change', function (e) {
+            @this.set('truckingId', e.target.value);
         });
-
-        $('#category').on('change', function (e) {
-            @this.set('selectedCategory', e.target.value);
-        });
-
-       
     </script>
 @endpush
