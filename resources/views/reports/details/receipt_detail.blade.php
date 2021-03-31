@@ -30,8 +30,7 @@
     
     
     .card-custom * {
-        /* font-family: 'Courier New', Courier, monospace !important; */
-        font-size: 18px;
+        font-size: 19px;
     }
 </style>
 <!--begin::Card-->
@@ -43,7 +42,7 @@
             <div class="row justify-content-center py-8 px-8 py-md-10 px-md-0">
                 <div class="col-md-12">
                     <div class="d-flex justify-content-between pb-10 pb-md-20 flex-column flex-md-row">
-                        <h1 class="display-5 font-weight-boldest mb-5">{{ $cart->is_paid && $cart->state == "Completed" ? "RECEIPT DETAILS" : "SALES INVOICE" }}</h1>
+                        <h1 class="display-5 font-weight-boldest mb-5" style="font-size: 30px">{{ $cart->is_paid && $cart->state == "Completed" ? "RECEIPT DETAILS" : "SALES INVOICE" }}</h1>
                         <div class="d-flex flex-column align-items-md-end px-0">
                             <span class=" d-flex flex-column align-items-md-end">
                                 <span>
@@ -80,13 +79,13 @@
             <!-- end: Invoice header-->
 
             <!-- begin: Invoice body-->
-            <div class="row justify-content-center py-8 px-8 py-md-10 px-md-0">
+            <div class="row justify-content-center py-8 px-8 py-md-12 px-md-0">
                 <div class="col-md-12">
                     <div class="table-responsive">
                         <table class="table">
                             <thead>
                                 <tr>
-                                    <th class="pl-0 font-weight-bold  text-uppercase"> Ordered Items</th>
+                                    <th class="font-weight-bold  text-uppercase"> Ordered Items</th>
                                     <th class="text-center font-weight-bold text-uppercase"> Qty</th>
                                     <th class="text-center font-weight-bold text-uppercase"> Unit Price</th>
                                     <th class="text-center font-weight-bold text-uppercase"> Total</th>
@@ -179,19 +178,19 @@
             <!-- end: Invoice body-->
 
             <!-- begin: Invoice footer-->
-            <div class="row justify-content-center bg-gray-100 py-8 px-8 py-md-10 px-md-0 mx-0">
+            <div class="row justify-content-center py-8 px-8 py-md-10 px-md-0 mx-0">
                 <div class="col-md-12">
                     <div class="table-responsive">
                         <table class="table">
                             <thead>
                                 <tr>
-                                    <th class="font-weight-bold text-muted  text-uppercase">PAYMENT TYPE</th>
-                                    <th class="font-weight-bold text-muted  text-uppercase">PAYMENT STATUS</th>
-                                    <th class="font-weight-bold text-muted  text-uppercase">PAYMENT DATE</th>
+                                    <th class="font-weight-bold text-uppercase">PAYMENT TYPE</th>
+                                    <th class="font-weight-bold text-uppercase">PAYMENT STATUS</th>
+                                    <th class="font-weight-bold text-uppercase">PAYMENT DATE</th>
                                     @if($cart->is_paid == 0)
-                                        <th class="font-weight-bold text-muted  text-uppercase text-right">TOTAL PAYABLE</th>
+                                        <th class="font-weight-bold text-uppercase text-right">TOTAL PAYABLE</th>
                                     @else
-                                        <th class="font-weight-bold text-muted  text-uppercase text-right">TOTAL PAID</th>
+                                        <th class="font-weight-bold text-uppercase text-right">TOTAL PAID</th>
                                     @endif
                                 </tr>
                             </thead>
