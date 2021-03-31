@@ -65,7 +65,7 @@
                         <label for="bookingItem.quantity" class="col-md-4 col-form-label text-md-right">Quantity:</label>
 
                         <div class="col-md-6">
-                            <input wire:model="bookingItem.quantity" id="bookingItem.quantity" type="number" min="0" class="form-control text-right @error('bookingItem.quantity') is-invalid @enderror" placeholder="Quantity">
+                            <input wire:model.lazy="bookingItem.quantity" id="bookingItem.quantity" type="number" min="0" class="form-control text-right @error('bookingItem.quantity') is-invalid @enderror" placeholder="Quantity">
 
                             @error('bookingItem.quantity')
                                 <span class="invalid-feedback" role="alert">
