@@ -5,7 +5,7 @@
 
         <div class="col-md-6 d-inline">
             <select wire:model="selectedMunicipality" name="municipality_id" class="form-control @error('municipality_id') is-invalid @enderror" id="municipality_id">
-                <option val="">Select Municipality</option>
+                <option value="{{ null }}">Select Municipality</option>
                 @foreach ($municipalities as $municipality)
                     <option value="{{ $municipality->id }}">
                         {{ $municipality->name }}
