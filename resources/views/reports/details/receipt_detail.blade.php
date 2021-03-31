@@ -26,6 +26,11 @@
     <!--end::Button-->
 </div>
 
+<style>
+    .card-custom * {
+        font-family: 'Courier New', Courier, monospace !important;
+    }
+</style>
 <!--begin::Card-->
 <div class="card card-custom gutter-b">
     <div class="card-body p-0">
