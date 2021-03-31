@@ -25,7 +25,7 @@
     <label for="item_code" class="col-md-4 col-form-label text-md-right">Item Code:</label>
 
     <div class="col-md-6">
-        <input id="item_code" type="text" class="form-control @error('item_code') is-invalid @enderror" name="item_code" value="{{ old('item_code', $item->item_code ?? null) }}" placeholder="Item Code" required autofocus>
+        <input id="item_code" type="text" class="form-control @error('item_code') is-invalid @enderror" name="item_code" value="{{ old('item_code', $item->item_code ?? null) }}" placeholder="Item Code" autofocus>
 
         @error('item_code')
             <span class="invalid-feedback mr-2" role="alert">
@@ -41,7 +41,7 @@
     <label for="box_code" class="col-md-4 col-form-label text-md-right">Box Code:</label>
 
     <div class="col-md-6">
-        <input id="box_code" type="text" class="form-control @error('box_code') is-invalid @enderror" name="box_code" value="{{ old('box_code', $item->box_code ?? null) }}" placeholder="Box Code" required autofocus>
+        <input id="box_code" type="text" class="form-control @error('box_code') is-invalid @enderror" name="box_code" value="{{ old('box_code', $item->box_code ?? null) }}" placeholder="Box Code" autofocus>
 
         @error('box_code')
             <span class="invalid-feedback mr-2" role="alert">
@@ -57,7 +57,7 @@
     <label for="package_code" class="col-md-4 col-form-label text-md-right">Package Code:</label>
 
     <div class="col-md-6">
-        <input id="package_code" type="text" class="form-control @error('package_code') is-invalid @enderror" name="package_code" value="{{ old('package_code', $item->package_code ?? null) }}" placeholder="Package Code" required autofocus>
+        <input id="package_code" type="text" class="form-control @error('package_code') is-invalid @enderror" name="package_code" value="{{ old('package_code', $item->package_code ?? null) }}" placeholder="Package Code" autofocus>
 
         @error('package_code')
             <span class="invalid-feedback mr-2" role="alert">
