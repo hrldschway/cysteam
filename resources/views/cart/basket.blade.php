@@ -82,15 +82,17 @@
                                     </td>
                                 </tr>
 
-                                {{-- @if ($cartItem->sizes->count() > 0) --}}
+                                @if ($cartItem->sizes->count() > 0)
                                 <tr>
                                     <td colspan=5>
                                         @foreach ($cartItem->sizes as $size)
-                                            {{ $size->name }} <br>
+                                            <button class="btn btn-secondary btn-sm mr-2">
+                                                {{ $size->name }} &nbsp; &nbsp; <a href="javascript:;" class="btn-delete-size" data-cart-id="{{ $cart->id }}" data-size-id="{{ $size->id }}" data-cart-item-id="{{ $cartItem->id }}"><i class="flaticon2-trash"></i> </a>
+                                            </button>
                                         @endforeach
                                     </td>
                                 </tr>
-                                {{-- @endif --}}
+                                @endif
                             @endforeach
                         @endif
 

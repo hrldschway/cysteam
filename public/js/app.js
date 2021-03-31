@@ -19516,6 +19516,10 @@ $(function () {
     event.preventDefault();
     addToCart($(this), 1, 'increase');
   });
+  $(document).on('click', '.btn-delete-size', function (event) {
+    event.preventDefault();
+    alert($(this).data('cart-id') + " - " + $(this).data('size-id') + " - " + $(this).data('cart-item-id')); // call ajax
+  });
 });
 
 function openChargeModal(__this) {

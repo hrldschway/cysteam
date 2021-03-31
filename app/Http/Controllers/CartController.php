@@ -205,6 +205,11 @@ class CartController extends Controller
 
         return view('cart.basket', compact('cart', 'item', 'productAvailable'));
     }
+
+    public function removeSizeInCartItem(Request $request, Cart $cart, CartItem $item, Size $size)
+    {
+        // remove cart item size
+    }
     
     /**
      * Update the cart items of cart.

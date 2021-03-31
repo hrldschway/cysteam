@@ -136,6 +136,16 @@ $(function () {
         
         addToCart($(this), 1, 'increase');
     });
+
+    $(document).on('click', '.btn-delete-size', function (event) {
+        event.preventDefault();
+        
+        alert($(this).data('cart-id') + " - " + $(this).data('size-id') + " - " + $(this).data('cart-item-id'));
+
+        // call ajax
+    });
+
+    
 });
 
 function openChargeModal(__this)
@@ -424,7 +434,7 @@ function addToCartBySize(__this, item_id, size_id, size_quantity, item_quantity)
         data: {},
         success:function(html) {
             $('.basket-wrapper').html(html);
-            
+
             $('.jquery-select2-customer').select2({
                 placeholder: 'Select a customer',
                 allowClear: true
