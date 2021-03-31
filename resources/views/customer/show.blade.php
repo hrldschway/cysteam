@@ -246,22 +246,5 @@
     </div>
 </div>
 
-{{-- Lot Items Table --}}
-{{-- <div class="col-md-12">
-    <x-items-table 
-        :items="$municipalities" 
-        :modelName="'Municipality'" 
-        :columns="['name']" 
-        :header="['routeName' => 'customers.attachMunicipalityForm', 
-                'routeParameters' => ['customer' => $customer->id], 
-                'routeText' => 'Attach Municipality']" 
-        :listMode="'single'" 
-        :actionLinks="['show', 'destroy']" 
-        :detachParameters="[$customer->id]" 
-    />
-</div> --}}
-{{-- Lot Items Table --}}
-
-{{-- @include('customer.index-municipality') --}}
 @endsection
 
