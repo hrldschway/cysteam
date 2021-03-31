@@ -27,6 +27,8 @@
 </div>
 
 <style>
+    -webkit-user-modify: read-only;
+    
     .card-custom * {
         font-family: 'Courier New', Courier, monospace !important;
     }
