@@ -27,24 +27,25 @@
 </div>
 
 <style>
-    -webkit-user-modify: read-only;
+    
     
     .card-custom * {
-        font-family: 'Courier New', Courier, monospace !important;
+        /* font-family: 'Courier New', Courier, monospace !important; */
+        font-size: 18px;
     }
 </style>
 <!--begin::Card-->
 <div class="card card-custom gutter-b">
-    <div class="card-body p-0">
+    <div class="card-body p-5">
         <!-- begin: Invoice-->
         <div class="printme">
             <!-- begin: Invoice header-->
             <div class="row justify-content-center py-8 px-8 py-md-10 px-md-0">
-                <div class="col-md-10">
+                <div class="col-md-12">
                     <div class="d-flex justify-content-between pb-10 pb-md-20 flex-column flex-md-row">
                         <h1 class="display-5 font-weight-boldest mb-5">{{ $cart->is_paid && $cart->state == "Completed" ? "RECEIPT DETAILS" : "SALES INVOICE" }}</h1>
                         <div class="d-flex flex-column align-items-md-end px-0">
-                            <span class=" d-flex flex-column align-items-md-end opacity-70">
+                            <span class=" d-flex flex-column align-items-md-end">
                                 <span>
                                     <img src="{{ env("COMPANY_RECEIPT_LOGO") }}" class="h-40px">
                                 </span>
@@ -57,21 +58,21 @@
                     <div class="d-flex justify-content-between pt-5">
                         <div class="d-flex flex-column flex-root">
                             <span class="font-weight-bolder mb-2">REFERENCE NO.</span>
-                            <span class="opacity-70">{{ $cart->reference_number }}</span>
+                            <span>{{ $cart->reference_number }}</span>
                         </div>
                         <div class="d-flex flex-column flex-root">
                             <span class="font-weight-bolder mb-2">ORDER DATE</span>
-                            <span class="opacity-70">{{ $cart->created_at }}</span>
+                            <span class="">{{ $cart->created_at }}</span>
                         </div>
                         <div class="d-flex flex-column flex-root">
                             <span class="font-weight-bolder mb-2">DELIVERED TO.</span>
-                            <span class="opacity-70">{{ $cart->customer ? $cart->customer->company : "" }} <br /> {{ $cart->customer ? $cart->customer->address : "" }}</span>
+                            <span class="">{{ $cart->customer ? $cart->customer->company : "" }} <br /> {{ $cart->customer ? $cart->customer->address : "" }}</span>
                         </div>
                     </div>
                     @if ($cart->si_number)
                         <div class="d-flex flex-column flex-root mt-2">
                             <span class="font-weight-bolder mb-2">SALES INVOICE NO.</span>
-                            <span class="opacity-70">{{ $cart->si_number }}</span>
+                            <span class="">{{ $cart->si_number }}</span>
                         </div>
                     @endif
                 </div>
@@ -80,19 +81,19 @@
 
             <!-- begin: Invoice body-->
             <div class="row justify-content-center py-8 px-8 py-md-10 px-md-0">
-                <div class="col-md-10">
+                <div class="col-md-12">
                     <div class="table-responsive">
                         <table class="table">
                             <thead>
                                 <tr>
-                                    <th class="pl-0 font-weight-bold text-muted  text-uppercase"> Ordered Items</th>
-                                    <th class="text-center font-weight-bold text-muted text-uppercase"> Qty</th>
-                                    <th class="text-center font-weight-bold text-muted text-uppercase"> Unit Price</th>
-                                    <th class="text-center font-weight-bold text-muted text-uppercase"> Total</th>
+                                    <th class="pl-0 font-weight-bold  text-uppercase"> Ordered Items</th>
+                                    <th class="text-center font-weight-bold text-uppercase"> Qty</th>
+                                    <th class="text-center font-weight-bold text-uppercase"> Unit Price</th>
+                                    <th class="text-center font-weight-bold text-uppercase"> Total</th>
                                     @if(env('ITEM_DISCOUNT') == 1)
-                                        <th class="text-center font-weight-bold text-muted text-uppercase"> Item Discount</th>
+                                        <th class="text-center font-weight-bold text-uppercase"> Item Discount</th>
                                     @endif
-                                    <th class="text-right pr-0 font-weight-bold text-muted text-uppercase">Amount Due</th>
+                                    <th class="text-right pr-0 font-weight-bold text-uppercase">Amount Due</th>
                                 </tr>
                             </thead>
                             <tbody>
@@ -105,7 +106,7 @@
                                                     {{ $cartItem->item->name }}
                                                 </span>
                                             </li>
-                                            <li class="opacity-70 mb-2">
+                                            <li class=" mb-2">
                                                 <div>
                                                     @if ($cartItem->item->brand)
                                                         Brand: {{ $cartItem->item->brand->name }} |
@@ -178,9 +179,8 @@
             <!-- end: Invoice body-->
 
             <!-- begin: Invoice footer-->
-            <div
-                class="row justify-content-center bg-gray-100 py-8 px-8 py-md-10 px-md-0 mx-0">
-                <div class="col-md-10">
+            <div class="row justify-content-center bg-gray-100 py-8 px-8 py-md-10 px-md-0 mx-0">
+                <div class="col-md-12">
                     <div class="table-responsive">
                         <table class="table">
                             <thead>
@@ -210,14 +210,14 @@
             <!-- end: Invoice footer-->
         </div>
 
-        <div class="row justify-content-center py-8 px-8 py-md-10 px-md-0">
+        <div class="row justify-content-center py-8 px-8 py-md-12 px-md-0">
             <div class="col-md-4 mt-5 d-flex-column">
                 <span class="font-weight-bolder mb-2">Delivered by: </span>
                 <div>
                     @if ($cart->driver_id)
                         <div class="mt-5 align-left">
                             <span class="font-weight-bolder mb-2">Driver: </span>
-                            <span class="opacity-70">{{ $cart->driver->name }}</span>
+                            <span class="">{{ $cart->driver->name }}</span>
                         </div>
                     @endif
                 </div>
@@ -229,7 +229,7 @@
 
         <!-- begin: Invoice action-->
         <div class="row justify-content-center py-8 px-8 py-md-10 px-md-0 no-printme">
-            <div class="col-md-10">
+            <div class="col-md-12">
                 <div class="">
                     <button type="button" class="btn btn-primary font-weight-bold float-right" onclick="window.print();"><i class="icon-xl la la-receipt"></i> Print</button>
                 </div>
