@@ -61,27 +61,21 @@ class ItemsImport implements ToModel, WithHeadingRow, WithValidation
             $item = Item::where('name', $row['item'])->first();
         }
 
-        if(isset($item)) {
-            $item->category_id = $row['category'] ?? null;
-            $item->section_id = $row['section'] ?? null;
-            $item->name = $row['item'];
-            $item->price = $row['selling_price'];
-            $item->costing_method = $row['item_costing_method_fifolifo'];
-            $item->reorder_point = $row['item_re_order_point'] ?? 0;
-        } else {
+        if(!isset($item)) {
             $item = new Item();
-            $item->brand_id = $row['brand'] ?? null;
-            $item->category_id = $row['category'] ?? null;
-            $item->section_id = $row['section'] ?? null;
-            $item->name = $row['item'];
-            $item->item_code = $row['item_code_bar_code'];
-            $item->box_code = $row['box_code'];
-            $item->package_code = $row['package_code'];
-            $item->price = $row['selling_price'];
-            $item->costing_method = $row['item_costing_method_fifolifo'];
-            $item->reorder_point = $row['item_re_order_point'] ?? 0;
-            $item->unit_of_measurement = $row['unit_of_measurement'] ?? UnitOfMeasurement::PIECE();
         }
+
+        $item->brand_id = $row['brand'] ?? null;
+        $item->category_id = $row['category'] ?? null;
+        $item->section_id = $row['section'] ?? null;
+        $item->name = $row['item'];
+        $item->item_code = $row['item_code_bar_code'];
+        $item->box_code = $row['box_codecase_barcode'];
+        $item->package_code = $row['package_codepiece_barcode'];
+        $item->unit_of_measurement = $row['unit_of_measurement'] ?? UnitOfMeasurement::PIECE();
+        $item->price = $row['selling_price'];
+        $item->costing_method = $row['item_costing_method_fifolifofefo'];
+        $item->reorder_point = $row['item_re_order_point'] ?? 0;
 
         return $item;
     }
@@ -90,12 +84,12 @@ class ItemsImport implements ToModel, WithHeadingRow, WithValidation
     {
         return [
             '*.item' => ['required'],
-            '*.item_code_bar_code' => ['required'],
-            '*.box_code' => ['required'],
-            '*.package_code' => ['required'],
+            '*.item_code_bar_code' => ['nullable'],
+            '*.box_codecase_barcode' => ['required'],
+            '*.package_codepiece_barcode' => ['required'],
             '*.unit_of_measurement' => ['required'],
             '*.selling_price' => ['required'],
-            '*.item_costing_method_fifolifo' => ['required', new EnumValue(CostingMethod::class)],
+            '*.item_costing_method_fifolifofefo' => ['required', new EnumValue(CostingMethod::class)],
             '*.item_re_order_point' => ['nullable', 'numeric'],
             '*.category_name' => ['nullable'],
             '*.section_name' => ['nullable'],
