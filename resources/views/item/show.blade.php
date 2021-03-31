@@ -55,6 +55,33 @@
                                             </td>
                                         </tr>
 
+                                        <tr>
+                                            <td style="width: 25%;">
+                                                <span class="text-muted"> Item Code</span>
+                                            </td>
+                                            <td>
+                                                {{ $item->item_code }}
+                                            </td>
+                                        </tr>
+
+                                        <tr>
+                                            <td style="width: 25%;">
+                                                <span class="text-muted"> Box Code</span>
+                                            </td>
+                                            <td>
+                                                {{ $item->box_code }}
+                                            </td>
+                                        </tr>
+
+                                        <tr>
+                                            <td style="width: 25%;">
+                                                <span class="text-muted"> Package Code</span>
+                                            </td>
+                                            <td>
+                                                {{ $item->package_code }}
+                                            </td>
+                                        </tr>
+
                                         @if($item->generic_name)
                                             <tr>
                                                 <td style="width: 25%;">
