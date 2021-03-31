@@ -62,4 +62,42 @@
 </div>
 <!--end::Customer Category-->
 
+<!--begin::Customer Customer Category-->
+<div class="card card-custom mb-10">
+    <div class="card-header flex-wrap">
+        <div class="card-title">
+            <h3 class="card-label">
+                Barangays under of {{ $municipality->name }}
+            </h3>
+        </div>
+    </div>
+    <div class="card-body">
+        <div class="dataTables_wrapper dt-bootstrap4 no-footer">
+            <div class="row">
+                <div class="col-sm-12">
+                    <!--begin: Datatable-->
+                    <table class="table table-separate table-head-custom table-checkable dataTable no-footer dtr-inline text-left border-bottom">
+                        <thead>
+                            <th>
+                                Barangay
+                            </th>
+                        </thead>
+                        <tbody>
+                            @foreach ($barangays as $barangay)
+                            <tr>
+                                <td>
+                                    {{ $barangay->name }}
+                                </td>
+                            </tr>
+                            @endforeach
+                        </tbody>
+                    </table>
+                    <!--end: Datatable-->
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<!--end::Customer Category-->
+
 @endsection
