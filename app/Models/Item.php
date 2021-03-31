@@ -21,6 +21,8 @@ class Item extends Model
     protected $fillable = [
         'name',
         'item_code',
+        'box_code',
+        'package_code',
         'generic_name',
         'effects',
         'price',
