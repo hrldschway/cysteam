@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\MunicipalityRequest;
+use App\Models\Barangay;
 use App\Models\Municipality;
 use Illuminate\Http\Request;
 
@@ -60,7 +61,9 @@ class MunicipalityController extends Controller
      */
     public function show(Municipality $municipality)
     {
-        return view('municipality.show', compact('municipality'));
+        $barangays = Barangay::where('municipality_id', $municipality->id)->get();
+        
+        return view('municipality.show', compact('municipality', 'barangays'));
     }
 
     /**
