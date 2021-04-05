@@ -20,6 +20,7 @@ class CustomerRequest extends FormRequest
             'company' => ['bail', 'nullable'],
             'customer_category_id' => ['bail', 'nullable', 'exists:customer_categories,id'],
             'municipality_id' => ['bail', 'nullable', 'exists:municipalities,id'],
+            'barangay_id' => ['bail', 'nullable', 'exists:barangays,id'],
             'details' => ['bail', 'nullable'],
             'street' => ['bail', 'nullable'],
             'contact_number' => ['bail', 'nullable', 'numeric'],
