@@ -32,7 +32,8 @@ class Item extends Model
         'unit_of_measurement',
         'brand_id',
         'category_id',
-        'section_id'
+        'section_id',
+        'duration_before_expiration'
     ];
 
     /**
