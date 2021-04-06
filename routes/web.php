@@ -61,6 +61,7 @@ use App\Http\Controllers\PaymentController;
 use App\Http\Controllers\ExpiredInventoryController;
 use App\Http\Controllers\ChartOfAccountController;
 use App\Http\Controllers\AgentController;
+use App\Http\Controllers\BarangayController;
 use App\Http\Controllers\SmallPosController;
 use App\Http\Controllers\TruckingItemController;
 use App\Http\Controllers\InventoryAdjustmentController;
@@ -70,7 +71,7 @@ use App\Http\Controllers\BookingItemController;
 use App\Http\Controllers\InventoryCountDiscrepancyController;
 use App\Http\Controllers\BatchDeliveryController;
 use App\Http\Controllers\CustomerCategoryController;
-use App\Models\CustomerCategory;
+use App\Http\Controllers\MunicipalityController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -362,6 +363,37 @@ Route::group(['middleware' => ['auth']], function () {
         Route::put('customer-categories/{customerCategory}', [CustomerCategoryController::class, 'update'])->name('update');
 
         Route::delete('customer-categories/{customerCategory}', [CustomerCategoryController::class, 'destroy'])->name('destroy');
+    });
+
+            /**
+     * Routes for municipalitites.
+     *
+     * @return route
+     */
+    Route::name('municipalities.')->group(function () {
+        Route::get('municipalities', [MunicipalityController::class, 'index'])->name('index');
+        Route::get('municipalities/create', [MunicipalityController::class, 'create'])->name('create');
+        Route::get('municipalities/edit/{municipality}', [MunicipalityController::class, 'edit'])->name('edit');
+        Route::get('municipalities/{municipality}', [MunicipalityController::class, 'show'])->name('show');
+
+        Route::post('municipalities', [MunicipalityController::class, 'store'])->name('store');
+
+        Route::put('municipalities/{municipality}', [MunicipalityController::class, 'update'])->name('update');
+
+        Route::delete('municipalities/{municipality}', [MunicipalityController::class, 'destroy'])->name('destroy');
+    });
+
+    Route::name('barangays.')->group(function () {
+        Route::get('barangays', [BarangayController::class, 'index'])->name('index');
+        Route::get('barangays/create', [BarangayController::class, 'create'])->name('create');
+        Route::get('barangays/edit/{barangay}', [BarangayController::class, 'edit'])->name('edit');
+        Route::get('barangays/{barangay}', [BarangayController::class, 'show'])->name('show');
+
+        Route::post('barangays', [BarangayController::class, 'store'])->name('store');
+
+        Route::put('barangays/{barangay}', [BarangayController::class, 'update'])->name('update');
+
+        Route::delete('barangays/{barangay}', [BarangayController::class, 'destroy'])->name('destroy');
     });
 
     Route::name('sizes.')->group(function() {

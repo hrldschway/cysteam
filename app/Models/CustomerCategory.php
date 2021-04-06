@@ -17,4 +17,11 @@ class CustomerCategory extends Model
     {
         return $this->hasMany(Customer::class);
     }
+
+    public function scopeSearchCustomerCategories($query, $search = '')
+    {
+        return $query->where(function($query) use($search) {
+                    $query->where('category', 'LIKE', '%' . $search . '%');
+                });
+    }
 }
