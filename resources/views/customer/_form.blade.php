@@ -26,7 +26,7 @@
     </div>
 </div>
 
-{{-- Brand --}}
+{{-- Customer Category --}}
 <div class="form-group row">
     <label for="customer_category_id" class="col-md-4 col-form-label text-md-right">Customer Category:</label>
 
@@ -56,7 +56,8 @@
         <i class="icon-xl la la-plus"></i>
     </a>
 </div>
-{{-- Brand --}}
+{{-- Customer Category --}}
+
 
 <div class="form-group row">
     <label for="details" class="col-md-4 col-form-label text-md-right">Company Details:</label>
@@ -72,6 +73,13 @@
     </div>
 </div>
 
+@if ($customer != null)
+    @livewire('customer.address.form', ['customerId' => $customer->id], key($user->id))
+@else
+    @livewire('customer.address.form', key($user->id))
+@endif
+
+
 <div class="form-group row">
     <label for="street" class="col-md-4 col-form-label text-md-right">Street:</label>
 
@@ -86,11 +94,11 @@
     </div>
 </div>
 
-@if ($customer != null)
+{{-- @if ($customer != null)
     @livewire('customer.address.form', ['customerId' => $customer->id], key($user->id))
 @else
     @livewire('customer.address.form', key($user->id))
-@endif
+@endif --}}
 
 <div class="form-group row">
     <label for="contact_number" class="col-md-4 col-form-label text-md-right">Contact No:</label>

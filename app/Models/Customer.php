@@ -5,8 +5,6 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Optix\Media\HasMedia;
-use Akaunting\Money\Money;
-use App\Enums\CartPaymentType;
 use Illuminate\Support\Carbon;
 
 class Customer extends Model
@@ -24,10 +22,8 @@ class Customer extends Model
         'customer_category_id',
         'details',
         'street',
-        'region',
-        'province',
-        'municipality',
-        'barangay',
+        'municipality_id',
+        'barangay_id',
         'contact_number',
         'email',
         'tin',
@@ -213,10 +209,6 @@ class Customer extends Model
                 ->orWhere('company', 'LIKE', '%' . $searchQuery . '%')
                 ->orWhere('details', 'LIKE', '%' . $searchQuery . '%')
                 ->orWhere('street', 'LIKE', '%' . $searchQuery . '%')
-                ->orWhere('region', 'LIKE', '%' . $searchQuery . '%')
-                ->orWhere('province', 'LIKE', '%' . $searchQuery . '%')
-                ->orWhere('municipality', 'LIKE', '%' . $searchQuery . '%')
-                ->orWhere('barangay', 'LIKE', '%' . $searchQuery . '%')
                 ->orWhere('contact_number', $searchQuery)
                 ->orWhere('email', $searchQuery);
         });
@@ -300,6 +292,16 @@ class Customer extends Model
     public function customerCategory()
     {
         return $this->belongsTo(CustomerCategory::class);
+    }
+
+    public function municipality()
+    {
+        return $this->belongsTo(Municipality::class);
+    }
+
+    public function barangay()
+    {
+        return $this->belongsTo(Barangay::class);
     }
     
     public function pricing()
