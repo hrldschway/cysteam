@@ -63,7 +63,7 @@
                     @if($items->isNotEmpty())
                     <!--begin: Datatable-->
                     <table
-                        class="table table-responsive-md table-separate table-head-custom table-checkable dataTable no-footer dtr-inline">
+                        class="table table-responsive table-separate table-head-custom table-checkable dataTable no-footer dtr-inline">
                         <thead>
                             <tr>
                                 <th>Name</th>
