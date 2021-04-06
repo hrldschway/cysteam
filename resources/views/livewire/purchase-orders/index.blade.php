@@ -22,7 +22,7 @@
             <div class="col-md-6">
                 <div wire:ignore>
                     <div class="input-group">
-                        <select wire:model="selectedState" name="state" id="state" class="form-control searchable-select" style="width: 84%">
+                        <select wire:model="selectedState" name="state" id="state" class="form-control searchable-select" style="width: 72%">
                             <option value="all">All</option>
                             @foreach($purchaseOrderStates as $purchaseOrderState)
                                 <option value="{{ $purchaseOrderState }}">{{ $purchaseOrderState }}</option>
