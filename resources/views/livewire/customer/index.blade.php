@@ -82,6 +82,7 @@
                                 <tr>
                                     <th>Company</th>
                                     <th>Personnel Name</th>
+                                    <th>Extension Name</th>
                                     <th>Category</th>
                                     <th>City/Muncipality</th>
                                     <th>Contact No.</th>
@@ -97,7 +98,7 @@
                                         <div class="d-flex align-items-center">
                                             <div class="ml-3">
                                                 <span class="text-dark-75 line-height-sm d-block pb-2">
-                                                    {{ $customer->company  }}
+                                                    {{ $customer->company }}
                                                 </span>
                                             </div>
                                         </div>
@@ -114,17 +115,27 @@
                                     </td>
 
                                     <td>
-                                        @if($customer->customerCategory)
                                         <div class="d-flex align-items-center">
                                             <div class="ml-3">
                                                 <span class="text-dark-75 line-height-sm d-block pb-2">
-                                                    <a
-                                                        href="{{ route('customerCategories.show', $customer->customerCategory->id) }}">
-                                                        {{ $customer->customerCategory->category }}
-                                                    </a>
+                                                    {{ $customer->extension_name }}
                                                 </span>
                                             </div>
                                         </div>
+                                    </td>
+
+                                    <td>
+                                        @if($customer->customerCategory)
+                                            <div class="d-flex align-items-center">
+                                                <div class="ml-3">
+                                                    <span class="text-dark-75 line-height-sm d-block pb-2">
+                                                        <a
+                                                            href="{{ route('customerCategories.show', $customer->customerCategory->id) }}">
+                                                            {{ $customer->customerCategory->category }}
+                                                        </a>
+                                                    </span>
+                                                </div>
+                                            </div>
                                         @endif
                                     </td>
 
