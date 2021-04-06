@@ -50,8 +50,6 @@ class CustomersImport implements ToModel, WithHeadingRow, WithValidation
 
         $row['barangay_id'] = object_get($barangay, 'id', null);
 
-        $row['personnel_name'] = $row['personnel_nameextension_name'];
-
         $row['extension_name'] = $row['personnel_nameextension_name'];
 
         $customer = Customer::find($row['id']);
