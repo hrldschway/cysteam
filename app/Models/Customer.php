@@ -86,13 +86,13 @@ class Customer extends Model
         foreach ($this->collections as $collection) {
             switch ($collection->collect_type) {
                 case "App\Models\Cart":
-                    $outstandingBalance += $collection->collect->total_sales;
+                    $outstandingBalance += object_get($collection->collect, 'total_sales', 0);
                     break;
                 case "App\Models\Debt":
-                    $outstandingBalance += $collection->collect->amount_due;
+                    $outstandingBalance += object_get($collection->collect, 'amount_due', 0);
                     break;
                 case "App\Models\Payment":
-                    $payment += $collection->collect->amount;
+                    $payment += object_get($collection->collect, 'amount', 0);
                     break;
             }
         }
