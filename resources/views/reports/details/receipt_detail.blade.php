@@ -58,7 +58,12 @@
                         </div>
                         <div class="d-flex flex-column flex-root">
                             <span class="font-weight-bolder mb-2">DELIVERED TO.</span>
-                            <span class="opacity-70">{{ $cart->customer ? $cart->customer->company : "" }} <br /> {{ $cart->customer ? $cart->customer->address : "" }}</span>
+                            <span class="opacity-70">
+                                @if(env('DISTRIBUTOR_POS'))
+                                    {{ object_get($cart->customer, 'company', null) }} {{ object_get($cart->customer, 'extension_name', null) }}
+                                @else
+                                    {{ object_get($cart->customer, 'company', object_get($cart->customer, 'personnel_name', null)) }}
+                                @endif
                         </div>
                     </div>
                     @if ($cart->si_number)
