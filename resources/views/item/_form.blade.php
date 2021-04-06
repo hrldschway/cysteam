@@ -241,6 +241,20 @@
 </div>
 {{-- Brand --}}
 
+<div class="form-group row">
+    <label for="duration_before_expiration" class="col-md-4 col-form-label text-md-right">Months before expiration:</label>
+
+    <div class="col-md-6">
+        <input id="duration_before_expiration" type="text" class="form-control @error('duration_before_expiration') is-invalid @enderror" name="duration_before_expiration" value="{{ old('duration_before_expiration', $item->duration_before_expiration ?? null) }}" placeholder="Month/s to notify before expiration">
+
+        @error('duration_before_expiration')
+            <span class="invalid-feedback mr-2" role="alert">
+                <strong>{{ $message }}</strong>
+            </span>
+        @enderror
+    </div>
+</div>
+
 @push('scripts')
     <script>
         $(document).ready(function() {

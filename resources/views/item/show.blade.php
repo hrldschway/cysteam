@@ -194,6 +194,15 @@
 
                                         <tr>
                                             <td style="width: 25%;">
+                                                <span class="text-muted"> Month/s to notify before expiration</span>
+                                            </td>
+                                            <td>
+                                                {{ $item->duration_before_expiration }}
+                                            </td>
+                                        </tr>
+
+                                        <tr>
+                                            <td style="width: 25%;">
                                                 <span class="text-muted"> Documents: </span>
                                             </td>
                                             <td>

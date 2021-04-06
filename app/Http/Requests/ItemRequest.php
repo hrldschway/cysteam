@@ -30,6 +30,7 @@ class ItemRequest extends FormRequest
             'costing_method' => ['bail', 'required', new EnumValue(CostingMethod::class)],
             'reorder_point' => ['bail', 'nullable'],
             'unit_of_measurement' => ['bail', 'nullable', new EnumValue(UnitOfMeasurement::class)],
+            'duration_before_expiration' => ['bail', 'nullable', 'numeric'],
         ];
     }
 }
