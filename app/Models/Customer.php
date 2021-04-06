@@ -17,19 +17,20 @@ class Customer extends Model
      * @var array
      */
     protected $fillable = [
-        'personnel_name',
-        'company',
-        'customer_category_id',
-        'details',
-        'street',
-        'municipality_id',
         'barangay_id',
+        'customer_category_id',
+        'municipality_id',
+        'sub_inventory_id',
+        'company',
         'contact_number',
-        'email',
-        'tin',
-        'mode_of_payment',
         'credit_limit',
-        'sub_inventory_id'
+        'details',
+        'email',
+        'extension_name',
+        'mode_of_payment',
+        'personnel_name',
+        'street',
+        'tin',
     ];
 
     protected $attributes = [
