@@ -17,7 +17,7 @@
                     <div class="row">
                         <div class="col-md-12">
                             <!--begin: Datatable-->
-                            <table class="table table-responsive-md table-separate table-head-custom table-checkable dataTable no-footer dtr-inline">
+                            <table class="table table-responsive table-separate table-head-custom table-checkable dataTable no-footer dtr-inline">
                                 <thead>
                                     <tr>
                                         <th>Item</th>
