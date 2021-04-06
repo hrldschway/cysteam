@@ -85,8 +85,8 @@ class ItemsImport implements ToModel, WithHeadingRow, WithValidation
         return [
             '*.item' => ['required'],
             '*.item_code_bar_code' => ['nullable'],
-            '*.box_codecase_barcode' => ['required'],
-            '*.package_codepiece_barcode' => ['required'],
+            '*.box_codecase_barcode' => ['nullable'],
+            '*.package_codepiece_barcode' => ['nullable'],
             '*.unit_of_measurement' => ['required'],
             '*.selling_price' => ['required'],
             '*.item_costing_method_fifolifofefo' => ['required', new EnumValue(CostingMethod::class)],
