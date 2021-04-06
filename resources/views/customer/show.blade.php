@@ -48,6 +48,15 @@
                         <tbody>
                             <tr>
                                 <td style="width: 25%;">
+                                    <span class="text-muted"> Company</span>
+                                </td>
+                                <td>
+                                    {{ $customer->company }}
+                                </td>
+                            </tr>
+
+                            <tr>
+                                <td style="width: 25%;">
                                     <span class="text-muted"> Personnel Name</span>
                                 </td>
                                 <td>
@@ -57,10 +66,10 @@
 
                             <tr>
                                 <td style="width: 25%;">
-                                    <span class="text-muted"> Company</span>
+                                    <span class="text-muted"> Extension Name</span>
                                 </td>
                                 <td>
-                                    {{ $customer->company }}
+                                    {{ $customer->extension_name }}
                                 </td>
                             </tr>
 
