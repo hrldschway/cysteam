@@ -325,8 +325,6 @@
                                     <span class="menu-text">Sales By Item</span>
                                 </a>
                             </li>
-                        </ul>
-                        <ul class="menu-subnav">
                             {{-- Receipt --}}
                             <li class="menu-item menu-item-submenu @route('reports.receipts') menu-item-active @endroute"
                                 aria-haspopup="true" data-menu-toggle="hover">
@@ -338,8 +336,6 @@
                                 </a>
                             </li>
                             {{-- Receipt --}}
-                        </ul>
-                        <ul class="menu-subnav">
                             <li class="menu-item menu-item-submenu @route('reports.salesByEmployee') menu-item-active @endroute"
                                 aria-haspopup="true" data-menu-toggle="hover">
                                 <a href="{{ route('reports.salesByEmployee') }}" class="menu-link menu-toggle">
@@ -349,8 +345,6 @@
                                     <span class="menu-text">Sales By Employee</span>
                                 </a>
                             </li>
-                        </ul>
-                        <ul class="menu-subnav">
                             <li class="menu-item menu-item-submenu @route('reports.discounts') menu-item-active @endroute"
                                 aria-haspopup="true" data-menu-toggle="hover">
                                 <a href="{{ route('reports.discounts') }}" class="menu-link menu-toggle">
@@ -367,6 +361,15 @@
                                         <span></span>
                                     </i>
                                     <span class="menu-text">Taxes</span>
+                                </a>
+                            </li>
+                            <li class="menu-item menu-item-submenu @route('reports.expenses') menu-item-active @endroute"
+                                aria-haspopup="true" data-menu-toggle="hover">
+                                <a href="{{ route('reports.expenses') }}" class="menu-link menu-toggle">
+                                    <i class="menu-bullet menu-bullet-line">
+                                        <span></span>
+                                    </i>
+                                    <span class="menu-text">Expenses</span>
                                 </a>
                             </li>
                             <li class="menu-item menu-item-submenu @route('reports.refunds') menu-item-active @endroute"

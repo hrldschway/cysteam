@@ -27,7 +27,7 @@ class CustomerRequest extends FormRequest
             'email' => ['bail', 'nullable'],
             'extension_name' => ['bail', 'nullable'],
             'mode_of_payment' => ['bail', 'required'],
-            'personnel_name' => ['bail', 'required'],
+            'personnel_name' => ['bail', 'nullable'],
             'street' => ['bail', 'nullable'],
             'tin' => ['bail', 'nullable'],
         ];

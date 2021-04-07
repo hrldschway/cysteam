@@ -81,14 +81,14 @@
                                             <i class="la la-edit"></i>
                                         </a>
 
-                                        <form class="d-inline" action="{{ route('municipalities.destroy', $municipality->id) }}"
+                                        {{-- <form class="d-inline" action="{{ route('municipalities.destroy', $municipality->id) }}"
                                             method="post">
                                             @csrf
                                             @method('DELETE')
                                             <button class="btn btn-sm btn-clean btn-icon" type="submit">
                                                 <i class="la la-trash"></i>
                                             </button>
-                                        </form>
+                                        </form> --}}
                                     </div>
                                 </td>
                             </tr>
