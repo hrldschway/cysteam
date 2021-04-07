@@ -749,6 +749,7 @@ Route::group(['middleware' => ['auth']], function () {
         Route::get('reports/sales-by-label/{label}/sales-by-label-details', [ReportController::class, 'salesByLabelDetails'])->middleware('can:viewReports,' . Cart::class)->name('salesByLabelDetails');
         Route::get('reports/sales-by-item', [ReportController::class, 'salesByItem'])->middleware('can:viewReports,' . Cart::class)->name('salesByItem');
         Route::get('reports/cart/{cart}/receipt-detail', [ReportController::class, 'receiptDetail'])->middleware('can:viewReport,cart')->name('receiptDetail');
+        Route::get('reports/new-receipt-detail', [ReportController::class, 'newReceiptDetail'])->name('newReceiptDetail');
         Route::get('reports/sales-by-employee', [ReportController::class, 'salesByEmployee'])->middleware('can:viewReports,' . Cart::class)->name('salesByEmployee');
         Route::get('reports/receivables/payment-type/{paymentType}', [ReportController::class, 'receivables'])->middleware('can:viewReports,' . Cart::class)->name('receivables');
         Route::get('reports/receivables/{cart}/receivable-detail', [ReportController::class, 'receivableDetail'])->middleware('can:viewReports,' . Cart::class)->name('receivableDetail');
