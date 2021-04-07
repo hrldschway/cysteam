@@ -65,7 +65,7 @@ class InventoryPolicy
      */
     public function delete(User $user, Inventory $inventory)
     {
-        return $user->isSuperAdmin() || $user->isManager();
+        return $user->isSuperAdmin();
     }
 
     /**
@@ -89,6 +89,6 @@ class InventoryPolicy
      */
     public function forceDelete(User $user, Inventory $inventory)
     {
-        return $user->isSuperAdmin() || $user->isManager();
+        return $user->isSuperAdmin();
     }
 }
