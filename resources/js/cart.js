@@ -140,9 +140,28 @@ $(function () {
     $(document).on('click', '.btn-delete-size', function (event) {
         event.preventDefault();
         
-        alert($(this).data('cart-id') + " - " + $(this).data('size-id') + " - " + $(this).data('cart-item-id'));
+        $.ajax({
+            url: '/cart/' + $(this).data('cart-id') + '/cartItem/' + $(this).data('cart-item-id')
+                + '/size/' + $(this).data('size-id') + '/detach',
+            type: 'POST',
+            data: {
+                cart: $(this).data('cart-id'),
+                cartItem: $(this).data('cart-item-id'),
+                size: $(this).data('size-id'),
+            },
+            success:function(html) {
+                $('.basket-wrapper').html(html);
+                $('.jquery-select2-customer').select2({
+                    placeholder: 'Select a customer',
+                    allowClear: true
+                });
 
-        // call ajax
+                toastr.success('The size was detached to cart item.');
+            },
+            error: function (error) {
+                console.log('this is the error', error);
+            },
+        });
     });
 
     
@@ -307,7 +326,7 @@ function cartItemRemove(__this)
             tempHtml = __this.html();
             __this.html('<i class="spinner-border spinner-border-sm mr-2"></i>').prop( "disabled", true );
         },
-        success:function() {
+        success:function(data) {
             toastr.success(__this.parents('.item-wrapper').find('.jquery-product-name').text() + ' is removed from the basket.');
         },
         complete:function(){
