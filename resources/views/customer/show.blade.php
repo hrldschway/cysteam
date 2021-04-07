@@ -48,6 +48,15 @@
                         <tbody>
                             <tr>
                                 <td style="width: 25%;">
+                                    <span class="text-muted"> Company</span>
+                                </td>
+                                <td>
+                                    {{ $customer->company }}
+                                </td>
+                            </tr>
+
+                            <tr>
+                                <td style="width: 25%;">
                                     <span class="text-muted"> Personnel Name</span>
                                 </td>
                                 <td>
@@ -57,10 +66,10 @@
 
                             <tr>
                                 <td style="width: 25%;">
-                                    <span class="text-muted"> Company</span>
+                                    <span class="text-muted"> Extension Name</span>
                                 </td>
                                 <td>
-                                    {{ $customer->company }}
+                                    {{ $customer->extension_name }}
                                 </td>
                             </tr>
 
@@ -86,46 +95,32 @@
 
                             <tr>
                                 <td style="width: 25%;">
-                                    <span class="text-muted"> Street</span>
-                                </td>
-                                <td>
-                                    {{ $customer->street }}
-                                </td>
-                            </tr>
-
-                            <tr>
-                                <td style="width: 25%;">
-                                    <span class="text-muted"> Region</span>
-                                </td>
-                                <td>
-                                    {{ $customer->region }}
-                                </td>
-                            </tr>
-
-                            <tr>
-                                <td style="width: 25%;">
-                                    <span class="text-muted"> Province</span>
-                                </td>
-                                <td>
-                                    {{ ucwords(mb_strtolower($customer->province)) }}
-                                </td>
-                            </tr>
-
-                            <tr>
-                                <td style="width: 25%;">
                                     <span class="text-muted"> Municipality</span>
                                 </td>
                                 <td>
-                                    {{ ucwords(mb_strtolower($customer->municipality)) }}
+                                    @if ($customer->municipality)
+                                    <a href="{{ route('customerCategories.show', $customer->municipality->id) }}">{{ $customer->municipality->name }}</a>
+                                    @endif
                                 </td>
                             </tr>
-                            
+
                             <tr>
                                 <td style="width: 25%;">
                                     <span class="text-muted"> Barangay</span>
                                 </td>
                                 <td>
-                                    {{ ucwords(mb_strtolower($customer->barangay)) }}
+                                    @if ($customer->barangay)
+                                    <a href="{{ route('customerCategories.show', $customer->barangay->id) }}">{{ $customer->barangay->name }}</a>
+                                    @endif
+                                </td>
+                            </tr>
+
+                            <tr>
+                                <td style="width: 25%;">
+                                    <span class="text-muted"> Street</span>
+                                </td>
+                                <td>
+                                    {{ $customer->street }}
                                 </td>
                             </tr>
 
@@ -212,7 +207,7 @@
     </div>
 </div>
 <!--end::Card-->
-<div class="card card-body">
+<div class="card card-body mb-10">
     <div class="dataTables_wrapper dt-bootstrap4 no-footer">
         <div class="row">
             <div class="col-sm-12  table-responsive">
@@ -261,3 +256,4 @@
 </div>
 
 @endsection
+

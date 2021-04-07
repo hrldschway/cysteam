@@ -55,11 +55,11 @@
                 </div>
                 <div wire:ignore>
                     <div class="input-group">
-                        <select wire:model.lazy="selectedMunicipality" name="municipality" id="selectedMunicipality" 
-                        class="form-control" style="width: 250px">
+                        <select wire:model.lazy="municipality" name="name" id="municipality" 
+                        class="form-control searchable-select" style="width: 250px">
                             <option>All</option>
-                            @foreach($customerMunicipalities as $customer)
-                                <option value="{{ $customer->municipality }}">{{ ucwords(mb_strtolower($customer->municipality)) }}</option>
+                            @foreach($municipalities as $municipality)
+                                <option value="{{ $municipality->id }}">{{ ucwords(mb_strtolower($municipality->name)) }}</option>
                             @endforeach
                         </select>
                         <div class="input-group-append">
@@ -82,6 +82,7 @@
                                 <tr>
                                     <th>Company</th>
                                     <th>Personnel Name</th>
+                                    <th>Extension Name</th>
                                     <th>Category</th>
                                     <th>City/Muncipality</th>
                                     <th>Contact No.</th>
@@ -97,7 +98,7 @@
                                         <div class="d-flex align-items-center">
                                             <div class="ml-3">
                                                 <span class="text-dark-75 line-height-sm d-block pb-2">
-                                                    {{ $customer->company  }}
+                                                    {{ $customer->company }}
                                                 </span>
                                             </div>
                                         </div>
@@ -114,28 +115,43 @@
                                     </td>
 
                                     <td>
+                                        <div class="d-flex align-items-center">
+                                            <div class="ml-3">
+                                                <span class="text-dark-75 line-height-sm d-block pb-2">
+                                                    {{ $customer->extension_name }}
+                                                </span>
+                                            </div>
+                                        </div>
+                                    </td>
+
+                                    <td>
                                         @if($customer->customerCategory)
+                                            <div class="d-flex align-items-center">
+                                                <div class="ml-3">
+                                                    <span class="text-dark-75 line-height-sm d-block pb-2">
+                                                        <a
+                                                            href="{{ route('customerCategories.show', $customer->customerCategory->id) }}">
+                                                            {{ $customer->customerCategory->category }}
+                                                        </a>
+                                                    </span>
+                                                </div>
+                                            </div>
+                                        @endif
+                                    </td>
+
+                                    <td>
+                                        @if($customer->municipality)
                                         <div class="d-flex align-items-center">
                                             <div class="ml-3">
                                                 <span class="text-dark-75 line-height-sm d-block pb-2">
                                                     <a
-                                                        href="{{ route('customerCategories.show', $customer->customerCategory->id) }}">
-                                                        {{ $customer->customerCategory->category }}
+                                                        href="{{ route('municipalities.show', $customer->municipality->id) }}">
+                                                        {{ $customer->municipality->name }}
                                                     </a>
                                                 </span>
                                             </div>
                                         </div>
                                         @endif
-                                    </td>
-
-                                    <td>
-                                        <div class="d-flex align-items-center">
-                                            <div class="ml-3">
-                                                <span class="text-dark-75 line-height-sm d-block pb-2">
-                                                    {{ ucwords(mb_strtolower($customer->municipality)) }}
-                                                </span>
-                                            </div>
-                                        </div>
                                     </td>
 
                                     <td>
@@ -204,5 +220,9 @@
     $('#customerCategory').on('change', function (e) {
         @this.set('customerCategory', e.target.value);
         });
+
+    $('#municipality').on('change', function (e) {
+    @this.set('municipality', e.target.value);
+    });
 </script>
 @endpush

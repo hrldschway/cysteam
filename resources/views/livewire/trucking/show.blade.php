@@ -154,6 +154,7 @@
 
     <div class="col-md-12">
         @include('trucking.trucking_item')
+        @include('trucking.cart')
         @include('trucking.agent')
         @include('trucking.batch_delivery')
     </div>

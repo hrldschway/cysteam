@@ -1,3 +1,4 @@
+{{-- Personnel Name --}}
 <div class="form-group row">
     <label for="personnel_name" class="col-md-4 col-form-label text-md-right">Personnel Name:</label>
 
@@ -8,10 +9,12 @@
             <span class="invalid-feedback" role="alert">
                 <strong>{{ $message }}</strong>
             </span>
-         @enderror
+        @enderror
     </div>
 </div>
+{{-- Personnel Name --}}
 
+{{-- Company --}}
 <div class="form-group row">
     <label for="company" class="col-md-4 col-form-label text-md-right">Company:</label>
 
@@ -25,8 +28,25 @@
          @enderror
     </div>
 </div>
+{{-- Company --}}
 
-{{-- Brand --}}
+{{-- Extension Name --}}
+<div class="form-group row">
+    <label for="extension_name" class="col-md-4 col-form-label text-md-right">Extension Name:</label>
+
+    <div class="col-md-6">
+        <input id="extension_name" type="text" class="form-control @error('extension_name') is-invalid @enderror" name="extension_name" value="{{ old('extension_name', $customer->extension_name ?? null) }}"  placeholder="Extension Name" required autofocus>
+
+        @error('extension_name')
+            <span class="invalid-feedback" role="alert">
+                <strong>{{ $message }}</strong>
+            </span>
+        @enderror
+    </div>
+</div>
+{{-- Extension Name --}}
+
+{{-- Customer Category --}}
 <div class="form-group row">
     <label for="customer_category_id" class="col-md-4 col-form-label text-md-right">Customer Category:</label>
 
@@ -56,7 +76,8 @@
         <i class="icon-xl la la-plus"></i>
     </a>
 </div>
-{{-- Brand --}}
+{{-- Customer Category --}}
+
 
 <div class="form-group row">
     <label for="details" class="col-md-4 col-form-label text-md-right">Company Details:</label>
@@ -72,6 +93,13 @@
     </div>
 </div>
 
+@if ($customer != null)
+    @livewire('customer.address.form', ['customerId' => $customer->id], key($user->id))
+@else
+    @livewire('customer.address.form', key($user->id))
+@endif
+
+
 <div class="form-group row">
     <label for="street" class="col-md-4 col-form-label text-md-right">Street:</label>
 
@@ -86,11 +114,11 @@
     </div>
 </div>
 
-@if ($customer != null)
+{{-- @if ($customer != null)
     @livewire('customer.address.form', ['customerId' => $customer->id], key($user->id))
 @else
     @livewire('customer.address.form', key($user->id))
-@endif
+@endif --}}
 
 <div class="form-group row">
     <label for="contact_number" class="col-md-4 col-form-label text-md-right">Contact No:</label>

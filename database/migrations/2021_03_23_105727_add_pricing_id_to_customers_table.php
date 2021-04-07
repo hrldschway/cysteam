@@ -27,6 +27,7 @@ class AddPricingIdToCustomersTable extends Migration
     public function down()
     {
         Schema::table('customers', function (Blueprint $table) {
+            $table->dropForeign('customers_pricing_id_foreign');
             $table->dropColumn('pricing_id');
         });
     }

@@ -5,7 +5,7 @@
     <div class="col-md-6">
         <select name="user_id" class="form-control searchable-select" data-placeholder="Select a user.">
             @foreach ($users as $user)
-                <option value="{{ $user->id != 1 }}" {{ (isset($expense) && $expense->user_id == $user->id ? 'selected' : null) }}>{{ ucwords($user->name) }}</option>
+                <option value="{{ $user->id }}" {{ (isset($expense) && $expense->user_id == $user->id ? 'selected' : null) }}>{{ ucwords($user->name) }}</option>
             @endforeach
         </select>
 

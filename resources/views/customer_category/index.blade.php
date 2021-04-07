@@ -31,7 +31,7 @@
                     <div class="form-group">
                         <div class="input-group">
                             <input type="text" class="form-control" name="searchCustomerCategory"
-                                value="" placeholder="Search for..." />
+                                value="{{ request()->searchCustomerCategory  }}" placeholder="Search for..." />
 
                             <div class="input-group-append">
                                 <button class="btn btn-secondary" type="submit">Search</button>

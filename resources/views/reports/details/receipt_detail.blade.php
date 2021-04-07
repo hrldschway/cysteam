@@ -58,7 +58,12 @@
                         </div>
                         <div class="d-flex flex-column flex-root">
                             <span class="font-weight-bolder mb-2">DELIVERED TO.</span>
-                            <span class="opacity-70">{{ $cart->customer ? $cart->customer->company : "" }} <br /> {{ $cart->customer ? $cart->customer->address : "" }}</span>
+                            <span class="opacity-70">
+                                @if(env('DISTRIBUTOR_POS'))
+                                    {{ object_get($cart->customer, 'company', null) }} {{ object_get($cart->customer, 'extension_name', null) }}
+                                @else
+                                    {{ object_get($cart->customer, 'company', object_get($cart->customer, 'personnel_name', null)) }}
+                                @endif
                         </div>
                     </div>
                     @if ($cart->si_number)
@@ -153,7 +158,9 @@
                                     <td class="border-0 text-right pt-2 align-middle">Vat Amount</td>
                                     <td class="border-0 pr-0 pt-2 text-right align-middle">@money($cart->vat_amount ?? 0, 'PHP')</td>
                                 </tr>
-                                @if(env('CART_DISCOUNT') == 1)
+
+                                {{-- @if (env('CART_DISCOUNT') == true)
+                                    @if(env('CART_DISCOUNT') == 1)
                                     <tr class="font-weight-boldest border-0">
                                         <td class="border-0 border-0 pt-0 pt-2 d-flex align-items-center"></td>
                                         <td class="border-0 text-right pt-2 align-middle"></td>
@@ -162,7 +169,25 @@
                                         <td class="border-0 text-right pt-2 align-middle">Discount</td>
                                         <td class="border-0 pr-0 pt-2 text-right align-middle">@money($cart->discount ?? 0, 'PHP')</td>
                                     </tr>
-                                @endif
+                                    @endif
+                                @else --}}
+                                    @if(env('ITEM_DISCOUNT', 'CART_DISCOUNT') == 1)
+                                    <tr class="font-weight-boldest border-0">
+                                        <td class="border-0 border-0 pt-0 pt-2 d-flex align-items-center"></td>
+                                        <td class="border-0 text-right pt-2 align-middle"></td>
+                                        <td class="border-0 text-right pt-2 align-middle"></td>
+                                        <td class="border-0 text-right pt-2 align-middle"></td>
+                                        <td class="border-0 text-right pt-2 align-middle">Discount</td>
+                                        <td class="border-0 pr-0 pt-2 text-right align-middle">
+                                            @if ($cart->total_discount == true)
+                                                @money($cart->total_discount ?? 0, 'PHP')
+                                            @else
+                                                @money($cart->discount ?? 0, 'PHP')
+                                            @endif </td>
+                                    </tr>
+                                    @endif
+                                {{-- @endif --}}
+                        
                             </tbody>
                         </table>
                     </div>

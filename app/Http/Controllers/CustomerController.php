@@ -10,11 +10,13 @@ use App\Models\PurchaseOrder;
 use App\Exports\CustomersExport;
 use App\Imports\CustomersImport;
 use App\Http\Requests\CustomerRequest;
+use App\Models\Barangay;
 use App\Models\SubInventory;
 use App\Traits\AttachTrait;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
 use App\Models\CustomerCategory;
+use App\Models\Municipality;
 use Illuminate\Support\Carbon;
 
 class CustomerController extends Controller
@@ -61,9 +63,13 @@ class CustomerController extends Controller
 
         $customerCategories = CustomerCategory::all('id', 'category');
 
+        $municipalities = Municipality::all('id', 'name');
+
+        $barangays = Barangay::all('id', 'name');
+
         $customer = null;
 
-        return view('customer.create', compact('modes', 'customerCategories', 'subInventories', 'customer'))->withFrom($request->session()->get('from'));
+        return view('customer.create', compact('modes', 'customerCategories', 'municipalities', 'barangays', 'subInventories', 'customer'))->withFrom($request->session()->get('from'));
     }
 
     /**
@@ -84,7 +90,7 @@ class CustomerController extends Controller
 
         $customer->save();
 
-        return $from
+        return request()->from
             ? redirect()->route($from)->with(['status' => 'Customer was created.', 'customerId' => $customer->id])
             : redirect()->route('customers.index')->withStatus('Customer was added!');
     }
@@ -102,6 +108,8 @@ class CustomerController extends Controller
         $carts = $customer->carts($request->get('searchCart'))->orderBy('created_at', 'desc')->paginate(15);
         
         $carts->appends(['searchCart' => $request->get('searchCart')]);
+
+        // $municipalities = Municipality::all('id', 'name');
         
         return view('customer.show', compact('customer', 'carts'));
     }
@@ -116,11 +124,15 @@ class CustomerController extends Controller
     {
         $customerCategories = CustomerCategory::all();
 
+        $municipalities = Municipality::all();
+
+        $barangays = Barangay::all();
+
         $modes = ModeOfPayment::getValues();
 
         $subInventories = SubInventory::all();
 
-        return view('customer.edit', compact('customer', 'modes', 'subInventories', 'customerCategories'));
+        return view('customer.edit', compact('customer', 'modes', 'subInventories', 'customerCategories', 'municipalities', 'barangays'));
     }
 
     /**

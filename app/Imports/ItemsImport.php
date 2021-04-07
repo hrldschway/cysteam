@@ -2,10 +2,12 @@
 
 namespace App\Imports;
 
+use App\Enums\UnitOfMeasurement;
 use App\Enums\CostingMethod;
+use App\Models\Brand;
+use App\Models\Category;
 use App\Models\Item;
 use App\Models\Inventory;
-use App\Models\Category;
 use App\Models\Section;
 use BenSampo\Enum\Rules\EnumValue;
 use Maatwebsite\Excel\Concerns\Importable;
@@ -17,17 +19,22 @@ class ItemsImport implements ToModel, WithHeadingRow, WithValidation
 {
     use Importable;
 
-    /**
-     * Instantiate the Item model with the current row or excel file.
-     *
-     * @param  array  $row
-     * @return \App\Models\Item  $item
-     */
     public function model(array $row)
     {
+        $brand = Brand::where('name', $row['brand'])->first();
         $category = Category::where('name', $row['category_name'])->first();
         $section = Section::where('name', $row['section_name'])->first();
-
+        
+        if($brand) {
+            $row['brand'] = $brand->id;
+        } else {
+            if ($row['brand']) {
+                $brand = new Brand(['name' => $row['brand']]);
+                $brand->save();
+                $row['brand'] = $brand->id;
+            }
+        }
+        
         if($category) {
             $row['category'] = $category->id;
         } else {
@@ -50,64 +57,43 @@ class ItemsImport implements ToModel, WithHeadingRow, WithValidation
 
         if(array_key_exists('id', $row) && $row['id']) {
             $item = Item::find($row['id']);
+        } elseif(array_key_exists('item', $row) && $row['item']) {
+            $item = Item::where('name', $row['item'])->first();
         }
 
-        if(isset($item)) {
-            $item->category_id = $row['category'] ?? null;
-            $item->section_id = $row['section'] ?? null;
-            $item->name = $row['item'];
-            $item->price = $row['selling_price'];
-            $item->costing_method = $row['item_costing_method_fifolifo'];
-            $item->reorder_point = $row['item_re_order_point'] ?? 0;
-        } else {
+        if(!isset($item)) {
             $item = new Item();
-            $item->category_id = $row['category'] ?? null;
-            $item->section_id = $row['section'] ?? null;
-            $item->name = $row['item'];
-            $item->price = $row['selling_price'];
-            $item->costing_method = $row['item_costing_method_fifolifo'];
-            $item->reorder_point = $row['item_re_order_point'] ?? 0;
         }
 
-        $item->save();
-
-        
-        if(array_key_exists('id', $row) && $row['id']) {
-            $inventory = Inventory::find($row['id']);
-        }
-
-        if(!isset($inventory)) {
-            $inventory = new Inventory();
-        }
-
-        $inventory->item_id = $item->id;
-        $inventory->user_id = auth()->user()->id;
-        $inventory->warehouse_id = $row['warehouse'] ?? null;
-        $inventory->purchase_price = $row['cost'];
-        $inventory->quantity = $row['quantity'];
-        // $inventory->trade_type = TradeType::RETAIL();
-        $inventory->purchase_date = $row['purchase_date'] ?? null;
-        $inventory->save();
+        $item->brand_id = $row['brand'] ?? null;
+        $item->category_id = $row['category'] ?? null;
+        $item->section_id = $row['section'] ?? null;
+        $item->name = $row['item'];
+        $item->item_code = $row['item_code_bar_code'];
+        $item->box_code = $row['box_codecase_barcode'];
+        $item->package_code = $row['package_codepiece_barcode'];
+        $item->unit_of_measurement = $row['unit_of_measurement'] ?? UnitOfMeasurement::PIECE();
+        $item->price = $row['selling_price'];
+        $item->costing_method = $row['item_costing_method_fifolifofefo'];
+        $item->reorder_point = $row['item_re_order_point'] ?? 0;
 
         return $item;
     }
 
-    /**
-     * Get the validation rules that apply to the row.
-     *
-     * @return array
-     */
     public function rules(): array
     {
         return [
-            '*.item' => ['bail', 'required'],
-            '*.selling_price' => ['bail', 'required'],
-            '*.item_costing_method_fifolifo' => ['bail', 'required', new EnumValue(CostingMethod::class)],
-            '*.item_re_order_point' => ['bail', 'nullable', 'numeric'],
-            '*.category_name' => ['bail', 'nullable'],
-            '*.section_name' => ['bail', 'nullable'],
-            '*.cost' => ['bail', 'required'],
-            '*.quantity' => ['bail', 'required']
+            '*.item' => ['required'],
+            '*.item_code_bar_code' => ['nullable'],
+            '*.box_codecase_barcode' => ['nullable'],
+            '*.package_codepiece_barcode' => ['nullable'],
+            '*.unit_of_measurement' => ['required'],
+            '*.selling_price' => ['required'],
+            '*.item_costing_method_fifolifofefo' => ['required', new EnumValue(CostingMethod::class)],
+            '*.item_re_order_point' => ['nullable', 'numeric'],
+            '*.category_name' => ['nullable'],
+            '*.section_name' => ['nullable'],
+            '*.brand' => ['nullable'],
         ];
     }
 }

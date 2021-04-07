@@ -13,9 +13,11 @@ class CustomerCategoryController extends Controller
      *
      * @return \Illuminate\Http\Response
      */
-    public function index()
+    public function index(Request $request)
     {
-        $customerCategories = CustomerCategory::latest()->paginate(15);
+        $customerCategories = CustomerCategory::searchCustomerCategories($request->get('searchCustomerCategory'))->latest()->paginate(15);
+
+        $customerCategories->appends(['searchCustomerCategory' => $request->get('searchCustomerCategory')]);
 
         return view('customer_category.index', compact('customerCategories'));
     }
@@ -81,8 +83,7 @@ class CustomerCategoryController extends Controller
      */
     public function update(CustomerCategoryRequest $request, CustomerCategory $customerCategory)
     {
-        $customerCategory->fill($request->validated());
-        $customerCategory->save();
+        $customerCategory->fill($request->validated())->save();
 
         return redirect()->route('customerCategories.show', compact('customerCategory'))->withStatus('The customer category was updated.');
     }
