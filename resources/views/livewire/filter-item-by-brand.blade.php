@@ -67,13 +67,14 @@
                                 <a href="{{ route('items.show', $item->id) }}" class="text-dark-75 text-hover-primary font-size-lg">
                                     <div class="d-inline-flex flex-column">
                                         <span>{{ $item->name }}</span>
-                                        @if($item->brand)
+                                    </div>
+                                    @if($item->brand)
                                         <span class="label label-sm label-light-gray label-inline text-truncate text-left">
                                             {{ $item->brand->name }}
                                         </span>
-                                        @endif
-                                        <span class="text-gray-500 font-size-sm">{{ $item->item_code }}</span>
-                                    </div><br>
+                                    @endif
+                                    <span class="text-gray-500 font-size-sm">{{ $item->item_code }}</span>
+                                    <br>
                                 </a>
                                 <span class="text-muted font-weight-bold font-size-lg">
                                     <span class="text-dark-75">@money(($item->price + ($item->price * 0.12)) ?? 0, 'PHP')</span>
@@ -135,7 +136,5 @@
         $('#category').on('change', function (e) {
             @this.set('selectedCategory', e.target.value);
         });
-
-       
     </script>
 @endpush
