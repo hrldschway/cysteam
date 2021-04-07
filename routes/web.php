@@ -72,6 +72,7 @@ use App\Http\Controllers\InventoryCountDiscrepancyController;
 use App\Http\Controllers\BatchDeliveryController;
 use App\Http\Controllers\CustomerCategoryController;
 use App\Http\Controllers\MunicipalityController;
+use App\Models\Trucking;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -270,10 +271,10 @@ Route::group(['middleware' => ['auth']], function () {
     });
 
     Route::name('truckings.')->group(function () {
-        Route::get('truckings', [TruckingController::class, 'index'])->name('index');
-        Route::get('truckings/create', [TruckingController::class, 'create'])->name('create');
-        Route::get('truckings/edit/{trucking}', [TruckingController::class, 'edit'])->name('edit');
-        Route::get('truckings/{trucking}', [TruckingController::class, 'show'])->name('show');
+        Route::get('truckings', [TruckingController::class, 'index'])->middleware('can:viewAny,' . Trucking::class)->name('index');
+        Route::get('truckings/create', [TruckingController::class, 'create'])->middleware('can:create,' . Trucking::class)->name('create');
+        Route::get('truckings/edit/{trucking}', [TruckingController::class, 'edit'])->middleware('can:update,trucking')->name('edit');
+        Route::get('truckings/{trucking}', [TruckingController::class, 'show'])->middleware('can:view,trucking')->name('show');
         Route::get('truckings/{trucking}/trucking-items/ending-inventory', [TruckingController::class, 'endingInventory'])->name('endingInventory');
         Route::get('truckings/{trucking}/batch-delivery/attach', [TruckingController::class, 'attachBatchDeliveryForm'])->name('attachBatchDeliveryForm');
         Route::get('truckings/{trucking}/carts/{cart}', [TruckingController::class, 'cart'])->name('cart');
@@ -283,7 +284,7 @@ Route::group(['middleware' => ['auth']], function () {
 
         Route::put('truckings/{trucking}', [TruckingController::class, 'update'])->name('update');
 
-        Route::delete('truckings/{trucking}', [TruckingController::class, 'destroy'])->name('destroy');
+        Route::delete('truckings/{trucking}', [TruckingController::class, 'destroy'])->middleware('can:forceDelete,trucking')->name('destroy');
         Route::delete('truckings/{trucking}/batch-delivery/{batchDelivery}/detach', [TruckingController::class, 'detachBatchDelivery'])->name('detachBatchDelivery');
 
     });
