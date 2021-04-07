@@ -29,20 +29,18 @@
 
         <div class="dataTables_wrapper dt-bootstrap4 no-footer">
             <div class="row">
-                <div class="col-md-12">
+                <div class="col-md-12 table-responsive">
                     @if($inventories->isNotEmpty())
                         <!--begin: Datatable-->
-                        <table class="table table-responsive-md table-separate table-head-custom table-checkable dataTable no-footer dtr-inline">
+                        <table class="table table-separate table-head-custom table-checkable dataTable no-footer dtr-inline">
                             <thead>
                                 <tr>
                                     <th>Item</th>
                                     <th>Purchase Price</th>
                                     <th>Quantity</th>
-                                    {{-- <th>Trade Type</th> --}}
                                     <th>Warehouse</th>
                                     <th>Purchase Date</th>
                                     <th>Purchase Order</th>
-                                    {{-- <th>State</th> --}}
                                     <th></th>
                                 </tr>
                             </thead>

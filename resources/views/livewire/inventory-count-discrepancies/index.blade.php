@@ -1,5 +1,5 @@
 <div class="row">
-    <div class="col-6">
+    <div class="col-5">
         <div class="input-group">
             <input wire:model="search" type="text" class="form-control" placeholder="Search for..."/>
 
@@ -9,12 +9,12 @@
         </div>
     </div>
 
-    <div class="offset-2 col-4">
+    <div class="offset-2 col-5">
         <div wire:ignore>
             <div class="input-group">
                 {{-- <div class="form-control"> --}}
                     <a class="btn bg-white font-weight-bold form-control" id="kt_dashboard_daterangepicker" data-toggle="tooltip" title="Select dashboard daterange" data-placement="left">
-                        <span class="text-muted font-size-base font-weight-bold mr-2" id="kt_dashboard_daterangepicker_title">
+                        <span class="text-muted text-nowrap font-size-base font-weight-bold mr-2" id="kt_dashboard_daterangepicker_title">
                             Select Date Range
                         </span>
 

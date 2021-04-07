@@ -328,7 +328,7 @@
                         </ul>
                         <ul class="menu-subnav">
                             {{-- Receipt --}}
-                            <li class="menu-item menu-item-submenu @route('pos.*') menu-item-active @endroute"
+                            <li class="menu-item menu-item-submenu @route('reports.receipts') menu-item-active @endroute"
                                 aria-haspopup="true" data-menu-toggle="hover">
                                 <a href="{{ route('reports.receipts') }}" class="menu-link menu-toggle">
                                     <i class="menu-bullet menu-bullet-line">

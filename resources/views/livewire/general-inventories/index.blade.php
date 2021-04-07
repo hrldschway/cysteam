@@ -1,69 +1,81 @@
 <div class="card card-custom mb-10 mt-5">
     <div class="card-header flex-wrap">
-        <div class="card-title">
+        <div class="card-title my-10">
             <h3 class="card-label">
                 General Inventories
             </h3>
         </div>
       
-        <div class="card-toolbar">
-            <div wire:ignore>
-                <div class="input-group mr-2">
-                    <select wire:model="item" name="item" id="item" class="form-control searchable-select">
-                        <option value="All">All</option>
-                        @foreach($items as $item)
-                        <option value="{{ $item->id }}">{{ $item->name }}</option>
-                        @endforeach
-                    </select>
-                    <div class="input-group-append">
-                        <span class="input-group-text" type="submit">Item<i class="la la-filter"></i></span>
+        <div class="col-md-12 flex-col">
+            <div class="d-flex flex-row mb-5">
+                <div class="col-md-6">
+                    <div wire:ignore>
+                        <div class="input-group mr-2">
+                            <select wire:model="item" name="item" id="item" class="form-control searchable-select" style="width: 70%">
+                                <option value="All">All</option>
+                                @foreach($items as $item)
+                                <option value="{{ $item->id }}">{{ $item->name }}</option>
+                                @endforeach
+                            </select>
+                            <div class="input-group-append">
+                                <span class="input-group-text" type="submit">Item<i class="la la-filter"></i></span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+    
+                <div class="col-md-6">
+                    <div wire:ignore>
+                        <div class="input-group mr-2">
+                            <select wire:model="user" name="user" id="user" class="form-control searchable-select" style="width: 70%">
+                                <option value="All">All</option>
+                                @foreach($users as $user)
+                                <option value="{{ $user->id }}">{{ $user->name }}</option>
+                                @endforeach
+                            </select>
+                            <div class="input-group-append">
+                                <span class="input-group-text" type="submit">User<i class="la la-filter"></i></span>
+                            </div>
+                        </div>
                     </div>
                 </div>
             </div>
-
-            <div wire:ignore>
-                <div class="input-group mr-2">
-                    <select wire:model="user" name="user" id="user" class="form-control searchable-select">
-                        <option value="All">All</option>
-                        @foreach($users as $user)
-                        <option value="{{ $user->id }}">{{ $user->name }}</option>
-                        @endforeach
-                    </select>
-                    <div class="input-group-append">
-                        <span class="input-group-text" type="submit">User<i class="la la-filter"></i></span>
+            
+            <div class="d-flex flex-row mb-5">
+                <div class="col-md-6">
+                    <div wire:ignore>
+                        <div class="input-group mr-2">
+                            <select wire:model="source" name="source" id="source" class="form-control searchable-select" style="width: 68%">
+                                <option value="All">All</option>
+                                @foreach($generalInventorySources as $source)
+                                <option value="{{ $source->source_type }}">
+                                    {{ preg_replace('/(?<!\ )[A-Z]/', ' $0', class_basename($source->source_type)) }}</option>
+                                @endforeach
+                            </select>
+                            <div class="input-group-append">
+                                <span class="input-group-text" type="submit">Source<i class="la la-filter"></i></span>
+                            </div>
+                        </div>
                     </div>
                 </div>
-            </div>
-
-            <div wire:ignore>
-                <div class="input-group mr-2">
-                    <select wire:model="source" name="source" id="source" class="form-control searchable-select">
-                        <option value="All">All</option>
-                        @foreach($generalInventorySources as $source)
-                        <option value="{{ $source->source_type }}">
-                            {{ preg_replace('/(?<!\ )[A-Z]/', ' $0', class_basename($source->source_type)) }}</option>
-                        @endforeach
-                    </select>
-                    <div class="input-group-append">
-                        <span class="input-group-text" type="submit">Source<i class="la la-filter"></i></span>
+        
+                <div class="col-md-6">
+                    <div wire:ignore>
+                        <a class="btn btn-sm font-weight-bold mr-2" id="kt_dashboard_daterangepicker" data-toggle="tooltip"
+                            title="Select dashboard daterange" data-placement="left">
+                            <span class="text-muted font-size-base font-weight-bold mr-2"
+                                id="kt_dashboard_daterangepicker_title">Custom Date</span>
+                            <span class="text-primary font-size-base font-weight-bolder" id="kt_dashboard_daterangepicker_date">
+                                @if(request()->start)
+                                {{ date('M j', strtotime(request()->start)) . ' - ' }}
+                                @endif
+                                @if(request()->end)
+                                {{ date('M j', strtotime(request()->end)) }}
+                                @endif
+                            </span>
+                        </a>
                     </div>
                 </div>
-            </div>
-
-            <div wire:ignore>
-                <a class="btn btn-sm font-weight-bold mr-2" id="kt_dashboard_daterangepicker" data-toggle="tooltip"
-                    title="Select dashboard daterange" data-placement="left">
-                    <span class="text-muted font-size-base font-weight-bold mr-2"
-                        id="kt_dashboard_daterangepicker_title">Custom Date</span>
-                    <span class="text-primary font-size-base font-weight-bolder" id="kt_dashboard_daterangepicker_date">
-                        @if(request()->start)
-                        {{ date('M j', strtotime(request()->start)) . ' - ' }}
-                        @endif
-                        @if(request()->end)
-                        {{ date('M j', strtotime(request()->end)) }}
-                        @endif
-                    </span>
-                </a>
             </div>
         </div>
     </div>
@@ -71,10 +83,10 @@
     <div class="card-body">
         <div class="dataTables_wrapper dt-bootstrap4 no-footer">
             <div class="row">
-                <div class="col-md-12">
+                <div class="col-md-12 table-responsive">
                     <!--begin: Datatable-->
                     <table
-                        class="table table-responsive-md table-separate table-head-custom table-checkable dataTable no-footer dtr-inline">
+                        class="table table-separate table-head-custom table-checkable dataTable no-footer dtr-inline">
                         <thead>
                             <tr>
                                 <th>Item</th>

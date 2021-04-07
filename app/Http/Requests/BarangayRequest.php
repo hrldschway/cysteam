@@ -14,7 +14,7 @@ class BarangayRequest extends FormRequest
     public function rules()
     {
         return [
-            'name' => ['bail', 'required', 'unique:barangays,name'],
+            'name' => ['bail', 'required'],
             'municipality_id' => ['bail', 'required', 'exists:municipalities,id']
         ];
     }
