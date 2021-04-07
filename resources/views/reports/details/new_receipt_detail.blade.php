@@ -27,25 +27,27 @@
 <div class="card card-custom">
     <div class="card-body">
         <!-- begin: Invoice-->
-        <div class="d-flex align-items-center">
+        <div class="d-flex align-items-center justify-content-between">
             <div>
                 <img src="{{ env("COMPANY_RECEIPT_LOGO") }}" alt="" style="height: 100px">
             </div>
     
-            <div class="printme" style="margin-left: 220px">
+            <div class="printme">
                 <h1 class="text-center" style="font-weight: 600; letter-spacing: 2px">ANH TRADING</h1>
                 <h1 class="text-center" style="font-weight: 600;">SALES INVOICE</h1>
             </div>
+
+            {{-- <div class="d-flex flex-col align-items-end"> --}}
+                <div class="">
+                    <span class="text-left font-weight-bold" style="font-size: 1.6rem">SI No.: 000-<span class="text-danger">000896278</span></span><br/>
+                    <span class="text-left" style="font-size: 1.6rem">SI Date: 03/16/2021</span>
+                </div>
+            {{-- </div> --}}
         </div>
 
-        <div class="d-flex flex-col align-items-end">
-            <div class="col-3">
-                <span class="text-left font-weight-bold" style="font-size: 1.6rem">SI No.: 000-<span class="text-danger">0008962</span></span><br/>
-                <span class="text-left" style="font-size: 1.6rem">SI Date: 03/16/2021</span>
-            </div>
-        </div>
+      
 
-        <div class="d-flex justify-content-around">
+        <div class="d-flex justify-content-around mt-8">
             <div class="border border-dark rounded-md p-5 mr-2" style="height: 8rem; width: 50rem;">
                 <span class="font-weight-bold text-xl">OFFICE ADDRESS:</span>
                 <p>Hagedorn Road, BRGY. SAN PEDRO, PUERTO PRINCESA CITY, PALAWAN</p>
@@ -131,7 +133,7 @@
                 <tbody>
                   <tr>
                     <td class="text-left">PO249</td>
-                    <td class="text-center">KEIKO CREAM LOOPS STRAWBERRY CREAM</td>
+                    <td class="text-center d-flex flex-col"><span>KEIKO CREAM LOOPS CRANBERRY CREAM</span><span>(asd1243)</span></td>
                     <td class="text-center">Case</td>
                     <td class="text-center">46</td>
                     <td class="text-center">565.00</td>
@@ -140,7 +142,7 @@
                   </tr>
                   <tr>
                     <td>PO250</td>
-                    <td class="text-center">KEIKO CREAM LOOPS CRANBERRY CREAM</td>
+                    <td class="text-center d-flex flex-col"><span>KEIKO CREAM LOOPS CRANBERRY CREAM</span><span>(asd1243)</span></td>
                     <td class="text-center">Case</td>
                     <td class="text-center">46</td>
                     <td class="text-center">565.00</td>
@@ -149,7 +151,7 @@
                   </tr>
                   <tr>
                     <td>PO251</td>
-                    <td class="text-center">KEIKO CREAM LOOPS BLUEBERRY CREAM</td>
+                    <td class="text-center d-flex flex-col"><span>KEIKO CREAM LOOPS CRANBERRY CREAM</span><span>(asd1243)</span></td>
                     <td class="text-center">Case</td>
                     <td class="text-center">46</td>
                     <td class="text-center">565.00</td>
@@ -158,7 +160,7 @@
                   </tr>
                   <tr>
                     <td class="text-left">PO249</td>
-                    <td class="text-center">KEIKO CREAM LOOPS STRAWBERRY CREAM</td>
+                    <td class="text-center d-flex flex-col"><span>KEIKO CREAM LOOPS CRANBERRY CREAM</span><span>(asd1243)</span></td>
                     <td class="text-center">Case</td>
                     <td class="text-center">46</td>
                     <td class="text-center">565.00</td>
@@ -167,7 +169,10 @@
                   </tr>
                   <tr>
                     <td>PO250</td>
-                    <td class="text-center">KEIKO CREAM LOOPS CRANBERRY CREAM</td>
+                    <td class="text-center d-flex flex-col">
+                        <span>KEIKO CREAM LOOPS CRANBERRY CREAM</span>
+                        <span>(asd1243)</span>
+                    </td>
                     <td class="text-center">Case</td>
                     <td class="text-center">46</td>
                     <td class="text-center">565.00</td>
@@ -176,7 +181,10 @@
                   </tr>
                   <tr>
                     <td>PO251</td>
-                    <td class="text-center">KEIKO CREAM LOOPS BLUEBERRY CREAM</td>
+                    <td class="text-center d-flex flex-col">
+                        <span>KEIKO CREAM LOOPS CRANBERRY CREAM</span>
+                        <span>(asd1243)</span>
+                    </td>
                     <td class="text-center">Case</td>
                     <td class="text-center">46</td>
                     <td class="text-center">565.00</td>
@@ -185,34 +193,7 @@
                   </tr>
                   <tr>
                     <td class="text-left">PO249</td>
-                    <td class="text-center">KEIKO CREAM LOOPS STRAWBERRY CREAM</td>
-                    <td class="text-center">Case</td>
-                    <td class="text-center">46</td>
-                    <td class="text-center">565.00</td>
-                    <td class="text-center"></td>
-                    <td class="text-right">46,234.00</td>
-                  </tr>
-                  <tr>
-                    <td>PO250</td>
-                    <td class="text-center">KEIKO CREAM LOOPS CRANBERRY CREAM</td>
-                    <td class="text-center">Case</td>
-                    <td class="text-center">46</td>
-                    <td class="text-center">565.00</td>
-                    <td class="text-center"></td>
-                    <td class="text-right">34,873.00</td>
-                  </tr>
-                  <tr>
-                    <td>PO251</td>
-                    <td class="text-center">KEIKO CREAM LOOPS BLUEBERRY CREAM</td>
-                    <td class="text-center">Case</td>
-                    <td class="text-center">46</td>
-                    <td class="text-center">565.00</td>
-                    <td class="text-center"></td>
-                    <td class="text-right">37,000.00</td>
-                  </tr>
-                  <tr>
-                    <td class="text-left">PO249</td>
-                    <td class="text-center">KEIKO CREAM LOOPS STRAWBERRY CREAM</td>
+                    <td class="text-center d-flex flex-col"><span>KEIKO CREAM LOOPS CRANBERRY CREAM</span><span>(asd1243)</span></td>
                     <td class="text-center">Case</td>
                     <td class="text-center">46</td>
                     <td class="text-center">565.00</td>
@@ -254,10 +235,10 @@
                     </div>
                 </div>
             </div>
-            <div class="border border-dark rounded-md mt-4 p-3 text-center mr-4" style="height: 25rem; width: 27rem">
+            <div class="border border-dark rounded-md mt-4 p-2 text-center mr-4" style="height: 25rem; width: 27rem">
                 <span class="text-center w-100 text-lg font-weight-bold">TERMS & CONDITIONS</span>
-                <div class="border-bottom border-dark w-100 mt-3"></div>
-                <p class="mt-3 text-lg">
+                <div class="border-bottom border-dark w-100 mt-2"></div>
+                <p class="mt-2" style="font-size: 1.1rem">
                     It is undestood that seller (trustor) retains full legal ownership of the above goods until buyer 
                     (trustee) agrees to effect full payment at the seller's business address and to pay penalty of 5% 
                     per month on all overdue accounts in accordance with the terms of payment stated herein plus all the 
