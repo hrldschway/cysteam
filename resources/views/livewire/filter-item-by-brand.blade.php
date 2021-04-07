@@ -63,27 +63,37 @@
                                     </div>
                                 </div>
                             </div>
-                            <div class="col-8 d-flex flex-column flex-grow-1 my-lg-0 m-1 pr-1">
+                            <div class="col-8 d-flex flex-column flex-grow-1 my-lg-0 m-1 pr-1 pb-5">
                                 <a href="{{ route('items.show', $item->id) }}" class="text-dark-75 text-hover-primary font-size-lg">
                                     <div class="d-inline-flex flex-column">
                                         <span>{{ $item->name }}</span>
-                                        @if($item->brand)
+                                    </div>
+                                    @if($item->brand)
                                         <span class="label label-sm label-light-gray label-inline text-truncate text-left">
                                             {{ $item->brand->name }}
                                         </span>
-                                        @endif
-                                        <span class="text-gray-500 font-size-sm">{{ $item->item_code }}</span>
-                                    </div><br>
+                                    @endif
+                                    <span class="text-gray-500 font-size-sm">{{ $item->item_code }}</span>
+                                    <br>
                                 </a>
                                 <span class="text-muted font-weight-bold font-size-lg">
                                     <span class="text-dark-75">@money(($item->price + ($item->price * 0.12)) ?? 0, 'PHP')</span>
                                 </span>
                                 <span class="text-muted font-size-sm mb-3">
-                                    Qty: {{ $item->inventories->sum('quantity') }}
+                                    Qty: <span class="item-quantity">{{ $item->inventories->sum('quantity') }}</span>
                                 </span>
+
+                                @if ($item->sizes())
+                                    <select class="form-control jquery-add-size-qty jquery-add-qty" data-item-id="{{ $item->id }}" style="@if(!$cart->customer && env('DISTRIBUTOR_POS')) display: none; @endif">
+                                        <option>Add quantity by sizes</option> 
+                                        @foreach ($item->sizes as $size)
+                                            <option value="{{ $size->id }}" data-quantity="{{ $size->quantity }}"> {{ $size->name }} ({{ $size->quantity }} qty)</option>
+                                        @endforeach
+                                    </select>
+                                @endif
                             </div>
                             <div class="col-3 d-flex">
-                                <a style="height:35px; @if(!$cart->customer && env('DISTRIBUTOR_POS')) display: none; @endif" href="#" class="btn btn-light-primary py-2 font-size-sm jquery-add-to-cart pull-right" data-item="{{ $item->id }}">
+                                <a style="height:35px; @if(!$cart->customer && env('DISTRIBUTOR_POS')) display: none; @endif" href="#" class="btn btn-light-primary py-2 font-size-sm jquery-add-to-cart jquery-add-qty pull-right" data-item="{{ $item->id }}">
                                     <i class="ki ki-plus icon-xs"></i> Cart
                                 </a>
                             </div>
@@ -126,7 +136,5 @@
         $('#category').on('change', function (e) {
             @this.set('selectedCategory', e.target.value);
         });
-
-       
     </script>
 @endpush

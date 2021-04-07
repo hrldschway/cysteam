@@ -174,4 +174,9 @@ class CartItem extends Model
     {
         return $this->hasMany(BadOrder::class);
     }
+
+    public function sizes()
+    {
+        return $this->belongsToMany(Size::class)->withPivot('total')->withTimestamps();
+    }
 }
