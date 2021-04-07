@@ -99,7 +99,7 @@
                                             class="btn btn-sm btn-clean btn-icon">
                                             <i class="la la-edit"></i>
                                         </a>
-
+{{-- 
                                         <form class="d-inline" action="{{ route('barangays.destroy', $barangay->id) }}"
                                             method="post">
                                             @csrf
@@ -107,7 +107,7 @@
                                             <button class="btn btn-sm btn-clean btn-icon" type="submit">
                                                 <i class="la la-trash"></i>
                                             </button>
-                                        </form>
+                                        </form> --}}
                                     </div>
                                 </td>
                             </tr>
