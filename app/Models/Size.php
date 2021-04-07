@@ -28,6 +28,6 @@ class Size extends Model
 
     public function cartItems()
     {
-        return $this->belongsToMany(CartItem::class);
+        return $this->belongsToMany(CartItem::class)->withPivot('total')->withTimestamps();
     }
 }
