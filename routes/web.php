@@ -670,14 +670,15 @@ Route::group(['middleware' => ['auth']], function () {
 
         // Ajax
         Route::post('/cart/basket', [CartController::class, 'updateBasket'])->name('cart.basket');
-        Route::delete('/cart/cartItem/{cartItem}', [CartController::class, 'removeItem'])->name('basket');
         Route::post('/cart/{cart}/discount', [CartController::class, 'addDiscount'])->name('discount');
         Route::post('/cart/{cart}/deliveryCharge', [CartController::class, 'deliveryCharge'])->name('deliveryCharge');
         Route::post('/cart/{cart}/customer', [CartController::class, 'addCustomer'])->name('customer');
         Route::post('/cart/{cart}/item/{item}', [CartController::class, 'addToCart'])->name('addToCart');
         Route::post('/cart/{cart}/item/{item}/size/{size}', [CartController::class, 'addToCartBySize'])->name('addToCartBySize');
-
         Route::post('/cart/{cart}/cartItem/{cartItem}/add-item-discount', [CartController::class, 'addItemDiscount'])->name('addItemDiscount');
+        Route::post('cart/{cart}/cartItem/{cartItem}/size/{size}/detach', [CartController::class, 'detachSize'])->name('detachSize');
+
+        Route::delete('/cart/cartItem/{cartItem}', [CartController::class, 'removeItem'])->name('basket');
     });
 
     /**
