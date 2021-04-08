@@ -219,8 +219,8 @@ class CartController extends Controller
 
         $totalSizeQuantity = 0;
 
-        foreach($cartItem->sizes as $size) { 
-            $totalSizeQuantity += ($size->quantity * $size->pivot->total); 
+        foreach($cartItem->sizes as $cartItemSize) { 
+            $totalSizeQuantity += ($cartItemSize->quantity * $cartItemSize->pivot->total); 
         }
 
         $totalSizeQuantity += $size->quantity;
