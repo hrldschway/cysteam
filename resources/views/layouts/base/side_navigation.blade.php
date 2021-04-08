@@ -4,7 +4,7 @@
     <div class="brand flex-column-auto " id="kt_brand">
         <!--begin::Logo-->
         <a href="{{ route('dashboard') }}" class="brand-logo">
-            <img src="{{ env("COMPANY_LOGO") }}" class="w-172px h-45px">
+            <img src="{{ asset('/images/logo/SD/business-system-logo.png') }}" class="w-172px h-45px">
         </a>
         <!--end::Logo-->
     </div>
