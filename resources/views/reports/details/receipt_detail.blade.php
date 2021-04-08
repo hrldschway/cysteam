@@ -117,6 +117,7 @@
                 <div class="d-flex">
                     <span class="col-3 text-nowrap">Contact No.:</span>
                     <span class="col-9 text-left ml-10">
+                        {{ object_get($cart->customer, 'contact_number', null) }}
                     </span>
                 </div>
                 <div class="d-flex">
@@ -142,6 +143,7 @@
                 <div class="d-flex">
                     <span class="col-3 text-nowrap">Salesman:</span>
                     <span class="col-9 text-left ml-10">
+                        {{ object_get($cart->user, 'name', null) }}
                     </span>
                 </div>
                 <div class="d-flex">
