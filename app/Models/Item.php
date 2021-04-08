@@ -525,4 +525,9 @@ class Item extends Model
     {
         return $this->belongsToMany(Size::class)->withTimestamps();
     }
+
+    public function receiptEntryInventories()
+    {
+        return $this->hasMany(ReceiptEntryInventory::class);
+    }
 }

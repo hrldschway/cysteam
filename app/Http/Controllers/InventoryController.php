@@ -18,13 +18,14 @@ use App\Models\PurchaseOrderItem;
 use App\Models\Warehouse;
 use App\Traits\AttachTrait;
 use App\Traits\GeneralInventorable;
+use App\Traits\HistoryTrait;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
 
 class InventoryController extends Controller
 {
-    use AttachTrait, GeneralInventorable;
+    use AttachTrait, GeneralInventorable, HistoryTrait;
 
     /**
      * Display the list of inventories.
@@ -90,6 +91,8 @@ class InventoryController extends Controller
                 
                 $this->generateGeneralInventory($inventory->purchaseOrderItem->receiptEntry, GeneralInventoryType::getValue('DEBIT'), $inventory->quantity);
 
+                $this->generateHistory($inventory);
+
                 $inventoryQuantity = $purchaseOrderItem->inventories->sum('quantity') + $inventory->quantity;
 
                 if ($inventoryQuantity == $purchaseOrderItem->receiptEntry->received_quantity) {
@@ -98,7 +101,7 @@ class InventoryController extends Controller
                     $withGeneralInventoryCount = $purchaseOrder->purchaseOrderItems()->whereHas('receiptEntry', function($query) { $query->whereHas('generalInventory'); })->count();
                     $purchaseOrderItemsCount = $purchaseOrder->purchaseOrderItems->count();
             
-                    if(($purchaseOrderItemsCount - $withGeneralInventoryCount) >= 0) {
+                    if(($purchaseOrderItemsCount - $withGeneralInventoryCount) === 0) {
                         $purchaseOrder->state = PurchaseOrderState::getValue('COMPLETED');
                         $purchaseOrder->save();
                     }

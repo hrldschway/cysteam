@@ -137,4 +137,9 @@ class Inventory extends Model
     {
         return $this->morphOne(GeneralInventory::class, 'source');
     }
+
+    public function history()
+    {
+        return $this->morphOne(History::class, 'source');
+    }
 }

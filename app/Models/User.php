@@ -503,4 +503,9 @@ class User extends Authenticatable
     {
         return $this->hasMany(endingInventory::class);
     }
+
+    public function receiptEntryInventories()
+    {
+        return $this->hasMany(ReceiptEntryInventory::class);
+    }
 }

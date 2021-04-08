@@ -1,0 +1,50 @@
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+
+class ReceiptEntryInventory extends Model
+{
+    use HasFactory;
+
+    protected $fillable = [
+        'item_id',
+        'user_id',
+        'receipt_entry_id',
+        'warehouse_id',
+        'purchase_order_item_id',
+        'purchase_price',
+        'quantity',
+        'purchase_date',
+        'state',
+        'lot_number',
+        'lot_expiration_date'
+    ];
+
+    public function item()
+    {
+        return $this->belongsTo(Item::class);
+    }
+
+    public function user()
+    {
+        return $this->belongsTo(User::class);
+    }
+
+    public function warehouse()
+    {
+        return $this->belongsTo(Warehouse::class);
+    }
+
+    public function purchaseOrderItem()
+    {
+        return $this->belongsTo(PurchaseOrderItem::class);
+    }
+
+    public function receiptEntry()
+    {
+        return $this->belongsTo(ReceiptEntry::class);
+    }
+}

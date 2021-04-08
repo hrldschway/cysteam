@@ -81,6 +81,9 @@
                                             </div>
                                         </td>
                                         <td class="text-right">
+                                            <i class="fas fa-exclamation text-danger"></i>
+                                        </td>
+                                        <td class="text-right">
                                             <a href="{{ route('receiptEntries.receiptEntry', [$purchaseOrder->id]) }}" class="btn btn-sm btn-clean btn-icon" data-toggle="tooltip" title="Add Receipt Entry"> 
                                                 <i class="la la-plus-circle"></i>
                                             </a>
