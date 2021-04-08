@@ -1,4 +1,4 @@
-@extends('layouts.admin')
+@extends('layouts.admin_nobread')
 
 @section('title', "Receipt's Details")
 
@@ -25,7 +25,6 @@
     </a>
     <!--end::Button-->
 </div>
-
 
 <!--begin::Card-->
 <div class="card card-custom">
