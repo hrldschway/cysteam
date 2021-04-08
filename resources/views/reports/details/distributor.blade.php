@@ -277,7 +277,7 @@
                       <tr>
                         <td class="text-left">Less: Discount</td>
                         <td class="text-right">
-                            @money(object_get($cart, 'discount', 0), 'PHP')
+                            @money(object_get($cart, 'total_discount', 0), 'PHP')
                         </td>
                       </tr>
 
