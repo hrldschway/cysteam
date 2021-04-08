@@ -63,6 +63,17 @@ class ReportController extends Controller
         return view('reports.details.receipt_detail', compact('cart'));
     }
 
+        /**
+     * Get the new reciept of specified cart.
+     *
+     * @param  App\Models\Cart $cart
+     * @return void
+     */
+    public function newReceiptDetail()
+    {
+        return view('reports.details.new_receipt_detail');
+    }
+
     /**
      * Get the receivables of carts.
      *
