@@ -307,7 +307,7 @@
                 </table>
             </div>
         </div>
-        <div class="text-center mt-10">
+        <div class="text-center mt-20">
             <span class="text-lg text-dark">
                 "THIS SALES INVOICE SHALL BE VALID FOR FIVE (5) YEARS FROM THE DATE OF ATP"
             </span>
