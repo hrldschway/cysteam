@@ -167,6 +167,36 @@
                                 </td>
                             </tr>
                         @endforeach
+
+                        @if($cartItem->quantity > $cartItem->totalSizeQuantity)
+                            <tr>
+                                <td class="text-left">{{ object_get($cartItem->item, 'item_code', null) }}</td>
+                                <td class="text-center d-flex flex-col">
+                                    <span>{{ object_get($cartItem->item, 'name', null) }}</span>
+                                    @foreach($cartItem->inventories as $inventory)
+                                        @foreach($inventory->lots as $lot)
+                                            <span>({{ object_get($lot, 'lot_number', null) }})</span>
+                                        @endforeach
+                                    @endforeach
+                                </td>
+                                <td class="text-center">
+                                    Pieces 
+                                </td>
+                                <td class="text-center">
+                                    {{ $cartItem->quantity - $cartItem->totalSizeQuantity }}
+                                </td>
+                                <td class="text-center">
+                                    @money(object_get($cartItem->item, 'price', 0), 'PHP')
+                                </td>
+                                <td class="text-center">
+                                    @money($cartItem->discount ?? 0 / ($cartItem->quantity 
+                                        / ($cartItem->quantity - $cartItem->totalSizeQuantity)), 'PHP')
+                                </td>
+                                <td class="text-right">
+                                    @money(($cartItem->item->price * ($cartItem->quantity - $cartItem->totalSizeQuantity)), 'PHP')
+                                </td>
+                            </tr>
+                        @endif
                     @endforeach
                 </tbody>
             </table>
