@@ -8,7 +8,7 @@
             </div>
     
             <div class="printme">
-                <h1 class="text-center" style="font-weight: 600; letter-spacing: 2px">ANH TRADING</h1>
+                <h1 class="text-center" style="font-weight: 600; letter-spacing: 2px">{{ env('COMPANY') }}</h1>
                 <h1 class="text-center" style="font-weight: 600;">SALES INVOICE</h1>
             </div>
 
