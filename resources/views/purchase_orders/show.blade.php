@@ -249,8 +249,8 @@
 
         <div class="dataTables_wrapper dt-bootstrap4 no-footer">
             <div class="row">
-                <div class="col-md-12">
-                    <table class="table table-responsive-md table-separate table-head-custom table-checkable dataTable no-footer dtr-inline text-center">
+                <div class="col-md-12 table-responsive">
+                    <table class="table table-separate table-head-custom table-checkable dataTable no-footer dtr-inline text-center">
                         <thead>
                             <tr>
                                 <th class="text-left">Item</th>

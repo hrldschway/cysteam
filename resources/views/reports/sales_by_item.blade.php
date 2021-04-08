@@ -75,7 +75,7 @@
     {{-- Gross Profit --}}
 </div>
 
-<div class="card  table-responsive card-custom mb-10">
+<div class="card card-custom mb-10">
     <div class="card-header flex-wrap">
         <div class="card-title">
             <h3 class="card-label">
@@ -107,7 +107,7 @@
 
         <div class="dataTables_wrapper dt-bootstrap4 no-footer">
             <div class="row">
-                <div class="col-md-12">
+                <div class="col-md-12 table-responsive">
                     @if($items->isNotEmpty())
                         <!--begin: Datatable-->
                         <table class="table table-separate table-head-custom table-checkable dataTable no-footer dtr-inline" id="kt_datatable">
