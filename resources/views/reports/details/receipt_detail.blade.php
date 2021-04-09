@@ -97,43 +97,49 @@
                             </thead>
                             <tbody>
                                 @foreach ($cart->cartItems as $cartItem)
-                                <tr>
-                                    <td class="pt-2 d-flex align-items-center">
-                                        <ul>
-                                            <li>
-                                                <span class="font-weight-boldest">
-                                                    {{ $cartItem->item->name }}
-                                                </span>
-                                            </li>
-                                            <li class=" mb-2">
-                                                <div>
-                                                    {{-- @if ($cartItem->item->brand)
-                                                        Brand: {{ $cartItem->item->brand->name }} |
-                                                    @endif
-                                                    @foreach ($cartItem->inventories as $inventory)
-                                                        @if ($inventory->pivot->quantity != 0)
-                                                                {{ $inventory->pivot->quantity }}pcs | 
-                                                                @php
-                                                                    $inventory = $inventory->find($inventory->pivot->inventory_id)
-                                                                @endphp
-                                                                
-                                                                @foreach ($inventory->lots as $lot)
-                                                                    Lot No.: {{  $lot->lot_number }} | Expiry Date: {{ $lot->expiration_date }}
-                                                                @endforeach
-                                                        @endif
-                                                    @endforeach --}}
-                                                </div>
-                                            </li>
-                                        </ul>
-                                    </td>
-                                    <td class="text-right pt-2 text-center">{{ $cartItem->quantity }}x</td>
-                                    <td class="text-right pt-2 text-center">{{ $cartItem->price }}</td>
-                                    <td class="text-right pt-2 text-center">@money($cartItem->quantity * $cartItem->price ?? 0 , 'PHP')</td>
-                                    @if(env('ITEM_DISCOUNT') == 1)
-                                        <td class="text-right pt-2 text-center">@money($cartItem->discount ?? 0, 'PHP')</td>
+                                    @if ($cartItem)
+                                        <tr>
+                                            <td colspan="6">missing item</td>
+                                        </tr>
+                                    @else
+                                        <tr>
+                                            <td class="pt-2 d-flex align-items-center">
+                                                <ul>
+                                                    <li>
+                                                        <span class="font-weight-boldest">
+                                                            {{ $cartItem->item->name }}
+                                                        </span>
+                                                    </li>
+                                                    <li class=" mb-2">
+                                                        <div>
+                                                            @if ($cartItem->item->brand)
+                                                                Brand: {{ $cartItem->item->brand->name }} |
+                                                            @endif
+                                                            @foreach ($cartItem->inventories as $inventory)
+                                                                @if ($inventory->pivot->quantity != 0)
+                                                                        {{ $inventory->pivot->quantity }}pcs | 
+                                                                        @php
+                                                                            $inventory = $inventory->find($inventory->pivot->inventory_id)
+                                                                        @endphp
+                                                                        
+                                                                        @foreach ($inventory->lots as $lot)
+                                                                            Lot No.: {{  $lot->lot_number }} | Expiry Date: {{ $lot->expiration_date }}
+                                                                        @endforeach
+                                                                @endif
+                                                            @endforeach
+                                                        </div>
+                                                    </li>
+                                                </ul>
+                                            </td>
+                                            <td class="text-right pt-2 text-center">{{ $cartItem->quantity }}x</td>
+                                            <td class="text-right pt-2 text-center">{{ $cartItem->price }}</td>
+                                            <td class="text-right pt-2 text-center">@money($cartItem->quantity * $cartItem->price ?? 0 , 'PHP')</td>
+                                            @if(env('ITEM_DISCOUNT') == 1)
+                                                <td class="text-right pt-2 text-center">@money($cartItem->discount ?? 0, 'PHP')</td>
+                                            @endif
+                                            <td class="pr-0 pt-2 text-right">@money(($cartItem->quantity * $cartItem->price) - $cartItem->discount ?? 0, 'PHP')</td>
+                                        </tr>
                                     @endif
-                                    <td class="pr-0 pt-2 text-right">@money(($cartItem->quantity * $cartItem->price) - $cartItem->discount ?? 0, 'PHP')</td>
-                                </tr>
                                 @endforeach
                                 <tr class="font-weight-boldest">
                                     <td class="pt-0 pt-2 d-flex align-items-center"></td>
