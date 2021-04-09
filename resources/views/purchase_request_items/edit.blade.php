@@ -47,4 +47,9 @@
             <!--end::Card-->
         </div>
     </div>
+
+    @livewire('purchase-request-items.form', [
+        'purchaseRequestId' => $purchaseRequest->id,
+        'purchaseRequestItemId' => $purchaseRequestItem->id], 
+        key('purchase-request-' . $purchaseRequest->id))
 @endsection

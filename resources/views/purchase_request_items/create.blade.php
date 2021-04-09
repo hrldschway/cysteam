@@ -15,7 +15,7 @@
 @endsection
 
 @section('content')
-    <div class="row">
+    {{-- <div class="row">
         <div class="col-md-8">
             <!--begin::Card-->
             <div class="card card-custom gutter-b example example-compact">
@@ -43,5 +43,7 @@
             </div>
             <!--end::Card-->
         </div>
-    </div>
+    </div> --}}
+
+    @livewire('purchase-request-items.form', ['purchaseRequestId' => $purchaseRequest->id], key('purchase-request-' . $purchaseRequest->id))
 @endsection
