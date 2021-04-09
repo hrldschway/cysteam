@@ -108,7 +108,7 @@
                                                 }
                                             @endphp
                                         </td>
-                                        <td colspan="2">
+                                        <td colspan="3">
                                             This collection is deleted
                                         </td>
                                     </tr>
