@@ -117,7 +117,7 @@
                                     </td>
                                     <td>
                                         @if ($collection->collect_type != 'App\Models\Payment')
-                                            @if (!is_null($collection->collect->due_date_at))
+                                            @if ($collection->collect && !is_null($collection->collect->due_date_at))
                                                 {{ date('F j, Y', strtotime($collection->collect->due_date_at)) }}
                                             @else
                                                 Set Due Date
