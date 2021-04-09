@@ -136,7 +136,7 @@
                                                 <div class="d-flex align-items-center">
                                                     <div class="ml-3">
                                                         <span class="text-dark-75 line-height-sm d-block pb-2">
-                                                            {{ Carbon\Carbon::parse($inventory->purchase_date)->diffForHumans() }}
+                                                            {{ \Carbon\Carbon::parse($inventory->purchase_date)->format('M/d/Y') }}
                                                         </span>
                                                     </div>
                                                 </div>
