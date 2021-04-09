@@ -22,70 +22,16 @@ class InventoriesImport implements  ToModel, WithHeadingRow, WithValidation
 
     public function model(array $row)
     {
-        $item = Item::find($row['item_id']);
-        $brand = Brand::where('name', $row['brand_name'])->first();
-        $warehouse = Warehouse::where('name', $row['warehouse_name'])->first();
-        $lot = Lot::where('lot_number', $row['lot_number'])->first();
-        
-        $row['item'] = $item->id;
-        $row['purchase_date'] = Date::excelToDateTimeObject($row['purchase_date']);
-        $row['lot_expiration'] = Date::excelToDateTimeObject($row['lot_expiration']);
+        $item = Item::whereName($row['item'])->first();
 
-        if($brand) {
-            $row['brand'] = $brand->id;
-        } else {
-            $brand = new Brand(['name' => $row['brand_name']]);
-            $brand->save();
-            $item->brand()->associate($brand);
-            $row['brand'] = $brand->id;
-        }
+        $inventory                 = new Inventory();
+        $inventory->user_id        = auth()->user()->id;
+        $inventory->item_id        = $item->id;
+        $inventory->purchase_price = $row['purchase_price'];
+        $inventory->quantity       = $row['quantity'];
+        $inventory->purchase_date  = $row['purchase_date'];
 
-        if($warehouse) {
-            $row['warehouse'] = $warehouse->id;
-        } else {
-            $warehouse = new Warehouse();
-            if($row['warehouse_name']) {
-                $warehouse->name = $row['warehouse_name'];
-            } else {
-                $warehouse->name = 'Default';
-            }
-            $warehouse->save();
-            $row['warehouse'] = $warehouse->id;
-        }
-
-        if($lot) {
-            $row['lot'] = $lot->id;
-        } else {
-            if($row['lot_number'] && $row['lot_expiration']) {
-                $lot = new Lot();
-                $lot->lot_number = $row['lot_number'];
-                $lot->expiration_date = $row['lot_expiration'];
-                $lot->save();
-            }
-        }
-
-        if(array_key_exists('id', $row) && $row['id']) {
-            $inventory = Inventory::find($row['id']);
-        }
-
-        if(!isset($inventory)) {
-            $inventory = new Inventory();
-        }
-
-        $inventory->item_id = $row['item'];
-        $inventory->user_id = auth()->user()->id;
-        $inventory->warehouse_id = $row['warehouse'];
-        $inventory->purchase_price = $row['cost'];
-        $inventory->quantity = $row['quantity'];
-        // $inventory->trade_type = TradeType::RETAIL();
-        $inventory->purchase_date = $row['purchase_date'];
-        $inventory->save();
-
-        if($lot) {
-            $inventory->lots()->attach($lot);
-        }
-
-        return $item;
+        return $inventory;
     }
 
     /**
@@ -96,14 +42,10 @@ class InventoriesImport implements  ToModel, WithHeadingRow, WithValidation
     public function rules(): array
     {
         return [
-            '*.item_id' => ['bail', 'nullable', 'exists:items,id'],
-            '*.brand_name' => ['bail', 'nullable'],
-            '*.cost' => ['bail', 'required', 'numeric'],
-            '*.quantity' => ['bail', 'required', 'numeric'],
-            '*.warehouse_name' => ['bail', 'nullable'],
-            '*.purchase_date' => ['bail', 'nullable'],
-            '*.lot_number' => ['bail', 'nullable'],
-            '*.lot_expiration' => ['bail', 'nullable'],
+            '*.item' => ['required', 'exists:items,name'],
+            '*.purchase_price' => ['required'],
+            '*.quantity' => ['required'],
+            '*.purchase_date' => ['nullable'],
         ];
     }
 }
