@@ -90,62 +90,80 @@
 
                         <tbody>
                             @foreach($customer->collections->sortByDesc('id') as $collection)
-                                <tr>
-                                    <td>
-                                        {{ $collection->id }} {{ $collection->created_at }}
-                                    </td>
-                                    <td>
-                                        @php
-                                            switch($collection->collect_type)
-                                            {
-                                                case "App\Models\Cart":
-                                                    // echo money(object_get($collection->collect, 'total_sales', 0), 'PHP') . " (Cart)";
-                                                    try{
-                                                        echo "|" . $collection->collect->id;
-                                                    }catch(Exception $e){
-                                                        echo "cant access: $collection->id";
-                                                    }
-                                                    
-                                                    break;
-                                                case "App\Models\Debt":
-                                                    echo money(object_get($collection->collect, 'amount_due', 0), 'PHP') . " (Debt)";
-                                                    break;
-                                            }
-                                        @endphp
-                                    </td>
+                                @if (!$collection->collect)
+                                    <tr col="2">
+                                        <td>
+                                            {{ $collection->id }} {{ $collection->created_at }}
+                                        </td>
+                                        <td>
+                                            @php
+                                                switch($collection->collect_type)
+                                                {
+                                                    case "App\Models\Cart":
+                                                        echo " (Cart)";
+                                                        break;
+                                                    case "App\Models\Debt":
+                                                        echo "(Debt)";
+                                                        break;
+                                                }
+                                            @endphp
+                                        </td>
+                                        <td>
+                                            This collection is deleted
+                                        </td>
+                                    </tr>
+                                @else
+                                    <tr>
+                                        <td>
+                                            {{ $collection->id }} {{ $collection->created_at }}
+                                        </td>
+                                        <td>
+                                            @php
+                                                switch($collection->collect_type)
+                                                {
+                                                    case "App\Models\Cart":
+                                                        echo money(object_get($collection->collect, 'total_sales', 0), 'PHP') . " (Cart)";
+                                                        break;
+                                                    case "App\Models\Debt":
+                                                        echo money(object_get($collection->collect, 'amount_due', 0), 'PHP') . " (Debt)";
+                                                        break;
+                                                }
+                                            @endphp
+                                        </td>
 
-                                    <td>
-                                        @php
-                                            if ($collection->collect_type === "App\Models\Payment") {
-                                                echo money($collection->collect->amount, 'PHP');
-                                            }
-                                        @endphp
-                                    </td>
-                                    <td>
-                                        @if ($collection->collect_type != 'App\Models\Payment')
-                                            @if (!is_null($collection->due_date_at))
-                                                {{ date('F j, Y', strtotime($collection->due_date_at)) }}
-                                            @else
-                                                Set Due Date
-                                            @endif
-                                        @endif
-                                    </td>
-                                    <td class="text-right">
-                                        @if ($collection->collect_type != 'App\Models\Payment' && $collection->is_paid == 0 && !is_null($collection->due_date_at))
-                                            <a href="{{ route('collections.payments', $collection->id) }}" class="btn btn-sm btn-clean btn-icon"> 
-                                                <i class="fas fa-cash-register"></i>
-                                            </a>
-                                        @endif
-
-                                        @if ($collection->collect_type == 'App\Models\Cart')
-                                            @if (is_null($collection->due_date_at))
-                                                <a href="{{ route('cart.setDueDate', $collection->collect_id) }}" class="btn btn-sm btn-primary">
+                                        <td>
+                                            @php
+                                                if ($collection->collect_type === "App\Models\Payment") {
+                                                    echo money($collection->collect->amount, 'PHP');
+                                                }
+                                            @endphp
+                                        </td>
+                                        <td>
+                                            @if ($collection->collect_type != 'App\Models\Payment')
+                                                @if (!is_null($collection->due_date_at))
+                                                    {{ date('F j, Y', strtotime($collection->due_date_at)) }}
+                                                @else
                                                     Set Due Date
-                                                </a>  
+                                                @endif
                                             @endif
-                                        @endif
-                                    </td>
-                                </tr>
+                                        </td>
+                                        <td class="text-right">
+                                            @if ($collection->collect_type != 'App\Models\Payment' && $collection->is_paid == 0 && !is_null($collection->due_date_at))
+                                                <a href="{{ route('collections.payments', $collection->id) }}" class="btn btn-sm btn-clean btn-icon"> 
+                                                    <i class="fas fa-cash-register"></i>
+                                                </a>
+                                            @endif
+
+                                            @if ($collection->collect_type == 'App\Models\Cart')
+                                                @if (is_null($collection->due_date_at))
+                                                    <a href="{{ route('cart.setDueDate', $collection->collect_id) }}" class="btn btn-sm btn-primary">
+                                                        Set Due Date
+                                                    </a>  
+                                                @endif
+                                            @endif
+                                        </td>
+                                    </tr>
+                                @endif
                             @endforeach
                         </tbody>
                     </table>
