@@ -23,6 +23,17 @@ class ReceiptEntryInventory extends Model
         'lot_expiration_date'
     ];
 
+    public function getQuantityAttribute($value)
+    {
+        $whole = (int) $value;
+        $fraction = $value - $whole;
+        if($fraction == '.0') {
+            return $whole;
+        }
+        
+        return $value;
+    }
+
     public function item()
     {
         return $this->belongsTo(Item::class);
@@ -46,5 +57,10 @@ class ReceiptEntryInventory extends Model
     public function receiptEntry()
     {
         return $this->belongsTo(ReceiptEntry::class);
+    }
+
+    public function history()
+    {
+        return $this->morphOne(History::class, 'source');
     }
 }

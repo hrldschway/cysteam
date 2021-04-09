@@ -48,6 +48,9 @@
                 </h3>
             </div>
         </div>
+        <div class="ml-9 mt-3">
+            <h5>Remaining Quantity: {{ abs($receiptEntry->received_quantity - $receiptEntry->purchaseOrderItem->receiptEntryInventories->sum('quantity')) }}</h5>
+        </div>
         <div class="card-body overflow-auto">
             <div class="dataTables_wrapper dt-bootstrap4 no-footer">
                 <div class="row">

@@ -221,12 +221,32 @@
                         <span class="font-weight-bolder text-dark">History</span>
                     </h3>
                 </div>
-
+                
                 <div class="card-body pt-4 overflow-auto">
                     <div class="timeline timeline-6 mt-3">
                         @foreach ($purchaseOrderItems as $purchaseOrderItem)
-                            @foreach ($purchaseOrderItem->inventories()->orderBy('created_at')->get() as $inventory)
-                                {{-- @if ($inventory->history) --}}
+                            @if ($purchaseOrderItem->receiptEntryInventories)
+                                @foreach ($purchaseOrderItem->receiptEntryInventories()->orderByDesc('created_at')->get() as $receiptEntryInventory)
+                                    <div class="timeline-item align-items-start">
+                                        <div class="timeline-label font-weight-bolder text-muted font-size-lg">
+                                            {{ Carbon\Carbon::createFromFormat('Y-m-d H:i:s', $receiptEntryInventory->history->created_at)->format('d-m-Y') }}
+                                        </div>
+                                        <div class="timeline-badge">
+                                            <i class="fa fa-genderless text-success icon-xl"></i>
+                                        </div>
+                                        <div class="timeline-content d-flex">
+                                            <span class="font-weight-bolder text-dark-75 pl-3 font-size-lg">
+                                                {{ $receiptEntryInventory->history->description }}
+                                            </span>
+                                        </div>
+                                        <div class="font-weight-mormal font-size-sm timeline-content text-muted pl-3 text-right mr-5">
+                                            {{ \Carbon\Carbon::createFromTimeStamp(strtotime($receiptEntryInventory->history->created_at))->diffForHumans() }}
+                                        </div>
+                                    </div>
+                                @endforeach
+                            @endif
+                            @if ($purchaseOrderItem->inventories)
+                                    @foreach ($purchaseOrderItem->inventories()->orderByDesc('created_at')->get() as $inventory)
                                     <div class="timeline-item align-items-start">
                                         <div class="timeline-label font-weight-bolder text-muted font-size-lg">
                                             {{ Carbon\Carbon::createFromFormat('Y-m-d H:i:s', $inventory->history->created_at)->format('d-m-Y') }}
@@ -243,8 +263,8 @@
                                             {{ \Carbon\Carbon::createFromTimeStamp(strtotime($inventory->history->created_at))->diffForHumans() }}
                                         </div>
                                     </div>
-                                {{-- @endif --}}
-                            @endforeach
+                                @endforeach
+                            @endif
                         @endforeach
                     </div>
                 </div>

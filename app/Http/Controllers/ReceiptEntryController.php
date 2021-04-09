@@ -2,20 +2,26 @@
 
 namespace App\Http\Controllers;
 
+use App\Enums\GeneralInventoryType;
 use App\Enums\PurchaseOrderState;
 use App\Http\Requests\ReceiptEntryInventoryRequest;
+use App\Models\Inventory;
+use App\Models\Lot;
 use App\Models\PurchaseOrder;
 use App\Models\PurchaseOrderItem;
 use App\Models\ReceiptEntry;
 use App\Models\ReceiptEntryInventory;
 use App\Models\Supplier;
 use App\Models\Warehouse;
+use App\Traits\HistoryTrait;
+use App\Traits\GeneralInventorable;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Validator;
 
 class ReceiptEntryController extends Controller
 {
+    use GeneralInventorable, HistoryTrait;
     /**
      * Display a listing of the suppliers with purchase order.
      *
@@ -95,15 +101,43 @@ class ReceiptEntryController extends Controller
 
         $receiptEntryInventory->user()->associate($request->user())->save();
 
+        $this->generateHistory($receiptEntryInventory);
+
         return redirect()->route('receiptEntries.inventory', $purchaseOrderItem->receiptEntry->id)->withStatus('Receipt entry is ready to be saved to inventory');
     }
 
     public function receiptEntryInventoryStore(ReceiptEntry $receiptEntry)
     {
-        // dd($receiptEntry->receiptEntryInventories);
         foreach ($receiptEntry->receiptEntryInventories as $receiptEntryInventory) {
-            dump($receiptEntryInventory->getOriginal());
+            $inventory = new Inventory($receiptEntryInventory->getOriginal());
+            $inventory->save();
+
+            if ($receiptEntryInventory->lot_number && $receiptEntryInventory->lot_expiration_date ) {
+                $lot = new Lot();
+                $lot->lot_number = $receiptEntryInventory->lot_number;
+                $lot->expiration_date = $receiptEntryInventory->lot_expiration_date;
+                $lot->save();
+                
+                $lot->inventories()->attach($inventory);
+            }
+
+            $this->generateHistory($inventory);
         }
-        dd('aaa');
+
+        if ($receiptEntry->received_quantity == $receiptEntry->receiptEntryInventories->sum('quantity')) {
+            $this->generateGeneralInventory($receiptEntry, GeneralInventoryType::getValue('DEBIT'), $receiptEntry->received_quantity);
+
+            $purchaseOrder = $receiptEntry->purchaseOrderItem->purchaseOrder;
+            
+            $withGeneralInventoryCount = $purchaseOrder->purchaseOrderItems()->whereHas('receiptEntry', function($query) { $query->whereHas('generalInventory'); })->count();
+            $purchaseOrderItemsCount = $purchaseOrder->purchaseOrderItems->count();
+    
+            if(($purchaseOrderItemsCount - $withGeneralInventoryCount) === 0) {
+                $purchaseOrder->state = PurchaseOrderState::getValue('COMPLETED');
+                $purchaseOrder->save();
+            }
+        }
+
+        return redirect()->route('receiptEntries.receiptEntry', $receiptEntry->purchaseOrderItem->purchaseOrder->id)->withStatus('Receipt entry was saved to inventory!');
     }
 }
