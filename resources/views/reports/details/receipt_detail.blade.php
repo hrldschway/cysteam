@@ -97,7 +97,7 @@
                             </thead>
                             <tbody>
                                 @foreach ($cart->cartItems as $cartItem)
-                                    @if ($cartItem)
+                                    @if (!$cartItem)
                                         <tr>
                                             <td colspan="6">missing item</td>
                                         </tr>
@@ -133,11 +133,11 @@
                                             </td>
                                             <td class="text-right pt-2 text-center">{{ $cartItem->quantity }}x</td>
                                             <td class="text-right pt-2 text-center">{{ $cartItem->price }}</td>
-                                            <td class="text-right pt-2 text-center">@money($cartItem->quantity * $cartItem->price ?? 0 , 'PHP')</td>
+                                            {{-- <td class="text-right pt-2 text-center">@money($cartItem->quantity * $cartItem->price ?? 0 , 'PHP')</td>
                                             @if(env('ITEM_DISCOUNT') == 1)
                                                 <td class="text-right pt-2 text-center">@money($cartItem->discount ?? 0, 'PHP')</td>
                                             @endif
-                                            <td class="pr-0 pt-2 text-right">@money(($cartItem->quantity * $cartItem->price) - $cartItem->discount ?? 0, 'PHP')</td>
+                                            <td class="pr-0 pt-2 text-right">@money(($cartItem->quantity * $cartItem->price) - $cartItem->discount ?? 0, 'PHP')</td> --}}
                                         </tr>
                                     @endif
                                 @endforeach
