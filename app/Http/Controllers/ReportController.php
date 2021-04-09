@@ -58,6 +58,7 @@ class ReportController extends Controller
      */
     public function receiptDetail(Cart $cart)
     {
+        dd($cart);
         return view('reports.details.receipt_detail', compact('cart'));
     }
 
