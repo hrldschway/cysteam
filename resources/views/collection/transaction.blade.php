@@ -92,7 +92,7 @@
                             @foreach($customer->collections->sortByDesc('id') as $collection)
                                 <tr>
                                     <td>
-                                        {{ $collection->created_at }}
+                                        {{ $collection->id }} {{ $collection->created_at }}
                                     </td>
                                     <td>
                                         @php
@@ -100,6 +100,7 @@
                                             {
                                                 case "App\Models\Cart":
                                                     echo money(object_get($collection->collect, 'total_sales', 0), 'PHP') . " (Cart)";
+                                                    echo "|" . $collection->collect->id;
                                                     break;
                                                 case "App\Models\Debt":
                                                     echo money(object_get($collection->collect, 'amount_due', 0), 'PHP') . " (Debt)";
