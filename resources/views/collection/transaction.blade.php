@@ -99,7 +99,7 @@
                                             switch($collection->collect_type)
                                             {
                                                 case "App\Models\Cart":
-                                                    echo money(object_get($collection->collect, 'total_sales', 0), 'PHP') . " (Cart)";
+                                                    // echo money(object_get($collection->collect, 'total_sales', 0), 'PHP') . " (Cart)";
                                                     try{
                                                         echo "|" . $collection->collect->id;
                                                     }catch(Exception $e){
