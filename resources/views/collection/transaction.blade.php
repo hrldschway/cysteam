@@ -91,7 +91,7 @@
                         <tbody>
                             @foreach($customer->collections->sortByDesc('id') as $collection)
                                 @if (!$collection->collect)
-                                    <tr col="2">
+                                    <tr>
                                         <td>
                                             {{ $collection->id }} {{ $collection->created_at }}
                                         </td>
@@ -108,7 +108,7 @@
                                                 }
                                             @endphp
                                         </td>
-                                        <td>
+                                        <td colspan="2">
                                             This collection is deleted
                                         </td>
                                     </tr>
