@@ -96,7 +96,7 @@
                                 </tr>
                             </thead>
                             <tbody>
-                                {{-- @foreach ($cart->cartItems as $cartItem)
+                                @foreach ($cart->cartItems as $cartItem)
                                 <tr>
                                     <td class="pt-2 d-flex align-items-center">
                                         <ul>
@@ -107,12 +107,11 @@
                                             </li>
                                             <li class=" mb-2">
                                                 <div>
-                                                    @if ($cartItem->item->brand)
+                                                    {{-- @if ($cartItem->item->brand)
                                                         Brand: {{ $cartItem->item->brand->name }} |
                                                     @endif
                                                     @foreach ($cartItem->inventories as $inventory)
                                                         @if ($inventory->pivot->quantity != 0)
-                                                            
                                                                 {{ $inventory->pivot->quantity }}pcs | 
                                                                 @php
                                                                     $inventory = $inventory->find($inventory->pivot->inventory_id)
@@ -122,7 +121,7 @@
                                                                     Lot No.: {{  $lot->lot_number }} | Expiry Date: {{ $lot->expiration_date }}
                                                                 @endforeach
                                                         @endif
-                                                    @endforeach
+                                                    @endforeach --}}
                                                 </div>
                                             </li>
                                         </ul>
@@ -135,7 +134,7 @@
                                     @endif
                                     <td class="pr-0 pt-2 text-right">@money(($cartItem->quantity * $cartItem->price) - $cartItem->discount ?? 0, 'PHP')</td>
                                 </tr>
-                                @endforeach --}}
+                                @endforeach
                                 <tr class="font-weight-boldest">
                                     <td class="pt-0 pt-2 d-flex align-items-center"></td>
                                     <td class="text-right pt-2 align-middle"></td>
