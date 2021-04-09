@@ -99,10 +99,10 @@
                                             switch($collection->collect_type)
                                             {
                                                 case "App\Models\Cart":
-                                                    echo money($collection->collect->total_sales, 'PHP') . " (Cart)";
+                                                    echo money(object_get($collection->collect, 'total_sales', 0), 'PHP') . " (Cart)";
                                                     break;
                                                 case "App\Models\Debt":
-                                                    echo money($collection->collect->amount_due, 'PHP') . " (Debt)";
+                                                    echo money(object_get($collection->collect, 'amount_due', 0), 'PHP') . " (Debt)";
                                                     break;
                                             }
                                         @endphp
