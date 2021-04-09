@@ -96,7 +96,7 @@
                                 </tr>
                             </thead>
                             <tbody>
-                                @foreach ($cart->cartItems as $cartItem)
+                                {{-- @foreach ($cart->cartItems as $cartItem)
                                 <tr>
                                     <td class="pt-2 d-flex align-items-center">
                                         <ul>
@@ -169,7 +169,7 @@
                                         <td class="border-0 text-right pt-2 align-middle">Discount</td>
                                         <td class="border-0 pr-0 pt-2 text-right align-middle">@money($cart->discount ?? 0, 'PHP')</td>
                                     </tr>
-                                @endif
+                                @endif --}}
                             </tbody>
                         </table>
                     </div>
