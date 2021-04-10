@@ -131,9 +131,9 @@
                                                     </li>
                                                 </ul>
                                             </td>
-                                            {{-- <td class="text-right pt-2 text-center">{{ $cartItem->quantity }}x</td> --}}
+                                            {{-- <td class="text-right pt-2 text-center">{{ $cartItem->quantity }}x</td>
                                             <td class="text-right pt-2 text-center">{{ $cartItem->price }}</td>
-                                            {{-- <td class="text-right pt-2 text-center">@money($cartItem->quantity * $cartItem->price ?? 0 , 'PHP')</td>
+                                            <td class="text-right pt-2 text-center">@money($cartItem->quantity * $cartItem->price ?? 0 , 'PHP')</td>
                                             @if(env('ITEM_DISCOUNT') == 1)
                                                 <td class="text-right pt-2 text-center">@money($cartItem->discount ?? 0, 'PHP')</td>
                                             @endif
