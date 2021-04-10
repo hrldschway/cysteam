@@ -24,7 +24,7 @@ use Illuminate\Support\Facades\Validator;
 
 class CartController extends Controller
 {
-    use ItemAdjustmentTrait, ComputeSaleTrait, GeneralInventorable;
+    use ItemAdjustmentTrait, ComputeSaleTrait;
 
     public function index(Request $request)
     {
