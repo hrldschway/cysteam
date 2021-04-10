@@ -56,8 +56,10 @@ class Form extends Component
             && ($purchaseRequestItem->supplier_id == $this->selectedSupplier)) {
             $this->discountRate = $purchaseRequestItem->discount_rate;
         } else {
-            $this->discountRate = SupplierItem::where('item_id', $this->selectedItem)
-                ->where('supplier_id', $this->selectedSupplier)->first()->discount_rate;
+            $discountRate = object_get(SupplierItem::where('item_id', $this->selectedItem)
+                ->where('supplier_id', $this->selectedSupplier)->first(), 'discount_rate', 0);
+                
+            $this->discountRate = $discountRate;
         }
     }
 
