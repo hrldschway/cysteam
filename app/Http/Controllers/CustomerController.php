@@ -128,7 +128,7 @@ class CustomerController extends Controller
                 $refund = Refund::find($creditMemo->source_id);
                 $refundAmount += $refund->amount;
             }
-            $totalAmount = $badOrderAmount = $refundAmount;
+            $totalAmount = $badOrderAmount + $refundAmount;
         }
         
         return view('customer.show', compact('customer', 'carts', 'totalAmount'));
