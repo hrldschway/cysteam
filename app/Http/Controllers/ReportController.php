@@ -381,6 +381,11 @@ class ReportController extends Controller
         return view('reports.refunds', compact('refunds', 'filter'));
     }
 
+    public function refundShow(Refund $refund)
+    {
+        return view('reports.details.refund_detail', compact('refund'));
+    }
+
     public function badOrders(Request $request)
     {
         $filter = $request->filter;
@@ -409,6 +414,11 @@ class ReportController extends Controller
                 'searchQuery' => $request->searchQuery]);
 
         return view('reports.bad_order', compact('badOrders', 'filter'));
+    }
+
+    public function badOrderShow(BadOrder $badOrder)
+    {
+        return view('reports.details.bad_order_detail', compact('badOrder'));
     }
 
     public function print(Cart $cart)
