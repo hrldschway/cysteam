@@ -10,13 +10,16 @@ use App\Models\PurchaseOrder;
 use App\Exports\CustomersExport;
 use App\Imports\CustomersImport;
 use App\Http\Requests\CustomerRequest;
+use App\Models\BadOrder;
 use App\Models\Barangay;
+use App\Models\CreditMemo;
 use App\Models\SubInventory;
 use App\Traits\AttachTrait;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
 use App\Models\CustomerCategory;
 use App\Models\Municipality;
+use App\Models\Refund;
 use Illuminate\Support\Carbon;
 
 class CustomerController extends Controller
@@ -111,7 +114,24 @@ class CustomerController extends Controller
 
         // $municipalities = Municipality::all('id', 'name');
         
-        return view('customer.show', compact('customer', 'carts'));
+        $creditMemos = CreditMemo::where('customer_id', $customer->id)->get();
+
+        $refundAmount = 0;
+        $badOrderAmount = 0;
+        $totalAmount = 0;
+        foreach ($creditMemos as $creditMemo) {
+            if ($creditMemo->source_type == 'App\Models\BadOrder') {
+                $badOrder = BadOrder::find($creditMemo->source_id);
+                $badOrderAmount += $badOrder->amount;
+            }
+            if ($creditMemo->source_type == 'App\Models\Refund') {
+                $refund = Refund::find($creditMemo->source_id);
+                $refundAmount += $refund->amount;
+            }
+            $totalAmount = $badOrderAmount + $refundAmount;
+        }
+        
+        return view('customer.show', compact('customer', 'carts', 'totalAmount'));
     }
 
     /**
