@@ -6,21 +6,18 @@ use App\Enums\CartItemState;
 use App\Enums\CartPaymentType;
 use App\Enums\CartState;
 use App\Enums\CostingMethod;
-use App\Enums\GeneralInventoryType;
 use App\Models\Cart;
 use App\Models\CartItem;
 use App\Models\Customer;
 use App\Models\Item;
 use App\Models\User;
-use App\Models\Size;
 use App\Http\Requests\CartRequest;
 use App\Traits\ItemAdjustmentTrait;
 use App\Traits\ComputeSaleTrait;
-use App\Traits\GeneralInventorable;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
+use Illuminate\Support\Facades\DB;
 
 class CartController extends Controller
 {
@@ -118,13 +115,12 @@ class CartController extends Controller
                         continue;
                     }
                 }
-                
-                $this->generateGeneralInventory($cartItem, GeneralInventoryType::getValue('CREDIT'));
             });
-     
         }
+
     
         $this->computeSales($request, $cart);
+        
 
         return response()->json(['status' => 'success', 'message' => 'success', 'cartId' => $cart->id]);
     }
@@ -140,103 +136,35 @@ class CartController extends Controller
     {
         $cartItem = CartItem::where('cart_id', $cart->id)->where('item_id', $item->id)->first();
 
+        $productAvailable = false;
+
         if (!$cartItem) {
             $cartItem = new CartItem;
             $cartItem->cart()->associate($cart)->item()->associate($item);
             $cartItem->price = $item->price;
         }
-        
-        $totalSizeQuantity = 0;
-
-        foreach($cartItem->sizes as $size) { 
-            $totalSizeQuantity += ($size->quantity * $size->pivot->total); 
-        }
-
-        $productAvailable = false;
-
-        $quantityMessage = false;
 
         if ($request->state == 'increase') {
             if ($item->inventories->sum('quantity') > $cartItem->quantity) {
+                $cartItem->quantity += 1;
                 $productAvailable = true;
-
-                if($cartItem->quantity < $totalSizeQuantity) {
-                    $cartItem->quantity = $totalSizeQuantity;
-                    $quantityMessage = 'The cart item quantity is less than the total quantity of sizes attached.';
-                } else {
-                    $cartItem->quantity += 1;
-                }
                 $cartItem->save();
             }
         }
 
         if ($request->state == 'decrease') {
-            if($cartItem->quantity > 0) {
+            if ($cartItem->quantity > 0) {
+                $cartItem->quantity -= 1;
                 $productAvailable = true;
-
-                if($cartItem->quantity <= $totalSizeQuantity) {
-                    $cartItem->quantity = $totalSizeQuantity;
-                    $quantityMessage = 'Please remove one the sizes attached to the cart item to reduce the quantity.';
-                } else {
-                    $cartItem->quantity -= 1;
-                    $productAvailable = true;
-                }
-
                 $cartItem->save();
             }
         }
 
         if ($request->state == 'manual') {
             if ($item->inventories->sum('quantity') >= $request->qty) {
+                $cartItem->quantity = $request->qty;
                 $productAvailable = true;
-                if($request->qty < $totalSizeQuantity) {
-                    $quantityMessage = 'Please remove one the sizes attached to the cart item to reduce the quantity.';
-                } else {
-                    $cartItem->quantity = $request->qty;
-                    $cartItem->save();
-                }
-            }
-        }
-
-        $request->cart_id = $cart->id;
-
-        $cart = $this->basket($request);
-
-        return view('cart.basket', compact('cart', 'item', 'productAvailable', 'quantityMessage'));
-    }
-
-    public function addToCartBySize(Request $request, Cart $cart, Item $item, Size $size)
-    {
-        $cartItem = CartItem::where('cart_id', $cart->id)->where('item_id', $item->id)->first();
-
-        $productAvailable = false;
-
-        if (!$cartItem) {
-            $cartItem = new CartItem;
-            $cartItem->cart()->associate($cart)->item()->associate($item);
-            $cartItem->price = $item->price;
-        }
-
-        $totalSizeQuantity = 0;
-
-        foreach($cartItem->sizes as $size) { 
-            $totalSizeQuantity += ($size->quantity * $size->pivot->total); 
-        }
-
-        $totalSizeQuantity += $size->quantity;
-
-        if ($item->inventories->sum('quantity') > $totalSizeQuantity) {
-            $cartItem->quantity += $size->quantity;
-            $productAvailable = true;
-            $cartItem->save();
-
-            $attachedSize = $cartItem->sizes()->where('sizes.id', $size->id)->first();
-
-            if($attachedSize) {
-                $attachedSize->pivot->total++;
-                $attachedSize->pivot->save();
-            } else {
-                $cartItem->sizes()->attach($size, ['total' => 1]);
+                $cartItem->save();
             }
         }
 
@@ -246,25 +174,7 @@ class CartController extends Controller
 
         return view('cart.basket', compact('cart', 'item', 'productAvailable'));
     }
-    
-    public function detachSize(Cart $cart, CartItem $cartItem, Size $size)
-    {
-        $attachedSize = $cartItem->sizes()->where('sizes.id', $size->id)->first();
 
-        if($attachedSize->pivot->total > 1) {
-            $attachedSize->pivot->total--;
-            $attachedSize->pivot->save();
-        } else {
-            $cartItem->sizes()->detach($attachedSize);
-        }
-
-        $cartItem->quantity -= $attachedSize->quantity;
-        
-        $cartItem->save();
-
-        return view('cart.basket', compact('cart'));
-    }
-    
     /**
      * Update the cart items of cart.
      *
@@ -315,7 +225,6 @@ class CartController extends Controller
         ]);
 
         $cart->discount = $request->discount;
-
         $cart->save();
 
         return $request->discount;
@@ -349,13 +258,13 @@ class CartController extends Controller
             $cart->customer()->associate($customer);
             $cart->save();
 
-            return ['action' => 'attach', 'message' => 'Customer is attached to this basket.'];
+            return 'Customer is attached to this basket.';
         }
 
         $cart->customer_id = null;
         $cart->save();
 
-        return ['action' => 'detach', 'message' => 'Customer is detached to this basket.'];
+        return 'Customer is detached to this basket.';
     }
 
     public function searchReference(Request $request)
