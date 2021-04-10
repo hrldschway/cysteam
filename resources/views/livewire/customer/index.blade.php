@@ -25,63 +25,65 @@
             </div>
         </div>
 
-        <div class="card-body">
-
-            <div class="row d-flex justify-content-between">
-                <div class="form-group">
-                    <div class="input-group">
-                        <input wire:model="search" type="text" class="form-control" style="width: 250px"
-                            placeholder="Search for..." />
-                        <div class="input-group-append">
-                            <button class="btn btn-secondary" type="submit">Search</button>
+        <div class="card-body col-12">
+            <div class="form-group w-100">
+                <div class="input-group">
+                    <input wire:model="search" type="text" class="form-control" placeholder="Search for..." />
+                    <div class="input-group-append">
+                        <button class="btn btn-secondary" type="submit">Search</button>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-12 row d-flex justify-content-center">
+                <div class="col-md-6">
+                    <div wire:ignore>
+                        <div class="input-group w-100">
+                            <select wire:model="customerCategory" name="customerCategory" id="customerCategory"
+                                class="form-control searchable-select" style="width: 50%">
+                                <option value="All">All</option>
+                                @foreach($customerCategories as $customerCategory)
+                                    <option value="{{ $customerCategory->id }}">{{ $customerCategory->category }}</option>
+                                @endforeach
+                            </select>
+                            <div class="input-group-append">
+                                <span class="input-group-text" type="submit">Category
+                                    <i class="la la-filter"></i>
+                                </span>
+                            </div>
                         </div>
                     </div>
                 </div>
-                <div wire:ignore>
-                    <div class="input-group">
-                        <select wire:model="customerCategory" name="customerCategory" id="customerCategory"
-                            class="form-control searchable-select" style="width: 250px">
-                            <option value="All">All</option>
-                            @foreach($customerCategories as $customerCategory)
-                                <option value="{{ $customerCategory->id }}">{{ $customerCategory->category }}</option>
-                            @endforeach
-                        </select>
-                        <div class="input-group-append">
-                            <span class="input-group-text" type="submit">Customer Category
-                                <i class="la la-filter"></i>
-                            </span>
-                        </div>
-                    </div>
-                </div>
-                <div wire:ignore>
-                    <div class="input-group">
-                        <select wire:model.lazy="selectedMunicipality" name="municipality" id="selectedMunicipality" 
-                        class="form-control" style="width: 250px">
-                            <option>All</option>
-                            @foreach($customerMunicipalities as $customer)
-                                <option value="{{ $customer->municipality }}">{{ ucwords(mb_strtolower($customer->municipality)) }}</option>
-                            @endforeach
-                        </select>
-                        <div class="input-group-append">
-                            <span class="input-group-text" type="submit">
-                                City/Municipality<i class="la la-filter"></i>
-                            </span>
+                <div class="col-md-6">
+                    <div wire:ignore>
+                        <div class="input-group w-100">
+                            <select wire:model.lazy="municipality" name="name" id="municipality" 
+                            class="form-control searchable-select" style="width: 50%">
+                                <option>All</option>
+                                @foreach($municipalities as $municipality)
+                                    <option value="{{ $municipality->id }}">{{ ucwords(mb_strtolower($municipality->name)) }}</option>
+                                @endforeach
+                            </select>
+                            <div class="input-group-append">
+                                <span class="input-group-text" type="submit">Municipality<i class="la la-filter"></i>
+                                </span>
+                            </div>
                         </div>
                     </div>
                 </div>
             </div>
 
-            <div class="dataTables_wrapper dt-bootstrap4 no-footer">
+            <div class="col-md-12 dataTables_wrapper dt-bootstrap4 no-footer">
                 <div class="row">
-                    <div class="col-md-12">
+                    <div class="col-md-12 table-responsive">
                         @if($customers->isNotEmpty())
                         <!--begin: Datatable-->
                         <table
-                            class="table table-responsive-md table-separate table-head-custom table-checkable dataTable no-footer dtr-inline">
+                            class="table table-separate table-head-custom table-checkable dataTable no-footer dtr-inline">
                             <thead>
                                 <tr>
                                     <th>Company</th>
                                     <th>Personnel Name</th>
+                                    <th>Extension Name</th>
                                     <th>Category</th>
                                     <th>City/Muncipality</th>
                                     <th>Contact No.</th>
@@ -97,7 +99,7 @@
                                         <div class="d-flex align-items-center">
                                             <div class="ml-3">
                                                 <span class="text-dark-75 line-height-sm d-block pb-2">
-                                                    {{ $customer->company  }}
+                                                    {{ $customer->company }}
                                                 </span>
                                             </div>
                                         </div>
@@ -114,28 +116,43 @@
                                     </td>
 
                                     <td>
+                                        <div class="d-flex align-items-center">
+                                            <div class="ml-3">
+                                                <span class="text-dark-75 line-height-sm d-block pb-2">
+                                                    {{ $customer->extension_name }}
+                                                </span>
+                                            </div>
+                                        </div>
+                                    </td>
+
+                                    <td>
                                         @if($customer->customerCategory)
+                                            <div class="d-flex align-items-center">
+                                                <div class="ml-3">
+                                                    <span class="text-dark-75 line-height-sm d-block pb-2">
+                                                        <a
+                                                            href="{{ route('customerCategories.show', $customer->customerCategory->id) }}">
+                                                            {{ $customer->customerCategory->category }}
+                                                        </a>
+                                                    </span>
+                                                </div>
+                                            </div>
+                                        @endif
+                                    </td>
+
+                                    <td>
+                                        @if($customer->municipality)
                                         <div class="d-flex align-items-center">
                                             <div class="ml-3">
                                                 <span class="text-dark-75 line-height-sm d-block pb-2">
                                                     <a
-                                                        href="{{ route('customerCategories.show', $customer->customerCategory->id) }}">
-                                                        {{ $customer->customerCategory->category }}
+                                                        href="{{ route('municipalities.show', $customer->municipality->id) }}">
+                                                        {{ $customer->municipality->name }}
                                                     </a>
                                                 </span>
                                             </div>
                                         </div>
                                         @endif
-                                    </td>
-
-                                    <td>
-                                        <div class="d-flex align-items-center">
-                                            <div class="ml-3">
-                                                <span class="text-dark-75 line-height-sm d-block pb-2">
-                                                    {{ ucwords(mb_strtolower($customer->municipality)) }}
-                                                </span>
-                                            </div>
-                                        </div>
                                     </td>
 
                                     <td>
@@ -204,5 +221,9 @@
     $('#customerCategory').on('change', function (e) {
         @this.set('customerCategory', e.target.value);
         });
+
+    $('#municipality').on('change', function (e) {
+    @this.set('municipality', e.target.value);
+    });
 </script>
 @endpush

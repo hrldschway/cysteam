@@ -55,6 +55,33 @@
                                             </td>
                                         </tr>
 
+                                        <tr>
+                                            <td style="width: 25%;">
+                                                <span class="text-muted"> Item Code</span>
+                                            </td>
+                                            <td>
+                                                {{ $item->item_code }}
+                                            </td>
+                                        </tr>
+
+                                        <tr>
+                                            <td style="width: 25%;">
+                                                <span class="text-muted"> Box Code</span>
+                                            </td>
+                                            <td>
+                                                {{ $item->box_code }}
+                                            </td>
+                                        </tr>
+
+                                        <tr>
+                                            <td style="width: 25%;">
+                                                <span class="text-muted"> Package Code</span>
+                                            </td>
+                                            <td>
+                                                {{ $item->package_code }}
+                                            </td>
+                                        </tr>
+
                                         @if($item->generic_name)
                                             <tr>
                                                 <td style="width: 25%;">
@@ -167,6 +194,15 @@
 
                                         <tr>
                                             <td style="width: 25%;">
+                                                <span class="text-muted"> Month/s to notify before expiration</span>
+                                            </td>
+                                            <td>
+                                                {{ $item->duration_before_expiration }}
+                                            </td>
+                                        </tr>
+
+                                        <tr>
+                                            <td style="width: 25%;">
                                                 <span class="text-muted"> Documents: </span>
                                             </td>
                                             <td>
@@ -194,7 +230,7 @@
         </div>
 
         <div class="col-sm-6 table-responsive">
-            <x-items-table :items="$suppliers" :modelName="'Supplier'" :columns="['name']" :header="['routeText' => 'Attach Supplier', 'routeName' => 'items.attachSupplierForm', 'routeParameters' => $item->id]" :actionLinks="['show', 'destroy']" :detachParameters="[$item->id]"/>
+            @include('item.related.supplier')
         </div>
         <div class="col-sm-6 table-responsive">
             <x-items-table :items="$manufacturers" :modelName="'Manufacturer'" :columns="['name']" :header="['routeText' => 'Attach Manufacturer', 'routeName' => 'items.attachManufacturerForm', 'routeParameters' => $item->id]" :actionLinks="['show', 'destroy']" :detachParameters="[$item->id]"/>

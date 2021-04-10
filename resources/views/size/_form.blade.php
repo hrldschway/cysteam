@@ -20,7 +20,7 @@
 
     <div class="col-md-6">
         <select name="unit_of_measurement" id="unit_of_measurement" data-placeholder="Select unit of measurement."
-            class="searchable-select form-control @error('unit_of_measurement') is-invalid @enderror">
+            class="searchable-select form-control w-100 @error('unit_of_measurement') is-invalid @enderror">
             <option val=""></option>
             @foreach ($unitOfMeasurements as $unitOfMeasurement)
                 <option value="{{ $unitOfMeasurement }}" {{ (isset($size) && $size->unit_of_measurement == $unitOfMeasurement ? 'selected' : null) }}>{{ str_replace('_', ' ', App\Enums\UnitOfMeasurement::getKey($unitOfMeasurement)) }} - ({{ ucwords($unitOfMeasurement) }})</option>

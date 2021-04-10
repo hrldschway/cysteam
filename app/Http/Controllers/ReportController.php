@@ -3,16 +3,17 @@
 namespace App\Http\Controllers;
 
 use App\Enums\CartState;
-use App\Models\User;
 use App\Enums\CartPaymentType;
 use App\Models\BadOrder;
 use App\Models\Cart;
 use App\Models\CartItem;
 use App\Models\Expense;
+use App\Models\User;
 use App\Models\Label;
 use App\Models\Refund;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
+use PDF;
 
 class ReportController extends Controller
 {
@@ -61,6 +62,17 @@ class ReportController extends Controller
     public function receiptDetail(Cart $cart)
     {
         return view('reports.details.receipt_detail', compact('cart'));
+    }
+
+        /**
+     * Get the new reciept of specified cart.
+     *
+     * @param  App\Models\Cart $cart
+     * @return void
+     */
+    public function newReceiptDetail()
+    {
+        return view('reports.details.new_receipt_detail');
     }
 
     /**
@@ -374,27 +386,35 @@ class ReportController extends Controller
         $filter = $request->filter;
 
         $badOrders = BadOrder::where(function ($query) use ($request) {
-                                $query->whereHas('cartItem', function ($query) use ($request) {
-                                            $query->where('quantity', $request->searchQuery)
-                                                ->orWhereHas('cart', function ($query) use ($request) {
-                                                    $query->where('reference_number', $request->searchQuery)
-                                                            ->orWhereHas('customer', function ($query) use ($request) {
-                                                                $query->where('personnel_name', 'LIKE', '%' . $request->searchQuery . '%')
-                                                                        ->orWhere('company', 'LIKE', '%' . $request->searchQuery . '%');
-                                                            });
-                                                })->orWhereHas('item', function ($query) use ($request) {
-                                                    $query->where('name', 'LIKE', '%' . $request->searchQuery . '%');
-                                                });
+                        $query->whereHas('cartItem', function ($query) use ($request) {
+                            $query->where('quantity', $request->searchQuery)
+                                ->orWhereHas('cart', function ($query) use ($request) {
+                                    $query->where('reference_number', $request->searchQuery)
+                                        ->orWhereHas('customer', function ($query) use ($request) {
+                                            $query->where('personnel_name', 'LIKE', '%' . $request->searchQuery . '%')
+                                                ->orWhere('company', 'LIKE', '%' . $request->searchQuery . '%');
                                             });
-                                        })->when($request->id, function($query) {
-                                                $query->where('id', request()->id);
-                                            })->filterByDate($filter)->orderByDesc('created_at')->paginate(15);
+                                })->orWhereHas('item', function ($query) use ($request) {
+                                    $query->where('name', 'LIKE', '%' . $request->searchQuery . '%');
+                                });
+                            });
+                        })->when($request->id, function($query) {
+                                $query->where('id', request()->id);
+                            })->filterByDate($filter)->orderByDesc('created_at')->paginate(15);
 
-        $badOrders->appends(['filter' => $request->filter,
-                         'start' => $request->start,
-                         'end' => $request->end, 
-                         'searchQuery' => $request->searchQuery]);
+        $badOrders->appends([
+                'filter' => $request->filter,
+                'start' => $request->start,
+                'end' => $request->end, 
+                'searchQuery' => $request->searchQuery]);
 
         return view('reports.bad_order', compact('badOrders', 'filter'));
+    }
+
+    public function print(Cart $cart)
+    {
+        $pdf = PDF::loadView('pdf.receipt-detail', compact('cart'));
+
+        return $pdf->stream($cart->reference_number . '-receipt-detail.pdf');
     }
 }

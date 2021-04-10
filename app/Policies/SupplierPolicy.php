@@ -65,7 +65,7 @@ class SupplierPolicy
      */
     public function delete(User $user, Supplier $supplier)
     {
-        return $user->isSuperAdmin() || $user->isManager();
+        return $user->isSuperAdmin();
     }
 
     /**
@@ -89,6 +89,6 @@ class SupplierPolicy
      */
     public function forceDelete(User $user, Supplier $supplier)
     {
-        return $user->isSuperAdmin() || $user->isManager();
+        return $user->isSuperAdmin();
     }
 }

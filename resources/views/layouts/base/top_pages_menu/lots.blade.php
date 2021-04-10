@@ -2,12 +2,6 @@
 <div id="kt_header_menu" class="header-menu header-menu-mobile header-menu-layout-default">
     <ul class="menu-nav ">
         <li class="menu-item">
-            <a href="{{ route('inventories.index') }}" class="menu-link">
-                <span class="menu-text">Inventories</span>
-                <i class="menu-arrow"></i>
-            </a>
-        </li>
-        <li class="menu-item">
             <a href="{{ route('waybills.index') }}" class="menu-link">
                 <span class="menu-text">Waybills</span>
                 <i class="menu-arrow"></i>
@@ -33,7 +27,7 @@
         </li>
         <li class="menu-item @route('lots.expiration') menu-item-active @endroute">
             <a href="{{ route('lots.expiration') }}" class="menu-link">
-                <span class="menu-text">Monitor Items Expiration</span>
+                <span class="menu-text text-nowrap">Monitor Items Expiration</span>
                 <i class="menu-arrow"></i>
             </a>
         </li>

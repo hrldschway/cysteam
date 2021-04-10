@@ -38,9 +38,14 @@ class Cart extends Model
      * @var array
      */
     protected $appends = [
-        'quantity'
+        'quantity',
+        'total_discount'
     ];
 
+    public function getTotalDiscountAttribute()
+    {
+        return $this->cartItems->sum('discount');
+    }
     /**
      * Accessor for vatable sales attribute.
      *
@@ -128,11 +133,10 @@ class Cart extends Model
         return $this->belongsTo(User::class);
     }
 
-    /**
-     * Get the cart items of the cart.
-     *
-     * @return void
-     */
+    public function trucking() {
+        return $this->belongsTo(Trucking::class);
+    }
+
     public function cartItems($searchQuery = '')
     {
         return $this->hasMany(CartItem::class)

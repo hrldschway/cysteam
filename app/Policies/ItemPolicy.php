@@ -65,7 +65,7 @@ class ItemPolicy
      */
     public function delete(User $user, Item $item)
     {
-        return $user->isSuperAdmin() || $user->isManager();
+        return $user->isSuperAdmin();
     }
 
     /**
@@ -89,6 +89,6 @@ class ItemPolicy
      */
     public function forceDelete(User $user, Item $item)
     {
-        return $user->isSuperAdmin() || $user->isManager();
+        return $user->isSuperAdmin();
     }
 }

@@ -38,6 +38,10 @@ $(function () {
         }
     });
 
+    $(document).on('change', '.jquery-add-size-qty', function () {
+        addToCartBySize($(this), $(this).data('item-id'), $(this).val(), $(this).find('option:selected').data('quantity'), $(this).parents('.item-wrapper').find('.item-quantity').text());
+    });
+
     // AJAX
     $.ajaxSetup({
         headers: {
@@ -88,8 +92,6 @@ $(function () {
 
     });
 
-    
-
     $(document).on('keyup', '.jquery-discount', function () {
         setTimeout(function(){
             discount();
@@ -134,6 +136,35 @@ $(function () {
         
         addToCart($(this), 1, 'increase');
     });
+
+    $(document).on('click', '.btn-delete-size', function (event) {
+        event.preventDefault();
+        
+        $.ajax({
+            url: '/cart/' + $(this).data('cart-id') + '/cartItem/' + $(this).data('cart-item-id')
+                + '/size/' + $(this).data('size-id') + '/detach',
+            type: 'POST',
+            data: {
+                cart: $(this).data('cart-id'),
+                cartItem: $(this).data('cart-item-id'),
+                size: $(this).data('size-id'),
+            },
+            success:function(html) {
+                $('.basket-wrapper').html(html);
+                $('.jquery-select2-customer').select2({
+                    placeholder: 'Select a customer',
+                    allowClear: true
+                });
+
+                toastr.success('The size was detached to cart item.');
+            },
+            error: function (error) {
+                console.log('this is the error', error);
+            },
+        });
+    });
+
+    
 });
 
 function openChargeModal(__this)
@@ -270,14 +301,15 @@ function addCutomer(attach)
         },
         success:function(data) {
             if(data.action == 'attach') {
-                $('.jquery-add-to-cart').show();
+                $('.jquery-add-qty').show();
             } else {
-                $('.jquery-add-to-cart').hide();
+                $('.jquery-add-qty').hide();
             }
 
             toastr.success(data.message);
         },
         error: function (error) {
+            console.log(data);
             toastr.remove();
             toastr.error("Something went wrong. Please try again.");
         },
@@ -294,7 +326,7 @@ function cartItemRemove(__this)
             tempHtml = __this.html();
             __this.html('<i class="spinner-border spinner-border-sm mr-2"></i>').prop( "disabled", true );
         },
-        success:function() {
+        success:function(data) {
             toastr.success(__this.parents('.item-wrapper').find('.jquery-product-name').text() + ' is removed from the basket.');
         },
         complete:function(){
@@ -378,3 +410,60 @@ function deliveryCharge() {
     });
 }
 
+function addToCartBySize(__this, item_id, size_id, size_quantity, item_quantity)
+{
+    if ($('.jquery-cart-id').val().length <= 0) {
+        Swal.fire(
+            "",
+            "Something went wrong. Please try again or contact your system administrator",
+            "error")
+        .then(() => {
+            __this.prop('selectedIndex',0);
+          });
+        return;
+    }
+
+    if (size_quantity > item_quantity) {
+        Swal.fire(
+            "",
+            "Item's quantity is not enough.",
+            "warning")
+        .then(() => {
+            __this.prop('selectedIndex',0);
+          });
+        
+        return;
+    }
+
+    if ($('.jquery-select2-customer').val().length <= 0) {
+        Swal.fire(
+            "",
+            "Please select customer.",
+            "warning")
+        .then(() => {
+            __this.prop('selectedIndex',0);
+          });
+          
+        return;
+    }
+
+    $.ajax({
+        url: '/cart/' + $('.jquery-cart-id').val() + '/item/' + item_id + '/size/' + size_id,
+        type: 'POST',
+        data: {},
+        success:function(html) {
+            $('.basket-wrapper').html(html);
+
+            $('.jquery-select2-customer').select2({
+                placeholder: 'Select a customer',
+                allowClear: true
+            });
+
+            __this.prop('selectedIndex',0);
+        },
+        error: function (error) {
+            toastr.remove();
+            toastr.error("Something went wrong. Please make sure your discount value is valid");
+        },
+    });
+}

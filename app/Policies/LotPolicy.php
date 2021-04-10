@@ -65,7 +65,7 @@ class LotPolicy
      */
     public function delete(User $user, Lot $lot)
     {
-        return $user->isSuperAdmin() || $user->isManager() || $user->isAdmin() || $user->isPurchaser();
+        return $user->isSuperAdmin();
     }
 
     /**
@@ -89,6 +89,6 @@ class LotPolicy
      */
     public function forceDelete(User $user, Lot $lot)
     {
-        return $user->isSuperAdmin() || $user->isManager() || $user->isAdmin() || $user->isPurchaser();
+        return $user->isSuperAdmin();
     }
 }

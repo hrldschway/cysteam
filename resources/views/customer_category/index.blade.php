@@ -31,7 +31,7 @@
                     <div class="form-group">
                         <div class="input-group">
                             <input type="text" class="form-control" name="searchCustomerCategory"
-                                value="" placeholder="Search for..." />
+                                value="{{ request()->searchCustomerCategory  }}" placeholder="Search for..." />
 
                             <div class="input-group-append">
                                 <button class="btn btn-secondary" type="submit">Search</button>
@@ -44,11 +44,11 @@
 
         <div class="dataTables_wrapper dt-bootstrap4 no-footer">
             <div class="row">
-                <div class="col-md-12">
+                <div class="col-md-12 table-responsive">
                     @if($customerCategories->isNotEmpty())
                     <!--begin: Datatable-->
                     <table
-                        class="table table-responsive-md table-separate table-head-custom table-checkable dataTable no-footer dtr-inline">
+                        class="table table-separate table-head-custom table-checkable dataTable no-footer dtr-inline">
                         <thead>
                             <tr>
                                 <th>Customer Category</th>

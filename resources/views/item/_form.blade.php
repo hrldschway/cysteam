@@ -20,6 +20,54 @@
 </div>
 {{-- Name --}}
 
+{{-- Item Code --}}
+<div class="form-group row">
+    <label for="item_code" class="col-md-4 col-form-label text-md-right">Item Code:</label>
+
+    <div class="col-md-6">
+        <input id="item_code" type="text" class="form-control @error('item_code') is-invalid @enderror" name="item_code" value="{{ old('item_code', $item->item_code ?? null) }}" placeholder="Item Code" autofocus>
+
+        @error('item_code')
+            <span class="invalid-feedback mr-2" role="alert">
+                <strong>{{ $message }}</strong>
+            </span>
+        @enderror
+    </div>
+</div>
+{{-- Item Code --}}
+
+{{-- Box Code --}}
+<div class="form-group row">
+    <label for="box_code" class="col-md-4 col-form-label text-md-right">Box Code:</label>
+
+    <div class="col-md-6">
+        <input id="box_code" type="text" class="form-control @error('box_code') is-invalid @enderror" name="box_code" value="{{ old('box_code', $item->box_code ?? null) }}" placeholder="Box Code" autofocus>
+
+        @error('box_code')
+            <span class="invalid-feedback mr-2" role="alert">
+                <strong>{{ $message }}</strong>
+            </span>
+        @enderror
+    </div>
+</div>
+{{-- Box Code --}}
+
+{{-- Package Code --}}
+<div class="form-group row">
+    <label for="package_code" class="col-md-4 col-form-label text-md-right">Package Code:</label>
+
+    <div class="col-md-6">
+        <input id="package_code" type="text" class="form-control @error('package_code') is-invalid @enderror" name="package_code" value="{{ old('package_code', $item->package_code ?? null) }}" placeholder="Package Code" autofocus>
+
+        @error('package_code')
+            <span class="invalid-feedback mr-2" role="alert">
+                <strong>{{ $message }}</strong>
+            </span>
+        @enderror
+    </div>
+</div>
+{{-- Package Code --}}
+
 {{-- Price --}}
 <div class="form-group row">
     <label for="price" class="col-md-4 col-form-label text-md-right">Price:</label>
@@ -192,6 +240,20 @@
     </a>
 </div>
 {{-- Brand --}}
+
+<div class="form-group row">
+    <label for="duration_before_expiration" class="col-md-4 col-form-label text-md-right">Months before expiration:</label>
+
+    <div class="col-md-6">
+        <input id="duration_before_expiration" type="text" class="form-control @error('duration_before_expiration') is-invalid @enderror" name="duration_before_expiration" value="{{ old('duration_before_expiration', $item->duration_before_expiration ?? null) }}" placeholder="Month/s to notify before expiration">
+
+        @error('duration_before_expiration')
+            <span class="invalid-feedback mr-2" role="alert">
+                <strong>{{ $message }}</strong>
+            </span>
+        @enderror
+    </div>
+</div>
 
 @push('scripts')
     <script>

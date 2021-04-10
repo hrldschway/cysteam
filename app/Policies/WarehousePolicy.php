@@ -65,7 +65,7 @@ class WarehousePolicy
      */
     public function delete(User $user, Warehouse $warehouse)
     {
-        return $user->isSuperAdmin() || $user->isManager() || $user->isAdmin();
+        return $user->isSuperAdmin();
     }
 
     /**
@@ -89,6 +89,6 @@ class WarehousePolicy
      */
     public function forceDelete(User $user, Warehouse $warehouse)
     {
-        return $user->isSuperAdmin() || $user->isManager() || $user->isAdmin();
+        return $user->isSuperAdmin();
     }
 }

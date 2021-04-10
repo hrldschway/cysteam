@@ -28,9 +28,13 @@ class BookingItem extends Model
     public function getQuantityAttribute($value)
     {
         $whole = (int) $value;
-        $fraction = $value - $whole;
-        if($fraction == '.0') {
-            return $whole;
+        if ($value) {
+            $fraction = $value - $whole;
+            if($fraction == '.0') {
+                return $whole;
+            }
+        } else {
+            $value = 0;
         }
         
         return $value;

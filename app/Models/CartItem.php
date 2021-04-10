@@ -2,11 +2,12 @@
 
 namespace App\Models;
 
+use App\Enums\CartItemState;
+use BenSampo\Enum\Traits\CastsEnums;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
-use BenSampo\Enum\Traits\CastsEnums;
-use App\Enums\CartItemState;
 use Illuminate\Support\Carbon;
+use AttributeAccessor;
 
 class CartItem extends Model
 {
@@ -21,6 +22,10 @@ class CartItem extends Model
         'state' => CartItemState::COMPLETED
     ];
 
+    protected $appends = [
+        'totalSizeQuantity'
+    ];
+
     /**
      * Cast the specified attributes to their other data types.
      *
@@ -30,15 +35,20 @@ class CartItem extends Model
         'state' => CartItemState::class
     ];
 
+    public function getTotalSizeQuantityAttribute()
+    {
+        $totalSizeQuantity = 0;
+
+        foreach($this->sizes as $size) {
+            $totalSizeQuantity += $size->quantity * $size->pivot->total;
+        }
+
+        return $totalSizeQuantity;
+    }
+
     public function getQuantityAttribute($value)
     {
-        $whole = (int) $value;
-        $fraction = $value - $whole;
-        if($fraction == '.0') {
-            return $whole;
-        }
-        
-        return $value;
+        return AttributeAccessor::format_quantity($value);
     }
 
     public function getDiscountAttribute($value)
@@ -173,5 +183,10 @@ class CartItem extends Model
     public function badOrders()
     {
         return $this->hasMany(BadOrder::class);
+    }
+
+    public function sizes()
+    {
+        return $this->belongsToMany(Size::class)->withPivot('total')->withTimestamps();
     }
 }

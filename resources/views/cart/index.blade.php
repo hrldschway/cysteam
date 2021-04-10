@@ -67,7 +67,7 @@
                             @endif
 
                             @foreach ($customers as $customer)
-                                <option value="{{ $customer->id }}" @if ($customer->id == $cart->customer_id) selected @endif @if(session('customerId') && session('customerId') == $customer->id) selected @endif >{{ $customer->company }} ({{ $customer->personnel_name }})</option>
+                                <option value="{{ $customer->id }}" @if ($customer->id == $cart->customer_id) selected @endif @if(session('customerId') && session('customerId') == $customer->id) selected @endif >{{ $customer->company }} ({{ $customer->personnel_name ?? $customer->extension_name }})</option>
                             @endforeach
                         </select>
 
@@ -79,6 +79,7 @@
             </div>
         </div>
 
+        @livewire('pos.trucking-list', ['modelId' => $cart->id, 'modelName' => class_basename($cart)], key('trucking-list-' . auth()->user()->id))
 
         <div class="basket-wrapper" id="cart">
             @include('cart.basket')

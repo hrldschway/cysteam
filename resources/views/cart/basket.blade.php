@@ -10,6 +10,18 @@
     </div>
 @endif
 
+@if(isset($quantityMessage) && $quantityMessage)
+    <div class="alert alert-custom alert-outline-danger fade show mb-5" role="alert">
+        <div class="alert-icon"><i class="flaticon-warning"></i></div>
+        <div class="alert-text"><b>{{ $quantityMessage }}</div>
+        <div class="alert-close">
+            <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+                <span aria-hidden="true"><i class="ki ki-close"></i></span>
+            </button>
+        </div>
+    </div>
+@endif
+
 <div class="card card-custom gutter-b">
     <!--begin::Header-->
     <div class="card-header pt-5 pl-5">
@@ -41,16 +53,16 @@
 
                         @if (isset($cart->cartItems))
                             @foreach ($cart->cartItems as $cartItem)
-                                <tr class="item-wrapper" data-price="{{ $cartItem->item->price }}" data-cartitem="{{ $cartItem->id }}">
+                                <tr class="item-wrapper" style="border-bottom: 0" data-price="{{ $cartItem->item->price }}" data-cartitem="{{ $cartItem->id }}">
                                     <td class="align-middle">
                                         <div class="d-inline-flex flex-column">
                                             <span>{{ $cartItem->item->name }}</span>
                                         </div>
                                         @if($cartItem->item->brand)
-                                                <span class="label label-sm label-light-gray label-inline text-truncate">
-                                                    {{ $cartItem->item->brand->name }}
-                                                </span>
-                                            @endif
+                                            <span class="label label-sm label-light-gray label-inline text-truncate">
+                                                {{ $cartItem->item->brand->name }}
+                                            </span>
+                                        @endif
                                     </td>
                                     <td class="text-center align-middle qty-wrapper item-wrapper">
                                         <input type="hidden" class="jquery-item-id" value="{{ $cartItem->item_id }}" />
@@ -81,6 +93,20 @@
                                         </button>
                                     </td>
                                 </tr>
+
+                                @if ($cartItem->sizes->count() > 0)
+                                    <tr>
+                                        <td colspan="5">
+                                            @foreach ($cartItem->sizes as $size)
+                                                @for ($i = 1; $i <= $size->pivot->total; $i++)
+                                                    <button class="btn btn-secondary btn-sm mr-4">
+                                                        {{ $size->name }} &nbsp; &nbsp; <a href="javascript:;" class="btn-delete-size" data-cart-id="{{ $cart->id }}" data-size-id="{{ $size->id }}" data-cart-item-id="{{ $cartItem->id }}"><i class="flaticon2-trash"></i> </a>
+                                                    </button>
+                                                @endfor
+                                            @endforeach
+                                        </td>
+                                    </tr>
+                                @endif
                             @endforeach
                         @endif
 

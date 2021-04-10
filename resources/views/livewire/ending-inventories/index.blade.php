@@ -1,5 +1,5 @@
 <div class="row">
-    <div class="col">
+    <div class="col-12">
         <div class="text-right">
             <a class="btn btn-primary font-weight-bolder" href="{{ route('endingInventories.create') }}">
                 <i class="icon-xl la la-plus"></i> Create Ending Inventory
@@ -11,9 +11,6 @@
                     <h3 class="card-label">
                         Ending Inventories
                     </h3>
-                </div>
-                <div class="card-toolbar">
-
                 </div>
             </div>
 
@@ -98,7 +95,8 @@
                 </div>
             </div>
         </div>
-
+    </div>
+</div>
         @push('scripts')
             <script>
                 $(function(){
@@ -170,5 +168,3 @@
                 });
             </script>
         @endpush
-    </div>
-</div>

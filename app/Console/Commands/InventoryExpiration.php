@@ -46,7 +46,7 @@ class InventoryExpiration extends Command
         foreach ($lots as $lot) {
             if (Carbon::parse($lot->expiration_date) >= Carbon::today()) {
                 foreach ($lot->inventories as $inventory) {
-                    if (Carbon::parse($lot->expiration_date)->subDays(15)->diffInDays(Carbon::today()) <= 15 && $inventory->state != InventoryState::EXPIRED) {
+                    if (Carbon::parse($lot->expiration_date)->diffInMonths(Carbon::today()) <= $inventory->item->duration_before_expiration && $inventory->state != InventoryState::EXPIRED) {
                         $expiredInventory = new ExpiredInventory($inventory->getOriginal());
                         $expiredInventory->state = InventoryState::EXPIRED;
                         $expiredInventory->lot_number = $lot->lot_number;

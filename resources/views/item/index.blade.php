@@ -59,20 +59,20 @@
 
         <div class="dataTables_wrapper dt-bootstrap4 no-footer">
             <div class="row">
-                <div class="col-md-12">
+                <div class="col-md-12 table-responsive">
                     @if($items->isNotEmpty())
                     <!--begin: Datatable-->
                     <table
-                        class="table table-responsive-md table-separate table-head-custom table-checkable dataTable no-footer dtr-inline">
+                        class="table table-separate table-head-custom table-checkable dataTable no-footer dtr-inline">
                         <thead>
                             <tr>
                                 <th>Name</th>
+                                <th>Item Code</th>
                                 <th>Category</th>
                                 <th>Brand</th>
                                 <th>Section</th>
                                 <th class="text-center">Price</th>
                                 <th class="text-center">Costing Method</th>
-                                <th class="text-center">Reorder Point</th>
                                 <th class="text-right"></th>
                             </tr>
                         </thead>
@@ -97,6 +97,14 @@
                                                 {{ $item->name }}
                                             </span>
                                         </div>
+                                    </div>
+                                </td>
+
+                                <td>
+                                    <div class="ml-3">
+                                        <span class="text-dark-75 line-height-sm d-block pb-2">
+                                            {{ $item->item_code }}
+                                        </span>
                                     </div>
                                 </td>
 
@@ -150,10 +158,6 @@
 
                                 <td class="text-center">
                                     {{ $item->costing_method }}
-                                </td>
-
-                                <td class="text-center">
-                                    {{ $item->reorder_point }}
                                 </td>
 
                                 <td class="text-right">

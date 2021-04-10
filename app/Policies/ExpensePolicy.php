@@ -65,7 +65,7 @@ class ExpensePolicy
      */
     public function delete(User $user, Expense $expense)
     {
-        return $user->isSuperAdmin() || $user->isManager() || $user->isAdmin();
+        return $user->isSuperAdmin();
     }
 
     /**
@@ -89,6 +89,6 @@ class ExpensePolicy
      */
     public function forceDelete(User $user, Expense $expense)
     {
-        return $user->isSuperAdmin() || $user->isManager() || $user->isAdmin();
+        return $user->isSuperAdmin();
     }
 }

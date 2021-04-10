@@ -4,6 +4,7 @@ declare(strict_types = 1);
 
 namespace App\Charts;
 
+use App\Models\Municipality;
 use Chartisan\PHP\Chartisan;
 use ConsoleTVs\Charts\BaseChart;
 use Illuminate\Http\Request;
@@ -20,24 +21,25 @@ class CustomerAddressChart extends BaseChart
     public function handler(Request $request): Chartisan
     {
         $customers = DB::table('customers')
-                        ->select('municipality', DB::raw('count(*) as total'))
-                        ->groupBy('municipality')
+                        ->select('municipality_id', DB::raw('count(*) as total'))
+                        ->groupBy('municipality_id')
                         ->get();
         $labels = [];
         $data = [];
 
         foreach($customers as $customer) {
-            if($customer->municipality) {
-                $labels[] = $customer->municipality;
+            if($customer->municipality_id) {
+                $labels[] = Municipality::where('id', $customer->municipality_id)->first()->name;
             } else {
                 $labels[] = 'None';
             }
 
             $data[] = $customer->total;
+
         }
         
         return Chartisan::build()
             ->labels($labels)
-            ->dataset('Number of Customer in', $data);
+            ->dataset('Number of Customer Address in', $data);
     }
 }

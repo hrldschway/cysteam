@@ -4,9 +4,10 @@ namespace App\Http\Livewire\InventoryCountDiscrepancies;
 
 use App\Enums\GeneralInventoryType;
 use App\Models\InventoryCountDiscrepancy;
+use App\Traits\GeneralInventorable;
+use Carbon\Carbon;
 use Livewire\Component;
 use Livewire\WithPagination;
-use App\Traits\GeneralInventorable;
 
 class Index extends Component
 {
@@ -31,11 +32,18 @@ class Index extends Component
 
     public $itemId;
 
+    public function updatedSearch()
+    {
+        $this->resetPage();
+    }
+
     public function saveToGeneralInventory($inventoryCountDiscrepancyId)
     {
         request()->session()->flash('status', 'The inventory count discrepancy was added to general inventory.');
 
         $inventoryCountDiscrepancy = InventoryCountDiscrepancy::find($inventoryCountDiscrepancyId);
+        $inventoryCountDiscrepancy->date = Carbon::today();
+        $inventoryCountDiscrepancy->save();
         
         $quantity = abs($inventoryCountDiscrepancy->discrepancy);
 
@@ -45,7 +53,7 @@ class Index extends Component
             $this->generateGeneralInventory($inventoryCountDiscrepancy, GeneralInventoryType::CREDIT(), $quantity);
         }
 
-        $refresh;
+        return redirect()->route('inventoryCountDiscrepancies.index');
     }
 
     public function confirm($inventoryCountDiscrepancyId)

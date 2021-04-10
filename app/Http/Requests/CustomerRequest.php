@@ -16,21 +16,20 @@ class CustomerRequest extends FormRequest
     public function rules()
     {
         return [
-            'personnel_name' => ['bail', 'required'],
-            'company' => ['bail', 'nullable'],
+            'barangay_id' => ['bail', 'nullable', 'exists:barangays,id'],
             'customer_category_id' => ['bail', 'nullable', 'exists:customer_categories,id'],
-            'details' => ['bail', 'nullable'],
-            'street' => ['bail', 'nullable'],
-            'region' => ['bail', 'nullable'],
-            'province' => ['bail', 'nullable'],
-            'municipality' => ['bail', 'nullable'],
-            'barangay' => ['bail', 'nullable'],
+            'municipality_id' => ['bail', 'nullable', 'exists:municipalities,id'],
+            'sub_inventory_id' => ['nullable', 'exists:sub_inventories,id'],
+            'company' => ['bail', 'nullable'],
             'contact_number' => ['bail', 'nullable', 'numeric'],
-            'email' => ['bail', 'nullable'],
-            'tin' => ['bail', 'nullable'],
-            'mode_of_payment' => ['bail', 'required'],
             'credit_limit' => ['bail', 'nullable', 'numeric'],
-            'sub_inventory_id' => ['nullable', 'exists:sub_inventories,id']
+            'details' => ['bail', 'nullable'],
+            'email' => ['bail', 'nullable'],
+            'extension_name' => ['bail', 'nullable'],
+            'mode_of_payment' => ['bail', 'required'],
+            'personnel_name' => ['bail', 'nullable'],
+            'street' => ['bail', 'nullable'],
+            'tin' => ['bail', 'nullable'],
         ];
     }
 

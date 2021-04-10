@@ -134,8 +134,8 @@
                                     </a>
                                 </td>
                                 <td nowrap="">
-                                    <a href="{{ route('cart.addSalesInvoice', $cart->id) }}" class="btn btn-sm btn-clean btn-icon" title="Add Sales Invoice Number">
-                                        <i class="fas fa-receipt"></i>
+                                    <a href="{{ route('cart.addSalesInvoice', $cart->id) }}" class="btn btn-primary font-weight-bolder no-printme m-1" title="Add Sales Invoice Number">
+                                        Add SI No.
                                     </a>
                                 </td>
                             </tr>

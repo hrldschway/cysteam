@@ -105,7 +105,7 @@
                                     <th class="text-center">Balance</th>
                                     <th class="text-center">Cost Per Unit</th>
                                     <th class="text-center">Total Cost</th>
-                                    <th></th>
+                                    <th class="text-center"></th>
                                 </tr>
                             </thead>
                             <!--end::Cart Header-->
@@ -140,11 +140,17 @@
                                             </div>
                                         </td>
                                         <td class="align-middle">
-                                            @livewire('purchase-orders.receipt-entry-data', 
-                                                ['receiptEntryId' => $purchaseOrderItem->receiptEntry->id,
-                                                'columnName' => 'received_quantity',
-                                                'value' => $purchaseOrderItem->receiptEntry->received_quantity], 
-                                                key('receiptEntry-' . $purchaseOrderItem->receiptEntry->id . '-received_quantity'))
+                                            @if ($purchaseOrderItem->receiptEntry->is_saved != 1)
+                                                @livewire('purchase-orders.receipt-entry-data', 
+                                                    ['receiptEntryId' => $purchaseOrderItem->receiptEntry->id,
+                                                    'columnName' => 'received_quantity',
+                                                    'value' => $purchaseOrderItem->receiptEntry->received_quantity], 
+                                                    key('receiptEntry-' . $purchaseOrderItem->receiptEntry->id . '-received_quantity'))
+                                            @else
+                                                <div class="text-center font-weight-bolder">
+                                                    <span>{{ $purchaseOrderItem->receiptEntry->received_quantity }}</span>
+                                                </div>
+                                            @endif
                                         </td>
                                         <td class="align-middle">
                                             @livewire('purchase-orders.receipt-entry-data', 
@@ -154,11 +160,17 @@
                                                 key('receiptEntry-' . $purchaseOrderItem->receiptEntry->id . '-balance'))
                                         </td>
                                         <td class="align-middle">
-                                            @livewire('purchase-orders.receipt-entry-data', 
-                                                ['receiptEntryId' => $purchaseOrderItem->receiptEntry->id,
-                                                'columnName' => 'cost_per_unit',
-                                                'value' => $purchaseOrderItem->receiptEntry->cost_per_unit], 
-                                                key('receiptEntry-' . $purchaseOrderItem->receiptEntry->id . '-cost_per_unit'))
+                                            @if ($purchaseOrderItem->receiptEntry->is_saved != 1)
+                                                @livewire('purchase-orders.receipt-entry-data', 
+                                                    ['receiptEntryId' => $purchaseOrderItem->receiptEntry->id,
+                                                    'columnName' => 'cost_per_unit',
+                                                    'value' => $purchaseOrderItem->receiptEntry->cost_per_unit], 
+                                                    key('receiptEntry-' . $purchaseOrderItem->receiptEntry->id . '-cost_per_unit'))
+                                            @else
+                                                <div class="text-center font-weight-bolder">
+                                                    <span>{{ $purchaseOrderItem->receiptEntry->cost_per_unit }}</span>
+                                                </div>
+                                            @endif
                                         </td>
                                         <td class="align-middle">
                                             @livewire('purchase-orders.receipt-entry-data', 
@@ -168,8 +180,21 @@
                                                 key('receiptEntry-' . $purchaseOrderItem->receiptEntry->id . '-total_cost'))
                                         </td>
                                         <td class="align-middle">
-                                            @if($purchaseOrderItem->receiptEntry->balance === 0 && !$purchaseOrderItem->receiptEntry->generalInventory)
-                                                <input wire:click="confirm({{ $purchaseOrderItem->receiptEntry->id }})" type="submit" value="Save" class="btn-primary form-control flex-fill"/>
+                                            @if($purchaseOrderItem->receiptEntry->balance === 0)
+                                                <div class="d-inline-flex align-items-center">
+                                                    @if ($purchaseOrderItem->receiptEntry->is_saved != 1)
+                                                    <button wire:click="confirm({{ $purchaseOrderItem->receiptEntry->id }})" type="submit" value="Save" class="flex-fill">
+                                                        <i class="fas fa-lock-open"></i>
+                                                    </button>
+                                                    @else
+                                                        <i class="fas fa-lock mr-3"></i>
+                                                        @if ($purchaseOrderItem->receiptEntry->received_quantity != $purchaseOrderItem->inventories->sum('quantity'))
+                                                            <a href="{{ route('receiptEntries.inventory', $purchaseOrderItem->receiptEntry->id) }}"> 
+                                                                <button class="btn btn-success font-weight-bolder text-nowrap">To Inventory</button>
+                                                            </a> 
+                                                        @endif
+                                                    @endif
+                                                </div>
                                             @endif
                                         </td>
                                     </tr>
@@ -199,26 +224,12 @@
                 text: "You won't be able to revert this!",
                 icon: "warning",
                 showCancelButton: true,
-                confirmButtonText: "Yes, add to inventory!",
+                confirmButtonText: "Yes, save receipt entry!",
                 cancelButtonText: "No, cancel!",
                 reverseButtons: true
             }).then(function(result) {
                 if (result.value) {
-                    isSaved = @this.saveToInventory(event.detail.receiptEntryId);
-
-                    if(isSaved === true) {
-                        Swal.fire(
-                            "Added successfully!",
-                            "The purchase order item was added to inventory.",
-                            "success"
-                        );
-                    }
-                } else if (result.dismiss === "cancel") {
-                    Swal.fire(
-                        "Cancelled",
-                        "The purchase order item was not added to inventory.",
-                        "error"
-                    );
+                    @this.saveReceiptEntry(event.detail.receiptEntryId);
                 }
             });
         });
