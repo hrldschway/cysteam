@@ -17,6 +17,7 @@ class CreatePurchaseRequestItemSizeTable extends Migration
             $table->id();
             $table->unsignedBigInteger('purchase_request_item_id');
             $table->unsignedBigInteger('size_id');
+            $table->unsignedInteger('total')->default(1);
             $table->timestamps();
 
             $table->foreign('purchase_request_item_id')->references('id')
