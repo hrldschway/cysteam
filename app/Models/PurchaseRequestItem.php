@@ -97,4 +97,9 @@ class PurchaseRequestItem extends Model
         
         return $value;
     }
+
+    public function sizes()
+    {
+        return $this->belongsToMany(Size::class)->withPivot('total')->withTimestamps();
+    }
 }

@@ -29,7 +29,14 @@ class PurchaseRequest extends Model
 
     public function getTotalAmountAttribute()
     {
-        return $this->purchaseRequestItems->sum('price');
+        $totalAmount = 0;
+
+        foreach($this->purchaseRequestItems as $purchaseRequestItem) {
+            $totalAmount += object_get($purchaseRequestItem, 'quantity', 0) 
+                * object_get($purchaseRequestItem, 'discounted_price', 0);
+        }
+
+        return $totalAmount;
     }
 
       /**

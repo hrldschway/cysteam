@@ -163,46 +163,45 @@
 
     {{-- Comments --}}
     @if($purchaseRequest->comments->isNotEmpty())
-    <div class="col-lg-12">
-        <div class="card card-custom mb-10">
+        <div class="col-lg-12">
+            <div class="card card-custom mb-10">
 
-            <div class="card-header flex-wrap">
-                <div class="card-title">
-                    <h3 class="card-label">
-                        Comment
-                    </h3>
+                <div class="card-header flex-wrap">
+                    <div class="card-title">
+                        <h3 class="card-label">
+                            Comment
+                        </h3>
+                    </div>
                 </div>
-            </div>
 
-            <div class="card-body">
-                <div class="dataTables_wrapper dt-bootstrap4 no-footer">
-                    <div class="row">
-                        <div class="col-md-12">
-                            <table
-                                class="table table-separate table-head-custom table-checkable dataTable no-footer dtr-inline text-left border-bottom">
-                                <tbody>
-                                    @foreach($purchaseRequest->comments as $comment)
-                                    <tr>
-                                        <td style="width: 25%;">
-                                            <span class="text-muted"> Comment #{{ $loop->iteration }}</span>
-                                        </td>
-                                        <td>
-                                            {{ $comment->comment }}
-                                        </td>
-                                    </tr>
-                                    @endforeach
-                                </tbody>
-                            </table>
+                <div class="card-body">
+                    <div class="dataTables_wrapper dt-bootstrap4 no-footer">
+                        <div class="row">
+                            <div class="col-md-12">
+                                <table
+                                    class="table table-separate table-head-custom table-checkable dataTable no-footer dtr-inline text-left border-bottom">
+                                    <tbody>
+                                        @foreach($purchaseRequest->comments as $comment)
+                                        <tr>
+                                            <td style="width: 25%;">
+                                                <span class="text-muted"> Comment #{{ $loop->iteration }}</span>
+                                            </td>
+                                            <td>
+                                                {{ $comment->comment }}
+                                            </td>
+                                        </tr>
+                                        @endforeach
+                                    </tbody>
+                                </table>
+                            </div>
                         </div>
                     </div>
                 </div>
-            </div>
 
+            </div>
         </div>
-    </div>
     @endif
     {{-- Comments --}}
-
 </div>
 
 <div class="card card-custom mb-10">
@@ -248,134 +247,251 @@
                                 <tr>
                                     <th>Item</th>
                                     <th>Supplier</th>
-                                    <th>Price</th>
-                                    <th>Discount Rate</th>
-                                    <th>Discount</th>
-                                    <th>Discounted Price</th>
                                     <th>Quantity</th>
+                                    <th class="text-center">Unit Of Measurement</th>
+                                    <th>Price</th>
+                                    <th class="text-center">Discount Rate</th>
+                                    <th>Discounted Price</th>
                                     <th>Total</th>
                                     <th></th>
                                 </tr>
                             </thead>
                             <tbody>
                                 @foreach($purchaseRequestItems as $purchaseRequestItem)
-                                    <tr>
-                                        <td>
-                                            <div class="d-flex align-items-center">
-                                                @if ($purchaseRequestItem->item->thumbnails()->isNotEmpty())
-                                                    <img src="{{ Storage::url('/' . $purchaseRequestItem->item->thumbnails()->first()->id . '/conversions/thumbnail/' . $purchaseRequestItem->item->thumbnails()->first()->file_name) }}" class="img-thumbnail text-center"  style="height: 50px" alt="{{ $purchaseRequest->item->name }} item.">
-                                                @else
-                                                    <div class="symbol symbol-50 symbol-light-success">
-                                                        <div class="symbol-label font-size-h5">
-                                                            {{ strToUpper(substr($purchaseRequestItem->item->name, 0, 3)) }}
+                                    @php $totalSizeQuantity = 0 @endphp
+
+                                    @foreach($purchaseRequestItem->sizes as $size)
+                                        @php $totalSizeQuantity += ($size->quantity * $size->pivot->total) @endphp
+                                        <tr>
+                                            <td>
+                                                <div class="d-flex align-items-center">
+                                                    @if ($purchaseRequestItem->item->thumbnails()->isNotEmpty())
+                                                        <img src="{{ Storage::url('/' . $purchaseRequestItem->item->thumbnails()->first()->id . '/conversions/thumbnail/' . $purchaseRequestItem->item->thumbnails()->first()->file_name) }}" class="img-thumbnail text-center"  style="height: 50px" alt="{{ $purchaseRequest->item->name }} item.">
+                                                    @else
+                                                        <div class="symbol symbol-50 symbol-light-success">
+                                                            <div class="symbol-label font-size-h5">
+                                                                {{ strToUpper(substr($purchaseRequestItem->item->name, 0, 3)) }}
+                                                            </div>
                                                         </div>
+                                                    @endif
+
+                                                    <div class="ml-3">
+                                                        <span class="text-dark-75 line-height-sm d-block pb-2">
+                                                            <a href="{{ route('items.show', $purchaseRequestItem->item->id) }}">
+                                                                {{ $purchaseRequestItem->item->name }}
+                                                            </a>
+                                                        </span>
+                                                    </div>
+                                                </div>
+                                            </td>
+
+                                            <td>
+                                                <div class="d-flex align-items-center">
+                                                    <div class="ml-3">
+                                                        <span class="text-dark-75 line-height-sm d-block pb-2">
+                                                            @if($purchaseRequestItem->supplier)
+                                                                <a href="{{ route('suppliers.show', $purchaseRequestItem->supplier->id) }}">
+                                                                    {{ $purchaseRequestItem->supplier->name }}
+                                                                </a>
+                                                            @endif
+                                                        </span>
+                                                    </div>
+                                                </div>
+                                            </td>
+                                            
+                                            <td class="text-center">
+                                                <div class="d-flex align-items-center">
+                                                    <div class="ml-10">
+                                                        <span class="text-dark-75 line-height-sm d-block pb-2">
+                                                            {{ $size->pivot->total }}
+                                                        </span>
+                                                    </div>
+                                                </div>
+                                            </td>
+                                            
+                                            <td class="text-center">
+                                                <div class="d-flex align-items-center">
+                                                    <div class="ml-10">
+                                                        <span class="text-dark-75 line-height-sm d-block pb-2">
+                                                            {{ $size->name }}
+                                                        </span>
+                                                    </div>
+                                                </div>
+                                            </td>
+
+                                            <td>
+                                                <div class="d-flex align-items-center">
+                                                    <div class="ml-3">
+                                                        <span class="text-dark-75 line-height-sm d-block pb-2">
+                                                            @money($purchaseRequestItem->supplier_price, 'PHP')
+                                                        </span>
+                                                    </div>
+                                                </div>
+                                            </td>
+
+                                            <td class="text-center">
+                                                <span class="text-dark-75 line-height-sm d-block pb-2">
+                                                    {{ $purchaseRequestItem->discount_rate }}%
+                                                </span>
+                                            </td>
+
+                                            <td>
+                                                <div class="d-flex align-items-center">
+                                                    <div class="ml-3">
+                                                        <span class="text-dark-75 line-height-sm d-block pb-2">
+                                                            @money($purchaseRequestItem->discounted_price ?? 0, 'PHP')
+                                                        </span>
+                                                    </div>
+                                                </div>
+                                            </td>
+
+                                            <td>
+                                                <div class="d-flex align-items-center">
+                                                    <div class="ml-3">
+                                                        <span class="text-dark-75 line-height-sm d-block pb-2">
+                                                            @money($purchaseRequestItem->discounted_price * ($size->pivot->total 
+                                                                * $size->quantity) ?? 0, 'PHP')
+                                                        </span>
+                                                    </div>
+                                                </div>
+                                            </td>
+
+                                            <td>
+                                                @if($purchaseRequest->state != App\Enums\PurchaseRequestState::APPROVED())
+                                                    <div class="d-inline-flex">
+                                                        <a href="{{ route('purchaseRequestItems.edit', [$purchaseRequest->id, $purchaseRequestItem->id]) }}"
+                                                            class="btn btn-sm btn-clean btn-icon">
+                                                            <i class="la la-edit"></i>
+                                                        </a>
+
+                                                        <form class="d-inline" action="{{ route('purchaseRequestItems.destroy', [$purchaseRequest->id, $purchaseRequestItem->id]) }}"
+                                                            method="post">
+                                                            @csrf
+                                                            @method('DELETE')
+                                                            <button class="btn btn-sm btn-clean btn-icon" type="submit">
+                                                                <i class="la la-trash"></i>
+                                                            </button>
+                                                        </form>
                                                     </div>
                                                 @endif
+                                            </td>
+                                        </tr>
+                                    @endforeach
 
-                                                <div class="ml-3">
-                                                    <span class="text-dark-75 line-height-sm d-block pb-2">
-                                                        <a href="{{ route('items.show', $purchaseRequestItem->item->id) }}">
-                                                            {{ $purchaseRequestItem->item->name }}
+                                    @if($purchaseRequestItem->quantity > $totalSizeQuantity)
+                                        <tr>
+                                            <td>
+                                                <div class="d-flex align-items-center">
+                                                    @if ($purchaseRequestItem->item->thumbnails()->isNotEmpty())
+                                                        <img src="{{ Storage::url('/' . $purchaseRequestItem->item->thumbnails()->first()->id . '/conversions/thumbnail/' . $purchaseRequestItem->item->thumbnails()->first()->file_name) }}" class="img-thumbnail text-center"  style="height: 50px" alt="{{ $purchaseRequest->item->name }} item.">
+                                                    @else
+                                                        <div class="symbol symbol-50 symbol-light-success">
+                                                            <div class="symbol-label font-size-h5">
+                                                                {{ strToUpper(substr($purchaseRequestItem->item->name, 0, 3)) }}
+                                                            </div>
+                                                        </div>
+                                                    @endif
+
+                                                    <div class="ml-3">
+                                                        <span class="text-dark-75 line-height-sm d-block pb-2">
+                                                            <a href="{{ route('items.show', $purchaseRequestItem->item->id) }}">
+                                                                {{ $purchaseRequestItem->item->name }}
+                                                            </a>
+                                                        </span>
+                                                    </div>
+                                                </div>
+                                            </td>
+
+                                            <td>
+                                                <div class="d-flex align-items-center">
+                                                    <div class="ml-3">
+                                                        <span class="text-dark-75 line-height-sm d-block pb-2">
+                                                            @if($purchaseRequestItem->supplier)
+                                                                <a href="{{ route('suppliers.show', $purchaseRequestItem->supplier->id) }}">
+                                                                    {{ $purchaseRequestItem->supplier->name }}
+                                                                </a>
+                                                            @endif
+                                                        </span>
+                                                    </div>
+                                                </div>
+                                            </td>
+                                            
+                                            <td class="text-center">
+                                                <span class="text-dark-75 line-height-sm d-block pb-2">
+                                                    {{ $purchaseRequestItem->quantity - $totalSizeQuantity }}
+                                                </span>
+                                            </td>
+                                            
+                                            <td class="text-center">
+                                                <div class="d-flex align-items-center">
+                                                    <div class="ml-10">
+                                                        <span class="text-dark-75 line-height-sm d-block pb-2">
+                                                            Piece
+                                                        </span>
+                                                    </div>
+                                                </div>
+                                            </td>
+
+                                            <td>
+                                                <div class="d-flex align-items-center">
+                                                    <div class="ml-3">
+                                                        <span class="text-dark-75 line-height-sm d-block pb-2">
+                                                            @money($purchaseRequestItem->supplier_price, 'PHP')
+                                                        </span>
+                                                    </div>
+                                                </div>
+                                            </td>
+
+                                            <td class="text-center">
+                                                <span class="text-dark-75 line-height-sm d-block pb-2">
+                                                    {{ $purchaseRequestItem->discount_rate }}%
+                                                </span>
+                                            </td>
+
+                                            <td>
+                                                <div class="d-flex align-items-center">
+                                                    <div class="ml-3">
+                                                        <span class="text-dark-75 line-height-sm d-block pb-2">
+                                                            @money($purchaseRequestItem->discounted_price ?? 0, 'PHP')
+                                                        </span>
+                                                    </div>
+                                                </div>
+                                            </td>
+
+                                            <td>
+                                                <div class="d-flex align-items-center">
+                                                    <div class="ml-3">
+                                                        <span class="text-dark-75 line-height-sm d-block pb-2">
+                                                            @money($purchaseRequestItem->discounted_price * ($purchaseRequestItem->quantity 
+                                                                - $totalSizeQuantity) ?? 0, 'PHP')
+                                                        </span>
+                                                    </div>
+                                                </div>
+                                            </td>
+
+                                            <td>
+                                                @if($purchaseRequest->state != App\Enums\PurchaseRequestState::APPROVED())
+                                                    <div class="d-inline-flex">
+                                                        <a href="{{ route('purchaseRequestItems.edit', [$purchaseRequest->id, $purchaseRequestItem->id]) }}"
+                                                            class="btn btn-sm btn-clean btn-icon">
+                                                            <i class="la la-edit"></i>
                                                         </a>
-                                                    </span>
-                                                </div>
-                                            </div>
-                                        </td>
 
-                                        <td>
-                                            <div class="d-flex align-items-center">
-                                                <div class="ml-3">
-                                                    <span class="text-dark-75 line-height-sm d-block pb-2">
-                                                        <a href="{{ route('suppliers.show', $purchaseRequestItem->supplier->id) }}">
-                                                            {{ $purchaseRequestItem->supplier->name }}
-                                                        </a>
-                                                    </span>
-                                                </div>
-                                            </div>
-                                        </td>
-
-                                        <td>
-                                            <div class="d-flex align-items-center">
-                                                <div class="ml-3">
-                                                    <span class="text-dark-75 line-height-sm d-block pb-2">
-                                                        @money($purchaseRequestItem->supplier_price, 'PHP')
-                                                    </span>
-                                                </div>
-                                            </div>
-                                        </td>
-
-                                        <td>
-                                            <div class="d-flex align-items-center">
-                                                <div class="ml-3">
-                                                    <span class="text-dark-75 line-height-sm d-block pb-2">
-                                                        {{ $purchaseRequestItem->discount_rate }}%
-                                                    </span>
-                                                </div>
-                                            </div>
-                                        </td>
-
-                                        <td>
-                                            <div class="d-flex align-items-center">
-                                                <div class="ml-3">
-                                                    <span class="text-dark-75 line-height-sm d-block pb-2">
-                                                        @money($purchaseRequestItem->discount ?? 0, 'PHP')
-                                                    </span>
-                                                </div>
-                                            </div>
-                                        </td>
-
-                                        <td>
-                                            <div class="d-flex align-items-center">
-                                                <div class="ml-3">
-                                                    <span class="text-dark-75 line-height-sm d-block pb-2">
-                                                        @money($purchaseRequestItem->discounted_price ?? 0, 'PHP')
-                                                    </span>
-                                                </div>
-                                            </div>
-                                        </td>
-
-                                        <td class="text-center">
-                                            <div class="d-flex align-items-center">
-                                                <div class="ml-10">
-                                                    <span class="text-dark-75 line-height-sm d-block pb-2">
-                                                        {{ $purchaseRequestItem->quantity }}
-                                                    </span>
-                                                </div>
-                                            </div>
-                                        </td>
-
-                                        <td>
-                                            <div class="d-flex align-items-center">
-                                                <div class="ml-3">
-                                                    <span class="text-dark-75 line-height-sm d-block pb-2">
-                                                        @money($purchaseRequestItem->price ?? 0, 'PHP')
-                                                    </span>
-                                                </div>
-                                            </div>
-                                        </td>
-
-                                        <td>
-                                            @if($purchaseRequest->state != App\Enums\PurchaseRequestState::APPROVED())
-                                                <div class="d-inline-flex">
-                                                    <a href="{{ route('purchaseRequestItems.edit', [$purchaseRequest->id, $purchaseRequestItem->id]) }}"
-                                                        class="btn btn-sm btn-clean btn-icon">
-                                                        <i class="la la-edit"></i>
-                                                    </a>
-
-                                                    <form class="d-inline" action="{{ route('purchaseRequestItems.destroy', [$purchaseRequest->id, $purchaseRequestItem->id]) }}"
-                                                        method="post">
-                                                        @csrf
-                                                        @method('DELETE')
-                                                        <button class="btn btn-sm btn-clean btn-icon" type="submit">
-                                                            <i class="la la-trash"></i>
-                                                        </button>
-                                                    </form>
-                                                </div>
-                                            @endif
-                                        </td>
-                                    </tr>
-                                </tbody>
-                            @endforeach
+                                                        <form class="d-inline" action="{{ route('purchaseRequestItems.destroy', [$purchaseRequest->id, $purchaseRequestItem->id]) }}"
+                                                            method="post">
+                                                            @csrf
+                                                            @method('DELETE')
+                                                            <button class="btn btn-sm btn-clean btn-icon" type="submit">
+                                                                <i class="la la-trash"></i>
+                                                            </button>
+                                                        </form>
+                                                    </div>
+                                                @endif
+                                            </td>
+                                        </tr>
+                                    @endif
+                                @endforeach
+                            </tbody>
                         </table>
                         {{-- Purchase Request Items Table --}}
                     @endif
