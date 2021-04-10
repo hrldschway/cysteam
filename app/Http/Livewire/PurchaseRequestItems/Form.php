@@ -94,7 +94,7 @@ class Form extends Component
         $selectedSupplier = SupplierItem::whereItemId($value)
             ->orderBy('price')->first();
 
-        $this->selectedSupplier = object_get($selectedSupplier, 'id', null);
+        $this->selectedSupplier = object_get($selectedSupplier, 'supplier_id', null);
 
         $this->supplierItems = SupplierItem::whereItemId($value)
             ->orderBy('price')->get();
