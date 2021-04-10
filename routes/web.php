@@ -488,8 +488,6 @@ Route::group(['middleware' => ['auth']], function () {
      * @return route
      */
     Route::name('supplierItems.')->group(function () {
-        Route::get('supplier-items/filterSupplier', [SupplierItemController::class, 'filterSupplier'])->name('filterSuppliers');
-        Route::get('supplier-items/discount-rate', [SupplierItemController::class, 'discountRate'])->name('discountRate');
         Route::get('suppliers/{supplier}/supplier-items/create', [SupplierItemController::class, 'create'])->name('create');
         Route::get('suppliers/{supplier}/supplier-items/edit/{supplierItem}', [SupplierItemController::class, 'edit'])->name('edit');
 
