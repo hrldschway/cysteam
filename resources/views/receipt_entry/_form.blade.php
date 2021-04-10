@@ -5,7 +5,7 @@
 
         <div class="col-md-6">
             <div class="input-group">
-                <div class="input-group-text form-control">{{ $item->name }}</div>
+                <div class="input-group-text form-control rounded text-truncate">{{ $item->name }}</div>
                 <input type="hidden" name="item_id" value="{{ $item->id }}">
             </div>
         </div>
@@ -17,7 +17,7 @@
 
         <div class="col-md-6">
             <div class="input-group">
-                <div class="input-group-text form-control">{{ $receiptEntry->purchaseOrderItem->purchaseOrder->name }}</div>
+                <div class="input-group-text form-control rounded">{{ $receiptEntry->purchaseOrderItem->purchaseOrder->name }}</div>
                 <input type="hidden" name="purchase_order_item_id" value="{{ $receiptEntry->purchaseOrderItem->id }}">
             </div>
         </div>
@@ -29,7 +29,7 @@
 
     <div class="col-md-6">
         <div class="input-group">
-            <div class="input-group-text form-control">{{ $receiptEntry->cost_per_unit }}</div>
+            <div class="input-group-text form-control rounded">{{ $receiptEntry->cost_per_unit }}</div>
             <input type="hidden" name="purchase_price" value="{{ $receiptEntry->cost_per_unit }}">
         </div>
     </div>
