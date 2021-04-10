@@ -89,43 +89,4 @@ class SupplierItemController extends Controller
 
         return redirect()->route('suppliers.show', compact('supplier'));
     }
-
-    /**
-     * Get the supplier item filtered by item.
-     *
-     * @param  \Illuminate\Http\Request  $request
-     * @return \Illuminate\Http\Response
-     */
-    public function filterSupplier(Request $request)
-    {
-        if(Item::where('id', $request->item)->doesntExist()) {
-            $itemId = Item::select('id', 'name')->whereHas('supplierItems')->orderBy('name')->first()->id;
-        } else {
-            $itemId = $request->item;
-        }
-
-        $items = SupplierItem::where('item_id', $itemId)->with('supplier')->get()->sortBy('price');
-
-        $data = [];
-
-        foreach($items as $key => $item) {
-            $data[$key]['price'] = $item->price;
-            $data[$key]['supplier'] = $item->supplier;
-        }
-
-        $suppliers = collect($data);
-
-        return view('purchase_request_items._suppliers', compact('suppliers'))->render();
-    }
-
-    public function discountRate(Request $request) {
-        $purchaseRequestItem = PurchaseRequestItem::select('id', 'item_id', 'supplier_id', 'discount_rate')->where('id', $request->purchaseRequestItem)->first();
-
-        if($purchaseRequestItem && ($purchaseRequestItem->item_id == $request->item) 
-            && ($purchaseRequestItem->supplier_id == $request->supplier)) {
-            return $purchaseRequestItem->discount_rate;
-        } else {
-            return SupplierItem::where('item_id', $request->item)->where('supplier_id', $request->supplier)->first()->discount_rate;
-        }
-    }
 }
