@@ -116,18 +116,19 @@ class CustomerController extends Controller
         
         $creditMemos = CreditMemo::where('customer_id', $customer->id)->get();
 
-        $amount = 0;
+        $refundAmount = 0;
+        $badOrderAmount = 0;
         $totalAmount = 0;
         foreach ($creditMemos as $creditMemo) {
-            if ($creditMemo->source_type == 'App\Models\Refund') {
-                $refund = Refund::find($creditMemo->source_id);
-                $amount += $refund->amount;
-            }
             if ($creditMemo->source_type == 'App\Models\BadOrder') {
                 $badOrder = BadOrder::find($creditMemo->source_id);
-                $amount += $badOrder->amount;
+                $badOrderAmount += $badOrder->amount;
             }
-            $totalAmount += $amount;
+            if ($creditMemo->source_type == 'App\Models\Refund') {
+                $refund = Refund::find($creditMemo->source_id);
+                $refundAmount += $refund->amount;
+            }
+            $totalAmount = $badOrderAmount = $refundAmount;
         }
         
         return view('customer.show', compact('customer', 'carts', 'totalAmount'));
