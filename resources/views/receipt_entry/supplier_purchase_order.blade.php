@@ -49,6 +49,7 @@
                                     <th>PO Name</th>
                                     <th>Item Count</th>
                                     <th></th>
+                                    <th></th>
                                 </tr>
                             </thead>
                             <tbody>
@@ -79,6 +80,9 @@
                                                     {{ $purchaseOrder->purchaseOrderItems->count() }}
                                                 </span>
                                             </div>
+                                        </td>
+                                        <td class="text-right">
+                                            <i class="fas fa-exclamation text-danger text-sm"> Not Finished</i>
                                         </td>
                                         <td class="text-right">
                                             <a href="{{ route('receiptEntries.receiptEntry', [$purchaseOrder->id]) }}" class="btn btn-sm btn-clean btn-icon" data-toggle="tooltip" title="Add Receipt Entry"> 

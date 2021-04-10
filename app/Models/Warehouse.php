@@ -37,4 +37,9 @@ class Warehouse extends Model
     {
         return $query->where('name', 'LIKE', '%' . $searchQuery . '%');
     }
+
+    public function receiptEntryInventories()
+    {
+        return $this->hasMany(ReceiptEntryInventory::class);
+    }
 }

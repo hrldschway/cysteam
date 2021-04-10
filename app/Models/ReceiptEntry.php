@@ -49,4 +49,9 @@ class ReceiptEntry extends Model
     {
         return $this->morphOne(GeneralInventory::class, 'source');
     }
+
+    public function receiptEntryInventories()
+    {
+        return $this->hasMany(ReceiptEntryInventory::class);
+    }
 }

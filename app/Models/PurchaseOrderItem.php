@@ -115,4 +115,9 @@ class PurchaseOrderItem extends Model
     {
         return $this->hasOne(ReceiptEntry::class);
     }
+
+    public function receiptEntryInventories()
+    {
+        return $this->hasMany(ReceiptEntryInventory::class);
+    }
 }

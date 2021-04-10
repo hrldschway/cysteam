@@ -1,4 +1,6 @@
 
+<input type="hidden" name="receipt_entry_id" value="{{ $receiptEntry->id }}">
+
 {{-- Item --}}
 <div class="form-group row">
     <label for="item" class="col-md-4 col-form-label text-md-right">Item:</label>
@@ -42,7 +44,7 @@
 
     <div class="col-md-6">
         <input id="quantity" type="number" step=".01" min="0" class="form-control @error('quantity') is-invalid @enderror" name="quantity" placeholder="Quantity" required>
-        <i class="text-muted text-sm">Remaining Quantity: {{ abs($receiptEntry->received_quantity - $receiptEntry->purchaseOrderItem->inventories->sum('quantity')) }}</i>
+        <i class="text-muted text-sm">Remaining Quantity: {{ abs($receiptEntry->received_quantity - $receiptEntry->purchaseOrderItem->receiptEntryInventories->sum('quantity')) }}</i>
 
         @error('quantity')
             <span class="invalid-feedback" role="alert">
@@ -152,7 +154,8 @@
             $('.datepicker-inventory').datepicker({
                 todayHighlight: true,
                 orientation: "top left",
-                templates: arrows
+                templates: arrows,
+                format: 'yy/mm/dd',
             });
         })
     </script>
