@@ -14,8 +14,7 @@
     <div class="aside-menu-wrapper flex-column-fluid" id="kt_aside_menu_wrapper">
 
         <!--begin::Menu Container-->
-        <div id="kt_aside_menu" class="aside-menu my-4 " data-menu-vertical="1" data-menu-scroll="1"
-            data-menu-dropdown-timeout="500">
+        <div id="kt_aside_menu" class="aside-menu my-4 " data-menu-vertical="1" data-menu-scroll="1"data-menu-dropdown-timeout="500">
             <!--begin::Menu Nav-->
             <ul class="menu-nav ">
                 <li class="menu-item @route('dashboard') menu-item-active @endroute" aria-haspopup="true">
@@ -41,12 +40,12 @@
 
                 {{-- NEW POS --}}
                 @if(env("SMALL_POS"))
-                <li class="menu-item menu-item-submenu @route('pos.*') menu-item-active @endroute" aria-haspopup="true"
-                    data-menu-toggle="hover">
-                    <a href="{{ route('small_pos.index') }}" class="menu-link">
-                        <span class="menu-text">SMALL POS</span>
-                    </a>
-                </li>
+                    <li class="menu-item menu-item-submenu @route('pos.*') menu-item-active @endroute" aria-haspopup="true"
+                        data-menu-toggle="hover">
+                        <a href="{{ route('small_pos.index') }}" class="menu-link">
+                            <span class="menu-text">SMALL POS</span>
+                        </a>
+                    </li>
                 @endif
                 {{-- New POS --}}
 
@@ -95,18 +94,6 @@
                                 </a>
                             </li>
                             {{-- Valuation --}}
-
-                            {{-- Subinventory --}}
-                            {{-- <li class="menu-item menu-item-submenu @route('subInventories.*') menu-item-active @endroute"
-                                aria-haspopup="true" data-menu-toggle="hover">
-                                    <a href="{{ route('subInventories.index') }}" class="menu-link menu-toggle">
-                                    <i class="menu-bullet menu-bullet-line">
-                                        <span></span>
-                                    </i>
-                                    <span class="menu-text">Subinventory</span>
-                                </a>
-                            </li> --}}
-                            {{-- Subinventory --}}
 
                             {{-- Expired Inventory --}}
                             <li class="menu-item menu-item-submenu @route('expiredInventories.*') menu-item-active @endroute"
@@ -518,8 +505,7 @@
                     </li>
                 @endif
                 {{-- Company Details --}}
-                </ul>
-            </div>
+            </ul>
             <!--end::Menu Nav-->
         </div>
     </div>
