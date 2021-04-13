@@ -16,6 +16,11 @@ class Size extends Model
         'quantity'
     ];
 
+    public function setNameAttribute($value)
+    {
+        $this->attributes['name'] = ucwords($value);
+    }
+
     public function getQuantityAttribute($value)
     {
         return AttributeAccessor::format_quantity($value);
