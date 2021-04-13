@@ -99,8 +99,7 @@ class Form extends Component
         $this->supplierItems = SupplierItem::whereItemId($value)
             ->orderBy('price')->get();
 
-        $this->supplierItemPrice = object_get(SupplierItem::where('supplier_id', 
-            $this->selectedSupplier)->first(), 'price', 0);
+        $this->supplierItemPrice = object_get(SupplierItem::whereItemId($value)->first(), 'price', 0);
 
         $this->getDiscountRate();
 
@@ -252,6 +251,7 @@ class Form extends Component
     public function mount($purchaseRequestId, $purchaseRequestItemId = null)
     {
         $this->purchaseRequestId = $purchaseRequestId;
+
         $this->purchaseRequestItemId = $purchaseRequestItemId;
 
         if($this->purchaseRequestItemId) {
