@@ -56,7 +56,7 @@ class DashboardController extends Controller
                     ->whereDate('created_at', '<=' , request()->end)->sum('amount');
                 break;
             default:
-                $cart = Cart::where('state', CartState::COMPLETED)->whereDate('updated_at', Carbon::now())->get();
+                $cart = Cart::where('state', CartState::COMPLETED)->whereDate('created_at', Carbon::now())->get();
 
                 $items = Item::withCount('cartItems')->whereHas('cartItems', function($query) {
                     $query->whereDate('created_at', Carbon::now());
