@@ -3,7 +3,14 @@
         <!--begin::Card-->
         <div class="card card-custom gutter-b example example-compact">
             <div class="card-header">
-                <h3 class="card-title"> Add Purchase Request Item </h3>
+                <h3 class="card-title"> 
+                    @if($purchaseRequestItemId)
+                        Edit
+                    @else
+                        Create
+                    @endif 
+                    Purchase Request Item
+                </h3>
             </div>
 
             <div class="card-body">
@@ -22,7 +29,7 @@
                                         <option value=""></option>
                                         @foreach ($items as $item)
                                             <option value="{{ $item->id }}" 
-                                                @if($purchaseRequestItemId = $item->id)
+                                                @if($purchaseRequestItemId == $item->id)
                                                     selected
                                                 @endif>
                                                 {{ ucwords($item->name) }}
@@ -161,24 +168,6 @@
                     </div>
                     {{-- Sizes --}}
                     
-                    {{-- Quantity By Piece --}}
-                    <div class="form-group row">
-                        <label for="quantityByPiece" class="col-md-4 col-form-label text-md-right">Quantity By Piece:</label>
-
-                        <div class="col-md-6">
-                            <input wire:model="quantityByPiece" type="text" class="form-control text-right 
-                                @error('quantityByPiece') is-invalid @enderror" name="quantityByPiece" 
-                                placeholder="Enter the quantity by piece.">
-
-                            @error('quantityByPiece')
-                                <span class="invalid-feedback mr-2" role="alert">
-                                    <strong>{{ $message }}</strong>
-                                </span>
-                            @enderror
-                        </div>
-                    </div>
-                    {{-- Quantity By Piece --}}
-
                     {{-- Selected Sizes --}}
                     <div class="offset-md-1 col-md-9">
                         <div class="table-responsive">
@@ -247,12 +236,32 @@
                                             </div>
                                         </td>
                                         <td class="text-center align-middle">
-                                            <span class="font-weight-bold">
-                                                {{ $quantityByPiece }}
+                                            <a wire:click="decreaseSelectedSize('piece')" class="btn btn-xs btn-light-success btn-icon mr-2" data-element="button" data-item="1">
+                                                <div wire:loading wire:target="decreaseSelectedSize('piece')">
+                                                    <i class="spinner-border spinner-border-sm"></i>
+                                                </div>
+                                                <div wire:loading.remove wire:target="decreaseSelectedSize('piece')">
+                                                    <i class="ki ki-minus icon-xs"></i>
+                                                </div>
+                                            </a>
+                                            <span class="mr-2 font-weight-bolder">
+                                                <input wire:change="manualSelectedSize($event.target.value, 'piece')"
+                                                    wire:model="quantityByPiece"
+                                                    type="text" style="width: 30px;" class="text-center" 
+                                                    data-element="input">
                                             </span>
+                                            <a wire:click="increaseSelectedSize('piece')" 
+                                                class="btn btn-xs btn-light-success btn-icon" 
+                                                data-element="button" data-item="1">
+                                                <div wire:loading wire:target="increaseSelectedSize('piece')">
+                                                    <i class="spinner-border spinner-border-sm"></i>
+                                                </div>
+                                                <div wire:loading.remove wire:target="increaseSelectedSize('piece')">
+                                                    <i class="ki ki-plus icon-xs"></i>
+                                                </div>
+                                            </a>
                                         </td>
-                                        <td class="text-right align-middle font-weight-bolder">
-                                        </td>
+                                        <td></td>
                                     </tr>
                                 </tbody>
                             </table>
@@ -280,7 +289,11 @@
                     <div class="form-group row mb-0">
                         <div class="col-md-6 offset-md-4 d-flex justify-content-end">
                             <button type="submit" class="btn btn-primary">
-                                Add
+                                @if($purchaseRequestItemId)
+                                    Edit
+                                @else
+                                    Create
+                                @endif
                             </button>
                         </div>
                     </div>
@@ -291,7 +304,6 @@
         <!--end::Card-->
     </div>
 </div>
-
 
 @push('scripts')
     <script>
