@@ -167,7 +167,7 @@
                         </div>
                     </div>
                     {{-- Sizes --}}
-                    
+
                     {{-- Selected Sizes --}}
                     <div class="offset-md-1 col-md-9">
                         <div class="table-responsive">
@@ -290,7 +290,7 @@
                         <div class="col-md-6 offset-md-4 d-flex justify-content-end">
                             <button type="submit" class="btn btn-primary">
                                 @if($purchaseRequestItemId)
-                                    Edit
+                                    Update
                                 @else
                                     Create
                                 @endif
