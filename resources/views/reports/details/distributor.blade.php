@@ -272,7 +272,8 @@
                       <tr>
                         <td class="text-left">Gross Amount</td>
                         <td class="text-right">
-                            @money(object_get($cart, 'gross_profit', 0), 'PHP')
+                            {{-- @money(object_get($cart, 'gross_profit', 0), 'PHP') --}}
+                            @money(object_get($cart, 'total_sales', 0), 'PHP')
                         </td>
                       </tr>
 
