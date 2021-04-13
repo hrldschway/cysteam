@@ -142,7 +142,11 @@ class ReportController extends Controller
                     });
             })->filterByDate($filter)->orderByDesc('created_at')->paginate(15);
 
-        $items->appends(['filter' => $request->filter, 'searchQuery' => $request->searchQuery]);
+        $items->appends([
+            'filter' => $request->filter,
+            'start' => $request->start,
+            'end' => $request->end,
+            'searchQuery' => $request->searchQuery]);
 
         return view('reports.sales_by_item', compact('totalItemCount', 'totalQuantityCount', 'totalCostOfSaleCount', 'totalGrossProfit', 'items', 'filter'));
     }
