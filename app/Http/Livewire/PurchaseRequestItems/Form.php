@@ -65,7 +65,7 @@ class Form extends Component
 
     protected function calculateDiscount()
     {
-        $this->discount = ($this->discountRate / 100) * $this->supplierItemPrice;
+        $this->discount = (floatval($this->discountRate) / 100) * floatval($this->supplierItemPrice);
         
         $this->discountedPrice = $this->supplierItemPrice - $this->discount;
     }
@@ -99,8 +99,7 @@ class Form extends Component
         $this->supplierItems = SupplierItem::whereItemId($value)
             ->orderBy('price')->get();
 
-        $this->supplierItemPrice = object_get(SupplierItem::where('supplier_id', 
-            $this->selectedSupplier)->first(), 'price', 0);
+        $this->supplierItemPrice = object_get(SupplierItem::whereItemId($value)->first(), 'price', 0);
 
         $this->getDiscountRate();
 
@@ -158,8 +157,14 @@ class Form extends Component
 
     public function decreaseSelectedSize($size)
     {
-        if($this->selectedSizes[$size]['total'] > 1) {
-            $this->selectedSizes[$size]['total'] -= 1;
+        if($size == 'piece') {
+            if($this->quantityByPiece > 1) {
+                $this->quantityByPiece--;
+            }
+        } else {
+            if($this->selectedSizes[$size]['total'] > 1) {
+                $this->selectedSizes[$size]['total'] -= 1;
+            }
         }
 
         $this->calculateTotalQuantity();
@@ -167,18 +172,27 @@ class Form extends Component
 
     public function increaseSelectedSize($size)
     {
-        $this->selectedSizes[$size]['total'] += 1;
+        if($size == 'piece') {
+            $this->quantityByPiece++;
+        } else {
+            $this->selectedSizes[$size]['total'] += 1;
+        }
+
         $this->calculateTotalQuantity();
     }
 
     public function manualSelectedSize($totalValue, $size)
     {
-        $totalValue = floatval($totalValue);
+        if($size == 'piece') {
+            $this->quantityByPiece = $totalValue;
+        } else {
+            $totalValue = floatval($totalValue);
 
-        $this->selectedSizes[$size]['total'] = $totalValue;
-
-        if($totalValue <= 0) {
-            $this->selectedSizes[$size]['total'] = 1;
+            $this->selectedSizes[$size]['total'] = $totalValue;
+    
+            if($totalValue <= 0) {
+                $this->selectedSizes[$size]['total'] = 1;
+            }
         }
 
         $this->calculateTotalQuantity();
@@ -193,6 +207,8 @@ class Form extends Component
 
     public function store()
     {
+        $this->validate();
+        
         $purchaseRequestItem = PurchaseRequestItem::whereId($this->purchaseRequestItemId)->first();
         
         if(!$purchaseRequestItem) {
@@ -235,6 +251,7 @@ class Form extends Component
     public function mount($purchaseRequestId, $purchaseRequestItemId = null)
     {
         $this->purchaseRequestId = $purchaseRequestId;
+
         $this->purchaseRequestItemId = $purchaseRequestItemId;
 
         if($this->purchaseRequestItemId) {

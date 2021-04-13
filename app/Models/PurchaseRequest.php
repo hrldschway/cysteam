@@ -39,7 +39,7 @@ class PurchaseRequest extends Model
         return $totalAmount;
     }
 
-      /**
+    /**
      * Get all purchase requests.
      * 
      * @return void
@@ -101,5 +101,4 @@ class PurchaseRequest extends Model
     {
         return $this->belongsTo(User::class);
     }
-
 }

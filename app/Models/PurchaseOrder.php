@@ -42,7 +42,14 @@ class PurchaseOrder extends Model
 
     public function getTotalAmountAttribute()
     {
-        return $this->purchaseOrderItems->sum('price');
+        $totalAmount = 0;
+
+        foreach($this->purchaseOrderItems as $purchaseOrderItem) {
+            $totalAmount += object_get($purchaseOrderItem, 'quantity', 0) 
+                * object_get($purchaseOrderItem, 'discounted_price', 0);
+        }
+
+        return $totalAmount;
     }
 
     /**

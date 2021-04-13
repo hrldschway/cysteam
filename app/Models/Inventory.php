@@ -48,6 +48,11 @@ class Inventory extends Model
         return AttributeAccessor::format_quantity($value);
     }
 
+    public function getTotalValueAttribute()
+    {
+        return $this->quantity * $this->purchase_price;
+    }
+
     public function item()
     {
         return $this->belongsTo(Item::class);
