@@ -349,19 +349,9 @@
                                         </td>
 
                                         <td class="text-center">
-                                            @php $totalSizeQuantity = 0 @endphp
-                                            @foreach($purchaseRequestItem->sizes as $size)
-                                                @php $totalSizeQuantity += ($size->quantity * $size->pivot->total) @endphp
-                                                <span class="text-dark-75 line-height-sm d-block pt-3 pb-3">
-                                                    {{ $purchaseRequestItem->discount_rate }}%
-                                                </span>
-                                            @endforeach
-
-                                            @if($purchaseRequestItem->quantity > $totalSizeQuantity)
-                                                <span class="text-dark-75 line-height-sm d-block pt-3 pb-3">
-                                                    {{ $purchaseRequestItem->discount_rate }}%
-                                                </span>
-                                            @endif
+                                            <span class="text-dark-75 line-height-sm d-block pt-3 pb-3">
+                                                {{ $purchaseRequestItem->discount_rate }}%
+                                            </span>
                                         </td>
 
                                         <td class="text-right">
