@@ -159,8 +159,9 @@
                                     @money(object_get($cartItem->item, 'price', 0), 'PHP')
                                 </td>
                                 <td class="text-center">
-                                    @money($cartItem->discount ?? 0 / ($cartItem->quantity 
-                                        / ($size->quantity * $size->pivot->total)), 'PHP')
+                                    {{-- @money($cartItem->discount ?? 0 / ($cartItem->quantity 
+                                        / ($size->quantity * $size->pivot->total)), 'PHP') --}}
+                                    {{ number_format(($cartItem->discount / ($cartItem->item->price * $cartItem->quantity)) * 100) }} %
                                 </td>
                                 <td class="text-right">
                                     @money(($cartItem->item->price * ($size->quantity * $size->pivot->total)), 'PHP')
@@ -189,8 +190,9 @@
                                     @money(object_get($cartItem->item, 'price', 0), 'PHP')
                                 </td>
                                 <td class="text-center">
-                                    @money($cartItem->discount ?? 0 / ($cartItem->quantity 
-                                        / ($cartItem->quantity - $cartItem->totalSizeQuantity)), 'PHP')
+                                    {{-- @money($cartItem->discount ?? 0 / ($cartItem->quantity 
+                                        / ($cartItem->quantity - $cartItem->totalSizeQuantity)), 'PHP') --}}
+                                    {{ number_format(($cartItem->discount / ($cartItem->item->price * $cartItem->quantity)) * 100) }} %
                                 </td>
                                 <td class="text-right">
                                     @money(($cartItem->item->price * ($cartItem->quantity - $cartItem->totalSizeQuantity)), 'PHP')
@@ -270,7 +272,8 @@
                       <tr>
                         <td class="text-left">Gross Amount</td>
                         <td class="text-right">
-                            @money(object_get($cart, 'gross_profit', 0), 'PHP')
+                            {{-- @money(object_get($cart, 'gross_profit', 0), 'PHP') --}}
+                            @money(object_get($cart, 'total_sales', 0), 'PHP')
                         </td>
                       </tr>
 
