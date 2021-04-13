@@ -189,8 +189,9 @@
                                     @money(object_get($cartItem->item, 'price', 0), 'PHP')
                                 </td>
                                 <td class="text-center">
-                                    @money($cartItem->discount ?? 0 / ($cartItem->quantity 
-                                        / ($cartItem->quantity - $cartItem->totalSizeQuantity)), 'PHP')
+                                    {{-- @money($cartItem->discount ?? 0 / ($cartItem->quantity 
+                                        / ($cartItem->quantity - $cartItem->totalSizeQuantity)), 'PHP') --}}
+                                    {{ number_format(($cartItem->discount / ($cartItem->item->price * ($cartItem->quantity - $cartItem->totalSizeQuantity))) * 100, 2) }} %
                                 </td>
                                 <td class="text-right">
                                     @money(($cartItem->item->price * ($cartItem->quantity - $cartItem->totalSizeQuantity)), 'PHP')
