@@ -5,6 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Akaunting\Money\Money;
+use AttributeAccessor;
 
 class PurchaseOrderItem extends Model
 {
@@ -102,13 +103,7 @@ class PurchaseOrderItem extends Model
     
     public function getQuantityAttribute($value)
     {
-        $whole = (int) $value;
-        $fraction = $value - $whole;
-        if($fraction == '.0') {
-            return $whole;
-        }
-        
-        return $value;
+        return AttributeAccessor::format_quantity($value);
     }
 
     public function receiptEntry()
@@ -119,5 +114,10 @@ class PurchaseOrderItem extends Model
     public function receiptEntryInventories()
     {
         return $this->hasMany(ReceiptEntryInventory::class);
+    }
+    
+    public function sizes()
+    {
+        return $this->belongsToMany(Size::class)->withPivot('total')->withTimestamps();
     }
 }
