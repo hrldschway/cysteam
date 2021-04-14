@@ -172,7 +172,7 @@
                                 </td>
                                 <td class="text-right">
                                     {{-- @money(($cartItem->item->price * ($size->quantity * $size->pivot->total)), 'PHP') --}}
-                                    @money($totalAmount, 'PHP')
+                                    @money($totalAmount - $cartItem->discount, 'PHP')
                                 </td>
                             </tr>
                         @endforeach
@@ -211,7 +211,11 @@
                                 </td>
                                 <td class="text-right">
                                     {{-- @money(($cartItem->item->price * ($cartItem->quantity - $cartItem->totalSizeQuantity)), 'PHP') --}}
-                                    @money($totalAmount, 'PHP')
+                                    @if (!$cartItem->sizes->isNotEmpty())
+                                        @money($totalAmount - $cartItem->discount, 'PHP')
+                                    @else
+                                        @money($totalAmount, 'PHP')
+                                    @endif
                                 </td>
                             </tr>
                         @endif
@@ -306,7 +310,7 @@
                             @money((object_get($cart, 'total_sales', 0) + $cart->cartItems->sum('discount')) - object_get($cart, 'total_discount', 0), 'PHP')
                         </td>
                       </tr>
-
+                      
                       <tr>
                         <td class="text-left">VAT Sale</td>
                         <td class="text-right">
