@@ -304,7 +304,7 @@
                         </td>
                       </tr>
 
-                      <tr>
+                      <tr style="border-bottom: 2px solid #ccc">
                         <td class="text-left">Net Sales</td>
                         <td class="text-right">
                             @money((object_get($cart, 'total_sales', 0) + $cart->cartItems->sum('discount')) - object_get($cart, 'total_discount', 0), 'PHP')
