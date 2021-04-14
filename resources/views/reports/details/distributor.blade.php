@@ -142,7 +142,8 @@
                             @php
                                 $quantity = object_get($size->pivot, 'total', 1) * $size->quantity;
                                 $vatAmount = abs((($cartItem->item->price * $cartItem->quantity) - $cartItem->discount) * 0.12);
-                                $unitPrice = (($vatAmount / $cartItem->quantity) + object_get($cartItem->item, 'price', 0));
+                                // $unitPrice = (($vatAmount / $cartItem->quantity) + object_get($cartItem->item, 'price', 0));
+                                $unitPrice = ($cartItem->price + ($cartItem->price * 0.12));
                                 $totalAmount = $unitPrice * $quantity;
                             @endphp
                             <tr>
@@ -181,7 +182,8 @@
                             @php
                                 $quantity = ($cartItem->quantity - $cartItem->totalSizeQuantity);
                                 $vatAmount = abs((($cartItem->item->price * $cartItem->quantity) - $cartItem->discount) * 0.12);
-                                $unitPrice = (($vatAmount / $cartItem->quantity) + object_get($cartItem->item, 'price', 0));
+                                // $unitPrice = (($vatAmount / $cartItem->quantity) + object_get($cartItem->item, 'price', 0));
+                                $unitPrice = ($cartItem->price + ($cartItem->price * 0.12));
                                 $totalAmount = $unitPrice * $quantity;
                             @endphp
                             <tr>
