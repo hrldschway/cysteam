@@ -42,7 +42,7 @@
         </div>
 
         <div class="d-flex justify-content-around mt-4">
-            <div class="d-flex flex-col justify-content-between border border-dark rounded-md p-5 mr-2" style="height: 13rem; width: 50rem;">
+            <div class="d-flex flex-col justify-content-between border border-dark rounded-md p-5 mr-2" style="height: 8rem; width: 50rem;">
                 <div class="d-flex">
                     <span class="col-3 text-dark text-lg">Sold to:</span>
                     <span class="col-9 text-left ml-10 text-lg">
@@ -70,7 +70,7 @@
                 </div>
             </div>
 
-            <div class="d-flex justify-content-between flex-col border border-dark rounded-md p-5 ml-2" style="height: 13rem; width: 50rem">
+            <div class="d-flex justify-content-between flex-col border border-dark rounded-md p-5 ml-2" style="height: 8rem; width: 50rem">
                 <div class="d-flex">
                     <span class="col-3 text-nowrap text-lg">PO No.:</span>
                     <span class="col-9 text-left ml-10">
@@ -97,7 +97,7 @@
                     <th class="text-left text-nowrap">Item Code</th>
                     <th class="text-left text-nowrap">Product Description</th>
                     <th class="text-left text-nowrap">UOM</th>
-                    <th class="text-left text-nowrap">Quantity</th>
+                    <th class="text-center text-nowrap">Qty</th>
                     <th class="text-left text-nowrap">Unit Price</th>
                     <th class="text-left text-nowrap">Discount</th>
                     <th class="text-right text-nowrap">Amount</th>
@@ -126,7 +126,7 @@
                                 <td class="text-left text-xl py-0">
                                     {{ $size->name }} 
                                 </td>
-                                <td class="text-left text-xl py-0">
+                                <td class="text-center  text-xl py-0">
                                     {{ object_get($size->pivot, 'total', 1) }}
                                 </td>
                                 <td class="text-left text-xl py-0">
@@ -165,7 +165,7 @@
                                 <td class="text-left text-xl py-0">
                                     Pieces 
                                 </td>
-                                <td class="text-left text-xl py-0">
+                                <td class="text-center text-xl py-0">
                                     {{ $cartItem->quantity - $cartItem->totalSizeQuantity }}
                                 </td>
                                 <td class="text-left text-xl py-0">
