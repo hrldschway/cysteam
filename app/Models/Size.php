@@ -40,4 +40,9 @@ class Size extends Model
     {
         return $this->belongsToMany(PurchaseRequestItem::class)->withPivot('total')->withTimestamps();
     }
+    
+    public function receiptEntries()
+    {
+        return $this->belongsToMany(PurchaseRequestItem::class)->withPivot('total')->withTimestamps();
+    }
 }

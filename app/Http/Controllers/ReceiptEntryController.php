@@ -67,6 +67,10 @@ class ReceiptEntryController extends Controller
                 $receiptEntry->cost_per_unit = $purchaseOrderItem->discounted_price;
                 $receiptEntry->total_cost = ($receiptEntry->cost_per_unit * $receiptEntry->received_quantity);
                 $receiptEntry->save();
+
+                foreach($purchaseOrderItem->sizes as $size) {
+                    $receiptEntry->sizes()->attach($size, ['total' => 0]);
+                }
             }
         }
 
