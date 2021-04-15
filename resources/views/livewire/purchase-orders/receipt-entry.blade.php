@@ -1,27 +1,28 @@
-
 <div class="row">
     <div class="col-md-12">
-        <!-- Display the status session message. -->
-        @if(session()->has('status'))
-            <!-- Status alert -->
-            <div class="alert alert-success alert-styled-left alert-dismissible">
-                <button type="button" class="close" data-dismiss="alert"><span>&times;</span></button>
-                {{ session()->get('status') }}
-            </div>
-            <!-- Status alert -->
-        @endif
-        <!-- Display the status session message. -->
-        
-        <!-- Display the error status message. -->
-        @if(session()->has('error'))
-            <!-- Error alert -->
-            <div class="alert alert-danger alert-styled-left alert-dismissible">
-                <button type="button" class="close" data-dismiss="alert"><span>&times;</span></button>
-                {{ session()->get('error') }}
-            </div>
-            <!-- Error alert -->
-        @endif
-        <!-- Display the error status message. -->
+        <div>
+            <!-- Display the status session message. -->
+            @if(session()->has('status'))
+                <!-- Status alert -->
+                <div class="alert alert-success alert-styled-left alert-dismissible">
+                    <button type="button" class="close" data-dismiss="alert"><span>&times;</span></button>
+                    {{ session()->get('status') }}
+                </div>
+                <!-- Status alert -->
+            @endif
+            <!-- Display the status session message. -->
+            
+            <!-- Display the error status message. -->
+            @if(session()->has('error'))
+                <!-- Error alert -->
+                <div class="alert alert-danger alert-styled-left alert-dismissible">
+                    <button type="button" class="close" data-dismiss="alert"><span>&times;</span></button>
+                    {{ session()->get('error') }}
+                </div>
+                <!-- Error alert -->
+            @endif
+            <!-- Display the error status message. -->
+        </div>
 
         <div class="card card-custom mb-10">
             <div class="card-header flex-wrap">
@@ -35,7 +36,6 @@
                 <div class="dataTables_wrapper dt-bootstrap4 no-footer">
                     <div class="row">
                         <div class="col-sm-12">
-
                             <table class="table table-separate table-head-custom table-checkable dataTable no-footer dtr-inline text-left border-bottom">
                                 <tbody>
                                     <tr>
@@ -73,11 +73,8 @@
                                             <input wire:model.debounce.1000ms="purchaseOrder.invoice_number" type="text" class="form-control">
                                         </td>
                                     </tr>
- 
                                 </tbody>
-
                             </table>
-
                         </div>
                     </div>
                 </div>
@@ -204,7 +201,7 @@
                                                             'columnName' => 'size',
                                                             'sizeId' => $size->id,
                                                             'value' => $size->pivot->total], 
-                                                            key('receiptEntry-' . $purchaseOrderItem->receiptEntry->id . '-received_quantity'))
+                                                            key(time() . $purchaseOrderItem->receiptEntry->id . '-received_quantity'))
                                                     </span>
                                                 @endforeach
                                                 <span class="text-dark-75 line-height-sm d-block pt-3 pb-3">
@@ -212,7 +209,7 @@
                                                         ['receiptEntryId' => $purchaseOrderItem->receiptEntry->id,
                                                         'columnName' => 'size',
                                                         'value' => ($purchaseOrderItem->receiptEntry->piece_quantity)], 
-                                                        key('receiptEntry-' . $purchaseOrderItem->receiptEntry->id . '-received_quantity'))
+                                                        key(time() . $purchaseOrderItem->receiptEntry->id . '-received_quantity'))
                                                 </span>
                                             @else
                                                 @php $totalSizeQuantity = 0 @endphp
@@ -249,7 +246,7 @@
                                                                 object_get($purchaseOrderItem->receiptEntry->sizes()
                                                                 ->where('sizes.id', $size->id)->first()->pivot, 'total', 0)
                                                             )], 
-                                                        key('receiptEntry-' . $purchaseOrderItem->receiptEntry->id . '-balance'))
+                                                        key(time() . $purchaseOrderItem->receiptEntry->id . '-balance'))
                                                 </span>
                                             @endforeach
                                             <span class="text-dark-75 line-height-sm d-block pt-3 pb-3">
@@ -259,7 +256,7 @@
                                                     'sizeId' => $size->id,
                                                     'value' => ($purchaseOrderItem->piece_quantity 
                                                         - $purchaseOrderItem->receiptEntry->piece_quantity)], 
-                                                    key('receiptEntry-' . $purchaseOrderItem->receiptEntry->id . '-balance'))
+                                                    key(time() . $purchaseOrderItem->receiptEntry->id . '-balance'))
                                             </span>
                                         </td>
                                         {{-- Balance --}}
@@ -278,7 +275,7 @@
                                                             'value' => ($purchaseOrderItem->receiptEntry->cost_per_unit *
                                                                     object_get($purchaseOrderItem->sizes()->where('sizes.id', 
                                                                     $size->id)->first(), 'quantity', 1))], 
-                                                            key('receiptEntry-' . $purchaseOrderItem->receiptEntry->id . '-balance'))
+                                                            key(time() . $purchaseOrderItem->receiptEntry->id . '-balance'))
                                                     </span>
                                                 @endforeach
                                                 <span class="text-dark-75 line-height-sm d-block pt-3 pb-3">
@@ -286,7 +283,7 @@
                                                         ['receiptEntryId' => $purchaseOrderItem->receiptEntry->id,
                                                         'columnName' => 'cost_per_unit',
                                                         'value' =>  $purchaseOrderItem->receiptEntry->cost_per_unit], 
-                                                        key('receiptEntry-' . $purchaseOrderItem->receiptEntry->id . '-balance'))
+                                                        key(time() . $purchaseOrderItem->receiptEntry->id . '-balance'))
                                                 </span>
                                             @else
                                                 @php $totalSizeQuantity = 0 @endphp
@@ -309,6 +306,7 @@
                                         </td>
                                         {{-- Cost Per Unit --}}
 
+                                        {{-- Total Cost --}}
                                         <td class="align-middle">
                                             @php $totalSizeQuantity = 0 @endphp
                                             @foreach($purchaseOrderItem->receiptEntry->sizes as $size)
@@ -327,13 +325,16 @@
                                                 </span>
                                             </span>
                                         </td>
+                                        {{-- Total Cost --}}
+
+                                        {{-- Actions --}}
                                         <td class="align-middle">
                                             @if($purchaseOrderItem->receiptEntry->balance === 0)
                                                 <div class="d-inline-flex align-items-center">
                                                     @if ($purchaseOrderItem->receiptEntry->is_saved != 1)
-                                                    <button wire:click="confirm({{ $purchaseOrderItem->receiptEntry->id }})" type="submit" value="Save" class="flex-fill">
-                                                        <i class="fas fa-lock-open"></i>
-                                                    </button>
+                                                        <button wire:click="confirm({{ $purchaseOrderItem->receiptEntry->id }})" type="submit" value="Save" class="flex-fill">
+                                                            <i class="fas fa-lock-open"></i>
+                                                        </button>
                                                     @else
                                                         <i class="fas fa-lock mr-3"></i>
                                                         @if ($purchaseOrderItem->receiptEntry->received_quantity != $purchaseOrderItem->inventories->sum('quantity'))
@@ -345,6 +346,7 @@
                                                 </div>
                                             @endif
                                         </td>
+                                        {{-- Actions --}}
                                     </tr>
                                 @endforeach
                             </tbody>
@@ -424,6 +426,7 @@
 @push('scripts')
     <script>
         window.addEventListener('swal:confirm', event => {
+            console.log(event);
             Swal.fire({
                 title: "Are you sure?",
                 text: "You won't be able to revert this!",
