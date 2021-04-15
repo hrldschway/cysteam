@@ -37,7 +37,7 @@ class ReceiptEntryData extends Component
                     $this->value = $selectedSize->pivot->total;
                 }
             } else {
-                if($value >= $this->receiptEntry->piece_quantity) {
+                if($value >= $this->receiptEntry->purchaseOrderItem->piece_quantity) {
                     $this->value = $this->receiptEntry->purchaseOrderItem->piece_quantity;
                 }
             }
