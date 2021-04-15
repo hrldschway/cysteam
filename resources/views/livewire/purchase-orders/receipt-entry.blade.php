@@ -134,11 +134,13 @@
                                                         </span>
                                                     </span>
                                                 @endforeach
-                                                <span class="text-dark-75 line-height-sm d-block pt-3 pb-3">
-                                                    <span class="form-control border-0 flex-fill">
-                                                        {{ $purchaseOrderItem->quantity - $totalSizeQuantity }}
+                                                @if($purchaseOrderItem->piece_quantity > 0)
+                                                    <span class="text-dark-75 line-height-sm d-block pt-3 pb-3">
+                                                        <span class="form-control border-0 flex-fill">
+                                                            {{ $purchaseOrderItem->quantity - $totalSizeQuantity }}
+                                                        </span>
                                                     </span>
-                                                </span>
+                                                @endif
                                             </div>
                                         </td>
                                         {{-- Ordered Quantity --}}
@@ -161,17 +163,19 @@
                                                         @endif
                                                     </span>
                                                 @endforeach
-                                                <span class="text-dark-75 line-height-sm d-block pt-3 pb-3">
-                                                    @if(($purchaseOrderItem->quantity - $totalSizeQuantity) > 1)
-                                                        <span class="form-control border-0 flex-fill">
-                                                            Pieces
-                                                        </span>
-                                                    @else
-                                                        <span class="form-control border-0 flex-fill">
-                                                            Piece
-                                                        </span>
-                                                    @endif
-                                                </span>
+                                                @if($purchaseOrderItem->piece_quantity > 0)
+                                                    <span class="text-dark-75 line-height-sm d-block pt-3 pb-3">
+                                                        @if(($purchaseOrderItem->quantity - $totalSizeQuantity) > 1)
+                                                            <span class="form-control border-0 flex-fill">
+                                                                Pieces
+                                                            </span>
+                                                        @else
+                                                            <span class="form-control border-0 flex-fill">
+                                                                Piece
+                                                            </span>
+                                                        @endif
+                                                    </span>
+                                                @endif
                                             </div>
                                         </td>
                                         {{-- Unit Of Measurement --}}
@@ -191,13 +195,15 @@
                                                             key(time() . $purchaseOrderItem->receiptEntry->id . '-received_quantity'))
                                                     </span>
                                                 @endforeach
-                                                <span class="text-dark-75 line-height-sm d-block pt-3 pb-3">
-                                                    @livewire('purchase-orders.receipt-entry-data', 
-                                                        ['receiptEntryId' => $purchaseOrderItem->receiptEntry->id,
-                                                        'columnName' => 'size',
-                                                        'value' => ($purchaseOrderItem->receiptEntry->piece_quantity)], 
-                                                        key(time() . $purchaseOrderItem->receiptEntry->id . '-received_quantity'))
-                                                </span>
+                                                @if($purchaseOrderItem->piece_quantity > 0)
+                                                    <span class="text-dark-75 line-height-sm d-block pt-3 pb-3">
+                                                        @livewire('purchase-orders.receipt-entry-data', 
+                                                            ['receiptEntryId' => $purchaseOrderItem->receiptEntry->id,
+                                                            'columnName' => 'size',
+                                                            'value' => ($purchaseOrderItem->receiptEntry->piece_quantity)], 
+                                                            key(time() . $purchaseOrderItem->receiptEntry->id . '-received_quantity'))
+                                                    </span>
+                                                @endif
                                             @else
                                                 <div class="text-center">
                                                     @php $totalSizeQuantity = 0 @endphp
@@ -209,11 +215,13 @@
                                                             </span>
                                                         </span>
                                                     @endforeach
-                                                    <span class="text-dark-75 line-height-sm d-block pt-3 pb-3">
-                                                        <span class="form-control border-0 flex-fill">
-                                                            {{ $purchaseOrderItem->receiptEntry->piece_quantity }}
+                                                    @if($purchaseOrderItem->piece_quantity > 0)
+                                                        <span class="text-dark-75 line-height-sm d-block pt-3 pb-3">
+                                                            <span class="form-control border-0 flex-fill">
+                                                                {{ $purchaseOrderItem->receiptEntry->piece_quantity }}
+                                                            </span>
                                                         </span>
-                                                    </span>
+                                                    @endif
                                                 </div>
                                             @endif
                                         </td>
@@ -236,12 +244,14 @@
                                                         </span>
                                                     </span>
                                                 @endforeach
-                                                <span class="text-dark-75 line-height-sm d-block pt-3 pb-3">
-                                                    <span class="form-control border-0 flex-fill">
-                                                        {{ ($purchaseOrderItem->piece_quantity 
-                                                            - $purchaseOrderItem->receiptEntry->piece_quantity) }}
+                                                @if($purchaseOrderItem->piece_quantity > 0)
+                                                    <span class="text-dark-75 line-height-sm d-block pt-3 pb-3">
+                                                        <span class="form-control border-0 flex-fill">
+                                                            {{ ($purchaseOrderItem->piece_quantity 
+                                                                - $purchaseOrderItem->receiptEntry->piece_quantity) }}
+                                                        </span>
                                                     </span>
-                                                </span>
+                                                @endif
                                             </div>
                                         </td>
                                         {{-- Balance --}}
@@ -263,13 +273,15 @@
                                                             key(time() . $purchaseOrderItem->receiptEntry->id . '-balance'))
                                                     </span>
                                                 @endforeach
-                                                <span class="text-dark-75 line-height-sm d-block pt-3 pb-3">
-                                                    @livewire('purchase-orders.receipt-entry-data', 
-                                                        ['receiptEntryId' => $purchaseOrderItem->receiptEntry->id,
-                                                        'columnName' => 'cost_per_unit',
-                                                        'value' =>  $purchaseOrderItem->receiptEntry->cost_per_unit], 
-                                                        key(time() . $purchaseOrderItem->receiptEntry->id . '-balance'))
-                                                </span>
+                                                @if($purchaseOrderItem->piece_quantity > 0)
+                                                    <span class="text-dark-75 line-height-sm d-block pt-3 pb-3">
+                                                        @livewire('purchase-orders.receipt-entry-data', 
+                                                            ['receiptEntryId' => $purchaseOrderItem->receiptEntry->id,
+                                                            'columnName' => 'cost_per_unit',
+                                                            'value' =>  $purchaseOrderItem->receiptEntry->cost_per_unit], 
+                                                            key(time() . $purchaseOrderItem->receiptEntry->id . '-balance'))
+                                                    </span>
+                                                @endif
                                             @else
                                                 <div class="text-center">
                                                     @php $totalSizeQuantity = 0 @endphp
@@ -283,11 +295,13 @@
                                                             </span>
                                                         </span>
                                                     @endforeach
-                                                    <span class="text-dark-75 line-height-sm d-block pt-3 pb-3">
-                                                        <span class="form-control border-0 flex-fill">
-                                                            @money($purchaseOrderItem->receiptEntry->cost_per_unit ?? 0, 'PHP')
+                                                    @if($purchaseOrderItem->piece_quantity > 0)
+                                                        <span class="text-dark-75 line-height-sm d-block pt-3 pb-3">
+                                                            <span class="form-control border-0 flex-fill">
+                                                                @money($purchaseOrderItem->receiptEntry->cost_per_unit ?? 0, 'PHP')
+                                                            </span>
                                                         </span>
-                                                    </span>
+                                                    @endif
                                                 </div>
                                             @endif
                                         </td>
@@ -305,12 +319,14 @@
                                                     </span>
                                                 </span>
                                             @endforeach
-                                            <span class="text-dark-75 line-height-sm d-block pt-3 pb-3">
-                                                <span class="form-control border-0 flex-fill">
-                                                    @money($purchaseOrderItem->receiptEntry->cost_per_unit 
-                                                        * $purchaseOrderItem->receiptEntry->piece_quantity ?? 0, 'PHP')
+                                            @if($purchaseOrderItem->piece_quantity > 0)
+                                                <span class="text-dark-75 line-height-sm d-block pt-3 pb-3">
+                                                    <span class="form-control border-0 flex-fill">
+                                                        @money($purchaseOrderItem->receiptEntry->cost_per_unit 
+                                                            * $purchaseOrderItem->receiptEntry->piece_quantity ?? 0, 'PHP')
+                                                    </span>
                                                 </span>
-                                            </span>
+                                            @endif
                                         </td>
                                         {{-- Total Cost --}}
 
