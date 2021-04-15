@@ -13,6 +13,7 @@
         </div>
     </div>
     {{-- Total Total Trucking Items --}}
+
     {{-- Total Value of Items --}}
     <div class="col-xl-3">
         <div class="card card-custom bgi-no-repeat gutter-b"
@@ -28,14 +29,15 @@
         </div>
     </div>
     {{-- Total Value of Items --}}
+
     {{-- Total Trucking Items --}}
     <div class="col-xl-3">
         <div class="card card-custom bgi-no-repeat gutter-b"
             style="background-position: right top; background-size: 30% auto; background-image: url({{ asset('metronic/media/svg/shapes/abstract-1.svg')  }})">
             <div class="card-body">
-                <span
-                    class="card-title font-weight-bolder text-dark-75 font-size-h3 mb-0 mt-0 d-block">@money($trucking->purchase_price
-                    ?? 0, 'PHP')</span>
+                <span class="card-title font-weight-bolder text-dark-75 font-size-h3 mb-0 mt-0 d-block">
+                    @money($trucking->purchase_price ?? 0, 'PHP')
+                </span>
                 <span class="font-weight-bold text-muted  font-size-sm">
                     Total Cost of Trucking
                 </span>
@@ -43,14 +45,15 @@
         </div>
     </div>
     {{-- Total Trucking Items --}}
+
     {{-- Potential Profit --}}
     <div class="col-xl-3">
         <div class="card card-custom bgi-no-repeat gutter-b"
             style="background-position: right top; background-size: 30% auto; background-image: url({{ asset('metronic/media/svg/shapes/abstract-1.svg')  }})">
             <div class="card-body">
-                <span
-                    class="card-title font-weight-bolder text-dark-75 font-size-h3 mb-0 mt-0 d-block">@money($trucking->potential_profit
-                    ?? 0, 'PHP')</span>
+                <span class="card-title font-weight-bolder text-dark-75 font-size-h3 mb-0 mt-0 d-block">
+                    @money($trucking->potential_profit ?? 0, 'PHP')
+                </span>
                 <span class="font-weight-bold text-muted  font-size-sm">
                     Potential Profit
                 </span>
@@ -154,12 +157,10 @@
 
     <div class="col-md-12">
         @include('trucking.trucking_item')
-        @include('trucking.cart')
+        {{-- @include('trucking.cart') --}}
         @include('trucking.agent')
         @include('trucking.batch_delivery')
     </div>
-
-
 </div>
 
 @push('scripts')

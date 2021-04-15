@@ -45,11 +45,20 @@
                                             </div>
                                         </td>
                                         <td>
-                                            <div class="ml-3">
-                                                <span class="line-height-sm d-block pb-2">
-                                                    {{ $truckingItem->quantity }}
-                                                </span>
-                                            </div>
+                                            @foreach($truckingItem->sizes as $size)
+                                                <div class="ml-3">
+                                                    <span class="line-height-sm d-block pb-2">
+                                                        {{ $size->quantity * $size->pivot->total }}
+                                                    </span>
+                                                </div>
+                                            @endforeach
+                                            @if($truckingItem->piece_quantity > 0)
+                                                <div class="ml-3">
+                                                    <span class="line-height-sm d-block pb-2">
+                                                        {{ $truckingItem->piece_quantity }}
+                                                    </span>
+                                                </div>
+                                            @endif
                                         </td>
                                         <td>
                                             <div class="ml-3">
