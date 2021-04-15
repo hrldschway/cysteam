@@ -287,6 +287,20 @@
             </div>
             <div class="border border-dark rounded-md mt-4" style="width: 24rem; height: 25rem;">
                 <table class="table">
+                    @php
+                        $grossAmount = 0;
+                        $totalItemPrice = 0;
+                        foreach ($cart->cartItems as $cartItem) {
+                            $itemPrice = ($cartItem->price * $cartItem->quantity);
+                            $totalPrice = ($itemPrice * 0.12) + $itemPrice;
+
+                            $grossAmount += $totalPrice;
+                            $totalItemPrice += $itemPrice;
+                        }
+
+                        $vatSale = $totalItemPrice - $cart->cartItems->sum('discount');
+                        $vatAmount = $vatSale * 0.12
+                    @endphp
                     <div class="text-center my-1">
                         <span class="font-weight-bold text-center text-lg">SI SUMMARY</span>
                     </div>
@@ -295,7 +309,7 @@
                         <td class="text-left">Gross Amount</td>
                         <td class="text-right">
                             {{-- @money(object_get($cart, 'gross_profit', 0), 'PHP') --}}
-                            @money(object_get($cart, 'total_sales', 0) + $cart->cartItems->sum('discount'), 'PHP')
+                            @money($grossAmount, 'PHP')
                         </td>
                       </tr>
 
@@ -309,14 +323,16 @@
                       <tr style="border-bottom: 2px solid #ccc">
                         <td class="text-left">Net Sales</td>
                         <td class="text-right">
-                            @money((object_get($cart, 'total_sales', 0) + $cart->cartItems->sum('discount')) - object_get($cart, 'total_discount', 0), 'PHP')
+                            {{-- @money((object_get($cart, 'total_sales', 0) + $cart->cartItems->sum('discount')) - object_get($cart, 'total_discount', 0), 'PHP') --}}
+                            @money($grossAmount - $cart->cartItems->sum('discount'), 'PHP')
                         </td>
                       </tr>
                       
                       <tr>
                         <td class="text-left">VAT Sale</td>
                         <td class="text-right">
-                            @money(object_get($cart, 'vatable_sales', 0), 'PHP')
+                            {{-- @money(object_get($cart, 'vatable_sales', 0), 'PHP') --}}
+                            @money($vatSale, 'PHP')
                         </td>
                       </tr>
 
@@ -333,14 +349,16 @@
                       <tr>
                         <td class="text-left">VAT Amount</td>
                         <td class="text-right">
-                            @money(object_get($cart, 'vat_amount', 0), 'PHP')
+                            {{-- @money(object_get($cart, 'vat_amount', 0), 'PHP') --}}
+                            @money($vatAmount, 'PHP')
                         </td>
                       </tr>
                       
                       <div>
                         <td class="text-left font-weight-bold text-lg">Total Amount</td>
                         <td class="text-right">
-                            @money(object_get($cart, 'total_sales', 0), 'PHP')
+                            {{-- @money(object_get($cart, 'total_sales', 0), 'PHP') --}}
+                            @money($vatSale + $vatAmount, 'PHP')
                         </td>
                       </div>
                     </tbody>
