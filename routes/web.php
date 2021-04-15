@@ -409,7 +409,7 @@ Route::group(['middleware' => ['auth']], function () {
         
         Route::put('sizes/{size}', [SizeController::class, 'update'])->name('update');
 
-        Route::delete('sizes/{size}', [SizeController::class, 'destroy'])->name('destroy');
+        Route::delete('sizes/{size}', [SizeController::class, 'destroy'])->middleware('can:forceDelete,size')->name('destroy');
         Route::delete('sizes/{size}/items/{item}', [SizeController::class, 'detachItem'])->name('detachItem');
     });
 
@@ -423,7 +423,7 @@ Route::group(['middleware' => ['auth']], function () {
 
         Route::put('pricings/{pricing}', [PricingController::class, 'update'])->name('update');
 
-        Route::delete('pricings/{pricing}', [PricingController::class, 'destroy'])->name('destroy');
+        Route::delete('pricings/{pricing}', [PricingController::class, 'destroy'])->middleware('can:forceDelete,pricing')->name('destroy');
     });
 
     Route::name('pricingItems.')->group(function() {
