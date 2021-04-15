@@ -24,8 +24,8 @@
 
             <div class="d-flex justify-content-between flex-col border border-dark rounded-md p-5 ml-2" style="height: 8rem; width: 50rem;">
                 <div class="d-flex">
-                    <span class="col-3 text-left text-dark">Ship to:</span>
-                    <span class="col-9 text-left ml-10">
+                    <span class="col-3 text-left text-dark text-lg">Ship to:</span>
+                    <span class="col-9 text-left ml-10 text-lg">
                         {{ object_get($cart->customer, 'company', null) }}
                         @if(env('DISTRIBUTOR_POS'))
                             {{ object_get($cart->customer, 'extension_name', null) }}
@@ -35,8 +35,8 @@
                     </span>
                 </div>
                 <div class="d-flex">
-                    <span class="col-3 text-left text-dark">Remarks:</span>
-                    <span class="col-9 text-left ml-10">Sample Remarks</span>
+                    <span class="col-3 text-left text-dark text-lg">Remarks:</span>
+                    <span class="col-9 text-left ml-10 text-lg">Sample Remarks</span>
                 </div>
             </div>
         </div>
@@ -44,8 +44,8 @@
         <div class="d-flex justify-content-around mt-4">
             <div class="d-flex flex-col justify-content-around border border-dark rounded-md p-5 mr-2" style="height: 13rem; width: 50rem;">
                 <div class="d-flex">
-                    <span class="col-3 text-dark">Sold to:</span>
-                    <span class="col-9 text-left ml-10">
+                    <span class="col-3 text-dark text-lg">Sold to:</span>
+                    <span class="col-9 text-left ml-10 text-lg">
                         {{ object_get($cart->customer, 'company', null) }}
                         @if(env('DISTRIBUTOR_POS'))
                             {{ object_get($cart->customer, 'extension_name', null) }}
@@ -55,13 +55,13 @@
                     </span>
                 </div>
                 <div class="d-flex">
-                    <span class="col-3 text-dark">TIN:</span>
-                    <span class="col-9 text-left ml-10">
+                    <span class="col-3 text-dark text-lg">TIN:</span>
+                    <span class="col-9 text-left ml-10 text-lg">
                         {{ object_get($cart->customer, 'tin', null) }}
                     </span>
                 </div>
                 <div class="d-flex">
-                    <span class="col-3 text-dark">Address:</span>
+                    <span class="col-3 text-dark text-lg">Address:</span>
                     <span class="col-9 text-left ml-10">
                         {{ object_get($cart->customer, 'street', null) }}
                         {{ object_get($cart->customer->barangay, 'name', null) }}
@@ -69,8 +69,8 @@
                     </span>
                 </div>
                 <div class="d-flex">
-                    <span class="col-3 text-dark text-nowrap">Billing Address:</span>
-                    <span class="col-9 text-left ml-10">
+                    <span class="col-3 text-dark text-nowrap text-lg">Billing Address:</span>
+                    <span class="col-9 text-left ml-10 text-lg">
                         {{ object_get($cart->customer, 'street', null) }}
                         {{ object_get($cart->customer->barangay, 'name', null) }}
                         {{ object_get($cart->customer->municipality, 'name', null) }}
@@ -78,42 +78,37 @@
                 </div>
             </div>
 
-            <div class="d-flex justify-content-between flex-col border border-dark rounded-md p-5 ml-2" style="height: 13rem; width: 50rem">
+            <div class="d-flex justify-content-between flex-col border border-dark rounded-md px-5 py-2 ml-2" style="height: 13rem; width: 50rem">
                 <div class="d-flex">
-                    <span class="col-3 text-nowrap">Contact No.:</span>
-                    <span class="col-9 text-left ml-10">
+                    <span class="col-3 text-nowrap text-lg">Contact No.:</span>
+                    <span class="col-9 text-left ml-10 text-lg">
                         {{ object_get($cart->customer, 'contact_number', null) }}
                     </span>
                 </div>
                 <div class="d-flex">
-                    <span class="col-3 text-nowrap">Delivery Sched:</span>
+                    <span class="col-3 text-nowrap text-lg">Delivery Sched:</span>
                     <span class="col-9 text-left ml-10">
                     </span>
                 </div>
                 <div class="d-flex">
-                    <span class="col-3 text-nowrap">PO No.:</span>
+                    <span class="col-3 text-nowrap text-lg">PO No.:</span>
                     <span class="col-9 text-left ml-10">
                     </span>
                 </div>
                 <div class="d-flex">
-                    <span class="col-3 text-nowrap">Delivery Date:</span>
+                    <span class="col-3 text-nowrap text-lg">Delivery Date:</span>
                     <span class="col-9 text-left ml-10">
                     </span>
                 </div>
                 <div class="d-flex">
-                    <span class="col-3 text-nowrap">Bill Terms:</span>
+                    <span class="col-3 text-nowrap text-lg">Bill Terms:</span>
                     <span class="col-9 text-left ml-10">
                     </span>
                 </div>
                 <div class="d-flex">
-                    <span class="col-3 text-nowrap">Salesman:</span>
-                    <span class="col-9 text-left ml-10">
+                    <span class="col-3 text-nowrap text-lg">Salesman:</span>
+                    <span class="col-9 text-left ml-10 text-lg">
                         {{ object_get($cart->user, 'name', null) }}
-                    </span>
-                </div>
-                <div class="d-flex">
-                    <span class="col-3 text-nowrap">Bill Collector:</span>
-                    <span class="col-9 text-left ml-10">
                     </span>
                 </div>
             </div>
@@ -143,8 +138,8 @@
                                 $totalAmount = $unitPrice * $quantity;
                             @endphp
                             <tr>
-                                <td class="text-left">{{ object_get($cartItem->item, 'item_code', null) }}</td>
-                                <td class="text-left d-flex flex-col">
+                                <td class="text-left text-xl">{{ object_get($cartItem->item, 'item_code', null) }}</td>
+                                <td class="text-left d-flex flex-col text-xl">
                                     <span>{{ object_get($cartItem->item, 'name', null) }}</span>
                                     @foreach($cartItem->inventories as $inventory)
                                         @foreach($inventory->lots as $lot)
@@ -152,21 +147,21 @@
                                         @endforeach
                                     @endforeach
                                 </td>
-                                <td class="text-left">
+                                <td class="text-left text-xl">
                                     {{ $size->name }} 
                                 </td>
-                                <td class="text-left">
+                                <td class="text-left text-xl">
                                     {{ object_get($size->pivot, 'total', 1) }}
                                 </td>
-                                <td class="text-left">
+                                <td class="text-left text-xl">
                                     @money(object_get($cartItem->item, 'price', 0), 'PHP')
                                 </td>
-                                <td class="text-left">
+                                <td class="text-left text-xl">
                                     {{-- @money($cartItem->discount ?? 0 / ($cartItem->quantity 
                                         / ($size->quantity * $size->pivot->total)), 'PHP') --}}
                                     {{ number_format(($cartItem->discount / ($cartItem->item->price * $cartItem->quantity)) * 100) }} %
                                 </td>
-                                <td class="text-right">
+                                <td class="text-right text-xl">
                                     {{-- @money(($cartItem->item->price * ($size->quantity * $size->pivot->total)), 'PHP') --}}
                                     @money($totalAmount - $cartItem->discount, 'PHP')
                                 </td>
@@ -182,30 +177,30 @@
                                 $totalAmount = $unitPrice * $quantity;
                             @endphp
                             <tr>
-                                <td class="text-left">{{ object_get($cartItem->item, 'item_code', null) }}</td>
+                                <td class="text-left text-xl">{{ object_get($cartItem->item, 'item_code', null) }}</td>
                                 <td class="text-left d-flex flex-col">
-                                    <span>{{ object_get($cartItem->item, 'name', null) }}</span>
+                                    <span class="text-xl">{{ object_get($cartItem->item, 'name', null) }}</span>
                                     @foreach($cartItem->inventories as $inventory)
                                         @foreach($inventory->lots as $lot)
                                             <span>({{ object_get($lot, 'lot_number', null) }})</span>
                                         @endforeach
                                     @endforeach
                                 </td>
-                                <td class="text-left">
+                                <td class="text-left text-xl">
                                     Pieces 
                                 </td>
-                                <td class="text-left">
+                                <td class="text-left text-xl">
                                     {{ $cartItem->quantity - $cartItem->totalSizeQuantity }}
                                 </td>
-                                <td class="text-left">
+                                <td class="text-left text-lg">
                                     @money(object_get($cartItem->item, 'price', 0), 'PHP')
                                 </td>
-                                <td class="text-left">
+                                <td class="text-left text-xl">
                                     {{-- @money($cartItem->discount ?? 0 / ($cartItem->quantity 
                                         / ($cartItem->quantity - $cartItem->totalSizeQuantity)), 'PHP') --}}
                                     {{ number_format(($cartItem->discount / ($cartItem->item->price * $cartItem->quantity)) * 100) }} %
                                 </td>
-                                <td class="text-right">
+                                <td class="text-right text-xl">
                                     {{-- @money(($cartItem->item->price * ($cartItem->quantity - $cartItem->totalSizeQuantity)), 'PHP') --}}
                                     @if (!$cartItem->sizes->isNotEmpty())
                                         @money($totalAmount - $cartItem->discount, 'PHP')
@@ -222,11 +217,15 @@
 
         <div class="d-flex justify-content-start">
             <div class="mt-4 d-flex flex-col mr-4">
-                <div class="d-flex flex-col justify-content-around border border-dark rounded-md p-3" style="width: 17rem; height: 20rem">
+
+                <div class="d-flex flex-col border border-dark rounded-md p-3" style="width: 20rem; height: 23rem">
                     <span class="text-center text-lg font-weight-bold">AUTHORIZED SIGNATURES</span>
-                    <span class="border-top border-dark text-center text-md">ENTRANCE</span>
-                    <span class="border-top border-dark text-center text-md">WAREHOUSE</span>
-                    <span class="border-top border-dark text-center text-md">DISTRIBUTION</span>
+                    <div class="d-flex flex-col">
+                        <span class="border-top border-dark text-center text-md mt-19">ENTRANCE</span>
+                        <span class="border-top border-dark text-center text-md mt-19">WAREHOUSE</span>
+                        <span class="border-top border-dark text-center text-md mt-19">DISTRIBUTION</span>
+                    </div>
+
                 </div>
                 <div class="d-flex flex-col mt-4">
                     <div class="d-flex justify-content-start">
@@ -247,10 +246,10 @@
                     </div>
                 </div>
             </div>
-            <div class="border border-dark rounded-md mt-4 p-2 text-center mr-4" style="height: 25.5rem; width: 27rem">
+            <div class="border border-dark rounded-md mt-4 p-2 text-center mr-4" style="height: 28.5rem; width: 24rem">
                 <span class="text-center w-100 text-lg font-weight-bold">TERMS & CONDITIONS</span>
                 <div class="border-bottom border-dark w-100 mt-2"></div>
-                <p class="mt-2 text-justify" style="font-size: 16px; text-align: left">
+                <p class="mt-2 text-justify" style="font-size: 12px; text-align: left">
                     It is undestood that seller (trustor) retains full legal ownership of the above goods until buyer 
                     (trustee) agrees to effect full payment at the seller's business address and to pay penalty of 5% 
                     per month on all overdue accounts in accordance with the terms of payment stated herein plus all the 
@@ -259,7 +258,7 @@
                 </p>
             </div>
             <div class="d-flex flex-col mr-4">
-                <div class="border border-dark d-flex flex-col justify-content-between rounded-md text-center mt-4 p-3 d-flex flex-col" style="width: 19rem; height: 20.5rem">
+                <div class="border border-dark d-flex flex-col justify-content-between rounded-md text-center mt-4 p-3 d-flex flex-col" style="width: 19rem; height: 23.5rem">
                     <span class="text-center w-100 text-md font-weight-bold">
                         RECEIVED THE ABOVE MERCHANDISE IN GOOD ORDER & CONDITION
                     </span>
@@ -277,7 +276,7 @@
                     <span class="text-lg">{{ $cart->reference_number }}</span>
                 </div>
             </div>
-            <div class="border border-dark rounded-md mt-4" style="width: 22rem; height: 25.5rem;">
+            <div class="border border-dark rounded-md mt-4" style="width: 22rem; height: 28.5rem;">
                 <table class="table">
                     @php
                         $grossAmount = 0;
@@ -294,61 +293,61 @@
                         $vatAmount = $vatSale * 0.12
                     @endphp
                     <div class="text-center my-1">
-                        <span class="font-weight-bold text-center text-lg">SI SUMMARY</span>
+                        <span class="font-weight-bold text-center text-xl">SI SUMMARY</span>
                     </div>
                     <tbody>
                       <tr>
-                        <td class="text-left">Gross Amount</td>
-                        <td class="text-right">
+                        <td class="text-left text-nowrap text-md">Gross Amount</td>
+                        <td class="text-right text-nowrap text-md">
                             {{-- @money(object_get($cart, 'gross_profit', 0), 'PHP') --}}
                             @money($grossAmount, 'PHP')
                         </td>
                       </tr>
 
                       <tr>
-                        <td class="text-left">Less: Discount</td>
-                        <td class="text-right">
+                        <td class="text-left text-nowrap text-md">Less: Discount</td>
+                        <td class="text-right text-nowrap text-md">
                             @money(object_get($cart, 'total_discount', 0), 'PHP')
                         </td>
                       </tr>
 
                       <tr style="border-bottom: 2px solid #ccc">
-                        <td class="text-left">Net Sales</td>
-                        <td class="text-right">
+                        <td class="text-left text-nowrap text-md">Net Sales</td>
+                        <td class="text-right text-nowrap text-md">
                             {{-- @money((object_get($cart, 'total_sales', 0) + $cart->cartItems->sum('discount')) - object_get($cart, 'total_discount', 0), 'PHP') --}}
                             @money($grossAmount - $cart->cartItems->sum('discount'), 'PHP')
                         </td>
                       </tr>
                       
                       <tr>
-                        <td class="text-left">VAT Sale</td>
-                        <td class="text-right">
+                        <td class="text-left text-nowrap text-md">VAT Sale</td>
+                        <td class="text-right text-nowrap text-md">
                             {{-- @money(object_get($cart, 'vatable_sales', 0), 'PHP') --}}
                             @money($vatSale, 'PHP')
                         </td>
                       </tr>
 
                       <tr>
-                        <td class="text-left">VAT Exempt Sale</td>
-                        <td class="text-right"></td>
+                        <td class="text-left text-nowrap text-md">VAT Exempt Sale</td>
+                        <td class="text-right text-nowrap text-md"></td>
                       </tr>
                       
                       <tr>
-                        <td class="text-left">Zero-Rated Sale</td>
-                        <td class="text-right"></td>
+                        <td class="text-left text-nowrap text-md">Zero-Rated Sale</td>
+                        <td class="text-right text-nowrap text-md"></td>
                       </tr>
 
                       <tr>
-                        <td class="text-left">VAT Amount</td>
-                        <td class="text-right">
+                        <td class="text-left text-nowrap text-md">VAT Amount</td>
+                        <td class="text-right text-nowrap text-md">
                             {{-- @money(object_get($cart, 'vat_amount', 0), 'PHP') --}}
                             @money($vatAmount, 'PHP')
                         </td>
                       </tr>
                       
                       <div>
-                        <td class="text-left font-weight-bold text-lg">Total Amount</td>
-                        <td class="text-right">
+                        <td class="text-left text-nowrap font-weight-bold text-lg text-md">Total Amount</td>
+                        <td class="text-right text-nowrap text-md">
                             {{-- @money(object_get($cart, 'total_sales', 0), 'PHP') --}}
                             @money($vatSale + $vatAmount, 'PHP')
                         </td>
