@@ -50,14 +50,16 @@
                                         </td>
                                     </tr>
 
+                                    @if($purchaseOrder->purchaseOrderItems->first()->receiptEntry->is_saved)
                                     <tr>
                                         <td style="width: 25%;">
                                             <span class="text-muted"> Invoice No</span>
                                         </td>
                                         <td>
-                                            <input wire:change="$set('messageStatus', 'The invoice number was added to purchase order.');" wire:model.debounce.1000ms="purchaseOrder.invoice_number" type="text" class="form-control">
+                                            <input wire:model.debounce.1000ms="purchaseOrder.invoice_number" type="text" class="form-control">
                                         </td>
                                     </tr>
+                                    @endif
                                 </tbody>
                             </table>
                         </div>
