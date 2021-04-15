@@ -14,45 +14,89 @@ class ReceiptEntryData extends Component
 
     public $value;
 
+    public $sizeId;
+
     public ReceiptEntry $receiptEntry;
 
     protected function rules()
     {
         return [
-            'value' => ['required', 'numeric'],
+            'value' => ['required', 'numeric', 'min:0'],
         ];
     }
 
     public function updatedValue($value)
     {
+        $value < 0 && $this->value = 0;
+
+        if($this->columnName == 'size') {
+            if($this->sizeId != 'piece') {
+                $selectedSize = $this->receiptEntry->purchaseOrderItem->sizes()->where('sizes.id', $this->sizeId)->firstOrFail();
+
+                if($value >= $selectedSize->pivot->total) {
+                    $this->value = $selectedSize->pivot->total;
+                }
+            } else {
+                if($value >= $this->receiptEntry->purchaseOrderItem->piece_quantity) {
+                    $this->value = $this->receiptEntry->purchaseOrderItem->piece_quantity;
+                }
+            }
+        }
+
         $this->validate();
 
-        $this->receiptEntry->{$this->columnName} = $value;
+        if($this->columnName == 'size') {
+            if($this->sizeId != 'piece') {
+                $selectedSize = $this->receiptEntry->sizes()->where('sizes.id', $this->sizeId)->first();
 
-        if($this->columnName == 'received_quantity') {
-            if($value > $this->purchaseOrderItem->quantity) {
-                $value = $this->purchaseOrderItem->quantity;
-                $this->receiptEntry->received_quantity = $value;
+                if($selectedSize->pivot->total > $this->value) {
+                    $this->receiptEntry->received_quantity -= $selectedSize->quantity 
+                        * ($selectedSize->pivot->total - $this->value);
+                } elseif($selectedSize->pivot->total < $this->value) {
+                    $this->receiptEntry->received_quantity += $selectedSize->quantity 
+                        * ($this->value - $selectedSize->pivot->total);
+                }
+                $this->receiptEntry->save();
+                $selectedSize->pivot->total = $this->value;
+                $selectedSize->pivot->save();
+            } else {
+                $totalSizeQuantity = 0;
+                foreach($this->receiptEntry->sizes as $size) {
+                    $totalSizeQuantity += ($size->quantity * object_get($size->pivot, 'total', 1));
+                }
+                $totalSizeQuantity += $this->value;
+                $this->receiptEntry->received_quantity = $totalSizeQuantity;
+                $this->receiptEntry->save();
             }
-            $this->receiptEntry->balance = ($this->purchaseOrderItem->quantity - $value);
-            $this->receiptEntry->cost_per_unit = $this->purchaseOrderItem->discounted_price;
-            $this->receiptEntry->total_cost = ($value * $this->receiptEntry->cost_per_unit);
-        }
+        } else {
+            $this->receiptEntry->{$this->columnName} = $value;
 
-        if($this->columnName == 'cost_per_unit') {
-            $this->receiptEntry->total_cost = ($this->receiptEntry->received_quantity * $value);
-        }
+            if($this->columnName == 'received_quantity') {
+                if($value > $this->purchaseOrderItem->quantity) {
+                    $value = $this->purchaseOrderItem->quantity;
+                    $this->receiptEntry->received_quantity = $value;
+                }
+                $this->receiptEntry->balance = ($this->purchaseOrderItem->quantity - $value);
+                $this->receiptEntry->cost_per_unit = $this->purchaseOrderItem->discounted_price;
+                $this->receiptEntry->total_cost = ($value * $this->receiptEntry->cost_per_unit);
+            }
+            
+            if($this->columnName == 'cost_per_unit') {
+                $this->receiptEntry->total_cost = ($this->receiptEntry->received_quantity * $value);
+            }
 
-        $this->receiptEntry->save();
+            $this->receiptEntry->save();
+        }
 
         return redirect()->route('receiptEntries.receiptEntry', $this->purchaseOrderItem->purchaseOrder->id);
     }
 
-    public function mount($receiptEntryId, $columnName, $value)
+    public function mount($receiptEntryId, $columnName, $value, $sizeId = 'piece')
     {
         $this->receiptEntry = ReceiptEntry::find($receiptEntryId);
         $this->columnName = $columnName;
         $this->value = $value;
+        $this->sizeId = $sizeId;
         $this->purchaseOrderItem = $this->receiptEntry->purchaseOrderItem;
     }
 
