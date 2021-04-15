@@ -24,6 +24,8 @@ class ReceiptEntry extends Component
     
     public $receiptEntries;
 
+    public $messageStatus;
+
     protected function rules()
     {
         return [
@@ -34,7 +36,10 @@ class ReceiptEntry extends Component
     public function updatedPurchaseOrderInvoiceNumber($value)
     {
         $this->purchaseOrder->save();
-        session()->flash('status', 'The invoice number was added to purchase order.');
+        $this->messageStatus = 'The invoice number was added to purchase order.';
+        if(empty($value)) {
+            $this->messageStatus = 'The invoice number was removed to purchase order.';
+        }
         $refresh;
     }
 
@@ -43,9 +48,7 @@ class ReceiptEntry extends Component
         $receiptEntry = ReceiptEntryModel::find($receiptEntryId);
         $receiptEntry->is_saved = 1;
         $receiptEntry->save();
-
-        session()->flash('status', 'The receipt entry was saved.');
-
+        $this->messageStatus = 'The receipt entry was saved.';
         $refresh;
     }
 
