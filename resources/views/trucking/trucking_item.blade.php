@@ -23,9 +23,10 @@
                         <table class="table table-responsive-md table-separate table-head-custom table-checkable dataTable no-footer dtr-inline">
                             <thead>
                                 <tr>
-                                    <th>Item</th>
-                                    <th>Quantity</th>
-                                    <th>Price</th>
+                                    <th width="40%">Item</th>
+                                    <th class="text-center">Quantity</th>
+                                    <th class="text-center">Unit Of Measurement</th>
+                                    <th class="text-center">Total Price</th>
                                     <th></th>
                                 </tr>
                             </thead>
@@ -35,36 +36,69 @@
                                         <td>
                                             <div class="d-flex align-items-center">
                                                 <div class="symbol symbol-50 symbol-light-success">
-                                                    <div class="symbol-label font-size-h5">{{ strToUpper(substr($truckingItem->item->name, 0, 3)) }}</div>
+                                                    <div class="symbol-label font-size-h5">
+                                                        {{ strToUpper(substr($truckingItem->item->name, 0, 3)) }}
+                                                    </div>
                                                 </div>
                                                 <div class="ml-3">
-                                                    <span class="text-dark-75 line-height-sm d-block pb-2">
+                                                    <a href="{{ route('items.show', $truckingItem->item->id) }}">
                                                         {{ $truckingItem->item->name }}
-                                                    </span>
+                                                    </a>
                                                 </div>
                                             </div>
                                         </td>
                                         <td>
-                                            @foreach($truckingItem->sizes as $size)
-                                                <div class="ml-3">
-                                                    <span class="line-height-sm d-block pb-2">
-                                                        {{ $size->quantity * $size->pivot->total }}
+                                            <div class="text-center">
+                                                @foreach($truckingItem->sizes as $size)
+                                                    <span class="form-control border-0">
+                                                        {{ $size->pivot->total }}
                                                     </span>
-                                                </div>
-                                            @endforeach
-                                            @if($truckingItem->piece_quantity > 0)
-                                                <div class="ml-3">
-                                                    <span class="line-height-sm d-block pb-2">
+                                                @endforeach
+                                                @if($truckingItem->piece_quantity > 0)
+                                                    <span class="form-control border-0">
                                                         {{ $truckingItem->piece_quantity }}
                                                     </span>
-                                                </div>
-                                            @endif
+                                                @endif
+                                            </div>
                                         </td>
+
                                         <td>
-                                            <div class="ml-3">
-                                                <span class="line-height-sm d-block pb-2">
-                                                    @money($truckingItem->price ?? 0, 'PHP')
-                                                </span>
+                                            <div class="text-center">
+                                                @foreach($truckingItem->sizes as $size)
+                                                    <span class="form-control border-0">
+                                                        @if($size->pivot->total > 1)
+                                                            {{ Str::plural($size->name) }}
+                                                        @else
+                                                            {{ $size->name }}
+                                                        @endif
+                                                    </span>
+                                                @endforeach
+                                                @if($truckingItem->piece_quantity > 0)
+                                                    <span class="form-control border-0">
+                                                        @if($truckingItem->piece_quantity > 1)
+                                                            {{ Str::plural('Piece') }}
+                                                        @else
+                                                            Piece
+                                                        @endif
+                                                    </span>
+                                                @endif
+                                            </div>
+                                        </td>
+
+                                        <td>
+                                            <div class="text-center">
+                                                @foreach($truckingItem->sizes as $size)
+                                                    <span class="form-control border-0">
+                                                        @money(($truckingItem->price / $truckingItem->quantity)  
+                                                            * ($size->total_quantity) ?? 0, 'PHP')
+                                                    </span>
+                                                @endforeach
+                                                @if($truckingItem->piece_quantity > 0)
+                                                    <span class="form-control border-0">
+                                                        @money(($truckingItem->price / $truckingItem->quantity) 
+                                                            * $truckingItem->piece_quantity ?? 0, 'PHP')
+                                                    </span>
+                                                @endif
                                             </div>
                                         </td>
                                         @if ($trucking->is_closed != 1)
