@@ -138,8 +138,8 @@
                                 $totalAmount = $unitPrice * $quantity;
                             @endphp
                             <tr>
-                                <td class="text-left text-xl">{{ object_get($cartItem->item, 'item_code', null) }}</td>
-                                <td class="text-left d-flex flex-col text-xl">
+                                <td class="text-left text-xl p-0">{{ object_get($cartItem->item, 'item_code', null) }}</td>
+                                <td class="text-left d-flex flex-col text-xl p-0">
                                     <span>{{ object_get($cartItem->item, 'name', null) }}</span>
                                     @foreach($cartItem->inventories as $inventory)
                                         @foreach($inventory->lots as $lot)
@@ -147,21 +147,21 @@
                                         @endforeach
                                     @endforeach
                                 </td>
-                                <td class="text-left text-xl">
+                                <td class="text-left text-xl p-0">
                                     {{ $size->name }} 
                                 </td>
-                                <td class="text-left text-xl">
+                                <td class="text-left text-xl p-0">
                                     {{ object_get($size->pivot, 'total', 1) }}
                                 </td>
-                                <td class="text-left text-xl">
+                                <td class="text-left text-xl p-0">
                                     @money(object_get($cartItem->item, 'price', 0), 'PHP')
                                 </td>
-                                <td class="text-left text-xl">
+                                <td class="text-left text-xl p-0">
                                     {{-- @money($cartItem->discount ?? 0 / ($cartItem->quantity 
                                         / ($size->quantity * $size->pivot->total)), 'PHP') --}}
                                     {{ number_format(($cartItem->discount / ($cartItem->item->price * $cartItem->quantity)) * 100) }} %
                                 </td>
-                                <td class="text-right text-xl">
+                                <td class="text-right text-xl p-0">
                                     {{-- @money(($cartItem->item->price * ($size->quantity * $size->pivot->total)), 'PHP') --}}
                                     @money($totalAmount - $cartItem->discount, 'PHP')
                                 </td>
@@ -177,8 +177,8 @@
                                 $totalAmount = $unitPrice * $quantity;
                             @endphp
                             <tr>
-                                <td class="text-left text-xl">{{ object_get($cartItem->item, 'item_code', null) }}</td>
-                                <td class="text-left d-flex flex-col">
+                                <td class="text-left text-xl p-0">{{ object_get($cartItem->item, 'item_code', null) }}</td>
+                                <td class="text-left d-flex flex-col p-0">
                                     <span class="text-xl">{{ object_get($cartItem->item, 'name', null) }}</span>
                                     @foreach($cartItem->inventories as $inventory)
                                         @foreach($inventory->lots as $lot)
@@ -186,21 +186,21 @@
                                         @endforeach
                                     @endforeach
                                 </td>
-                                <td class="text-left text-xl">
+                                <td class="text-left text-xl p-0">
                                     Pieces 
                                 </td>
-                                <td class="text-left text-xl">
+                                <td class="text-left text-xl p-0">
                                     {{ $cartItem->quantity - $cartItem->totalSizeQuantity }}
                                 </td>
-                                <td class="text-left text-lg">
+                                <td class="text-left text-xl p-0">
                                     @money(object_get($cartItem->item, 'price', 0), 'PHP')
                                 </td>
-                                <td class="text-left text-xl">
+                                <td class="text-left text-xl p-0">
                                     {{-- @money($cartItem->discount ?? 0 / ($cartItem->quantity 
                                         / ($cartItem->quantity - $cartItem->totalSizeQuantity)), 'PHP') --}}
                                     {{ number_format(($cartItem->discount / ($cartItem->item->price * $cartItem->quantity)) * 100) }} %
                                 </td>
-                                <td class="text-right text-xl">
+                                <td class="text-right text-xl p-0">
                                     {{-- @money(($cartItem->item->price * ($cartItem->quantity - $cartItem->totalSizeQuantity)), 'PHP') --}}
                                     @if (!$cartItem->sizes->isNotEmpty())
                                         @money($totalAmount - $cartItem->discount, 'PHP')
