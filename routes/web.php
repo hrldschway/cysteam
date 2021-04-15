@@ -301,6 +301,7 @@ Route::group(['middleware' => ['auth']], function () {
         Route::get('collections/dues', [CollectionController::class, 'dues'])->name('dues');
         Route::get('collections/dues/overdue', [CollectionController::class, 'overdue'])->name('overdue');
         Route::get('collections/{collection}/payments', [CollectionController::class, 'payments'])->name('payments');
+        Route::get('collections/customers/{customer}/cart/{cart}/charge-invoice-detail', [CollectionController::class, 'chargeInvoiceDetail'])->name('chargeInvoiceDetail');
     });
 
     /**

@@ -125,8 +125,12 @@ class CartController extends Controller
         }
     
         $this->computeSales($request, $cart);
-
-        return response()->json(['status' => 'success', 'message' => 'success', 'cartId' => $cart->id]);
+        
+        if ($cart->payment_type == CartPaymentType::CREDIT()) {
+            return response()->json(['status' => 'credited', 'message' => 'Credited', 'customerId' => $cart->customer_id]);
+        } else {
+            return response()->json(['status' => 'success', 'message' => 'success', 'cartId' => $cart->id]);
+        }
     }
 
     /**
