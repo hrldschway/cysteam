@@ -61,6 +61,11 @@ class TruckingItem extends Model
         return $this->belongsToMany(Inventory::class)->withPivot('inventory_id', 'quantity')->withTimestamps();
     }
     
+    public function generalInventory()
+    {
+        return $this->morphOne(GeneralInventory::class, 'source');
+    }
+    
     public function sizes()
     {
         return $this->belongsToMany(Size::class)->withPivot('total')->withTimestamps();
