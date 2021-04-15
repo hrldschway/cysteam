@@ -14,7 +14,7 @@
 
             {{-- <div class="d-flex flex-col align-items-end"> --}}
                 <div class="">
-                    <span class="text-left font-weight-bold" style="font-size: 1.6rem">SI No.: 000-<span class="text-danger">000896278</span></span><br/>
+                    <span class="text-left font-weight-bold" style="font-size: 1.6rem">SI No.: <span class="text-danger">{{ $cart->si_number }}</span></span><br/>
                     <span class="text-left" style="font-size: 1.6rem">SI Date: {{ Carbon\Carbon::parse($cart->created_at)->format('F j, Y') }}</span>
                 </div>
             {{-- </div> --}}
