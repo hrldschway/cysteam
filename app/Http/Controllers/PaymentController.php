@@ -48,7 +48,7 @@ class PaymentController extends Controller
         $debt->collect_type = get_class($payment);
         
         if ($collection->collect_type == "App\Models\Cart") {
-            
+            $cart = Cart::find($collection->collect_id);
             $balance = $collection->collect->total_sales - $collection->payments->sum('amount');
 
             if ($payment->amount > $balance) {
@@ -59,6 +59,9 @@ class PaymentController extends Controller
 
                 $collection->is_paid = 1;
                 $collection->save();
+
+                $cart->is_paid = 1;
+                $cart->save();
             }
 
             if ($payment->amount == $balance) {
@@ -67,6 +70,9 @@ class PaymentController extends Controller
 
                 $collection->is_paid = 1;
                 $collection->save();
+                
+                $cart->is_paid = 1;
+                $cart->save();
             }
 
         } elseif ($collection->collect_type == "App\Models\Debt") {

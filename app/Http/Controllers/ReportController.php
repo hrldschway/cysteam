@@ -27,7 +27,7 @@ class ReportController extends Controller
     {
         $filter = $request->filter;
 
-        $totalCarts = Cart::whereState(CartState::COMPLETED)->where('payment_type', '!=', 'Credit')->whereHas('user')->filterByDate($filter)->get();
+        $totalCarts = Cart::whereState(CartState::COMPLETED)->where('is_paid', '==', 1)->whereHas('user')->filterByDate($filter)->get();
 
         $totalCartsCount = $totalCarts->count();
 
@@ -37,7 +37,7 @@ class ReportController extends Controller
 
         $totalSales = $totalCarts->sum('total_sales');
 
-        $carts = Cart::whereState(CartState::COMPLETED)->where('payment_type', '!=', 'Credit')->where(function ($query) use ($request) {
+        $carts = Cart::whereState(CartState::COMPLETED)->where('is_paid', '!=', 0)->where(function ($query) use ($request) {
             $query->where('reference_number', 'LIKE', '%' . $request->searchQuery . '%')
                 ->orWhereHas('user', function ($query) use ($request) {
                     $query->where('name', 'LIKE', '%' . $request->searchQuery . "%");
@@ -138,7 +138,7 @@ class ReportController extends Controller
         $filter = $request->filter;
 
         $totalCartItems = CartItem::whereHas('item')->whereHas('cart', function ($query) {
-            $query->where('payment_type', '!=', 'Credit');
+            $query->where('is_paid', '!=', 0);
         })->filterByDate($filter)->get();
 
         $totalItemCount = $totalCartItems->unique('item_id')->count();
@@ -150,7 +150,7 @@ class ReportController extends Controller
         $totalGrossProfit = $totalCartItems->sum('gross_profit');
 
         $items = CartItem::whereHas('cart', function ($query) {
-            $query->where('payment_type', '!=', 'Credit');
+            $query->where('is_paid', '!=', 0);
         })->where(function ($query) use ($request) {
                 $query->where('quantity', $request->searchQuery)
                     ->orWhereHas('cart', function ($query) use ($request) {
@@ -296,7 +296,7 @@ class ReportController extends Controller
         $filter = $request->filter;
 
         $cartItems = CartItem::whereHas('cart', function ($query) {
-            $query->where('payment_type', '!=', 'Credit');
+            $query->where('is_paid', '!=', 0);
         })->filterByDate($filter)->get();
 
         $totalDiscount = $cartItems->sum('discount');
@@ -311,7 +311,7 @@ class ReportController extends Controller
                         })->orWhereHas('user', function ($query) use ($request) {
                             $query->where('name', 'LIKE', '%' . $request->searchQuery . '%');
                         });
-                })->where('payment_type', '!=', 'Credit')->filterByDate($filter)->paginate(15);
+                })->where('is_paid', '!=', 0)->filterByDate($filter)->paginate(15);
 
         $totalCustomer = $carts->unique('customer_id')->count();
 
@@ -327,7 +327,7 @@ class ReportController extends Controller
     {
         $filter = $request->filter;
 
-        $totalCarts = Cart::where('state', CartState::COMPLETED)->where('payment_type', '!=', 'Credit')->filterByDate($filter)->get();
+        $totalCarts = Cart::where('state', CartState::COMPLETED)->where('is_paid', '!=', 0)->filterByDate($filter)->get();
 
         $totalCustomers = $totalCarts->unique('customer_id')->count();
 
@@ -345,7 +345,7 @@ class ReportController extends Controller
                     ->orWhereHas('customer', function ($query) use ($request) {
                         $query->where('company', 'LIKE', '%' . $request->searchQuery . '%');
                     });
-            })->where('payment_type', '!=', 'Credit')->filterByDate($filter)->orderByDesc('id')->paginate(15);
+            })->where('is_paid', '!=', 0)->filterByDate($filter)->orderByDesc('id')->paginate(15);
 
         $carts->appends(['filter' => $request->filter, 
                         'start' => $request->start,
