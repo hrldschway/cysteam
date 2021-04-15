@@ -39,12 +39,10 @@
                                 @endif
                         </div>
                     </div>
-                    @if ($cart->si_number)
-                        <div class="d-flex flex-column flex-root mt-2">
-                            <span class="font-weight-bolder mb-2">SALES INVOICE NO.</span>
-                            <span class="opacity-70">{{ $cart->si_number }}</span>
-                        </div>
-                    @endif
+                    <div class="d-flex flex-column flex-root mt-2">
+                        <span class="font-weight-bolder mb-2">SALES INVOICE NO.</span>
+                        <span class="opacity-70">{{ $cart->si_number }}</span>
+                    </div>
                 </div>
             </div>
             <!-- end: Invoice header-->
