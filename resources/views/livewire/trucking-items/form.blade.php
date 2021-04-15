@@ -32,9 +32,7 @@
                                     <option value=""></option>
                                     @foreach($items as $item)
                                         <option value="{{ $item->id }}"
-                                            @if((isset($truckingItem) && $truckingItem->item_id == $item->id) 
-                                                    || (request('itemId') && request('itemId') == $item->id)
-                                                    || (session('itemId') && session('itemId') == $item->id))
+                                            @if($truckingItemId == $item->id)
                                                     selected="selected" 
                                             @endif>
                                                 {{ $item->name }}
@@ -70,6 +68,12 @@
 
                     {{-- Selected Sizes --}}
                     <div class="offset-md-1 col-md-9">
+                        @if($selectedSizeMessage)
+                            <div class="alert alert-danger alert-styled-left alert-dismissible">
+                                <button type="button" class="close" data-dismiss="alert"><span>&times;</span></button>
+                                {{ $selectedSizeMessage }}
+                            </div>
+                        @endif
                         <div class="table-responsive">
                             <table class="table">
                                 <thead>
@@ -176,6 +180,7 @@
                         <div class="col-md-6">
                             <input wire:model="totalQuantity" class="form-control text-right 
                                 @error('totalQuantity') is-invalid @enderror" name="quantity" readonly>
+                            <span class="form-text">Allowed max total quantity: {{ $allowedTotalQuantity }}</span>
 
                             @error('totalQuantity')
                                 <span class="invalid-feedback mr-2" role="alert">
