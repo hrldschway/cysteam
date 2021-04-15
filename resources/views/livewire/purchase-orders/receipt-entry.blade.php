@@ -1,28 +1,13 @@
 <div class="row">
     <div class="col-md-12">
-        <div>
-            <!-- Display the status session message. -->
-            @if(session()->has('status'))
-                <!-- Status alert -->
-                <div class="alert alert-success alert-styled-left alert-dismissible">
-                    <button type="button" class="close" data-dismiss="alert"><span>&times;</span></button>
-                    {{ session()->get('status') }}
-                </div>
-                <!-- Status alert -->
-            @endif
-            <!-- Display the status session message. -->
-            
-            <!-- Display the error status message. -->
-            @if(session()->has('error'))
-                <!-- Error alert -->
-                <div class="alert alert-danger alert-styled-left alert-dismissible">
-                    <button type="button" class="close" data-dismiss="alert"><span>&times;</span></button>
-                    {{ session()->get('error') }}
-                </div>
-                <!-- Error alert -->
-            @endif
-            <!-- Display the error status message. -->
-        </div>
+        @if($messageStatus)
+            <!-- Status alert -->
+            <div class="alert alert-success alert-styled-left alert-dismissible">
+                <button type="button" class="close" data-dismiss="alert"><span>&times;</span></button>
+                {{ $messageStatus }}
+            </div>
+            <!-- Status alert -->
+        @endif
 
         <div class="card card-custom mb-10">
             <div class="card-header flex-wrap">
@@ -70,7 +55,7 @@
                                             <span class="text-muted"> Invoice No</span>
                                         </td>
                                         <td>
-                                            <input wire:model.debounce.1000ms="purchaseOrder.invoice_number" type="text" class="form-control">
+                                            <input wire:change="$set('messageStatus', 'The invoice number was added to purchase order.');" wire:model.debounce.1000ms="purchaseOrder.invoice_number" type="text" class="form-control">
                                         </td>
                                     </tr>
                                 </tbody>
@@ -212,52 +197,50 @@
                                                         key(time() . $purchaseOrderItem->receiptEntry->id . '-received_quantity'))
                                                 </span>
                                             @else
-                                                @php $totalSizeQuantity = 0 @endphp
-                                                @foreach($purchaseOrderItem->sizes as $size)
-                                                    @php $totalSizeQuantity += ($size->quantity * $size->pivot->total) @endphp
+                                                <div class="text-center">
+                                                    @php $totalSizeQuantity = 0 @endphp
+                                                    @foreach($purchaseOrderItem->sizes as $size)
+                                                        @php $totalSizeQuantity += ($size->quantity * $size->pivot->total) @endphp
+                                                        <span class="text-dark-75 line-height-sm d-block pt-3 pb-3">
+                                                            <span class="form-control border-0 flex-fill">
+                                                                {{ object_get($size->pivot, 'total', 0) }}
+                                                            </span>
+                                                        </span>
+                                                    @endforeach
                                                     <span class="text-dark-75 line-height-sm d-block pt-3 pb-3">
                                                         <span class="form-control border-0 flex-fill">
-                                                            {{ object_get($size->pivot, 'total', 0) }}
+                                                            {{ $purchaseOrderItem->receiptEntry->piece_quantity }}
                                                         </span>
                                                     </span>
-                                                @endforeach
-                                                <span class="text-dark-75 line-height-sm d-block pt-3 pb-3">
-                                                    <span class="form-control border-0 flex-fill">
-                                                        {{ $purchaseOrderItem->receiptEntry->balance }}
-                                                    </span>
-                                                </span>
+                                                </div>
                                             @endif
                                         </td>
                                         {{-- Received Quantity --}}
                                         
                                         {{-- Balance --}}
                                         <td class="align-middle">
-                                            @php $totalSizeQuantity = 0 @endphp
-                                            @foreach($purchaseOrderItem->sizes as $size)
-                                                @php $totalSizeQuantity += ($size->quantity * $size->pivot->total) @endphp
+                                            <div class="text-center">
+                                                @php $totalSizeQuantity = 0 @endphp
+                                                @foreach($purchaseOrderItem->sizes as $size)
+                                                    @php $totalSizeQuantity += ($size->quantity * $size->pivot->total) @endphp
+                                                    <span class="text-dark-75 line-height-sm d-block pt-3 pb-3">
+                                                        <span class="form-control border-0 flex-fill">
+                                                            {{ 
+                                                                (object_get($purchaseOrderItem->sizes()->where('sizes.id', 
+                                                                    $size->id)->first()->pivot, 'total', 1) - 
+                                                                    object_get($purchaseOrderItem->receiptEntry->sizes()
+                                                                    ->where('sizes.id', $size->id)->first()->pivot, 'total', 0))
+                                                            }}
+                                                        </span>
+                                                    </span>
+                                                @endforeach
                                                 <span class="text-dark-75 line-height-sm d-block pt-3 pb-3">
-                                                    @livewire('purchase-orders.receipt-entry-data', 
-                                                        ['receiptEntryId' => $purchaseOrderItem->receiptEntry->id,
-                                                        'columnName' => 'balance',
-                                                        'sizeId' => $size->id,
-                                                        'value' => (
-                                                                object_get($purchaseOrderItem->sizes()->where('sizes.id', 
-                                                                $size->id)->first()->pivot, 'total', 1) - 
-                                                                object_get($purchaseOrderItem->receiptEntry->sizes()
-                                                                ->where('sizes.id', $size->id)->first()->pivot, 'total', 0)
-                                                            )], 
-                                                        key(time() . $purchaseOrderItem->receiptEntry->id . '-balance'))
+                                                    <span class="form-control border-0 flex-fill">
+                                                        {{ ($purchaseOrderItem->piece_quantity 
+                                                            - $purchaseOrderItem->receiptEntry->piece_quantity) }}
+                                                    </span>
                                                 </span>
-                                            @endforeach
-                                            <span class="text-dark-75 line-height-sm d-block pt-3 pb-3">
-                                                @livewire('purchase-orders.receipt-entry-data', 
-                                                    ['receiptEntryId' => $purchaseOrderItem->receiptEntry->id,
-                                                    'columnName' => 'balance',
-                                                    'sizeId' => $size->id,
-                                                    'value' => ($purchaseOrderItem->piece_quantity 
-                                                        - $purchaseOrderItem->receiptEntry->piece_quantity)], 
-                                                    key(time() . $purchaseOrderItem->receiptEntry->id . '-balance'))
-                                            </span>
+                                            </div>
                                         </td>
                                         {{-- Balance --}}
 
@@ -291,15 +274,15 @@
                                                     @php $totalSizeQuantity += ($size->quantity * $size->pivot->total) @endphp
                                                     <span class="text-dark-75 line-height-sm d-block pt-3 pb-3">
                                                         <span class="form-control border-0 flex-fill">
-                                                            {{ ($purchaseOrderItem->receiptEntry->cost_per_unit *
-                                                                    object_get($purchaseOrderItem->sizes()->where('sizes.id', 
-                                                                    $size->id)->first(), 'quantity', 1)) }}
+                                                            @money(($purchaseOrderItem->receiptEntry->cost_per_unit *
+                                                            object_get($purchaseOrderItem->sizes()->where('sizes.id', 
+                                                            $size->id)->first(), 'quantity', 1)) ?? 0, 'PHP')
                                                         </span>
                                                     </span>
                                                 @endforeach
                                                 <span class="text-dark-75 line-height-sm d-block pt-3 pb-3">
                                                     <span class="form-control border-0 flex-fill">
-                                                        {{ $purchaseOrderItem->receiptEntry->cost_per_unit }}
+                                                        @money($purchaseOrderItem->receiptEntry->cost_per_unit ?? 0, 'PHP')
                                                     </span>
                                                 </span>
                                             @endif
