@@ -35,6 +35,7 @@ class ReceiptEntry extends Component
 
     public function updatedPurchaseOrderInvoiceNumber($value)
     {
+        $this->purchaseOrder->invoice_number = $value;
         $this->purchaseOrder->save();
         $this->messageStatus = 'The invoice number was added to purchase order.';
         if(empty($value)) {
