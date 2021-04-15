@@ -35,6 +35,7 @@
                                 <th>Item</th>
                                 <th>In Stock</th>
                                 <th>Cost</th>
+                                <th>Selling Price</th>
                                 <th>Inventory Value</th>
                                 <th>Retail Value</th>
                                 <th>Potential Profit</th>
@@ -72,6 +73,14 @@
                                         <div class="ml-3">
                                             <span class="text-dark-75 font-weight-bold line-height-sm d-block pb-2">
                                                 @money($item->purchase_price, 'PHP')
+                                            </span>
+                                        </div>
+                                    </td>
+
+                                    <td>
+                                        <div class="ml-3">
+                                            <span class="text-dark-75 font-weight-bold line-height-sm d-block pb-2">
+                                                @money(($item->price + ($item->price * 0.12)), 'PHP')
                                             </span>
                                         </div>
                                     </td>
