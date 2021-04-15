@@ -27,7 +27,7 @@ class ReportController extends Controller
     {
         $filter = $request->filter;
 
-        $totalCarts = Cart::whereState(CartState::COMPLETED)->whereHas('user')->filterByDate($filter)->get();
+        $totalCarts = Cart::whereState(CartState::COMPLETED)->where('payment_type', '!=', 'Credit')->whereHas('user')->filterByDate($filter)->get();
 
         $totalCartsCount = $totalCarts->count();
 
@@ -37,7 +37,7 @@ class ReportController extends Controller
 
         $totalSales = $totalCarts->sum('total_sales');
 
-        $carts = Cart::whereState(CartState::COMPLETED)->where(function ($query) use ($request) {
+        $carts = Cart::whereState(CartState::COMPLETED)->where('payment_type', '!=', 'Credit')->where(function ($query) use ($request) {
             $query->where('reference_number', 'LIKE', '%' . $request->searchQuery . '%')
                 ->orWhereHas('user', function ($query) use ($request) {
                     $query->where('name', 'LIKE', '%' . $request->searchQuery . "%");
