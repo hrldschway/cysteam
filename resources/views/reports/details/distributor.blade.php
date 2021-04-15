@@ -19,7 +19,7 @@
         <div class="d-flex justify-content-around mt-5">
             <div class="border border-dark rounded-md p-5 mr-2" style="height: 8rem; width: 50rem;">
                 <span class="font-weight-bold text-xl">OFFICE ADDRESS:</span>
-                <p>{{ env('COMPANY_ADDRESS') }}</p>
+                <p class="text-lg">{{ env('COMPANY_ADDRESS') }}</p>
             </div>
 
             <div class="d-flex justify-content-between flex-col border border-dark rounded-md p-5 ml-2" style="height: 8rem; width: 50rem;">
@@ -118,13 +118,13 @@
             <table class="table">
                 <thead>
                   <tr>
-                    <th class="text-left">Item Code</th>
-                    <th class="text-left">Product Description</th>
-                    <th class="text-left">UOM</th>
-                    <th class="text-centerleft">Quantity</th>
-                    <th class="text-left">Unit Price</th>
-                    <th class="text-left">Discount</th>
-                    <th class="text-right">Amount</th>
+                    <th class="text-left text-nowrap">Item Code</th>
+                    <th class="text-left text-nowrap">Product Description</th>
+                    <th class="text-left text-nowrap">UOM</th>
+                    <th class="text-left text-nowrap">Quantity</th>
+                    <th class="text-left text-nowrap">Unit Price</th>
+                    <th class="text-left text-nowrap">Discount</th>
+                    <th class="text-right text-nowrap">Amount</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -356,7 +356,7 @@
                 </table>
             </div>
         </div>
-        <div class="text-center mt-20">
+        <div class="text-center my-20">
             <span class="text-lg text-dark">
                 "THIS SALES INVOICE SHALL BE VALID FOR FIVE (5) YEARS FROM THE DATE OF ATP"
             </span>
