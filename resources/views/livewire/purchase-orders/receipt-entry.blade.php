@@ -269,22 +269,24 @@
                                                         key(time() . $purchaseOrderItem->receiptEntry->id . '-balance'))
                                                 </span>
                                             @else
-                                                @php $totalSizeQuantity = 0 @endphp
-                                                @foreach($purchaseOrderItem->sizes as $size)
-                                                    @php $totalSizeQuantity += ($size->quantity * $size->pivot->total) @endphp
+                                                <div class="text-center">
+                                                    @php $totalSizeQuantity = 0 @endphp
+                                                    @foreach($purchaseOrderItem->sizes as $size)
+                                                        @php $totalSizeQuantity += ($size->quantity * $size->pivot->total) @endphp
+                                                        <span class="text-dark-75 line-height-sm d-block pt-3 pb-3">
+                                                            <span class="form-control border-0 flex-fill">
+                                                                @money(($purchaseOrderItem->receiptEntry->cost_per_unit *
+                                                                object_get($purchaseOrderItem->sizes()->where('sizes.id', 
+                                                                $size->id)->first(), 'quantity', 1)) ?? 0, 'PHP')
+                                                            </span>
+                                                        </span>
+                                                    @endforeach
                                                     <span class="text-dark-75 line-height-sm d-block pt-3 pb-3">
                                                         <span class="form-control border-0 flex-fill">
-                                                            @money(($purchaseOrderItem->receiptEntry->cost_per_unit *
-                                                            object_get($purchaseOrderItem->sizes()->where('sizes.id', 
-                                                            $size->id)->first(), 'quantity', 1)) ?? 0, 'PHP')
+                                                            @money($purchaseOrderItem->receiptEntry->cost_per_unit ?? 0, 'PHP')
                                                         </span>
                                                     </span>
-                                                @endforeach
-                                                <span class="text-dark-75 line-height-sm d-block pt-3 pb-3">
-                                                    <span class="form-control border-0 flex-fill">
-                                                        @money($purchaseOrderItem->receiptEntry->cost_per_unit ?? 0, 'PHP')
-                                                    </span>
-                                                </span>
+                                                </div>
                                             @endif
                                         </td>
                                         {{-- Cost Per Unit --}}
