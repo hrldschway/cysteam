@@ -30,26 +30,64 @@ class Form extends Component
 
     public $totalQuantity;
 
+    public $allowedTotalQuantity = 0;
+
+    public $selectedSizeMessage;
+
     public function rules()
     {
         return [
             'selectedSizes.*.total' => ['nullable', 'numeric', 'min:0'],
             'quantityByPiece' => ['nullable', 'numeric', 'min:0'],
+            'totalQuantity' => ['nullable', 'numeric', 'min:1', 'max:' . $this->allowedTotalQuantity]
         ];
     }
 
-    protected function calculateTotalQuantity()
+    protected function calculateTotalSizeQuantity()
+    {
+        $totalSizeQuantity = 0;
+        foreach($this->selectedSizes as $selectedSize) {
+            $currentSize = Size::findOrFail($selectedSize['id']);
+            $totalSizeQuantity += $currentSize->quantity * $selectedSize['total'];
+        }
+
+        return $totalSizeQuantity;
+    }
+
+    protected function checkTotalQuantity($totalQuantity, $size = 'piece')
+    {
+        if($totalQuantity > $this->allowedTotalQuantity) {
+            $totalSizeQuantity = $this->calculateTotalSizeQuantity();
+            if($size != 'piece') {
+                $currentSize = Size::findOrFail($size);
+                $this->selectedSizes[$size]['total']--;
+                $totalSizeQuantity = $this->calculateTotalSizeQuantity();
+                $this->selectedSizeMessage = 'Cannot add a ' . strtolower($currentSize->name) . ' anymore.';
+            } else {
+                if(($totalSizeQuantity + $this->quantityByPiece) > $this->allowedTotalQuantity) {
+                    $this->quantityByPiece = $this->allowedTotalQuantity - $totalSizeQuantity;
+                    $this->selectedSizeMessage = 'Cannot add a piece anymore.';
+                }
+            }
+
+            $this->totalQuantity = $totalSizeQuantity + $this->quantityByPiece;
+        } else {
+            $this->totalQuantity = $totalQuantity;
+        }
+    }
+    
+    protected function calculateTotalQuantity($size = 'piece')
     {
         $totalQuantity = 0;
 
         foreach($this->selectedSizes as $selectedSize) {
-            $size = Size::find($selectedSize['id']);
-            $totalQuantity += $size->quantity * $selectedSize['total'];
+            $currentSize = Size::find($selectedSize['id']);
+            $totalQuantity += $currentSize->quantity * $selectedSize['total'];
         }
 
         $totalQuantity += floatval($this->quantityByPiece);
 
-        $this->totalQuantity = $totalQuantity;
+        $this->checkTotalQuantity($totalQuantity, $size);
     }
 
     public function updated($propertyName)
@@ -61,6 +99,8 @@ class Form extends Component
     {
         $item = Item::findOrFail($value);
 
+        $this->allowedTotalQuantity = $item->inventories->sum('quantity');
+
         $this->sizes = $item->sizes()->orderBy('name')->get();
     }
 
@@ -71,18 +111,28 @@ class Form extends Component
 
     public function addSelectedSize($size)
     {
+        $this->calculateTotalQuantity($size);
+
+        $currentSize = Size::findOrFail($size);
+
+        $totalQuantity = $this->totalQuantity + ($currentSize->quantity);
+
         $doesExists = array_key_exists($size, $this->selectedSizes);
         
-        if($doesExists) {
-            $this->selectedSizes[$size]['total'] += 1;
+        if($this->allowedTotalQuantity >= $totalQuantity) {
+            if($doesExists) {
+                $this->selectedSizes[$size]['total'] += 1;
+            } else {
+                $this->selectedSizes[$size] = [
+                    'id' => $size,
+                    'total' => 1,
+                ];
+            }
         } else {
-            $this->selectedSizes[$size] = [
-                'id' => $size,
-                'total' => 1,
-            ];
+            $this->selectedSizeMessage = 'Cannot add a ' . strtolower($currentSize->name) . ' anymore.';
         }
 
-        $this->calculateTotalQuantity();
+        $this->calculateTotalQuantity($size);
     }
 
     public function decreaseSelectedSize($size)
@@ -93,11 +143,11 @@ class Form extends Component
             }
         } else {
             if($this->selectedSizes[$size]['total'] > 1) {
-                $this->selectedSizes[$size]['total'] -= 1;
+                $this->selectedSizes[$size]['total']--;
             }
         }
 
-        $this->calculateTotalQuantity();
+        $this->calculateTotalQuantity($size);
     }
 
     public function increaseSelectedSize($size)
@@ -105,16 +155,20 @@ class Form extends Component
         if($size == 'piece') {
             $this->quantityByPiece++;
         } else {
-            $this->selectedSizes[$size]['total'] += 1;
+            $this->selectedSizes[$size]['total']++;
         }
 
-        $this->calculateTotalQuantity();
+        $this->calculateTotalQuantity($size);
     }
 
     public function manualSelectedSize($totalValue, $size)
     {
         if($size == 'piece') {
-            $this->quantityByPiece = $totalValue;
+            if($totalValue > 1) {
+                $this->quantityByPiece = $totalValue;
+            } else {
+                $this->quantityByPiece = 1;
+            }
         } else {
             $totalValue = floatval($totalValue);
 
@@ -125,7 +179,7 @@ class Form extends Component
             }
         }
 
-        $this->calculateTotalQuantity();
+        $this->calculateTotalQuantity($size);
     }
 
     public function submit()
@@ -153,6 +207,13 @@ class Form extends Component
                 } else {
                     $truckingItem->sizes()->attach($currentSize, ['total' => $selectedSize['total']]);
                 }
+            }
+            
+            $detachedSizes = $truckingItem->sizes()
+                ->whereNotIn('sizes.id', array_keys($this->selectedSizes))->get();
+
+            foreach($detachedSizes as $detachSize) {
+                $truckingItem->sizes()->detach($detachSize);
             }
 
             if ($truckingItem->item->costing_method == CostingMethod::FIFO) {
@@ -184,7 +245,6 @@ class Form extends Component
                     continue;
                 }
             }
-
             $this->generateGeneralInventory($truckingItem, GeneralInventoryType::getValue('CREDIT'));
         });
 
@@ -193,14 +253,16 @@ class Form extends Component
             $messageStatus = 'The trucking item was updated.';
         }
 
-        return redirect()->route('truckings.show', $this->truckingId)->withStatus($messageStatus);
+        session()->flash('status', $messageStatus);
+
+        return redirect()->route('truckings.show', $this->truckingId);
     }
 
     public function detachSize($size)
     {
         unset($this->selectedSizes[$size]);
 
-        $this->calculateTotalQuantity();
+        $this->calculateTotalQuantity($size);
     }
 
     public function mount($truckingId, $truckingItemId = null)
@@ -208,6 +270,25 @@ class Form extends Component
         $this->truckingId = $truckingId;
 
         $this->truckingItemId = $truckingItemId;
+
+        if($truckingItemId) {
+            $truckingItem = TruckingItem::findOrFail($truckingItemId);
+
+            $this->selectedItem = $truckingItem->item_id;
+
+            $this->totalQuantity = $truckingItem->quantity;
+
+            $this->sizes = $truckingItem->item->sizes()->orderBy('name')->get();
+
+            foreach($truckingItem->sizes as $size) {
+                $this->selectedSizes[$size->id] = [
+                    'id' => $size->id,
+                    'total' => $size->pivot->total,
+                ];
+            }
+
+            $this->quantityByPiece = $truckingItem->piece_quantity;
+        }
     }
 
     public function render()
@@ -221,8 +302,12 @@ class Form extends Component
                 ->where('trucking_id', $trucking->id)->first();
         }
 
-        $items = Item::whereHas('inventories', function ($query) {
-                $query->where('quantity', '!=', 0);
+        $items = Item::when($this->truckingItemId, function($query) {
+                $query->whereDoesntHave('truckingItems', function($query) {
+                    $query->whereId($this->truckingItemId);
+                });
+            })->whereHas('inventories', function ($query) {
+                $query->where('quantity', '>', 0);
             })->orderBy('name')->get();
 
         return view('livewire.trucking-items.form', compact(
