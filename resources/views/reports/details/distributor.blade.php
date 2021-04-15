@@ -156,7 +156,7 @@
                                     {{ object_get($size->pivot, 'total', 1) }}
                                 </td>
                                 <td class="text-center">
-                                    @money(object_get($cartItem->item, 'price', 0), 'PHP')
+                                    @money(object_get($cartItem->item, 'price', 0) + (object_get($cartItem->item, 'price', 0) * .12), 'PHP')
                                 </td>
                                 <td class="text-center">
                                     {{-- @money($cartItem->discount ?? 0 / ($cartItem->quantity 

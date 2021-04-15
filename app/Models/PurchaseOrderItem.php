@@ -35,6 +35,7 @@ class PurchaseOrderItem extends Model
     protected $appends = [
         'amount',
         'remarks_count',
+        'piece_quantity',
     ];
 
     /**
@@ -55,6 +56,21 @@ class PurchaseOrderItem extends Model
     public function getRemarksCountAttribute()
     {
         return $this->comments()->count();
+    }
+    
+    public function getPieceQuantityAttribute()
+    {
+        $totalSizeQuantity = 0;
+
+        foreach($this->sizes as $size) {
+            $totalSizeQuantity += $size->quantity * $size->pivot->total;
+        }
+
+        if($this->quantity > $totalSizeQuantity) {
+            return $this->quantity - $totalSizeQuantity;
+        }
+
+        return 0;
     }
 
     /**
