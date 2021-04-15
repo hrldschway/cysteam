@@ -220,7 +220,9 @@ function checkout(__this)
                 if (data.status == "success") {
                     $('#cash').val(0);
                     window.location.href = '/reports/cart/' + data.cartId + '/receipt-detail';
-                }else{
+                } else if (data.status == "credited") {
+                    window.location.href = '/collections/customers/' + data.customerId + '/transaction';
+                } else {
                     Swal.fire(data.message);
                 }
                 
