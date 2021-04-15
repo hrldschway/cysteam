@@ -16,6 +16,10 @@ class Size extends Model
         'quantity'
     ];
 
+    protected $appends = [
+        'total_quantity',
+    ];
+
     public function setNameAttribute($value)
     {
         $this->attributes['name'] = ucwords($value);
@@ -24,6 +28,10 @@ class Size extends Model
     public function getQuantityAttribute($value)
     {
         return AttributeAccessor::format_quantity($value);
+    }
+
+    public function getTotalQuantityAttribute() {
+        return AttributeAccessor::format_quantity($this->quantity * object_get($this->pivot, 'total', 1));
     }
 
     public function items()
