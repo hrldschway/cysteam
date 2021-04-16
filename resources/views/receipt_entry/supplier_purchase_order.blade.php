@@ -82,7 +82,7 @@
                                             </div>
                                         </td>
                                         <td class="text-right">
-                                            <i class="fas fa-exclamation text-danger text-sm"> Not Finished</i>
+                                            <i class="fas fa-exclamation text-danger text-sm"> Pending</i>
                                         </td>
                                         <td class="text-right">
                                             <a href="{{ route('receiptEntries.receiptEntry', [$purchaseOrder->id]) }}" class="btn btn-sm btn-clean btn-icon" data-toggle="tooltip" title="Add Receipt Entry"> 
