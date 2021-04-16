@@ -23,31 +23,41 @@
                     {{-- Trucking --}}
                     
                     {{-- Item --}}
-                    <div class="form-group row">
-                        <label for="item_id" class="col-md-4 col-form-label text-md-right">Item:</label>
-                        <div class="col-md-6">
-                            <div wire:ignore>
-                                <select id="item" class="form-control 
-                                    @error('selectedItem') is-invalid @enderror">
-                                    <option value=""></option>
-                                    @foreach($items as $item)
-                                        <option value="{{ $item->id }}"
-                                            @if($truckingItemId == $item->id)
-                                                    selected="selected" 
-                                            @endif>
-                                                {{ $item->name }}
-                                            </option>
-                                    @endforeach
-                                </select>
-                            </div>
-                                    
-                            @error('selectedItem')
-                                <span class="invalid-feedback" role="alert">
-                                    <strong>{{ $message }}</strong>
-                                </span>
-                            @enderror
+                    @if($truckingItemId)
+                        <div class="form-group row">
+                            <label for="item_id" class="col-md-4 col-form-label text-md-right">Item:</label>
+                            <label for="item_id" class="col-md-6 col-form-label pr-7">
+                                {{ object_get($truckingItem->item, 'name', null) }}
+                            </label>
+                            <input type="hidden" id="item_id" value="{{ $truckingItem->item_id }}"/>
                         </div>
-                    </div>
+                    @else
+                        <div class="form-group row">
+                            <label for="item_id" class="col-md-4 col-form-label text-md-right">Item:</label>
+                            <div class="col-md-6">
+                                <div wire:ignore>
+                                    <select id="item" class="form-control 
+                                        @error('selectedItem') is-invalid @enderror">
+                                        <option value=""></option>
+                                        @foreach($items as $item)
+                                            <option value="{{ $item->id }}"
+                                                @if($selectedItem == $item->id)
+                                                    selected="selected"
+                                                @endif>
+                                                    {{ $item->name }}
+                                                </option>
+                                        @endforeach
+                                    </select>
+                                </div>
+                                        
+                                @error('selectedItem')
+                                    <span class="invalid-feedback" role="alert">
+                                        <strong>{{ $message }}</strong>
+                                    </span>
+                                @enderror
+                            </div>
+                        </div>
+                    @endif
                     {{-- Item --}}
                     
                     {{-- Sizes --}}
