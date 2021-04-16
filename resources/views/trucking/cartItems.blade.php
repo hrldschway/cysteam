@@ -40,7 +40,13 @@
                                         </td>
                                         <td>
                                             <a href="{{ route('customers.show', $cart->customer->id) }}">
-                                                {{ $cart->customer->personnel_name }} ({{ $cart->customer->company }})
+                                                @if (!empty($cart->customer->personnel_name))
+                                                    {{ $cart->customer->personnel_name }} 
+                                                    ({{ $cart->customer->company ?? $cart->customer->extension_name }})
+                                                @else
+                                                    {{ $cart->customer->company ?? $cart->customer->extension_name }} 
+                                                @endif
+                                                {{-- {{ $cart->customer->personnel_name }} ({{ $cart->customer->company }}) --}}
                                             </a>
                                         </td>
                                     </tr>
