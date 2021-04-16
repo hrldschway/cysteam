@@ -5,7 +5,7 @@
 
         <div class="col-md-6 d-inline">
             <select wire:model="selectedMunicipality" name="municipality_id" class="form-control @error('municipality_id') is-invalid @enderror" id="municipality_id">
-                <option value="{{ null }}">Select Municipality</option>
+                <option value="">Select Municipality</option>
                 @foreach ($municipalities as $municipality)
                     <option value="{{ $municipality->id }}">
                         {{ $municipality->name }}
@@ -33,10 +33,10 @@
         <label for="barangay_id" class="col-md-4 col-form-label text-md-right">{{ __('Barangay:') }}</label>
 
         <div class="col-md-6 d-inline">
-            <select wire:model="selectedBarangay"  name="barangay_id" class="form-control @error('barangay_id') is-invalid @enderror" id="barangay_id">
-                <option val="">Select Barangay</option>
+            <select name="barangay_id" class="form-control @error('barangay_id') is-invalid @enderror" id="barangay_id">
+                <option value="">Select Barangay</option>
                 @foreach ($barangays as $barangay)
-                    <option value="{{ $barangay->id }}">
+                    <option value="{{ $barangay->id }}" {{ (isset($customer) && $customer->barangay_id == $barangay->id ? 'selected' : null) }}>
                         {{ $barangay->name }}
                     </option>
                 @endforeach
