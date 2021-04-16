@@ -114,7 +114,7 @@
                                             switch($collection->collect_type)
                                             {
                                                 case "App\Models\Cart":
-                                                    echo money($collection->collect->total_sales, 'PHP') . " (Cart)";
+                                                    echo money($collection->collect->total_sales, 'PHP') . " (Cart)" . "(Ref No.: " . $collection->collect->reference_number . ")";
                                                     break;
                                                 case "App\Models\Debt":
                                                     echo money($collection->collect->amount_due, 'PHP') . " (Debt)";
@@ -151,6 +151,11 @@
                                                 <a href="{{ route('cart.setDueDate', $collection->collect_id) }}" class="btn btn-sm btn-primary">
                                                     Set Due Date
                                                 </a>  
+                                            @endif
+                                            @if ($collection->collect->is_paid != 1)
+                                                <a href="{{ route('collections.chargeInvoiceDetail', [$customer->id, $collection->collect_id]) }}" class="btn btn-sm btn-clean btn-icon" title="View details">
+                                                    <i class="la la-eye"></i>
+                                                </a>
                                             @endif
                                         @endif
                                     </td>

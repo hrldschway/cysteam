@@ -14,7 +14,6 @@ class Form extends Component
     public $customer; 
 
     public $selectedMunicipality = NULL;
-    public $selectedBarangay = NULL;
 
     public function mount($customerId = null)
     {
@@ -26,7 +25,6 @@ class Form extends Component
             if($this->customer->municipality)
             {
                 $this->selectedMunicipality = $this->customer->municipality->id;
-                $this->selectedBarangay = $this->customer->barangay->id;
             }
        
             
