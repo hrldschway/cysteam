@@ -15,7 +15,7 @@
 @endsection
 
 @section('content')
-<div class="row">
+<div class="d-flex">
     <div class="col-md-7 mr-5">
         <div class="card">
             <div class="card-header">
@@ -40,7 +40,7 @@
         </div>
     </div>
 
-    <div class="card card-custom mb-8" style="height: 52.9rem">
+    <div class="card card-custom mb-8" style="height: 52.9rem; width: 40rem">
         <div class="card-header flex-wrap">
             <div class="card-title">
                 <h3 class="card-label">
@@ -54,27 +54,27 @@
         <div class="card-body overflow-auto">
             <div class="dataTables_wrapper dt-bootstrap4 no-footer">
                 <div class="row">
-                    <div class="col-md-12">
-                        <table class="table table-responsive-md table-separate table-head-custom table-checkable dataTable no-footer dtr-inline">
+                    <div class="col-md-12 table-responsive">
+                        <table class="table table-separate table-head-custom table-checkable dataTable no-footer dtr-inline">
                             <thead>
                                 <tr>
-                                    <th>Quantity</th>
-                                    <th>Lot</th>
-                                    <th>Expiration</th>
+                                    <th class="text-left">Quantity</th>
+                                    <th class="text-left">Lot</th>
+                                    <th class="text-right">Expiration</th>
                                     <th></th>
                                 </tr>
                             </thead>
                             <tbody>
                                 @foreach ($receiptEntry->purchaseOrderItem->receiptEntryInventories()->latest()->get() as $inventory)
                                 <tr>
-                                    <td>
+                                    <td class="text-left">
                                         <div class="ml-3">
                                             <span class="line-height-sm d-block pb-2">
                                                 {{ $inventory->quantity }}
                                             </span>
                                         </div>
                                     </td>
-                                    <td>
+                                    <td class="text-left">
                                         <div class="ml-3">
                                             <span class="line-height-sm d-block pb-2">
                                                 @if ($inventory->lot_number)
@@ -85,7 +85,7 @@
                                             </span>
                                         </div>
                                     </td>
-                                    <td>
+                                    <td class="text-right">
                                         <div class="ml-3">
                                             <span class="line-height-sm d-block pb-2">
                                                 @if ($inventory->lot_expiration_date)
