@@ -20,7 +20,10 @@ trait GeneralInventorable
 
         $generalInventory = new GeneralInventory();
 
-        $sourceModel->generalInventory && $generalInventory = $sourceModel->generalInventory;
+        $selectedGeneralInventory = $sourceModel->generalInventory()
+            ->whereNotNull(strtolower($type))->first();
+
+        $selectedGeneralInventory && $generalInventory = $selectedGeneralInventory;
 
         $generalInventory->user_id = auth()->user()->id;
 
