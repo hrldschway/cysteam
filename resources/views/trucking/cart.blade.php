@@ -23,7 +23,6 @@
                         <table class="table table-responsive-md table-separate table-head-custom table-checkable dataTable no-footer dtr-inline">
                             <thead>
                                 <tr>
-                                    <th>Customer</th>
                                     <th class="text-center">Reference No.</th>
                                     <th class="text-center">Total Cart Items</th>
                                     <th class="text-center">Total Sales</th>
@@ -33,32 +32,6 @@
                             <tbody>
                                 @foreach ($carts as $cart)
                                     <tr>
-                                        <td>
-                                            <div class="d-flex align-items-center">
-                                                <div class="symbol symbol-50 symbol-light-success">
-                                                    <div class="symbol-label font-size-h5">
-                                                        @if (!empty($cart->customer->personnel_name))
-                                                            {{ strToUpper(substr($cart->customer->personnel_name, 0, 3)) }}
-                                                        @else
-                                                            {{ strToUpper(substr($cart->customer->company ?? $cart->customer->extension_name, 0, 3)) }}
-                                                        @endif
-                                                        {{-- {{ strToUpper(substr(object_get($cart->customer->personnel_name, null), 0, 3)) }} --}}
-                                                    </div>
-                                                </div>
-                                                <div class="ml-3">
-                                                    <a href="{{ route('customers.show', $cart->customer->id) }}">
-                                                        @if (!empty($cart->customer->personnel_name))
-                                                            {{ $cart->customer->personnel_name }} 
-                                                            ({{ $cart->customer->company ?? $cart->customer->extension_name }})
-                                                        @else
-                                                            {{ $cart->customer->company ?? $cart->customer->extension_name }} 
-                                                        @endif
-                                                        {{-- {{ object_get($cart->customer->personnel_name, null) }} 
-                                                        ({{ object_get($cart->customer->company, null) }}) --}}
-                                                    </a>
-                                                </div>
-                                            </div>
-                                        </td>
                                         <td class="text-center">
                                             {{ $cart->reference_number }}
                                         </td>
