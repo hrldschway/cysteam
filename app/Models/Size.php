@@ -16,6 +16,10 @@ class Size extends Model
         'quantity'
     ];
 
+    protected $appends = [
+        'total_quantity',
+    ];
+
     public function setNameAttribute($value)
     {
         $this->attributes['name'] = ucwords($value);
@@ -24,6 +28,10 @@ class Size extends Model
     public function getQuantityAttribute($value)
     {
         return AttributeAccessor::format_quantity($value);
+    }
+
+    public function getTotalQuantityAttribute() {
+        return AttributeAccessor::format_quantity($this->quantity * object_get($this->pivot, 'total', 1));
     }
 
     public function items()
@@ -43,6 +51,11 @@ class Size extends Model
     
     public function receiptEntries()
     {
-        return $this->belongsToMany(PurchaseRequestItem::class)->withPivot('total')->withTimestamps();
+        return $this->belongsToMany(ReceiptEntry::class)->withPivot('total')->withTimestamps();
+    }
+    
+    public function truckingItems()
+    {
+        return $this->belongsToMany(TruckingItem::class)->withPivot('total')->withTimestamps();
     }
 }

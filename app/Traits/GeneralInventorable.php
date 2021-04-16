@@ -19,6 +19,12 @@ trait GeneralInventorable
             . str_pad($sourceModel->id, 10, '0', STR_PAD_LEFT);
 
         $generalInventory = new GeneralInventory();
+
+        $selectedGeneralInventory = $sourceModel->generalInventory()
+            ->whereNotNull(strtolower($type))->first();
+
+        $selectedGeneralInventory && $generalInventory = $selectedGeneralInventory;
+
         $generalInventory->user_id = auth()->user()->id;
 
         if(get_class($sourceModel) == Refund::class) {
