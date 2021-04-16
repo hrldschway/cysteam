@@ -124,13 +124,13 @@
                                     @endforeach
                                 </td>
                                 <td class="text-left text-xl py-0">
-                                    {{ $size->name }} 
+                                    {{ $size->unit_of_measurement }} 
                                 </td>
                                 <td class="text-center  text-xl py-0">
                                     {{ object_get($size->pivot, 'total', 1) }}
                                 </td>
                                 <td class="text-left text-xl py-0">
-                                    @money(object_get($cartItem->item, 'price', 0), 'PHP')
+                                    {{ $cartItem->item->price + ($cartItem->item->price * 0.12) }}
                                 </td>
                                 <td class="text-left text-xl py-0">
                                     {{-- @money($cartItem->discount ?? 0 / ($cartItem->quantity 
@@ -163,7 +163,7 @@
                                     @endforeach
                                 </td>
                                 <td class="text-left text-xl py-0">
-                                    Pieces 
+                                    PCS 
                                 </td>
                                 <td class="text-center text-xl py-0">
                                     {{ $cartItem->quantity - $cartItem->totalSizeQuantity }}
