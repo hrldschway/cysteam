@@ -25,7 +25,6 @@ class Form extends Component
             if($this->customer->municipality)
             {
                 $this->selectedMunicipality = $this->customer->municipality->id;
-                $this->selectedBarangay = $this->customer->barangay->id;
             }
        
             
