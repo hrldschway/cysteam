@@ -327,13 +327,12 @@ class Form extends Component
                 ->where('trucking_id', $trucking->id)->first();
         }
 
-        $items = Item::when($this->truckingItemId, function($query) {
-                $query->whereDoesntHave('truckingItems', function($query) {
-                    $query->whereId($this->truckingItemId);
-                });
-            })->whereHas('inventories', function ($query) {
-                $query->where('quantity', '>', 0);
-            })->orderBy('name')->get();
+        $truckingItems = $trucking->truckingItems->pluck('item_id');
+
+        $items = Item::whereNotIn('id', $truckingItems)
+                    ->whereHas('inventories', function ($query) {
+                        $query->where('quantity', '>', 0);
+                    })->orderBy('name')->get();
 
         return view('livewire.trucking-items.form', compact(
                 'items', 'trucking', 'truckingItem'
