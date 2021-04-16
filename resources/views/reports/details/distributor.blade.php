@@ -169,7 +169,8 @@
                                     {{ $cartItem->quantity - $cartItem->totalSizeQuantity }}
                                 </td>
                                 <td class="text-left text-xl py-0">
-                                    @money(object_get($cartItem->item, 'price', 0), 'PHP')
+                                    {{ $cartItem->item->price + ($cartItem->item->price * 0.12) }}
+                                    {{-- @money(object_get($cartItem->item, 'price', 0), 'PHP') --}}
                                 </td>
                                 <td class="text-left text-xl py-0">
                                     {{-- @money($cartItem->discount ?? 0 / ($cartItem->quantity 
