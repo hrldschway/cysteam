@@ -14,7 +14,6 @@ class Form extends Component
     public $customer; 
 
     public $selectedMunicipality = NULL;
-    public $selectedBarangay = NULL;
 
     public function mount($customerId = null)
     {
