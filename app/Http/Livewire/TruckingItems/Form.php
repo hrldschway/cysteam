@@ -216,33 +216,55 @@ class Form extends Component
                 $truckingItem->sizes()->detach($detachSize);
             }
 
-            if ($truckingItem->item->costing_method == CostingMethod::FIFO) {
-                $inventories = $truckingItem->item->inventories->sortBy('purchase_date');
-            } else {
-                $inventories = $truckingItem->item->inventories->sortByDesc('purchase_date');
-            }
-
-            $quantity = $truckingItem->quantity;
-            foreach ($inventories as $inventory) {
-                if ($inventory->quantity >= $quantity) {
-                    $pivotQty = $quantity;
-                    $removeQuantity = $inventory->quantity - $quantity;
-                    $quantity = 0;
+            if($this->truckingItemId) {
+                if ($truckingItem->item->costing_method == CostingMethod::FIFO) {
+                    $inventories = $truckingItem->inventories->sortBy('purchase_date');
                 } else {
-                    $pivotQty = $inventory->quantity;
-                    $removeQuantity = 0;
-                    $quantity = $quantity - $inventory->quantity;
+                    $inventories = $truckingItem->inventories->sortByDesc('purchase_date');
                 }
 
-                if ($pivotQty > 0) {
-                    $truckingItem->inventories()->attach($inventory, ["quantity" => $pivotQty]);
+                $currentTruckingItemQuantity = $truckingItem->quantity;
+                foreach($truckingItem->inventories as $inventory) {
+                    if($inventory->pivot->quantity <= $currentTruckingItemQuantity) {
+                        $inventory->quantity = ($inventory->quantity + $inventory->pivot->quantity);
+                        $currentTruckingItemQuantity -= $inventory->pivot->quantity;
+                        $inventory->pivot->quantity = 0;
+                    } else {
+                        $inventory->quantity = ($inventory->pivot->quantity - $currentTruckingItemQuantity);
+                        $inventory->pivot->quantity = $currentTruckingItemQuantity;
+                    }
+                    $inventory->save();
+                    $inventory->pivot->save();
                 }
-                
-                $inventory->quantity = $removeQuantity;
-                $inventory->save();
-
-                if ($quantity === 0) {
-                    continue;
+            } else {
+                if ($truckingItem->item->costing_method == CostingMethod::FIFO) {
+                    $inventories = $truckingItem->item->inventories->sortBy('purchase_date');
+                } else {
+                    $inventories = $truckingItem->item->inventories->sortByDesc('purchase_date');
+                }
+    
+                $quantity = $truckingItem->quantity;
+                foreach ($inventories as $inventory) {
+                    if ($inventory->quantity >= $quantity) {
+                        $pivotQty = $quantity;
+                        $removeQuantity = $inventory->quantity - $quantity;
+                        $quantity = 0;
+                    } else {
+                        $pivotQty = $inventory->quantity;
+                        $removeQuantity = 0;
+                        $quantity = $quantity - $inventory->quantity;
+                    }
+    
+                    if ($pivotQty > 0) {
+                        $truckingItem->inventories()->attach($inventory, ["quantity" => $pivotQty]);
+                    }
+                    
+                    $inventory->quantity = $removeQuantity;
+                    $inventory->save();
+    
+                    if ($quantity === 0) {
+                        continue;
+                    }
                 }
             }
             $this->generateGeneralInventory($truckingItem, GeneralInventoryType::getValue('CREDIT'));
@@ -277,6 +299,9 @@ class Form extends Component
             $this->selectedItem = $truckingItem->item_id;
 
             $this->totalQuantity = $truckingItem->quantity;
+
+            $this->allowedTotalQuantity = $truckingItem->inventories->sum('pivot.quantity') 
+                + $truckingItem->item->inventories->sum('quantity');
 
             $this->sizes = $truckingItem->item->sizes()->orderBy('name')->get();
 
