@@ -188,7 +188,7 @@
                         <label for="quantity" class="col-md-4 col-form-label text-md-right">Total Quantity:</label>
 
                         <div class="col-md-6">
-                            <input wire:model="totalQuantity" class="form-control text-right 
+                            <input wire:model="totalQuantity" class="form-control border-0 text-right 
                                 @error('totalQuantity') is-invalid @enderror" name="quantity" readonly>
                             <span class="form-text">Allowed max total quantity: {{ $allowedTotalQuantity }}</span>
 
