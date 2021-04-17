@@ -158,7 +158,7 @@ class Form extends Component
     public function decreaseSelectedSize($size)
     {
         if($size == 'piece') {
-            if($this->quantityByPiece > 1) {
+            if($this->quantityByPiece > 0) {
                 $this->quantityByPiece--;
             }
         } else {
