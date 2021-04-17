@@ -6,6 +6,7 @@ namespace App\Charts;
 
 use App\Models\Cart;
 use App\Models\Customer;
+use Carbon\Carbon;
 use Chartisan\PHP\Chartisan;
 use ConsoleTVs\Charts\BaseChart;
 use Illuminate\Http\Request;
@@ -21,28 +22,43 @@ class SalesByMunicipality extends BaseChart
      */
     public function handler(Request $request): Chartisan
     {
-        $carts = Cart::all();
-        // $carts = DB::table('carts')
-        //                 ->select('customer_id', DB::raw('count(*) as total'))
-        //                 ->groupBy('customer_id')
-        //                 ->get();
+        $start = now();
+        $end = now();
+
+        if (!$request->start && !$request->end) {
+            $startDate = Carbon::parse($start)->format('Y-m-d');
+            $endDate = Carbon::parse($end)->format('Y-m-d');
+        }
+
+        if ($request->start && $request->end) {
+            $startDate = Carbon::createFromFormat('Y-m-d', $request->start);
+            $endDate = Carbon::createFromFormat('Y-m-d', $request->end);
+        }
+
+        $carts =  DB::table('carts')
+                    ->selectRaw('municipalities.id, municipalities.name, SUM(carts.total_sales) as total_sales')
+                    ->leftJoin('customers', 'customers.id', '=', 'carts.customer_id')
+                    ->leftJoin('municipalities', 'municipalities.id', '=', 'customers.municipality_id')
+                    ->whereDate('carts.created_at', '>=', $startDate)
+                    ->whereDate('carts.created_at', '<=', $endDate)
+                    ->groupBy('municipalities.id', 'municipalities.name')
+                    ->get();
+
         $labels = [];
         $data = [];
 
         foreach($carts as $cart) {
-            if($cart->customer) {
-                if(!in_array($cart->customer->municipality, $labels)) {
-                    $labels[] = $cart->customer->municipality;
-                    $data[] = 1;
-                }
-                $data[]++;
+            if (!empty($cart->name)) {
+                $labels[] = $cart->name;
             } else {
                 $labels[] = 'None';
             }
+
+            $data[] = $cart->total_sales;
         }
         
         return Chartisan::build()
             ->labels($labels)
-            ->dataset('Number of Customer in', $data);
+            ->dataset('Total Sales in ', $data);
     }
 }
