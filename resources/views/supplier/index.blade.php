@@ -83,7 +83,7 @@
             el: '#mode_of_payment_chart',
             url: "@chart('mode_of_payment_chart')",
             hooks: new ChartisanHooks()
-                .colors(['#114EEE', '#17E0E8', '#EEB111', '#E81F17'])
+                .colors(['#957DAD', '#D291BC', '#BCE5E2', '#F7A8B2', '#90DAD9', '#A09CF3', '#ADEAC3', '#FF6961', '#836853', '#EED8A8', '#BDC6AF'])
                 .datasets([{
                     type: 'pie',
                     radius: ['40%', '80%']
@@ -96,7 +96,7 @@
             el: '#term_chart',
             url: "@chart('term_chart')",
             hooks: new ChartisanHooks()
-                .colors(['#ff0000', '#ffa500', '#dedede', '#ffff00', '#008000', '#0000ff', '#4b0082', '#ee82ee'])
+                .colors(['#957DAD', '#D291BC', '#BCE5E2', '#F7A8B2', '#90DAD9', '#A09CF3', '#ADEAC3', '#FF6961', '#836853', '#EED8A8', '#BDC6AF'])
                 .datasets([{
                     type: 'pie',
                     radius: ['40%', '80%']

@@ -14,12 +14,12 @@
     <div class="card-header flex-wrap">
         <div class="card-title">
             <h3 class="card-label">
-                Municipality
+                Municipality/City
             </h3>
         </div>
         <div class="card-toolbar">
             <a href="{{ route('municipalities.create') }}" class="btn btn-primary font-weight-bolder">
-                <i class="icon-xl la la-plus" text-success mr-5></i> Create Municipality
+                <i class="icon-xl la la-plus" text-success mr-5></i> Create Municipality/City
             </a>
         </div>
     </div>
@@ -51,7 +51,7 @@
                         class="table table-responsive-md table-separate table-head-custom table-checkable dataTable no-footer dtr-inline">
                         <thead>
                             <tr>
-                                <th>Municipality</th>
+                                <th>Municipality/City</th>
                                 <th></th>
                             </tr>
                         </thead>

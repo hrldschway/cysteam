@@ -7,7 +7,7 @@
         <a href="{{ route('municipalities.index') }}" class="text-primary">Municipality</a>
     </li>
     <li class="breadcrumb-item">
-        <a class="text-muted">Customer Category Details</a>
+        <a class="text-muted">Municipality Details</a>
     </li>
 @endsection
 
@@ -17,7 +17,7 @@
     <div class="card-header flex-wrap">
         <div class="card-title">
             <h3 class="card-label">
-                Municipality Details
+                Municipality/City Details
             </h3>
         </div>
         <div class="card-toolbar">
@@ -46,7 +46,7 @@
                         <tbody>
                             <tr>
                                 <td style="width: 25%;">
-                                    <span class="text-muted">Municipality</span>
+                                    <span class="text-muted">Municipality/City</span>
                                 </td>
                                 <td>
                                     {{ $municipality->name }}

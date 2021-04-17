@@ -64,7 +64,7 @@
                                 @endforeach
                             </select>
                             <div class="input-group-append">
-                                <span class="input-group-text" type="submit">Municipality<i class="la la-filter"></i>
+                                <span class="input-group-text" type="submit">Municipality/City<i class="la la-filter"></i>
                                 </span>
                             </div>
                         </div>
