@@ -15,7 +15,7 @@
             {{-- <div class="d-flex flex-col align-items-end"> --}}
                 <div class="">
                     <span class="text-left font-weight-bold" style="font-size: 1.6rem">DR No.: <span class="text-danger">{{ $cart->dr_number }}</span></span><br/>
-                    <span class="text-left" style="font-size: 1.6rem">SI Date: {{ Carbon\Carbon::parse($cart->created_at)->format('F j, Y') }}</span>
+                    <span class="text-left" style="font-size: 1.6rem">DR Date: {{ Carbon\Carbon::parse($cart->created_at)->format('F j, Y') }}</span>
                 </div>
             {{-- </div> --}}
         </div>
