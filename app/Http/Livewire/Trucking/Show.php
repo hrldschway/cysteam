@@ -98,7 +98,9 @@ class Show extends Component
     {
         $trucking = Trucking::find($this->truckingId);
         
-        $this->isTruckingItemFinalized = $trucking->truckingItems()->first()->inventories->isNotEmpty();
+        if($trucking->truckingItems->isNotEmpty()) {
+            $this->isTruckingItemFinalized = $trucking->truckingItems()->first()->inventories->isNotEmpty() ?? false;
+        }
         
         $agents = $trucking->users()->paginate(15, ['*'], 'agents_page');
 
