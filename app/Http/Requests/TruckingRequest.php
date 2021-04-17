@@ -25,7 +25,7 @@ class TruckingRequest extends FormRequest
     {
         return [
             'name' => ['bail', 'required'],
-            'details' => ['bail', 'required'],
+            'details' => ['bail', 'nullable'],
             'start_at' => ['bail', 'required', 'date'],
             'end_at' => ['bail', 'required', 'date']
         ];
