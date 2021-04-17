@@ -89,14 +89,14 @@
                                             <div class="text-center">
                                                 @foreach($truckingItem->sizes as $size)
                                                     <span class="form-control border-0">
-                                                        @money(($truckingItem->price / $truckingItem->quantity)  
-                                                            * ($size->total_quantity) ?? 0, 'PHP')
+                                                        @money((($truckingItem->price / $truckingItem->quantity)  
+                                                            * ($size->total_quantity) * 1.12) ?? 0, 'PHP')
                                                     </span>
                                                 @endforeach
                                                 @if($truckingItem->piece_quantity > 0)
                                                     <span class="form-control border-0">
-                                                        @money(($truckingItem->price / $truckingItem->quantity) 
-                                                            * $truckingItem->piece_quantity ?? 0, 'PHP')
+                                                        @money((($truckingItem->price / $truckingItem->quantity) 
+                                                            * $truckingItem->piece_quantity * 1.12) ?? 0, 'PHP')
                                                     </span>
                                                 @endif
                                             </div>
