@@ -138,7 +138,7 @@ class Form extends Component
     public function decreaseSelectedSize($size)
     {
         if($size == 'piece') {
-            if($this->quantityByPiece > 1) {
+            if($this->quantityByPiece > 0) {
                 $this->quantityByPiece--;
             }
         } else {
@@ -164,10 +164,10 @@ class Form extends Component
     public function manualSelectedSize($totalValue, $size)
     {
         if($size == 'piece') {
-            if($totalValue > 1) {
+            if($totalValue > 0) {
                 $this->quantityByPiece = $totalValue;
             } else {
-                $this->quantityByPiece = 1;
+                $this->quantityByPiece = 0;
             }
         } else {
             $totalValue = floatval($totalValue);
