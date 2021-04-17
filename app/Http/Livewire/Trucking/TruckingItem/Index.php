@@ -22,24 +22,19 @@ class Index extends Component
     {
         $truckingItem = TruckingItem::find($truckingItemId);
 
-        if ($truckingItem->actual_quantity > 0) {
+        $truckingItem->is_ended = true;
 
-            $truckingItem->is_ended = true;
+        $truckingItem->save();
 
-            $truckingItem->save();
+        $endingQuantity = abs($truckingItem->ending_inventory);
 
-            $endingQuantity = abs($truckingItem->ending_inventory);
+        $this->generateGeneralInventory($truckingItem, GeneralInventoryType::DEBIT());
 
-            if ($truckingItem->ending_inventory > 0) {
-                $this->generateGeneralInventory($truckingItem, GeneralInventoryType::DEBIT());
-                $this->return($endingQuantity, $truckingItem->inventories);
-            }
-
-            $refresh;
-            
-        } elseif ($truckingItem->actual_quantity <= 0) {
-            $refresh;
+        if ($truckingItem->ending_inventory > 0) {
+            $this->return($endingQuantity, $truckingItem->inventories);
         }
+
+        $refresh;
     }
 
     public function confirm($truckingItemId)

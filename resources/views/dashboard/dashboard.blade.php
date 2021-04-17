@@ -52,7 +52,7 @@
         el: '#sales_chart',
         url: "@chart('sales_chart')" + "?start={{ request()->input('start') }}&end={{ request()->input('end') }}",
         hooks: new ChartisanHooks()
-            .colors('#08c9c0')
+            .colors('#957DAD', '#D291BC', '#BCE5E2', '#F7A8B2', '#90DAD9', '#A09CF3', '#ADEAC3', '#FF6961', '#836853', '#EED8A8', '#BDC6AF')
             .datasets(['bar', 'line'])
             .axis(true)
             .tooltip()

@@ -108,7 +108,7 @@
 
                             <tr>
                                 <td style="width: 25%;">
-                                    <span class="text-muted"> Municipality</span>
+                                    <span class="text-muted"> Municipality/City</span>
                                 </td>
                                 <td>
                                     @if ($customer->municipality)

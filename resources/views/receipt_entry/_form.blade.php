@@ -59,8 +59,8 @@
 <div class="form-group row">
     <label for="warehouse_id" class="col-md-4 col-form-label text-md-right">Warehouse:</label>
     
-    <div class="col-md-6">
-        <select name="warehouse_id" class="form-control clearable-searchable-select @error('warehouse_id') is-invalid @enderror" data-placeholder="Select a warehouse.">
+    <div class="col-md-6 w-100">
+        <select name="warehouse_id" class="form-control w-full clearable-searchable-select @error('warehouse_id') is-invalid @enderror" data-placeholder="Select a warehouse.">
             <option value=""></option>
             @foreach($warehouses as $warehouse)
                 <option value="{{ $warehouse->id }}">
