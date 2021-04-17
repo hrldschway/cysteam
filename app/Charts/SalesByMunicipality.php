@@ -4,6 +4,7 @@ declare(strict_types = 1);
 
 namespace App\Charts;
 
+use App\Enums\CartState;
 use App\Models\Cart;
 use App\Models\Customer;
 use Carbon\Carbon;
@@ -41,6 +42,7 @@ class SalesByMunicipality extends BaseChart
                     ->leftJoin('municipalities', 'municipalities.id', '=', 'customers.municipality_id')
                     ->whereDate('carts.created_at', '>=', $startDate)
                     ->whereDate('carts.created_at', '<=', $endDate)
+                    ->where('carts.state', '!=', CartState::DRAFT)
                     ->groupBy('municipalities.id', 'municipalities.name')
                     ->get();
 
@@ -48,7 +50,7 @@ class SalesByMunicipality extends BaseChart
         $data = [];
 
         foreach($carts as $cart) {
-            if (!empty($cart->name)) {
+            if ($cart->name) {
                 $labels[] = $cart->name;
             } else {
                 $labels[] = 'None';
