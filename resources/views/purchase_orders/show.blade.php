@@ -14,7 +14,7 @@
 @section('content')
     <div class="row">
         <div class="col-md-12">
-            <a href="{{ route('purchaseOrders.print', $purchaseOrder) }}" class="btn btn-primary font-weight-bolder m-2 mr-5 float-right"><i class="icon-xl la la-print"></i>Print PO</a>
+            <a href="{{ route('purchaseOrders.print', $purchaseOrder) }}" class="btn btn-primary font-weight-bolder m-2 mr-5 float-right"><i class="icon-xl la la-print"></i>Print P.O</a>
             <a href="{{ route('medias.show', ['purchaseOrders', $purchaseOrder->id]) }}" class="btn btn-primary font-weight-bolder no-printme m-2 float-right d-flex">
                 <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 mr-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6" />
