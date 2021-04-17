@@ -33,7 +33,7 @@
 
                     @if($statusMessage)
                         <div class="alert alert-success" role="alert">
-                            {{ $status }}
+                            {{ $statusMessage }}
                         </div>
                     @endif
 
