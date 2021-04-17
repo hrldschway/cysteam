@@ -15,6 +15,12 @@
             </a>
         @endif
 
+        @if (env('DISTRIBUTOR_POS') && empty($cart->dr_number))
+            <a href="{{ route('collections.addDeliveryReceiptNumber', [$customer->id, $cart->id]) }}" class="btn btn-primary font-weight-bolder no-printme m-1" title="Add Delivery Receipt Number">
+                Attach DR No.
+            </a>
+        @endif
+
         <a href="{{ route('medias.show', ['carts', $cart->id]) }}" class="btn btn-white font-weight-bolder no-printme m-1">
             View Documents
         </a>
