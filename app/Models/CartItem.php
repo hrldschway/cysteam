@@ -55,8 +55,10 @@ class CartItem extends Model
     {
         if($this->cart->customer && $this->cart->customer->pricing && env('DISTRIBUTOR_POS')) {
             $pricingItem = $this->cart->customer->pricing->pricingItems()->where('item_id', $this->item_id)->first();
+            $value = 0;
             if($pricingItem) {
-                $value = $pricingItem->discount;
+                $discountRate = $pricingItem->discount_rate;
+                $value = ($this->item->price * $discountRate) / 100;
             } elseif($this->cart->customer->pricing->discount_rate) {
                 $discountRate = $this->cart->customer->pricing->discount_rate;
                 $value = ($this->item->price * $discountRate) / 100;

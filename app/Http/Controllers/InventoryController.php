@@ -10,21 +10,18 @@ use App\Models\Item;
 use App\Models\Shelve;
 use App\Models\Waybill;
 use App\Enums\InventoryState;
-use App\Enums\GeneralInventoryType;
-use App\Enums\PurchaseOrderState;
 use App\Enums\TradeType;
 use App\Http\Requests\InventoryRequest;
-use App\Models\PurchaseOrderItem;
 use App\Models\Warehouse;
 use App\Traits\AttachTrait;
 use App\Traits\GeneralInventorable;
+use App\Traits\HistoryTrait;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
 
 class InventoryController extends Controller
 {
-    use AttachTrait, GeneralInventorable;
+    use AttachTrait, GeneralInventorable, HistoryTrait;
 
     /**
      * Display the list of inventories.
@@ -76,40 +73,9 @@ class InventoryController extends Controller
     {
         $inventory = new Inventory($request->validated());
 
-        if ($request->purchase_order_item_id) {
-            DB::transaction(function () use ($request, $inventory) {
-                $purchaseOrderItem = PurchaseOrderItem::find($request->purchase_order_item_id);
-
-                Validator::make($request->all(), [
-                    'quantity' => ['bail', 'required', 'numeric', 'min:1', 'lte:' . abs($purchaseOrderItem->receiptEntry->received_quantity - $purchaseOrderItem->inventories->sum('quantity'))]
-                ])->validate();
-
-                $inventory->purchase_order_item_id = $request->purchase_order_item_id;
-
-                $inventory->user()->associate($request->user())->save();
-                
-                $this->generateGeneralInventory($inventory->purchaseOrderItem->receiptEntry, GeneralInventoryType::getValue('DEBIT'), $inventory->quantity);
-
-                $inventoryQuantity = $purchaseOrderItem->inventories->sum('quantity') + $inventory->quantity;
-
-                if ($inventoryQuantity == $purchaseOrderItem->receiptEntry->received_quantity) {
-                    $purchaseOrder = $purchaseOrderItem->purchaseOrder;
-                    
-                    $withGeneralInventoryCount = $purchaseOrder->purchaseOrderItems()->whereHas('receiptEntry', function($query) { $query->whereHas('generalInventory'); })->count();
-                    $purchaseOrderItemsCount = $purchaseOrder->purchaseOrderItems->count();
-            
-                    if(($purchaseOrderItemsCount - $withGeneralInventoryCount) >= 0) {
-                        $purchaseOrder->state = PurchaseOrderState::getValue('COMPLETED');
-                        $purchaseOrder->save();
-                    }
-                }
-            });
-        } else {
-            $inventory->user()->associate($request->user())->save();
-            
-            $this->generateGeneralInventory($inventory);
-        }
+        $inventory->user()->associate($request->user())->save();
         
+        $this->generateGeneralInventory($inventory);
 
         if ($request->lot_number && $request->lot_expiration_date) {
 
@@ -365,7 +331,7 @@ class InventoryController extends Controller
         if ($allItems->isNotEmpty()) {
             foreach ($allItems as $item) {
                 $cost = 0;
-                $value = $item->inventories->sum('quantity') * $item->price;
+                $value = $item->inventories->sum('quantity') * ($item->price + ($item->price * 0.12)); // Todo: only for vatabble
     
                 foreach ($item->inventories as $inventory) {
                     $cost += $inventory->quantity * $inventory->purchase_price;

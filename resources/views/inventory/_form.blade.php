@@ -31,14 +31,14 @@
         @php $item = App\Models\Item::find(request()->itemId) @endphp
         <div class="col-md-6">
             <div class="input-group">
-                <div class="input-group-text form-control">{{ $item->name }}</div>
+                <div class="input-group-text form-control rounded text-truncate">{{ $item->name }}</div>
                 <input type="hidden" name="item_id" value="{{ $item->id }}">
             </div>
         </div>
     @else
         <div class="col-md-6">
             <div class="input-group">
-                <div class="input-group-text form-control">{{ $inventory->item->name }}</div>
+                <div class="input-group-text form-control rounded text-truncate">{{ $inventory->item->name }}</div>
                 <input type="hidden" name="item_id" value="{{ $inventory->item->id }}">
             </div>
         </div>

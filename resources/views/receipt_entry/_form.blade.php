@@ -1,11 +1,13 @@
 
+<input type="hidden" name="receipt_entry_id" value="{{ $receiptEntry->id }}">
+
 {{-- Item --}}
 <div class="form-group row">
     <label for="item" class="col-md-4 col-form-label text-md-right">Item:</label>
 
         <div class="col-md-6">
             <div class="input-group">
-                <div class="input-group-text form-control">{{ $item->name }}</div>
+                <div class="input-group-text form-control rounded text-truncate">{{ $item->name }}</div>
                 <input type="hidden" name="item_id" value="{{ $item->id }}">
             </div>
         </div>
@@ -17,7 +19,7 @@
 
         <div class="col-md-6">
             <div class="input-group">
-                <div class="input-group-text form-control">{{ $receiptEntry->purchaseOrderItem->purchaseOrder->name }}</div>
+                <div class="input-group-text form-control rounded">{{ $receiptEntry->purchaseOrderItem->purchaseOrder->name }}</div>
                 <input type="hidden" name="purchase_order_item_id" value="{{ $receiptEntry->purchaseOrderItem->id }}">
             </div>
         </div>
@@ -29,7 +31,7 @@
 
     <div class="col-md-6">
         <div class="input-group">
-            <div class="input-group-text form-control">{{ $receiptEntry->cost_per_unit }}</div>
+            <div class="input-group-text form-control rounded">{{ $receiptEntry->cost_per_unit }}</div>
             <input type="hidden" name="purchase_price" value="{{ $receiptEntry->cost_per_unit }}">
         </div>
     </div>
@@ -42,7 +44,7 @@
 
     <div class="col-md-6">
         <input id="quantity" type="number" step=".01" min="0" class="form-control @error('quantity') is-invalid @enderror" name="quantity" placeholder="Quantity" required>
-        <i class="text-muted text-sm">Remaining Quantity: {{ abs($receiptEntry->received_quantity - $receiptEntry->purchaseOrderItem->inventories->sum('quantity')) }}</i>
+        <i class="text-muted text-sm">Remaining Quantity: {{ abs($receiptEntry->received_quantity - $receiptEntry->purchaseOrderItem->receiptEntryInventories->sum('quantity')) }}</i>
 
         @error('quantity')
             <span class="invalid-feedback" role="alert">
@@ -86,7 +88,7 @@
     <label class="col-md-4 col-form-label text-md-right">Purchase Date:</label>
     <div class="col-md-6">
         <div class="input-group date">
-            <input type="text" class="form-control datepicker-inventory" name="purchase_date" value="{{ old('purchase_date', isset($inventory) ? date('m/d/Y', strtotime($inventory->purchase_date)) : date('m/d/Y')) }}" readonly placeholder="Select date"/>
+            <input type="text" class="form-control datepicker" name="purchase_date" value="{{ old('purchase_date', isset($inventory) ? date('m/d/Y', strtotime($inventory->purchase_date)) : date('m/d/Y')) }}" readonly placeholder="Select date"/>
             <div class="input-group-append">
                 <span class="input-group-text">
                     <i class="la la-calendar-check-o"></i>
@@ -114,7 +116,7 @@
             <span class="invalid-feedback" role="alert">
                 <strong>{{ $message }}</strong>
             </span>
-         @enderror
+        @enderror
     </div>
 </div>
 {{-- Lot number --}}
@@ -124,7 +126,7 @@
     <label class="col-md-4 col-form-label text-md-right">Lot Expiration Date:</label>
     <div class="col-md-6">
         <div class="input-group date">
-            <input type="text" class="form-control datepicker-inventory" name="lot_expiration_date" value="{{ old('purchase_date', isset($lot) ? date('m/d/Y', strtotime($lot->expiration_date)) : date('m/d/Y')) }}" readonly placeholder="Select date"/>
+            <input type="text" class="form-control datepicker" name="lot_expiration_date" value="{{ old('purchase_date', isset($lot) ? date('m/d/Y', strtotime($lot->expiration_date)) : date('m/d/Y')) }}" readonly placeholder="Select date"/>
             <div class="input-group-append">
                 <span class="input-group-text">
                     <i class="la la-calendar-check-o"></i>
@@ -152,7 +154,8 @@
             $('.datepicker-inventory').datepicker({
                 todayHighlight: true,
                 orientation: "top left",
-                templates: arrows
+                templates: arrows,
+                format: 'yy/mm/dd',
             });
         })
     </script>

@@ -156,6 +156,10 @@ class PurchaseRequestController extends Controller
                 $purchaseOrderItem->purchase_order_id = $purchaseOrder->id;
 
                 $purchaseOrderItem->save();
+
+                foreach($purchaseRequestItem->sizes as $size) {
+                    $purchaseOrderItem->sizes()->attach($size, ['total' => object_get($size->pivot, 'total', 1)]);
+                }
             }
             
             $purchaseOrder->purchase_order_no = env('COMPANY_ABBREVIATION') . '-' . str_pad($purchaseOrder->id, 6, '0', STR_PAD_LEFT);

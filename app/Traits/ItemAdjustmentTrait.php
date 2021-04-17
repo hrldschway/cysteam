@@ -5,6 +5,7 @@ namespace App\Traits;
 use App\Enums\CartItemState;
 use App\Enums\GeneralInventoryType;
 use App\Models\BadOrder;
+use App\Models\CreditMemo;
 use App\Models\Refund;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
@@ -37,6 +38,7 @@ trait ItemAdjustmentTrait {
                 if ($request->state != 'Bad Order') {
                     $inventory->quantity += $totalReturnItemQuantity;
                 }
+                
                 $refundAmount += (($totalReturnItemQuantity * $inventory->item->price) - $cartItem->discount);
                 $badOrderAmount += (($totalReturnItemQuantity * $inventory->item->price) - $cartItem->discount);
 
@@ -51,7 +53,14 @@ trait ItemAdjustmentTrait {
                         $refund->cart_item_id = $cartItem->id;
                         $refund->quantity = $totalReturnItemQuantity;
                         $refund->amount = $refundAmount;
+                        $refund->remarks = $request->notes;
                         $refund->save();
+
+                        $creditMemo = new CreditMemo();
+                        $creditMemo->source_type = get_class($refund);
+                        $creditMemo->source_id = $refund->id;
+                        $creditMemo->customer_id = $cartItem->cart->customer_id;
+                        $creditMemo->save();
                     }
 
                     if($request->state == 'Bad Order') {
@@ -59,7 +68,14 @@ trait ItemAdjustmentTrait {
                         $badOrder->cart_item_id = $cartItem->id;
                         $badOrder->quantity = $totalReturnItemQuantity;
                         $badOrder->amount = $badOrderAmount;
+                        $badOrder->remarks = $request->notes;
                         $badOrder->save();
+
+                        $creditMemo = new CreditMemo();
+                        $creditMemo->source_type = get_class($badOrder);
+                        $creditMemo->source_id = $badOrder->id;
+                        $creditMemo->customer_id = $cartItem->cart->customer_id;
+                        $creditMemo->save();
                     }
                 } else {
                     $cartItem->quantity = 0;
@@ -71,7 +87,14 @@ trait ItemAdjustmentTrait {
                         $refund->cart_item_id = $cartItem->id;
                         $refund->quantity = $inventory->pivot->quantity;
                         $refund->amount = $refundAmount;
+                        $refund->remarks = $request->notes;
                         $refund->save();
+
+                        $creditMemo = new CreditMemo();
+                        $creditMemo->source_type = get_class($refund);
+                        $creditMemo->source_id = $refund->id;
+                        $creditMemo->customer_id = $cartItem->cart->customer_id;
+                        $creditMemo->save();
                     }
 
                     if($request->state == 'Bad Order') {
@@ -79,9 +102,17 @@ trait ItemAdjustmentTrait {
                         $badOrder->cart_item_id = $cartItem->id;
                         $badOrder->quantity = $totalReturnItemQuantity;
                         $badOrder->amount = $badOrderAmount;
+                        $badOrder->remarks = $request->notes;
                         $badOrder->save();
+
+                        $creditMemo = new CreditMemo();
+                        $creditMemo->source_type = get_class($badOrder);
+                        $creditMemo->source_id = $badOrder->id;
+                        $creditMemo->customer_id = $cartItem->cart->customer_id;
+                        $creditMemo->save();
                     }
                 }
+
                 $inventory->save();
 
                 break;
@@ -110,7 +141,14 @@ trait ItemAdjustmentTrait {
                     $refund->cart_item_id = $cartItem->id;
                     $refund->quantity = $cartItem->quantity;
                     $refund->amount = $refundAmount;
+                    $refund->remarks = $request->notes;
                     $refund->save();
+
+                    $creditMemo = new CreditMemo();
+                    $creditMemo->source_type = get_class($refund);
+                    $creditMemo->source_id = $refund->id;
+                    $creditMemo->customer_id = $cartItem->cart->customer_id;
+                    $creditMemo->save();
                 }
 
                 if($request->state == 'Bad Order') {
@@ -118,7 +156,14 @@ trait ItemAdjustmentTrait {
                     $badOrder->cart_item_id = $cartItem->id;
                     $badOrder->quantity = $totalReturnItemQuantity;
                     $badOrder->amount = $badOrderAmount;
+                    $badOrder->remarks = $request->notes;
                     $badOrder->save();
+
+                    $creditMemo = new CreditMemo();
+                    $creditMemo->source_type = get_class($badOrder);
+                    $creditMemo->source_id = $badOrder->id;
+                    $creditMemo->customer_id = $cartItem->cart->customer_id;
+                    $creditMemo->save();
                 }
             }
         }

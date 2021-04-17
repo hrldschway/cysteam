@@ -77,13 +77,21 @@
                                         </button>
                                     </td>
                                     @if(env('ITEM_DISCOUNT') == 1)
-                                        <td class="align-middle font-weight-bolder d-flex">
-                                            <input type="text" value="{{ $cartItem->discount }}" class="text-center form-control flex-fill jquery-cart-item-discount" data-element="input" data-cartitem="{{ $cartItem->id }}" data-item="{{ $cartItem->item_id }}" />
+                                        <td class="align-middle text-center font-weight-bolder">
+                                            <span class="jquery-cart-total-price">
+                                            {{ $cartItem->discount }} ({{ ($cartItem->discount / ($cartItem->item->price * $cartItem->quantity)) * 100 }})
+                                            </span>
+                                            {{-- <input type="text" value="{{ $cartItem->discount }}" class="text-center form-control flex-fill jquery-cart-item-discount" data-element="input" data-cartitem="{{ $cartItem->id }}" data-item="{{ $cartItem->item_id }}" /> --}}
                                         </td>
                                     @endif
                                     <td class="text-center align-middle font-weight-bolder">
                                         <span class="jquery-cart-total-price">
-                                            @money(($cartItem->quantity * $cartItem->item->price) - $cartItem->discount ?? 0, 'PHP')
+                                            @php
+                                                $itemPrice = ($cartItem->price * $cartItem->quantity) - $cartItem->discount;
+                                            @endphp
+                                            {{-- Todo: Check if vattable account --}}
+                                            @money(($itemPrice * 0.12) + $itemPrice ?? 0, 'PHP')
+                                            {{-- @money(($cartItem->quantity * ($cartItem->price + ($cartItem->price * 0.12))) - $cartItem->discount ?? 0, 'PHP') --}}
                                             @php $vatableSales = $vatableSales + (($cartItem->quantity * $cartItem->item->price) - $cartItem->discount); @endphp
                                         </span>
                                     </td>

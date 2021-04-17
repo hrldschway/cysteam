@@ -31,8 +31,8 @@
                             <thead>
                                 <tr>
                                     <th>Name</th>
-                                    <th class="text-center">Category</th>
-                                    <th class="text-center">Brand</th>
+                                    <th class="text-center">Unit Of Measurement</th>
+                                    <th class="text-center">Quantity</th>
                                     <th class="text-right"></th>
                                 </tr>
                             </thead>
@@ -43,7 +43,7 @@
                                     <td>
                                         <div class="d-flex align-items-center">
                                             @if((method_exists($size, 'thumbnails') && $size->thumbnails()->isNotEmpty()))
-                                                <img src="{{ $item->thumbnails()->first()->thumbnail_url }}"
+                                                <img src="{{ $size->thumbnails()->first()->thumbnail_url }}"
                                                     class="img-thumbnail text-center" style="height: 50px">
                                             @else
                                                 <div class="symbol symbol-50 symbol-light-success">

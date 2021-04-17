@@ -100,6 +100,16 @@
                                             </div>
                                         </div>
                                     </td>
+
+                                    <td>
+                                        <div class="d-flex align-items-center">
+                                            <div class="ml-3">
+                                                <a href="{{ route('reports.refundShow', $refund->id) }}" class="btn btn-sm btn-clean btn-icon">
+                                                    <i class="la la-eye"></i>
+                                                </a>
+                                            </div>
+                                        </div>
+                                    </td>
                                 </tr>
                             @endforeach
                         </tbody>

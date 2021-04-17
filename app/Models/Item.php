@@ -95,7 +95,7 @@ class Item extends Model
 
     public function getRetailValueAttribute()
     {
-        return $this->in_stock * $this->price;
+        return $this->in_stock * ($this->price + ($this->price * 0.12));
     }
 
     public function getPotentialProfitAttribute()
@@ -524,5 +524,10 @@ class Item extends Model
     public function sizes()
     {
         return $this->belongsToMany(Size::class)->withTimestamps();
+    }
+
+    public function receiptEntryInventories()
+    {
+        return $this->hasMany(ReceiptEntryInventory::class);
     }
 }

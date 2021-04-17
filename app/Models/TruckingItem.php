@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use AttributeAccessor;
 
 class TruckingItem extends Model
 {
@@ -16,48 +17,33 @@ class TruckingItem extends Model
         'price'
     ];
 
+    protected $appends = [
+        'piece_quantity',
+    ];
+
     public function getQuantityAttribute($value)
     {
-        $whole = (int) $value;
-        $fraction = $value - $whole;
-        if($fraction == '.0') {
-            return $whole;
-        }
-        
-        return $value;
+        return AttributeAccessor::format_quantity($value);
     }
 
     public function getPriceAttribute($value)
     {
-        $whole = (int) $value;
-        $fraction = $value - $whole;
-        if($fraction == '.0') {
-            return $whole;
-        }
-        
-        return $value;
+        return AttributeAccessor::format_quantity($value);
     }
 
     public function getActualQuantityAttribute($value)
     {
-        $whole = (int) $value;
-        $fraction = $value - $whole;
-        if($fraction == '.0') {
-            return $whole;
-        }
-        
-        return $value;
+        return AttributeAccessor::format_quantity($value);
     }
 
     public function getEndingInventoryAttribute($value)
     {
-        $whole = (int) $value;
-        $fraction = $value - $whole;
-        if($fraction == '.0') {
-            return $whole;
-        }
-        
-        return $value;
+        return AttributeAccessor::format_quantity($value);
+    }
+
+    public function getPieceQuantityAttribute()
+    {
+        return AttributeAccessor::getPieceQuantity($this->sizes, $this);
     }
 
     public function trucking()
@@ -73,5 +59,15 @@ class TruckingItem extends Model
     public function inventories()
     {
         return $this->belongsToMany(Inventory::class)->withPivot('inventory_id', 'quantity')->withTimestamps();
+    }
+    
+    public function generalInventory()
+    {
+        return $this->morphOne(GeneralInventory::class, 'source');
+    }
+    
+    public function sizes()
+    {
+        return $this->belongsToMany(Size::class)->withPivot('total')->withTimestamps();
     }
 }

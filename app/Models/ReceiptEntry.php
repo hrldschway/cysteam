@@ -4,35 +4,39 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use AttributeAccessor;
 
 class ReceiptEntry extends Model
 {
     use HasFactory;
 
+    protected $appends = [
+        'piece_quantity',
+    ];
+
+    public function getPieceQuantityAttribute()
+    {
+        $totalSizeQuantity = 0;
+
+        foreach($this->sizes as $size) {
+            $totalSizeQuantity += $size->quantity * $size->pivot->total;
+        }
+
+        if($this->received_quantity > $totalSizeQuantity) {
+            return $this->received_quantity - $totalSizeQuantity;
+        }
+
+        return 0;
+    }
+
     public function getReceivedQuantityAttribute($value)
     {
-        if(preg_match('/^[0-9]+(\.[0-9]{1,2})?$/', $value)) {
-            $whole = (int) $value;
-            $fraction = $value - $whole;
-            if($fraction == '.0') {
-                return $whole;
-            }
-        }
-        
-        return $value;
+        return AttributeAccessor::format_quantity($value);
     }
 
     public function getBalanceAttribute($value)
     {
-        if(preg_match('/^[0-9]+(\.[0-9]{1,2})?$/', $value)) {
-            $whole = (int) $value;
-            $fraction = $value - $whole;
-            if($fraction == '.0') {
-                return $whole;
-            }
-        }
-        
-        return $value;
+        return AttributeAccessor::format_quantity($value);
     }
 
     public function item()
@@ -48,5 +52,15 @@ class ReceiptEntry extends Model
     public function generalInventory()
     {
         return $this->morphOne(GeneralInventory::class, 'source');
+    }
+
+    public function receiptEntryInventories()
+    {
+        return $this->hasMany(ReceiptEntryInventory::class);
+    }
+
+    public function sizes()
+    {
+        return $this->belongsToMany(Size::class)->withPivot('total')->withTimestamps();
     }
 }

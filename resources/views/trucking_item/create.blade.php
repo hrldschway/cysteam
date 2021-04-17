@@ -15,7 +15,9 @@
 @endsection
 
 @section('content')
-<div class="row">
+    @livewire('trucking-items.form', ['truckingId' => $trucking->id], 
+        key(time() . '-trucking-items-' . $truckingItem->id))
+{{-- <div class="row">
     <div class="col-md-8">
         <div class="card">
             <div class="card-header">
@@ -39,5 +41,5 @@
             </div>
         </div>
     </div>
-</div>
+</div> --}}
 @endsection

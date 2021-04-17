@@ -80,4 +80,9 @@ class CollectionController extends Controller
     {
         return view('collection.payment', compact('collection'));
     }
+
+    public function chargeInvoiceDetail(Customer $customer, Cart $cart)
+    {
+        return view('collection.charge_invoice.charge_invoice_detail', compact('customer', 'cart'));
+    }
 }
