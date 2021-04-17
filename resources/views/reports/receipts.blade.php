@@ -128,14 +128,19 @@
                                 </td>
                                 <td>@money($cart->total_sales ?? 0, 'PHP')</td>
                                 <td>{{ $cart->payment_type }}</td>
+                                @if (empty($cart->si_number) && empty($cart->dr_number))
+                                    <td nowrap="">
+                                        <a href="{{ route('cart.addSalesInvoice', $cart->id) }}" class="btn btn-primary font-weight-bolder no-printme m-1" title="Add Sales Invoice Number">
+                                            Add SI No.
+                                        </a>
+                                        <a href="{{ route('collections.addDeliveryReceiptNumber', [$cart->customer->id, $cart->id]) }}" class="btn btn-primary font-weight-bolder no-printme m-1" title="Add Delivery Receipt Number">
+                                            Attach DR No.
+                                        </a>
+                                    </td> 
+                                @endif
                                 <td nowrap="">
                                     <a href="{{ route('reports.receiptDetail', $cart->id) }}" class="btn btn-sm btn-clean btn-icon" title="View details">
                                         <i class="la la-eye"></i>
-                                    </a>
-                                </td>
-                                <td nowrap="">
-                                    <a href="{{ route('cart.addSalesInvoice', $cart->id) }}" class="btn btn-primary font-weight-bolder no-printme m-1" title="Add Sales Invoice Number">
-                                        Add SI No.
                                     </a>
                                 </td>
                             </tr>
