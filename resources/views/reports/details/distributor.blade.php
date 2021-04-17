@@ -10,8 +10,13 @@
 
             {{-- <div class="d-flex flex-col align-items-end"> --}}
                 <div class="">
-                    <span class="text-left font-weight-bold" style="font-size: 1.6rem">SI No.: <span class="text-danger">{{ $cart->si_number }}</span></span><br/>
-                    <span class="text-left" style="font-size: 1.6rem">SI Date: {{ Carbon\Carbon::parse($cart->created_at)->format('F j, Y') }}</span>
+                    @if ($cart->si_number)
+                        <span class="text-left font-weight-bold" style="font-size: 1.6rem">SI No.: <span class="text-danger">{{ $cart->si_number }}</span></span><br/>
+                        <span class="text-left" style="font-size: 1.6rem">SI Date: {{ Carbon\Carbon::parse($cart->created_at)->format('F j, Y') }}</span>
+                    @elseif ($cart->dr_number)
+                        <span class="text-left font-weight-bold" style="font-size: 1.6rem">DR No.: <span class="text-danger">{{ $cart->dr_number }}</span></span><br/>
+                        <span class="text-left" style="font-size: 1.6rem">DR Date: {{ Carbon\Carbon::parse($cart->created_at)->format('F j, Y') }}</span>
+                    @endif
                 </div>
             {{-- </div> --}}
         </div>
@@ -110,8 +115,14 @@
                                 $quantity = object_get($size->pivot, 'total', 1) * $size->quantity;
                                 $vatAmount = abs((($cartItem->item->price * $cartItem->quantity) - $cartItem->discount) * 0.12);
                                 // $unitPrice = (($vatAmount / $cartItem->quantity) + object_get($cartItem->item, 'price', 0));
-                                $unitPrice = ($cartItem->price + ($cartItem->price * 0.12));
-                                $discount = ($unitPrice * $quantity) / $cart->customer->pricing->discount_rate;
+                                $unitPrice = ($cartItem->price * 1.12);
+                                
+                                if (!empty($cart->customer->pricing->discount_rate)) {
+                                    $discount = ($unitPrice * $quantity) / $cart->customer->pricing->discount_rate;
+                                } else {
+                                    $discount = 0;
+                                }
+
                                 $totalAmount = ($unitPrice * $quantity) - $discount;
                             @endphp
                             <tr>
@@ -150,8 +161,15 @@
                                 $quantity = ($cartItem->quantity - $cartItem->totalSizeQuantity);
                                 $vatAmount = abs((($cartItem->item->price * $cartItem->quantity) - $cartItem->discount) * 0.12);
                                 // $unitPrice = (($vatAmount / $cartItem->quantity) + object_get($cartItem->item, 'price', 0));
-                                $unitPrice = ($cartItem->price + ($cartItem->price * 0.12));
-                                $discount = ($unitPrice * $quantity) / $cart->customer->pricing->discount_rate;
+                               
+                                $unitPrice = ($cartItem->price * 1.12);
+                                
+                                if (!empty($cart->customer->pricing->discount_rate)) {
+                                    $discount = ($unitPrice * $quantity) / $cart->customer->pricing->discount_rate;
+                                } else {
+                                    $discount = 0;
+                                }
+
                                 $totalAmount = ($unitPrice * $quantity) - $discount;
                             @endphp
                             <tr>
@@ -278,12 +296,16 @@
                             @money($grossAmount, 'PHP')
                         </td>
                       </tr>
-
+                      
                       <tr>
                         <td class="text-left text-nowrap text-md">Less: Discount</td>
                         <td class="text-right text-nowrap text-md">
-                            @money($grossAmount / $cart->customer->pricing->discount_rate, 'PHP')
                             {{-- @money(object_get($cart, 'total_discount', 0), 'PHP') --}}
+                            @if (!empty($cart->customer->pricing->discount_rate))
+                                @money($grossAmount / $cart->customer->pricing->discount_rate, 'PHP')
+                            @else
+                                @money(0, 'PHP')
+                            @endif
                         </td>
                       </tr>
 
@@ -291,7 +313,11 @@
                         <td class="text-left text-nowrap text-md">Net Sales</td>
                         <td class="text-right text-nowrap text-md">
                             {{-- @money((object_get($cart, 'total_sales', 0) + $cart->cartItems->sum('discount')) - object_get($cart, 'total_discount', 0), 'PHP') --}}
-                            @money($grossAmount - ($grossAmount / $cart->customer->pricing->discount_rate), 'PHP')
+                            @if (!empty($cart->customer->pricing->discount_rate))
+                                @money($grossAmount - ($grossAmount / $cart->customer->pricing->discount_rate), 'PHP')
+                            @else
+                                @money($grossAmount, 'PHP')
+                            @endif
                         </td>
                       </tr>
                       
