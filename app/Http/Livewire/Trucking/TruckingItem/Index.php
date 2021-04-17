@@ -29,10 +29,8 @@ class Index extends Component
         $endingQuantity = abs($truckingItem->ending_inventory);
 
         $this->generateGeneralInventory($truckingItem, GeneralInventoryType::DEBIT());
-
-        if ($truckingItem->ending_inventory > 0) {
-            $this->return($endingQuantity, $truckingItem->inventories);
-        }
+        
+        $this->return($truckingItem->quantity, $truckingItem->inventories);
 
         $refresh;
     }

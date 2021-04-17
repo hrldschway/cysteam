@@ -9,6 +9,7 @@ use App\Models\Inventory;
 use App\Models\Item;
 use App\Models\Lot;
 use App\Models\Warehouse;
+use App\Traits\GeneralInventorable;
 use BenSampo\Enum\Rules\EnumValue;
 use Maatwebsite\Excel\Concerns\Importable;
 use Maatwebsite\Excel\Concerns\ToModel;
@@ -18,7 +19,7 @@ use PhpOffice\PhpSpreadsheet\Shared\Date;
 
 class InventoriesImport implements  ToModel, WithHeadingRow, WithValidation
 {
-    use Importable;
+    use Importable, GeneralInventorable;
 
     public function model(array $row)
     {
@@ -30,6 +31,9 @@ class InventoriesImport implements  ToModel, WithHeadingRow, WithValidation
         $inventory->purchase_price = $row['purchase_price'];
         $inventory->quantity       = $row['quantity'];
         $inventory->purchase_date  = $row['purchase_date'];
+        $inventory->save();
+
+        $this->generateGeneralInventory($inventory);
 
         return $inventory;
     }

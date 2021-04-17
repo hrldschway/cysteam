@@ -65,8 +65,8 @@
                             <tr>
                                 <th class="text-center" style="width: 20%">Item</th>
                                 <th class="text-center">Quantity</th>
-                                <th class="text-center">Quantity Sold</th>
                                 <th class="text-center">Ending Inventory</th>
+                                <th class="text-center">Quantity Sold</th>
                                 <th></th>
                             </tr>
                         </thead>
@@ -95,6 +95,14 @@
                                         </div>
                                     </td>
                                     <td class="align-middle font-weight-bolder d-flex-inline">
+                                        @livewire('trucking.trucking-item.trucking-item-data', 
+                                            ['truckingItemId' => $truckingItem->id,
+                                            'columnName' => 'ending_inventory',
+                                            'value' => $truckingItem->ending_inventory, 
+                                            'truckingId' => $trucking->id],
+                                            key('truckingItem-' . $truckingItem->id . '-ending_inventory'))
+                                    </td>
+                                    <td class="align-middle font-weight-bolder d-flex-inline">
                                         @if ($truckingItem->is_ended != 1)
                                             @livewire('trucking.trucking-item.trucking-item-data', 
                                                 ['truckingItemId' => $truckingItem->id,
@@ -107,14 +115,6 @@
                                                 <span>{{ $truckingItem->actual_quantity }}</span>
                                             </div>
                                         @endif
-                                    </td>
-                                    <td class="align-middle font-weight-bolder d-flex-inline">
-                                        @livewire('trucking.trucking-item.trucking-item-data', 
-                                            ['truckingItemId' => $truckingItem->id,
-                                            'columnName' => 'ending_inventory',
-                                            'value' => $truckingItem->ending_inventory, 
-                                            'truckingId' => $trucking->id],
-                                            key('truckingItem-' . $truckingItem->id . '-ending_inventory'))
                                     </td>
                                     <td>
                                         @if ($truckingItem->is_ended != 1 )
