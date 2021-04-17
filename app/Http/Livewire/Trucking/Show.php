@@ -2,7 +2,10 @@
 
 namespace App\Http\Livewire\Trucking;
 
+use App\Enums\CostingMethod;
+use App\Models\Item;
 use App\Models\Trucking;
+use App\Models\TruckingItem;
 use Livewire\Component;
 use Livewire\WithPagination;
 
@@ -13,6 +16,12 @@ class Show extends Component
     protected $paginationTheme = 'bootstrap';
 
     public $truckingId;
+
+    public $isTruckingItemFinalized = false;
+
+    public $truckingItemErrorMessages = [];
+
+    public $statusMessage = '';
 
     public function generateEndingInventory($truckingId)
     {
@@ -30,6 +39,56 @@ class Show extends Component
         $this->dispatchBrowserEvent('swal:confirm', ['truckingId' => $truckingId]);
     }
 
+    public function finalizeTruckingItems()
+    {
+        $trucking = Trucking::findOrFail($this->truckingId);
+
+        foreach($trucking->truckingItems as $truckingItem) {
+            $item = Item::findOrFail($truckingItem->item_id);
+
+            $itemTotalQuantity = $item->inventories->sum('quantity');
+
+            if($truckingItem->quantity > $itemTotalQuantity) {
+                $this->truckingItemErrorMessages[] = 'Insufficient inventory quantity for item: ' . $item->name;
+            }
+        }
+
+        if(empty($this->truckingItemErrorMessages)) {
+            if ($truckingItem->item->costing_method == CostingMethod::FIFO) {
+                $inventories = $truckingItem->item->inventories->sortBy('purchase_date');
+            } else {
+                $inventories = $truckingItem->item->inventories->sortByDesc('purchase_date');
+            }
+
+            $quantity = $truckingItem->quantity;
+
+            foreach ($inventories as $inventory) {
+                if ($inventory->quantity >= $quantity) {
+                    $pivotQty = $quantity;
+                    $removeQuantity = $inventory->quantity - $quantity;
+                    $quantity = 0;
+                } else {
+                    $pivotQty = $inventory->quantity;
+                    $removeQuantity = 0;
+                    $quantity = $quantity - $inventory->quantity;
+                }
+
+                if ($pivotQty > 0) {
+                    $truckingItem->inventories()->attach($inventory, ["quantity" => $pivotQty]);
+                }
+                
+                $inventory->quantity = $removeQuantity;
+                $inventory->save();
+
+                if ($quantity === 0) {
+                    continue;
+                }
+            }
+
+            $this->statusMessage = 'The trucking items has been finalized.';
+        }
+    }
+
     public function mount($truckingId)
     {
         $this->truckingId = $truckingId;
@@ -38,6 +97,8 @@ class Show extends Component
     public function render()
     {
         $trucking = Trucking::find($this->truckingId);
+        
+        $this->isTruckingItemFinalized = $trucking->truckingItems()->first()->inventories->isNotEmpty();
         
         $agents = $trucking->users()->paginate(15, ['*'], 'agents_page');
 
