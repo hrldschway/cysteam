@@ -183,24 +183,34 @@
                     </div>
                     {{-- Selected Sizes --}}
 
-                    {{-- Quantity --}}
+                    {{-- Total Quantity --}}
                     <div class="form-group row">
-                        <label for="quantity" class="col-md-4 col-form-label text-md-right">Total Quantity:</label>
+                        <label for="quantity" class="col-md-4 col-form-label text-md-right">
+                            Total Quantity:
+                        </label>
 
                         <div class="col-md-6">
-                            <input wire:model="totalQuantity" class="form-control border-0 text-right 
-                                @error('totalQuantity') is-invalid @enderror" name="quantity" readonly>
-                            <span class="form-text">Allowed max total quantity: {{ $allowedTotalQuantity }}</span>
-
-                            @error('totalQuantity')
-                                <span class="invalid-feedback mr-2" role="alert">
-                                    <strong>{{ $message }}</strong>
-                                </span>
-                            @enderror
+                            <span class="form-control border-0 text-right">
+                                {{ $totalQuantity }}
+                            </span>
                         </div>
                     </div>
-                    {{-- Quantity --}}
-                    
+                    {{-- Total Quantity --}}
+
+                    {{-- Allowed Total Quantity --}}
+                    <div class="form-group row">
+                        <label for="quantity" class="col-md-4 col-form-label text-md-right">
+                            Allowed Total Quantity:
+                        </label>
+
+                        <div class="col-md-6">
+                            <span class="form-control border-0 text-right">
+                                {{ $allowedTotalQuantity }}
+                            </span>
+                        </div>
+                    </div>
+                    {{-- Allowed Total Quantity --}}
+
                     <div class="form-group row mb-0">
                         <div class="col-md-6 offset-md-4 d-flex justify-content-end">
                             <button type="submit" class="btn btn-primary">
