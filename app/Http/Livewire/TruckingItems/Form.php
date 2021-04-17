@@ -69,9 +69,9 @@ class Form extends Component
                     $this->selectedSizeMessage = 'Cannot add a piece anymore.';
                 }
             }
-
             $this->totalQuantity = $totalSizeQuantity + $this->quantityByPiece;
         } else {
+            $this->reset('selectedSizeMessage');
             $this->totalQuantity = $totalQuantity;
         }
     }
