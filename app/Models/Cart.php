@@ -29,7 +29,8 @@ class Cart extends Model
         'discount',
         'si_number',
         'driver_id',
-        'due_date_at'
+        'due_date_at',
+        'dr_number'
     ];
 
     /**

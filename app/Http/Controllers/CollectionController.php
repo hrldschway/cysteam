@@ -9,6 +9,7 @@ use App\Http\Requests\CollectionRequest;
 use Illuminate\Http\Request;
 use Illuminate\Database\Eloquent\Builder;
 use App\Enums\CartPaymentType;
+use App\Http\Requests\CartRequest;
 use App\Models\Debt;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Auth;
@@ -84,5 +85,19 @@ class CollectionController extends Controller
     public function chargeInvoiceDetail(Customer $customer, Cart $cart)
     {
         return view('collection.charge_invoice.charge_invoice_detail', compact('customer', 'cart'));
+    }
+
+    public function addDeliveryReceiptNumber(Customer $customer, Cart $cart)
+    {
+        return view('collection.charge_invoice.add.delivery_receipt_number', compact('cart', 'customer'));
+    }
+
+    public function storeDeliveryReceiptNumber(CartRequest $request, Customer $customer, Cart $cart)
+    {
+        $cart->fill($request->validated());
+
+        $cart->user()->associate($request->user())->save();
+
+        return redirect()->route('collections.chargeInvoiceDetail', [$customer->id, $cart->id])->withStatus('Delivery receipt number was added!');
     }
 }

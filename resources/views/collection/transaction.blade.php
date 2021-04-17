@@ -152,11 +152,9 @@
                                                     Set Due Date
                                                 </a>  
                                             @endif
-                                            @if ($collection->collect->is_paid != 1)
-                                                <a href="{{ route('collections.chargeInvoiceDetail', [$customer->id, $collection->collect_id]) }}" class="btn btn-sm btn-clean btn-icon" title="View details">
-                                                    <i class="la la-eye"></i>
-                                                </a>
-                                            @endif
+                                            <a href="{{ route('collections.chargeInvoiceDetail', [$customer->id, $collection->collect_id]) }}" class="btn btn-sm btn-clean btn-icon" title="View details">
+                                                <i class="la la-eye"></i>
+                                            </a>
                                         @endif
                                     </td>
                                 </tr>
