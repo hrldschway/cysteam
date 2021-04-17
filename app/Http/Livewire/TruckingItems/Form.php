@@ -26,9 +26,9 @@ class Form extends Component
 
     public $selectedSizes = [];
 
-    public $quantityByPiece;
+    public $quantityByPiece = 0;
 
-    public $totalQuantity;
+    public $totalQuantity = 0;
 
     public $allowedTotalQuantity = 0;
 
