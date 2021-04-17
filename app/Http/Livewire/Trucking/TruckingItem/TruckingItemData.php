@@ -29,8 +29,8 @@ class TruckingItemData extends Component
 
         $this->truckingItem->{$this->columnName} = $value;
 
-        if($this->columnName == 'actual_quantity') {
-            $this->truckingItem->ending_inventory = ($this->truckingItem->quantity - $value);
+        if($this->columnName == 'ending_inventory') {
+            $this->truckingItem->actual_quantity = ($this->truckingItem->quantity - $value);
         }
 
         $this->truckingItem->save();
