@@ -95,26 +95,23 @@
                                         </div>
                                     </td>
                                     <td class="align-middle font-weight-bolder d-flex-inline">
-                                        @livewire('trucking.trucking-item.trucking-item-data', 
-                                            ['truckingItemId' => $truckingItem->id,
-                                            'columnName' => 'ending_inventory',
-                                            'value' => $truckingItem->ending_inventory, 
-                                            'truckingId' => $trucking->id],
-                                            key('truckingItem-' . $truckingItem->id . '-ending_inventory'))
-                                    </td>
-                                    <td class="align-middle font-weight-bolder d-flex-inline">
                                         @if ($truckingItem->is_ended != 1)
                                             @livewire('trucking.trucking-item.trucking-item-data', 
                                                 ['truckingItemId' => $truckingItem->id,
-                                                'columnName' => 'actual_quantity',
-                                                'value' => $truckingItem->actual_quantity, 
+                                                'columnName' => 'ending_inventory',
+                                                'value' => $truckingItem->ending_inventory, 
                                                 'truckingId' => $trucking->id],
-                                                key('truckingItem-' . $truckingItem->id . '-actual_quantity'))
+                                                key('truckingItem-' . $truckingItem->id . '-ending_inventory'))
                                         @else
                                             <div class="text-center">
-                                                <span>{{ $truckingItem->actual_quantity }}</span>
+                                                <span>{{ $truckingItem->ending_inventory }}</span>
                                             </div>
                                         @endif
+                                    </td>
+                                    <td class="align-middle font-weight-bolder d-flex-inline">
+                                        <div class="text-center">
+                                            <span>{{ $truckingItem->actual_quantity }}</span>
+                                        </div>
                                     </td>
                                     <td>
                                         @if ($truckingItem->is_ended != 1 )
