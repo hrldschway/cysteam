@@ -163,7 +163,7 @@ class Form extends Component
             }
         } else {
             if($this->selectedSizes[$size]['total'] > 1) {
-                $this->selectedSizes[$size]['total'] -= 1;
+                $this->selectedSizes[$size]['total']--;
             }
         }
 
@@ -184,7 +184,11 @@ class Form extends Component
     public function manualSelectedSize($totalValue, $size)
     {
         if($size == 'piece') {
-            $this->quantityByPiece = $totalValue;
+            if($totalValue > 1) {
+                $this->quantityByPiece = $totalValue;
+            } else {
+                $this->quantityByPiece = 1;
+            }
         } else {
             $totalValue = floatval($totalValue);
 
@@ -255,7 +259,7 @@ class Form extends Component
         $this->purchaseRequestItemId = $purchaseRequestItemId;
 
         if($this->purchaseRequestItemId) {
-            $purchaseRequestItem = PurchaseRequestItem::find($this->purchaseRequestItemId);
+            $purchaseRequestItem = PurchaseRequestItem::findOrFail($this->purchaseRequestItemId);
 
             $this->selectedItem = object_get($purchaseRequestItem, 'item_id', 0);
             

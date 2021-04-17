@@ -23,11 +23,7 @@ class TruckingItemController extends Controller
      */
     public function create(Trucking $trucking)
     {
-        $items = Item::whereHas('inventories', function ($query) {
-                $query->where('quantity', '!=', 0);
-        })->get();
-
-        return view('trucking_item.create', compact('trucking', 'items'));
+        return view('trucking_item.create', compact('trucking'));
     }
 
     /**

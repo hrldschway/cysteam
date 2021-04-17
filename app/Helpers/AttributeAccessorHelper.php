@@ -2,6 +2,8 @@
 
 namespace App\Helpers;
 
+use AttributeAccessor;
+
 class AttributeAccessorHelper
 {
     public static function format_quantity($value)
@@ -15,5 +17,25 @@ class AttributeAccessorHelper
         }
         
         return $value;
+    }
+
+    public static function getTotalSizeQuantity($sizes)
+    {
+        $totalSizeQuantity = 0;
+        
+        foreach($sizes as $size) {
+            $totalSizeQuantity += ($size->quantity * $size->pivot->total);
+        }
+
+        return AttributeAccessor::format_quantity($totalSizeQuantity);
+    }
+
+    public static function getPieceQuantity($sizes, $model, $totalQuantityName = 'quantity')
+    {
+        $totalSizeQuantity = AttributeAccessor::getTotalSizeQuantity($sizes);
+        if($model->{$totalQuantityName} > $totalSizeQuantity) {
+            return $model->{$totalQuantityName} - $totalSizeQuantity;
+        }
+        return 0;
     }
 }
