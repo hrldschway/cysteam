@@ -80,7 +80,7 @@
                                         <td class="align-middle text-center font-weight-bolder">
                                             <span class="jquery-cart-total-price">
                                             {{ $cartItem->discount }} 
-                                                @if ($cartItem->discount)
+                                                @if ($cartItem->discount && $cartItem->discount > 0)
                                                     ({{ ($cartItem->discount / ($cartItem->item->price * $cartItem->quantity)) * 100 }}%)
                                                 @endif
                                             </span>
