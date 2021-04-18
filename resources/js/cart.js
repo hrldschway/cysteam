@@ -450,7 +450,7 @@ function addToCartBySize(__this, item_id, size_id, size_quantity, item_quantity)
     }
 
     $.ajax({
-        url: '/cart/' + $('.jquery-cart-id').val() + '/item/' + item_id + '/size/' + size_id,
+        url: '/cart/' + $('.jquery-cart-id').val() + '/item/' + __this.parents('.item-wrapper').find('.jquery-item-id').val() + '/size/' + size_id,
         type: 'POST',
         data: {},
         success:function(html) {
