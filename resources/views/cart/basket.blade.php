@@ -79,7 +79,7 @@
                                     @if(env('ITEM_DISCOUNT') == 1)
                                         <td class="align-middle text-center font-weight-bolder">
                                             <span class="jquery-cart-total-price">
-                                            {{ $cartItem->discount }} ({{ ($cartItem->discount / ($cartItem->item->price * $cartItem->quantity)) * 100 }}%)
+                                            {{ $cartItem->discount }} ({{ (($cartItem->discount ?? 0) / ($cartItem->item->price * $cartItem->quantity)) * 100 }}%)
                                             </span>
                                             {{-- <input type="text" value="{{ $cartItem->discount }}" class="text-center form-control flex-fill jquery-cart-item-discount" data-element="input" data-cartitem="{{ $cartItem->id }}" data-item="{{ $cartItem->item_id }}" /> --}}
                                         </td>
