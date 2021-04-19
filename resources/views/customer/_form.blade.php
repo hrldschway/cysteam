@@ -35,7 +35,7 @@
     <label for="extension_name" class="col-md-4 col-form-label text-md-right">Extension Name:</label>
 
     <div class="col-md-6">
-        <input id="extension_name" type="text" class="form-control @error('extension_name') is-invalid @enderror" name="extension_name" value="{{ old('extension_name', $customer->extension_name ?? null) }}"  placeholder="Extension Name" required autofocus>
+        <input id="extension_name" type="text" class="form-control @error('extension_name') is-invalid @enderror" name="extension_name" value="{{ old('extension_name', $customer->extension_name ?? null) }}"  placeholder="Extension Name" autofocus>
 
         @error('extension_name')
             <span class="invalid-feedback" role="alert">
