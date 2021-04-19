@@ -7,8 +7,14 @@
         </div>
         <div class="card-toolbar">
             <!--begin::Button-->
-            @if ($trucking->is_closed != 1)
-                <a href="{{ route('truckingItems.create', $trucking->id) }}" class="btn btn-primary font-weight-bolder">
+            @if ($trucking->is_closed != 1 && !$isTruckingItemFinalized)
+                <button wire:click="finalizeTruckingItems" type="submit" class="btn btn-primary font-weight-bolder">
+                    <i class="flaticon-lock"></i>Finalize Trucking Items
+                </button>
+            @endif
+
+            @if ($trucking->is_closed != 1 && !$isTruckingItemFinalized)
+                <a href="{{ route('truckingItems.create', $trucking->id) }}" class="ml-3 btn btn-primary font-weight-bolder">
                     <i class="icon-xl la la-plus" text-success mr-5></i>New Item
                 </a>
             @endif
@@ -19,6 +25,18 @@
         <div class="dataTables_wrapper dt-bootstrap4 no-footer">
             <div class="row">
                 <div class="col-md-12">
+                    @foreach($truckingItemErrorMessages as $truckingItemErrorMessage)
+                        <div class="alert alert-danger" role="alert">
+                            {{ $truckingItemErrorMessage }}
+                        </div>
+                    @endforeach
+
+                    @if($statusMessage)
+                        <div class="alert alert-success" role="alert">
+                            {{ $statusMessage }}
+                        </div>
+                    @endif
+
                     @if ($truckingItems->isNotEmpty())
                         <table class="table table-responsive-md table-separate table-head-custom table-checkable dataTable no-footer dtr-inline">
                             <thead>
@@ -101,7 +119,7 @@
                                                 @endif
                                             </div>
                                         </td>
-                                        @if ($trucking->is_closed != 1)
+                                        @if ($trucking->is_closed != 1 && $truckingItem->inventories->isEmpty())
                                             <td class="text-right">
                                                 <a href="{{ route('truckingItems.edit', [$trucking->id, $truckingItem->id]) }}" class="btn btn-sm btn-clean btn-icon"> 
                                                     <i class="la la-edit"></i>
