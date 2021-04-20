@@ -482,4 +482,18 @@ class CartController extends Controller
 
         return redirect()->route('collections.transaction', $cart->customer->id)->withStatus('Due date was set!');
     }
+
+    public function addDeliveryReceiptNumber(Cart $cart)
+    {
+        return view('cart.add.delivery_receipt_number', compact('cart'));
+    }
+
+    public function storeDeliveryReceiptNumber(CartRequest $request, Cart $cart)
+    {
+        $cart->fill($request->validated());
+
+        $cart->user()->associate($request->user())->save();
+
+        return redirect()->route('reports.receiptDetail', $cart->id)->withStatus('Delivery receipt number was added!');
+    }
 }

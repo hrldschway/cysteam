@@ -664,10 +664,12 @@ Route::group(['middleware' => ['auth']], function () {
         Route::get('cart/{cart}/driver/add', [CartController::class, 'addDriver'])->name('addDriver');
         Route::get('cart/{cart}/due-date/set', [CartController::class, 'setDueDate'])->name('setDueDate');
         Route::post('cart/{cart}/cartItem/{cartItem}/adjustment', [CartController::class, 'adjustItem'])->name('adjustment');
+        Route::get('cart/{cart}/deliveryReceiptNumber/add', [CartController::class, 'addDeliveryReceiptNumber'])->name('addDeliveryReceiptNumber');
 
         Route::put('cart/{cart}/due-date/set', [CartController::class, 'storeDueDate'])->name('storeDueDate');
         Route::put('cart/{cart}/salesInvoiceNumber', [CartController::class, 'storeSalesInvoice'])->name('storeSalesInvoice');
         Route::put('cart/{cart}/driver', [CartController::class, 'storeDriver'])->name('storeDriver');
+        Route::put('cart/{cart}/deliveryReceiptNumber', [CartController::class, 'storeDeliveryReceiptNumber'])->name('storeDeliveryReceiptNumber');
 
         Route::delete('cart/{cart}', [CartController::class, 'removeDraftCart'])->name('removeDraftCart');
 

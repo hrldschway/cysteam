@@ -133,7 +133,7 @@
                                         <a href="{{ route('cart.addSalesInvoice', $cart->id) }}" class="btn btn-primary font-weight-bolder no-printme m-1" title="Add Sales Invoice Number">
                                             Add SI No.
                                         </a>
-                                        <a href="{{ route('collections.addDeliveryReceiptNumber', [$cart->customer->id, $cart->id]) }}" class="btn btn-primary font-weight-bolder no-printme m-1" title="Add Delivery Receipt Number">
+                                        <a href="{{ route('cart.addDeliveryReceiptNumber', $cart->id) }}" class="btn btn-primary font-weight-bolder no-printme m-1" title="Add Delivery Receipt Number">
                                             Attach DR No.
                                         </a>
                                     </td> 
