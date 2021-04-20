@@ -146,7 +146,7 @@
                 cancelButtonText: "No, cancel!",
                 reverseButtons: true
             }).then(function(result) {
-                console.log(@this.endTrucking(event.detail.truckingItemId, event.detail.page));
+                @this.endTrucking(event.detail.truckingItemId, event.detail.page)
             });
         });
     </script>
