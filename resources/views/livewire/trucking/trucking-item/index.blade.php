@@ -116,7 +116,7 @@
                                     </td>
                                     <td>
                                         @if ($truckingItem->is_ended != 1 )
-                                            <input wire:click="confirm({{ $truckingItem->id }})" type="submit" value="Save" class="btn-primary form-control flex-fill"/>
+                                            <input wire:click="confirm('{{ $truckingItem->id }}', '{{ request()->page }}')" type="submit" value="Save" class="btn-primary form-control flex-fill"/>
                                         @endif
                                     </td>
                                 </tr>
@@ -146,7 +146,7 @@
                 cancelButtonText: "No, cancel!",
                 reverseButtons: true
             }).then(function(result) {
-                console.log(@this.endTrucking(event.detail.truckingItemId));
+                console.log(@this.endTrucking(event.detail.truckingItemId, event.detail.page));
             });
         });
     </script>
