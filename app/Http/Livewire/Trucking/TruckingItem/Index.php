@@ -12,9 +12,9 @@ use App\Traits\TruckingItemEndingInventoryTrait;
 
 class Index extends Component
 {
-    use WithPagination, GeneralInventorable, TruckingItemEndingInventoryTrait;
+    use GeneralInventorable, TruckingItemEndingInventoryTrait;
 
-    protected $paginationTheme = 'bootstrap';
+    // protected $paginationTheme = 'bootstrap';
 
     public $truckingId;
 

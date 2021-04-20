@@ -100,7 +100,8 @@
                                                 ['truckingItemId' => $truckingItem->id,
                                                 'columnName' => 'ending_inventory',
                                                 'value' => $truckingItem->ending_inventory, 
-                                                'truckingId' => $trucking->id],
+                                                'truckingId' => $trucking->id,
+                                                'page' => request()->page],
                                                 key('truckingItem-' . $truckingItem->id . '-ending_inventory'))
                                         @else
                                             <div class="text-center">
