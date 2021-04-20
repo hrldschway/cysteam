@@ -98,4 +98,10 @@ class BookingController extends Controller
     {
         //
     }
+
+    public function booking(Booking $booking) {
+
+
+        return view('booking.booking_comparison', compact('booking'));
+    }
 }
