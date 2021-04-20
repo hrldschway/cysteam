@@ -130,15 +130,16 @@
                                     {{ object_get($size->pivot, 'total', 1) }}
                                 </td>
                                 <td class="text-left text-xl py-0">
-                                    @money(round($cartItem->item->price * 1.12) ?? 0 , 'PHP')
+                                    @money($cartItem->price ?? 0 , 'PHP')
                                 </td>
                                 <td class="text-left text-xl py-0">
                                     {{ number_format(($cartItem->discount 
                                         / ($cartItem->item->price 
-                                        * $cartItem->quantity)) * 100) }} %
+                                        * $cartItem->quantity)) * 100) }}%
                                 </td>
                                 <td class="text-right text-xl py-0">
-                                    @money($cartItem->price * ($size->pivot->total * $size->quantity) ?? 0, 'PHP')
+                                    @money($cartItem->price * ($size->pivot->total 
+                                        * $size->quantity) ?? 0, 'PHP')
                                 </td>
                             </tr>
                         @endforeach
@@ -155,17 +156,17 @@
                                     @endforeach
                                 </td>
                                 <td class="text-left text-xl py-0">
-                                    PCS 
+                                    PC
                                 </td>
                                 <td class="text-center text-xl py-0">
                                     {{ $cartItem->quantity - $cartItem->total_size_quantity ?? 0 }}
                                 </td>
                                 <td class="text-left text-xl py-0">
-                                    @money(round($cartItem->item->price * 1.12) ?? 0, 'PHP')
+                                    @money($cartItem->price ?? 0, 'PHP')
                                 </td>
                                 <td class="text-left text-xl py-0">
                                     {{ number_format(($cartItem->discount / ($cartItem->item->price 
-                                        * $cartItem->quantity)) * 100) }} %
+                                        * $cartItem->quantity)) * 100) }}%
                                 </td>
                                 <td class="text-right text-xl py-0">
                                     @money($cartItem->price * $cartItem->quantity_by_piece ?? 0, 'PHP')
