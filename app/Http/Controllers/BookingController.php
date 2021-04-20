@@ -96,7 +96,7 @@ class BookingController extends Controller
      */
     public function destroy(Booking $booking)
     {
-        //
+        
     }
 
     public function booking(Booking $booking) {
