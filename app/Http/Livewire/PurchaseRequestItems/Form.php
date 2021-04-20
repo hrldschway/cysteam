@@ -25,6 +25,8 @@ class Form extends Component
 
     public $discountedPrice = 0;
 
+    public $isDiscountRate = false;
+
     public $quantityByPiece = 0;
 
     public $totalQuantity = 0;
@@ -48,39 +50,39 @@ class Form extends Component
         ];
     }
 
-    protected function getDiscountRate()
+    protected function calculateDiscountedPrice()
     {
-        $purchaseRequestItem = PurchaseRequestItem::find($this->purchaseRequestItemId);
-
-        if($purchaseRequestItem && ($purchaseRequestItem->item_id == $this->selectedItem) 
-            && ($purchaseRequestItem->supplier_id == $this->selectedSupplier)) {
-            $this->discountRate = $purchaseRequestItem->discount_rate;
+        if($this->isDiscountRate) {
+            $discount = (floatval($this->discountRate) / 100) * floatval($this->supplierItemPrice);
+            $this->discountedPrice = floatval($this->supplierItemPrice) - $discount;
         } else {
-            $discountRate = object_get(SupplierItem::where('item_id', $this->selectedItem)
-                ->where('supplier_id', $this->selectedSupplier)->first(), 'discount_rate', 0);
-                
-            $this->discountRate = $discountRate;
+            $this->discountedPrice = $this->supplierItemPrice - $this->discount;
         }
     }
 
-    protected function calculateDiscount()
+    protected function getDiscountRate()
     {
-        $this->discount = (floatval($this->discountRate) / 100) * floatval($this->supplierItemPrice);
-        
-        $this->discountedPrice = $this->supplierItemPrice - $this->discount;
+        $purchaseRequestItem = PurchaseRequestItem::find($this->purchaseRequestItemId);
+        if($purchaseRequestItem && ($purchaseRequestItem->item_id == $this->selectedItem) 
+            && ($purchaseRequestItem->supplier_id == $this->selectedSupplier)) {
+            $this->discountRate = $purchaseRequestItem->discount_rate;
+            $this->discount = $purchaseRequestItem->discount;
+        } else {
+            $supplierItem = SupplierItem::where('item_id', $this->selectedItem)
+                ->where('supplier_id', $this->selectedSupplier)->first();
+            $this->discountRate = $supplierItem->discount_rate;
+            $this->discount     = $supplierItem->discount;
+        }
     }
     
     protected function calculateTotalQuantity()
     {
         $totalQuantity = 0;
-
         foreach($this->selectedSizes as $selectedSize) {
             $size = Size::find($selectedSize['id']);
             $totalQuantity += $size->quantity * $selectedSize['total'];
         }
-
         $totalQuantity += floatval($this->quantityByPiece);
-
         $this->totalQuantity = $totalQuantity;
     }
 
@@ -91,47 +93,27 @@ class Form extends Component
 
     public function updatedSelectedItem($value) 
     {
-        $selectedSupplier = SupplierItem::whereItemId($value)
+        $supplierItem = SupplierItem::whereItemId($value)
             ->orderBy('price')->first();
-
-        $this->selectedSupplier = object_get($selectedSupplier, 'supplier_id', null);
-
+        $this->selectedSupplier = $supplierItem->supplier_id;
+        $this->supplierItemPrice = $supplierItem->price;
+        $this->isDiscountRate = $supplierItem->is_discount_rate;
+        $this->getDiscountRate();
         $this->supplierItems = SupplierItem::whereItemId($value)
             ->orderBy('price')->get();
-
-        $this->supplierItemPrice = object_get(SupplierItem::whereItemId($value)->first(), 'price', 0);
-
-        $this->getDiscountRate();
-
-        $this->calculateDiscount();
-
-        $this->sizes = $selectedSupplier->item->sizes()->orderBy('name')->get();
+        $this->calculateDiscountedPrice();
+        $this->sizes = $supplierItem->item->sizes()->orderBy('name')->get();
     }
 
     public function updatedSelectedSupplier($value)
     {
-        $supplierItem = SupplierItem::find($value);
-
-        $this->supplierItemPrice = object_get(SupplierItem::where('supplier_id', 
-            $value)->first(), 'price', 0);
-
+        $supplierItem = SupplierItem::whereItemId($this->selectedItem)
+            ->whereSupplierId($this->selectedSupplier)->first();
+        $this->isDiscountRate = $supplierItem->is_discount_rate;
+        $this->supplierItemPrice = $supplierItem->price;
         $this->getDiscountRate();
-
-        $this->calculateDiscount();
-
+        $this->calculateDiscountedPrice();
         $this->sizes = $supplierItem->item->sizes()->orderBy('name')->get();
-    }
-
-    public function updatedDiscountRate($value)
-    {
-        $this->calculateDiscount();
-    }
-
-    public function updatedDiscount($value)
-    {
-        $this->discountedPrice = $this->supplierItemPrice - $value;
-
-        $this->discountRate = (($this->supplierItemPrice - $this->discountedPrice) / $this->supplierItemPrice) * 100;
     }
 
     public function updatedQuantityByPiece()
@@ -260,31 +242,22 @@ class Form extends Component
 
         if($this->purchaseRequestItemId) {
             $purchaseRequestItem = PurchaseRequestItem::findOrFail($this->purchaseRequestItemId);
-
             $this->selectedItem = object_get($purchaseRequestItem, 'item_id', 0);
-            
             $this->selectedSupplier = object_get($purchaseRequestItem, 'supplier_id', 0);
-
             $this->totalQuantity = $purchaseRequestItem->quantity;
-            
             $supplierItem = SupplierItem::where('supplier_id', $this->selectedSupplier)->first();
-
             $this->supplierItemPrice = object_get($supplierItem, 'price', 0);
-                
             $this->sizes = $supplierItem->item->sizes()->orderBy('name')->get();
-            
+            $this->isDiscountRate = $supplierItem->is_discount_rate;
             $this->getDiscountRate();
-
-            $this->calculateDiscount();
+            $this->calculateDiscountedPrice();
 
             $totalSizeQuantity = 0;
-
             foreach($purchaseRequestItem->sizes as $size) {
                 $this->selectedSizes[$size->id] = [
                     'id'    => $size->id,
                     'total' => $size->pivot->total,
                 ];
-
                 $totalSizeQuantity += $size->quantity * $size->pivot->total;
             }
             
