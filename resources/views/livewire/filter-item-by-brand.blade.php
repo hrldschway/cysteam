@@ -77,7 +77,7 @@
                                     <br>
                                 </a>
                                 <span class="text-muted font-weight-bold font-size-lg">
-                                    <span class="text-dark-75">@money(($item->price + ($item->price * 0.12)) ?? 0, 'PHP')</span>
+                                    <span class="text-dark-75">@money($item->vatable_price ?? 0, 'PHP')</span>
                                 </span>
                                 <span class="text-muted font-size-sm mb-3">
                                     Qty: <span class="item-quantity">{{ $item->inventories->sum('quantity') }}</span>
