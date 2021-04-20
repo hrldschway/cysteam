@@ -115,11 +115,9 @@
                                         UOM
                                     </span>
                                 </td>
-                                <td class="text-right">
+                                <td class="text-center">
                                     @if ($bookingItem->item->inventories->sum('quantity') >= $bookingItem->quantity)
-                                    <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-success" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
-                                      </svg>
+                                      <i class="fa fa-check text-success"></i>
                                     @else
                                         <span class="text-danger text-nowrap">{{ $bookingItem->item->inventories->sum('quantity') }} remaining!</span>
                                     @endif
