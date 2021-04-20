@@ -100,7 +100,8 @@
                                                 ['truckingItemId' => $truckingItem->id,
                                                 'columnName' => 'ending_inventory',
                                                 'value' => $truckingItem->ending_inventory, 
-                                                'truckingId' => $trucking->id],
+                                                'truckingId' => $trucking->id,
+                                                'page' => request()->page],
                                                 key('truckingItem-' . $truckingItem->id . '-ending_inventory'))
                                         @else
                                             <div class="text-center">
@@ -115,7 +116,7 @@
                                     </td>
                                     <td>
                                         @if ($truckingItem->is_ended != 1 )
-                                            <input wire:click="confirm({{ $truckingItem->id }})" type="submit" value="Save" class="btn-primary form-control flex-fill"/>
+                                            <input wire:click="confirm('{{ $truckingItem->id }}', '{{ request()->page }}')" type="submit" value="Save" class="btn-primary form-control flex-fill"/>
                                         @endif
                                     </td>
                                 </tr>
@@ -145,7 +146,7 @@
                 cancelButtonText: "No, cancel!",
                 reverseButtons: true
             }).then(function(result) {
-                console.log(@this.endTrucking(event.detail.truckingItemId));
+                @this.endTrucking(event.detail.truckingItemId, event.detail.page)
             });
         });
     </script>
