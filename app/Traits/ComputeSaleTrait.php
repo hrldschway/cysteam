@@ -28,10 +28,10 @@ trait ComputeSaleTrait {
                 $pricing && $pricingItem = $pricing->pricingItems()->where('item_id', $cartItem->item_id)->first();
 
                 if(isset($pricingItem) && $pricingItem) {
-                    $cartItemDiscount = (($pricingItem->discount_rate / 100) 
+                    $cartItemDiscount = ((object_get($pricingItem, 'discount_rate', 0) / 100) 
                         * $cartItem->price) * $cartItem->quantity;
                 } else {
-                    $cartItemDiscount = (($pricing->discount_rate / 100) 
+                    $cartItemDiscount = ((object_get($pricing, 'discount_rate', 0) / 100) 
                         * $cartItem->price) * $cartItem->quantity;
                 }
 
