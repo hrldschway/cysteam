@@ -148,12 +148,12 @@ class ReportController extends Controller
 
         $totalGrossProfit = $totalCartItems->sum('gross_profit');
 
-        $items = CartItem::orderBy('created_at')->select('item_id')->selectRaw('sum(quantity) as quantity, sum(cost_of_sales) as cost_of_sales, sum(gross_profit) as gross_profit')
+        $items = CartItem::select('item_id')->selectRaw('sum(quantity) as quantity, sum(cost_of_sales) as cost_of_sales, sum(gross_profit) as gross_profit')
         ->where(function ($query) use ($request) {
             $query->whereHas('item', function ($query) use($request) {
                 $query->where('name', 'LIKE', '%' . $request->searchQuery . '%');
             });
-        })->groupBy('item_id')->filterByDate($filter)->paginate();
+        })->groupBy('item_id')->orderByDesc('quantity')->filterByDate($filter)->paginate();
 
         $items->appends(['filter' => $request->filter,
                          'start' => $request->start,
