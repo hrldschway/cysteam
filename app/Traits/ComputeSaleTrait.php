@@ -27,7 +27,7 @@ trait ComputeSaleTrait {
             foreach ($cart->cartItems as $cartItem) {
                 $pricing && $pricingItem = $pricing->pricingItems()->where('item_id', $cartItem->item_id)->first();
 
-                if($pricingItem) {
+                if(isset($pricingItem) && $pricingItem) {
                     $cartItemDiscount = (($pricingItem->discount_rate / 100) 
                         * $cartItem->price) * $cartItem->quantity;
                 } else {
