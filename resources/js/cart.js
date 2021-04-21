@@ -428,18 +428,18 @@ function addToCartBySize(__this, item_id, size_id, size_quantity, item_quantity)
             "error")
         .then(() => {
             __this.prop('selectedIndex',0);
-          });
+        });
         return;
     }
 
-    if (size_quantity > item_quantity) {
+    if (parseFloat(size_quantity) > parseFloat(item_quantity)) {
         Swal.fire(
             "",
             "Item's quantity is not enough.",
             "warning")
         .then(() => {
             __this.prop('selectedIndex',0);
-          });
+        });
         
         return;
     }
