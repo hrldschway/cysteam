@@ -21,7 +21,6 @@ use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
-use AttributeAccessor;
 
 class CartController extends Controller
 {
@@ -150,9 +149,15 @@ class CartController extends Controller
             $cartItem->cart()->associate($cart)->item()->associate($item);
             $cartItem->price = $item->price;
         }
+        
+        $totalSizeQuantity = 0;
 
-        $totalSizeQuantity = AttributeAccessor::getTotalSizeQuantity($cartItem->sizes);
+        foreach($cartItem->sizes as $size) { 
+            $totalSizeQuantity += ($size->quantity * $size->pivot->total); 
+        }
+
         $productAvailable = false;
+
         $quantityMessage = false;
 
         if ($request->state == 'increase') {
@@ -216,10 +221,15 @@ class CartController extends Controller
             $cartItem->price = $item->price;
         }
 
-        $totalSizeQuantity = AttributeAccessor::getTotalSizeQuantity($cartItem->sizes);
+        $totalSizeQuantity = 0;
+
+        foreach($cartItem->sizes as $cartItemSize) { 
+            $totalSizeQuantity += ($cartItemSize->quantity * $cartItemSize->pivot->total); 
+        }
+
         $totalSizeQuantity += $size->quantity;
 
-        if ($item->inventories->sum('quantity') >= $totalSizeQuantity) {
+        if ($item->inventories->sum('quantity') > $totalSizeQuantity) {
             $cartItem->quantity += $size->quantity;
             $productAvailable = true;
             $cartItem->save();
