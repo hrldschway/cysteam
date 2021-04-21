@@ -432,7 +432,7 @@ function addToCartBySize(__this, item_id, size_id, size_quantity, item_quantity)
         return;
     }
 
-    if (size_quantity > item_quantity) {
+    if (parseFloat(size_quantity) > parseFloat(item_quantity)) {
         Swal.fire(
             "",
             "Item's quantity is not enough.",
