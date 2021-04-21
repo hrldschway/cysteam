@@ -88,11 +88,9 @@
                                     @endif
                                     <td class="text-center align-middle font-weight-bolder">
                                         <span class="jquery-cart-total-price">
-                                            @money(($cartItem->item->price * $cartItem->quantity)
-                                                - $cartItem->discount ?? 0, 'PHP')
+                                            @money((round($cartItem->item->price * 1.12, 2) * $cartItem->quantity) - $cartItem->discount ?? 0, 'PHP')
                                             @php 
-                                                $vatableSales += (($cartItem->quantity 
-                                                * $cartItem->item->price) - $cartItem->discount); 
+                                                $vatableSales += (($cartItem->quantity * $cartItem->item->price) - $cartItem->discount); 
                                             @endphp
                                         </span>
                                     </td>

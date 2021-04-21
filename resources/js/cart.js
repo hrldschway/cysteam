@@ -86,7 +86,6 @@ $(function () {
         var __this = $(this);
         setTimeout(function(){
             var item_discount = __this.val();
-            console.log(__this.val());
             addItemDiscount(__this, item_discount);
         }, 1000);
 
@@ -106,12 +105,10 @@ $(function () {
 
     $(document).on('keyup', '.jquery-cash', function () {
         var total_payable = parseFloat($('.jquery-payable').val());
-        console.log(total_payable);
         var cash = parseFloat($('#cash').val());
 
         if (cash) {
             var change = parseFloat(cash - total_payable).toFixed(2);
-            console.log('change', change);
             $('.jquery-change').html(change);
         }else{
             $('.jquery-change').html('00.00');
@@ -160,6 +157,7 @@ $(function () {
             },
             error: function (error) {
                 console.log('this is the error', error);
+                toastr.error("Something went wrong. Please try again.");
             },
         });
     });
@@ -267,6 +265,7 @@ function addToCart(__this, qty, state, isNew = false)
         },
         error: function (error) {
             console.log('this is the error', error);
+            toastr.error("Something went wrong. Please try again.");
         },
     });
 }
@@ -280,7 +279,6 @@ function addItemDiscount(__this, item_discount)
             item_discount: item_discount
         },
         beforeSend: function(){
-            console.log('updating...');
         },
         success:function(html) {
             basket();
@@ -290,6 +288,7 @@ function addItemDiscount(__this, item_discount)
         },
         error: function (error) {
             console.log('this is the error', error);
+            toastr.error("Something went wrong. Please try again.");
         },
     });
 }
@@ -335,7 +334,6 @@ function cartItemRemove(__this)
             __this.html('<i class="spinner-border spinner-border-sm mr-2"></i>').prop( "disabled", true );
         },
         success:function(data) {
-            console.log('item removed: ', data);
             toastr.success(__this.parents('.item-wrapper').find('.jquery-item-name').text() + ' is removed from the basket.');
         },
         complete:function(){
@@ -365,6 +363,7 @@ function basket()
         },
         error: function (error) {
             console.log('this is the error', error);
+            toastr.error("Something went wrong. Please try again.");
         },
     });
 }
@@ -412,7 +411,6 @@ function deliveryCharge() {
             toastr.success("Delivery charge has been added to this basket.");
         },
         error: function (error) {
-            console.log(error);
             toastr.remove();
             toastr.error("Something went wrong. Please make sure your delivery charge value is valid.");
         },
@@ -432,7 +430,7 @@ function addToCartBySize(__this, item_id, size_id, size_quantity, item_quantity)
         return;
     }
 
-    if (size_quantity > item_quantity) {
+    if (parseFloat(size_quantity) > parseFloat(item_quantity)) {
         Swal.fire(
             "",
             "Item's quantity is not enough.",
