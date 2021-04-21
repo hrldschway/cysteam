@@ -3,12 +3,12 @@
 @section('title', 'Show Booking')
 
 @section('breadcrumb-items')
-<li class="breadcrumb-item">
-    <a href="{{ route('bookings.index') }}" class="text-primary">Bookings</a>
-</li>
-<li class="breadcrumb-item">
-    <a class="text-muted">Booking Details</a>
-</li>
+    <li class="breadcrumb-item">
+        <a href="{{ route('bookings.index') }}" class="text-primary">Bookings</a>
+    </li>
+    <li class="breadcrumb-item">
+        <a class="text-muted">Booking Details</a>
+    </li>
 @endsection
 
 @section('content')
