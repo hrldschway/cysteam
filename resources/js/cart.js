@@ -328,11 +328,7 @@ function cartItemRemove(__this)
             __this.html('<i class="spinner-border spinner-border-sm mr-2"></i>').prop( "disabled", true );
         },
         success:function(data) {
-<<<<<<< HEAD
-            toastr.success(__this.parents('.item-wrapper').find('.jquery-item-name').text() + ' is removed from the basket.');
-=======
             toastr.success(__this.parents('.item-wrapper').find('.jquery-product-name').text() + ' is removed from the basket.');
->>>>>>> 8cb998eb332bf7b1c4e69f127e35f7f802bbafc4
         },
         complete:function(){
             basket();
