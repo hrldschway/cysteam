@@ -66,7 +66,7 @@
                             <div class="col-8 d-flex flex-column flex-grow-1 my-lg-0 m-1 pr-1 pb-5">
                                 <a href="{{ route('items.show', $item->id) }}" class="text-dark-75 text-hover-primary font-size-lg">
                                     <div class="d-inline-flex flex-column">
-                                        <span>{{ $item->name }}</span>
+                                        <span class="jquery-item-name">{{ $item->name }}</span>
                                     </div>
                                     @if($item->brand)
                                         <span class="label label-sm label-light-gray label-inline text-truncate text-left">
