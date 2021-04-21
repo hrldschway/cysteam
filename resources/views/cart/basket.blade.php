@@ -56,7 +56,7 @@
                                 <tr class="item-wrapper" style="border-bottom: 0" data-price="{{ $cartItem->item->price }}" data-cartitem="{{ $cartItem->id }}">
                                     <td class="align-middle">
                                         <div class="d-inline-flex flex-column">
-                                            <span>{{ $cartItem->item->name }}</span>
+                                            <span class="jquery-item-name">{{ $cartItem->item->name }}</span>
                                         </div>
                                         @if($cartItem->item->brand)
                                             <span class="label label-sm label-light-gray label-inline text-truncate">
