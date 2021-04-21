@@ -105,6 +105,7 @@
                         <thead>
                             <tr>
                                 <th>Receipt no.</th>
+                                <th>SR/DR No.</th>
                                 <th>Date</th>
                                 <th>Employee</th>
                                 <th>Customer</th>
@@ -119,6 +120,15 @@
                             @foreach ($carts as $cart)
                             <tr>
                                 <td>{{ $cart->reference_number }}</td>
+                                <td>
+                                    @if ($cart->si_number)
+                                        {{ $cart->si_number }}
+                                    @elseif ($cart->dr_number)
+                                        {{ $cart->dr_number }}
+                                    @else
+                                        No DR/SR No. attached
+                                    @endif
+                                </td>
                                 <td>{{ $cart->created_at }}</td>
                                 <td><a href="{{ route('users.show', $cart->user->id) }}">{{ $cart->user->name }}</a></td>
                                 <td>
@@ -128,16 +138,6 @@
                                 </td>
                                 <td>@money($cart->total_sales ?? 0, 'PHP')</td>
                                 <td>{{ $cart->payment_type }}</td>
-                                @if (empty($cart->si_number) && empty($cart->dr_number))
-                                    <td nowrap="">
-                                        <a href="{{ route('cart.addSalesInvoice', $cart->id) }}" class="btn btn-primary font-weight-bolder no-printme m-1" title="Add Sales Invoice Number">
-                                            Add SI No.
-                                        </a>
-                                        <a href="{{ route('cart.addDeliveryReceiptNumber', $cart->id) }}" class="btn btn-primary font-weight-bolder no-printme m-1" title="Add Delivery Receipt Number">
-                                            Attach DR No.
-                                        </a>
-                                    </td> 
-                                @endif
                                 <td nowrap="">
                                     <a href="{{ route('reports.receiptDetail', $cart->id) }}" class="btn btn-sm btn-clean btn-icon" title="View details">
                                         <i class="la la-eye"></i>

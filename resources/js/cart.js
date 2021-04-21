@@ -86,7 +86,6 @@ $(function () {
         var __this = $(this);
         setTimeout(function(){
             var item_discount = __this.val();
-            console.log(__this.val());
             addItemDiscount(__this, item_discount);
         }, 1000);
 
@@ -106,12 +105,10 @@ $(function () {
 
     $(document).on('keyup', '.jquery-cash', function () {
         var total_payable = parseFloat($('.jquery-payable').val());
-        console.log(total_payable);
         var cash = parseFloat($('#cash').val());
 
         if (cash) {
             var change = parseFloat(cash - total_payable).toFixed(2);
-            console.log('change', change);
             $('.jquery-change').html(change);
         }else{
             $('.jquery-change').html('00.00');
@@ -134,7 +131,7 @@ $(function () {
     $(document).on('click', '.jquery-add-to-cart', function (event) {
         event.preventDefault();
         
-        addToCart($(this), 1, 'increase', true);
+        addToCart($(this), 1, 'increase');
     });
 
     $(document).on('click', '.btn-delete-size', function (event) {
@@ -160,6 +157,7 @@ $(function () {
             },
             error: function (error) {
                 console.log('this is the error', error);
+                toastr.error("Something went wrong. Please try again.");
             },
         });
     });
@@ -237,7 +235,7 @@ function checkout(__this)
     }, 300);
 }
 
-function addToCart(__this, qty, state, isNew = false)
+function addToCart(__this, qty, state)
 {
     $.ajax({
         url: '/cart/' + $('.jquery-cart-id').val() + '/item/' + __this.parents('.item-wrapper').find('.jquery-item-id').val(),
@@ -250,12 +248,6 @@ function addToCart(__this, qty, state, isNew = false)
             __this.html('<i class="spinner-border spinner-border-sm mr-2"></i>').prop( "disabled", true );
         },
         success:function(html) {
-            let item = __this.parents('.item-wrapper').find('.jquery-item-name').text();
-            
-            if(isNew) {
-                toastr.success(item + ' has been added to the basket.');
-            }
-
             $('.basket-wrapper').html(html);
             $('.jquery-select2-customer').select2({
                 placeholder: 'Select a customer',
@@ -267,6 +259,7 @@ function addToCart(__this, qty, state, isNew = false)
         },
         error: function (error) {
             console.log('this is the error', error);
+            toastr.error("Something went wrong. Please try again.");
         },
     });
 }
@@ -280,7 +273,6 @@ function addItemDiscount(__this, item_discount)
             item_discount: item_discount
         },
         beforeSend: function(){
-            console.log('updating...');
         },
         success:function(html) {
             basket();
@@ -290,6 +282,7 @@ function addItemDiscount(__this, item_discount)
         },
         error: function (error) {
             console.log('this is the error', error);
+            toastr.error("Something went wrong. Please try again.");
         },
     });
 }
@@ -335,8 +328,7 @@ function cartItemRemove(__this)
             __this.html('<i class="spinner-border spinner-border-sm mr-2"></i>').prop( "disabled", true );
         },
         success:function(data) {
-            console.log('item removed: ', data);
-            toastr.success(__this.parents('.item-wrapper').find('.jquery-item-name').text() + ' is removed from the basket.');
+            toastr.success(__this.parents('.item-wrapper').find('.jquery-product-name').text() + ' is removed from the basket.');
         },
         complete:function(){
             basket();
@@ -365,6 +357,7 @@ function basket()
         },
         error: function (error) {
             console.log('this is the error', error);
+            toastr.error("Something went wrong. Please try again.");
         },
     });
 }
@@ -412,7 +405,6 @@ function deliveryCharge() {
             toastr.success("Delivery charge has been added to this basket.");
         },
         error: function (error) {
-            console.log(error);
             toastr.remove();
             toastr.error("Something went wrong. Please make sure your delivery charge value is valid.");
         },

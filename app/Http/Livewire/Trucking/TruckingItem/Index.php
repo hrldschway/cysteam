@@ -6,19 +6,16 @@ use App\Enums\GeneralInventoryType;
 use App\Models\Trucking;
 use App\Models\TruckingItem;
 use Livewire\Component;
-use Livewire\WithPagination;
 use App\Traits\GeneralInventorable;
 use App\Traits\TruckingItemEndingInventoryTrait;
 
 class Index extends Component
 {
-    use WithPagination, GeneralInventorable, TruckingItemEndingInventoryTrait;
-
-    protected $paginationTheme = 'bootstrap';
+    use GeneralInventorable, TruckingItemEndingInventoryTrait;
 
     public $truckingId;
 
-    public function endTrucking($truckingItemId)
+    public function endTrucking($truckingItemId, $page)
     {
         $truckingItem = TruckingItem::find($truckingItemId);
 
@@ -32,12 +29,12 @@ class Index extends Component
         
         $this->return($truckingItem->quantity, $truckingItem->inventories);
 
-        $refresh;
+        return redirect()->route('truckings.endingInventory', ['trucking' => $this->truckingId, 'page' => $page]);
     }
 
-    public function confirm($truckingItemId)
+    public function confirm($truckingItemId, $page)
     {
-        $this->dispatchBrowserEvent('swal:confirm', ['truckingItemId' => $truckingItemId]);
+        $this->dispatchBrowserEvent('swal:confirm', ['truckingItemId' => $truckingItemId, 'page' => $page]);
     }
 
     public function mount($truckingId)

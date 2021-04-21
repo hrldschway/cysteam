@@ -56,7 +56,7 @@
                                 <tr class="item-wrapper" style="border-bottom: 0" data-price="{{ $cartItem->item->price }}" data-cartitem="{{ $cartItem->id }}">
                                     <td class="align-middle">
                                         <div class="d-inline-flex flex-column">
-                                            <span class="jquery-item-name">{{ $cartItem->item->name }}</span>
+                                            <span>{{ $cartItem->item->name }}</span>
                                         </div>
                                         @if($cartItem->item->brand)
                                             <span class="label label-sm label-light-gray label-inline text-truncate">
@@ -79,20 +79,19 @@
                                     @if(env('ITEM_DISCOUNT') == 1)
                                         <td class="align-middle text-center font-weight-bolder">
                                             <span class="jquery-cart-total-price">
-                                                @money($cartItem->discount ?? 0, 'PHP')
+                                            {{ $cartItem->discount }} 
                                                 @if ($cartItem->discount && $cartItem->discount > 0)
                                                     ({{ ($cartItem->discount / ($cartItem->item->price * $cartItem->quantity)) * 100 }}%)
                                                 @endif
                                             </span>
+                                            {{-- <input type="text" value="{{ $cartItem->discount }}" class="text-center form-control flex-fill jquery-cart-item-discount" data-element="input" data-cartitem="{{ $cartItem->id }}" data-item="{{ $cartItem->item_id }}" /> --}}
                                         </td>
                                     @endif
                                     <td class="text-center align-middle font-weight-bolder">
                                         <span class="jquery-cart-total-price">
-                                            @money(($cartItem->item->price * $cartItem->quantity)
-                                                - $cartItem->discount ?? 0, 'PHP')
+                                            @money((round($cartItem->item->price * 1.12, 2) * $cartItem->quantity) - $cartItem->discount ?? 0, 'PHP')
                                             @php 
-                                                $vatableSales += (($cartItem->quantity 
-                                                * $cartItem->item->price) - $cartItem->discount); 
+                                                $vatableSales += (($cartItem->quantity * $cartItem->item->price) - $cartItem->discount); 
                                             @endphp
                                         </span>
                                     </td>
@@ -127,19 +126,13 @@
                                     Gross Sales
                                 @endif
                             </td>
-                            <td class="font-weight-bolder font-size-h4 text-right border-bottom-0" colspan="2">
-                                @money($vatableSales ?? 0, 'PHP')
-                            </td>
+                            <td class="font-weight-bolder font-size-h4 text-right border-bottom-0" colspan="2">@money($vatableSales ?? 0, 'PHP')</td>
                         </tr>
 
                         @if(env('VATABLE') == 1)
                             <tr>
-                                <td class="font-weight-bolder text-right border-0" colspan="2">
-                                    Vat Amount
-                                </td>
-                                <td class="font-weight-bolder font-size-h4 text-right border-0" colspan="2">
-                                    @money(($vatableSales * 0.12) ?? 0, 'PHP')
-                                </td>
+                                <td class="font-weight-bolder text-right border-0" colspan="2">Vat Amount</td>
+                                <td class="font-weight-bolder font-size-h4 text-right border-0" colspan="2">@money(($vatableSales * 0.12) ?? 0, 'PHP')</td>
                             </tr>
                         @endif
 
