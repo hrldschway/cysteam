@@ -184,7 +184,7 @@ class ReportController extends Controller
                         ->orWhereHas('cart', function ($query) use ($request) {
                             $query->where('reference_number', 'LIKE', '%' . $request->searchQuery . '%');
                         });
-                })->filterByDate($filter)->orderByDesc('created_at')->paginate(15);
+                })->filterByDate($filter)->orderByDesc('quantity')->paginate(15);
 
         $items->appends(['filter' => $request->filter,
                          'start' => $request->start,
