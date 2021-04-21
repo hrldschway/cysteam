@@ -40,8 +40,18 @@ class Cart extends Model
      */
     protected $appends = [
         'quantity',
-        'total_discount'
+        'total_discount',
+        'gross_amount',
     ];
+
+    public function getGrossAmountAttribute()
+    {
+        $grossAmount = 0;
+        foreach($this->cartItems as $cartItem) {
+            $grossAmount += $cartItem->price * $cartItem->quantity;
+        }
+        return $grossAmount;
+    }
 
     public function getTotalDiscountAttribute()
     {

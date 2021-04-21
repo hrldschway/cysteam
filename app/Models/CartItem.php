@@ -23,7 +23,8 @@ class CartItem extends Model
     ];
 
     protected $appends = [
-        'totalSizeQuantity'
+        'total_size_quantity',
+        'quantity_by_piece',
     ];
 
     /**
@@ -37,13 +38,12 @@ class CartItem extends Model
 
     public function getTotalSizeQuantityAttribute()
     {
-        $totalSizeQuantity = 0;
+        return AttributeAccessor::getTotalSizeQuantity($this->sizes);
+    }
 
-        foreach($this->sizes as $size) {
-            $totalSizeQuantity += $size->quantity * $size->pivot->total;
-        }
-
-        return $totalSizeQuantity;
+    public function getQuantityByPieceAttribute()
+    {
+        return AttributeAccessor::getPieceQuantity($this->sizes, $this);
     }
 
     public function getQuantityAttribute($value)

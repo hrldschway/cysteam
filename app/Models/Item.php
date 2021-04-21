@@ -70,8 +70,14 @@ class Item extends Model
         'inventory_value',
         'retail_value',
         'potential_profit',
-        'margin'
+        'margin',
+        'vatable_price',
     ];
+
+    public function getVatablePriceAttribute()
+    {
+        return round($this->price * 1.12);
+    }
 
     /**
      * Accessor for purchase price attribute.
