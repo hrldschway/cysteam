@@ -89,19 +89,10 @@
                                     @endif
                                     <td class="text-center align-middle font-weight-bolder">
                                         <span class="jquery-cart-total-price">
-<<<<<<< HEAD
                                             @money((round($cartItem->item->price * 1.12, 2) * $cartItem->quantity) - $cartItem->discount ?? 0, 'PHP')
                                             @php 
                                                 $vatableSales += (($cartItem->quantity * $cartItem->item->price) - $cartItem->discount); 
-=======
-                                            @php
-                                                $itemPrice = ($cartItem->price * $cartItem->quantity) - $cartItem->discount;
->>>>>>> 8cb998eb332bf7b1c4e69f127e35f7f802bbafc4
                                             @endphp
-                                            {{-- Todo: Check if vattable account --}}
-                                            @money(($itemPrice * 0.12) + $itemPrice ?? 0, 'PHP')
-                                            {{-- @money(($cartItem->quantity * ($cartItem->price + ($cartItem->price * 0.12))) - $cartItem->discount ?? 0, 'PHP') --}}
-                                            @php $vatableSales = $vatableSales + (($cartItem->quantity * $cartItem->item->price) - $cartItem->discount); @endphp
                                         </span>
                                     </td>
                                     <td class="text-right align-middle font-weight-bolder">
