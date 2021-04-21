@@ -5,26 +5,26 @@
 @section('content')
 
 @if ($draftCarts)
-    <div class="row">
-        <div class="col-md-12 mb-5">
-            @foreach($draftCarts as $draftCart)
-                <a href="{{ route('pos.index', ['cart_id' => $draftCart->id]) }}" class="btn btn-secondary btn-success m-2">
-                    <i class="lg-flaticon-shopping-basket"></i>
-                    <b>
-                    (#{{ $draftCart->id }}) {{ $draftCart->customer->company }} - {{ $draftCart->customer->personnel_name }}</b>
-                    by {{ $draftCart->user->name }}
-                </a>
+<div class="row">
+    <div class="col-md-12 mb-5">
+        @foreach($draftCarts as $draftCart)
+            <a href="{{ route('pos.index', ['cart_id' => $draftCart->id]) }}" class="btn btn-secondary btn-success m-2">
+                <i class="lg-flaticon-shopping-basket"></i>
+                <b>
+                (#{{ $draftCart->id }}) {{ $draftCart->customer->company }} - {{ $draftCart->customer->personnel_name }}</b>
+                by {{ $draftCart->user->name }}
+            </a>
 
-                <form class="d-inline" action="{{ route('cart.removeDraftCart', ['cart' => $draftCart->id]) }}" method="post">
-                    @csrf
-                    @method('DELETE')
-                    <button class="btn btn-sm btn-clean btn-icon mr-5" type="submit">
-                        <i class="la la-close"></i>
-                    </button>
-                </form>
-            @endforeach
-        </div>
+            <form class="d-inline" action="{{ route('cart.removeDraftCart', ['cart' => $draftCart->id]) }}" method="post">
+                @csrf
+                @method('DELETE')
+                <button class="btn btn-sm btn-clean btn-icon mr-5" type="submit">
+                    <i class="la la-close"></i>
+                </button>
+            </form>
+        @endforeach
     </div>
+</div>
 @endif
 
 <div class="form-group d-flex flex-row justify-content-between align-items-center d-lg-none d-sm-block">

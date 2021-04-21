@@ -19436,7 +19436,10 @@ $(function () {
     }
   });
   $(document).on('change', '.jquery-add-size-qty', function () {
+<<<<<<< HEAD
     console.log($(this).find('option:selected').data('quantity'), $(this).parents('.item-wrapper').find('.item-quantity').text());
+=======
+>>>>>>> 8cb998eb332bf7b1c4e69f127e35f7f802bbafc4
     addToCartBySize($(this), $(this).data('item-id'), $(this).val(), $(this).find('option:selected').data('quantity'), $(this).parents('.item-wrapper').find('.item-quantity').text());
   }); // AJAX
 
@@ -19515,7 +19518,11 @@ $(function () {
   });
   $(document).on('click', '.jquery-add-to-cart', function (event) {
     event.preventDefault();
+<<<<<<< HEAD
     addToCart($(this), 1, 'increase', true);
+=======
+    addToCart($(this), 1, 'increase');
+>>>>>>> 8cb998eb332bf7b1c4e69f127e35f7f802bbafc4
   });
   $(document).on('click', '.btn-delete-size', function (event) {
     event.preventDefault();
@@ -19611,7 +19618,10 @@ function checkout(__this) {
 }
 
 function addToCart(__this, qty, state) {
+<<<<<<< HEAD
   var isNew = arguments.length > 3 && arguments[3] !== undefined ? arguments[3] : false;
+=======
+>>>>>>> 8cb998eb332bf7b1c4e69f127e35f7f802bbafc4
   $.ajax({
     url: '/cart/' + $('.jquery-cart-id').val() + '/item/' + __this.parents('.item-wrapper').find('.jquery-item-id').val(),
     type: 'POST',
@@ -19623,12 +19633,15 @@ function addToCart(__this, qty, state) {
       __this.html('<i class="spinner-border spinner-border-sm mr-2"></i>').prop("disabled", true);
     },
     success: function success(html) {
+<<<<<<< HEAD
       var item = __this.parents('.item-wrapper').find('.jquery-item-name').text();
 
       if (isNew) {
         toastr.success(item + ' has been added to the basket.');
       }
 
+=======
+>>>>>>> 8cb998eb332bf7b1c4e69f127e35f7f802bbafc4
       $('.basket-wrapper').html(html);
       $('.jquery-select2-customer').select2({
         placeholder: 'Select a customer',
@@ -19706,8 +19719,12 @@ function cartItemRemove(__this) {
       __this.html('<i class="spinner-border spinner-border-sm mr-2"></i>').prop("disabled", true);
     },
     success: function success(data) {
+<<<<<<< HEAD
       console.log('item removed: ', data);
       toastr.success(__this.parents('.item-wrapper').find('.jquery-item-name').text() + ' is removed from the basket.');
+=======
+      toastr.success(__this.parents('.item-wrapper').find('.jquery-product-name').text() + ' is removed from the basket.');
+>>>>>>> 8cb998eb332bf7b1c4e69f127e35f7f802bbafc4
     },
     complete: function complete() {
       basket();
@@ -19794,7 +19811,11 @@ function addToCartBySize(__this, item_id, size_id, size_quantity, item_quantity)
     return;
   }
 
+<<<<<<< HEAD
   if (parseFloat(size_quantity) > parseFloat(item_quantity)) {
+=======
+  if (size_quantity > item_quantity) {
+>>>>>>> 8cb998eb332bf7b1c4e69f127e35f7f802bbafc4
     Swal.fire("", "Item's quantity is not enough.", "warning").then(function () {
       __this.prop('selectedIndex', 0);
     });
