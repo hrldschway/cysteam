@@ -7,7 +7,7 @@
         <div class="card-toolbar">
             <div class="dropdown dropdown-inline">
                 <a href="#" class="btn btn-white font-weight-bolder no-printme m-1 dropdown-toggle" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">Quick Actions</a>
-                <div class="dropdown-menu dropdown-menu-sm dropdown-menu-right" style="">
+                <div class="dropdown-menu dropdown-menu-sm dropdown-menu-right" style="width: 350px">
                     <!--begin::Navigation-->
                     <ul class="navi navi-hover">
                         <li class="navi-header pb-1">
