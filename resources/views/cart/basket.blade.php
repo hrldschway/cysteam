@@ -59,7 +59,12 @@
                             @foreach ($cart->cartItems as $cartItem)
                                 @php
                                     $totalItemAmount = round($cartItem->price * 1.12, 2) * $cartItem->quantity;
-                                    $itemDiscount = number_format(($cartItem->discount / ($cartItem->item->price * $cartItem->quantity)) * 100);
+                                    $itemDiscount = 0;
+                                    
+                                    if ($cartItem->discount > 0) {
+                                        $itemDiscount = number_format(($cartItem->discount / ($cartItem->item->price * $cartItem->quantity)) * 100);
+                                    }
+                                    
                                     $totalSales += $totalItemAmount - ($totalItemAmount * ($itemDiscount/100));
                                     $vatAmount = $totalSales * 0.12;
                                     $vatableSales = $totalSales - $vatAmount;
