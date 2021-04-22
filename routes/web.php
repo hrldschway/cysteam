@@ -776,6 +776,7 @@ Route::group(['middleware' => ['auth']], function () {
         Route::get('reports/bad-orders', [ReportController::class, 'badOrders'])->middleware('can:viewReports,' . Cart::class)->name('badOrders');
         Route::get('reports/bad-orders/{badOrder}', [ReportController::class, 'badOrderShow'])->middleware('can:viewReports,' . Cart::class)->name('badOrderShow');
         Route::get('reports/refunds/{refund}', [ReportController::class, 'refundShow'])->middleware('can:viewReports,' . Cart::class)->name('refundShow');
+        Route::get('reports/sales-by-salesperson', [ReportController::class, 'salesBySalesperson'])->middleware('can:viewReports,' . Cart::class)->name('salesBySalesperson');
 
         Route::post('reports/receivables/{cart}/collect', [ReportController::class, 'collectReceivableStore'])->middleware('can:viewReports,' . Cart::class)->name('collectReceivableStore');
 
