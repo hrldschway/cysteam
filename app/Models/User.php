@@ -173,7 +173,7 @@ class User extends Authenticatable
         return $this->hasMany(Cart::class, 'driver_id');
     }
 
-    public function salesman()
+    public function sales()
     {
         return $this->hasMany(Cart::class, 'salesman_id');
     }
