@@ -4,6 +4,7 @@ namespace App\Traits;
 
 use App\Enums\CartPaymentType;
 use App\Enums\CartState;
+use App\Enums\PaymentTerms;
 use App\Models\Cart;
 use App\Models\Collection;
 use App\Models\PricingItem;
@@ -85,11 +86,74 @@ trait ComputeSaleTrait {
 
             if ($request->payment_type == CartPaymentType::CREDIT()) {
                 $collection = new Collection;
-                $collection->create([
-                    'customer_id' => $cart->customer_id,
-                    'collect_id' => $cart->id,
-                    'collect_type' => get_class($cart)
-                ]);
+                $collection->customer_id = $cart->customer_id;
+                $collection->collect_id = $cart->id;
+                $collection->collect_type = get_class($cart);
+
+                if ($cart->customer->payment_terms) {
+                    switch($cart->customer->payment_terms) {
+                        case PaymentTerms::EOM:
+                            $cart->due_date_at = Carbon::now()->endOfMonth()->toDateString();
+                            $collection->due_date_at = Carbon::now()->endOfMonth()->toDateString();
+
+                            $cart->save();
+                            $collection->save();
+                            break;
+                        case PaymentTerms::NET_7:
+                            $cart->due_date_at = Carbon::parse($cart->created_at)->addDays(7)->toDateString();
+                            $collection->due_date_at = Carbon::parse($cart->created_at)->addDays(7)->toDateString();
+
+                            $cart->save();
+                            $collection->save();
+                        case PaymentTerms::NET_10:
+                            $cart->due_date_at = Carbon::parse($cart->created_at)->addDays(10)->toDateString();
+                            $collection->due_date_at = Carbon::parse($cart->created_at)->addDays(10)->toDateString();
+
+                            $cart->save();
+                            $collection->save();
+                        case PaymentTerms::NET_14:
+                            $cart->due_date_at = Carbon::parse($cart->created_at)->addDays(14)->toDateString();
+                            $collection->due_date_at = Carbon::parse($cart->created_at)->addDays(14)->toDateString();
+
+                            $cart->save();
+                            $collection->save();
+                        case PaymentTerms::NET_15:
+                            $cart->due_date_at = Carbon::parse($cart->created_at)->addDays(15)->toDateString();
+                            $collection->due_date_at = Carbon::parse($cart->created_at)->addDays(15)->toDateString();
+
+                            $cart->save();
+                            $collection->save();
+                        case PaymentTerms::NET_20:
+                            $cart->due_date_at = Carbon::parse($cart->created_at)->addDays(20)->toDateString();
+                            $collection->due_date_at = Carbon::parse($cart->created_at)->addDays(20)->toDateString();
+
+                            $cart->save();
+                            $collection->save();
+                        case PaymentTerms::NET_30:
+                            $cart->due_date_at = Carbon::parse($cart->created_at)->addDays(30)->toDateString();
+                            $collection->due_date_at = Carbon::parse($cart->created_at)->addDays(30)->toDateString();
+
+                            $cart->save();
+                            $collection->save();
+                        case PaymentTerms::NET_60:
+                            $cart->due_date_at = Carbon::parse($cart->created_at)->addDays(60)->toDateString();
+                            $collection->due_date_at = Carbon::parse($cart->created_at)->addDays(60)->toDateString();
+
+                            $cart->save();
+                            $collection->save();
+                        case PaymentTerms::NET_90:
+                            $cart->due_date_at = Carbon::parse($cart->created_at)->addDays(90)->toDateString();
+                            $collection->due_date_at = Carbon::parse($cart->created_at)->addDays(90)->toDateString();
+
+                            $cart->save();
+                            $collection->save();
+                        default:
+                            $collection->save();
+                            break;
+                    }
+                }
+
+                $collection->save();
             }
         });
     }
