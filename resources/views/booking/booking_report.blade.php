@@ -1,0 +1,122 @@
+@extends('layouts.admin_nobread')
+
+@section('title', 'Booking Report')
+
+@section('content')
+<div class="card card-custom">
+    <div class="card-body">
+        <!-- begin: Invoice-->
+        <div class="printme">
+            <h1 class="text-center" style="font-weight: 600; letter-spacing: 2px">BOOKING REPORT</h1>
+        </div>
+
+        <div class="">
+            <span class="text-xl font-medium">Booking Details</span>
+        </div>
+        <div class="d-flex justify-content-between" style="height: 4rem; width: 100%">
+            <div class=" d-flex justify-content-between border border-dark rounded-md p-3 mr-2" style="width: 50% !important">
+                <div class="d-flex flex-col justify-content-center">
+                    <span class="text-left font-weight-bold text-xl">Customer:</span>
+                </div>
+    
+                <div class="d-flex flex-col justify-content-center">
+                    <span class="text-right text-xl text-center">    
+                    @if (!$booking->customer->company)
+                        {{ $booking->customer->personnel_name }}
+                    @else
+                        ({{ $booking->customer->company }}) - {{ $booking->customer->personnel_name }}
+                    @endif</span>
+                </div>
+            </div>
+         
+            <div class=" d-flex justify-content-between border border-dark rounded-md p-3 ml-2" style="width: 50% !important">
+                <div class="d-flex flex-col justify-content-center">
+                    <span class="text-left font-weight-bold text-xl">Total Payment:</span>
+                </div>
+    
+                <div class="d-flex flex-col justify-content-center">
+                    <span class="text-right text-xl text-center">@money($booking->total_payment ?? 0, 'PHP')</span>
+                </div>
+            </div>
+        </div>    
+
+        <div class="mt-4">
+            <span class="text-xl font-medium">Booking Item</span>
+        </div>
+        <div class="col-12 border border-dark mt-2 rounded">
+            <table class="table">
+                <thead>
+                  <tr>
+                    <th class="text-left">Item </th>
+                    <th class="text-center">Quantity</th>
+                    <th class="text-center">UOM</th>
+                    <th class="text-center">Price</th>
+                    <th class="text-right">Total Price</th>
+                  </tr>
+                </thead>
+                <tbody>
+                    @foreach ($booking->bookingItems as $bookingItem)
+                    <tr>
+                        <td class="text-left p-0">
+                            {{ $bookingItem->item->name }}
+                        </td>
+
+                        <td class="text-center p-0">
+                            @foreach($bookingItem->sizes as $size)
+                                {{ $size->pivot->total }}
+                            @endforeach
+
+                            @if($bookingItem->quantity > $bookingItem->total_size_quantity)
+                                {{ $bookingItem->quantity_by_piece }}
+                            @endif
+                        </td>
+
+                        <td class="text-center p-0">
+                            @foreach($bookingItem->sizes as $size)
+                                {{ $size->unit_of_measurement }}
+                            @endforeach
+
+                            @if($bookingItem->quantity > $bookingItem->total_size_quantity)
+                                {{ App\Enums\UnitOfMeasurement::PIECE() }}
+                            @endif  
+                        </td>
+
+                        <td class="text-center p-0">
+                            @foreach($bookingItem->sizes as $size)
+                                {{ $bookingItem->price * $size->quantity }}
+                            @endforeach
+
+                            @if($bookingItem->quantity > $bookingItem->total_size_quantity)
+                                {{ $bookingItem->price }}
+                            @endif
+                        </td>
+                        <td class="text-right p-0">
+                            @foreach($bookingItem->sizes as $size)
+                                {{ $bookingItem->price * $size->quantity * $size->pivot->total }}
+                            @endforeach
+
+                            @if($bookingItem->quantity > $bookingItem->total_size_quantity)
+                                   {{ $bookingItem->price * $bookingItem->quantity_by_piece }}
+                            @endif
+                        </td>
+                      </tr>
+                    @endforeach
+                </tbody>
+            </table>
+        </div>
+        <!-- end: Invoice-->
+    </div>
+</div>
+<!--end::Card-->
+
+        <!-- begin: Invoice action-->
+        <div class="row justify-content-center py-8 px-8 py-md-10 px-md-0 no-printme">
+            <div class="col-md-10">
+                <div class="">
+                    <button type="button" class="btn btn-primary font-weight-bold float-right" onclick="window.print();">
+                        <i class="icon-xl la la-receipt"></i> Print</button>
+                </div>
+            </div>
+        </div>
+        <!-- end: Invoice action-->
+@endsection
