@@ -74,6 +74,7 @@
 
     <div class="col-md-6">
         <input id="price" type="text" class="form-control @error('price') is-invalid @enderror" name="price" value="{{ old('price', $item->price ?? null) }}" placeholder="Item Price" required autofocus>
+        <small id="price-with-tax" class="form-text text-muted">Price with tax: ₱0.00</small>
 
         @error('price')
             <span class="invalid-feedback mr-2" role="alert">
@@ -286,6 +287,19 @@
                 allowClear: true,
                 dropdownAutoWidth: true,
             });
+
         });
+
+        $("#price").on("change keyup paste", function(){
+            calculatePriceWithTax();
+        })
+
+        function calculatePriceWithTax()
+        {
+            let price = parseFloat($('#price').val()) ? parseFloat($('#price').val()) : 0;
+            let priceWithTax = price * 1.12;
+            $('#price-with-tax').text('Price with tax: ₱' + priceWithTax.toFixed(2));
+            $('#price').val(price);
+        }
     </script>
 @endpush
