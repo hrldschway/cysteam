@@ -24,8 +24,8 @@ class CartRequest extends FormRequest
     public function rules()
     {
         return [
-            'si_number' => ['nullable'],
-            'dr_number' => ['nullable'],
+            'si_number' => ['nullable', 'unique:carts,si_number'],
+            'dr_number' => ['nullable', 'unique:carts,dr_number'],
             'driver_id' => ['nullable', 'exists:users,id'],
             'due_date_at' => ['nullable', 'date']
         ];

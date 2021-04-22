@@ -664,10 +664,12 @@ Route::group(['middleware' => ['auth']], function () {
         Route::get('cart/{cart}/driver/add', [CartController::class, 'addDriver'])->name('addDriver');
         Route::get('cart/{cart}/due-date/set', [CartController::class, 'setDueDate'])->name('setDueDate');
         Route::post('cart/{cart}/cartItem/{cartItem}/adjustment', [CartController::class, 'adjustItem'])->name('adjustment');
+        Route::get('cart/{cart}/deliveryReceiptNumber/add', [CartController::class, 'addDeliveryReceiptNumber'])->name('addDeliveryReceiptNumber');
 
         Route::put('cart/{cart}/due-date/set', [CartController::class, 'storeDueDate'])->name('storeDueDate');
         Route::put('cart/{cart}/salesInvoiceNumber', [CartController::class, 'storeSalesInvoice'])->name('storeSalesInvoice');
         Route::put('cart/{cart}/driver', [CartController::class, 'storeDriver'])->name('storeDriver');
+        Route::put('cart/{cart}/deliveryReceiptNumber', [CartController::class, 'storeDeliveryReceiptNumber'])->name('storeDeliveryReceiptNumber');
 
         Route::delete('cart/{cart}', [CartController::class, 'removeDraftCart'])->name('removeDraftCart');
 
@@ -766,6 +768,7 @@ Route::group(['middleware' => ['auth']], function () {
         Route::get('reports/bad-orders', [ReportController::class, 'badOrders'])->middleware('can:viewReports,' . Cart::class)->name('badOrders');
         Route::get('reports/bad-orders/{badOrder}', [ReportController::class, 'badOrderShow'])->middleware('can:viewReports,' . Cart::class)->name('badOrderShow');
         Route::get('reports/refunds/{refund}', [ReportController::class, 'refundShow'])->middleware('can:viewReports,' . Cart::class)->name('refundShow');
+        Route::get('reports/sales-by-item/{item}/salesByItemDetails', [ReportController::class, 'salesByItemDetails'])->middleware('can:viewReports,' . Cart::class)->name('salesByItemDetails');
 
         Route::post('reports/receivables/{cart}/collect', [ReportController::class, 'collectReceivableStore'])->middleware('can:viewReports,' . Cart::class)->name('collectReceivableStore');
 
@@ -900,6 +903,7 @@ Route::group(['middleware' => ['auth']], function () {
         Route::get('bookings/create', [BookingController::class, 'create'])->name('create');
         Route::get('bookings/edit/{booking}', [BookingController::class, 'edit'])->name('edit');
         Route::get('bookings/{booking}', [BookingController::class, 'show'])->name('show');
+        Route::get('bookings/{booking}/booking-comparison', [BookingController::class, 'booking'])->name('booking');
 
         Route::post('bookings', [BookingController::class, 'store'])->name('store');
 

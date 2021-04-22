@@ -40,8 +40,18 @@ class Cart extends Model
      */
     protected $appends = [
         'quantity',
-        'total_discount'
+        'total_discount',
+        'gross_amount',
     ];
+
+    public function getGrossAmountAttribute()
+    {
+        $grossAmount = 0;
+        foreach($this->cartItems as $cartItem) {
+            $grossAmount += $cartItem->price * $cartItem->quantity;
+        }
+        return $grossAmount;
+    }
 
     public function getTotalDiscountAttribute()
     {
@@ -174,28 +184,28 @@ class Cart extends Model
     {
         switch($filter) {
             case "today":
-                $query->whereDate('updated_at', Carbon::now());
+                $query->whereDate('created_at', Carbon::now());
                 break;
             case "yesterday":
-                $query->whereDate('updated_at', Carbon::yesterday());
+                $query->whereDate('created_at', Carbon::yesterday());
                 break;
             case "last7days":
-                $query->whereDate('updated_at', '>=', Carbon::now()->subDays(7));
+                $query->whereDate('created_at', '>=', Carbon::now()->subDays(7));
                 break;
             case "thismonth":
-                $query->whereMonth('updated_at', Carbon::now()->month)
-                      ->whereYear('updated_at', Carbon::now()->year);
+                $query->whereMonth('created_at', Carbon::now()->month)
+                      ->whereYear('created_at', Carbon::now()->year);
                 break;
             case "lastmonth":
-                $query->whereMonth('updated_at', Carbon::now()->subMonth(1)->month)
-                      ->whereYear('updated_at', Carbon::now()->subMonth(1)->year);
+                $query->whereMonth('created_at', Carbon::now()->subMonth(1)->month)
+                      ->whereYear('created_at', Carbon::now()->subMonth(1)->year);
                 break;
             case "range":
-                $query->whereDate('updated_at', '>=' , request()->start)
-                      ->whereDate('updated_at', '<=' , request()->end);
+                $query->whereDate('created_at', '>=' , request()->start)
+                      ->whereDate('created_at', '<=' , request()->end);
                 break;
             default:
-                $query->whereDate('updated_at', Carbon::now());
+                $query->whereDate('created_at', Carbon::now());
                 break;
         }
     }

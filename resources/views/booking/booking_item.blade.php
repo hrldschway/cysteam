@@ -7,8 +7,14 @@
         </div>
         <div class="card-toolbar">
             <!--begin::Button-->
-            <a href="{{ route('bookingItems.create', $booking->id) }}" class="btn btn-primary font-weight-bolder">
-                <i class="icon-xl la la-plus" text-success mr-5></i>New Item
+            <a href="{{ route('bookings.booking', $booking->id) }}" class="btn btn-primary font-weight-bolder mr-5">
+                Show Booking Comparison
+            </a>
+            <a href="{{ route('bookingItems.create', $booking->id) }}" class="btn btn-primary font-weight-bolder d-flex">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6" />
+                  </svg>
+                  New Item
             </a>
             <!--end::Button-->
         </div>
@@ -23,6 +29,7 @@
                                 <tr>
                                     <th>Item</th>
                                     <th>Quantity</th>
+                                    <th>Unit Of Measurement</th>
                                     <th>Price</th>
                                     <th>Total Price</th>
                                     <th></th>
@@ -34,7 +41,9 @@
                                         <td>
                                             <div class="d-flex align-items-center">
                                                 <div class="symbol symbol-50 symbol-light-success">
-                                                    <div class="symbol-label font-size-h5">{{ strToUpper(substr($bookingItem->item->name, 0, 3)) }}</div>
+                                                    <div class="symbol-label font-size-h5">
+                                                        {{ strToUpper(substr($bookingItem->item->name, 0, 3)) }}
+                                                    </div>
                                                 </div>
                                                 <div class="ml-3">
                                                     <span class="text-dark-75 line-height-sm d-block pb-2">
@@ -43,27 +52,64 @@
                                                 </div>
                                             </div>
                                         </td>
-                                        <td>
-                                            <div class="ml-3">
-                                                <span class="line-height-sm d-block pb-2">
-                                                    {{ $bookingItem->quantity }}
+
+                                        <td class="text-center">
+                                            @foreach($bookingItem->sizes as $size)
+                                                <span class="text-dark-75 line-height-sm d-block pt-3 pb-3">
+                                                    {{ $size->pivot->total }}
                                                 </span>
-                                            </div>
+                                            @endforeach
+
+                                            @if($bookingItem->quantity > $bookingItem->total_size_quantity)
+                                                <span class="text-dark-75 line-height-sm d-block pt-3 pb-3">
+                                                    {{ $bookingItem->quantity_by_piece }}
+                                                </span>
+                                            @endif
                                         </td>
-                                        <td>
-                                            <div class="ml-3">
-                                                <span class="line-height-sm d-block pb-2">
+
+                                        <td class="text-center">
+                                            @foreach($bookingItem->sizes as $size)
+                                                <span class="text-dark-75 line-height-sm d-block pt-3 pb-3">
+                                                    {{ $size->unit_of_measurement }}
+                                                </span>
+                                            @endforeach
+
+                                            @if($bookingItem->quantity > $bookingItem->total_size_quantity)
+                                                <span class="text-dark-75 line-height-sm d-block pt-3 pb-3">
+                                                    {{ App\Enums\UnitOfMeasurement::PIECE() }}
+                                                </span>
+                                            @endif
+                                        </td>
+
+                                        <td class="text-center">
+                                            @foreach($bookingItem->sizes as $size)
+                                                <span class="text-dark-75 line-height-sm d-block pt-3 pb-3">
+                                                    @money($bookingItem->price * $size->quantity ?? 0, 'PHP')
+                                                </span>
+                                            @endforeach
+
+                                            @if($bookingItem->quantity > $bookingItem->total_size_quantity)
+                                                <span class="text-dark-75 line-height-sm d-block pt-3 pb-3">
                                                     @money($bookingItem->price ?? 0, 'PHP')
                                                 </span>
-                                            </div>
+                                            @endif
                                         </td>
-                                        <td>
-                                            <div class="ml-3">
-                                                <span class="line-height-sm d-block pb-2">
-                                                    @money($bookingItem->total_price ?? 0, 'PHP')
+
+                                        <td class="text-center">
+                                            @foreach($bookingItem->sizes as $size)
+                                                <span class="text-dark-75 line-height-sm d-block pt-3 pb-3">
+                                                    @money($bookingItem->price * ($size->quantity 
+                                                        * $size->pivot->total) ?? 0, 'PHP')
                                                 </span>
-                                            </div>
+                                            @endforeach
+
+                                            @if($bookingItem->quantity > $bookingItem->total_size_quantity)
+                                                <span class="text-dark-75 line-height-sm d-block pt-3 pb-3">
+                                                    @money($bookingItem->price * $bookingItem->quantity_by_piece ?? 0, 'PHP')
+                                                </span>
+                                            @endif
                                         </td>
+
                                         <td class="text-right">
                                             <a href="{{ route('bookingItems.edit', [$booking->id, $bookingItem->id]) }}" class="btn btn-sm btn-clean btn-icon"> 
                                                 <i class="la la-edit"></i>

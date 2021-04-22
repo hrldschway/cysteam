@@ -58,4 +58,9 @@ class Size extends Model
     {
         return $this->belongsToMany(TruckingItem::class)->withPivot('total')->withTimestamps();
     }
+    
+    public function bookingItems()
+    {
+        return $this->belongsToMany(BookingItem::class)->withPivot('total')->withTimestamps();
+    }
 }

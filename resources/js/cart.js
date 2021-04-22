@@ -134,7 +134,7 @@ $(function () {
     $(document).on('click', '.jquery-add-to-cart', function (event) {
         event.preventDefault();
         
-        addToCart($(this), 1, 'increase');
+        addToCart($(this), 1, 'increase', true);
     });
 
     $(document).on('click', '.btn-delete-size', function (event) {
@@ -237,7 +237,7 @@ function checkout(__this)
     }, 300);
 }
 
-function addToCart(__this, qty, state)
+function addToCart(__this, qty, state, isNew = false)
 {
     $.ajax({
         url: '/cart/' + $('.jquery-cart-id').val() + '/item/' + __this.parents('.item-wrapper').find('.jquery-item-id').val(),
@@ -250,6 +250,12 @@ function addToCart(__this, qty, state)
             __this.html('<i class="spinner-border spinner-border-sm mr-2"></i>').prop( "disabled", true );
         },
         success:function(html) {
+            let item = __this.parents('.item-wrapper').find('.jquery-item-name').text();
+            
+            if(isNew) {
+                toastr.success(item + ' has been added to the basket.');
+            }
+
             $('.basket-wrapper').html(html);
             $('.jquery-select2-customer').select2({
                 placeholder: 'Select a customer',
@@ -329,7 +335,8 @@ function cartItemRemove(__this)
             __this.html('<i class="spinner-border spinner-border-sm mr-2"></i>').prop( "disabled", true );
         },
         success:function(data) {
-            toastr.success(__this.parents('.item-wrapper').find('.jquery-product-name').text() + ' is removed from the basket.');
+            console.log('item removed: ', data);
+            toastr.success(__this.parents('.item-wrapper').find('.jquery-item-name').text() + ' is removed from the basket.');
         },
         complete:function(){
             basket();
@@ -421,18 +428,18 @@ function addToCartBySize(__this, item_id, size_id, size_quantity, item_quantity)
             "error")
         .then(() => {
             __this.prop('selectedIndex',0);
-          });
+        });
         return;
     }
 
-    if (size_quantity > item_quantity) {
+    if (parseFloat(size_quantity) > parseFloat(item_quantity)) {
         Swal.fire(
             "",
             "Item's quantity is not enough.",
             "warning")
         .then(() => {
             __this.prop('selectedIndex',0);
-          });
+        });
         
         return;
     }

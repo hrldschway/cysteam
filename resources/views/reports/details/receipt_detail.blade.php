@@ -4,25 +4,76 @@
 
 @section('content')
     <div class="card-toolbar text-right font-weight-bolder m-2 offset-md-4 d-flex justify-content-end">
-        <!--begin::Button-->
-        @if($cart->deliveries->isEmpty())
-            <a href="{{ route('deliveries.create', ['cartId' => $cart->id]) }}" class="btn btn-primary font-weight-bolder no-printme m-1">
-                Create Delivery
-            </a>
-        @else
-            <a href="{{ route('deliveries.show', $cart->deliveries->first()->id) }}" class="btn btn-primary font-weight-bolder no-printme m-1">
-                View Delivery
-            </a>
-        @endif
+        <div class="card-toolbar">
+            <div class="dropdown dropdown-inline">
+                <a href="#" class="btn btn-white font-weight-bolder no-printme m-1 dropdown-toggle" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">Quick Actions</a>
+                <div class="dropdown-menu dropdown-menu-sm dropdown-menu-right" style="">
+                    <!--begin::Navigation-->
+                    <ul class="navi navi-hover">
+                        <li class="navi-header pb-1">
+                            <span class="text-primary text-uppercase font-weight-bold font-size-sm">Select Action:</span>
+                        </li>
+                        @if (empty($cart->si_number) && empty($cart->dr_number))
+                            <li class="navi-item">
+                                <a href="{{ route('cart.addDeliveryReceiptNumber', $cart->id) }}" class="navi-link">
+                                    <span class="navi-icon">
+                                        <i class="fas fa-paperclip"></i>
+                                    </span>
+                                    <span class="navi-text">Attach DR No.</span>
+                                </a>
+                            </li>
+                            <li class="navi-item">
+                                <a href="{{ route('cart.addSalesInvoice', $cart->id) }}" class="navi-link">
+                                    <span class="navi-icon">
+                                        <i class="fas fa-paperclip"></i>
+                                    </span>
+                                    <span class="navi-text">Add SI No.</span>
+                                </a>
+                            </li>
+                        @endif
 
-        <a href="{{ route('cart.details', $cart->id) }}" class="btn btn-primary font-weight-bolder no-printme m-1">
-            Details
-        </a>
+                        @if ($cart->deliveries->isEmpty())
+                            <li class="navi-item">
+                                <a href="{{ route('deliveries.create', ['cartId' => $cart->id]) }}" class="navi-link">
+                                    <span class="navi-icon">
+                                        <i class="fas fa-truck"></i>
+                                    </span>
+                                    <span class="navi-text">Create Delivery</span>
+                                </a>
+                            </li>
+                        @else
+                            <li class="navi-item">
+                                <a href="{{ route('deliveries.show', $cart->deliveries->first()->id) }}" class="navi-link">
+                                    <span class="navi-icon">
+                                        <i class="fas fa-truck"></i>
+                                    </span>
+                                    <span class="navi-text">View Delivery</span>
+                                </a>
+                            </li>
+                        @endif
 
-        <a href="{{ route('medias.show', ['carts', $cart->id]) }}" class="btn btn-white font-weight-bolder no-printme m-1">
-            View Documents
-        </a>
-        <!--end::Button-->
+                        <li class="navi-item">
+                            <a href="{{ route('cart.details', $cart->id) }}" class="navi-link">
+                                <span class="navi-icon">
+                                    <i class="flaticon2-writing"></i>
+                                </span>
+                                <span class="navi-text">Details</span>
+                            </a>
+                        </li>
+                        <li class="navi-item">
+                            <a href="{{ route('medias.show', ['carts', $cart->id]) }}" class="navi-link">
+                                <span class="navi-icon">
+                                    <i class="fas fa-folder-open"></i>
+                                </span>
+                                <span class="navi-text">View Documents</span>
+                            </a>
+                        </li>
+                    </ul>
+                    <!--end::Navigation-->
+                </div>
+            </div>
+        </div>
+
     </div>
 
     @if(env('DISTRIBUTOR_POS'))

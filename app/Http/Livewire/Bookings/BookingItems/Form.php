@@ -5,6 +5,7 @@ namespace App\Http\Livewire\Bookings\BookingItems;
 use App\Models\Booking;
 use App\Models\BookingItem;
 use App\Models\Item;
+use App\Models\Size;
 use Livewire\Component;
 
 class Form extends Component
@@ -13,19 +14,118 @@ class Form extends Component
 
     public BookingItem $bookingItem;
 
+    public $quantityByPiece = 1;
+
+    public $totalQuantity = 1;
+
+    public $selectedSizes = [];
+
     public function rules()
     {
         return [
             'bookingItem.item_id' => ['required', 'exists:items,id'],
             'bookingItem.price' => ['required'],
-            'bookingItem.quantity' => ['required'],
         ];
+    }
+        
+    protected function calculateTotalQuantity()
+    {
+        $totalQuantity = 0;
+
+        foreach($this->selectedSizes as $selectedSize) {
+            $size = Size::find($selectedSize['id']);
+            $totalQuantity += $size->quantity * $selectedSize['total'];
+        }
+
+        $totalQuantity += floatval($this->quantityByPiece);
+
+        $this->totalQuantity = $totalQuantity;
     }
 
     public function updated($value)
     {
         $this->validateOnly($value);
     }
+
+    public function updatedBookingItemItemId()
+    {
+        $item = Item::find($this->bookingItem->item_id);
+    }
+    public function updatedQuantityByPiece()
+    {
+        $this->calculateTotalQuantity();
+    }
+
+    public function addSelectedSize($size)
+    {
+        $doesExists = array_key_exists($size, $this->selectedSizes);
+        
+        if($doesExists) {
+            $this->selectedSizes[$size]['total'] += 1;
+        } else {
+            $this->selectedSizes[$size] = [
+                'id' => $size,
+                'total' => 1,
+            ];
+        }
+
+        $this->calculateTotalQuantity();
+    }
+
+    public function decreaseSelectedSize($size)
+    {
+        if($size == 'piece') {
+            if($this->quantityByPiece > 0 && $this->totalQuantity > 1) {
+                $this->quantityByPiece--;
+            }
+        } else {
+            if($this->selectedSizes[$size]['total'] > 1) {
+                $this->selectedSizes[$size]['total']--;
+            }
+        }
+
+        $this->calculateTotalQuantity();
+    }
+
+    public function increaseSelectedSize($size)
+    {
+        if($size == 'piece') {
+            $this->quantityByPiece++;
+        } else {
+            $this->selectedSizes[$size]['total'] += 1;
+        }
+
+        $this->calculateTotalQuantity();
+    }
+
+    public function manualSelectedSize($totalValue, $size)
+    {
+        if($size == 'piece') {
+            if($totalValue > 1 && $this->totalQuantity > 1) {
+                $this->quantityByPiece = $totalValue;
+            } else {
+                $this->quantityByPiece = 1;
+            }
+        } else {
+            $totalValue = floatval($totalValue);
+
+            $this->selectedSizes[$size]['total'] = $totalValue;
+    
+            if($totalValue <= 0) {
+                $this->selectedSizes[$size]['total'] = 1;
+            }
+        }
+
+        $this->calculateTotalQuantity();
+    }
+
+    public function detachSize($size)
+    {
+        unset($this->selectedSizes[$size]);
+
+        $this->calculateTotalQuantity();
+    }
+
 
     public function save()
     {
@@ -34,8 +134,26 @@ class Form extends Component
         $isUpdate = $this->bookingItem->id ? true : false;
         
         $this->bookingItem->booking_id = $this->booking->id;
-
+        $this->bookingItem->quantity = $this->totalQuantity;
         $this->bookingItem->save();
+
+        foreach($this->selectedSizes as $selectedSize) {
+            $currentSize = Size::find($selectedSize['id']);
+            $attachedSize = $this->bookingItem->sizes()->where('sizes.id', $currentSize->id)->first();
+            if($attachedSize) {
+                $attachedSize->pivot->total = $selectedSize['total'];
+                $attachedSize->pivot->save();
+            } else {
+                $this->bookingItem->sizes()->attach($currentSize, ['total' => $selectedSize['total']]);
+            }
+        }
+
+        $detachedSizes = $this->bookingItem->sizes()
+            ->whereNotIn('sizes.id', array_keys($this->selectedSizes))->get();
+
+        foreach($detachedSizes as $detachSize) {
+            $this->bookingItem->sizes()->detach($detachSize);
+        }
 
         request()->session()->flash('status','The booking item was created.');
 
@@ -51,7 +169,16 @@ class Form extends Component
         $this->booking = Booking::find($bookingId);
 
         if(BookingItem::whereId($bookingItemId)->exists()) {
-            $this->bookingItem = BookingItem::find($bookingItemId);
+            $bookingItem = BookingItem::find($bookingItemId);
+            $this->bookingItem = $bookingItem;
+            $this->totalQuantity = $this->bookingItem->quantity;
+            $this->quantityByPiece = $this->bookingItem->quantity_by_piece;
+            foreach($this->bookingItem->sizes as $size) {
+                $this->selectedSizes[$size->id] = [
+                    'id' => $size->id,
+                    'total' => $size->pivot->total,
+                ];
+            }
         } else {
             $this->bookingItem = new BookingItem();
         }
@@ -59,12 +186,19 @@ class Form extends Component
 
     public function render()
     {
-        if(Item::whereId($this->bookingItem->item_id)->exists()) {
-            $this->bookingItem->price = Item::find($this->bookingItem->item_id)->price;
-        }
+        $item = Item::find($this->bookingItem->item_id);
         
-        $items = Item::all('id', 'name');
+        if($item) {
+            $this->bookingItem->price = $item->price;
+            $sizes = $item->sizes()->orderBy('name')->get();
+        } else {
+            $sizes = [];
+        }
 
-        return view('livewire.bookings.booking-items.form', compact('items'));
+        $bookingItems = $this->booking->bookingItems->pluck('item_id');
+        
+        $items = Item::whereNotIn('id', $bookingItems)->whereHas('inventories')->orderBy('name')->get();
+
+        return view('livewire.bookings.booking-items.form', compact('items', 'sizes'));
     }
 }

@@ -16,6 +16,8 @@ class TruckingItemData extends Component
 
     public $truckingId;
 
+    public $page = 1;
+
     protected function rules()
     {
         return [
@@ -36,16 +38,17 @@ class TruckingItemData extends Component
         $this->truckingItem->save();
 
         $trucking = Trucking::find($this->truckingId);
-
-        return redirect()->route('truckings.endingInventory', $trucking->id);
+        
+        return redirect()->route('truckings.endingInventory', ['trucking' => $trucking->id, 'page' => $this->page]);
     }
 
-    public function mount($truckingItemId, $columnName, $value, $truckingId)
+    public function mount($truckingItemId, $columnName, $value, $truckingId, $page)
     {
         $this->truckingItem = TruckingItem::find($truckingItemId);
         $this->columnName = $columnName;
         $this->value = $value;
         $this->truckingId = $truckingId;
+        $this->page = $page;
     }
 
     public function render()
