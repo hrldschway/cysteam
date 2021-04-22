@@ -180,6 +180,24 @@
     </div>
 </div>
 
+<div class="form-group row">
+    <label for="payment_terms" class="col-md-4 col-form-label text-md-right">Payment Terms:</label>
+
+    <div class="col-md-6">
+        <select name="payment_terms" class="form-control searchable-select @error('payment_terms') is-invalid @enderror" id="payment_terms">
+            @foreach ($paymentTerms as $paymentTerm)
+                <option value="{{ $paymentTerm }}" {{ (isset($customer) && $customer->payment_terms == $paymentTerm ? 'selected' : null) }}>({{ str_replace('_', ' ', App\Enums\PaymentTerms::getKey($paymentTerm)) }}) - {{ $paymentTerm }}</option>
+            @endforeach
+        </select>
+
+        @error('payment_terms')
+            <span class="invalid-feedback" role="alert">
+                <strong>{{ $message }}</strong>
+            </span>
+        @enderror
+    </div>
+</div>
+
 
 {{-- Credit Limit --}}
 <div class="form-group row">
