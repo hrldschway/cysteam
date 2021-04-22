@@ -66,7 +66,12 @@ class User extends Authenticatable
         'vatable_sales',
         'vat_amount',
         'gross_profit',
-        'cost_of_sales'
+        'cost_of_sales',
+        'salesperson_total_sales',
+        'salesperson_vatable_sales',
+        'salesperson_vat_amount',
+        'salesperson_gross_profit',
+        'salesperson_cost_of_sales',
     ];
 
     /**
@@ -171,6 +176,11 @@ class User extends Authenticatable
     public function cartDriven()
     {
         return $this->hasMany(Cart::class, 'driver_id');
+    }
+
+    public function sales()
+    {
+        return $this->hasMany(Cart::class, 'salesman_id');
     }
     /**
      * Get the inventories for the user.
@@ -507,5 +517,200 @@ class User extends Authenticatable
     public function receiptEntryInventories()
     {
         return $this->hasMany(ReceiptEntryInventory::class);
+    }
+
+    /**
+     * Get the sum of totals sales of carts the salesperson sold.
+     *
+     * @return void
+     */
+    public function getSalespersonTotalSalesAttribute($filter = null)
+    {
+        $total = 0;
+
+        switch(request()->filter) {
+            case "today":
+                    $total = $this->sales()->whereDate('created_at', Carbon::now())->sum('total_sales');
+                break;
+            case "yesterday":
+                    $total = $this->sales()->whereDate('created_at', Carbon::yesterday())->sum('total_sales');
+                break;
+            case "last7days":
+                    $total = $this->sales()->whereDate('created_at', '>=', Carbon::now()->subDays(7))->sum('total_sales');
+                break;
+            case "thismonth":
+                    $total = $this->sales()->whereMonth('created_at', Carbon::now()->month)
+                                        ->whereYear('created_at', Carbon::now()->year)->sum('total_sales');
+                break;
+            case "lastmonth":
+                    $total = $this->sales()->whereMonth('created_at', Carbon::now()->subMonth(1)->month)
+                    ->whereYear('created_at', Carbon::now()->subMonth(1)->year)->sum('total_sales');
+                break;
+            case "range":
+                    $total = $this->sales()->whereDate('created_at', '>=' , request()->start)
+                    ->whereDate('created_at', '<=' , request()->end)->sum('total_sales');
+                break;
+            default:
+                    $total = $this->sales()->whereDate('created_at', Carbon::now())->sum('total_sales');
+                break;
+        }
+
+        return $total;
+    }
+
+    /**
+     * Get the sum of vatable sales of carts the salesperson sold.
+     *
+     * @return void
+     */
+    public function getSalespersonVatableSalesAttribute($filter = null)
+    {
+        $total = 0;
+
+        switch(request()->filter) {
+            case "today":
+                    $total = $this->sales()->whereDate('created_at', Carbon::now())->sum('vatable_sales');
+                break;
+            case "yesterday":
+                    $total = $this->sales()->whereDate('created_at', Carbon::yesterday())->sum('vatable_sales');
+                break;
+            case "last7days":
+                    $total = $this->sales()->whereDate('created_at', '>=', Carbon::now()->subDays(7))->sum('vatable_sales');
+                break;
+            case "thismonth":
+                    $total = $this->sales()->whereMonth('created_at', Carbon::now()->month)
+                                        ->whereYear('created_at', Carbon::now()->year)->sum('vatable_sales');
+                break;
+            case "lastmonth":
+                    $total = $this->sales()->whereMonth('created_at', Carbon::now()->subMonth(1)->month)
+                    ->whereYear('created_at', Carbon::now()->subMonth(1)->year)->sum('vatable_sales');
+                break;
+            case "range":
+                    $total = $this->sales()->whereDate('created_at', '>=' , request()->start)
+                    ->whereDate('created_at', '<=' , request()->end)->sum('vatable_sales');
+                break;
+            default:
+                    $total = $this->sales()->whereDate('created_at', Carbon::now())->sum('vatable_sales');
+                break;
+        }
+
+        return $total;
+    }
+
+    /**
+     * Get the sum of vat amount of carts the salesperson amounted.
+     *
+     * @return void
+     */
+    public function getSalespersonVatAmountAttribute($filter = null)
+    {
+        $total = 0;
+
+        switch(request()->filter) {
+            case "today":
+                    $total = $this->sales()->whereDate('created_at', Carbon::now())->sum('vat_amount');
+                break;
+            case "yesterday":
+                    $total = $this->sales()->whereDate('created_at', Carbon::yesterday())->sum('vat_amount');
+                break;
+            case "last7days":
+                    $total = $this->sales()->whereDate('created_at', '>=', Carbon::now()->subDays(7))->sum('vat_amount');
+                break;
+            case "thismonth":
+                    $total = $this->sales()->whereMonth('created_at', Carbon::now()->month)
+                                        ->whereYear('created_at', Carbon::now()->year)->sum('vat_amount');
+                break;
+            case "lastmonth":
+                    $total = $this->sales()->whereMonth('created_at', Carbon::now()->subMonth(1)->month)
+                    ->whereYear('created_at', Carbon::now()->subMonth(1)->year)->sum('vat_amount');
+                break;
+            case "range":
+                    $total = $this->sales()->whereDate('created_at', '>=' , request()->start)
+                    ->whereDate('created_at', '<=' , request()->end)->sum('vat_amount');
+                break;
+            default:
+                    $total = $this->sales()->whereDate('created_at', Carbon::now())->sum('vat_amount');
+                break;
+        }
+
+        return $total;
+    }
+
+    /**
+     * Get the sum of gross profit of carts the salesperson profited.
+     *
+     * @return void
+     */
+    public function getSalespersonGrossProfitAttribute($filter = null)
+    {
+        $total = 0;
+
+        switch(request()->filter) {
+            case "today":
+                    $total = $this->sales()->whereDate('created_at', Carbon::now())->sum('gross_profit');
+                break;
+            case "yesterday":
+                    $total = $this->sales()->whereDate('created_at', Carbon::yesterday())->sum('gross_profit');
+                break;
+            case "last7days":
+                    $total = $this->sales()->whereDate('created_at', '>=', Carbon::now()->subDays(7))->sum('gross_profit');
+                break;
+            case "thismonth":
+                    $total = $this->sales()->whereMonth('created_at', Carbon::now()->month)
+                                        ->whereYear('created_at', Carbon::now()->year)->sum('gross_profit');
+                break;
+            case "lastmonth":
+                    $total = $this->sales()->whereMonth('created_at', Carbon::now()->subMonth(1)->month)
+                    ->whereYear('created_at', Carbon::now()->subMonth(1)->year)->sum('gross_profit');
+                break;
+            case "range":
+                    $total = $this->sales()->whereDate('created_at', '>=' , request()->start)
+                    ->whereDate('created_at', '<=' , request()->end)->sum('gross_profit');
+                break;
+            default:
+                    $total = $this->sales()->whereDate('created_at', Carbon::now())->sum('gross_profit');
+                break;
+        }
+
+        return $total;
+    }
+
+    /**
+     * Get the sum of cost of sales of carts the salesperson costed.
+     *
+     * @return void
+     */
+    public function getSalespersonCostOfSalesAttribute($filter = null)
+    {
+        $total = 0;
+
+        switch(request()->filter) {
+            case "today":
+                    $total = $this->sales()->whereDate('created_at', Carbon::now())->sum('cost_of_sales');
+                break;
+            case "yesterday":
+                    $total = $this->sales()->whereDate('created_at', Carbon::yesterday())->sum('cost_of_sales');
+                break;
+            case "last7days":
+                    $total = $this->sales()->whereDate('created_at', '>=', Carbon::now()->subDays(7))->sum('cost_of_sales');
+                break;
+            case "thismonth":
+                    $total = $this->sales()->whereMonth('created_at', Carbon::now()->month)
+                                        ->whereYear('created_at', Carbon::now()->year)->sum('cost_of_sales');
+                break;
+            case "lastmonth":
+                    $total = $this->sales()->whereMonth('created_at', Carbon::now()->subMonth(1)->month)
+                    ->whereYear('created_at', Carbon::now()->subMonth(1)->year)->sum('cost_of_sales');
+                break;
+            case "range":
+                    $total = $this->sales()->whereDate('created_at', '>=' , request()->start)
+                    ->whereDate('created_at', '<=' , request()->end)->sum('cost_of_sales');
+                break;
+            default:
+                    $total = $this->sales()->whereDate('created_at', Carbon::now())->sum('cost_of_sales');
+                break;
+        }
+
+        return $total;
     }
 }

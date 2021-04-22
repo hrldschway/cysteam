@@ -32,6 +32,28 @@
                             </li>
                         @endif
 
+                        @if (empty($cart->po_number))
+                            <li class="navi-item">
+                                <a href="{{ route('cart.addPurchaseOrderNumber', $cart->id) }}" class="navi-link">
+                                    <span class="navi-icon">
+                                        <i class="fas fa-paperclip"></i>
+                                    </span>
+                                    <span class="navi-text">Add PO No.</span>
+                                </a>
+                            </li>
+                        @endif
+
+                        @if (empty($cart->salesman_id))
+                            <li class="navi-item">
+                                <a href="{{ route('cart.attachSalesman', $cart->id) }}" class="navi-link">
+                                    <span class="navi-icon">
+                                        <i class="fas fa-user"></i>
+                                    </span>
+                                    <span class="navi-text">Attach Salesman</span>
+                                </a>
+                            </li>
+                        @endif
+
                         @if ($cart->deliveries->isEmpty())
                             <li class="navi-item">
                                 <a href="{{ route('deliveries.create', ['cartId' => $cart->id]) }}" class="navi-link">
@@ -66,6 +88,22 @@
                                     <i class="fas fa-folder-open"></i>
                                 </span>
                                 <span class="navi-text">View Documents</span>
+                            </a>
+                        </li>
+                        <li class="navi-item">
+                            <a href="{{ route('cart.setReceiptDate', $cart->id) }}" class="navi-link">
+                                <span class="navi-icon">
+                                    <i class="fas fa-calendar-alt"></i>
+                                </span>
+                                <span class="navi-text">Set Receipt Date</span>
+                            </a>
+                        </li>
+                        <li class="navi-item">
+                            <a href="{{ route('cart.addRemarks', $cart->id) }}" class="navi-link">
+                                <span class="navi-icon">
+                                    <i class="fas fa-pen-alt"></i>
+                                </span>
+                                <span class="navi-text">Remarks</span>
                             </a>
                         </li>
                     </ul>

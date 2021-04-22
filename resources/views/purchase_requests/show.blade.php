@@ -258,7 +258,6 @@
                             </thead>
                             <tbody>
                                 @foreach($purchaseRequestItems as $purchaseRequestItem)
-                                    @php $totalSizeQuantity = 0 @endphp
                                     <tr>
                                         <td>
                                             <div class="d-flex align-items-center">
@@ -297,51 +296,42 @@
                                         </td>
 
                                         <td class="text-center">
-                                            @php $totalSizeQuantity = 0 @endphp
                                             @foreach($purchaseRequestItem->sizes as $size)
-                                                @php $totalSizeQuantity += ($size->quantity * $size->pivot->total) @endphp
                                                 <span class="text-dark-75 line-height-sm d-block pt-3 pb-3">
                                                     {{ $size->pivot->total }}
                                                 </span>
                                             @endforeach
 
-                                            @if($purchaseRequestItem->quantity > $totalSizeQuantity)
+                                            @if($purchaseRequestItem->piece_quantity)
                                                 <span class="text-dark-75 line-height-sm d-block pt-3 pb-3">
-                                                    {{ $purchaseRequestItem->quantity - $totalSizeQuantity }}
+                                                    {{ $purchaseRequestItem->piece_quantity }}
                                                 </span>
                                             @endif
                                         </td>
 
                                         <td class="text-center">
-                                            @php $totalSizeQuantity = 0 @endphp
                                             @foreach($purchaseRequestItem->sizes as $size)
-                                                @php $totalSizeQuantity += ($size->quantity * $size->pivot->total) @endphp
                                                 <span class="text-dark-75 line-height-sm d-block pt-3 pb-3">
-                                                    {{ Str::plural($size->name) }}
+                                                    {{ $size->unit_of_measurement }}
                                                 </span>
                                             @endforeach
 
-                                            @if($purchaseRequestItem->quantity > $totalSizeQuantity)
+                                            @if($purchaseRequestItem->piece_quantity)
                                                 <span class="text-dark-75 line-height-sm d-block pt-3 pb-3">
-                                                    @if(($purchaseRequestItem->quantity - $totalSizeQuantity) > 1)
-                                                        Pieces
-                                                    @else
-                                                        Piece
-                                                    @endif
+                                                    {{ App\Enums\UnitOfMeasurement::PIECE() }}
                                                 </span>
                                             @endif
                                         </td>
 
                                         <td class="text-right">
-                                            @php $totalSizeQuantity = 0 @endphp
                                             @foreach($purchaseRequestItem->sizes as $size)
-                                                @php $totalSizeQuantity += ($size->quantity * $size->pivot->total) @endphp
                                                 <span class="text-dark-75 line-height-sm d-block pt-3 pb-3">
-                                                    @money($purchaseRequestItem->supplier_price * $size->quantity ?? 0, 'PHP')
+                                                    @money($purchaseRequestItem->supplier_price 
+                                                        * $size->quantity ?? 0, 'PHP')
                                                 </span>
                                             @endforeach
 
-                                            @if($purchaseRequestItem->quantity > $totalSizeQuantity)
+                                            @if($purchaseRequestItem->piece_quantity)
                                                 <span class="text-dark-75 line-height-sm d-block pt-3 pb-3">
                                                     @money($purchaseRequestItem->supplier_price, 'PHP')
                                                 </span>
@@ -355,15 +345,14 @@
                                         </td>
 
                                         <td class="text-right">
-                                            @php $totalSizeQuantity = 0 @endphp
                                             @foreach($purchaseRequestItem->sizes as $size)
-                                                @php $totalSizeQuantity += ($size->quantity * $size->pivot->total) @endphp
                                                 <span class="text-dark-75 line-height-sm d-block pt-3 pb-3">
-                                                    @money(($purchaseRequestItem->discounted_price * $size->quantity) ?? 0, 'PHP')
+                                                    @money(($purchaseRequestItem->discounted_price 
+                                                        * $size->quantity) ?? 0, 'PHP')
                                                 </span>
                                             @endforeach
 
-                                            @if($purchaseRequestItem->quantity > $totalSizeQuantity)
+                                            @if($purchaseRequestItem->piece_quantity)
                                                 <span class="text-dark-75 line-height-sm d-block pt-3 pb-3">
                                                     @money($purchaseRequestItem->discounted_price ?? 0, 'PHP')
                                                 </span>
@@ -371,9 +360,7 @@
                                         </td>
 
                                         <td class="text-right">
-                                            @php $totalSizeQuantity = 0 @endphp
                                             @foreach($purchaseRequestItem->sizes as $size)
-                                                @php $totalSizeQuantity += ($size->quantity * $size->pivot->total) @endphp
                                                 <span class="text-dark-75 line-height-sm d-block pt-3 pb-3">
                                                     @money($purchaseRequestItem->discounted_price 
                                                         * ($size->pivot->total 
@@ -381,10 +368,10 @@
                                                 </span>
                                             @endforeach
 
-                                            @if($purchaseRequestItem->quantity > $totalSizeQuantity)
+                                            @if($purchaseRequestItem->piece_quantity)
                                                 <span class="text-dark-75 line-height-sm d-block pt-3 pb-3">
                                                     @money($purchaseRequestItem->discounted_price 
-                                                        * ($purchaseRequestItem->quantity - $totalSizeQuantity)
+                                                        * ($purchaseRequestItem->piece_quantity)
                                                         ?? 0, 'PHP')
                                                 </span>
                                             @endif

@@ -18,28 +18,7 @@ class SupplierItemController extends Controller
      */
     public function create(Supplier $supplier)
     {
-        $items = Item::all('id', 'name');
-
-        return view('supplierItem.create', compact('items', 'supplier'));
-    }
-
-    /**
-     * Store a newly created resource in storage.
-     *
-     * @param  \App\Http\Requests\SupplierItemRequest  $request
-     * @param  \App\Models\Supplier  $supplier
-     * @return \Illuminate\Http\Response
-     */
-    public function store(SupplierItemRequest $request, Supplier $supplier)
-    {
-        $supplierItem = new SupplierItem($request->validated());
-        if(!$request->validated()['discount_rate']) {
-            $supplierItem->discount_rate = 0;
-        }
-        
-        $supplierItem->supplier()->associate($supplier)->save();
-
-        return redirect()->route('suppliers.show', compact('supplier'))->withStatus('Supplier item was added to the supplier!');
+        return view('supplierItem.create', compact('supplier'));
     }
 
     /**
@@ -51,29 +30,7 @@ class SupplierItemController extends Controller
      */
     public function edit(Supplier $supplier, SupplierItem $supplierItem)
     {
-        $items = Item::all('id', 'name');
-
-        if($items->isEmpty()) return redirect()->route('items.index')->withStatus('Create a item first!');
-
-        $suppliers = Supplier::all('id', 'name');
-
-        return view('supplierItem.edit', compact('items', 'suppliers', 'supplier', 'supplierItem'));
-    }
-
-    /**
-     * Update the specified resource in storage.
-     *
-     * @param  \Illuminate\Http\Request  $request
-     * @param  \App\Models\Supplier  $supplier
-     * @return \Illuminate\Http\Response
-     */
-    public function update(SupplierItemRequest $request, Supplier $supplier, SupplierItem $supplierItem)
-    {
-        $supplierItem = $supplierItem->fill($request->validated());
-
-        $supplierItem->save();
-
-        return redirect()->route('suppliers.show', compact('supplier'))->withStatus('Supplier item was updated!');
+        return view('supplierItem.edit', compact('supplier', 'supplierItem'));
     }
 
     /**

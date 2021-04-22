@@ -34,6 +34,8 @@ class PurchaseRequestItem extends Model
     protected $appends = [
         'amount',
         'supplier_price',
+        'total_size_quantity',
+        'piece_quantity',
     ];
 
     /**
@@ -56,6 +58,16 @@ class PurchaseRequestItem extends Model
     public function getAmountAttribute()
     {
         return 'PHP ' . number_format(($this->quantity * strrchr($this->price, ' ')), 2);
+    }
+    
+    public function getTotalSizeQuantityAttribute()
+    {
+        return AttributeAccessor::getTotalSizeQuantity($this->sizes);
+    }
+
+    public function getPieceQuantityAttribute()
+    {
+        return AttributeAccessor::getPieceQuantity($this->sizes, $this);
     }
 
     /**

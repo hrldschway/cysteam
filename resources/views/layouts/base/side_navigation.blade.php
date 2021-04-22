@@ -332,6 +332,15 @@
                                     <span class="menu-text">Sales By Employee</span>
                                 </a>
                             </li>
+                            <li class="menu-item menu-item-submenu @route('reports.salesBySalesperson') menu-item-active @endroute"
+                                aria-haspopup="true" data-menu-toggle="hover">
+                                <a href="{{ route('reports.salesBySalesperson') }}" class="menu-link menu-toggle">
+                                    <i class="menu-bullet menu-bullet-line">
+                                        <span></span>
+                                    </i>
+                                    <span class="menu-text">Sales By Salesperson</span>
+                                </a>
+                            </li>
                             <li class="menu-item menu-item-submenu @route('reports.discounts') menu-item-active @endroute"
                                 aria-haspopup="true" data-menu-toggle="hover">
                                 <a href="{{ route('reports.discounts') }}" class="menu-link menu-toggle">
