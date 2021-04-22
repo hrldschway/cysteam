@@ -91,68 +91,54 @@ trait ComputeSaleTrait {
                 $collection->collect_type = get_class($cart);
 
                 if ($cart->customer->payment_terms) {
-                    switch($cart->customer->payment_terms) {
-                        case PaymentTerms::EOM:
-                            $cart->due_date_at = Carbon::now()->endOfMonth()->toDateString();
-                            $collection->due_date_at = Carbon::now()->endOfMonth()->toDateString();
+                    if ($cart->customer->payment_terms == PaymentTerms::EOM) {
 
-                            $cart->save();
-                            $collection->save();
-                            break;
-                        case PaymentTerms::NET_7:
-                            $cart->due_date_at = Carbon::parse($cart->created_at)->addDays(7)->toDateString();
-                            $collection->due_date_at = Carbon::parse($cart->created_at)->addDays(7)->toDateString();
+                        $cart->due_date_at = Carbon::now()->endOfMonth()->toDateString();
+                        $collection->due_date_at = Carbon::now()->endOfMonth()->toDateString();
 
-                            $cart->save();
-                            $collection->save();
-                        case PaymentTerms::NET_10:
-                            $cart->due_date_at = Carbon::parse($cart->created_at)->addDays(10)->toDateString();
-                            $collection->due_date_at = Carbon::parse($cart->created_at)->addDays(10)->toDateString();
+                    } elseif ($cart->customer->payment_terms == PaymentTerms::NET_7) {
 
-                            $cart->save();
-                            $collection->save();
-                        case PaymentTerms::NET_14:
-                            $cart->due_date_at = Carbon::parse($cart->created_at)->addDays(14)->toDateString();
-                            $collection->due_date_at = Carbon::parse($cart->created_at)->addDays(14)->toDateString();
+                        $cart->due_date_at = Carbon::parse($cart->created_at)->addDays(7)->toDateString();
+                        $collection->due_date_at = Carbon::parse($cart->created_at)->addDays(7)->toDateString();
 
-                            $cart->save();
-                            $collection->save();
-                        case PaymentTerms::NET_15:
-                            $cart->due_date_at = Carbon::parse($cart->created_at)->addDays(15)->toDateString();
-                            $collection->due_date_at = Carbon::parse($cart->created_at)->addDays(15)->toDateString();
+                    } elseif ($cart->customer->payment_terms == PaymentTerms::NET_10) {
 
-                            $cart->save();
-                            $collection->save();
-                        case PaymentTerms::NET_20:
-                            $cart->due_date_at = Carbon::parse($cart->created_at)->addDays(20)->toDateString();
-                            $collection->due_date_at = Carbon::parse($cart->created_at)->addDays(20)->toDateString();
+                        $cart->due_date_at = Carbon::parse($cart->created_at)->addDays(10)->toDateString();
+                        $collection->due_date_at = Carbon::parse($cart->created_at)->addDays(10)->toDateString();
+                    
+                    } elseif ($cart->customer->payment_terms == PaymentTerms::NET_14) {
 
-                            $cart->save();
-                            $collection->save();
-                        case PaymentTerms::NET_30:
-                            $cart->due_date_at = Carbon::parse($cart->created_at)->addDays(30)->toDateString();
-                            $collection->due_date_at = Carbon::parse($cart->created_at)->addDays(30)->toDateString();
+                        $cart->due_date_at = Carbon::parse($cart->created_at)->addDays(14)->toDateString();
+                        $collection->due_date_at = Carbon::parse($cart->created_at)->addDays(14)->toDateString();
 
-                            $cart->save();
-                            $collection->save();
-                        case PaymentTerms::NET_60:
-                            $cart->due_date_at = Carbon::parse($cart->created_at)->addDays(60)->toDateString();
-                            $collection->due_date_at = Carbon::parse($cart->created_at)->addDays(60)->toDateString();
+                    } elseif ($cart->customer->payment_terms == PaymentTerms::NET_15) {
 
-                            $cart->save();
-                            $collection->save();
-                        case PaymentTerms::NET_90:
-                            $cart->due_date_at = Carbon::parse($cart->created_at)->addDays(90)->toDateString();
-                            $collection->due_date_at = Carbon::parse($cart->created_at)->addDays(90)->toDateString();
+                        $cart->due_date_at = Carbon::parse($cart->created_at)->addDays(15)->toDateString();
+                        $collection->due_date_at = Carbon::parse($cart->created_at)->addDays(15)->toDateString();
 
-                            $cart->save();
-                            $collection->save();
-                        default:
-                            $collection->save();
-                            break;
+                    } elseif ($cart->customer->payment_terms == PaymentTerms::NET_20) {
+
+                        $cart->due_date_at = Carbon::parse($cart->created_at)->addDays(20)->toDateString();
+                        $collection->due_date_at = Carbon::parse($cart->created_at)->addDays(20)->toDateString();
+
+                    } elseif ($cart->customer->payment_terms == PaymentTerms::NET_30) {
+
+                        $cart->due_date_at = Carbon::parse($cart->created_at)->addDays(30)->toDateString();
+                        $collection->due_date_at = Carbon::parse($cart->created_at)->addDays(30)->toDateString();
+
+                    } elseif ($cart->customer->payment_terms == PaymentTerms::NET_60) {
+
+                        $cart->due_date_at = Carbon::parse($cart->created_at)->addDays(60)->toDateString();
+                        $collection->due_date_at = Carbon::parse($cart->created_at)->addDays(60)->toDateString();
+
+                    } elseif ($cart->customer->payment_terms == PaymentTerms::NET_90) {
+
+                        $cart->due_date_at = Carbon::parse($cart->created_at)->addDays(90)->toDateString();
+                        $collection->due_date_at = Carbon::parse($cart->created_at)->addDays(90)->toDateString();
+
                     }
+                    $cart->save();
                 }
-
                 $collection->save();
             }
         });
