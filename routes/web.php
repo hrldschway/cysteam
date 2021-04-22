@@ -278,6 +278,7 @@ Route::group(['middleware' => ['auth']], function () {
         Route::get('truckings/{trucking}/trucking-items/ending-inventory', [TruckingController::class, 'endingInventory'])->name('endingInventory');
         Route::get('truckings/{trucking}/batch-delivery/attach', [TruckingController::class, 'attachBatchDeliveryForm'])->name('attachBatchDeliveryForm');
         Route::get('truckings/{trucking}/carts/{cart}', [TruckingController::class, 'cart'])->name('cart');
+        Route::get('truckings/{trucking}/trucking-report', [TruckingController::class, 'truckingReport'])->name('truckingReport');
 
         Route::post('truckings', [TruckingController::class, 'store'])->name('store');
         Route::post('truckings/{trucking}/batch-delivery', [TruckingController::class, 'attachBatchDeliveryStore'])->name('attachBatchDeliveryStore');
@@ -757,8 +758,6 @@ Route::group(['middleware' => ['auth']], function () {
         Route::get('reports/sales-by-item', [ReportController::class, 'salesByItem'])->middleware('can:viewReports,' . Cart::class)->name('salesByItem');
         Route::get('reports/cart/{cart}/receipt-detail', [ReportController::class, 'receiptDetail'])->middleware('can:viewReport,cart')->name('receiptDetail');
         Route::get('reports/new-receipt-detail', [ReportController::class, 'newReceiptDetail'])->name('newReceiptDetail');
-        Route::get('reports/trucking/{trucking}/trucking-report', [ReportController::class, 'truckingReport'])->name('truckingReport');
-        // Route::get('reports/trucking-report', [ReportController::class, 'truckingReport'])->name('truckingReport');
         Route::get('reports/sales-by-employee', [ReportController::class, 'salesByEmployee'])->middleware('can:viewReports,' . Cart::class)->name('salesByEmployee');
         Route::get('reports/receivables/payment-type/{paymentType}', [ReportController::class, 'receivables'])->middleware('can:viewReports,' . Cart::class)->name('receivables');
         Route::get('reports/receivables/{cart}/receivable-detail', [ReportController::class, 'receivableDetail'])->middleware('can:viewReports,' . Cart::class)->name('receivableDetail');

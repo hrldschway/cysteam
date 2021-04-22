@@ -83,7 +83,7 @@
     <!--begin::Card-->
     <div class="col-md-12">
         <div class="d-flex justify-content-end">
-            <a href="{{ route('reports.truckingReport', $trucking->id) }}" class="btn btn-primary font-weight-bolder m-2">
+            <a href="{{ route('truckings.truckingReport', $trucking->id) }}" class="btn btn-primary font-weight-bolder m-2">
                 <i class="icon-xl la la-print" text-success mr-5></i> Print
             </a>
         </div>

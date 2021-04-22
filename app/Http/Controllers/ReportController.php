@@ -81,17 +81,6 @@ class ReportController extends Controller
         return view('reports.details.new_receipt_detail');
     }
 
-            /**
-     * Get the new reciept of specified cart.
-     *
-     * @param  App\Models\Cart $cart
-     * @return void
-     */
-    public function truckingReport(Trucking $trucking, TruckingItem $truckingItem, Agent $agent)
-    {
-        return view('reports.details.trucking_report', compact('trucking', 'truckingItem', 'agent'));
-    }
-
     /**
      * Get the receivables of carts.
      *
