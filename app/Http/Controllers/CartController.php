@@ -52,14 +52,21 @@ class CartController extends Controller
     {
         $vatable_sales = 0;
 
+        $pricing = $cart->customer->pricing;
+        
+
+        $cartItemDiscount = 0;
+        $total_sales = 0;
+
         foreach ($cart->cartItems as $cartItem) {
-            $vatable_sales = $vatable_sales + (($cartItem->quantity * $cartItem->item->price - $cartItem->discount));
-        }
+            $pricing && $pricingItem = $pricing->pricingItems()->where('item_id', $cartItem->item_id)->first();
 
-        $total_sales = $vatable_sales;
-
-        if (env('VATABLE', 1) == 1) {
-            $total_sales = $vatable_sales + ($vatable_sales * 0.12);
+            if(isset($pricingItem) && $pricingItem) {
+                $cartItemDiscount = ((object_get($pricingItem, 'discount_rate', 0) / 100) * ( round($cartItem->price * 1.12, 2) )) * $cartItem->quantity;
+            } else {
+                $cartItemDiscount = ((object_get($pricing, 'discount_rate', 0) / 100) * ( round($cartItem->price * 1.12, 2) )) * $cartItem->quantity;
+            }
+            $total_sales += (round($cartItem->price * 1.12, 2) * $cartItem->quantity) - $cartItemDiscount;
         }
 
         $payable = ($total_sales + $cart->delivery_charge) - $cart->discount;
