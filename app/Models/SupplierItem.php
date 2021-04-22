@@ -19,6 +19,8 @@ class SupplierItem extends Model
         'price',
         'remarks',
         'discount_rate',
+        'discount',
+        'is_discount_rate',
         'item_id'
     ];
 
