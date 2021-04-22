@@ -10,10 +10,10 @@
             <h1 class="text-center" style="font-weight: 600; letter-spacing: 2px">BOOKING REPORT</h1>
         </div>
 
-        <div class="">
+        <div class="text-left">
             <span class="text-xl font-medium">Booking Details</span>
         </div>
-        <div class="d-flex justify-content-between" style="height: 4rem; width: 100%">
+        <div class="d-flex justify-content-between mt-2" style="height: 4rem; width: 100%">
             <div class=" d-flex justify-content-between border border-dark rounded-md p-3 mr-2" style="width: 50% !important">
                 <div class="d-flex flex-col justify-content-center">
                     <span class="text-left font-weight-bold text-xl">Customer:</span>
@@ -57,11 +57,11 @@
                 <tbody>
                     @foreach ($booking->bookingItems as $bookingItem)
                     <tr>
-                        <td class="text-left p-0">
+                        <td class="text-left text-xl p-0">
                             {{ $bookingItem->item->name }}
                         </td>
 
-                        <td class="text-center p-0">
+                        <td class="text-center text-xl p-0">
                             @foreach($bookingItem->sizes as $size)
                                 {{ $size->pivot->total }}
                             @endforeach
@@ -71,7 +71,7 @@
                             @endif
                         </td>
 
-                        <td class="text-center p-0">
+                        <td class="text-center text-xl p-0">
                             @foreach($bookingItem->sizes as $size)
                                 {{ $size->unit_of_measurement }}
                             @endforeach
@@ -81,7 +81,7 @@
                             @endif  
                         </td>
 
-                        <td class="text-center p-0">
+                        <td class="text-center text-xl p-0">
                             @foreach($bookingItem->sizes as $size)
                                 {{ $bookingItem->price * $size->quantity }}
                             @endforeach
@@ -90,7 +90,7 @@
                                 {{ $bookingItem->price }}
                             @endif
                         </td>
-                        <td class="text-right p-0">
+                        <td class="text-right text-xl p-0">
                             @foreach($bookingItem->sizes as $size)
                                 {{ $bookingItem->price * $size->quantity * $size->pivot->total }}
                             @endforeach
