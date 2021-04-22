@@ -13,8 +13,8 @@
         <div class="">
             <span class="text-xl font-medium">Trucking Details</span>
         </div>
-        <div class="d-flex justify-content-between border border-dark rounded-md px-5 py-3" style="height: 7rem; width: 100%">
-            <div class=" d-flex justify-content-between" style="width: 40%">
+        <div class="d-flex justify-content-between" style="height: 7rem; width: 100%">
+            <div class=" d-flex justify-content-between border border-dark rounded-md p-3 mr-2" style="width: 50% !important">
                 <div class="d-flex flex-col justify-content-between">
                     <span class="text-left font-weight-bold text-xl">TRUCKING NAME:</span>
                     <span class="text-left font-weight-bold text-xl">Details:</span>
@@ -26,7 +26,7 @@
                 </div>
             </div>
          
-            <div class=" d-flex justify-content-between" style="width: 40%">
+            <div class=" d-flex justify-content-between border border-dark rounded-md p-3 ml-2" style="width: 50% !important">
                 <div class="d-flex flex-col justify-content-between">
                     <span class="text-left font-weight-bold text-xl">Start Date:</span>
                     <span class="text-left font-weight-bold text-xl">End Date:</span>
@@ -95,10 +95,26 @@
         </div>
         <div class="mt-2">
             <div class="border border-dark rounded-md p-5 mr-2 d-flex flex-col" style="height: auto; width: 100%;">
-                <span class="font-weight-bold text-xl">Agent:</span>
-                @foreach ($trucking->users as $agent)
-                    <span class="text-xl text-center">{{ $agent->name }}</span></span>
-                @endforeach
+                <table class="table">
+                    <thead>
+                      <tr>
+                        <th class="text-left">Agent</th>
+                        <th class="text-left">Job Description</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                        @foreach ($trucking->users as $agent)
+                            <tr>
+                                <td class="text-left">
+                                    {{ $agent->name }}
+                                </td>
+                                <td>
+                                    Driver
+                                </td>
+                            </tr>
+                        @endforeach
+                    </tbody>
+                </table>
             </div>
         </div>
         <!-- end: Invoice-->
