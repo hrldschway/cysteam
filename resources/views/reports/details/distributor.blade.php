@@ -243,7 +243,7 @@
                     <span class="text-lg">{{ $cart->reference_number }}</span>
                 </div>
             </div>
-            <div class="border border-dark rounded-md mt-4" style="width: 22rem; height: 28.5rem;">
+            <div class="border border-dark rounded-md mt-4" style="width: 29rem; height: 28.5rem;">
                 <table class="table">
                     <div class="text-center my-1">
                         <span class="font-weight-bold text-center text-xl">SI SUMMARY</span>

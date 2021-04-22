@@ -17,10 +17,11 @@ trait ComputeSaleTrait {
         DB::transaction(function () use ($request, $cart) {
             $vatableSales = 0;
             $vatAmount = 0;
-            $grossSales = 0;
             $costOfSales = 0;
             $grossProfit = 0;
+            $grossAmount = 0;
             $totalCartDiscount = 0;
+            $totalSales = 0;
             
             $pricing = $cart->customer->pricing;
 
@@ -28,45 +29,47 @@ trait ComputeSaleTrait {
                 $pricing && $pricingItem = $pricing->pricingItems()->where('item_id', $cartItem->item_id)->first();
 
                 if(isset($pricingItem) && $pricingItem) {
-                    $cartItemDiscount = ((object_get($pricingItem, 'discount_rate', 0) / 100) 
-                        * $cartItem->price) * $cartItem->quantity;
+                    $cartItemDiscount = ((object_get($pricingItem, 'discount_rate', 0) / 100) * round($cartItem->price * 1.12, 2)) * $cartItem->quantity;
                 } else {
-                    $cartItemDiscount = ((object_get($pricing, 'discount_rate', 0) / 100) 
-                        * $cartItem->price) * $cartItem->quantity;
+                    $cartItemDiscount = ((object_get($pricing, 'discount_rate', 0) / 100) * round($cartItem->price * 1.12, 2)) * $cartItem->quantity;
                 }
+
+                $itemSales = round($cartItem->price * 1.12, 2) * $cartItem->quantity;
+                $grossAmount += $itemSales;
+                $totalItemSales = $itemSales - $cartItemDiscount;
+                $totalSales += $totalItemSales;
 
                 $totalCartDiscount += $cartItemDiscount;
-                $cartItemVatableSales = 0;
                 $cartItemCostOfSales = 0;
-
+                $totalItemCost = 0;
+                $totalItemInventoryCount = 0;
                 foreach ($cartItem->inventories as $inventory) {
-                    $cartItemVatableSales += (($inventory->pivot->quantity * $inventory->item->price) 
-                        - $cartItemDiscount);
                     $cartItemCostOfSales += ($inventory->pivot->quantity * $inventory->purchase_price);
-                    $cartItem->cost = $inventory->purchase_price;
+                    $totalItemCost += $inventory->purchase_price;
+                    $totalItemInventoryCount += $inventory->pivot->quantity;
                 }
 
-                $cartItemGrossProfit = $cartItemVatableSales - $cartItemCostOfSales;
-
-                $vatableSales += $cartItemVatableSales;
+                $cartItemGrossProfit = $totalItemSales - $cartItemCostOfSales;
                 $costOfSales += $cartItemCostOfSales;
                 $grossProfit += $cartItemGrossProfit;
 
                 $cartItem->discount = $cartItemDiscount;
                 $cartItem->gross_profit = $cartItemGrossProfit;
                 $cartItem->cost_of_sales = $cartItemCostOfSales;
+                $cartItem->cost = $totalItemInventoryCount/$totalItemCost;
                 $cartItem->save();
             }
 
-            $grossSales = $vatableSales + $cart->delivery_charge;
-            $vatAmount = $vatableSales * 0.12;
-            $grossSales = $vatableSales + $vatAmount + $cart->delivery_charge;
+            $vatAmount = $totalSales * 0.12;
+            $totalSales += $cart->delivery_charge;
+            $vatableSales = $totalSales - $vatAmount;
             $netAmount = $vatableSales - $totalCartDiscount ?? 0;
             
             $cart->payment_type = ($request->payment_type) ? $request->payment_type : $cart->payment_type;
+
             if (!empty($request->cash) && $cart->payment_type == CartPaymentType::CASH()) {
                 $cart->cash = $request->cash ?? 0;
-                $cart->change = ($request->cash - $grossSales) ?? 0;
+                $cart->change = ($request->cash - $totalSales) ?? 0;
             }
             
             $cart->discount = $totalCartDiscount;
@@ -75,8 +78,9 @@ trait ComputeSaleTrait {
             $cart->state = CartState::COMPLETED;
             $cart->vatable_sales = $vatableSales;
             $cart->vat_amount = $vatAmount;
-            $cart->total_sales = $grossSales;
+            $cart->total_sales = $totalSales;
             $cart->gross_profit = $grossProfit;
+            $cart->gross_amount = $grossAmount;
             $cart->cost_of_sales = $costOfSales;
             $cart->net_amount = $netAmount;
             $cart->customer_id = $cart->customer_id ?? 1; // Default id if no customer attached to cart
