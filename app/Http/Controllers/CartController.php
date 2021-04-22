@@ -453,7 +453,7 @@ class CartController extends Controller
     {
         $this->validateCart($request, $cart);
 
-        return redirect()->route('reports.receiptDetail', $cart->id)->withStatus('Driver number was added!');
+        return redirect()->route('reports.receiptDetail', $cart->id)->withStatus('Driver was added!');
     }
 
     public function setDueDate(Cart $cart)
