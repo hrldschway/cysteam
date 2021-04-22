@@ -8,6 +8,7 @@ use App\Models\PurchaseRequestItem;
 use App\Models\Size;
 use App\Models\SupplierItem;
 use Livewire\Component;
+use AttributeAccessor;
 
 class Form extends Component
 {
@@ -252,16 +253,14 @@ class Form extends Component
             $this->getDiscountRate();
             $this->calculateDiscountedPrice();
 
-            $totalSizeQuantity = 0;
             foreach($purchaseRequestItem->sizes as $size) {
                 $this->selectedSizes[$size->id] = [
                     'id'    => $size->id,
                     'total' => $size->pivot->total,
                 ];
-                $totalSizeQuantity += $size->quantity * $size->pivot->total;
             }
             
-            $this->quantityByPiece = $purchaseRequestItem->quantity - $totalSizeQuantity;
+            $this->quantityByPiece = $purchaseRequestItem->piece_quantity;
         }
     }
 
@@ -271,8 +270,10 @@ class Form extends Component
 
         $purchaseRequestItem = null;
 
-        $items = Item::select('id', 'name')->whereHas('supplierItems')
-            ->orderBy('name')->get();
+        $purchaseRequestItems = $purchaseRequest->purchaseRequestItems->pluck('item_id');
+
+        $items = Item::select('id', 'name')->whereNotIn('id', $purchaseRequestItems)
+            ->whereHas('supplierItems')->orderBy('name')->get();
 
         if($this->purchaseRequestItemId) {
             $purchaseRequestItem = PurchaseRequestItem::find($this->purchaseRequestItemId);
