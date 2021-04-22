@@ -99,16 +99,16 @@
                     <thead>
                       <tr>
                         <th class="text-left">Agent</th>
-                        <th class="text-left">Job Description</th>
+                        <th class="text-center">Job Description</th>
                       </tr>
                     </thead>
                     <tbody>
                         @foreach ($trucking->users as $agent)
                             <tr>
-                                <td class="text-left">
+                                <td class="text-left p-0">
                                     {{ $agent->name }}
                                 </td>
-                                <td>
+                                <td class="text-center p-0">
                                     Driver
                                 </td>
                             </tr>
