@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Enums\CartState;
 use App\Enums\CartPaymentType;
+use App\Models\Agent;
 use App\Models\BadOrder;
 use App\Models\Cart;
 use App\Models\CartItem;
@@ -12,6 +13,8 @@ use App\Models\Item;
 use App\Models\User;
 use App\Models\Label;
 use App\Models\Refund;
+use App\Models\Trucking;
+use App\Models\TruckingItem;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
 use PDF;
