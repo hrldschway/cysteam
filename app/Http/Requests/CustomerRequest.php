@@ -2,6 +2,8 @@
 
 namespace App\Http\Requests;
 
+use App\Enums\PaymentTerms;
+use BenSampo\Enum\Rules\EnumValue;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Contracts\Validation\Validator;
 use Illuminate\Validation\ValidationException;
@@ -30,6 +32,7 @@ class CustomerRequest extends FormRequest
             'personnel_name' => ['bail', 'nullable'],
             'street' => ['bail', 'nullable'],
             'tin' => ['bail', 'nullable'],
+            'payment_terms' => ['bail', 'required', new EnumValue(PaymentTerms::class)]
         ];
     }
 
