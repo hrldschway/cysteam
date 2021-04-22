@@ -258,7 +258,6 @@
                             </thead>
                             <tbody>
                                 @foreach($purchaseRequestItems as $purchaseRequestItem)
-                                    @php $totalSizeQuantity = 0 @endphp
                                     <tr>
                                         <td>
                                             <div class="d-flex align-items-center">
@@ -372,7 +371,7 @@
                                             @if($purchaseRequestItem->piece_quantity)
                                                 <span class="text-dark-75 line-height-sm d-block pt-3 pb-3">
                                                     @money($purchaseRequestItem->discounted_price 
-                                                        * ($purchaseRequestItem->quantity - $totalSizeQuantity)
+                                                        * ($purchaseRequestItem->piece_quantity)
                                                         ?? 0, 'PHP')
                                                 </span>
                                             @endif
