@@ -185,6 +185,15 @@
 
                             <tr>
                                 <td style="width: 25%;">
+                                    <span class="text-muted"> Payment Terms</span>
+                                </td>
+                                <td>
+                                    {{ $customer->payment_terms }}
+                                </td>
+                            </tr>
+
+                            <tr>
+                                <td style="width: 25%;">
                                     <span class="text-muted"> Credit Limit</span>
                                 </td>
                                 <td>
