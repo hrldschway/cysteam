@@ -76,7 +76,7 @@ class Item extends Model
 
     public function getVatablePriceAttribute()
     {
-        return round($this->price * 1.12);
+        return round($this->price * 1.12, 2);
     }
 
     /**

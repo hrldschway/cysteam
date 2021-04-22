@@ -49,10 +49,21 @@
                     </thead>
                     <!--end::Cart Header-->
                     <tbody>
-                        <?php $vatableSales = 0; ?>
+                        <?php 
+                            $vatableSales = 0;
+                            $totalSales = 0;
+                            $vatAmount = 0;
+                             ?>
 
                         @if (isset($cart->cartItems))
                             @foreach ($cart->cartItems as $cartItem)
+                                @php
+                                    $totalItemAmount = round($cartItem->price * 1.12, 2) * $cartItem->quantity;
+                                    $itemDiscount = number_format(($cartItem->discount / ($cartItem->item->price * $cartItem->quantity)) * 100);
+                                    $totalSales += $totalItemAmount - ($totalItemAmount * ($itemDiscount/100));
+                                    $vatAmount = $totalSales * 0.12;
+                                    $vatableSales = $totalSales - $vatAmount;
+                                @endphp
                                 <tr class="item-wrapper" style="border-bottom: 0" data-price="{{ $cartItem->item->price }}" data-cartitem="{{ $cartItem->id }}">
                                     <td class="align-middle">
                                         <div class="d-inline-flex flex-column">
@@ -79,21 +90,15 @@
                                     @if(env('ITEM_DISCOUNT') == 1)
                                         <td class="align-middle text-center font-weight-bolder">
                                             <span class="jquery-cart-total-price">
-                                                @money($cartItem->discount ?? 0, 'PHP')
                                                 @if ($cartItem->discount && $cartItem->discount > 0)
-                                                    ({{ ($cartItem->discount / ($cartItem->item->price * $cartItem->quantity)) * 100 }}%)
+                                                    {{ $itemDiscount }}%
                                                 @endif
                                             </span>
                                         </td>
                                     @endif
                                     <td class="text-center align-middle font-weight-bolder">
                                         <span class="jquery-cart-total-price">
-                                            @money(($cartItem->item->price * $cartItem->quantity)
-                                                - $cartItem->discount ?? 0, 'PHP')
-                                            @php 
-                                                $vatableSales += (($cartItem->quantity 
-                                                * $cartItem->item->price) - $cartItem->discount); 
-                                            @endphp
+                                            @money($totalItemAmount - ($totalItemAmount * ($itemDiscount/100))?? 0, 'PHP')
                                         </span>
                                     </td>
                                     <td class="text-right align-middle font-weight-bolder">
@@ -121,37 +126,26 @@
 
                         <tr>
                             <td class="font-weight-bolder text-right border-bottom-0" colspan="2">
-                                @if(env('VATABLE') == 1)
-                                    Vatable Sales
-                                @else
-                                    Gross Sales
-                                @endif
+                                Vatable Sales
                             </td>
                             <td class="font-weight-bolder font-size-h4 text-right border-bottom-0" colspan="2">
                                 @money($vatableSales ?? 0, 'PHP')
                             </td>
                         </tr>
 
-                        @if(env('VATABLE') == 1)
-                            <tr>
-                                <td class="font-weight-bolder text-right border-0" colspan="2">
-                                    Vat Amount
-                                </td>
-                                <td class="font-weight-bolder font-size-h4 text-right border-0" colspan="2">
-                                    @money(($vatableSales * 0.12) ?? 0, 'PHP')
-                                </td>
-                            </tr>
-                        @endif
+                        <tr>
+                            <td class="font-weight-bolder text-right border-0" colspan="2">
+                                Vat Amount
+                            </td>
+                            <td class="font-weight-bolder font-size-h4 text-right border-0" colspan="2">
+                                @money(($vatAmount) ?? 0, 'PHP')
+                            </td>
+                        </tr>
 
                         <tr>
                             <td class="font-weight-bolder text-right border-0" colspan="2">Total Sales</td>
                             <td class="font-weight-bolder font-size-h4 text-right border-0" colspan="2">
-                                @if(env('VATABLE') == 1)
-                                    @money((($vatableSales - $cart->discount) + ($vatableSales * 0.12) + $cart->delivery_charge) ?? 0, 'PHP')
-                                @endif
-                                @if(env('VATABLE') == 0)
-                                    @money($vatableSales ?? 0, 'PHP')
-                                @endif
+                                @money($totalSales ?? 0, 'PHP')
                             </td>
                         </tr>
                     </tbody>
