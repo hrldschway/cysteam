@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Enums\CartState;
 use App\Enums\CartPaymentType;
+use App\Models\Agent;
 use App\Models\BadOrder;
 use App\Models\Cart;
 use App\Models\CartItem;
@@ -12,6 +13,8 @@ use App\Models\Item;
 use App\Models\User;
 use App\Models\Label;
 use App\Models\Refund;
+use App\Models\Trucking;
+use App\Models\TruckingItem;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
 use PDF;
@@ -76,6 +79,17 @@ class ReportController extends Controller
     public function newReceiptDetail()
     {
         return view('reports.details.new_receipt_detail');
+    }
+
+            /**
+     * Get the new reciept of specified cart.
+     *
+     * @param  App\Models\Cart $cart
+     * @return void
+     */
+    public function truckingReport(Trucking $trucking, TruckingItem $truckingItem, Agent $agent)
+    {
+        return view('reports.details.trucking_report', compact('trucking', 'truckingItem', 'agent'));
     }
 
     /**
