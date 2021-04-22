@@ -140,17 +140,6 @@
                                             </td>
                                         </tr>
 
-                                        <tr>
-                                            <td style="width: 25%;">
-                                                <span class="text-muted"> Unit Of Measurement</span>
-                                            </td>
-                                            <td>
-                                                @if($item->unit_of_measurement)
-                                                    {{ $item->unit_of_measurement }} - ({{ str_replace('_', ' ', App\Enums\UnitOfMeasurement::getKey($item->unit_of_measurement)) }})
-                                                @endif
-                                            </td>
-                                        </tr>
-
                                         @if($item->is_prescribed)
                                             <tr>
                                                 <td style="width: 25%;">
@@ -231,11 +220,11 @@
         </div>
 
         <div class="col-12">
-            @livewire('items.sizes', ['itemId' => $item->id], key(now()))
+            @include('item.related.inventories')
         </div>
 
         <div class="col-12">
-            @include('item.related.inventories')
+            @livewire('items.sizes', ['itemId' => $item->id], key(now()))
         </div>
 
         <div class="col-sm-6 table-responsive">
