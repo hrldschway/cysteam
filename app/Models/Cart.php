@@ -30,7 +30,11 @@ class Cart extends Model
         'si_number',
         'driver_id',
         'due_date_at',
-        'dr_number'
+        'dr_number',
+        'salesman_id',
+        'receipt_date',
+        'po_number',
+        'description'
     ];
 
     /**
@@ -130,6 +134,11 @@ class Cart extends Model
     }
 
     public function driver()
+    {
+        return $this->belongsTo(User::class);
+    }
+
+    public function salesman()
     {
         return $this->belongsTo(User::class);
     }

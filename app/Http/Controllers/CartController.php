@@ -434,9 +434,7 @@ class CartController extends Controller
 
     public function storeSalesInvoice(CartRequest $request, Cart $cart)
     {
-        $cart->fill($request->validated());
-
-        $cart->user()->associate($request->user())->save();
+        $this->validateCart($request, $cart);
 
         return redirect()->route('reports.receiptDetail', $cart->id)->withStatus('Sales invoice number was added!');
     }
@@ -450,11 +448,9 @@ class CartController extends Controller
 
     public function storeDriver(CartRequest $request, Cart $cart)
     {
-        $cart->fill($request->validated());
+        $this->validateCart($request, $cart);
 
-        $cart->user()->associate($request->user())->save();
-
-        return redirect()->route('reports.receiptDetail', $cart->id)->withStatus('Sales invoice number was added!');
+        return redirect()->route('reports.receiptDetail', $cart->id)->withStatus('Driver was added!');
     }
 
     public function setDueDate(Cart $cart)
@@ -487,10 +483,69 @@ class CartController extends Controller
 
     public function storeDeliveryReceiptNumber(CartRequest $request, Cart $cart)
     {
+        $this->validateCart($request, $cart);
+
+        return redirect()->route('reports.receiptDetail', $cart->id)->withStatus('Delivery receipt number was added!');
+    }
+
+    public function attachSalesman(Cart $cart)
+    {
+        $users = User::all('id', 'name');
+
+        return view('cart.add.salesman', compact('cart', 'users'));
+    }
+
+    public function storeSalesman(CartRequest $request, Cart $cart)
+    {
+        $this->validateCart($request, $cart);
+
+        return redirect()->route('reports.receiptDetail', $cart->id)->withStatus('Salesman was attached!');
+    }
+
+    public function setReceiptDate(Cart $cart)
+    {
+        return view('cart.add.receipt_date', compact('cart'));
+    }
+
+    public function storeReceiptDate(CartRequest $request, Cart $cart)
+    {
+        $cart->fill($request->validated());
+
+        $cart->receipt_date = Carbon::createFromFormat('m/d/Y', $request->receipt_date);
+
+        $cart->user()->associate($request->user())->save();
+        
+        return redirect()->route('reports.receiptDetail', $cart->id)->withStatus('Receipt date was set!');
+    }
+
+    public function addPurchaseOrderNumber(Cart $cart)
+    {
+        return view('cart.add.purchase_order_number', compact('cart'));
+    }
+
+    public function storePurchaseOrderNumber(CartRequest $request, Cart $cart)
+    {
+        $this->validateCart($request, $cart);
+
+        return redirect()->route('reports.receiptDetail', $cart->id)->withStatus('Delivery receipt number was added!');
+    }
+
+    public function addRemarks(Cart $cart)
+    {
+        return view('cart.add.remarks', compact('cart'));
+    }
+
+    public function storeRemarks(CartRequest $request, Cart $cart)
+    {
+        $this->validateCart($request, $cart);
+
+        return redirect()->route('reports.receiptDetail', $cart->id)->withStatus('Remarks was added!');
+    }
+
+    public function validateCart(CartRequest $request, Cart $cart)
+    {
         $cart->fill($request->validated());
 
         $cart->user()->associate($request->user())->save();
-
-        return redirect()->route('reports.receiptDetail', $cart->id)->withStatus('Delivery receipt number was added!');
     }
 }
