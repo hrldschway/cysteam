@@ -18,9 +18,12 @@ class BookingComparison extends Component
 
     public function render()
     {
-
         $booking = Booking::find($this->bookingId);
+
+        $bookingItems = $booking->bookingItems()->whereHas('item', function($query) {
+                $query->orderBy('name');
+            })->get();
         
-        return view('livewire.booking.booking-comparison', compact('booking'));
+        return view('livewire.booking.booking-comparison', compact('booking', 'bookingItems'));
     }
 }

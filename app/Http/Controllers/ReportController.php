@@ -8,6 +8,7 @@ use App\Models\BadOrder;
 use App\Models\Cart;
 use App\Models\CartItem;
 use App\Models\Expense;
+use App\Models\Item;
 use App\Models\User;
 use App\Models\Label;
 use App\Models\Refund;
@@ -149,14 +150,12 @@ class ReportController extends Controller
 
         $totalGrossProfit = $totalCartItems->sum('gross_profit');
 
-        $items = CartItem::where(function ($query) use ($request) {
-                $query->where('quantity', $request->searchQuery)
-                    ->orWhereHas('cart', function ($query) use ($request) {
-                        $query->where('reference_number', $request->searchQuery);
-                    })->orWhereHas('item', function ($query) use ($request) {
-                        $query->where('name', 'LIKE', '%' . $request->searchQuery . '%');
-                    });
-            })->filterByDate($filter)->orderByDesc('created_at')->paginate(15);
+        $items = CartItem::select('item_id')->selectRaw('sum(quantity) as quantity, sum(cost_of_sales) as cost_of_sales, sum(gross_profit) as gross_profit')
+        ->where(function ($query) use ($request) {
+            $query->whereHas('item', function ($query) use($request) {
+                $query->where('name', 'LIKE', '%' . $request->searchQuery . '%');
+            });
+        })->groupBy('item_id')->orderByDesc('quantity')->filterByDate($filter)->paginate();
 
         $items->appends(['filter' => $request->filter,
                          'start' => $request->start,
@@ -164,6 +163,37 @@ class ReportController extends Controller
                          'searchQuery' => $request->searchQuery]);
 
         return view('reports.sales_by_item', compact('totalItemCount', 'totalQuantityCount', 'totalCostOfSaleCount', 'totalGrossProfit', 'items', 'filter'));
+    }
+
+    public function salesByItemDetails(Request $request, Item $item)
+    {
+        $filter = $request->filter;
+
+        $totalCartItems = CartItem::whereHas('item', function ($query) use ($item) {
+            $query->where('id', $item->id);
+        })->filterByDate($filter)->get();
+
+        $totalQuantityCount = $totalCartItems->sum('quantity');
+
+        $totalCostOfSaleCount = $totalCartItems->sum('cost_of_sales');
+
+        $totalGrossProfit = $totalCartItems->sum('gross_profit');
+
+        $items = CartItem::whereHas('item', function ($query) use ($item) {
+                    $query->where('id', $item->id);
+                })->where(function ($query) use ($request) {
+                    $query->where('quantity', $request->searchQuery)
+                        ->orWhereHas('cart', function ($query) use ($request) {
+                            $query->where('reference_number', 'LIKE', '%' . $request->searchQuery . '%');
+                        });
+                })->filterByDate($filter)->orderByDesc('quantity')->paginate(15);
+
+        $items->appends(['filter' => $request->filter,
+                         'start' => $request->start,
+                         'end' => $request->end, 
+                         'searchQuery' => $request->searchQuery]);
+
+        return view('reports.details.sales_by_item_details', compact('totalQuantityCount', 'totalCostOfSaleCount', 'totalGrossProfit', 'items', 'filter'));
     }
 
     /**
