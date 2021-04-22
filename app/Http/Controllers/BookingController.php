@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\BookingRequest;
 use App\Models\Booking;
+use App\Models\BookingItem;
 use App\Models\Customer;
 use Illuminate\Http\Request;
 
@@ -103,5 +104,10 @@ class BookingController extends Controller
 
 
         return view('booking.booking_comparison', compact('booking'));
+    }
+
+    public function bookingReport(Booking $booking, BookingItem $bookingItem)
+    {
+        return view('booking.booking_report', compact('booking', 'bookingItem'));
     }
 }
