@@ -459,4 +459,37 @@ class ReportController extends Controller
 
         return $pdf->stream($cart->reference_number . '-receipt-detail.pdf');
     }
+
+    public function salesBySalesperson(Request $request)
+    {
+        $filter = $request->filter;
+
+        $totalUsers = User::whereHas('sales', function ($query) use ($filter) {
+                $query->filterByDate($filter);
+            })->get();
+
+        $totalSalespeopleCount = $totalUsers->count();
+
+        $totalSales = $totalUsers->sum('salesperson_total_sales');
+
+        $totalVatableSales = $totalUsers->sum('salesperson_vatable_sales');
+
+        $totalVatAmount = $totalUsers->sum('salesperson_vat_amount');
+
+        $totalGrossProfit = $totalUsers->sum('salesperson_gross_profit');
+
+        $totalCostOfSales = $totalUsers->sum('salesperson_cost_of_sales');
+
+        $users = User::where('name', 'LIKE', '%' . $request->searchQuery . '%')
+            ->whereHas('sales', function ($query) use ($filter) {
+                $query->filterByDate($filter);
+            })->paginate(15);
+
+        $users->appends(['filter' => $request->filter, 
+                        'start' => $request->start,
+                        'end' => $request->end, 
+                        'searchQuery' => $request->searchQuery]);
+
+        return view('reports.sales_by_salesperson', compact('totalSalespeopleCount', 'totalSales', 'totalVatableSales', 'totalVatAmount', 'totalGrossProfit', 'totalCostOfSales', 'users', 'filter'));
+    }
 }
