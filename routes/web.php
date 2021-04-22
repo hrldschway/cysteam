@@ -665,11 +665,19 @@ Route::group(['middleware' => ['auth']], function () {
         Route::get('cart/{cart}/due-date/set', [CartController::class, 'setDueDate'])->name('setDueDate');
         Route::post('cart/{cart}/cartItem/{cartItem}/adjustment', [CartController::class, 'adjustItem'])->name('adjustment');
         Route::get('cart/{cart}/deliveryReceiptNumber/add', [CartController::class, 'addDeliveryReceiptNumber'])->name('addDeliveryReceiptNumber');
+        Route::get('cart/{cart}/salesman/attach', [CartController::class, 'attachSalesman'])->name('attachSalesman');
+        Route::get('cart/{cart}/receipt-date/set', [CartController::class, 'setReceiptDate'])->name('setReceiptDate');
+        Route::get('cart/{cart}/purchaseOrderNumber/add', [CartController::class, 'addPurchaseOrderNumber'])->name('addPurchaseOrderNumber');
+        Route::get('cart/{cart}/remarks/add', [CartController::class, 'addRemarks'])->name('addRemarks');
 
         Route::put('cart/{cart}/due-date/set', [CartController::class, 'storeDueDate'])->name('storeDueDate');
         Route::put('cart/{cart}/salesInvoiceNumber', [CartController::class, 'storeSalesInvoice'])->name('storeSalesInvoice');
         Route::put('cart/{cart}/driver', [CartController::class, 'storeDriver'])->name('storeDriver');
         Route::put('cart/{cart}/deliveryReceiptNumber', [CartController::class, 'storeDeliveryReceiptNumber'])->name('storeDeliveryReceiptNumber');
+        Route::put('cart/{cart}/salesman', [CartController::class, 'storeSalesman'])->name('storeSalesman');
+        Route::put('cart/{cart}/receipt-date/set', [CartController::class, 'storeReceiptDate'])->name('storeReceiptDate');
+        Route::put('cart/{cart}/purchaseOrderNumber', [CartController::class, 'storePurchaseOrderNumber'])->name('storePurchaseOrderNumber');
+        Route::put('cart/{cart}/remarks', [CartController::class, 'storeRemarks'])->name('storeRemarks');
 
         Route::delete('cart/{cart}', [CartController::class, 'removeDraftCart'])->name('removeDraftCart');
 
