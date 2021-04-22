@@ -115,6 +115,15 @@
 
                                         <tr>
                                             <td style="width: 25%;">
+                                                <span class="text-muted"> Price with TAX</span>
+                                            </td>
+                                            <td>
+                                                @money($item->vatable_price ?? 0, 'PHP')
+                                            </td>
+                                        </tr>
+
+                                        <tr>
+                                            <td style="width: 25%;">
                                                 <span class="text-muted"> Costing Method</span>
                                             </td>
                                             <td>
