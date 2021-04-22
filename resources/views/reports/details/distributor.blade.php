@@ -12,10 +12,18 @@
                 <div class="">
                     @if ($cart->si_number)
                         <span class="text-left font-weight-bold" style="font-size: 1.6rem">SI No.: <span class="text-danger">{{ $cart->si_number }}</span></span><br/>
-                        <span class="text-left" style="font-size: 1.6rem">SI Date: {{ Carbon\Carbon::parse($cart->created_at)->format('F j, Y') }}</span>
+                        <span class="text-left" style="font-size: 1.6rem"> SI Date: 
                     @elseif ($cart->dr_number)
                         <span class="text-left font-weight-bold" style="font-size: 1.6rem">DR No.: <span class="text-danger">{{ $cart->dr_number }}</span></span><br/>
-                        <span class="text-left" style="font-size: 1.6rem">DR Date: {{ Carbon\Carbon::parse($cart->created_at)->format('F j, Y') }}</span>
+                        <span class="text-left" style="font-size: 1.6rem"> DR Date: 
+                    @else
+                        <span class="text-left" style="font-size: 1.6rem"> Receipt Date: 
+                    @endif
+
+                    @if ($cart->receipt_date)
+                        {{ Carbon\Carbon::parse($cart->receipt_date)->format('F j, Y') }} </span>
+                    @else
+                        {{ Carbon\Carbon::parse($cart->created_at)->format('F j, Y') }} </span>
                     @endif
                 </div>
             {{-- </div> --}}
@@ -41,7 +49,7 @@
                 </div>
                 <div class="d-flex">
                     <span class="col-3 text-left text-dark text-lg">Remarks:</span>
-                    <span class="col-9 text-left ml-10 text-lg">Sample Remarks</span>
+                    <span class="col-9 text-left ml-10 text-lg">{{ $cart->description }}</span>
                 </div>
             </div>
         </div>
@@ -79,6 +87,7 @@
                 <div class="d-flex">
                     <span class="col-3 text-nowrap text-lg">PO No.:</span>
                     <span class="col-9 text-left ml-10">
+                        {{ $cart->po_number }}
                     </span>
                 </div>
                 <div class="d-flex">
@@ -89,7 +98,7 @@
                 <div class="d-flex">
                     <span class="col-3 text-nowrap text-lg">Salesman:</span>
                     <span class="col-9 text-left ml-10 text-lg">
-                        {{ object_get($cart->user, 'name', null) }}
+                        {{ object_get($cart->salesman, 'name', null) }}
                     </span>
                 </div>
             </div>
