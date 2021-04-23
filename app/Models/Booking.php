@@ -12,13 +12,24 @@ class Booking extends Model
     protected $fillable = ['customer_id'];
 
     protected $appends = [
-        'total_payment'
+        'vatable_sales',
+        'total_payment',
+        'vat_amount',
     ];
 
-    
     public function getTotalPaymentAttribute()
     {
-        return $this->bookingItems->sum('total_price');
+        return round($this->bookingItems->sum('total_price'), 2);
+    }
+
+    public function getVatAmountAttribute()
+    {
+        return round($this->total_payment * 0.12, 2);
+    }
+
+    public function getVatableSalesAttribute()
+    {
+        return $this->total_payment - $this->vat_amount;
     }
 
     public function customer()
@@ -29,5 +40,10 @@ class Booking extends Model
     public function bookingItems()
     {
         return $this->hasMany(BookingItem::class);
+    }
+
+    public function cart()
+    {
+        return $this->hasOne(Cart::class);
     }
 }

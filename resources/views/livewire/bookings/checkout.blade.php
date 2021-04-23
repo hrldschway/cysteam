@@ -3,109 +3,189 @@
         <h3 class="card-title align-items-start flex-column mb-2"> Cart </h3>
     </div>
     <div class="card-body p-0">
-            <input type="hidden" value="31" class="jquery-cart-id">
-            <div class="table-responsive">
-                <table class="table">
-                    <thead>
-                        <tr>
-                            <th style="width: 30%">Item</th>
-                            <th class="text-center">Qty</th>
-                                                        <th class="text-center">Price</th>
-                            <th class="text-right" style="width: 5%"></th>
-                        </tr>
-                    </thead>
-                    <!--end::Cart Header-->
-                    <tbody>
-                        
-                                                                                                                    <tr class="item-wrapper" style="border-bottom: 0" data-price="5.3600" data-cartitem="67">
-                                    <td class="align-middle">
-                                        <div class="d-inline-flex flex-column">
-                                            <span class="jquery-item-name">Keratin Shampoo with Argan Oil x 22ml x 432's</span>
-                                        </div>
-                                                                                    <span class="label label-sm label-light-gray label-inline text-truncate">
-                                                Symply G Marketing
-                                            </span>
-                                                                            </td>
-                                    <td class="text-center align-middle qty-wrapper item-wrapper">
-                                        <input type="hidden" class="jquery-item-id" value="1">
-                                        <button class="btn btn-xs btn-light-success btn-icon mr-2 jquery-cart-qty-decrease" data-element="button" data-item="1">
-                                            <i class="ki ki-minus icon-xs"></i>
-                                        </button>
-                                        <span class="mr-2 font-weight-bolder">
-                                            <input type="text" value="1" style="width: 30px;" class="text-center jquery-qty-input" data-element="input" data-cartitem="67" data-item="1">
+        <div class="table-responsive">
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th style="width: 30%">Item</th>
+                        <th class="text-center">Quantity</th>
+                        <th class="text-center">Unit of Measurement</th>
+                        <th class="text-center">Unit Price</th>
+                        <th class="text-center">Total Price</th>
+                        @if(env('ITEM_DISCOUNT'))
+                            <th class="text-center">Discount Rate</th>
+                            <th class="text-center">Discounted Price</th>
+                        @endif
+                        <th class="text-right" style="width: 5%"></th>
+                    </tr>
+                </thead>
+                <!--end::Cart Header-->
+                <tbody>
+                    @foreach($booking->bookingItems()->whereHas('item', function($query) { $query->orderBy('name'); })->get() as $bookingItem)
+                        <tr class="item-wrapper" style="border-bottom: 0">
+                            <td class="align-middle">
+                                <div class="d-inline-flex flex-column">
+                                    <a href="{{ route('items.show', $bookingItem->item->id) }}">
+                                        {{ $bookingItem->item->name }}
+                                    </a>
+                                </div>
+                                <span class="label label-sm label-light-gray label-inline text-truncate">
+                                    {{ object_get($bookingItem->item->brand, 'name', null) }}
+                                </span>
+                            </td>
+                            <td class="text-center align-middle">
+                                @php $totalQuantity = $bookingItem->served_quantity @endphp
+                                @foreach($bookingItem->sizes as $size)
+                                    @if($totalQuantity > $size->total_quantity)
+                                        <span class="form-control border-0 font-weight-bolder">
+                                            {{ $size->pivot->total }}
                                         </span>
-                                        <button class="btn btn-xs btn-light-success btn-icon jquery-cart-qty-increase" data-element="button" data-item="1">
-                                            <i class="ki ki-plus icon-xs"></i>
-                                        </button>
-                                    </td>
-                                                                        <td class="text-center align-middle font-weight-bolder">
-                                        <span class="jquery-cart-total-price">
-                                            ₱5.40                                        </span>
-                                    </td>
-                                    <td class="text-right align-middle font-weight-bolder">
-                                        <button class="btn btn-xs btn-light-danger btn-icon mr-2 jquery-cart-item-remove">
-                                            <i class="ki ki-close icon-xs"></i>
-                                        </button>
-                                    </td>
-                                </tr>
+                                        @php $totalQuantity -= $size->total_quantity @endphp
+                                    @else
 
-                                                                                    
-                        <tr>
-                            <td class="font-weight-bolder text-right border-bottom-0" colspan="2">
-                                Vatable Sales
+                                    @endif
+                                @endforeach
+                                <span class="form-control border-0 font-weight-bolder">
+                                    {{ $totalQuantity }}
+                                </span>
                             </td>
-                            <td class="font-weight-bolder font-size-h4 text-right border-bottom-0" colspan="2">
-                                ₱4.75                            </td>
-                        </tr>
+                            <td class="text-center align-middle">
+                                @php $totalQuantity = $bookingItem->served_quantity @endphp
+                                @foreach($bookingItem->sizes as $size)
+                                    @if($totalQuantity > $size->total_quantity)
+                                        <span class="form-control border-0 font-weight-bolder">
+                                            {{ $size->unit_of_measurement }}
+                                        </span>
+                                        @php $totalQuantity -= $size->total_quantity @endphp
+                                    @else
 
-                        <tr>
-                            <td class="font-weight-bolder text-right border-0" colspan="2">
-                                Vat Amount
+                                    @endif
+                                @endforeach
+                                @if($bookingItem->quantity_by_piece)
+                                    <span class="form-control border-0 font-weight-bolder">
+                                        {{ App\Enums\UnitOfMeasurement::PIECE() }}
+                                    </span>
+                                @endif
                             </td>
-                            <td class="font-weight-bolder font-size-h4 text-right border-0" colspan="2">
-                                ₱0.65                            </td>
+                            <td class="text-center align-middle">
+                                @foreach($bookingItem->sizes as $size)
+                                    <span class="form-control border-0 font-weight-bolder">
+                                        @money($bookingItem->price_with_tax
+                                            * $size->quantity ?? 0, 'PHP')
+                                    </span>
+                                @endforeach
+
+                                @if($bookingItem->quantity_by_piece)
+                                    <span class="form-control border-0 font-weight-bolder">
+                                        @money($bookingItem->price_with_tax ?? 0, 'PHP')
+                                    </span>
+                                @endif
+                            </td>
+
+                            <td class="text-center align-middle">
+                                @foreach($bookingItem->sizes as $size)
+                                    <span class="form-control border-0 font-weight-bolder">
+                                        @money($bookingItem->price_with_tax 
+                                            * $size->total_quantity ?? 0, 'PHP')
+                                    </span>
+                                @endforeach
+                                @if($bookingItem->quantity_by_piece)
+                                    <span class="form-control border-0 font-weight-bolder">
+                                        @money($bookingItem->price_with_tax 
+                                            * $bookingItem->quantity_by_piece ?? 0, 'PHP')
+                                    </span>
+                                @endif
+                            </td>
+
+                            @if(env('ITEM_DISCOUNT'))
+                                <td class="text-center align-middle">
+                                    @foreach($bookingItem->sizes as $size)
+                                        <span class="form-control border-0 font-weight-bolder">
+                                            {{ $bookingItem->discount_rate }}%
+                                        </span>
+                                    @endforeach
+                                    <span class="form-control border-0 font-weight-bolder">
+                                        {{ $bookingItem->discount_rate }}%
+                                    </span>
+                                </td>
+
+                                <td class="text-center align-middle">
+                                    @foreach($bookingItem->sizes as $size)
+                                        <span class="form-control border-0 font-weight-bolder">
+                                            @money(($bookingItem->price_with_tax 
+                                                * (100 - $bookingItem->discount_rate) / 100) 
+                                                * $size->total_quantity ?? 0, 'PHP')
+                                        </span>
+                                    @endforeach
+                                    @if($bookingItem->quantity_by_piece)
+                                        <span class="form-control border-0 font-weight-bolder">
+                                            @money(($bookingItem->price_with_tax 
+                                                * (100 - $bookingItem->discount_rate) / 100) 
+                                                * $bookingItem->quantity_by_piece ?? 0, 'PHP')
+                                        </span>
+                                    @endif
+                                </td>
+                            @endif
+                            <td class="text-right" style="width: 5%"></td>
                         </tr>
+                    @endforeach
+                    <tr>
+                        <td class="font-weight-bolder text-right border-bottom-0" 
+                            colspan="@if(env('ITEM_DISCOUNT')) 5 @else 3 @endif">
+                            Vatable Sales
+                        </td>
+                        <td class="font-weight-bolder font-size-h4 text-right border-bottom-0" 
+                            colspan="@if(env('ITEM_DISCOUNT')) 2 @else 1 @endif">
+                            @money($booking->vatable_sales ?? 0, 'PHP')
+                        </td>
+                        @if(env('ITEM_DISCOUNT'))
+                            <td class="text-right" style="width: 5%"></tr>
+                        @endif
+                    </tr>
 
-                        <tr>
-                            <td class="font-weight-bolder text-right border-0" colspan="2">Total Sales</td>
-                            <td class="font-weight-bolder font-size-h4 text-right border-0" colspan="2">
-                                ₱5.40                            </td>
-                        </tr>
-                    </tbody>
-                </table>
+                    <tr>
+                        <td class="font-weight-bolder text-right border-0" 
+                            colspan="@if(env('ITEM_DISCOUNT')) 5 @else 3 @endif">
+                            Vat Amount
+                        </td>
+                        <td class="font-weight-bolder font-size-h4 text-right border-0" 
+                            colspan="@if(env('ITEM_DISCOUNT')) 2 @else 1 @endif">
+                            @money($booking->vat_amount ?? 0, 'PHP')
+                        </td>
+                    </tr>
 
-                <div class="p-5">
-                    <div class="row">
-                        <div class="col-md-6">
-                            
-                        </div>
-                        <div class="col-md-6">
-                            <div class="form-group ">
-                                <label class="font-weight-bolder">Delivery Charge</label>
-                                <div class="input-group">
-                                    <input type="text" class="form-control text-right jquery-delivery-charge" placeholder="Delivery Charge" value="0.00">
-                                </div>
-                            </div>
-                                                            <div class="form-group">
-                                    <label class="font-weight-bolder">Discount</label>
-                                    <div class="input-group">
-                                        <input type="text" class="form-control text-right jquery-discount" placeholder="Discount" value="0.00">
-                                    </div>
-                                </div>
-                                                    </div>
-                    </div>
-                </div>
-            </div>
-            <!--end::Shopping Cart-->
-            </div>
-    <!--end::Body-->
+                    <tr>
+                        <td class="font-weight-bolder text-right border-0" 
+                            colspan="@if(env('ITEM_DISCOUNT')) 5 @else 3 @endif">
+                            Total Sales
+                        </td>
+                        <td class="font-weight-bolder font-size-h4 text-right border-0" 
+                            colspan="@if(env('ITEM_DISCOUNT')) 2 @else 1 @endif">
+                            @money($booking->total_payment ?? 0, 'PHP')
+                        </td>
+                    </tr>
 
+                    <tr>
+                        <td class="font-weight-bolder text-right border-0" 
+                            colspan="@if(env('ITEM_DISCOUNT')) 5 @else 3 @endif">
+                            Booking Discount
+                        </td>
+                        <td class="font-weight-bolder font-size-h4 text-right border-0" 
+                            colspan="@if(env('ITEM_DISCOUNT')) 2 @else 1 @endif">
+                            @money(100 ?? 0, 'PHP')
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
     <div class="card-footer text-right">
         <button class="btn btn-success font-weight-bolder px-8 jquery-open-checkout-modal" data-toggle="modal" data-target="#checkoutModal" data-route="http://127.0.0.1:8000/cart/31/checkout">Check Out</button>
     </div>
 </div>
 
-<div class="modal fade" id="checkoutModal" data-backdrop="static" tabindex="-1" role="dialog" aria-labelledby="staticBackdrop" aria-hidden="true">
+<div class="modal fade" id="checkoutModal" data-backdrop="static" tabindex="-1" 
+    role="dialog" aria-labelledby="staticBackdrop" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered" role="document">
         <div class="modal-content">
             <div class="modal-header">
@@ -114,12 +194,13 @@
                     <i aria-hidden="true" class="ki ki-close"></i>
                 </button>
             </div>
-            <div class="modal-body jquery-modal-body jquery-modal-checkout-body"><i class="spinner-border spinner-border-sm mr-2"></i> Opening checkout form.</div>
+            <div class="modal-body jquery-modal-body jquery-modal-checkout-body">
+                <i class="spinner-border spinner-border-sm mr-2"></i> Opening checkout form.
+            </div>
             <div class="modal-footer">
                 <button type="button" class="btn btn-light-primary font-weight-bold" data-dismiss="modal">Close</button>
                 <button type="button" class="btn btn-primary font-weight-bold jquery-checkout" data-route="http://127.0.0.1:8000/cart/31/charge">Charge</button>
             </div>
         </div>
     </div>
-</div>
 </div>

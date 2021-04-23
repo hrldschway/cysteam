@@ -14,6 +14,17 @@ class BookingComparison extends Component
     public function mount($bookingId)
     {
         $this->bookingId = $bookingId;
+
+        $booking = Booking::find($this->bookingId);
+        
+        foreach($booking->bookingItems as $bookingItem) {
+            $servedQuantity = $bookingItem->item->inventories->sum('quantity');
+            $bookingItem->served_quantity = $servedQuantity;
+            if($servedQuantity >= $bookingItem->quantity) {
+                $bookingItem->served_quantity = $bookingItem->quantity;
+            }
+            $bookingItem->save();
+        }
     }
 
     public function render()

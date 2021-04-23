@@ -54,10 +54,11 @@
                                         <span class="text-muted">Customer</span>
                                     </td>
                                     <td>
-                                        @if (!$booking->customer->company)
-                                            {{ $booking->customer->personnel_name }}
+                                        {{ object_get($booking->customer, 'company', null) }}
+                                        @if(env('DISTRIBUTOR_POS') == 1)
+                                            - ({{ object_get($booking->customer, 'extension_name', null) }})
                                         @else
-                                            ({{ $booking->customer->company }}) - {{ $booking->customer->personnel_name }}
+                                            - ({{ object_get($booking->customer, 'personnel_name', null) }})
                                         @endif
                                     </td>
                                 </tr>

@@ -89,17 +89,6 @@ class BookingController extends Controller
         return redirect()->route('bookings.index')->withStatus('Booking was updated!');
     }
 
-    /**
-     * Remove the specified resource from storage.
-     *
-     * @param  \App\Models\Booking  $booking
-     * @return \Illuminate\Http\Response
-     */
-    public function destroy(Booking $booking)
-    {
-        
-    }
-
     public function booking(Booking $booking) 
     {
         return view('booking.booking_comparison', compact('booking'));
@@ -108,5 +97,10 @@ class BookingController extends Controller
     public function bookingReport(Booking $booking, BookingItem $bookingItem)
     {
         return view('booking.booking_report', compact('booking', 'bookingItem'));
+    }
+
+    public function checkout(Booking $booking)
+    {
+        return view('booking.checkout', compact('booking'));
     }
 }

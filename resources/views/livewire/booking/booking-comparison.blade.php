@@ -12,7 +12,6 @@
             <div class="dataTables_wrapper dt-bootstrap4 no-footer">
                 <div class="row">
                     <div class="col-md-12 table-responsive">
-                        {{-- @if ($bookings->isNotEmpty()) --}}
                         <table class="table table-separate table-head-custom table-checkable dataTable no-footer dtr-inline">
                             <thead>
                                 <tr>
@@ -92,14 +91,20 @@
     </div>
     {{-- Arrow Icon --}}
 
-    {{-- Inventories --}}
+    {{-- Cart --}}
     <div class="col-md-5">
         <div class="col-md-12 card card-custom mb-10">
             <div class="card-header flex-wrap d-flex justify-content-between">
                 <div class="card-title">
                     <h3 class="card-label">
-                        Inventory
+                        Cart
                     </h3>
+                </div>
+                <div class="card-toolbar">
+                    <a href="{{ route('bookings.checkout', $booking->id) }}" 
+                        class="btn btn-primary font-weight-bolder m-2">
+                        <i class="icon-xl la la-shopping-cart"></i> Checkout
+                    </a>
                 </div>
             </div>
             <div class="dataTables_wrapper dt-bootstrap4 no-footer">
@@ -137,10 +142,12 @@
                                             </span>
                                         </td>
                                         <td class="text-center">
-                                            @if ($bookingItem->item->inventories->sum('quantity') >= $bookingItem->quantity)
+                                            @if ($bookingItem->quantity == $bookingItem->served_quantity)
                                                 <i class="fa fa-check text-success"></i>
                                             @else
-                                                <span class="text-danger text-nowrap">{{ $bookingItem->item->inventories->sum('quantity') }} remaining!</span>
+                                                <span class="text-danger text-nowrap">
+                                                    {{ $bookingItem->item->inventories->sum('quantity') }} remaining!
+                                                </span>
                                             @endif
                                         </td>
                                     </tr>
@@ -152,5 +159,5 @@
             </div>
         </div>
     </div>
-    {{-- Inventories --}}
+    {{-- Cart --}}
 </div>

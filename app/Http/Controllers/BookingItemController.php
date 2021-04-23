@@ -17,9 +17,7 @@ class BookingItemController extends Controller
      */
     public function create(Booking $booking)
     {
-        $items = Item::all('id', 'name', 'price');
-
-        return view('booking_item.create', compact('booking', 'items'));
+        return view('booking_item.create', compact('booking'));
     }
 
     /**
