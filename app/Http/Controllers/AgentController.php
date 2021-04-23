@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Enums\JobDescription;
 use App\Http\Requests\AgentRequest;
 use App\Models\Agent;
 use App\Models\Trucking;
@@ -21,7 +22,9 @@ class AgentController extends Controller
             $query->where('name', '!=', 'Super Admin');
         })->orWhereDoesntHave('roles')->get();
 
-        return view('agent.create', compact('users', 'trucking'));
+        $jobDescriptions = JobDescription::getValues();
+
+        return view('agent.create', compact('users', 'trucking', 'jobDescriptions'));
     }
 
     /**

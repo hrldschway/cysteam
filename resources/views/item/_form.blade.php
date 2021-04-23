@@ -74,7 +74,7 @@
 
     <div class="col-md-6">
         <input id="price" type="text" class="form-control @error('price') is-invalid @enderror" name="price" value="{{ old('price', $item->price ?? null) }}" placeholder="Item Price" required autofocus>
-        <small id="price-with-tax" class="form-text text-muted">Price with tax: ₱0.00</small>
+        <small id="price-with-tax" class="form-text text-muted">Price with tax: ₱ @isset($item){{ round($item->price * 1.12, 2) }}@endisset</small>
 
         @error('price')
             <span class="invalid-feedback mr-2" role="alert">

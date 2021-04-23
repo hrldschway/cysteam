@@ -83,23 +83,19 @@
                                         <td>
                                             <div class="text-center">
                                                 @foreach($truckingItem->sizes as $size)
-                                                    <span class="form-control border-0">
-                                                        @if($size->pivot->total > 1)
-                                                            {{ Str::plural($size->name) }}
-                                                        @else
-                                                            {{ $size->name }}
-                                                        @endif
-                                                    </span>
-                                                @endforeach
-                                                @if($truckingItem->piece_quantity > 0)
-                                                    <span class="form-control border-0">
-                                                        @if($truckingItem->piece_quantity > 1)
-                                                            {{ Str::plural('Piece') }}
-                                                        @else
-                                                            Piece
-                                                        @endif
-                                                    </span>
+                                                @if($size->pivot->total > 1)
+                                                    {{ Str::plural($size->unit_of_measurement) }}
+                                                @else
+                                                    {{ $size->unit_of_measurement }}
                                                 @endif
+                                            @endforeach
+                                            @if($truckingItem->piece_quantity > 0)
+                                                @if($truckingItem->piece_quantity > 1)
+                                                    {{ Str::plural('PCS') }}
+                                                @else
+                                                    PC
+                                                @endif
+                                            @endif 
                                             </div>
                                         </td>
 
