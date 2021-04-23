@@ -55,9 +55,13 @@
                                             <div class="d-flex align-items-center">
                                                 <div class="ml-3">
                                                     @foreach ($cartItem->inventories as $inventory)
-                                                        <span class="text-dark-75 line-height-sm d-block pb-2">
-                                                            {{ $inventory->warehouse->name }}
-                                                        </span>
+                                                        @if ($inventory->warehouse)
+                                                            <span class="text-dark-75 line-height-sm d-block pb-2">
+                                                                {{ $inventory->warehouse->name }}
+                                                            </span>
+                                                        @else
+                                                            No warehouse
+                                                        @endif
                                                     @endforeach
                                                 </div>
                                             </div>
