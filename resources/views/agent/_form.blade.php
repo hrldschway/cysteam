@@ -25,3 +25,22 @@
         @enderror
     </div>
 </div>
+
+<div class="form-group row">
+    <label for="job_description" class="col-md-4 col-form-label text-md-right">Job Description:</label>
+    <div class="col-md-6">
+        <select name="job_description" class="form-control searchable-select @error('job_description') is-invalid @enderror" data-placeholder="Select a job description.">
+            @foreach($jobDescriptions as $jobDescription)
+                <option value="{{ $jobDescription }}">
+                    {{ $jobDescription }}
+                </option>
+            @endforeach
+        </select>
+
+        @error('job_description')
+            <span class="invalid-feedback" role="alert">
+                <strong>{{ $message }}</strong>
+            </span>
+        @enderror
+    </div>
+</div>

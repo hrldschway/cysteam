@@ -22,6 +22,7 @@
                             <thead>
                                 <tr>
                                     <th>Name</th>
+                                    <th>Job Description</th>
                                     <th></th>
                                 </tr>
                             </thead>
@@ -36,6 +37,15 @@
                                                 <div class="ml-3">
                                                     <span class="text-dark-75 line-height-sm d-block pb-2">
                                                         {{ $agent->name }}
+                                                    </span>
+                                                </div>
+                                            </div>
+                                        </td>
+                                        <td>
+                                            <div class="d-flex align-items-center">
+                                                <div class="ml-3">
+                                                    <span class="text-dark-75 line-height-sm d-block pb-2">
+                                                        {{ $agent->pivot->job_description }}
                                                     </span>
                                                 </div>
                                             </div>

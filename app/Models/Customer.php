@@ -31,6 +31,7 @@ class Customer extends Model
         'personnel_name',
         'street',
         'tin',
+        'payment_terms',
     ];
 
     protected $attributes = [
