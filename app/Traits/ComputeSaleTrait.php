@@ -72,7 +72,7 @@ trait ComputeSaleTrait {
                 $cart->change = ($request->cash - $totalSales) ?? 0;
             }
             
-            $cart->totalItemDiscount = $totalCartDiscount;
+            $cart->total_item_discount = $totalCartDiscount;
             $cart->is_paid = ($request->payment_type == CartPaymentType::CASH()) ? true : false;
             $cart->reference_number = $this->referenceNumber($cart->id);
             $cart->state = CartState::COMPLETED;
