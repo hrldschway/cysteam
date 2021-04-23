@@ -12,5 +12,6 @@ class Agent extends Model
     protected $fillable = [
         'trucking_id',
         'user_id',
+        'job_description'
     ];
 }

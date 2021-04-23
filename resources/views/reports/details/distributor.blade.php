@@ -93,6 +93,7 @@
                 <div class="d-flex">
                     <span class="col-3 text-nowrap text-lg">Bill Terms:</span>
                     <span class="col-9 text-left ml-10">
+                        {{ $cart->customer->payment_terms }}
                     </span>
                 </div>
                 <div class="d-flex">

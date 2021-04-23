@@ -7,6 +7,7 @@ use App\Models\Agent;
 use App\Models\BatchDelivery;
 use App\Models\Cart;
 use App\Models\Trucking;
+use App\Models\TruckingItem;
 use App\Traits\AttachTrait;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
@@ -116,5 +117,10 @@ class TruckingController extends Controller
         $cartItems = $cart->cartItems()->paginate();
 
         return view('trucking.cartItems', compact('trucking', 'cart', 'cartItems'));
+    }
+
+    public function truckingReport(Trucking $trucking, TruckingItem $truckingItem, Agent $agent)
+    {
+        return view('trucking.trucking_report', compact('trucking', 'truckingItem', 'agent'));
     }
 }

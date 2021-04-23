@@ -5,9 +5,15 @@ namespace App\Enums;
 use BenSampo\Enum\Enum;
 
 /**
- * @method static static OptionOne()
- * @method static static OptionTwo()
- * @method static static OptionThree()
+ * @method static static EOM()
+ * @method static static NET_7()
+ * @method static static NET_10()
+ * @method static static NET_14()
+ * @method static static NET_15()
+ * @method static static NET_20()
+ * @method static static NET_30()
+ * @method static static NET_60()
+ * @method static static NET_90()
  */
 final class PaymentTerms extends Enum
 {

@@ -20,6 +20,7 @@ use Illuminate\Support\Facades\Validator;
 use App\Models\CustomerCategory;
 use App\Models\Municipality;
 use App\Models\Refund;
+use App\Enums\PaymentTerms;
 use Illuminate\Support\Carbon;
 
 class CustomerController extends Controller
@@ -62,6 +63,8 @@ class CustomerController extends Controller
 
         $modes = ModeOfPayment::getValues();
 
+        $paymentTerms = PaymentTerms::getValues();
+
         $subInventories = SubInventory::whereDoesntHave('customer')->get();
 
         $customerCategories = CustomerCategory::all('id', 'category');
@@ -72,7 +75,7 @@ class CustomerController extends Controller
 
         $customer = null;
 
-        return view('customer.create', compact('modes', 'customerCategories', 'municipalities', 'barangays', 'subInventories', 'customer'))->withFrom($request->session()->get('from'));
+        return view('customer.create', compact('modes', 'customerCategories', 'municipalities', 'barangays', 'paymentTerms', 'subInventories', 'customer'))->withFrom($request->session()->get('from'));
     }
 
     /**
@@ -150,9 +153,11 @@ class CustomerController extends Controller
 
         $modes = ModeOfPayment::getValues();
 
+        $paymentTerms = PaymentTerms::getValues();
+
         $subInventories = SubInventory::all();
 
-        return view('customer.edit', compact('customer', 'modes', 'subInventories', 'customerCategories', 'municipalities', 'barangays'));
+        return view('customer.edit', compact('customer', 'modes', 'paymentTerms', 'subInventories', 'customerCategories', 'municipalities', 'barangays'));
     }
 
     /**
