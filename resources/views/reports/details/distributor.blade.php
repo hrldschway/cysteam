@@ -118,11 +118,15 @@
                   </tr>
                 </thead>
                 <tbody>
+                    @php
+                        $totalDiscount = 0;
+                    @endphp
                     @foreach($cart->cartItems as $cartItem)
                         @foreach($cartItem->sizes as $size)
                             @php
                                 $totalItemAmount = round($cartItem->price * 1.12, 2) * ($size->pivot->total * $size->quantity);
                                 $itemDiscount = number_format(($cartItem->discount / ($cartItem->item->price * $cartItem->quantity)) * 100);
+                                $totalDiscount += $itemDiscount;
                             @endphp
                             <tr>
                                 <td class="text-left text-xl py-0">
@@ -158,6 +162,7 @@
                             @php
                                 $totalItemAmount = ($cartItem->price * 1.12) * ($cartItem->quantity - $cartItem->total_size_quantity);
                                 $itemDiscount = ($cartItem->discount / ($cartItem->item->price * $cartItem->quantity)) * 100;
+                                $totalDiscount += $itemDiscount;
                             @endphp
                             <tr>
                                 <td class="text-left text-xl py-0">{{ object_get($cartItem->item, 'item_code', null) }}</td>
@@ -268,7 +273,7 @@
                       <tr>
                         <td class="text-left text-nowrap text-md">Less Discount</td>
                         <td class="text-right text-nowrap text-md">
-                            @money($cart->discount ?? 0, 'PHP')
+                            @money($cart->discount + $totalDiscount ?? 0, 'PHP')
                         </td>
                       </tr>
 
