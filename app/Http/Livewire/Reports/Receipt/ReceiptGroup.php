@@ -54,14 +54,14 @@ class ReceiptGroup extends Component
             }
 
             $items = DB::table('cart_items')
-                    ->selectRaw('items.id, items.name, SUM(cart_items.quantity) as quantity')
+                    ->selectRaw('items.id, items.name, warehouses.name as warehouse, SUM(cart_items.quantity) as quantity')
                     ->leftJoin('items', 'items.id', '=', 'cart_items.item_id')
+                    ->leftJoin('cart_item_inventory', 'cart_item_inventory.cart_item_id', '=', 'cart_items.id')
+                    ->leftJoin('inventories', 'inventories.id', '=', 'cart_item_inventory.inventory_id')
+                    ->leftJoin('warehouses', 'warehouses.id', '=', 'inventories.warehouse_id')
                     ->whereIn('cart_items.cart_id', $this->cartIds)
-                    ->groupBy('items.id', 'items.name')
+                    ->groupBy('items.id', 'items.name', 'warehouses.name')
                     ->get();
-
-            
-            // $items = CartItem::query()->whereIn('id', $this->cartIds)->get();
         } else {
             $items = [];
             $cartItems = [];
