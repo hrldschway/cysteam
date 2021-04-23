@@ -3,8 +3,6 @@
         Summary
     </button>
 
-    
-
     @if ($items)
         @include('reports.details.receipt_group_summary')
     @else
@@ -30,7 +28,7 @@
                             <table class="table table-responsive-md table-separate table-head-custom table-checkable dataTable no-footer dtr-inline">
                                 <thead>
                                     <tr>
-                                        <th>Customer</th>
+                                        <th>Receipt Number</th>
                                         <th>Customer</th>
                                         <th class="text-center">Contact No</th>
                                     </tr>
@@ -41,28 +39,7 @@
                                         <tr>
                                             <td>
                                                 <div class="d-flex align-items-center" wire:ignore>
-                                                    {{-- @if ($batchDelivery->id)
-                                                        <input type="checkbox" wire:model="selectedDeliveries" value="{{ $cart->id }}" class="form-checkbox h-6 w-6 text-red-500 mr-3">
-                                                    @else --}}
-                                                        <input type="checkbox" wire:model="selectedReceipts" value="{{ $cart->id }}" class="form-checkbox h-6 w-6 text-green-500 mr-3">
-                                                    {{-- @endif --}}
-                                                    
-                                                    {{-- @if($delivery->customer && (method_exists($delivery->customer, 'thumbnails') && $delivery->customer->thumbnails()->isNotEmpty()))
-                                                        <img src="{{ $delivery->customer->thumbnails()->first()->thumbnail_url }}" class="img-thumbnail text-center" style="height: 50px">
-                                                    @else
-                                                        <div class="symbol symbol-50 symbol-light-success">
-                                                            <div class="symbol-label font-size-h5">
-                                                                {{ strToUpper(substr($delivery->customer->company, 0, 3)) }}
-                                                            </div>
-                                                        </div>
-                                                    @endif --}}
-                                                    {{-- <div class="ml-3">
-                                                        <span class="text-dark-75 line-height-sm d-block pb-2">
-                                                            <a href="{{ route('customers.show', $delivery->customer->id) }}">
-                                                                {{ $delivery->customer->company }} - ({{ $delivery->customer->personnel_name }})
-                                                            </a>
-                                                        </span>
-                                                    </div> --}}
+                                                    <input type="checkbox" wire:model="selectedReceipts" value="{{ $cart->id }}" class="form-checkbox h-6 w-6 text-green-500 mr-3">
                                                     <div class="ml-3">
                                                         <span class="text-dark-75 line-height-sm d-block pb-2">
                                                             <a href="">
@@ -73,17 +50,6 @@
                                             </td>
         
                                             <td class="text-center">
-                                                {{-- @if($delivery->deliverer)
-                                                    <div class="d-flex align-items-center">
-                                                        <div class="ml-3">
-                                                            <span class="text-dark-75 line-height-sm d-block pb-2">
-                                                                <a href="{{ route('users.show', $delivery->deliverer->id) }}">
-                                                                    {{ $delivery->deliverer->name }}
-                                                                </a>
-                                                            </span>
-                                                        </div>
-                                                    </div>
-                                                @endif --}}
                                                 <div class="d-flex align-items-center">
                                                     <div class="ml-3">
                                                         <span class="text-dark-75 line-height-sm d-block pb-2">
