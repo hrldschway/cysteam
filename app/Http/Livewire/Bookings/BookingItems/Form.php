@@ -190,21 +190,7 @@ class Form extends Component
         $item = Item::find($this->bookingItem->item_id);
 
         if($item) {
-            $pricing = $this->bookingItem->booking->customer->pricing;
-
-            $pricing && $pricingItem = $pricing->pricingItems()
-                ->where('item_id', $this->bookingItem->item_id)->first();
-
-            if(isset($pricingItem) && $pricingItem) {
-                $bookingItemDiscount = (object_get($pricingItem, 'discount_rate', 0) / 100) 
-                    * round($item->vatable_price, 2);
-            } else {
-                $bookingItemDiscount = (object_get($pricing, 'discount_rate', 0) / 100) 
-                    * round($item->vatable_price, 2);
-            }
-
-            $this->bookingItem->price = $item->vatable_price - $bookingItemDiscount;
-            
+            $this->bookingItem->price = $item->price;
             $sizes = $item->sizes()->orderBy('name')->get();
         } else {
             $sizes = [];
