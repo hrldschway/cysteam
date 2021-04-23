@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\WarehouseRequest;
+use App\Models\Inventory;
 use App\Models\Warehouse;
 use Illuminate\Http\Request;
 
@@ -62,9 +63,15 @@ class WarehouseController extends Controller
      * @param  \App\Models\Warehouse  $warehouse
      * @return \Illuminate\Http\Response
      */
-    public function show(Warehouse $warehouse)
+    public function show(Warehouse $warehouse, Request $request)
     {
-        return view('warehouse.show', compact('warehouse'));
+        $inventories = $warehouse->inventories()->paginate(15);
+
+        // $inventories = Inventory::latest()->searchWarehouseInventories($request->get('searchWarehouseInventories'))->paginate(15);
+
+        // $inventories->appends(['searchWarehouseInventories' => $request->get('searchWarehouseInventories')]);
+
+        return view('warehouse.show', compact('warehouse', 'inventories'));
     }
 
     /**
