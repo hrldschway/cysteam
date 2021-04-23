@@ -46,9 +46,9 @@
                                                     </div>
                                                 </div>
                                                 <div class="ml-3">
-                                                    <span class="text-dark-75 line-height-sm d-block pb-2">
+                                                    <a href="{{ route('items.show', $bookingItem->item->id) }}" class="line-height-sm d-block pb-2">
                                                         {{ $bookingItem->item->name }}
-                                                    </span>
+                                                    </a>
                                                 </div>
                                             </div>
                                         </td>
@@ -84,11 +84,12 @@
                                         <td class="text-center">
                                             @foreach($bookingItem->sizes as $size)
                                                 <span class="text-dark-75 line-height-sm d-block pt-3 pb-3">
-                                                    @money($bookingItem->price * $size->quantity ?? 0, 'PHP')
+                                                    @money($bookingItem->price
+                                                        * $size->quantity ?? 0, 'PHP')
                                                 </span>
                                             @endforeach
 
-                                            @if($bookingItem->quantity > $bookingItem->total_size_quantity)
+                                            @if($bookingItem->quantity_by_piece)
                                                 <span class="text-dark-75 line-height-sm d-block pt-3 pb-3">
                                                     @money($bookingItem->price ?? 0, 'PHP')
                                                 </span>
@@ -98,8 +99,8 @@
                                         <td class="text-center">
                                             @foreach($bookingItem->sizes as $size)
                                                 <span class="text-dark-75 line-height-sm d-block pt-3 pb-3">
-                                                    @money($bookingItem->price * ($size->quantity 
-                                                        * $size->pivot->total) ?? 0, 'PHP')
+                                                    @money($bookingItem->price 
+                                                        * $size->total_quantity ?? 0, 'PHP')
                                                 </span>
                                             @endforeach
 

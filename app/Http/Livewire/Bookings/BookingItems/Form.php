@@ -7,6 +7,7 @@ use App\Models\BookingItem;
 use App\Models\Item;
 use App\Models\Size;
 use Livewire\Component;
+use AttributeAccessor;
 
 class Form extends Component
 {
@@ -39,7 +40,7 @@ class Form extends Component
 
         $totalQuantity += floatval($this->quantityByPiece);
 
-        $this->totalQuantity = $totalQuantity;
+        $this->totalQuantity = AttributeAccessor::format_quantity($totalQuantity);
     }
 
     public function updated($value)
@@ -171,7 +172,7 @@ class Form extends Component
         if(BookingItem::whereId($bookingItemId)->exists()) {
             $bookingItem = BookingItem::find($bookingItemId);
             $this->bookingItem = $bookingItem;
-            $this->totalQuantity = $this->bookingItem->quantity;
+            $this->totalQuantity = AttributeAccessor::format_quantity($this->bookingItem->quantity);
             $this->quantityByPiece = $this->bookingItem->quantity_by_piece;
             foreach($this->bookingItem->sizes as $size) {
                 $this->selectedSizes[$size->id] = [
@@ -187,9 +188,23 @@ class Form extends Component
     public function render()
     {
         $item = Item::find($this->bookingItem->item_id);
-        
+
         if($item) {
-            $this->bookingItem->price = $item->price;
+            $pricing = $this->bookingItem->booking->customer->pricing;
+
+            $pricing && $pricingItem = $pricing->pricingItems()
+                ->where('item_id', $this->bookingItem->item_id)->first();
+
+            if(isset($pricingItem) && $pricingItem) {
+                $bookingItemDiscount = (object_get($pricingItem, 'discount_rate', 0) / 100) 
+                    * round($item->vatable_price, 2);
+            } else {
+                $bookingItemDiscount = (object_get($pricing, 'discount_rate', 0) / 100) 
+                    * round($item->vatable_price, 2);
+            }
+
+            $this->bookingItem->price = $item->vatable_price - $bookingItemDiscount;
+            
             $sizes = $item->sizes()->orderBy('name')->get();
         } else {
             $sizes = [];
