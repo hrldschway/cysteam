@@ -190,30 +190,25 @@
                     </tr>
                 </tbody>
             </table>
+            <div class="p-10">
+                <div class="row">
+                    <div class="col-md-6"></div>
+                    <div class="col-md-6">
+                        <div class="form-group">
+                            <label class="font-weight-bolder">Cash</label>
+                            <div class="input-group">
+                                <input wire:model="cash" type="text" class="form-control text-right jquery-discount" 
+                                    placeholder="Enter cash." value="0.00">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
         </div>
     </div>
     <div class="card-footer text-right">
-        <button class="btn btn-success font-weight-bolder px-8 jquery-open-checkout-modal" data-toggle="modal" data-target="#checkoutModal" data-route="http://127.0.0.1:8000/cart/31/checkout">Check Out</button>
-    </div>
-</div>
-
-<div class="modal fade" id="checkoutModal" data-backdrop="static" tabindex="-1" 
-    role="dialog" aria-labelledby="staticBackdrop" aria-hidden="true">
-    <div class="modal-dialog modal-dialog-centered" role="document">
-        <div class="modal-content">
-            <div class="modal-header">
-                <h5 class="modal-title">Checkout</h5>
-                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
-                    <i aria-hidden="true" class="ki ki-close"></i>
-                </button>
-            </div>
-            <div class="modal-body jquery-modal-body jquery-modal-checkout-body">
-                <i class="spinner-border spinner-border-sm mr-2"></i> Opening checkout form.
-            </div>
-            <div class="modal-footer">
-                <button type="button" class="btn btn-light-primary font-weight-bold" data-dismiss="modal">Close</button>
-                <button type="button" class="btn btn-primary font-weight-bold jquery-checkout" data-route="http://127.0.0.1:8000/cart/31/charge">Charge</button>
-            </div>
-        </div>
+        <button wire:click="checkout" class="btn btn-success font-weight-bolder px-8 jquery-open-checkout-modal">
+            Check Out
+        </button>
     </div>
 </div>
