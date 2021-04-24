@@ -7,25 +7,20 @@ use Livewire\Component;
 
 class Inventory extends Component
 {
-    // public $warehouseId;
-
     public $search;
+
+    public $warehouseId;
 
     public function mount($warehouseId)
     {
-        // $this->$warehouseId = $warehouseId;
+        $this->warehouseId = $warehouseId;
     }
-
 
     public function render(Warehouse $warehouse)
     {
-        // $warehouse = Warehouse::find($this->bookingId);
+        $warehouse = Warehouse::find($this->warehouseId);
 
-        $inventories = Inventory::searchInventories($this->search)->latest()->paginate(15);
-
-        // $inventories = $warehouse->inventories()->whereHas('item', function($query) {
-        //     $query->orderBy('name');
-        // })->get();
+        $inventories = $warehouse->inventories($this->search)->latest()->paginate(15);
 
         return view('livewire.warehouse.inventory', compact('inventories', 'warehouse'));
     }

@@ -63,15 +63,11 @@ class WarehouseController extends Controller
      * @param  \App\Models\Warehouse  $warehouse
      * @return \Illuminate\Http\Response
      */
-    public function show(Warehouse $warehouse, Request $request)
+    public function show(Warehouse $warehouse)
     {
-        $inventories = $warehouse->inventories()->paginate(15);
+        // $inventories = $warehouse->inventories()->latest()->paginate(15);
 
-        // $inventories = Inventory::latest()->searchWarehouseInventories($request->get('searchWarehouseInventories'))->paginate(15);
-
-        // $inventories->appends(['searchWarehouseInventories' => $request->get('searchWarehouseInventories')]);
-
-        return view('warehouse.show', compact('warehouse', 'inventories'));
+        return view('warehouse.show', compact('warehouse'));
     }
 
     /**

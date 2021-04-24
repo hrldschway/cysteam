@@ -7,17 +7,6 @@
                 </h3>
             </div>
             <div class="card-toolbar">
-                {{-- <div wire:ignore>
-                    <div class="input-group mr-5">
-                        <select wire:model="sortBy" name="sort" id="sort" class="form-control searchable-select">
-                            <option value="inventories.quantity-desc">Highest to Lowest Qty</option>
-                            <option value="inventories.quantity-asc">Lowest to Highest Qty</option>
-                        </select>
-                        <div class="input-group-append">
-                            <span class="input-group-text" type="submit">Sort by<i class="la la-filter"></i></span>
-                        </div>
-                    </div>
-                </div> --}}
                 <a href="{{ route('warehouses.create') }}" class="btn btn-primary font-weight-bolder">
                     <i class="icon-xl la la-plus" text-success mr-5></i> Create Warehouse
                 </a>
