@@ -72,6 +72,7 @@ use App\Http\Controllers\InventoryCountDiscrepancyController;
 use App\Http\Controllers\BatchDeliveryController;
 use App\Http\Controllers\CustomerCategoryController;
 use App\Http\Controllers\MunicipalityController;
+use App\Http\Controllers\ToolController;
 use App\Models\Trucking;
 use Illuminate\Support\Facades\Route;
 
@@ -779,7 +780,6 @@ Route::group(['middleware' => ['auth']], function () {
         Route::get('reports/refunds/{refund}', [ReportController::class, 'refundShow'])->middleware('can:viewReports,' . Cart::class)->name('refundShow');
         Route::get('reports/sales-by-salesperson', [ReportController::class, 'salesBySalesperson'])->middleware('can:viewReports,' . Cart::class)->name('salesBySalesperson');
         Route::get('reports/sales-by-item/{item}/salesByItemDetails', [ReportController::class, 'salesByItemDetails'])->middleware('can:viewReports,' . Cart::class)->name('salesByItemDetails');
-        Route::get('reports/receipt-group', [ReportController::class, 'receiptGroup'])->name('receiptGroup');
 
         Route::post('reports/receivables/{cart}/collect', [ReportController::class, 'collectReceivableStore'])->middleware('can:viewReports,' . Cart::class)->name('collectReceivableStore');
 
@@ -968,6 +968,8 @@ Route::group(['middleware' => ['auth']], function () {
         Route::delete('deliveries/{delivery}', [DeliveryController::class, 'destroy'])->name('destroy');
         Route::delete('deliveries/{delivery}/carts/{cart}/detach-cart', [DeliveryController::class, 'detachCart'])->name('detachCart');
     });
+
+    Route::get('tools/receipt-summary', [ToolController::class, 'receiptSummary'])->name('tools.receiptSummary');
 
     /**
      * Routes for roles
