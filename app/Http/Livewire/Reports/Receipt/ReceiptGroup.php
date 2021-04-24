@@ -15,6 +15,10 @@ class ReceiptGroup extends Component
 
     protected $paginationTheme = 'bootstrap';
 
+    
+    public $search;
+    public $page = 1;
+
     protected $queryString = [
         'page' => ['except' => 1],
         'search' => ['except' => ''],
@@ -22,7 +26,6 @@ class ReceiptGroup extends Component
 
     public  $selectedReceipts = [];
 
-    public $search;
     public $summary = 0;
     public $cartIds = [];
     public $cartId;
@@ -30,6 +33,7 @@ class ReceiptGroup extends Component
     public function receiptGroupSummary()
     {
         $this->summary = 1;
+        $this->page = 1;
     }
 
     public function render()
@@ -38,11 +42,11 @@ class ReceiptGroup extends Component
 
         if ($this->summary != 0) {
             $cart = Cart::find($this->cartId);
-
+            
             if ($cart) {
                 $cartItems = $cart->cartItems()->whereHas('item', function ($query) {
                     $query->where('name', 'LIKE', '%' . $this->search . '%');
-                })->paginate(); 
+                })->paginate();
             } else {
                 $cartItems = [];
             }
@@ -66,7 +70,7 @@ class ReceiptGroup extends Component
             $items = [];
             $cartItems = [];
 
-            $carts = Cart::whereDoesntHave('deliveries')->where('state', '!=', CartState::DRAFT)->paginate();
+            $carts = Cart::where('state', '!=', CartState::DRAFT)->paginate();
         }
         
         return view('livewire.reports.receipt.receipt-group', compact('carts', 'items', 'cartItems'));
