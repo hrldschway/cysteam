@@ -149,7 +149,7 @@
                             <table class="table table-separate table-head-custom table-checkable dataTable no-footer dtr-inline text-left border-bottom">
                                 <thead>
                                     <th class="text-left">Discount</th>
-                                    <th class="text-left">Percentage</th>
+                                    <th class="text-center">Percentage</th>
                                     <th class="text-right">Description</th>
                                 </thead>
                                 <tbody>
@@ -158,11 +158,11 @@
                                             <td class="text-left">
                                                 {{ $supplierDiscount->discount }}
                                             </td>
-                                            <td class="text-left">
+                                            <td class="text-center">
                                                 @if ($supplierDiscount->is_percentage == 1)
-                                                    Yes
+                                                <i class="fa fa-check text-success"></i>
                                                 @else
-                                                    No
+                                                <span class="text-danger" style="font-weight: 600; font-size: 1.7rem">x</span>
                                                 @endif
                                             </td>
                                             <td class="text-right">
@@ -174,6 +174,11 @@
                                 </tbody>
                             </table>
                             <!--end: Datatable-->
+                            @if(method_exists($supplier->supplierDiscounts, 'links'))
+                            <div class="d-flex justify-content-center">
+                                {{ $supplier->supplierDiscounts->links() }}
+                            </div>
+                            @endif
                         </div>
                     </div>
                 </div>

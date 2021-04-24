@@ -210,10 +210,9 @@ class SupplierController extends Controller
      */
     public function supplierDiscountIndex(Supplier $supplier, SupplierDiscount $supplierDiscount)
     {
-        $supplierDiscounts = SupplierDiscount::latest()->paginate(15);
-        // $supplierDiscounts = $supplier->supplierDiscounts()->paginate(15);
+        $supplierDiscounts = SupplierDiscount::latest()->paginate(5);
 
-        return view('supplier.supplier_discount_index', compact('supplierDiscounts', 'supplier'));
+        return view('supplier.supplier_discount_index', compact('supplier', 'supplierDiscounts'));
     }
 
     /**
@@ -221,10 +220,10 @@ class SupplierController extends Controller
      *
      * @return \Illuminate\Http\Response
      */
-    public function supplierDiscountCreate(Supplier $supplier)
+    public function supplierDiscountCreate(Supplier $supplier, SupplierDiscount $supplierDiscount)
     {
 
-        return view('supplier.supplier_discount_create', compact('supplier'));
+        return view('supplier.supplier_discount_create', compact('supplier', 'supplierDiscount'));
     }
 
     /**

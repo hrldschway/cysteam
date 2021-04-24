@@ -14,7 +14,7 @@
         <div class="card-header flex-wrap">
             <div class="card-title">
                 <h3 class="card-label">
-                    Supplier Discounts of {{ $supplier->name }}
+                    Supplier Discounts
                 </h3>
             </div>
             <div class="card-toolbar">
@@ -25,21 +25,6 @@
         </div>
     
         <div class="card-body">
-            <div class="row justify-content-end">
-                <div class="w-100">
-                    <form action="" method="GET">
-                        <div class="form-group">
-                            <div class="input-group">
-                                <input wire:model="search" type="text" class="form-control" name="search" placeholder="Search for..." />
-                                <div class="input-group-append">
-                                    <button class="btn btn-secondary" type="submit">Search</button>
-                                </div>
-                            </div>
-                        </div>
-                    </form>
-                </div>
-            </div>
-    
             <div class="dataTables_wrapper dt-bootstrap4 no-footer">
                 <div class="row">
                     <div class="col-md-12">
@@ -65,9 +50,9 @@
 
                                     <td class="text-center">
                                         @if ($supplierDiscount->is_percentage == 1)
-                                            Yes
+                                        <i class="fa fa-check text-success"></i>
                                         @else
-                                            No
+                                        <span class="text-danger" style="font-weight: 600; font-size: 1.7rem">x</span>
                                         @endif
                                     </td>
 
