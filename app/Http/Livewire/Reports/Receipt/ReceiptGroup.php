@@ -29,24 +29,26 @@ class ReceiptGroup extends Component
     public $summary = 0;
     public $cartIds = [];
     public $cartId;
+    public $receiptNumber;
 
-    public function receiptGroupSummary()
+    public function updatingSearch()
     {
-        $this->summary = 1;
-        $this->page = 1;
+        $this->resetPage();
     }
+
 
     public function render()
     {
-        // $carts = Cart::whereDoesntHave('deliveries')->where('state', '!=', CartState::DRAFT)->paginate();
-
         if ($this->summary != 0) {
             $cart = Cart::find($this->cartId);
             
             if ($cart) {
                 $cartItems = $cart->cartItems()->whereHas('item', function ($query) {
                     $query->where('name', 'LIKE', '%' . $this->search . '%');
-                })->paginate();
+                })->paginate(); 
+                foreach ($cartItems as $cartItem) {
+                    $this->receiptNumber = $cartItem->cart->reference_number;
+                }
             } else {
                 $cartItems = [];
             }
@@ -58,22 +60,40 @@ class ReceiptGroup extends Component
             }
 
             $items = DB::table('cart_items')
-                    ->selectRaw('items.id, items.name, warehouses.name as warehouse, SUM(cart_items.quantity) as quantity')
+                    ->selectRaw('items.id, items.name, warehouses.name as warehouse, cart_item_inventory.quantity')
                     ->leftJoin('items', 'items.id', '=', 'cart_items.item_id')
                     ->leftJoin('cart_item_inventory', 'cart_item_inventory.cart_item_id', '=', 'cart_items.id')
                     ->leftJoin('inventories', 'inventories.id', '=', 'cart_item_inventory.inventory_id')
                     ->leftJoin('warehouses', 'warehouses.id', '=', 'inventories.warehouse_id')
                     ->whereIn('cart_items.cart_id', $this->cartIds)
-                    ->groupBy('items.id', 'items.name', 'warehouses.name')
+                    ->groupBy('items.id', 'items.name', 'warehouses.name', 'cart_item_inventory.quantity')
                     ->get();
         } else {
             $items = [];
             $cartItems = [];
-
-            $carts = Cart::where('state', '!=', CartState::DRAFT)->paginate();
+            
+            $carts = Cart::where(function ($query) {
+                        $query->where('reference_number', 'LIKE', '%' . $this->search . '%')
+                            ->orWhere('dr_number', 'LIKE', '%' . $this->search . '%')
+                            ->orWhere('si_number', 'LIKE', '%' . $this->search . '%');
+                    })->where('state', '!=', CartState::DRAFT)->paginate();
         }
         
         return view('livewire.reports.receipt.receipt-group', compact('carts', 'items', 'cartItems'));
+    }
+
+    public function receiptGroupSummary()
+    {
+        $this->summary = 1;
+        $this->page = 1;
+        $this->search = '';
+    }
+
+    public function return()
+    {
+        $this->summary = 0;
+        $this->page = 1;
+        $this->search = '';
     }
 
     public function receipt($cartId)
