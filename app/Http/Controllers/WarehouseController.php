@@ -65,8 +65,6 @@ class WarehouseController extends Controller
      */
     public function show(Warehouse $warehouse)
     {
-        // $inventories = $warehouse->inventories()->latest()->paginate(15);
-
         return view('warehouse.show', compact('warehouse'));
     }
 

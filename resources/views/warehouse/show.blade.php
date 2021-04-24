@@ -65,28 +65,6 @@
                     <!--end: Datatable-->
                 </div>
             </div>
-            {{-- <div class="col-sm-12">
-                <!--begin: Datatable-->
-                <table class="table table-separate table-head-custom table-checkable dataTable no-footer dtr-inline text-left border-bottom">
-                    <thead>
-                        <th>Item</th>
-                        <th>Quantity</th>
-                    </thead>
-                    <tbody>
-                        @foreach ($inventories as $inventory)
-                        <tr>
-                            <td>
-                                {{ $inventory->item->name }}
-                            </td>
-                            <td>
-                                {{ $inventory->quantity }} 
-                            </td>
-                        </tr>
-                        @endforeach
-                    </tbody>
-                </table>
-                <!--end: Datatable-->
-            </div> --}}
         </div>
     </div>
 </div>
