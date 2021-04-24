@@ -1,6 +1,6 @@
 <div class="col-md-12 mb-5 no-printme">
     @foreach($carts as $cart)
-        <a wire:click="receipt({{ $cart->id }})" class="btn btn-secondary btn-success m-2">
+        <a wire:click="receipt({{ $cart->id }})" class="m-2">
             #{{ $cart->reference_number }}
         </a>
     @endforeach
