@@ -17,6 +17,7 @@ class Booking extends Model
         'vatable_sales',
         'vat_amount',
         'sales_discount',
+        'sales_discount_amount',
         'sales_discount_price',
     ];
 
@@ -47,10 +48,16 @@ class Booking extends Model
         return $salesDiscount;
     }
 
+    public function getSalesDiscountAmountAttribute()
+    {
+        return round($this->served_quantity_total_payment
+            * ($this->sales_discount / 100), 2);
+    }
+
     public function getSalesDiscountPriceAttribute()
     {
         return $this->served_quantity_total_payment
-            * ((100 - $this->sales_discount) / 100);
+            - $this->sales_discount_amount;
     }
 
     public function customer()
