@@ -37,7 +37,7 @@
         </div>
     </div>
     <div class="card-body">
-        <div class="dataTables_wrapper dt-bootstrap4 no-footer">
+        <div class="dataTables_wrapper dt-bootstrap4 no-footer d-flex flex-col">
             <div class="row">
                 <div class="col-sm-12">
                     <!--begin: Datatable-->
@@ -51,6 +51,14 @@
                                     {{ $warehouse->name }} 
                                 </td>
                             </tr>
+                            <tr>
+                                <td style="width: 25%;">
+                                    <span class="text-muted"> No. Of Items</span>
+                                </td>
+                                <td>
+                                    {{ $warehouse->inventories->count() }} 
+                                </td>
+                            </tr>
                         </tbody>
 
                     </table>
@@ -61,5 +69,7 @@
     </div>
 </div>
 <!--end::Card-->
+
+@livewire('warehouse.inventory', ['warehouseId' => $warehouse->id])
 @endsection
 
