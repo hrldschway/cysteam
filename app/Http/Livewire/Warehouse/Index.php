@@ -16,6 +16,12 @@ class Index extends Component
 
     public $search;
 
+    public $sortBy = 'quantity-desc';
+
+    public $sort;
+
+    public $order;
+
     public function render()
     {
 
