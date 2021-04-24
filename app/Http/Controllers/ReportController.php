@@ -69,11 +69,6 @@ class ReportController extends Controller
     {
         return view('reports.details.receipt_detail', compact('cart'));
     }
-
-    public function receiptGroup()
-    {
-        return view('reports.receipt_group');
-    }
     
     /**
      * Get the new reciept of specified cart.
