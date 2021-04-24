@@ -147,7 +147,11 @@
                                         <td class="text-left">
                                             <div class="ml-3">
                                                 <span class="text-dark-75 line-height-sm d-block pb-2">
-                                                    {{ $item->warehouse }}
+                                                    @if (!empty($item->warehouse))
+                                                        {{ $item->warehouse }}
+                                                    @else
+                                                        No warehouse
+                                                    @endif
                                                 </span>
                                             </div>
                                         </td>
