@@ -110,6 +110,7 @@
         </div>
     </div>
 </div>
+
 @endif
 
 <div class="col-md-12">
@@ -169,16 +170,6 @@
                     </div>
                 </div>
             </div>
-        </div>
-    </div>
-</div>
-
-<div class="row justify-content-end py-8 px-8 py-md-10 px-md-0 no-printme">
-    <div class="col-md-10">
-        <div class="">
-            <button type="button" class="btn btn-primary font-weight-bold float-right" onclick="window.print();"><i class="icon-xl la la-receipt"></i>
-                Print
-            </button>
         </div>
     </div>
 </div>
