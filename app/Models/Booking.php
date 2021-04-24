@@ -12,9 +12,12 @@ class Booking extends Model
     protected $fillable = ['customer_id'];
 
     protected $appends = [
-        'vatable_sales',
         'total_payment',
+        'served_quantity_total_payment',
+        'vatable_sales',
         'vat_amount',
+        'sales_discount',
+        'sales_discount_price',
     ];
 
     public function getTotalPaymentAttribute()
@@ -22,14 +25,32 @@ class Booking extends Model
         return round($this->bookingItems->sum('total_price'), 2);
     }
 
+    public function getServedQuantityTotalPaymentAttribute()
+    {
+        return $this->bookingItems->sum('served_quantity_total_price');
+    }
+
     public function getVatAmountAttribute()
     {
-        return round($this->total_payment * 0.12, 2);
+        return $this->served_quantity_total_payment * 0.12;
     }
 
     public function getVatableSalesAttribute()
     {
-        return $this->total_payment - $this->vat_amount;
+        return $this->served_quantity_total_payment - $this->vat_amount;
+    }
+
+    public function getSalesDiscountAttribute()
+    {
+        $salesDiscount = 0;
+        $this->customer->pricing && $salesDiscount =  object_get($this->customer->pricing, 'sales_discount', 0);
+        return $salesDiscount;
+    }
+
+    public function getSalesDiscountPriceAttribute()
+    {
+        return $this->served_quantity_total_payment
+            * ((100 - $this->sales_discount) / 100);
     }
 
     public function customer()
