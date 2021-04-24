@@ -136,7 +136,7 @@
                 </div>
                 <div class="card-toolbar">
                     <!--begin::Button-->
-                    <a href="#" class="btn btn-primary font-weight-bolder m-2">
+                    <a href="{{ route('suppliers.supplierDiscountIndex', $supplier->id) }}" class="btn btn-primary font-weight-bolder m-2">
                         Manage Discount
                     </a> 
                 </div>
@@ -147,17 +147,26 @@
                         <div class="col-sm-12">
                             <!--begin: Datatable-->
                             <table class="table table-separate table-head-custom table-checkable dataTable no-footer dtr-inline text-left border-bottom">
+                                <thead>
+                                    <th class="text-left">Discount</th>
+                                    <th class="text-left">Percentage</th>
+                                    <th class="text-right">Description</th>
+                                </thead>
                                 <tbody>
                                     @foreach ( $supplier->supplierDiscounts as $supplierDiscount)
                                         <tr>
-                                            <td>
-                                                {{ $supplierDiscount->description }}
-                                            </td>
-                                            <td>
+                                            <td class="text-left">
                                                 {{ $supplierDiscount->discount }}
                                             </td>
-                                            <td>
-                                                {{ $supplierDiscount->is_percentage }}
+                                            <td class="text-left">
+                                                @if ($supplierDiscount->is_percentage == 1)
+                                                    Yes
+                                                @else
+                                                    No
+                                                @endif
+                                            </td>
+                                            <td class="text-right">
+                                                {{ $supplierDiscount->description }}
                                             </td>
                                         </tr>
                                     @endforeach
