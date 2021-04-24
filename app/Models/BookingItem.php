@@ -24,6 +24,9 @@ class BookingItem extends Model
         'total_price',
         'total_size_quantity',
         'quantity_by_piece',
+        'served_quantity_sizes',
+        'served_quantity_piece',
+        'served_quantity_total_price',
     ];
 
     public function getQuantityAttribute($value)
@@ -47,6 +50,14 @@ class BookingItem extends Model
             ? $this->price_with_tax : $this->price) 
             * ((100 - $this->discount_rate) / 100)
             * $this->quantity;
+    }
+
+    public function getServedQuantityTotalPriceAttribute()
+    {
+        return (env('VATABLE') == 1 
+            ? $this->price_with_tax : $this->price) 
+            * ((100 - $this->discount_rate) / 100)
+            * $this->served_quantity;
     }
     
     public function getTotalSizeQuantityAttribute()
@@ -96,5 +107,32 @@ class BookingItem extends Model
     public function sizes()
     {
         return $this->belongsToMany(Size::class)->withPivot('total')->withTimestamps();
+    }
+
+    public function getServedQuantitySizesAttribute()
+    {
+        $newSizes = collect();
+        $currentServedQuantity = $this->served_quantity;
+        foreach($this->sizes as $size) {
+            $currentTotalSize = 0;
+            for($i = 0; $i < $size->pivot->total; $i++) {
+                if($currentServedQuantity > $size->quantity) {
+                    $currentTotalSize++;
+                    $currentServedQuantity -= $size->quantity;
+                    $newSize = new Size();
+                    $newSize->quantity = $size->quantity;
+                    $newSize->name = $size->name;
+                    $newSize->unit_of_measurement = $size->unit_of_measurement;
+                    $newSize->pivot_total = $currentTotalSize;
+                }
+            }
+            $newSizes->push($newSize);
+        }
+        return $newSizes;
+    }
+
+    public function getServedQuantityPieceAttribute()
+    {
+        return $this->served_quantity - AttributeAccessor::getTotalSizeQuantity($this->served_quantity_sizes);
     }
 }
