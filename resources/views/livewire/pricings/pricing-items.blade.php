@@ -46,8 +46,9 @@
                                     <tr>
                                         <td>
                                             <div class="d-flex align-items-center">
-                                                @if ($pricingItem->item->thumbnails()->isNotEmpty())
-                                                    <img src="{{ $pricingItem->item->thumbnails()->thumbnail_url }}" class="img-thumbnail text-center"  style="height: 50px" alt="{{ $pricingItem->item->name }} image.">
+                                                @if((method_exists($pricingItem->item, 'thumbnails') && $pricingItem->item->thumbnails()->isNotEmpty()))
+                                                    <img src="{{ $pricingItem->item->thumbnails()->first()->thumbnail_url }}"
+                                                        class="img-thumbnail text-center" style="height: 50px">
                                                 @else
                                                     <div class="symbol symbol-50 symbol-light-success">
                                                         <div class="symbol-label font-size-h5">
@@ -55,7 +56,6 @@
                                                         </div>
                                                     </div>
                                                 @endif
-
                                                 <div class="ml-3">
                                                     <span class="text-dark-75 line-height-sm d-block pb-2">
                                                         <a href="{{ route('items.show', $pricingItem->item->id) }}">
