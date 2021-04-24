@@ -4,6 +4,9 @@
 
 @section('breadcrumb-items')
     <li class="breadcrumb-item">
+        <a href="{{ route('suppliers.show', $supplier->id) }}" class="text-primary">Supplier Details</a>
+    </li>
+    <li class="breadcrumb-item">
         <a class="text-muted">Supplier Discounts</a>
     </li>
 @endsection
