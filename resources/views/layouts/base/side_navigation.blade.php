@@ -489,6 +489,31 @@
                 </li>
                 {{-- Bookings --}}
 
+                {{-- Tools --}}
+                <li class="menu-item menu-item-submenu @route('tools.*') menu-item-active menu-item-open @endroute"
+                    aria-haspopup="true" data-menu-toggle="hover">
+                    <a href="javascript:;" class="menu-link menu-toggle">
+                        <span class="menu-text">Tools</span>
+                        <i class="menu-arrow"></i>
+                    </a>
+
+                    <div class="menu-submenu ">
+                        <ul class="menu-subnav">
+                            <i class="menu-arrow"></i>
+                            <li class="menu-item menu-item-submenu @route('tools.receiptSummary') menu-item-active @endroute"
+                                aria-haspopup="true" data-menu-toggle="hover">
+                                <a href="{{ route('tools.receiptSummary') }}" class="menu-link menu-toggle">
+                                    <i class="menu-bullet menu-bullet-line">
+                                        <span></span>
+                                    </i>
+                                    <span class="menu-text">Receipt Summary</span>
+                                </a>
+                            </li>
+                        </ul>
+                    </div>
+                </li>
+                {{-- Tools --}}
+
                 {{-- Settings --}}
                 <li class="menu-section ">
                     <h4 class="menu-text">Settings</h4>
