@@ -1,6 +1,6 @@
 <div class="col-md-12 mb-5 no-printme">
     @foreach($carts as $cart)
-        <a wire:click="receipt({{ $cart->id }})" class="btn btn-secondary btn-success m-2">
+        <a wire:click="receipt({{ $cart->id }})" class="m-2">
             #{{ $cart->reference_number }}
         </a>
     @endforeach
@@ -110,6 +110,7 @@
         </div>
     </div>
 </div>
+
 @endif
 
 <div class="col-md-12">
@@ -147,7 +148,11 @@
                                         <td class="text-left">
                                             <div class="ml-3">
                                                 <span class="text-dark-75 line-height-sm d-block pb-2">
-                                                    {{ $item->warehouse }}
+                                                    @if (!empty($item->warehouse))
+                                                        {{ $item->warehouse }}
+                                                    @else
+                                                        No warehouse
+                                                    @endif
                                                 </span>
                                             </div>
                                         </td>
@@ -165,16 +170,6 @@
                     </div>
                 </div>
             </div>
-        </div>
-    </div>
-</div>
-
-<div class="row justify-content-end py-8 px-8 py-md-10 px-md-0 no-printme">
-    <div class="col-md-10">
-        <div class="">
-            <button type="button" class="btn btn-primary font-weight-bold float-right" onclick="window.print();"><i class="icon-xl la la-receipt"></i>
-                Print
-            </button>
         </div>
     </div>
 </div>
