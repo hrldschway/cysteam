@@ -561,7 +561,7 @@ Route::group(['middleware' => ['auth']], function () {
 
         Route::post('purchase-orders', [PurchaseOrderController::class, 'store'])->middleware('can:update,' . PurchaseOrder::class)->name('store');
         Route::post('purchase-orders/in-progress/{purchaseOrder}', [PurchaseOrderController::class, 'inProgress'])->middleware('can:setToInProgress,purchaseOrder')->name('inProgress');
-
+        Route::post('purchase-orders/{purchaseOrder}/apply-sales-discount', [PurchaseOrderController::class, 'applySalesDiscount'])->name('applySalesDiscount');
         Route::put('purchase-orders/{purchaseOrder}', [PurchaseOrderController::class, 'update'])->middleware('can:update,purchaseOrder')->name('update');
 
         Route::delete('purchase-orders/{purchaseOrder}', [PurchaseOrderController::class, 'destroy'])->middleware('can:forceDelete,purchaseOrder')->name('destroy');
