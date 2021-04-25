@@ -95,7 +95,7 @@
                                 <td>
                                     @if (!$purchaseOrder->is_discounts_applied)
                                         <input type="hidden" class="purchase-order-id" value="{{ $purchaseOrder->id }}">
-                                        <button class="btn btn-primary btn-sm btn-apply-discount">Apply discount</button>
+                                        <button class="btn btn-primary btn-sm btn-apply-discount">Apply sales discount</button>
                                     @endif
                                 </td>
                                 <td>
@@ -167,18 +167,31 @@
                     _this.prop('disabled', true);
                 },
                 success:function(data) {
-                    _this.parents('.po-row').find('.total-sales').text(data.totalSales);
-
-                    Swal.fire(
-                        "Discount",
-                        "You have a total of " + data.totalDiscount + " discount!",
-                        "success");
+                    if (data.status == "success") {
+                        _this.parents('.po-row').find('.total-sales').text(data.totalSales);
+                        Swal.fire(
+                            "Discount",
+                            "You have a total of " + data.totalDiscount + " discount!",
+                            "success");
+                        
+                        _this.hide();
+                    }else{
+                        Swal.fire(
+                            "Error!",
+                            "Something went wrong. Please try again or contact your system administrator.",
+                            "danger");
+                        _this.text('Apply sales discount');
+                    }
+                    
                 },
                 complete:function(){
-                    _this.hide();
+                    _this.prop('disabled', false);
                 },
                 error: function (error) {
-                    console.log('error');
+                    Swal.fire(
+                            "Error!",
+                            "Something went wrong. Please contact your system administrator.",
+                            "danger");
                 },
             });
 

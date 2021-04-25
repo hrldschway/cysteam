@@ -178,7 +178,9 @@ class PurchaseOrderController extends Controller
     {
         if ($purchaseOrder->is_discounts_applied)
         {
-            return;
+            return [
+                "status" => "error"
+            ];
         }
 
         $totalSales = 0;
@@ -216,7 +218,8 @@ class PurchaseOrderController extends Controller
 
         return [
             "totalSales" =>$totalSales,
-            "totalDiscount" => $totalDiscount
+            "totalDiscount" => $totalDiscount,
+            "status" => "success"
         ];
     }
 
