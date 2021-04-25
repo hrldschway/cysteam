@@ -99,7 +99,7 @@
                                         </span>
                                     @endif
                                 </td>
-
+                                
                                 <td class="text-center align-middle">
                                     @foreach($bookingItem->served_quantity_sizes as $servedQuantitySize)
                                         <span class="form-control border-0 font-weight-bolder">
@@ -123,15 +123,26 @@
                     <tr>
                         <td class="font-weight-bolder text-right border-bottom-0" 
                             colspan="@if(env('ITEM_DISCOUNT')) 5 @else 3 @endif">
-                            Vatable Sales
+                            Gross Amount
                         </td>
                         <td class="font-weight-bolder font-size-h4 text-right border-bottom-0" 
                             colspan="@if(env('ITEM_DISCOUNT')) 2 @else 1 @endif">
-                            @money($booking->vatable_sales ?? 0, 'PHP')
+                            @money($booking->gross_amount ?? 0, 'PHP')
                         </td>
                         @if(env('ITEM_DISCOUNT'))
                             <td class="text-right" style="width: 5%"></tr>
                         @endif
+                    </tr>
+
+                    <tr>
+                        <td class="font-weight-bolder text-right border-0" 
+                            colspan="@if(env('ITEM_DISCOUNT')) 5 @else 3 @endif">
+                            Vatable Sales
+                        </td>
+                        <td class="font-weight-bolder font-size-h4 text-right border-0" 
+                            colspan="@if(env('ITEM_DISCOUNT')) 2 @else 1 @endif">
+                            @money($booking->vatable_sales ?? 0, 'PHP')
+                        </td>
                     </tr>
 
                     <tr>
@@ -197,9 +208,15 @@
                         <div class="form-group">
                             <label class="font-weight-bolder">Cash</label>
                             <div class="input-group">
-                                <input wire:model="cash" type="text" class="form-control text-right jquery-discount" 
-                                    placeholder="Enter cash." value="0.00">
+                                <input wire:model.debounce.1000ms="cash" name="cash" type="text" class="form-control text-right
+                                    @error('cash') is-invalid  @enderror" placeholder="Enter cash.">
                             </div>
+
+                            @error('cash')
+                                <span class="invalid-feedback d-block" role="alert">
+                                    <strong>{{ $message }}</strong>
+                                </span>
+                            @enderror
                         </div>
                     </div>
                 </div>
@@ -207,7 +224,7 @@
         </div>
     </div>
     <div class="card-footer text-right">
-        <button wire:click="checkout" class="btn btn-success font-weight-bolder px-8 jquery-open-checkout-modal">
+        <button wire:click="checkout" class="btn btn-success font-weight-bolder px-8">
             Check Out
         </button>
     </div>

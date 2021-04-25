@@ -12,14 +12,26 @@ class Booking extends Model
     protected $fillable = ['customer_id'];
 
     protected $appends = [
-        'total_payment',
-        'served_quantity_total_payment',
-        'vatable_sales',
-        'vat_amount',
+        'item_discount_amount',
+        'gross_amount',
         'sales_discount',
         'sales_discount_amount',
         'sales_discount_price',
+        'served_quantity_total_payment',
+        'total_payment',
+        'vatable_sales',
+        'vat_amount',
     ];
+
+    public function getItemDiscountAttribute()
+    {
+        return round($this->bookingItems->sum('total_discount'), 2);
+    }
+
+    public function getGrossAmountAttribute()
+    {
+        return round($this->bookingItems->sum('gross_amount'), 2);
+    }
 
     public function getTotalPaymentAttribute()
     {

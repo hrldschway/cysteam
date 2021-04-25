@@ -19,8 +19,10 @@ class BookingItem extends Model
 
     protected $appends = [
         'discount_rate',
+        'gross_amount',
         'price_with_tax',
         'price_with_discount',
+        'total_discount',
         'total_price',
         'total_size_quantity',
         'quantity_by_piece',
@@ -50,6 +52,21 @@ class BookingItem extends Model
             ? $this->price_with_tax : $this->price) 
             * ((100 - $this->discount_rate) / 100)
             * $this->quantity;
+    }
+
+    public function getTotalDiscountAttribute()
+    {
+        return (env('VATABLE') == 1 
+            ? $this->price_with_tax : $this->price) 
+            * ($this->discount_rate / 100)
+            * $this->served_quantity;
+    }
+
+    public function getGrossAmountAttribute()
+    {
+        return (env('VATABLE') == 1 
+            ? $this->price_with_tax : $this->price) 
+            * $this->served_quantity;
     }
 
     public function getServedQuantityTotalPriceAttribute()
@@ -134,5 +151,10 @@ class BookingItem extends Model
     public function getServedQuantityPieceAttribute()
     {
         return $this->served_quantity - AttributeAccessor::getTotalSizeQuantity($this->served_quantity_sizes);
+    }
+
+    public function cartItem()
+    {
+        return $this->hasOne(CartItem::class);
     }
 }

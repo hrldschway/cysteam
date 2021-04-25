@@ -57,7 +57,7 @@ trait ComputeSaleTrait {
                 $cartItem->discount = $cartItemDiscount;
                 $cartItem->gross_profit = $cartItemGrossProfit;
                 $cartItem->cost_of_sales = $cartItemCostOfSales;
-                $cartItem->cost = $totalItemInventoryCount/$totalItemCost;
+                $cartItem->cost = $totalItemCost / $totalItemInventoryCount;
                 $cartItem->save();
             }
 
