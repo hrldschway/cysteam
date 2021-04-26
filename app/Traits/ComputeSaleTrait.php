@@ -80,7 +80,7 @@ trait ComputeSaleTrait {
             $cart->vatable_sales = $vatableSales;
             $cart->vat_amount = $vatAmount;
             $cart->total_sales = $totalSales - $cart->discount;
-            $cart->gross_profit = $grossProfit;
+            $cart->gross_profit = $grossProfit - $cart->discount;
             $cart->gross_amount = $grossAmount;
             $cart->cost_of_sales = $costOfSales;
             $cart->net_amount = $netAmount;
