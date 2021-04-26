@@ -52,78 +52,75 @@ class Checkout extends Component
     }
 
     protected function assignCartItemInventories($cart)
-    {
-        $totalCartGrossProfit = 0;
-        $totalCartCostOfSales = 0;
-
-        foreach ($cart->cartItems as $cartItem) {
-            if ($cartItem->item->costing_method == CostingMethod::FIFO) {
-                $inventories = $cartItem->item->inventories->sortBy('purchase_date');
-            } else {
-                $inventories = $cartItem->item->inventories->sortByDesc('purchase_date');
-            }
-            
-            if ($cartItem->quantity <= 0) {
-                $this->sessionMessage = $cartItem->item->name . ' quantity is 0. Consider removing the item.';
-            }
-
-            if ($inventories->sum('quantity') <= 0) {
-                $this->sessionMessage = $cartItem->item->name . ' is currently out of stock.';
-            }
-
-            $quantity = $cartItem->quantity;
-
-            $cartItem->inventories()->detach(); // make sure to remove all pivot data
-
-            DB::transaction(function () use ($cartItem, $inventories, $quantity, $totalCartCostOfSales, $totalCartGrossProfit) {
-                foreach ($inventories as $inventory) {
-                    if ($inventory->quantity >= $quantity) {
-                        $pivotQty = $quantity;
-                        $removeQuantity = $inventory->quantity - $quantity;
-                        $quantity = 0;
-                    } else {
-                        $pivotQty = $inventory->quantity;
-                        $removeQuantity = 0;
-                        $quantity = $quantity - $inventory->quantity;
-                    }
-
-                    $pivotQty > 0 && $cartItem->inventories()->attach($inventory, ["quantity" => $pivotQty]);
-                    $inventory->quantity = $removeQuantity;
-                    $inventory->save();
-
-                    if ($quantity === 0) {
-                        continue;
-                    }
+    {        
+        DB::transaction(function () use ($cart) {
+            $totalCartGrossProfit = 0;
+            $totalCartCostOfSales = 0;
+            foreach ($cart->cartItems as $cartItem) {
+                if ($cartItem->item->costing_method == CostingMethod::FIFO) {
+                    $inventories = $cartItem->item->inventories->sortBy('purchase_date');
+                } else {
+                    $inventories = $cartItem->item->inventories->sortByDesc('purchase_date');
                 }
                 
-                $this->generateGeneralInventory($cartItem, GeneralInventoryType::getValue('CREDIT'));
-
-                $totalCartItemGrossProfit = 0;
-                $totalCartItemCostOfSales = 0;
-                $totalCartItemCost = 0;
-                $totalCartItemInventoryCount = 0;
-
-                foreach($cartItem->inventories as $inventory) {
-                    $totalCartItemCostOfSales += $inventory->pivot->quantity * $inventory->purchase_price;
-                    $totalCartItemInventoryCount += $inventory->pivot->quantity;
+                if ($cartItem->quantity <= 0) {
+                    $this->sessionMessage = $cartItem->item->name . ' quantity is 0. Consider removing the item.';
                 }
 
-                $totalCartItemGrossProfit += $cartItem->bookingItem->gross_amount - $totalCartItemCostOfSales;
-                $totalCartItemCost = $totalCartItemCostOfSales / $totalCartItemInventoryCount;
-                $cartItem->gross_profit = $totalCartItemGrossProfit;
-                $cartItem->cost_of_sales = $totalCartItemCostOfSales;
-                $cartItem->cost = $totalCartItemCost;
-                $cartItem->save();
+                if ($inventories->sum('quantity') <= 0) {
+                    $this->sessionMessage = $cartItem->item->name . ' is currently out of stock.';
+                }
 
-                $totalCartCostOfSales += $totalCartItemCostOfSales;
-                $totalCartGrossProfit += $totalCartItemGrossProfit;
-            });
+                $quantity = $cartItem->quantity;
 
-        }
+                $cartItem->inventories()->detach(); // make sure to remove all pivot data
 
-        $cart->gross_profit = $totalCartGrossProfit;
-        $cart->cost_of_sales = $totalCartCostOfSales;
-        $cart->save();
+                    foreach ($inventories as $inventory) {
+                        if ($inventory->quantity >= $quantity) {
+                            $pivotQty = $quantity;
+                            $removeQuantity = $inventory->quantity - $quantity;
+                            $quantity = 0;
+                        } else {
+                            $pivotQty = $inventory->quantity;
+                            $removeQuantity = 0;
+                            $quantity = $quantity - $inventory->quantity;
+                        }
+
+                        $pivotQty > 0 && $cartItem->inventories()->attach($inventory, ["quantity" => $pivotQty]);
+                        $inventory->quantity = $removeQuantity;
+                        $inventory->save();
+
+                        if ($quantity === 0) {
+                            continue;
+                        }
+                    }
+                    
+                    $this->generateGeneralInventory($cartItem, GeneralInventoryType::getValue('CREDIT'));
+
+                    $totalCartItemGrossProfit = 0;
+                    $totalCartItemCostOfSales = 0;
+                    $totalCartItemCost = 0;
+                    $totalCartItemInventoryCount = 0;
+
+                    foreach($cartItem->inventories as $inventory) {
+                        $totalCartItemCostOfSales += $inventory->pivot->quantity * $inventory->purchase_price;
+                        $totalCartItemInventoryCount += $inventory->pivot->quantity;
+                    }
+                    $totalCartItemGrossProfit += $cartItem->bookingItem->gross_amount - $totalCartItemCostOfSales;
+                    $totalCartItemCost = $totalCartItemCostOfSales / $totalCartItemInventoryCount;
+                    $cartItem->gross_profit = $totalCartItemGrossProfit;
+                    $cartItem->cost_of_sales = $totalCartItemCostOfSales;
+                    $cartItem->cost = $totalCartItemCost;
+                    $cartItem->save();
+
+                    $totalCartCostOfSales += $totalCartItemCostOfSales;
+                    $totalCartGrossProfit += $totalCartItemGrossProfit;
+            }
+            $cart->gross_profit = $totalCartGrossProfit - ($cart->discount + $cart->booking->item_discount_amount);
+            $cart->cost_of_sales = $totalCartCostOfSales;
+            $cart->save();
+        });
+
     }
 
     protected function addToCollection($cart)
