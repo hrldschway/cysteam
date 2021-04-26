@@ -138,16 +138,26 @@
                                         </td>
                                         <td class="text-center">
                                             <span>
-                                                {{ $bookingItem->item->inventories->sum('quantity') }}
+                                                @if($bookingItem->cartItem)
+                                                    {{ $bookingItem->cartItem->quantity }}
+                                                @else
+                                                    {{ $bookingItem->item->inventories->sum('quantity') }}
+                                                @endif
                                             </span>
                                         </td>
                                         <td class="text-center">
-                                            @if ($bookingItem->quantity == $bookingItem->served_quantity)
-                                                <i class="fa fa-check text-success"></i>
+                                            @if($bookingItem->cartItem)
+                                                @if($bookingItem->quantity == $bookingItem->cartItem->quantity)
+                                                    <i class="fa fa-check text-success"></i>
+                                                @endif
                                             @else
-                                                <span class="text-danger text-nowrap">
-                                                    {{ $bookingItem->item->inventories->sum('quantity') }} remaining!
-                                                </span>
+                                                @if($bookingItem->quantity == $bookingItem->served_quantity)
+                                                    <i class="fa fa-check text-success"></i>
+                                                @else
+                                                    <span class="text-danger text-nowrap">
+                                                        {{ $bookingItem->item->inventories->sum('quantity') }} remaining!
+                                                    </span>
+                                                @endif
                                             @endif
                                         </td>
                                     </tr>
