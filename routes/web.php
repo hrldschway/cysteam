@@ -73,6 +73,7 @@ use App\Http\Controllers\BatchDeliveryController;
 use App\Http\Controllers\CustomerCategoryController;
 use App\Http\Controllers\MunicipalityController;
 use App\Http\Controllers\SupplierDiscountController;
+use App\Http\Controllers\ToolController;
 use App\Models\Trucking;
 use Illuminate\Support\Facades\Route;
 
@@ -568,7 +569,7 @@ Route::group(['middleware' => ['auth']], function () {
 
         Route::post('purchase-orders', [PurchaseOrderController::class, 'store'])->middleware('can:update,' . PurchaseOrder::class)->name('store');
         Route::post('purchase-orders/in-progress/{purchaseOrder}', [PurchaseOrderController::class, 'inProgress'])->middleware('can:setToInProgress,purchaseOrder')->name('inProgress');
-
+        Route::post('purchase-orders/{purchaseOrder}/apply-sales-discount', [PurchaseOrderController::class, 'applySalesDiscount'])->name('applySalesDiscount');
         Route::put('purchase-orders/{purchaseOrder}', [PurchaseOrderController::class, 'update'])->middleware('can:update,purchaseOrder')->name('update');
 
         Route::delete('purchase-orders/{purchaseOrder}', [PurchaseOrderController::class, 'destroy'])->middleware('can:forceDelete,purchaseOrder')->name('destroy');
@@ -988,6 +989,8 @@ Route::group(['middleware' => ['auth']], function () {
         Route::delete('deliveries/{delivery}', [DeliveryController::class, 'destroy'])->name('destroy');
         Route::delete('deliveries/{delivery}/carts/{cart}/detach-cart', [DeliveryController::class, 'detachCart'])->name('detachCart');
     });
+
+    Route::get('tools/receipt-summary', [ToolController::class, 'receiptSummary'])->name('tools.receiptSummary');
 
     /**
      * Routes for roles
