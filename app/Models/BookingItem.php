@@ -32,6 +32,10 @@ class BookingItem extends Model
         'served_quantity_total_price',
     ];
 
+    protected $attributes = [
+        'served_quantity' => 0,
+    ];
+
     public function getQuantityAttribute($value)
     {
         return AttributeAccessor::format_quantity($value);
