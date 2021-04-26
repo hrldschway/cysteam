@@ -17,7 +17,7 @@ class SupplierDiscountRequest extends FormRequest
             'supplier_id' => ['bail', 'nullable', 'exists:suppliers,id'],
             'discount' => ['bail', 'numeric', 'required'],
             'is_percentage' => ['bail', 'boolean', 'required'],
-            'description' => ['bail', 'required', 'min:5']
+            'description' => ['bail', 'required']
         ];
     }
 }

@@ -78,7 +78,9 @@ class SupplierController extends Controller
 
         $supplierItems->appends(['searchSupplierItem' => $request->get('searchSupplierItem')]);
 
-        return view('supplier.show', compact('supplier', 'supplierItems'));
+        $supplierDiscounts = $supplier->supplierDiscounts()->get()->paginate(15);
+
+        return view('supplier.show', compact('supplier', 'supplierItems', 'supplierDiscounts'));
     }
 
     /**
