@@ -49,7 +49,7 @@
         <label class="checkbox">
             <input type="hidden" name="is_percentage" value="0">
             <input type="checkbox" id="is_percentage" name="is_percentage" value="1"
-            @if(old('is_percentage', $supplierDiscount->is_percentage ?? 0)) checked @endif >
+            @if(old('is_percentage', $supplierDiscount->is_percentage ?? 1)) checked @endif >
             <span></span>
         </label>
         @error('is_percentage')
