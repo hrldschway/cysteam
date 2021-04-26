@@ -63,16 +63,18 @@
                             <div class="d-flex align-items-center">
                                 <div class="symbol symbol-50 symbol-light-success">
                                     <div class="symbol-label font-size-h5">
-                                        {{ strToUpper(substr($booking->customer->personnel_name, 0, 3)) }}</div>
+                                        {{ strToUpper(substr($booking->customer->company, 0, 3)) }}
+                                    </div>
                                 </div>
                                 <div class="ml-3">
-                                    <span class="text-dark-75 line-height-sm d-block pb-2">
-                                        @if (!$booking->customer->company)
-                                        {{ $booking->customer->personnel_name }}
+                                    <a @if($booking->customer) href="{{ route('customers.show', $booking->customer->id) }}" @endif class="line-height-sm d-block pb-2">
+                                        {{ object_get($booking->customer, 'company', null) }}
+                                        @if(env('DISTRIBUTOR_POS') == 1)
+                                            - ({{ object_get($booking->customer, 'extension_name', null) }})
                                         @else
-                                        ({{ $booking->customer->company }}) - {{ $booking->customer->personnel_name }}
+                                            - ({{ object_get($booking->customer, 'personnel_name', null) }})
                                         @endif
-                                    </span>
+                                    </a>
                                 </div>
                             </div>
                         </td>
