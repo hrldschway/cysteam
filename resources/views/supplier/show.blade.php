@@ -174,9 +174,9 @@
                                 </tbody>
                             </table>
                             <!--end: Datatable-->
-                            @if(method_exists($supplier->supplierDiscounts, 'links'))
+                            @if(method_exists($supplierDiscounts, 'links'))
                             <div class="d-flex justify-content-center">
-                                {{ $supplier->supplierDiscounts->links() }}
+                                {{ $supplierDiscounts->links() }}
                             </div>
                             @endif
                         </div>
