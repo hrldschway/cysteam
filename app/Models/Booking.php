@@ -23,7 +23,7 @@ class Booking extends Model
         'vat_amount',
     ];
 
-    public function getItemDiscountAttribute()
+    public function getItemDiscountAmountAttribute()
     {
         return round($this->bookingItems->sum('total_discount'), 2);
     }

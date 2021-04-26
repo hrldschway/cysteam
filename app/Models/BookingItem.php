@@ -19,6 +19,7 @@ class BookingItem extends Model
 
     protected $appends = [
         'discount_rate',
+        'discount_rate_amount',
         'gross_amount',
         'price_with_tax',
         'price_with_discount',
@@ -56,10 +57,10 @@ class BookingItem extends Model
 
     public function getTotalDiscountAttribute()
     {
-        return (env('VATABLE') == 1 
-            ? $this->price_with_tax : $this->price) 
-            * ($this->discount_rate / 100)
-            * $this->served_quantity;
+        return round((env('VATABLE') == 1 
+        ? $this->price_with_tax : $this->price) 
+        * ($this->discount_rate / 100)
+        * $this->served_quantity, 2);
     }
 
     public function getGrossAmountAttribute()
@@ -71,10 +72,10 @@ class BookingItem extends Model
 
     public function getServedQuantityTotalPriceAttribute()
     {
-        return (env('VATABLE') == 1 
-            ? $this->price_with_tax : $this->price) 
-            * ((100 - $this->discount_rate) / 100)
-            * $this->served_quantity;
+        return round((env('VATABLE') == 1 
+        ? $this->price_with_tax : $this->price) 
+        * ((100 - $this->discount_rate) / 100)
+        * $this->served_quantity, 2);
     }
     
     public function getTotalSizeQuantityAttribute()
@@ -107,8 +108,15 @@ class BookingItem extends Model
 
     public function getPriceWithDiscountRateAttribute()
     {
-        return ($this->price_with_tax 
-            * (100 - $this->discount_rate) / 100);
+        return ((env('VATABLE') ? $this->price_with_tax : $this->price) 
+        * (100 - $this->discount_rate) / 100);
+    }
+
+    public function getDiscountRateAmountAttribute()
+    {
+        return (env('VATABLE') == 1 
+            ? $this->price_with_tax : $this->price) 
+            * ($this->discount_rate / 100);
     }
 
     public function booking()
@@ -133,7 +141,7 @@ class BookingItem extends Model
         foreach($this->sizes as $size) {
             $currentTotalSize = 0;
             for($i = 0; $i < $size->pivot->total; $i++) {
-                if($currentServedQuantity > $size->quantity) {
+                if($currentServedQuantity >= $size->quantity) {
                     $currentTotalSize++;
                     $currentServedQuantity -= $size->quantity;
                     $newSize = new Size();

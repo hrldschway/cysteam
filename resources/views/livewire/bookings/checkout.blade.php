@@ -103,15 +103,13 @@
                                 <td class="text-center align-middle">
                                     @foreach($bookingItem->served_quantity_sizes as $servedQuantitySize)
                                         <span class="form-control border-0 font-weight-bolder">
-                                            @money(($bookingItem->price_with_tax 
-                                                * (100 - $bookingItem->discount_rate) / 100) 
+                                            @money($bookingItem->price_with_discount_rate
                                                 * $servedQuantitySize->total_quantity ?? 0, 'PHP')
                                         </span>
                                     @endforeach
                                     @if($bookingItem->served_quantity_piece)
                                         <span class="form-control border-0 font-weight-bolder">
-                                            @money(($bookingItem->price_with_tax 
-                                                * (100 - $bookingItem->discount_rate) / 100) 
+                                            @money($bookingItem->price_with_discount_rate
                                                 * $bookingItem->served_quantity_piece ?? 0, 'PHP')
                                         </span>
                                     @endif
@@ -205,26 +203,54 @@
                 <div class="row">
                     <div class="col-md-6"></div>
                     <div class="col-md-6">
-                        <div class="form-group">
-                            <label class="font-weight-bolder">Cash</label>
-                            <div class="input-group">
-                                <input wire:model.debounce.1000ms="cash" name="cash" type="text" class="form-control text-right
-                                    @error('cash') is-invalid  @enderror" placeholder="Enter cash.">
+                        <div class="form-group row">
+                            <label class="col-4 font-weight-bolder text-right">Transaction Type:</label>
+                            <div class="col-7 text-right">
+                                <div class="justify-content-end radio-inline">
+                                    <label class="radio">
+                                    <input wire:model="transactionType" type="radio" name="transactionType"
+                                        value="{{ App\Enums\CartPaymentType::CASH }}">
+                                    <span></span>{{ App\Enums\CartPaymentType::CASH }}</label>
+                                    <label class="radio">
+                                    <input wire:model="transactionType" type="radio" name="transactionType" 
+                                        value="{{ App\Enums\CartPaymentType::CREDIT }}">
+                                    <span></span>{{ App\Enums\CartPaymentType::CREDIT }}</label>
+                                </div>
                             </div>
-
-                            @error('cash')
-                                <span class="invalid-feedback d-block" role="alert">
-                                    <strong>{{ $message }}</strong>
-                                </span>
-                            @enderror
                         </div>
+                        @if($transactionType == App\Enums\CartPaymentType::CASH)
+                            <div class="form-group row">
+                                <label class="font-weight-bolder col-4 mt-2 text-right">Cash Amount:</label>
+                                <div class="col-7">
+                                    <input wire:model.debounce.800ms="cash" 
+                                        name="cash" type="text" class="form-control text-right
+                                        @error('cash') is-invalid  @enderror" placeholder="Enter cash.">
+                                    @error('cash')
+                                        <span class="invalid-feedback d-block" role="alert">
+                                            <strong>{{ $message }}</strong>
+                                        </span>
+                                    @enderror
+                                </div>
+                            </div>
+                            <div class="form-group row">
+                                <label class="font-weight-bolder text-right border-0 col-4">
+                                    Change:
+                                </label>
+                                <span class="font-weight-bolder font-size-h4 text-right border-0 col-7">
+                                    @money($change ?? 0, 'PHP')
+                                </span>
+                            </div>
+                        @endif
                     </div>
                 </div>
             </div>
         </div>
     </div>
     <div class="card-footer text-right">
-        <button wire:click="checkout" class="btn btn-success font-weight-bolder px-8">
+        <button wire:loading wire:target="checkout" class="btn btn-success font-weight-bolder px-8 mr-8">
+            <i class="spinner-border spinner-border-sm mr-2"></i> Processing
+        </button>
+        <button wire:loading.remove wire:target="checkout" wire:click="checkout" class="btn btn-success font-weight-bolder px-8 mr-8">
             Check Out
         </button>
     </div>

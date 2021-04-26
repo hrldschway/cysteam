@@ -4,12 +4,22 @@ namespace App\Http\Livewire\Bookings;
 
 use App\Enums\CartState;
 use App\Enums\CartPaymentType;
+use App\Enums\CostingMethod;
+use App\Enums\GeneralInventoryType;
+use App\Enums\PaymentTerms;
 use App\Models\Booking;
+use App\Models\BookingItem;
 use App\Models\Cart;
+use App\Models\CartItem;
+use App\Models\Collection;
+use App\Traits\GeneralInventorable;
+use Illuminate\Support\Facades\DB;
 use Livewire\Component;
 
 class Checkout extends Component
 {
+    use GeneralInventorable;
+
     public $bookingId;
 
     public $grossAmount;
@@ -26,39 +36,46 @@ class Checkout extends Component
 
     public $totalPriceWithSalesDiscount;
     
-    public $cash;
+    public $cash = null;
 
-    public $change = 0;
+    public $change = null;
+
+    public $transactionType = CartPaymentType::CASH;
+
+    public $sessionMessage = null;
     
     private function referenceNumber()
     {
-        $cart = Cart::latest()->first();
-        $cartId = object_get($cart, 'id', 1) + 1;
-        return date('Y-m-d') . '-' . $cartId;
+        $cart = Booking::find($this->bookingId)->cart;
+        !$cart && $cart = Cart::latest()->first()->id + 1;
+        return date('Y-m-d') . '-' . $cart->id;
     }
 
-    protected function assignCartItemInventories()
+    protected function assignCartItemInventories($cart)
     {
+        $totalCartGrossProfit = 0;
+        $totalCartCostOfSales = 0;
+
         foreach ($cart->cartItems as $cartItem) {
             if ($cartItem->item->costing_method == CostingMethod::FIFO) {
                 $inventories = $cartItem->item->inventories->sortBy('purchase_date');
             } else {
                 $inventories = $cartItem->item->inventories->sortByDesc('purchase_date');
             }
-
+            
             if ($cartItem->quantity <= 0) {
-                return response()->json(['status' => 'error', 'message' => $cartItem->item->name . ' quantity is 0. Please consider removing the item.']);
+                $this->sessionMessage = $cartItem->item->name . ' quantity is 0. Consider removing the item.';
             }
 
             if ($inventories->sum('quantity') <= 0) {
-                return response()->json(['status' => 'error', 'message' => $cartItem->item->name . ' is now out of stock.']);
+                $this->sessionMessage = $cartItem->item->name . ' is currently out of stock.';
             }
 
             $quantity = $cartItem->quantity;
 
             $cartItem->inventories()->detach(); // make sure to remove all pivot data
 
-            DB::transaction(function () use ($cartItem, $inventories, $quantity) {
+            DB::transaction(function () use ($cartItem, $inventories, $quantity, $totalCartCostOfSales, $totalCartGrossProfit) {
                 foreach ($inventories as $inventory) {
                     if ($inventory->quantity >= $quantity) {
                         $pivotQty = $quantity;
@@ -70,10 +87,7 @@ class Checkout extends Component
                         $quantity = $quantity - $inventory->quantity;
                     }
 
-                    if ($pivotQty > 0) {
-                        $cartItem->inventories()->attach($inventory, ["quantity" => $pivotQty]);
-                    }
-                    
+                    $pivotQty > 0 && $cartItem->inventories()->attach($inventory, ["quantity" => $pivotQty]);
                     $inventory->quantity = $removeQuantity;
                     $inventory->save();
 
@@ -83,8 +97,83 @@ class Checkout extends Component
                 }
                 
                 $this->generateGeneralInventory($cartItem, GeneralInventoryType::getValue('CREDIT'));
+
+                $totalCartItemGrossProfit = 0;
+                $totalCartItemCostOfSales = 0;
+                $totalCartItemCost = 0;
+                $totalCartItemInventoryCount = 0;
+
+                foreach($cartItem->inventories as $inventory) {
+                    $totalCartItemCostOfSales += $inventory->pivot->quantity * $inventory->purchase_price;
+                    $totalCartItemInventoryCount += $inventory->pivot->quantity;
+                }
+
+                $totalCartItemGrossProfit += $cartItem->bookingItem->gross_amount - $totalCartItemCostOfSales;
+                $totalCartItemCost = $totalCartItemCostOfSales / $totalCartItemInventoryCount;
+                $cartItem->gross_profit = $totalCartItemGrossProfit;
+                $cartItem->cost_of_sales = $totalCartItemCostOfSales;
+                $cartItem->cost = $totalCartItemCost;
+                $cartItem->save();
+
+                $totalCartCostOfSales += $totalCartItemCostOfSales;
+                $totalCartGrossProfit += $totalCartItemGrossProfit;
             });
-     
+
+        }
+
+        $cart->gross_profit = $totalCartGrossProfit;
+        $cart->cost_of_sales = $totalCartCostOfSales;
+        $cart->save();
+    }
+
+    protected function addToCollection($cart)
+    {
+        if ($this->transactionType == CartPaymentType::CREDIT()) {
+            $collection = new Collection;
+            $collection->customer_id = $cart->customer_id;
+            $collection->collect_id = $cart->id;
+            $collection->collect_type = get_class($cart);
+
+            switch (object_get($cart->customer, 'payment_terms', null)) {
+                case PaymentTerms::EOM:
+                    $cart->due_date_at = Carbon::now()->endOfMonth()->toDateString();
+                    $collection->due_date_at = Carbon::now()->endOfMonth()->toDateString();
+                    break;
+                case PaymentTerms::NET_7:
+                    $cart->due_date_at = Carbon::parse($cart->created_at)->addDays(7)->toDateString();
+                    $collection->due_date_at = Carbon::parse($cart->created_at)->addDays(7)->toDateString();
+                    break;
+                case PaymentTerms::NET_10:
+                    $cart->due_date_at = Carbon::parse($cart->created_at)->addDays(10)->toDateString();
+                    $collection->due_date_at = Carbon::parse($cart->created_at)->addDays(10)->toDateString();
+                    break;
+                case PaymentTerms::NET_14:
+                    $cart->due_date_at = Carbon::parse($cart->created_at)->addDays(14)->toDateString();
+                    $collection->due_date_at = Carbon::parse($cart->created_at)->addDays(14)->toDateString();
+                    break;
+                case PaymentTerms::NET_15:
+                    $cart->due_date_at = Carbon::parse($cart->created_at)->addDays(15)->toDateString();
+                    $collection->due_date_at = Carbon::parse($cart->created_at)->addDays(15)->toDateString();
+                    break;
+                case PaymentTerms::NET_20:
+                    $cart->due_date_at = Carbon::parse($cart->created_at)->addDays(20)->toDateString();
+                    $collection->due_date_at = Carbon::parse($cart->created_at)->addDays(20)->toDateString();
+                    break;
+                case PaymentTerms::NET_30:
+                    $cart->due_date_at = Carbon::parse($cart->created_at)->addDays(30)->toDateString();
+                    $collection->due_date_at = Carbon::parse($cart->created_at)->addDays(30)->toDateString();
+                    break;
+                case PaymentTerms::NET_60:
+                    $cart->due_date_at = Carbon::parse($cart->created_at)->addDays(60)->toDateString();
+                    $collection->due_date_at = Carbon::parse($cart->created_at)->addDays(60)->toDateString();
+                    break;
+                case PaymentTerms::NET_90:
+                    $cart->due_date_at = Carbon::parse($cart->created_at)->addDays(90)->toDateString();
+                    $collection->due_date_at = Carbon::parse($cart->created_at)->addDays(90)->toDateString();
+                    break;
+            }
+            $cart->save();
+            $collection->save();
         }
     }
 
@@ -95,9 +184,18 @@ class Checkout extends Component
         ];
     }
 
+    protected function prepareForValidation($attributes)
+    {
+        ($attributes['cash'] <= $this->totalPriceWithSalesDiscount) && $this->change = null;
+        return $attributes;
+    }
+
     protected function messages()
     {
         return [
+            'cash.required' => 'Enter a valid cash amount.',
+            'cash.min' => 'Enter a valid cash amount.',
+            'cash.numeric' => 'Enter a valid cash amount.',
             'cash.gte' => 'Insufficient cash.',
         ];
     }
@@ -114,16 +212,15 @@ class Checkout extends Component
 
     public function checkout()
     {
-        $this->validate();
+        $this->transactionType == CartPaymentType::CASH() && $this->validate();
 
         $booking = Booking::find($this->bookingId);
-
-        $cart = new Cart();
-        $booking->cart && $cart = $booking->cart;
+        $cart = $booking->cart;
+        !$cart && $cart = new Cart();
         $cart->user_id = auth()->user()->id;
         $cart->customer_id = $booking->customer_id;
         $cart->booking_id = $booking->id;
-        $cart->payment_type = CartPaymentType::CASH();
+        $cart->payment_type = $this->transactionType;
         $cart->cash = $this->cash;
         $cart->change = $this->change;
         $cart->discount = $this->salesDiscountAmount;
@@ -133,17 +230,35 @@ class Checkout extends Component
         $cart->total_sales = $this->totalPriceWithSalesDiscount;
         $cart->state = CartState::COMPLETED();
         $cart->reference_number = $this->referenceNumber();
-        $cart->net_amount = $this->grossAmount - ($this->itemDiscountAmount + $this->salesDiscountAmount);
+        $cart->net_amount = $this->grossAmount - ($this->itemDiscountAmount 
+            + $this->salesDiscountAmount);
+        $cart->is_paid = ($this->transactionType == CartPaymentType::CASH) 
+            ? true : false;
         $cart->save();
-
+        
         foreach($booking->bookingItems as $bookingItem)
         {
+            $booking = Booking::find($this->bookingId);
+            $cart = object_get($booking, 'cart', null);
             $cartItem = $bookingItem->cartItem;
-            !$cartItem && new CartItem();
-            $cartItem->cart_id = $cart->id;
+            !$cartItem && $cartItem = new CartItem();
+            $cartItem->cart_id = $cart ? $cart->id : null;
             $cartItem->item_id = $bookingItem->item_id;
+            $cartItem->booking_item_id = $bookingItem->id;
             $cartItem->quantity = $bookingItem->served_quantity;
+            $cartItem->price = env('ITEM_DISCOUNT') 
+                ? $bookingItem->price_with_tax : $bookingItem->price;
+            $cartItem->discount = $bookingItem->discount_rate_amount;
+            $cartItem->save();
         }
+
+        $this->assignCartItemInventories($cart);
+
+        $this->addToCollection($cart);
+
+        session()->flash('message', 'The booking was successfully booked.');
+
+        return redirect()->route('reports.receiptDetail', $cart->id);
     }
 
     public function mount($booking)
