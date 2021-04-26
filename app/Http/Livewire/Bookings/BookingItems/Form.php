@@ -25,9 +25,9 @@ class Form extends Component
 
     public $discountedPrice = 0;
 
-    public $quantityByPiece = 1;
+    public $quantityByPiece = 0;
 
-    public $totalQuantity = 1;
+    public $totalQuantity = 0;
 
     public $sizes = [];
 
@@ -155,6 +155,7 @@ class Form extends Component
         $bookingItem = BookingItem::find($this->bookingItemId);
         !$bookingItem && $bookingItem = new BookingItem();
         $bookingItem->booking_id = $this->bookingId;
+        $this->selectedItem && $bookingItem->item_id = $this->selectedItem;
         $bookingItem->price = $this->price;
         $bookingItem->quantity = $this->totalQuantity;
         $bookingItem->save();
