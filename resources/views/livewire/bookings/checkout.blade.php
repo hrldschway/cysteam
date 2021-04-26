@@ -21,7 +21,7 @@
                 </thead>
                 <!--end::Cart Header-->
                 <tbody>
-                    @foreach($booking->bookingItems()->whereHas('item', function($query) { $query->orderBy('name'); })->get() as $bookingItem)
+                    @foreach($booking->bookingItems as $bookingItem)
                         <tr class="item-wrapper" style="border-bottom: 0">
                             <td class="align-middle">
                                 <div class="d-inline-flex flex-column">
