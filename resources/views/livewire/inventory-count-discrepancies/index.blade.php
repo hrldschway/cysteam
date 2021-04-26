@@ -65,11 +65,17 @@
                                     <tr>
                                         <td class="w-25">
                                         <div class="d-flex align-items-center">
-                                            <div class="symbol symbol-50 symbol-light-success">
+                                            @if ($inventoryCountDiscrepancy->item->thumbnails()->isNotEmpty())
+                                            <img src="{{ Storage::url($inventoryCountDiscrepancy->item->thumbnails()->first()->id . '/conversions/thumbnail/' . $inventoryCountDiscrepancy->item->thumbnails()->first()->file_name) }}"
+                                                class="img-thumbnail text-center" style="height: 60px"
+                                                alt="{{ $inventoryCountDiscrepancy->item->name }} image.">
+                                            @else
+                                            <div class="symbol symbol-60 symbol-light-success">
                                                 <div class="symbol-label font-size-h5">
-                                                    {{ Str::upper(substr($inventoryCountDiscrepancy->item->name, 0, 3)) }}
+                                                    {{ strToUpper(substr($inventoryCountDiscrepancy->item->name, 0, 3)) }}
                                                 </div>
                                             </div>
+                                            @endif
                                                 <div class="ml-3">
                                                     <span class="text-dark-75 line-height-sm d-block pb-1">
                                                         <a href="{{ route('items.show', $inventoryCountDiscrepancy->item->id) }}">
