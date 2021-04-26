@@ -49,7 +49,12 @@
                                                     {{ $customer->company }}
                                                 @endif
                                             </a>
-                                            <span class="text-muted">{{ $customer->extension_name}}</span>
+                                            {{-- <span class="text-muted">{{ $customer->extension_name}}</span> --}}
+                                            @if(env('DISTRIBUTOR_POS'))
+                                                <span class="text-muted">{{ $customer->extension_name}}</span>
+                                            @else
+                                                <span class="text-muted">{{ $customer->personnel_name}}</span>
+                                            @endif
                                             </div>
                                         </td>
                                         <td>
