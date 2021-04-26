@@ -101,10 +101,17 @@
                     </h3>
                 </div>
                 <div class="card-toolbar">
-                    <a href="{{ route('bookings.checkout', $booking->id) }}" 
-                        class="btn btn-primary font-weight-bolder m-2">
-                        <i class="icon-xl la la-shopping-cart"></i> Checkout
-                    </a>
+                    @if($booking->cart)
+                        <a href="{{ route('reports.receiptDetail', $booking->cart->id) }}" 
+                            class="btn btn-primary font-weight-bolder m-2">
+                            <i class="icon-xl fas fa-receipt"></i> View Receipt
+                        </a>
+                    @else
+                        <a href="{{ route('bookings.checkout', $booking->id) }}" 
+                            class="btn btn-primary font-weight-bolder m-2">
+                            <i class="icon-xl la la-shopping-cart"></i> Checkout
+                        </a>
+                    @endif
                 </div>
             </div>
             <div class="dataTables_wrapper dt-bootstrap4 no-footer">
