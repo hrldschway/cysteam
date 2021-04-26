@@ -5,9 +5,15 @@
         <select name="customer_id" id="customer_id" class="jquery-select2-customer col-md-12" data-placeholder="Select a customer.">
             @foreach($customers as $customer)
             <option value="{{ $customer->id }}" 
-                @if((isset($booking) && $booking->customer_id == $customer->id)) selected @endif @if(session('customerId') && session('customerId') == $customer->id) selected
+                @if((isset($booking) && $booking->customer_id == $customer->id)) selected @endif 
+                @if(session('customerId') && session('customerId') == $customer->id) selected
                     @endif>
-                    {{ ucwords($customer->company) }} ({{ $customer->personnel_name }})
+                    {{ ucwords($customer->company) }}
+                    @if(env('DISTRIBUTOR_POS') == 1)
+                        ({{ $customer->personnel_name }})
+                    @else
+                        ({{ $customer->extension_name }})
+                    @endif
                 </option>
             @endforeach
         </select>
