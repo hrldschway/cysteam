@@ -57,9 +57,9 @@
                                 </td>
                                 <td>
                                     @if ($supplierDiscount->is_percentage == 1)
-                                        Yes
+                                    <i class="fa fa-check text-success"></i>
                                     @else
-                                        No
+                                    <span class="text-danger" style="font-weight: 600; font-size: 1.7rem">x</span>
                                     @endif
                                 </td>
                             </tr>
