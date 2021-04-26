@@ -130,7 +130,13 @@
                                     @endif
                                 </td>
                                 <td>{{ $cart->created_at }}</td>
-                                <td><a href="{{ route('users.show', $cart->user->id) }}">{{ $cart->user->name }}</a></td>
+                                <td>
+                                    @if ($cart->salesman)
+                                         <a href="{{ route('users.show', $cart->salesman->id) }}">{{ $cart->salesman->name }}</a>
+                                    @else
+                                         <a href="{{ route('users.show', $cart->user->id) }}">{{ $cart->user->name }}</a>
+                                    @endif
+                                </td>
                                 <td>
                                     @if($cart->customer)
                                     <a href="{{ route('customers.show', $cart->customer->id) }}">{{ $cart->customer ? $cart->customer->company : "" }}</a>
