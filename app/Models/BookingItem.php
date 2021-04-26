@@ -140,18 +140,18 @@ class BookingItem extends Model
         $currentServedQuantity = $this->served_quantity;
         foreach($this->sizes as $size) {
             $currentTotalSize = 0;
+            $newSize = new Size();
             for($i = 0; $i < $size->pivot->total; $i++) {
                 if($currentServedQuantity >= $size->quantity) {
                     $currentTotalSize++;
                     $currentServedQuantity -= $size->quantity;
-                    $newSize = new Size();
                     $newSize->quantity = $size->quantity;
                     $newSize->name = $size->name;
                     $newSize->unit_of_measurement = $size->unit_of_measurement;
                     $newSize->pivot_total = $currentTotalSize;
                 }
             }
-            $newSizes->push($newSize);
+            ($newSize->total_quantity > 0) && $newSizes->push($newSize);
         }
         return $newSizes;
     }
