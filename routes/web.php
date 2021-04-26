@@ -458,22 +458,22 @@ Route::group(['middleware' => ['auth']], function () {
         Route::get('suppliers/edit/{supplier}', [SupplierController::class, 'edit'])->middleware('can:update,supplier')->name('edit');
         Route::get('suppliers/{supplier}', [SupplierController::class, 'show'])->middleware('can:view,supplier')->name('show');
         Route::get('suppliers/{supplier}/purchase-orders/attach', [SupplierController::class, 'attachPurchaseOrderForm'])->middleware('can:update,supplier')->name('attachPurchaseOrderForm');
-        Route::get('suppliers/{supplier}/supplier-discounts', [SupplierController::class, 'supplierDiscountIndex'])->name('supplierDiscountIndex');
-        Route::get('suppliers/{supplier}/supplier-discounts/create', [SupplierController::class, 'supplierDiscountCreate'])->name('supplierDiscountCreate');
-        Route::get('suppliers/{supplier}/supplier-discounts/edit/{supplierDiscount}', [SupplierController::class, 'supplierDiscountEdit'])->name('supplierDiscountEdit');
-        Route::get('suppliers/{supplier}/supplier-discounts/{supplierDiscount}', [SupplierController::class, 'supplierDiscountShow'])->name('supplierDiscountShow');
+        // Route::get('suppliers/{supplier}/supplier-discounts', [SupplierController::class, 'supplierDiscountIndex'])->name('supplierDiscountIndex');
+        // Route::get('suppliers/{supplier}/supplier-discounts/create', [SupplierController::class, 'supplierDiscountCreate'])->name('supplierDiscountCreate');
+        // Route::get('suppliers/{supplier}/supplier-discounts/edit/{supplierDiscount}', [SupplierController::class, 'supplierDiscountEdit'])->name('supplierDiscountEdit');
+        // Route::get('suppliers/{supplier}/supplier-discounts/{supplierDiscount}', [SupplierController::class, 'supplierDiscountShow'])->name('supplierDiscountShow');
 
         Route::post('suppliers', [SupplierController::class, 'store'])->middleware('can:create,' . Supplier::class)->name('store');
         Route::post('suppliers/import', [SupplierController::class, 'import'])->middleware('can:create,' . Supplier::class)->name('import');
         Route::post('suppliers/{supplier}/purchase-orders/attach', [SupplierController::class, 'attachPurchaseOrderStore'])->middleware('can:update,supplier')->name('attachPurchaseOrderStore');
-        Route::post('suppliers/{supplier}/supplier-discounts', [SupplierController::class, 'supplierDiscountStore'])->name('supplierDiscountStore');
+        // Route::post('suppliers/{supplier}/supplier-discounts', [SupplierController::class, 'supplierDiscountStore'])->name('supplierDiscountStore');
 
         Route::put('suppliers/{supplier}', [SupplierController::class, 'update'])->middleware('can:update,supplier')->name('update');
-        Route::put('suppliers/{supplier}/supplier-discounts/{supplierDiscount}', [SupplierController::class, 'supplierDiscountUpdate'])->name('supplierDiscountUpdate');
+        // Route::put('suppliers/{supplier}/supplier-discounts/{supplierDiscount}', [SupplierController::class, 'supplierDiscountUpdate'])->name('supplierDiscountUpdate');
 
         Route::delete('suppliers/{supplier}', [SupplierController::class, 'destroy'])->middleware('can:forceDelete,supplier')->name('destroy');
         Route::delete('suppliers/{supplier}/purchase-order/{purchaseOrder}/detach', [SupplierController::class, 'detachPurchaseOrder'])->middleware('can:update,supplier')->name('detachPurchaseOrder');
-        Route::delete('suppliers/{supplier}/supplier-discounts/{supplierDiscount}', [SupplierController::class, 'supplierDiscountDestroy'])->name('supplierDiscountDestroy');
+        // Route::delete('suppliers/{supplier}/supplier-discounts/{supplierDiscount}', [SupplierController::class, 'supplierDiscountDestroy'])->name('supplierDiscountDestroy');
     });
 
     /**
@@ -917,16 +917,16 @@ Route::group(['middleware' => ['auth']], function () {
     });
 
     Route::name('supplierDiscounts.')->group(function () {
-        Route::get('supplier-discounts', [SupplierDiscountController::class, 'index'])->name('index');
-        Route::get('supplier-discounts/create', [SupplierDiscountController::class, 'create'])->name('create');
-        Route::get('supplier-discounts/edit/{supplierDiscount}', [SupplierDiscountController::class, 'edit'])->name('edit');
-        Route::get('supplier-discounts/{supplierDiscount}', [SupplierDiscountController::class, 'show'])->name('show');
+        Route::get('suppliers/{supplier}/supplier-discounts', [SupplierDiscountController::class, 'index'])->name('index');
+        Route::get('suppliers/{supplier}/supplier-discounts/create', [SupplierDiscountController::class, 'create'])->name('create');
+        Route::get('suppliers/{supplier}/supplier-discounts/edit/{supplierDiscount}', [SupplierDiscountController::class, 'edit'])->name('edit');
+        Route::get('suppliers/{supplier}/supplier-discounts/{supplierDiscount}', [SupplierDiscountController::class, 'show'])->name('show');
 
-        Route::post('supplier-discounts', [SupplierDiscountController::class, 'store'])->name('store');
+        Route::post('suppliers/{supplier}/supplier-discounts', [SupplierDiscountController::class, 'store'])->name('store');
 
-        Route::put('supplier-discounts/{supplierDiscount}', [SupplierDiscountController::class, 'update'])->name('update');
+        Route::put('suppliers/{supplier}/supplier-discounts/{supplierDiscount}', [SupplierDiscountController::class, 'update'])->name('update');
 
-        Route::delete('supplier-discounts/{supplierDiscount}', [SupplierDiscountController::class, 'destroy'])->name('destroy');
+        Route::delete('suppliers/{supplier}/supplier-discounts/{supplierDiscount}', [SupplierDiscountController::class, 'destroy'])->name('destroy');
     });
 
     Route::name('bookings.')->group(function () {

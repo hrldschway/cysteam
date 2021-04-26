@@ -21,7 +21,7 @@
                 </h3>
             </div>
             <div class="card-toolbar">
-                <a href="{{ route('suppliers.supplierDiscountCreate', $supplier->id) }}" class="btn btn-primary font-weight-bolder">
+                <a href="{{ route('supplierDiscounts.create', $supplier->id) }}" class="btn btn-primary font-weight-bolder">
                     <i class="icon-xl la la-plus" text-success mr-5></i> Create Supplier Discounts
                 </a>
             </div>
@@ -65,17 +65,17 @@
     
                                     <td class="text-right">
                                         <div class="d-inline-flex">
-                                            <a href="{{ route('suppliers.supplierDiscountShow', [$supplier->id, $supplierDiscount->id]) }}"
+                                            <a href="{{ route('supplierDiscounts.show', [$supplier->id, $supplierDiscount->id]) }}"
                                                 class="btn btn-sm btn-clean btn-icon">
                                                 <i class="la la-eye"></i>
                                             </a>
     
-                                            <a href="{{ route('suppliers.supplierDiscountEdit', [$supplier->id, $supplierDiscount->id]) }}"
+                                            <a href="{{ route('supplierDiscounts.edit', [$supplier->id, $supplierDiscount->id]) }}"
                                                 class="btn btn-sm btn-clean btn-icon">
                                                 <i class="la la-edit"></i>
                                             </a>
     
-                                            <form class="d-inline" action="{{ route('suppliers.supplierDiscountDestroy', [$supplier->id, $supplierDiscount->id]) }}"
+                                            <form class="d-inline" action="{{ route('supplierDiscounts.destroy', [$supplier->id, $supplierDiscount->id]) }}"
                                                 method="post">
                                                 @csrf
                                                 @method('DELETE')

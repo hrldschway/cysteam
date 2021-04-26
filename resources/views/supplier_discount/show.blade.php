@@ -4,7 +4,7 @@
 
 @section('breadcrumb-items')
     <li class="breadcrumb-item">
-        <a href="{{ route('suppliers.supplierDiscountIndex', [$supplier->id, $supplierDiscount->id]) }}" class="text-primary">Supplier Discount</a>
+        <a href="{{ route('supplierDiscounts.index', [$supplier->id, $supplierDiscount->id]) }}" class="text-primary">Supplier Discount</a>
     </li>
     <li class="breadcrumb-item">
         <a class="text-muted">Supplier Discount Details</a>
@@ -21,11 +21,11 @@
         </div>
         <div class="card-toolbar">
             <!--begin::Button-->
-            <a href="{{ route('suppliers.supplierDiscountEdit', [$supplier->id, $supplierDiscount->id]) }}" class="btn btn-primary font-weight-bolder m-2">
+            <a href="{{ route('supplierDiscounts.edit', [$supplier->id, $supplierDiscount->id]) }}" class="btn btn-primary font-weight-bolder m-2">
                 <i class="icon-xl la la-pencil" text-success mr-5></i> 
             </a> 
 
-            <form class="d-inline" action="{{ route('suppliers.supplierDiscountDestroy', [$supplier->id, $supplierDiscount->id])}}" method="post">
+            <form class="d-inline" action="{{ route('supplierDiscounts.destroy', [$supplier->id, $supplierDiscount->id])}}" method="post">
                 @csrf
                 @method('DELETE')
                 <button class="btn btn-danger font-weight-bolder m-2"

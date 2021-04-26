@@ -136,7 +136,7 @@
                 </div>
                 <div class="card-toolbar">
                     <!--begin::Button-->
-                    <a href="{{ route('suppliers.supplierDiscountIndex', $supplier->id) }}" class="btn btn-primary font-weight-bolder m-2">
+                    <a href="{{ route('supplierDiscounts.index', $supplier->id) }}" class="btn btn-primary font-weight-bolder m-2">
                         Manage Discount
                     </a> 
                 </div>
