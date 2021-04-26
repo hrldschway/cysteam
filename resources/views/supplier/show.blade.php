@@ -136,7 +136,7 @@
                 </div>
                 <div class="card-toolbar">
                     <!--begin::Button-->
-                    <a href="#" class="btn btn-primary font-weight-bolder m-2">
+                    <a href="{{ route('supplierDiscounts.index', $supplier->id) }}" class="btn btn-primary font-weight-bolder m-2">
                         Manage Discount
                     </a> 
                 </div>
@@ -147,17 +147,26 @@
                         <div class="col-sm-12">
                             <!--begin: Datatable-->
                             <table class="table table-separate table-head-custom table-checkable dataTable no-footer dtr-inline text-left border-bottom">
+                                <thead>
+                                    <th class="text-left">Discount</th>
+                                    <th class="text-center">Percentage</th>
+                                    <th class="text-right">Description</th>
+                                </thead>
                                 <tbody>
                                     @foreach ( $supplier->supplierDiscounts as $supplierDiscount)
                                         <tr>
-                                            <td>
-                                                {{ $supplierDiscount->description }}
-                                            </td>
-                                            <td>
+                                            <td class="text-left">
                                                 {{ $supplierDiscount->discount }}
                                             </td>
-                                            <td>
-                                                {{ $supplierDiscount->is_percentage }}
+                                            <td class="text-center">
+                                                @if ($supplierDiscount->is_percentage == 1)
+                                                <i class="fa fa-check text-success"></i>
+                                                @else
+                                                <span class="text-danger" style="font-weight: 600; font-size: 1.7rem">x</span>
+                                                @endif
+                                            </td>
+                                            <td class="text-right">
+                                                {{ $supplierDiscount->description }}
                                             </td>
                                         </tr>
                                     @endforeach
@@ -165,6 +174,11 @@
                                 </tbody>
                             </table>
                             <!--end: Datatable-->
+                            @if(method_exists($supplierDiscounts, 'links'))
+                            <div class="d-flex justify-content-center">
+                                {{ $supplierDiscounts->links() }}
+                            </div>
+                            @endif
                         </div>
                     </div>
                 </div>

@@ -12,7 +12,8 @@ class SupplierDiscount extends Model
     protected $fillable = [
         'supplier_id',
         'discount',
-        'is_percentage'
+        'is_percentage',
+        'description'
     ];
 
     public function supplier()

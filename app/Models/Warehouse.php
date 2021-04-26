@@ -16,9 +16,12 @@ class Warehouse extends Model
      * 
      * @return void
      */
-    public function inventories()
+    public function inventories($searchQuery = '')
     {
-        return $this->hasMany(Inventory::class);
+        return $this->hasMany(Inventory::class)
+                ->whereHas('item', function ($query) use ($searchQuery) {
+                    $query->where('name', 'LIKE', '%' . $searchQuery . '%');
+                });
     }
 
     public function expiredInventories()
@@ -34,6 +37,11 @@ class Warehouse extends Model
      * @return void
      */
     public function scopeSearchWarehouses($query, $searchQuery = '')
+    {
+        return $query->where('name', 'LIKE', '%' . $searchQuery . '%');
+    }
+
+    public function scopeSearchWarehouseInventories($query, $searchQuery = '')
     {
         return $query->where('name', 'LIKE', '%' . $searchQuery . '%');
     }

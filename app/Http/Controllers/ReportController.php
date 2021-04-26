@@ -69,8 +69,8 @@ class ReportController extends Controller
     {
         return view('reports.details.receipt_detail', compact('cart'));
     }
-
-        /**
+    
+    /**
      * Get the new reciept of specified cart.
      *
      * @param  App\Models\Cart $cart
