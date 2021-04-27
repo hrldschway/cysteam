@@ -245,7 +245,7 @@
                         <table class="table table-separate table-head-custom table-checkable dataTable no-footer dtr-inline">
                             <thead>
                                 <tr>
-                                    <th style="width: 70px">ID</th>
+                                    <th style="width: 50px">ID</th>
                                     <th>Item</th>
                                     <th>Supplier</th>
                                     <th>Quantity</th>
