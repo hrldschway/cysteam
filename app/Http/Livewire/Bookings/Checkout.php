@@ -127,6 +127,7 @@ class Checkout extends Component
     {
         if ($this->transactionType == CartPaymentType::CREDIT()) {
             $collection = new Collection;
+            $cart->collection && $collection = $cart->collection;
             $collection->customer_id = $cart->customer_id;
             $collection->collect_id = $cart->id;
             $collection->collect_type = get_class($cart);
