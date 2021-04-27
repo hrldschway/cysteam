@@ -19,6 +19,11 @@ class Index extends Component
 
     public $search = null;
 
+    public function updateSearch()
+    {
+        $this->resetPage();
+    }
+
     public function render()
     {
         $items = Item::when($this->search, function($query) {

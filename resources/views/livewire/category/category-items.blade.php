@@ -1,0 +1,82 @@
+<div>
+    <div class="card card-custom mb-10">
+        <div class="card-header flex-wrap">
+            <div class="card-title">
+                <h3 class="card-label">
+                    Category Items
+                </h3>
+            </div>
+        </div>
+        <div class="card-body">
+            <div class="w-100">
+                <form action="" method="GET">
+                    <div class="form-group">
+                        <div class="input-group">
+                            <input wire:model="search" type="text" class="form-control" name="searchWarehouseInventories"
+                            value="{{ request()->get('searchWarehouseInventories') }}" placeholder="Search for..." />
+                            <div class="input-group-append">
+                                <button class="btn btn-secondary" type="submit">Search</button>
+                            </div>
+                        </div>
+                    </div>
+                </form>
+            </div>
+            <div class="dataTables_wrapper dt-bootstrap4 no-footer d-flex flex-col">
+                <div class="row">
+                    <div class="col-sm-12 table-responsive">
+                        <!--begin: Datatable-->
+                        <table class="table table-separate table-head-custom table-checkable dataTable no-footer dtr-inline text-left border-bottom">
+                            <thead>
+                                <th class="text-left">Item</th>
+                                <th class="text-left">Item Code</th>
+                                <th class="text-left">Brand</th>
+                                <th class="text-left">Section</th>
+                                <th class="text-left">Price</th>
+                                <th class="text-center">Costing Method</th>
+                            </thead>
+                            <tbody>
+                                @foreach ($items as $item)
+                                <tr>
+                                    <td class="text-left">
+                                        {{ $item->name }}
+                                    </td>
+
+                                    <td class="text-left">
+                                        {{ $item->item_code }}
+                                    </td>
+
+                                    <td class="text-left">
+                                        @if ($item->brand)
+                                        {{ $item->brand->name }}
+                                        @endif
+                                    </td> 
+                                   
+                                    <td class="text-left">
+                                        @if ($item->section)
+                                        {{ $item->section->name }}
+                                        @endif
+                                    </td>
+
+                                    <td class="text-left">
+                                        {{ $item->price }}
+                                    </td>
+
+                                    <td class="text-center">
+                                        {{ $item->costing_method }}
+                                    </td>
+                                </tr>
+                                @endforeach
+                            </tbody>
+                        </table>
+                        @if(method_exists($items, 'links'))
+                        <div class="d-flex justify-content-center">
+                            {{ $items->links() }}
+                        </div>
+                        @endif
+                        <!--end: Datatable-->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

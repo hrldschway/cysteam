@@ -14,6 +14,11 @@ class Index extends Component
 
     public $searchQuery;
 
+    public function updateSearchQuery()
+    {
+        $this->resetPage();
+    }
+
     public function render()
     {        
         $packages = Package::searchPackages($this->searchQuery)->paginate();

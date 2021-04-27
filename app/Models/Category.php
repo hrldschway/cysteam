@@ -14,9 +14,9 @@ class Category extends Model
         'name',
     ];
 
-    public function items()
+    public function items($searchQuery = '')
     {
-        return $this->hasMany(Item::class);
+        return $this->hasMany(Item::class)->where('name', 'LIKE', '%' . $searchQuery . '%');
     }
     
     public function registerMediaGroups()

@@ -26,6 +26,11 @@ class Index extends Component
 
     public $endDateRange;
 
+    public function updateSearch()
+    {
+        $this->resetPage();
+    }
+
     public function mount()
     {
         $this->startDateRange = date('Y-m-d');

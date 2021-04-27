@@ -19,6 +19,11 @@ class Index extends Component
 
     public $purchaseRequestStates;
 
+    public function updateSearchQuery()
+    {
+        $this->resetPage();
+    }
+
     public function mount()
     {
         $this->purchaseRequestStates = PurchaseRequestState::getValues();
