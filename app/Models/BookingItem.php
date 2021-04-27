@@ -62,9 +62,9 @@ class BookingItem extends Model
     public function getTotalDiscountAttribute()
     {
         return round((env('VATABLE') == 1 
-        ? $this->price_with_tax : $this->price) 
-        * ($this->discount_rate / 100)
-        * $this->served_quantity, 2);
+            ? $this->price_with_tax : $this->price) 
+            * ($this->discount_rate / 100)
+            * $this->served_quantity, 2);
     }
 
     public function getGrossAmountAttribute()
@@ -77,9 +77,9 @@ class BookingItem extends Model
     public function getServedQuantityTotalPriceAttribute()
     {
         return round((env('VATABLE') == 1 
-        ? $this->price_with_tax : $this->price) 
-        * ((100 - $this->discount_rate) / 100)
-        * $this->served_quantity, 2);
+            ? $this->price_with_tax : $this->price) 
+            * ((100 - $this->discount_rate) / 100)
+            * $this->served_quantity, 2);
     }
     
     public function getTotalSizeQuantityAttribute()
@@ -113,7 +113,7 @@ class BookingItem extends Model
     public function getPriceWithDiscountRateAttribute()
     {
         return ((env('VATABLE') ? $this->price_with_tax : $this->price) 
-        * (100 - $this->discount_rate) / 100);
+            * (100 - $this->discount_rate) / 100);
     }
 
     public function getDiscountRateAmountAttribute()
