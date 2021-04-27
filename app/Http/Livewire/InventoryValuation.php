@@ -17,6 +17,11 @@ class InventoryValuation extends Component
 
     public $marginStatus;
 
+    public function updateSearchQuery()
+    {
+        $this->resetPage();
+    }
+
     public function render()
     {
         $allItems = Item::whereHas('inventories', function ($query) {

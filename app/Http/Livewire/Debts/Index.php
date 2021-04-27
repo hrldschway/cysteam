@@ -24,6 +24,11 @@ class Index extends Component
 
     public $customers;
 
+    public function updateSearch()
+    {
+        $this->resetPage();
+    }
+
     public function mount()
     {
         return $this->customers = Customer::whereHas('debts')->get();

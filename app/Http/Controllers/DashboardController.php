@@ -44,7 +44,7 @@ class DashboardController extends Controller
 
         switch($filter) {
             case "range":
-                $cart = Cart::where('state', CartState::COMPLETED)->whereDate('updated_at', '>=' , $request->start)->whereDate('updated_at', '<=' , $request->end)->get();
+                $cart = Cart::where('state', CartState::COMPLETED)->whereDate('created_at', '>=' , $request->start)->whereDate('created_at', '<=' , $request->end)->get();
 
                 $items = Item::withCount('cartItems')->whereHas('cartItems', function($query) use($request) {
                     $query->whereDate('created_at', '>=' , $request->start)
@@ -58,7 +58,7 @@ class DashboardController extends Controller
                     ->whereDate('created_at', '<=' , request()->end)->sum('amount');
                 break;
             default:
-                $cart = Cart::where('state', CartState::COMPLETED)->whereDate('updated_at', Carbon::now())->get();
+                $cart = Cart::where('state', CartState::COMPLETED)->whereDate('created_at', Carbon::now())->get();
 
                 $items = Item::withCount('cartItems')->whereHas('cartItems', function($query) {
                     $query->whereDate('created_at', Carbon::now());
@@ -78,7 +78,7 @@ class DashboardController extends Controller
         $topSellingItems = $items;
         $totalSales = $cart->sum('total_sales');
         $costOfSales = $cart->sum('cost_of_sales');
-        $grossProfit = $cart->sum('gross_profit');
+        $grossProfit = $totalSales - $costOfSales; //$cart->sum('gross_profit');
         $vatableSales = $cart->sum('vatable_sales');
         $discount = $cart->sum('discount');
         $netSales = $vatableSales - $discount ?? 0;

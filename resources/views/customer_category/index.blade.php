@@ -61,10 +61,19 @@
                             <tr>
                                 <td>
                                     <div class="d-flex align-items-center">
-                                        <div class="ml-3">
-                                            <span class="text-dark-75 line-height-sm d-block pb-2">
-                                                {{ $customerCategory->category  }}
-                                            </span>
+                                        <div class="symbol symbol-50 symbol-light-success">
+                                            <div class="symbol-label font-size-h5">
+                                                @if($customerCategory)
+                                                    {{ strToUpper(substr($customerCategory->category, 0, 3)) }}
+                                                @endif
+                                            </div>
+                                        </div>
+                                        <div class="d-flex align-items-center">
+                                            <div class="ml-3">
+                                                <span class="text-dark-75 line-height-sm d-block pb-2">
+                                                    {{ $customerCategory->category  }}
+                                                </span>
+                                            </div>
                                         </div>
                                     </div>
                                 </td>
