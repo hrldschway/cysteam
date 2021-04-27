@@ -100,4 +100,18 @@ class CollectionController extends Controller
 
         return redirect()->route('collections.chargeInvoiceDetail', [$customer->id, $cart->id])->withStatus('Delivery receipt number was added!');
     }
+
+    public function addSalesInvoiceNumber(Customer $customer, Cart $cart)
+    {
+        return view('collection.charge_invoice.add.sales_invoice_number', compact('cart', 'customer'));
+    }
+
+    public function storeSalesInvoiceNumber(CartRequest $request, Customer $customer, Cart $cart)
+    {
+        $cart->fill($request->validated());
+
+        $cart->user()->associate($request->user())->save();
+
+        return redirect()->route('collections.chargeInvoiceDetail', [$customer->id, $cart->id])->withStatus('Sales Invoice number was added!');
+    }
 }

@@ -10,8 +10,20 @@
 
             {{-- <div class="d-flex flex-col align-items-end"> --}}
                 <div class="">
-                    <span class="text-left font-weight-bold" style="font-size: 1.6rem">DR No.: <span class="text-danger">{{ $cart->dr_number }}</span></span><br/>
-                    <span class="text-left" style="font-size: 1.6rem">DR Date: {{ Carbon\Carbon::parse($cart->created_at)->format('F j, Y') }}</span>
+                    @if ($cart->si_number)
+                        <span class="text-left font-weight-bold" style="font-size: 1.6rem">SI No.: <span class="text-danger">{{ $cart->si_number }}</span></span><br/>
+                        <span class="text-left" style="font-size: 1.6rem"> SI Date: 
+                    @elseif ($cart->dr_number)
+                        <span class="text-left font-weight-bold" style="font-size: 1.6rem">DR No.: <span class="text-danger">{{ $cart->dr_number }}</span></span><br/>
+                        <span class="text-left" style="font-size: 1.6rem"> DR Date: 
+                    @else
+                        <span class="text-left" style="font-size: 1.6rem"> Receipt Date: 
+                    @endif
+                    @if ($cart->receipt_date)
+                        {{ Carbon\Carbon::parse($cart->receipt_date)->format('F j, Y') }} </span>
+                    @else
+                        {{ Carbon\Carbon::parse($cart->created_at)->format('F j, Y') }} </span>
+                    @endif
                 </div>
             {{-- </div> --}}
         </div>
