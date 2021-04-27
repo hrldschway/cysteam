@@ -251,4 +251,9 @@ class Cart extends Model
     {
         return $this->belongsTo(Booking::class);
     }
+
+    public function collection()
+    {
+        return $this->morphOne(Collection::class, 'collect');
+    }
 }
