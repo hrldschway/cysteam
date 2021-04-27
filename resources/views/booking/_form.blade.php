@@ -9,11 +9,7 @@
                 @if(session('customerId') && session('customerId') == $customer->id) selected
                     @endif>
                     {{ ucwords($customer->company) }}
-                    @if(env('DISTRIBUTOR_POS') == 1)
-                        ({{ $customer->personnel_name }})
-                    @else
-                        ({{ $customer->extension_name }})
-                    @endif
+                    ({{ $customer->extension_name ?? $customer->personnel_name }})
                 </option>
             @endforeach
         </select>
