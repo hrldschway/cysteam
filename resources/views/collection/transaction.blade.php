@@ -110,19 +110,20 @@
                                         {{ $collection->created_at }}
                                     </td>
                                     <td>
-                                        @php
-                                            switch($collection->collect_type)
-                                            {
-                                                case "App\Models\Cart":
-                                                    echo money($collection->collect->total_sales, 'PHP') . " (Cart)" 
-                                                        . ($collection->collect->si_number ? "(SI No.: " . $collection->collect->si_number . ")"
-                                                        : "(DR No.: " . $collection->collect->dr_number . ")");
-                                                    break;
-                                                case "App\Models\Debt":
-                                                    echo money($collection->collect->amount_due, 'PHP') . " (Debt)";
-                                                    break;
-                                            }
-                                        @endphp
+                                        @switch($collection->collect_type)
+                                            @case("App\Models\Cart")
+                                                <span>@money($collection->collect->total_sales, 'PHP') (Cart)</span>
+                                                @if($collection->collect->si_number)
+                                                    <span class="text-danger">SI Number: {{ $collection->collect->si_number }}</span>
+                                                @else
+                                                    <span class="text-danger">DR Number:{{ $collection->collect->dr_number }}</span>
+                                                @endif
+                                                @break
+                                            @case("App\Models\Debt")
+                                                <span>@money($collection->collect->amount_due, 'PHP') (Debt)</span>
+                                                @break
+                                            @default
+                                        @endswitch
                                     </td>
 
                                     <td>
