@@ -187,15 +187,6 @@
     </div>
 </div>
 
-{{-- Supplier Items Items Table --}}
-<x-items-table 
-    :items="$supplierItems" 
-    :modelName="'SupplierItem'" 
-    :columns="['item:name', 'price', 'discount_rate', 'remarks']" 
-    :header="['routeParameters' => [$supplier->id]]"
-    :actionLinks="['edit', 'destroy']"
-    :actionLinkParameters="[$supplier->id]"
-/>
-{{-- Supplier Items Items Table --}}
+@livewire('supplier-items.index', ['supplierId' => $supplier->id])
 
 @endsection
