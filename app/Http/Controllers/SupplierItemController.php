@@ -21,6 +21,13 @@ class SupplierItemController extends Controller
         return view('supplierItem.create', compact('supplier'));
     }
 
+    public function show(Supplier $supplier, SupplierItem $supplierItem)
+    {
+        $supplierItemDiscounts = $supplierItem->supplierItemDiscounts()->get()->paginate(15);
+
+        return view('supplierItem.show', compact('supplier', 'supplierItem', 'supplierItemDiscounts'));
+    }
+
     /**
      * Show the form for editing the specified resource.
      *
