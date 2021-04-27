@@ -50,10 +50,19 @@
                                     <tr>
                                         <td>
                                             <div class="d-flex align-items-center">
-                                                <div class="ml-3">
-                                                    <span class="text-dark-75 line-height-sm d-block pb-2">
-                                                        {{ $category->name  }}
-                                                    </span>
+                                                <div class="symbol symbol-50 symbol-light-success">
+                                                    <div class="symbol-label font-size-h5">
+                                                        @if($category)
+                                                            {{ strToUpper(substr($category->name, 0, 3)) }}
+                                                        @endif
+                                                    </div>
+                                                </div>
+                                                <div class="d-flex align-items-center">
+                                                    <div class="ml-3">
+                                                        <span class="text-dark-75 line-height-sm d-block pb-2">
+                                                            {{ $category->name  }}
+                                                        </span>
+                                                    </div>
                                                 </div>
                                             </div>
                                         </td>
