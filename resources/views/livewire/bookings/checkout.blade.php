@@ -165,27 +165,40 @@
                         </td>
                     </tr>
 
-                    <tr>
-                        <td class="font-weight-bolder text-right border-0" 
-                            colspan="@if(env('ITEM_DISCOUNT')) 5 @else 3 @endif">
-                            Sales Discount
-                        </td>
-                        <td class="font-weight-bolder font-size-h4 text-right border-0" 
-                            colspan="@if(env('ITEM_DISCOUNT')) 2 @else 1 @endif">
-                            {{ $booking->sales_discount }}%
-                        </td>
-                    </tr>
+                    @if($booking->customer->pricing && $booking->customer->pricing->is_percentage)
+                        <tr>
+                            <td class="font-weight-bolder text-right border-0" 
+                                colspan="@if(env('ITEM_DISCOUNT')) 5 @else 3 @endif">
+                                Sales Discount
+                            </td>
+                            <td class="font-weight-bolder font-size-h4 text-right border-0" 
+                                colspan="@if(env('ITEM_DISCOUNT')) 2 @else 1 @endif">
+                                {{ $booking->sales_discount }}%
+                            </td>
+                        </tr>
 
-                    <tr>
-                        <td class="font-weight-bolder text-right border-0" 
-                            colspan="@if(env('ITEM_DISCOUNT')) 5 @else 3 @endif">
-                            Sales Discount Amount
-                        </td>
-                        <td class="font-weight-bolder font-size-h4 text-right border-0" 
-                            colspan="@if(env('ITEM_DISCOUNT')) 2 @else 1 @endif">
-                            @money($booking->sales_discount_amount ?? 0, 'PHP')
-                        </td>
-                    </tr>
+                        <tr>
+                            <td class="font-weight-bolder text-right border-0" 
+                                colspan="@if(env('ITEM_DISCOUNT')) 5 @else 3 @endif">
+                                Sales Discount Amount
+                            </td>
+                            <td class="font-weight-bolder font-size-h4 text-right border-0" 
+                                colspan="@if(env('ITEM_DISCOUNT')) 2 @else 1 @endif">
+                                @money($booking->sales_discount_amount ?? 0, 'PHP')
+                            </td>
+                        </tr>
+                    @else
+                        <tr>
+                            <td class="font-weight-bolder text-right border-0" 
+                                colspan="@if(env('ITEM_DISCOUNT')) 5 @else 3 @endif">
+                                Sales Fixed Discount
+                            </td>
+                            <td class="font-weight-bolder font-size-h4 text-right border-0" 
+                                colspan="@if(env('ITEM_DISCOUNT')) 2 @else 1 @endif">
+                                @money($booking->sales_discount_amount ?? 0, 'PHP')
+                            </td>
+                        </tr>
+                    @endif
 
                     <tr>
                         <td class="font-weight-bolder text-right border-0" 
