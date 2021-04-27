@@ -114,7 +114,9 @@
                                             switch($collection->collect_type)
                                             {
                                                 case "App\Models\Cart":
-                                                    echo money($collection->collect->total_sales, 'PHP') . " (Cart)" . "(Ref No.: " . $collection->collect->reference_number . ")";
+                                                    echo money($collection->collect->total_sales, 'PHP') . " (Cart)" 
+                                                        . ($collection->collect->si_number ? "(SI No.: " . $collection->collect->si_number . ")"
+                                                        : "(DR No.: " . $collection->collect->dr_number . ")");
                                                     break;
                                                 case "App\Models\Debt":
                                                     echo money($collection->collect->amount_due, 'PHP') . " (Debt)";
