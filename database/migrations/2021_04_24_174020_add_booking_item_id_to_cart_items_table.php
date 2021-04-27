@@ -27,6 +27,7 @@ class AddBookingItemIdToCartItemsTable extends Migration
     public function down()
     {
         Schema::table('cart_items', function (Blueprint $table) {
+            $table->dropForeign(['booking_item_id']);
             $table->dropColumn('booking_item_id');
         });
     }
