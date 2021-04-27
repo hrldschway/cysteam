@@ -6,27 +6,24 @@
 
         <div class="col m-0">
             <div class="col px-0 py-3 d-flex flex-column justify-content-between sales">
-                <div class="font-size-lg text-muted font-weight-bold"><a
-                    href="{{ route('reports.receipts', ['filter' => request()->filter]) }}">Gross
-                    Sales</a></div>
-                <div class="font-size-h5 font-weight-bolder light-border">@money($totalSales
-                    ?? 0, 'PHP')</div>
+                <div class="font-size-lg text-muted font-weight-bold">
+                    <a href="{{ route('reports.receipts', ['filter' => request()->filter]) }}">Gross Sales</a>
+                </div>
+                <div class="font-size-h5 font-weight-bolder light-border">@money($grossAmount ?? 0, 'PHP')</div>
             </div>
             <div class="col px-0 py-3 d-flex flex-column justify-content-between sales">
-                <div class="font-size-lg text-muted font-weight-bold"><a
-                    href="{{ route('reports.discounts', ['filter' => request()->filter]) }}">Discount</a></div>
-                <div class="font-size-h5 font-weight-bolder">@money($cartItems->sum('discount')
-                    ?? 0, 'PHP')</div>
+                <div class="font-size-lg text-muted font-weight-bold">
+                    <a href="{{ route('reports.discounts', ['filter' => request()->filter]) }}">Discount</a></div>
+                    <div class="font-size-h5 font-weight-bolder">@money($discount ?? 0, 'PHP')</div>
             </div>
             <div class="col px-0 py-3 d-flex justify-content-between flex-column sales">
-                <div class="font-size-lg text-muted font-weight-bold"><a
-                    href="{{ route('reports.expenses', ['filter' => request()->filter]) }}">Refunds</a></div>
-                <div class="font-size-h5 font-weight-bolder">@money($refunds
-                    ?? 0, 'PHP')</div>
+                <div class="font-size-lg text-muted font-weight-bold">
+                    <a href="{{ route('reports.expenses', ['filter' => request()->filter]) }}">Refunds</a></div>
+                    <div class="font-size-h5 font-weight-bolder">@money($refunds ?? 0, 'PHP')</div>
             </div> 
             <div class="col px-0 py-3 d-flex justify-content-between flex-column sales mt-6">
                 <div class="font-size-lg text-muted font-weight-bold">Net Sales</div>
-                <div class="font-size-h5 font-weight-bolder">@money($netSales
+                <div class="font-size-h5 font-weight-bolder">@money($grossAmount - $discount
                     ?? 0, 'PHP')</div>
             </div>
             <div class="col px-0 py-3 d-flex justify-content-between flex-column sales">
