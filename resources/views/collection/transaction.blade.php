@@ -113,10 +113,21 @@
                                         @switch($collection->collect_type)
                                             @case("App\Models\Cart")
                                                 <span>@money($collection->collect->total_sales, 'PHP') (Cart)</span>
-                                                @if($collection->collect->si_number)
-                                                    <span class="text-danger">SI Number: {{ $collection->collect->si_number }}</span>
+                                                @if ($collection->collect->si_number)
+                                                    SI No.:
+                                                    <span class="text-danger">
+                                                        {{ $collection->collect->si_number }}
+                                                    </span>
+                                                @elseif ($collection->collect->dr_number)
+                                                    DR No.:
+                                                    <span class="text-danger">
+                                                        {{ $collection->collect->dr_number }}
+                                                    </span>
                                                 @else
-                                                    <span class="text-danger">DR Number:{{ $collection->collect->dr_number }}</span>
+                                                    Ref No.:
+                                                    <span class="text-danger">
+                                                        {{ $collection->collect->reference_number }}
+                                                    </span>
                                                 @endif
                                                 @break
                                             @case("App\Models\Debt")
