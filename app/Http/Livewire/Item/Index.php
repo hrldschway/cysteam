@@ -14,9 +14,14 @@ class Index extends Component
 
     public $search;
 
+    public function updatedSearch()
+    {
+        $this->resetPage();
+    }
+
     public function render()
     {
-        $items = Item::searchItems($this->search)->orderBy('name')->paginate(15);
+        $items = Item::searchItems($this->search)->orderBy('name')->paginate();
 
         return view('livewire.item.index', compact('items'));
     }
