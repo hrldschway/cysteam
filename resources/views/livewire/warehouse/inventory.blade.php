@@ -33,7 +33,28 @@
                             @foreach ($inventories as $inventory)
                             <tr>
                                 <td>
-                                    {{ $inventory->item->name }}
+                                    <div class="d-flex align-items-center">
+                                        @if((method_exists($inventory->item, 'thumbnails') && $inventory->item->thumbnails()->isNotEmpty()))
+                                            <img src="{{ $inventory->item->thumbnails()->first()->thumbnail_url }}" class="img-thumbnail text-center" style="height: 50px">
+                                        @else
+                                            <div class="symbol symbol-50 symbol-light-success">
+                                                <div class="symbol-label font-size-h5">
+                                                    @if($inventory->item)
+                                                        {{ strToUpper(substr($inventory->item->name, 0, 3)) }}
+                                                    @endif
+                                                </div>
+                                            </div>
+                                        @endif
+                                        <div class="ml-3">
+                                            <span class="text-dark-75 line-height-sm d-block pb-2">
+                                                @if($inventory->item)
+                                                    <a href="{{ route('items.show', $inventory->item->id) }}">
+                                                        {{ $inventory->item->name }}
+                                                    </a>
+                                                @endif
+                                            </span>
+                                        </div>
+                                    </div>
                                 </td>
                                 <td>
                                     {{ $inventory->quantity }} 
