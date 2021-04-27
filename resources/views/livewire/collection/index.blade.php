@@ -41,6 +41,7 @@
                                     @foreach($customers as $customer)
                                     <tr>
                                         <td>
+                                            <div class="d-flex flex-column">
                                             <a href="{{ route('customers.show', $customer->id) }}">
                                                 @if (!$customer->company)
                                                     {{ $customer->personnel_name }}
@@ -48,6 +49,13 @@
                                                     {{ $customer->company }}
                                                 @endif
                                             </a>
+                                            {{-- <span class="text-muted">{{ $customer->extension_name}}</span> --}}
+                                            @if(env('DISTRIBUTOR_POS'))
+                                                <span class="text-muted">{{ $customer->extension_name}}</span>
+                                            @else
+                                                <span class="text-muted">{{ $customer->personnel_name}}</span>
+                                            @endif
+                                            </div>
                                         </td>
                                         <td>
                                             @if ($customer->outstanding_balance > 0)

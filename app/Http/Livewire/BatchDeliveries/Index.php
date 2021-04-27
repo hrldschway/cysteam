@@ -18,6 +18,11 @@ class Index extends Component
     ];
 
     public $search;
+
+    public function updateSearch()
+    {
+        $this->resetPage();
+    }
     
     public function render()
     {

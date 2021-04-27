@@ -33,6 +33,11 @@ class Index extends Component
     
     public $order;
 
+    public function updateSearch()
+    {
+        $this->resetPage();
+    }
+
     public function mount()
     {
         $this->brands = Brand::whereHas('items')->get();

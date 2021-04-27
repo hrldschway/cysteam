@@ -261,8 +261,9 @@
                                     <tr>
                                         <td>
                                             <div class="d-flex align-items-center">
-                                                @if ($purchaseRequestItem->item->thumbnails()->isNotEmpty())
-                                                    <img src="{{ Storage::url('/' . $purchaseRequestItem->item->thumbnails()->first()->id . '/conversions/thumbnail/' . $purchaseRequestItem->item->thumbnails()->first()->file_name) }}" class="img-thumbnail text-center"  style="height: 50px" alt="{{ $purchaseRequest->item->name }} item.">
+                                                @if((method_exists($purchaseRequestItem->item, 'thumbnails') && $purchaseRequestItem->item->thumbnails()->isNotEmpty()))
+                                                    <img src="{{ $purchaseRequestItem->item->thumbnails()->first()->thumbnail_url }}"
+                                                        class="img-thumbnail text-center" style="height: 50px">
                                                 @else
                                                     <div class="symbol symbol-50 symbol-light-success">
                                                         <div class="symbol-label font-size-h5">

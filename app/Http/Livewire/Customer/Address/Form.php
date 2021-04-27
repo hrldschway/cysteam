@@ -6,13 +6,14 @@ use App\Models\Barangay;
 use App\Models\Customer;
 use App\Models\Municipality;
 use Livewire\Component;
+use Illuminate\Support\Facades\DB;
 
 class Form extends Component
 {
     public $municipalities;
     public $barangays;
-    public $customer; 
-
+    public $customer;
+    public $customerId;
     public $selectedMunicipality = NULL;
 
     public function mount($customerId = null)
@@ -20,17 +21,14 @@ class Form extends Component
         $this->municipalities = Municipality::all();
         $this->barangays = collect();
 
-        if (Customer::whereId($customerId)->exists()) {
-            $this->customer = Customer::find($customerId);
-            if($this->customer->municipality)
-            {
-                $this->selectedMunicipality = $this->customer->municipality->id;
-            }
-       
+        $customer = DB::table('customers')->where('id', $customerId)->first();
+        if ($customer) {
+            if ($customer && !empty($customer->municipality_id)) {
+                $this->selectedMunicipality = $customer->municipality_id;
+            }   
             
             $this->municipalities = Municipality::all();
             $this->barangays = Barangay::all();
-            
         } else {
             $this->municipalities = Municipality::all();
             $this->barangays = collect();

@@ -73,10 +73,11 @@
                                 <div class="input-group-prepend">
                                     <span class="input-group-text">₱</span>
                                 </div>
-                                <input wire:model="price" type="text" 
+                                <input type="text" 
                                     class="form-control text-right 
                                     @error('price') is-invalid @enderror"
-                                    placeholder="Enter price.">
+                                    placeholder="Enter price."
+                                    wire:model.debounce.1500ms="price">
                             </div>
                             @error('price')
                                 <span class="invalid-feedback ml-4" role="alert">

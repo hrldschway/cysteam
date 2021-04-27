@@ -57,7 +57,7 @@ trait ComputeSaleTrait {
                 $cartItem->discount = $cartItemDiscount;
                 $cartItem->gross_profit = $cartItemGrossProfit;
                 $cartItem->cost_of_sales = $cartItemCostOfSales;
-                $cartItem->cost = $totalItemCost / $totalItemInventoryCount;
+                $cartItem->cost = $totalItemCost/$totalItemInventoryCount;
                 $cartItem->save();
             }
 
@@ -73,14 +73,14 @@ trait ComputeSaleTrait {
                 $cart->change = ($request->cash - $totalSales) ?? 0;
             }
             
-            $cart->discount = $totalCartDiscount;
+            $cart->total_item_discount = $totalCartDiscount;
             $cart->is_paid = ($request->payment_type == CartPaymentType::CASH()) ? true : false;
             $cart->reference_number = $this->referenceNumber($cart->id);
             $cart->state = CartState::COMPLETED;
             $cart->vatable_sales = $vatableSales;
             $cart->vat_amount = $vatAmount;
-            $cart->total_sales = $totalSales;
-            $cart->gross_profit = $grossProfit;
+            $cart->total_sales = $totalSales - $cart->discount;
+            $cart->gross_profit = $grossProfit - $cart->discount;
             $cart->gross_amount = $grossAmount;
             $cart->cost_of_sales = $costOfSales;
             $cart->net_amount = $netAmount;

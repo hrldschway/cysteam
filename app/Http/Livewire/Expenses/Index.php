@@ -28,6 +28,11 @@ class Index extends Component
 
     public $expenseCategories;
 
+    public function updateSearch()
+    {
+        $this->resetPage();
+    }
+
     public function mount()
     {
         $this->expenseCategories = ExpenseCategory::getValues();

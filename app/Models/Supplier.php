@@ -114,8 +114,8 @@ class Supplier extends Model
         return $this->hasMany(PurchaseRequestItem::class);
     }
 
-    public function purchaseOrderItems()
+    public function supplierDiscounts()
     {
-        return $this->hasMany(PurchaseOrderItem::class);
+        return $this->hasMany(SupplierDiscount::class);
     }
 }

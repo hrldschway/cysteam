@@ -119,11 +119,15 @@
                   </tr>
                 </thead>
                 <tbody>
+                    @php
+                        $totalDiscount = 0;
+                    @endphp
                     @foreach($cart->cartItems as $cartItem)
                         @foreach($cartItem->sizes as $size)
                             @php
                                 $totalItemAmount = round($cartItem->price * 1.12, 2) * ($size->pivot->total * $size->quantity);
                                 $itemDiscount = number_format(($cartItem->discount / ($cartItem->item->price * $cartItem->quantity)) * 100);
+                                $totalDiscount += $itemDiscount;
                             @endphp
                             <tr>
                                 <td class="text-left text-xl py-0">
@@ -150,7 +154,7 @@
                                     {{ $itemDiscount }}%
                                 </td>
                                 <td class="text-right text-xl py-0">
-                                    @money($totalItemAmount - ($totalItemAmount * ($itemDiscount/100))?? 0, 'PHP')
+                                    @money($totalItemAmount?? 0, 'PHP')
                                 </td>
                             </tr>
                         @endforeach
@@ -159,6 +163,7 @@
                             @php
                                 $totalItemAmount = ($cartItem->price * 1.12) * ($cartItem->quantity - $cartItem->total_size_quantity);
                                 $itemDiscount = ($cartItem->discount / ($cartItem->item->price * $cartItem->quantity)) * 100;
+                                $totalDiscount += $itemDiscount;
                             @endphp
                             <tr>
                                 <td class="text-left text-xl py-0">{{ object_get($cartItem->item, 'item_code', null) }}</td>
@@ -183,7 +188,7 @@
                                     {{ number_format($itemDiscount) }}%
                                 </td>
                                 <td class="text-right text-xl py-0">
-                                    @money($totalItemAmount - ($totalItemAmount * ($itemDiscount/100)) ?? 0, 'PHP')
+                                    @money($totalItemAmount ?? 0, 'PHP')
                                 </td>
                             </tr>
                         @endif
@@ -269,14 +274,14 @@
                       <tr>
                         <td class="text-left text-nowrap text-md">Less Discount</td>
                         <td class="text-right text-nowrap text-md">
-                            @money($cart->discount ?? 0, 'PHP')
+                            @money($cart->discount + $cart->total_item_discount ?? 0, 'PHP')
                         </td>
                       </tr>
 
                       <tr style="border-bottom: 2px solid #ccc">
                         <td class="text-left text-nowrap text-md">Net Sales</td>
                         <td class="text-right text-nowrap text-md">
-                            @money($cart->gross_amount - $cart->discount ?? 0, 'PHP')
+                            @money($cart->gross_amount - ($cart->discount + $cart->total_item_discount) ?? 0, 'PHP')
                         </td>
                       </tr>
                       

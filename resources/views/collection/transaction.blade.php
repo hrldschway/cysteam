@@ -110,17 +110,31 @@
                                         {{ $collection->created_at }}
                                     </td>
                                     <td>
-                                        @php
-                                            switch($collection->collect_type)
-                                            {
-                                                case "App\Models\Cart":
-                                                    echo money($collection->collect->total_sales, 'PHP') . " (Cart)" . "(Ref No.: " . $collection->collect->reference_number . ")";
-                                                    break;
-                                                case "App\Models\Debt":
-                                                    echo money($collection->collect->amount_due, 'PHP') . " (Debt)";
-                                                    break;
-                                            }
-                                        @endphp
+                                        @switch($collection->collect_type)
+                                            @case("App\Models\Cart")
+                                                <span>@money($collection->collect->total_sales, 'PHP') (Cart)</span>
+                                                @if ($collection->collect->si_number)
+                                                    SI No.:
+                                                    <span class="text-danger">
+                                                        {{ $collection->collect->si_number }}
+                                                    </span>
+                                                @elseif ($collection->collect->dr_number)
+                                                    DR No.:
+                                                    <span class="text-danger">
+                                                        {{ $collection->collect->dr_number }}
+                                                    </span>
+                                                @else
+                                                    Ref No.:
+                                                    <span class="text-danger">
+                                                        {{ $collection->collect->reference_number }}
+                                                    </span>
+                                                @endif
+                                                @break
+                                            @case("App\Models\Debt")
+                                                <span>@money($collection->collect->amount_due, 'PHP') (Debt)</span>
+                                                @break
+                                            @default
+                                        @endswitch
                                     </td>
 
                                     <td>

@@ -114,11 +114,11 @@
     </div>
 </div>
 
-{{-- @if ($customer != null)
+@if ($customer)
     @livewire('customer.address.form', ['customerId' => $customer->id], key($user->id))
 @else
     @livewire('customer.address.form', key($user->id))
-@endif --}}
+@endif
 
 <div class="form-group row">
     <label for="contact_number" class="col-md-4 col-form-label text-md-right">Contact No:</label>

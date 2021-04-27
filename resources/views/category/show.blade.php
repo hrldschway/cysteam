@@ -52,6 +52,15 @@
                                     {{ $category->name }} 
                                 </td>
                             </tr>
+
+                            <tr>
+                                <td style="width: 25%;">
+                                    <span class="text-muted"> No. Of Items</span>
+                                </td>
+                                <td>
+                                    {{ $category->items->count() }} 
+                                </td>
+                            </tr>
                         </tbody>
                     </table>
                     <!--end: Datatable-->
@@ -62,6 +71,6 @@
 </div>
 <!--end::Card-->
 
-{{-- <x-items-table :items="$items" :modelName="'Item'" :columns="['name']" :header="['routeText' => 'Attach Medicine', 'routeName' => 'labels.attachMedicineForm', 'routeParameters' => $label->id]" :actionLinks="['show', 'destroy']" :detachParameters="[$label->id]" /> --}}
+@livewire('category.category-items', ['categoryId' => $category->id])
 
 @endsection

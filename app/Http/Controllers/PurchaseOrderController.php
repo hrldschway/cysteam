@@ -174,4 +174,53 @@ class PurchaseOrderController extends Controller
         return view('purchase_orders.dashboard.delivery', compact('purchaseOrders'));
     }
 
+    public function applySalesDiscount(PurchaseOrder $purchaseOrder)
+    {
+        if ($purchaseOrder->is_discounts_applied)
+        {
+            return [
+                "status" => "error"
+            ];
+        }
+
+        $totalSales = 0;
+        $totalDiscount = 0;
+        foreach ($purchaseOrder->purchaseOrderItems as $purchaseOrderItem)
+        {
+            $totalSales += round($purchaseOrderItem->quantity * $purchaseOrderItem->discounted_price, 2);
+        }
+
+        foreach ($purchaseOrder->supplier->supplierDiscounts as $supplierDiscount)
+        {
+            $newItemDiscount = 0;
+            if ($supplierDiscount->is_percentage)
+            {
+                $newItemDiscount = round($totalSales * ($supplierDiscount->discount/100), 2);
+                $totalDiscount += $newItemDiscount;
+                $totalSales = round($totalSales - ($totalSales * ($supplierDiscount->discount/100)), 2);
+            }else{
+                $newItemDiscount = round($totalSales - $supplierDiscount->discount, 2);
+                $totalSales = $newItemDiscount;
+                $totalDiscount += $newItemDiscount;
+            }
+        }
+
+        $newDiscountPerTotalItem = $totalDiscount/$purchaseOrder->purchaseOrderItems->count();
+
+        foreach ($purchaseOrder->purchaseOrderItems as $purchaseOrderItem)
+        {
+            $purchaseOrderItem->discounted_price = $purchaseOrderItem->discounted_price - round($newDiscountPerTotalItem / $purchaseOrderItem->quantity, 2);
+            $purchaseOrderItem->save();
+        }
+
+        $purchaseOrder->is_discounts_applied = 1;
+        $purchaseOrder->save();
+
+        return [
+            "totalSales" =>$totalSales,
+            "totalDiscount" => $totalDiscount,
+            "status" => "success"
+        ];
+    }
+
 }
