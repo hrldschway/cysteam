@@ -245,6 +245,7 @@
                         <table class="table table-separate table-head-custom table-checkable dataTable no-footer dtr-inline">
                             <thead>
                                 <tr>
+                                    <th style="width: 70px">ID</th>
                                     <th>Item</th>
                                     <th>Supplier</th>
                                     <th>Quantity</th>
@@ -259,6 +260,7 @@
                             <tbody>
                                 @foreach($purchaseRequestItems as $purchaseRequestItem)
                                     <tr>
+                                        <td>{{ $purchaseRequestItem->id }}</td>
                                         <td>
                                             <div class="d-flex align-items-center">
                                                 @if((method_exists($purchaseRequestItem->item, 'thumbnails') && $purchaseRequestItem->item->thumbnails()->isNotEmpty()))
