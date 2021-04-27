@@ -5,9 +5,12 @@ namespace App\Http\Livewire\Trucking;
 use App\Models\Trucking;
 use Illuminate\Http\Request;
 use Livewire\Component;
+use Livewire\WithPagination;
 
 class Index extends Component
 {
+    use WithPagination;
+
     protected $paginationTheme = 'bootstrap';
 
     protected $queryString = [
@@ -18,6 +21,11 @@ class Index extends Component
     public $search;
 
     public $selectedStatus;
+
+    public function updateSearch()
+    {
+        $this->resetPage();
+    }
 
     public function render(Request $request)
     {

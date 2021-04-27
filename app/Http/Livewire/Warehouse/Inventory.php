@@ -4,9 +4,14 @@ namespace App\Http\Livewire\Warehouse;
 
 use App\Models\Warehouse;
 use Livewire\Component;
+use Livewire\WithPagination;
 
 class Inventory extends Component
 {
+    use WithPagination;
+
+    protected $paginationTheme = 'bootstrap';
+
     public $search;
 
     public $warehouseId;
