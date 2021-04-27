@@ -132,6 +132,7 @@
                                             <tr>
                                                 <td>
                                                     <div class="d-flex align-items-center">
+                                                        <input type="checkbox" wire:model="selectedReceipts" value="{{ $cart->id }}" class="form-checkbox h-6 w-6 text-green-500 mr-3">
                                                         <div class="ml-3">
                                                             <span class="text-dark-75 line-height-sm d-block pb-2">
                                                                 <a href="{{ route('reports.receiptDetail', $cart->id) }}" target="_blank">

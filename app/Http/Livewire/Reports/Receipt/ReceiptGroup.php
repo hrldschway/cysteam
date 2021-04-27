@@ -55,18 +55,20 @@ class ReceiptGroup extends Component
 
             $carts = Cart::query()->whereIn('id', $this->selectedReceipts)->get();
 
+            $this->cartIds = [];
+
             foreach ($carts as $cart) {
                 $this->cartIds[] = $cart->id;
             }
 
             $items = DB::table('cart_items')
-                    ->selectRaw('items.id, items.name, warehouses.name as warehouse, cart_item_inventory.quantity')
+                    ->selectRaw('items.id, items.name, warehouses.name as warehouse, sum(cart_item_inventory.quantity) as quantity')
                     ->leftJoin('items', 'items.id', '=', 'cart_items.item_id')
                     ->leftJoin('cart_item_inventory', 'cart_item_inventory.cart_item_id', '=', 'cart_items.id')
                     ->leftJoin('inventories', 'inventories.id', '=', 'cart_item_inventory.inventory_id')
                     ->leftJoin('warehouses', 'warehouses.id', '=', 'inventories.warehouse_id')
                     ->whereIn('cart_items.cart_id', $this->cartIds)
-                    ->groupBy('items.id', 'items.name', 'warehouses.name', 'cart_item_inventory.quantity')
+                    ->groupBy('items.id', 'items.name', 'warehouses.name')
                     ->get();
 
             $receipts = [];
