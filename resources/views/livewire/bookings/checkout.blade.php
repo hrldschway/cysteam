@@ -212,59 +212,63 @@
                     </tr>
                 </tbody>
             </table>
-            <div class="p-10">
-                <div class="row">
-                    <div class="col-md-6"></div>
-                    <div class="col-md-6">
-                        <div class="form-group row">
-                            <label class="col-4 font-weight-bolder text-right">Transaction Type:</label>
-                            <div class="col-7 text-right">
-                                <div class="justify-content-end radio-inline">
-                                    <label class="radio">
-                                    <input wire:model="transactionType" type="radio" name="transactionType"
-                                        value="{{ App\Enums\CartPaymentType::CASH }}">
-                                    <span></span>{{ App\Enums\CartPaymentType::CASH }}</label>
-                                    <label class="radio">
-                                    <input wire:model="transactionType" type="radio" name="transactionType" 
-                                        value="{{ App\Enums\CartPaymentType::CREDIT }}">
-                                    <span></span>{{ App\Enums\CartPaymentType::CREDIT }}</label>
+            @if(!$booking->cart)
+                <div class="p-10">
+                    <div class="row">
+                        <div class="col-md-6"></div>
+                        <div class="col-md-6">
+                            <div class="form-group row">
+                                <label class="col-4 font-weight-bolder text-right">Transaction Type:</label>
+                                <div class="col-7 text-right">
+                                    <div class="justify-content-end radio-inline">
+                                        <label class="radio">
+                                        <input wire:model="transactionType" type="radio" name="transactionType"
+                                            value="{{ App\Enums\CartPaymentType::CASH }}">
+                                        <span></span>{{ App\Enums\CartPaymentType::CASH }}</label>
+                                        <label class="radio">
+                                        <input wire:model="transactionType" type="radio" name="transactionType" 
+                                            value="{{ App\Enums\CartPaymentType::CREDIT }}">
+                                        <span></span>{{ App\Enums\CartPaymentType::CREDIT }}</label>
+                                    </div>
                                 </div>
                             </div>
+                            @if($transactionType == App\Enums\CartPaymentType::CASH)
+                                <div class="form-group row">
+                                    <label class="font-weight-bolder col-4 mt-2 text-right">Cash Amount:</label>
+                                    <div class="col-7">
+                                        <input wire:model.debounce.800ms="cash" 
+                                            name="cash" type="text" class="form-control text-right
+                                            @error('cash') is-invalid  @enderror" placeholder="Enter cash.">
+                                        @error('cash')
+                                            <span class="invalid-feedback d-block" role="alert">
+                                                <strong>{{ $message }}</strong>
+                                            </span>
+                                        @enderror
+                                    </div>
+                                </div>
+                                <div class="form-group row">
+                                    <label class="font-weight-bolder text-right border-0 col-4">
+                                        Change:
+                                    </label>
+                                    <span class="font-weight-bolder font-size-h4 text-right border-0 col-7">
+                                        @money($change ?? 0, 'PHP')
+                                    </span>
+                                </div>
+                            @endif
                         </div>
-                        @if($transactionType == App\Enums\CartPaymentType::CASH)
-                            <div class="form-group row">
-                                <label class="font-weight-bolder col-4 mt-2 text-right">Cash Amount:</label>
-                                <div class="col-7">
-                                    <input wire:model.debounce.800ms="cash" 
-                                        name="cash" type="text" class="form-control text-right
-                                        @error('cash') is-invalid  @enderror" placeholder="Enter cash.">
-                                    @error('cash')
-                                        <span class="invalid-feedback d-block" role="alert">
-                                            <strong>{{ $message }}</strong>
-                                        </span>
-                                    @enderror
-                                </div>
-                            </div>
-                            <div class="form-group row">
-                                <label class="font-weight-bolder text-right border-0 col-4">
-                                    Change:
-                                </label>
-                                <span class="font-weight-bolder font-size-h4 text-right border-0 col-7">
-                                    @money($change ?? 0, 'PHP')
-                                </span>
-                            </div>
-                        @endif
                     </div>
                 </div>
-            </div>
+            @endif
         </div>
     </div>
-    <div class="card-footer text-right">
-        <button wire:loading wire:target="checkout" class="btn btn-success font-weight-bolder px-8 mr-8">
-            <i class="spinner-border spinner-border-sm mr-2"></i> Processing
-        </button>
-        <button wire:loading.remove wire:target="checkout" wire:click="checkout" class="btn btn-success font-weight-bolder px-8 mr-8">
-            Check Out
-        </button>
-    </div>
+    @if(!$booking->cart)
+        <div class="card-footer text-right">
+            <button wire:loading wire:target="checkout" class="btn btn-success font-weight-bolder px-8 mr-8">
+                <i class="spinner-border spinner-border-sm mr-2"></i> Processing
+            </button>
+            <button wire:loading.remove wire:target="checkout" wire:click="checkout" class="btn btn-success font-weight-bolder px-8 mr-8">
+                Check Out
+            </button>
+        </div>
+    @endif
 </div>
