@@ -147,9 +147,11 @@
                                         </td>
 
                                         <td class="text-right">
-                                            <a href="{{ route('bookingItems.edit', [$booking->id, $bookingItem->id]) }}" class="btn btn-sm btn-clean btn-icon"> 
-                                                <i class="la la-edit"></i>
-                                            </a>
+                                            @if(!$bookingItem->cartItem)
+                                                <a href="{{ route('bookingItems.edit', [$booking->id, $bookingItem->id]) }}" class="btn btn-sm btn-clean btn-icon"> 
+                                                    <i class="la la-edit"></i>
+                                                </a>
+                                            @endif
                                         </td>
                                     </tr>
                                 @endforeach
