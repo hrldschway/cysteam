@@ -64,7 +64,7 @@
                                 </tr>
                                 <tr>
                                     <td style="width: 25%;">
-                                        <span class="text-muted">Total Payment</span>
+                                        <span class="text-muted">Estimated Total Payment</span>
                                     </td>
                                     <td>
                                         @money($booking->total_payment ?? 0, 'PHP')
