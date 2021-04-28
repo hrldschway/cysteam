@@ -45,12 +45,13 @@ class Booking extends Model
 
     public function getVatAmountAttribute()
     {
-        return $this->served_quantity_total_payment * 0.12;
+        return (($this->gross_amount - $this->item_discount_amount) / 1.12) * 0.12;
     }
 
     public function getVatableSalesAttribute()
     {
-        return $this->served_quantity_total_payment - $this->vat_amount;
+        return ($this->gross_amount - $this->item_discount_amount)
+            - $this->vat_amount;
     }
 
     public function getSalesDiscountAttribute()
