@@ -66,6 +66,10 @@ trait Cartable
             $cartItem->price = $bookingItem->price;
             $cartItem->discount = $bookingItem->total_discount;
             $cartItem->save();
+
+            foreach($bookingItem->served_quantity_sizes as $size) {
+                $cartItem->sizes()->attach($size, ['total' => $size->pivot_total]);
+            }
         }
 
         $booking->is_done = true;
