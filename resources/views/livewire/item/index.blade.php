@@ -57,6 +57,7 @@
                             class="table table-separate table-head-custom table-checkable dataTable no-footer dtr-inline">
                             <thead>
                                 <tr>
+                                    <th class="text-left">ID</th>
                                     <th>Name</th>
                                     <th>Item Code</th>
                                     <th>Category</th>
@@ -71,6 +72,13 @@
                             <tbody>
                                 @foreach($items as $item)
                                 <tr>
+                                    <td>
+                                        <div class="text-left">
+                                            <span class="text-dark-75 line-height-sm d-block pb-2">
+                                                {{ $item->id }}
+                                            </span>
+                                        </div>
+                                    </td>
                                     <td>
                                         <div class="d-flex align-items-center">
                                             @if((method_exists($item, 'thumbnails') && $item->thumbnails()->isNotEmpty()))
