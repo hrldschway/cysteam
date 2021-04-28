@@ -418,6 +418,12 @@
                             @endforeach
                         </tbody>
                     </table>
+
+                    @if(method_exists($purchaseOrderItems, 'links'))
+                    <div class="d-flex justify-content-center">
+                        {{ $purchaseOrderItems->links() }}
+                    </div>
+                    @endif
                 </div>
             </div>
         </div>
