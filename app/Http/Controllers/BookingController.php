@@ -29,7 +29,7 @@ class BookingController extends Controller
      */
     public function create()
     {
-        $customers = Customer::all('id', 'personnel_name', 'company');
+        $customers = Customer::all('id', 'personnel_name', 'extension_name', 'company');
 
         return view('booking.create', compact('customers'));
     }
