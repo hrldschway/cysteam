@@ -79,7 +79,7 @@
 
                                     <tr>
                                         <td style="width: 25%;">
-                                            <span class="text-muted"> Total Amount</span>
+                                            <span class="text-muted"> Gross Amount</span>
                                         </td>
                                         <td>
                                             @money($purchaseOrder->total_amount ?? 0, 'PHP')
@@ -262,7 +262,145 @@
         <div class="dataTables_wrapper dt-bootstrap4 no-footer">
             <div class="row">
                 <div class="col-md-12 table-responsive">
-                    <table
+
+                    <table class="table table-separate table-head-custom table-checkable dataTable no-footer dtr-inline">
+                        <thead>
+                            <tr>
+                                <th style="width: 30px">ID</th>
+                                <th>Item</th>
+                                <th>Qty</th>
+                                <th class="text-center">UOM</th>
+                                <th class="text-center">Gross Price</th>
+                                <th class="text-center" title="Discounted Rate" style="width:200px">Disc Rate</th>
+                                <th class="text-center" title="Discounted Price">Price/Disc Price</th>
+                                <th></th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach($purchaseOrderItems as $purchaseOrderItem)
+                                <tr>
+                                    <td>{{ $purchaseOrderItem->id }}</td>
+
+                                    <td>
+                                        <div class="d-flex align-items-center">
+                                            @if((method_exists($purchaseOrderItem->item, 'thumbnails') && $purchaseOrderItem->item->thumbnails()->isNotEmpty()))
+                                                <img src="{{ $purchaseOrderItem->item->thumbnails()->first()->thumbnail_url }}"
+                                                    class="img-thumbnail text-center" style="height: 50px">
+                                            @else
+                                                <div class="symbol symbol-50 symbol-light-success">
+                                                    <div class="symbol-label font-size-h5">
+                                                        {{ strToUpper(substr($purchaseOrderItem->item->name, 0, 3)) }}
+                                                    </div>
+                                                </div>
+                                            @endif
+
+                                            <div class="ml-3">
+                                                <span class="text-dark-75 line-height-sm d-block pb-2">
+                                                    <a href="{{ route('items.show', $purchaseOrderItem->item->id) }}">
+                                                        {{ $purchaseOrderItem->item->name }}
+                                                    </a>
+                                                </span>
+                                            </div>
+                                        </div>
+                                    </td>
+
+                                    <td class="text-center">
+                                        @foreach($purchaseOrderItem->sizes as $size)
+                                            <span class="text-dark-75 line-height-sm d-block pt-3 pb-3">
+                                                {{ $size->pivot->total }}
+                                            </span>
+                                        @endforeach
+
+                                        @if($purchaseOrderItem->piece_quantity)
+                                            <span class="text-dark-75 line-height-sm d-block pt-3 pb-3">
+                                                {{ $purchaseOrderItem->piece_quantity }}
+                                            </span>
+                                        @endif
+                                    </td>
+
+                                    <td>
+                                        @foreach($purchaseOrderItem->sizes as $size)
+                                            <a href="{{ route('sizes.show', $size->id) }}" class="line-height-sm d-block font-size-lg pt-3 pb-3">
+                                                {{ $size->unit_of_measurement }}
+                                            </a>
+                                        @endforeach
+
+                                        @if($purchaseOrderItem->piece_quantity)
+                                            <span class="text-dark-75 line-height-sm d-block pt-3 pb-3">
+                                                {{ App\Enums\UnitOfMeasurement::PIECE() }}
+                                            </span>
+                                        @endif
+                                    </td>
+
+                                    <td class="text-right">
+                                        {{ $purchaseOrderItem->price }}
+                                    </td>
+
+                                    <td class="text-right">
+                                        @php
+                                            $discountedPrice = $purchaseOrderItem->price;
+                                            if (isset($purchaseOrderItem->supplierItem->supplierItemDiscounts)) {
+                                                foreach ($purchaseOrderItem->supplierItem->supplierItemDiscounts as $supplierItemDiscount) {
+                                                    if ($supplierItemDiscount->is_percentage) {
+                                                        $discountedPrice = $discountedPrice - ($discountedPrice * ($supplierItemDiscount->discount / 100));
+                                                        echo "Less $supplierItemDiscount->discount%: $discountedPrice <br>";
+                                                    }else{
+                                                        $discountedPrice = $discountedPrice - $supplierItemDiscount->discount;
+                                                        echo "Less $supplierItemDiscount->discount: $discountedPrice <br>";
+                                                    }
+                                                }
+                                            }
+                                        @endphp
+                                    </td>
+
+                                    <td class="text-center">
+                                        @foreach($purchaseOrderItem->sizes as $size)
+                                            <span class="text-dark-75 line-height-sm d-block pt-3 pb-3">
+                                                @money($discountedPrice * $size->quantity ?? 0, 'PHP')
+                                            </span>
+                                        @endforeach
+
+                                        @if($purchaseOrderItem->piece_quantity)
+                                            <span class="text-dark-75 line-height-sm d-block pt-3 pb-3">
+                                                @money($discountedPrice * $purchaseOrderItem->piece_quantity , 'PHP')
+                                            </span>
+                                        @endif
+                                    </td>
+
+                                    <td class="text-right">
+                                        <div class="d-inline-flex">
+                                            @if($purchaseOrderItem->state != $purchaseOrderItemStates['COMPLETED'])
+                                            @if($purchaseOrderItem->state != $purchaseOrderItemStates['PENDING'])
+                                            <a href="{{ route('purchaseOrderItems.edit', [$purchaseOrder->id, $purchaseOrderItem->id]) }}"
+                                                class="btn btn-sm btn-clean btn-icon">
+                                                <i class="la la-edit"></i>
+                                            </a>
+    
+                                            <a class="btn btn-sm btn-clean"
+                                                href="{{ route('purchaseOrderItems.comment', [$purchaseOrder->id, $purchaseOrderItem->id]) }}">
+                                                <i class="la la-clock"></i>
+                                            </a>
+                                            @endif
+    
+                                            <form class="d-inline"
+                                                action="{{ route('purchaseOrderItems.completed', [$purchaseOrder->id, $purchaseOrderItem->id]) }}"
+                                                method="post">
+                                                @csrf
+                                                <button class="btn btn-sm btn-clean btn-icon" type="submit">
+                                                    <i class="la la-check"></i>
+                                                </button>
+                                            </form>
+                                            @endif
+                                        </div>
+                                    </td>
+                                </tr>
+                            @endforeach
+                        </tbody>
+                    </table>
+
+
+
+                    {{-- <table
                         class="table table-separate table-head-custom table-checkable dataTable no-footer dtr-inline text-center">
                         <thead>
                             <tr>
@@ -417,7 +555,10 @@
                             </tr>
                             @endforeach
                         </tbody>
-                    </table>
+                    </table> --}}
+
+
+
                 </div>
             </div>
         </div>
