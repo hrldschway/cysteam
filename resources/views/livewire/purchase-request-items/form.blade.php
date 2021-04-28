@@ -83,7 +83,7 @@
                     {{-- Supplier --}}
 
                     {{-- Discount Rate --}}
-                    @if($isDiscountRate)
+                    {{-- @if($isDiscountRate)
                         <div class="form-group row">
                             <label for="discount_rate" class="col-md-4 col-form-label text-md-right">Discount Rate:</label>
 
@@ -93,11 +93,11 @@
                                 </span>
                             </div>
                         </div>
-                    @endif
+                    @endif --}}
                     {{-- Discount Rate --}}
 
                     {{-- Discount --}}
-                    @if(!$isDiscountRate)
+                    {{-- @if(!$isDiscountRate)
                         <div class="form-group row">
                             <label for="discount" class="col-md-4 col-form-label text-md-right">Discount:</label>
 
@@ -107,11 +107,11 @@
                                 </span>
                             </div>
                         </div>
-                    @endif
+                    @endif --}}
                     {{-- Discount --}}
 
                     {{-- Discounted Price --}}
-                    <div class="form-group row">
+                    {{-- <div class="form-group row">
                         <label for="discounted_price" class="col-md-4 col-form-label text-right">
                             Discounted Price:
                         </label>
@@ -121,7 +121,7 @@
                                 @money($discountedPrice ?? 0, 'PHP')
                             </span>
                         </div>
-                    </div>
+                    </div> --}}
                     {{-- Discounted Price --}}
                     
                     {{-- Sizes --}}

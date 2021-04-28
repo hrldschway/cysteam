@@ -107,7 +107,7 @@
                                     {{-- Description --}}
                                     <tr>
                                         <td style="width: 25%;">
-                                            <span class="text-muted"> Total Amount</span>
+                                            <span class="text-muted"> Gross Amount</span>
                                         </td>
                                         <td>
                                             @money($purchaseRequest->total_amount ?? 0, 'PHP')
@@ -245,15 +245,14 @@
                         <table class="table table-separate table-head-custom table-checkable dataTable no-footer dtr-inline">
                             <thead>
                                 <tr>
-                                    <th style="width: 50px">ID</th>
+                                    <th style="width: 30px">ID</th>
                                     <th>Item</th>
                                     <th>Supplier</th>
-                                    <th>Quantity</th>
-                                    <th class="text-center">Unit Of Measurement</th>
-                                    <th class="text-center">Price</th>
-                                    <th class="text-center">Discount Rate</th>
-                                    <th class="text-center">Discounted Price</th>
-                                    <th class="text-center">Total</th>
+                                    <th>Qty</th>
+                                    <th class="text-center">UOM</th>
+                                    <th class="text-center">Gross Price</th>
+                                    <th class="text-center" title="Discounted Rate" style="width:200px">Disc Rate</th>
+                                    <th class="text-center" title="Discounted Price">Price/Disc Price</th>
                                     <th></th>
                                 </tr>
                             </thead>
@@ -261,6 +260,7 @@
                                 @foreach($purchaseRequestItems as $purchaseRequestItem)
                                     <tr>
                                         <td>{{ $purchaseRequestItem->id }}</td>
+
                                         <td>
                                             <div class="d-flex align-items-center">
                                                 @if((method_exists($purchaseRequestItem->item, 'thumbnails') && $purchaseRequestItem->item->thumbnails()->isNotEmpty()))
@@ -312,11 +312,11 @@
                                             @endif
                                         </td>
 
-                                        <td class="text-center">
+                                        <td>
                                             @foreach($purchaseRequestItem->sizes as $size)
-                                                <span class="text-dark-75 line-height-sm d-block pt-3 pb-3">
+                                                <a href="{{ route('sizes.show', $size->id) }}" class="line-height-sm d-block font-size-lg pt-3 pb-3">
                                                     {{ $size->unit_of_measurement }}
-                                                </span>
+                                                </a>
                                             @endforeach
 
                                             @if($purchaseRequestItem->piece_quantity)
@@ -327,55 +327,36 @@
                                         </td>
 
                                         <td class="text-right">
-                                            @foreach($purchaseRequestItem->sizes as $size)
-                                                <span class="text-dark-75 line-height-sm d-block pt-3 pb-3">
-                                                    @money($purchaseRequestItem->supplier_price 
-                                                        * $size->quantity ?? 0, 'PHP')
-                                                </span>
-                                            @endforeach
+                                            {{ $purchaseRequestItem->price }}
+                                        </td>
 
-                                            @if($purchaseRequestItem->piece_quantity)
-                                                <span class="text-dark-75 line-height-sm d-block pt-3 pb-3">
-                                                    @money($purchaseRequestItem->supplier_price, 'PHP')
-                                                </span>
-                                            @endif
+                                        <td class="text-right">
+                                            @php
+                                                $discountedPrice = $purchaseRequestItem->price;
+                                                if (isset($purchaseRequestItem->supplierItem->supplierItemDiscounts)) {
+                                                    foreach ($purchaseRequestItem->supplierItem->supplierItemDiscounts as $supplierItemDiscount) {
+                                                        if ($supplierItemDiscount->is_percentage) {
+                                                            $discountedPrice = $discountedPrice - ($discountedPrice * ($supplierItemDiscount->discount / 100));
+                                                            echo "Less $supplierItemDiscount->discount%: $discountedPrice <br>";
+                                                        }else{
+                                                            $discountedPrice = $discountedPrice - $supplierItemDiscount->discount;
+                                                            echo "Less $supplierItemDiscount->discount: $discountedPrice <br>";
+                                                        }
+                                                    }
+                                                }
+                                            @endphp
                                         </td>
 
                                         <td class="text-center">
-                                            <span class="text-dark-75 line-height-sm d-block pt-3 pb-3">
-                                                {{ $purchaseRequestItem->discount_rate }}%
-                                            </span>
-                                        </td>
-
-                                        <td class="text-right">
                                             @foreach($purchaseRequestItem->sizes as $size)
                                                 <span class="text-dark-75 line-height-sm d-block pt-3 pb-3">
-                                                    @money(($purchaseRequestItem->discounted_price 
-                                                        * $size->quantity) ?? 0, 'PHP')
+                                                    @money($discountedPrice * $size->quantity ?? 0, 'PHP')
                                                 </span>
                                             @endforeach
 
                                             @if($purchaseRequestItem->piece_quantity)
                                                 <span class="text-dark-75 line-height-sm d-block pt-3 pb-3">
-                                                    @money($purchaseRequestItem->discounted_price ?? 0, 'PHP')
-                                                </span>
-                                            @endif
-                                        </td>
-
-                                        <td class="text-right">
-                                            @foreach($purchaseRequestItem->sizes as $size)
-                                                <span class="text-dark-75 line-height-sm d-block pt-3 pb-3">
-                                                    @money($purchaseRequestItem->discounted_price 
-                                                        * ($size->pivot->total 
-                                                        * $size->quantity) ?? 0, 'PHP')
-                                                </span>
-                                            @endforeach
-
-                                            @if($purchaseRequestItem->piece_quantity)
-                                                <span class="text-dark-75 line-height-sm d-block pt-3 pb-3">
-                                                    @money($purchaseRequestItem->discounted_price 
-                                                        * ($purchaseRequestItem->piece_quantity)
-                                                        ?? 0, 'PHP')
+                                                    @money($discountedPrice * $purchaseRequestItem->piece_quantity , 'PHP')
                                                 </span>
                                             @endif
                                         </td>
