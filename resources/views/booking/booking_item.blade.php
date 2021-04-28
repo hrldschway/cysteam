@@ -73,11 +73,11 @@
                                             @foreach($bookingItem->sizes as $size)
                                                 <a href="{{ route('sizes.show', $size->id) }}" class="line-height-sm d-block pt-3 pb-3">
                                                     {{ $size->unit_of_measurement }}
-                                                </span>
+                                                </a>
                                             @endforeach
 
-                                            @if($bookingItem->quantity > $bookingItem->total_size_quantity)
-                                                <span class="text-dark-75 line-height-sm d-block pt-3 pb-3">
+                                            @if($bookingItem->quantity_by_piece)
+                                                <span class="line-height-sm d-block pt-3 pb-3">
                                                     {{ App\Enums\UnitOfMeasurement::PIECE() }}
                                                 </span>
                                             @endif
