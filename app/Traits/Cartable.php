@@ -143,7 +143,7 @@ trait Cartable
                     $totalCartCostOfSales += $totalCartItemCostOfSales;
                     $totalCartGrossProfit += $totalCartItemGrossProfit;
                 }
-                $cart->gross_profit = $totalCartGrossProfit - $cart->discount;
+                $cart->gross_profit = $totalCartGrossProfit;
                 $cart->cost_of_sales = $totalCartCostOfSales;
                 $cart->save();
             });
