@@ -95,12 +95,12 @@
             <div class="card-header flex-wrap">
                 <div class="card-title">
                     <h3 class="card-label">
-                        Item Discounts
+                        Purchase Discounts
                     </h3>
                 </div>
                 <div class="card-toolbar">
                     <!--begin::Button-->
-                    <a href="{{ route('supplierItemDiscounts.index', [$supplier->id, $supplierItem->id]) }}" class="btn btn-primary font-weight-bolder m-2">
+                    <a href="{{ route('supplierItemDiscounts.index', [$supplier->id, $supplierItem->id]) }}" class="btn btn-sm btn-primary font-weight-bolder">
                         Manage Discount
                     </a> 
                 </div>
@@ -113,24 +113,27 @@
                             <table class="table table-separate table-head-custom table-checkable dataTable no-footer dtr-inline text-left border-bottom">
                                 <thead>
                                     <th class="text-left">Discount</th>
-                                    <th class="text-center">Percentage</th>
                                     <th class="text-right">Description</th>
+                                    <th class="text-center">Percentage</th>
                                 </thead>
                                 <tbody>
                                     @foreach ( $supplierItem->supplierItemDiscounts as $supplierItemDiscount)
                                         <tr>
                                             <td class="text-left">
                                                 {{ $supplierItemDiscount->discount }}
-                                            </td>
-                                            <td class="text-center">
                                                 @if ($supplierItemDiscount->is_percentage == 1)
-                                                <i class="fa fa-check text-success"></i>
-                                                @else
-                                                <span class="text-danger" style="font-weight: 600; font-size: 1.7rem">x</span>
+                                                    %
                                                 @endif
                                             </td>
                                             <td class="text-right">
                                                 {{ $supplierItemDiscount->description }}
+                                            </td>
+                                            <td class="text-center">
+                                                @if ($supplierItemDiscount->is_percentage == 1)
+                                                    <i class="fa fa-check text-success"></i>
+                                                @else
+                                                    <span class="text-danger" style="font-weight: 600; font-size: 1.7rem">x</span>
+                                                @endif
                                             </td>
                                         </tr>
                                     @endforeach
