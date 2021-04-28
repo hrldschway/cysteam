@@ -131,12 +131,12 @@
             <div class="card-header flex-wrap">
                 <div class="card-title">
                     <h3 class="card-label">
-                        Sales Discounts
+                        Purchase Discounts
                     </h3>
                 </div>
                 <div class="card-toolbar">
                     <!--begin::Button-->
-                    <a href="{{ route('supplierDiscounts.index', $supplier->id) }}" class="btn btn-primary font-weight-bolder m-2">
+                    <a href="{{ route('supplierDiscounts.index', $supplier->id) }}" class="btn btn-sm btn-primary font-weight-bolder">
                         Manage Discount
                     </a> 
                 </div>
@@ -187,15 +187,6 @@
     </div>
 </div>
 
-{{-- Supplier Items Items Table --}}
-<x-items-table 
-    :items="$supplierItems" 
-    :modelName="'SupplierItem'" 
-    :columns="['item:name', 'price', 'discount_rate', 'remarks']" 
-    :header="['routeParameters' => [$supplier->id]]"
-    :actionLinks="['edit', 'destroy']"
-    :actionLinkParameters="[$supplier->id]"
-/>
-{{-- Supplier Items Items Table --}}
+@livewire('supplier-items.index', ['supplierId' => $supplier->id])
 
 @endsection

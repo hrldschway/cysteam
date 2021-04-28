@@ -61,10 +61,10 @@ trait ComputeSaleTrait {
                 $cartItem->save();
             }
 
-            $vatAmount = $totalSales * 0.12;
+            $vatAmount = ($totalSales/1.12) * 0.12;
             $totalSales += $cart->delivery_charge;
             $vatableSales = $totalSales - $vatAmount;
-            $netAmount = $vatableSales - $totalCartDiscount ?? 0;
+            $netAmount = $totalSales - $totalCartDiscount ?? 0; // Todo: to remove
             
             $cart->payment_type = ($request->payment_type) ? $request->payment_type : $cart->payment_type;
 
@@ -80,11 +80,11 @@ trait ComputeSaleTrait {
             $cart->vatable_sales = $vatableSales;
             $cart->vat_amount = $vatAmount;
             $cart->total_sales = $totalSales - $cart->discount;
-            $cart->gross_profit = $grossProfit - $cart->discount;
+            $cart->gross_profit = $grossProfit;
             $cart->gross_amount = $grossAmount;
             $cart->cost_of_sales = $costOfSales;
-            $cart->net_amount = $netAmount;
-            $cart->customer_id = $cart->customer_id ?? 1; // Default id if no customer attached to cart
+            $cart->net_amount = $netAmount;  // Todo: to remove
+            $cart->customer_id = $cart->customer_id ?? 1; // Todo: make it nullable
             $cart->created_at = Carbon::now();
             $cart->save();
 
