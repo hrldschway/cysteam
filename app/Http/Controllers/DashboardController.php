@@ -76,11 +76,12 @@ class DashboardController extends Controller
                     ->take(5)->get();
 
         $topSellingItems = $items;
+        $grossAmount = $cart->sum('gross_amount');
         $totalSales = $cart->sum('total_sales');
         $costOfSales = $cart->sum('cost_of_sales');
         $grossProfit = $totalSales - $costOfSales; //$cart->sum('gross_profit');
         $vatableSales = $cart->sum('vatable_sales');
-        $discount = $cart->sum('discount');
+        $discount = $cart->sum('discount') + $cart->sum('total_item_discount');
         $netSales = $vatableSales - $discount ?? 0;
         $vatAmount = $cart->sum('vat_amount');
         $cash = $cart->where('payment_type', CartPaymentType::CASH);
@@ -104,6 +105,6 @@ class DashboardController extends Controller
 
         $cartItems = CartItem::whereHas('cart')->filterByDate($filter)->get();
 
-        return view('dashboard.dashboard', compact('topSellingItems', 'totalSales', 'costOfSales', 'grossProfit', 'expenses', 'vatableSales', 'discount', 'netSales', 'vatAmount', 'filter', 'cash', 'credit', 'lots', 'cartItems', 'newCustomers', 'purchaseRequests', 'purchaseOrders', 'expiredProducts', 'availableProducts', 'receivables', 'productsReturned', 'refunds', 'deliveries'));
+        return view('dashboard.dashboard', compact('topSellingItems', 'grossAmount', 'totalSales', 'costOfSales', 'grossProfit', 'expenses', 'vatableSales', 'discount', 'netSales', 'vatAmount', 'filter', 'cash', 'credit', 'lots', 'cartItems', 'newCustomers', 'purchaseRequests', 'purchaseOrders', 'expiredProducts', 'availableProducts', 'receivables', 'productsReturned', 'refunds', 'deliveries'));
     }
 }

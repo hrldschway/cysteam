@@ -16,7 +16,7 @@ class SupplierDiscountController extends Controller
      */
     public function index(Supplier $supplier, SupplierDiscount $supplierDiscount)
     {
-        $supplierDiscounts = SupplierDiscount::latest()->paginate(5);
+        $supplierDiscounts = SupplierDiscount::latest()->paginate(15);
 
         return view('supplier_discount.index', compact('supplier', 'supplierDiscounts'));
     }

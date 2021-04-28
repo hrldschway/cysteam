@@ -61,4 +61,14 @@ class SupplierItem extends Model
     {
         return $this->belongsTo(Item::class);
     }
+
+        /**
+     * Get the item that owns the supplier item.
+     *
+     * @return void
+     */
+    public function supplierItemDiscounts()
+    {
+        return $this->hasMany(SupplierItemDiscount::class);
+    }
 }
