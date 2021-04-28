@@ -161,7 +161,7 @@
 
                         @if($cartItem->quantity > $cartItem->total_size_quantity ?? 0)
                             @php
-                                $totalItemAmount = ($cartItem->price * 1.12) * ($cartItem->quantity - $cartItem->total_size_quantity);
+                                $totalItemAmount = round($cartItem->price * 1.12, 2) * ($cartItem->quantity - $cartItem->total_size_quantity);
                                 $itemDiscount = ($cartItem->discount / ($cartItem->item->price * $cartItem->quantity)) * 100;
                                 $totalDiscount += $itemDiscount;
                             @endphp
