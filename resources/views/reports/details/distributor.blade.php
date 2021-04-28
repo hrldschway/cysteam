@@ -154,7 +154,7 @@
                                     {{ $itemDiscount }}%
                                 </td>
                                 <td class="text-right text-xl py-0">
-                                    @money($totalItemAmount?? 0, 'PHP')
+                                    @money($totalItemAmount ?? 0, 'PHP')
                                 </td>
                             </tr>
                         @endforeach
