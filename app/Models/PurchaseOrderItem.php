@@ -25,6 +25,7 @@ class PurchaseOrderItem extends Model
         'discount',
         'discounted_price',
         'state',
+        'supplier_item_id'
     ];
 
     /**
@@ -135,5 +136,10 @@ class PurchaseOrderItem extends Model
     public function sizes()
     {
         return $this->belongsToMany(Size::class)->withPivot('total')->withTimestamps();
+    }
+
+    public function supplierItem()
+    {
+        return $this->belongsTo(SupplierItem::class);
     }
 }

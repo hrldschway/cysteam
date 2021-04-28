@@ -40,6 +40,8 @@ class Form extends Component
 
     public $selectedSizes = [];
 
+    public $selectedSupplierItemId;
+
     public function rules()
     {
         return [
@@ -94,27 +96,26 @@ class Form extends Component
 
     public function updatedSelectedItem($value) 
     {
-        $supplierItem = SupplierItem::whereItemId($value)
-            ->orderBy('price')->first();
+        $supplierItem = SupplierItem::whereItemId($value)->orderBy('price')->first();
         $this->selectedSupplier = $supplierItem->supplier_id;
         $this->supplierItemPrice = $supplierItem->price;
         $this->isDiscountRate = $supplierItem->is_discount_rate;
         $this->getDiscountRate();
-        $this->supplierItems = SupplierItem::whereItemId($value)
-            ->orderBy('price')->get();
+        $this->supplierItems = SupplierItem::whereItemId($value)->orderBy('price')->get();
         $this->calculateDiscountedPrice();
         $this->sizes = $supplierItem->item->sizes()->orderBy('name')->get();
+        $this->selectedSupplierItemId = $supplierItem->id;
     }
 
     public function updatedSelectedSupplier($value)
     {
-        $supplierItem = SupplierItem::whereItemId($this->selectedItem)
-            ->whereSupplierId($this->selectedSupplier)->first();
+        $supplierItem = SupplierItem::whereItemId($this->selectedItem)->whereSupplierId($this->selectedSupplier)->first();
         $this->isDiscountRate = $supplierItem->is_discount_rate;
         $this->supplierItemPrice = $supplierItem->price;
         $this->getDiscountRate();
         $this->calculateDiscountedPrice();
         $this->sizes = $supplierItem->item->sizes()->orderBy('name')->get();
+        $this->selectedSupplierItemId = $supplierItem->id;
     }
 
     public function updatedQuantityByPiece()
@@ -201,9 +202,10 @@ class Form extends Component
         if(!$purchaseRequestItem) {
             $purchaseRequestItem = new PurchaseRequestItem();
         }
-
+        
         $purchaseRequestItem->item_id             = $this->selectedItem;
         $purchaseRequestItem->supplier_id         = $this->selectedSupplier;
+        $purchaseRequestItem->supplier_item_id    = $this->selectedSupplierItemId;
         $purchaseRequestItem->purchase_request_id = $this->purchaseRequestId;
         $purchaseRequestItem->price               = $this->supplierItemPrice;
         $purchaseRequestItem->discount_rate       = $this->discountRate;
@@ -246,7 +248,10 @@ class Form extends Component
             $this->selectedItem = object_get($purchaseRequestItem, 'item_id', 0);
             $this->selectedSupplier = object_get($purchaseRequestItem, 'supplier_id', 0);
             $this->totalQuantity = $purchaseRequestItem->quantity;
+            $this->selectedSupplierItemId = $purchaseRequestItem->supplier_item_id;
+
             $supplierItem = SupplierItem::where('supplier_id', $this->selectedSupplier)->first();
+            
             $this->supplierItemPrice = object_get($supplierItem, 'price', 0);
             $this->sizes = $supplierItem->item->sizes()->orderBy('name')->get();
             $this->isDiscountRate = $supplierItem->is_discount_rate;

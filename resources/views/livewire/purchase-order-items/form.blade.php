@@ -42,62 +42,7 @@
                     </div>
                     {{-- Price --}}
 
-                    <div class="form-group row">
-                        <label for="discountRate" class="col-md-4 col-form-label text-md-right">Discount Rate:</label>
-                        <div class="col-md-6">
-                            <input wire:model="discountRate" type="text" id="discountRate" class="form-control text-right 
-                                @error('discountRate') is-invalid @enderror" name="discountRate" placeholder="Discount Rate">
-
-                            @error('discountRate')
-                                <span class="invalid-feedback" role="alert">
-                                    <strong>{{ $message }}</strong>
-                                </span>
-                            @enderror
-                        </div>
-                    </div>
-
-                    <div class="form-group row">
-                        <label for="discount" class="col-md-4 col-form-label text-md-right">Discount:</label>
-                        <div class="col-md-6">
-                            <div class="input-group">
-                                <div class="input-group-prepend">
-                                    <span class="input-group-text">₱</span>
-                                </div>
-
-                                <input wire:model="discount" type="text" id="discount" class="form-control text-right 
-                                    @error('discount') is-invalid @enderror" name="discount" placeholder="Discount">
-
-                                @error('discount')
-                                    <span class="invalid-feedback" role="alert">
-                                        <strong>{{ $message }}</strong>
-                                    </span>
-                                @enderror
-                            </div>
-                        </div>
-                    </div>
-
-                    {{-- Discounted Price --}}
-                    <div class="form-group row">
-                        <label for="discountedPrice" class="col-md-4 col-form-label text-md-right">Discounted Price:</label>
-                        
-                        <div class="col-md-6">
-                            <div class="input-group">
-                                <div class="input-group-prepend">
-                                    <span class="input-group-text">₱</span>
-                                </div>
-                                
-                                <input wire:model="discountedPrice" type="text" id="discountedPrice" 
-                                    class="form-control text-right  @error('discountedPrice') is-invalid @enderror" name="discountedPrice" placeholder="Discount Price" readonly>
-
-                                @error('discountedPrice')
-                                    <span class="invalid-feedback" role="alert">
-                                        <strong>{{ $message }}</strong>
-                                    </span>
-                                @enderror
-                            </div>
-                        </div>
-                    </div>
-                    {{-- Discounted Price --}}
+ 
                     
                     {{-- Sizes --}}
                     <div class="form-group row">
