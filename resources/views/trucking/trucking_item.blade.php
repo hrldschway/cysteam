@@ -23,6 +23,19 @@
         </div>
     </div>
     <div class="card-body">
+        <div class="w-100">
+            <form action="" method="GET">
+                <div class="form-group">
+                    <div class="input-group">
+                        <input wire:model="search" type="text" class="form-control" name="search"
+                        value="{{ request()->get('searchTruckingItems') }}" placeholder="Search for..." />
+                        <div class="input-group-append">
+                            <button class="btn btn-secondary" type="submit">Search</button>
+                        </div>
+                    </div>
+                </div>
+            </form>
+        </div>
         <div class="dataTables_wrapper dt-bootstrap4 no-footer">
             <div class="row">
                 <div class="col-md-12">

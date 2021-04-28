@@ -22,6 +22,7 @@ class Trucking extends Model
         'potential_profit',
         'purchase_price'
     ];
+    
     public function scopeSearchTruckings($query, $searchQuery = '')
     {
         return $query->where('name', 'LIKE', '%' . $searchQuery . '%');
@@ -68,9 +69,12 @@ class Trucking extends Model
         return $this->hasMany(Cart::class);
     }
 
-    public function truckingItems()
+    public function truckingItems($searchQuery = '')
     {
-        return $this->hasMany(TruckingItem::class);
+        return $this->hasMany(TruckingItem::class)
+                    ->whereHas('item', function ($query) use ($searchQuery) {
+                        $query->where('name', 'LIKE', '%' . $searchQuery . '%');
+                    });
     }
 
     public function batchDeliveries()
