@@ -47,10 +47,8 @@ class Trucking extends Model
     public function getValueOfItemsAttribute()
     {
         $valueOfItems = 0;
-        foreach ($this->truckingItems as $truckingItem){
-            $value = $truckingItem->price * $truckingItem->quantity;
-
-            $valueOfItems += $value;
+        foreach ($this->truckingItems as $truckingItem) {
+            $valueOfItems += round($truckingItem->price * 1.12, 2);
         }
         return $valueOfItems;
     }
