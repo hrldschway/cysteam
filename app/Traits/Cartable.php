@@ -44,6 +44,7 @@ trait Cartable
         $cart->cash = $cash;
         $cart->change = $transactionType == CartPaymentType::CASH 
             ? $cash - $booking->sales_discount_price : null;
+        $cart->total_item_discount = $booking->item_discount_amount;
         $cart->discount = $booking->sales_discount_amount;
         $cart->gross_amount = $booking->gross_amount;
         $cart->vatable_sales = $booking->vatable_sales;
@@ -51,8 +52,6 @@ trait Cartable
         $cart->total_sales = $booking->sales_discount_price;
         $cart->state = CartState::COMPLETED();
         $cart->reference_number = $this->generateReferenceNumber($booking);
-        $cart->net_amount = $booking->gross_amount - ($booking->item_discount_amount 
-            + $booking->sales_discount_amount);
         $cart->is_paid = ($transactionType == CartPaymentType::CASH) ? true : false;
         $cart->save();
         
@@ -64,9 +63,8 @@ trait Cartable
             $cartItem->item_id = $bookingItem->item_id;
             $cartItem->booking_item_id = $bookingItem->id;
             $cartItem->quantity = $bookingItem->served_quantity;
-            $cartItem->price = env('ITEM_DISCOUNT') 
-                ? $bookingItem->price_with_tax : $bookingItem->price;
-            $cartItem->discount = $bookingItem->discount_rate_amount;
+            $cartItem->price = $bookingItem->price;
+            $cartItem->discount = $bookingItem->total_discount;
             $cartItem->save();
         }
 
@@ -131,7 +129,7 @@ trait Cartable
                         $totalCartItemInventoryCount += $inventory->pivot->quantity;
                     }
 
-                    $totalCartItemGrossProfit += $cartItem->bookingItem->gross_amount - $totalCartItemCostOfSales;
+                    $totalCartItemGrossProfit += $cartItem->bookingItem->served_quantity_total_price - $totalCartItemCostOfSales;
                     $totalCartItemCost = $totalCartItemCostOfSales / $totalCartItemInventoryCount;
                     $cartItem->gross_profit = $totalCartItemGrossProfit;
                     $cartItem->cost_of_sales = $totalCartItemCostOfSales;
@@ -141,7 +139,7 @@ trait Cartable
                     $totalCartCostOfSales += $totalCartItemCostOfSales;
                     $totalCartGrossProfit += $totalCartItemGrossProfit;
                 }
-                $cart->gross_profit = $totalCartGrossProfit - ($cart->discount + $cart->booking->item_discount_amount);
+                $cart->gross_profit = $totalCartGrossProfit - $cart->discount;
                 $cart->cost_of_sales = $totalCartCostOfSales;
                 $cart->save();
             });
