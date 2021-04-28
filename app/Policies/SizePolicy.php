@@ -6,7 +6,7 @@ use App\Models\Size;
 use App\Models\User;
 use Illuminate\Auth\Access\HandlesAuthorization;
 
-class PricingPolicy
+class SizePolicy
 {
     use HandlesAuthorization;
 
