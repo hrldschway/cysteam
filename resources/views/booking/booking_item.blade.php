@@ -71,7 +71,7 @@
 
                                         <td class="text-center">
                                             @foreach($bookingItem->sizes as $size)
-                                                <span class="text-dark-75 line-height-sm d-block pt-3 pb-3">
+                                                <a href="{{ route('sizes.show', $size->id) }}" class="line-height-sm d-block pt-3 pb-3">
                                                     {{ $size->unit_of_measurement }}
                                                 </span>
                                             @endforeach
