@@ -57,8 +57,9 @@
                                         <div class="ml-3">
                                             <a href="{{ route('items.show', $bookingItem->item->id) }}"
                                                 class="line-height-sm d-block pb-2">
-                                                {{ $bookingItem->item->name }} (Item #{{ $bookingItem->item->id }})
+                                                {{ $bookingItem->item->name }}
                                             </a>
+                                            <span class="text-muted font-weight-bold"> #{{ $bookingItem->id }} </span>
                                         </div>
                                     </div>
                                 </td>

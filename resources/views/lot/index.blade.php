@@ -70,6 +70,9 @@
                                             <span class="text-dark-75 line-height-sm d-block pb-2">
                                                 {{ $lot->lot_number }}
                                             </span>
+                                            <span class="text-muted font-weight-bold">
+                                                #{{ $lot->id }}
+                                            </span>
                                         </div>
                                     </div>
                                 </td>

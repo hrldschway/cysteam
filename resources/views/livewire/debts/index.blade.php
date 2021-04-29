@@ -65,7 +65,6 @@
                                             <a href="{{ route('customers.show', $debt->customer->id) }}">
                                             {{ $debt->customer->company }} ({{ $debt->customer->personnel_name }})
                                             </a>
-                                            {{-- {{ dd($debt->customer->id) }} --}}
                                         </div>
                                     </div>
                                 </td>
