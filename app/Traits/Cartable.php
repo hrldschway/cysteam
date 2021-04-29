@@ -39,6 +39,7 @@ trait Cartable
         !$cart && $cart = new Cart();
         $cart->user_id = auth()->user()->id;
         $cart->customer_id = $booking->customer_id;
+        $cart->trucking_id = $booking->trucking_id;
         $cart->booking_id = $booking->id;
         $cart->payment_type = $transactionType;
         $cart->cash = $cash;
