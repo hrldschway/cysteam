@@ -35,7 +35,18 @@ class BookingItemController extends Controller
         if($booking->cart) {
             return redirect()->back()->withStatus('The booking has been finished. You can view the receipt instead.');
         }
-        
+
         return view('booking_item.edit', compact('booking', 'bookingItem'));
+    }
+
+    public function destroy(Booking $booking, BookingItem $bookingItem)
+    {
+        if($booking->cart) {
+            return redirect()->back()->withStatus('The booking has been finished. You can view the receipt instead.');
+        }
+        
+        $bookingItem->delete();
+
+        return redirect()->route('bookings.show', $booking->id)->withStatus('The booking item was deleted.');
     }
 }
