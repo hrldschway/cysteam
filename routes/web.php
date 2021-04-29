@@ -252,7 +252,6 @@ Route::group(['middleware' => ['auth']], function () {
         Route::get('inventories/create', [InventoryController::class, 'create'])->middleware('can:create,' . Inventory::class)->name('create');
         Route::get('inventories/export', [InventoryController::class, 'export'])->middleware('can:viewAny,' . Inventory::class)->name('export');
         Route::get('inventories/import', [InventoryController::class, 'importForm'])->middleware('can:viewAny,' . Inventory::class)->name('importForm');
-        Route::get('inventories/edit/{inventory}', [InventoryController::class, 'edit'])->middleware('can:update,inventory')->name('edit');
         Route::get('inventories/item/{item}', [InventoryController::class, 'item'])->middleware('can:viewAny,' . Inventory::class)->name('item');
         Route::get('inventories/{inventory}', [InventoryController::class, 'show'])->middleware('can:view,inventory')->name('show');
         Route::get('inventories/{inventory}/lot/attach', [InventoryController::class, 'attachLotForm'])->middleware('can:update,inventory')->name('attachLotForm');
@@ -265,9 +264,6 @@ Route::group(['middleware' => ['auth']], function () {
         Route::post('inventories/{inventory}/shelve', [InventoryController::class, 'attachShelveStore'])->middleware('can:update,inventory')->name('attachShelveStore');
         Route::post('inventories/{inventory}/waybill', [InventoryController::class, 'attachWaybillStore'])->middleware('can:update,inventory')->name('attachWaybillStore');
 
-        Route::put('inventories/{inventory}', [InventoryController::class, 'update'])->middleware('can:update,inventory')->name('update');
-
-        Route::delete('inventories/{inventory}', [InventoryController::class, 'destroy'])->middleware('can:forceDelete,inventory')->name('destroy');
         Route::delete('inventories/{inventory}/lot/{lot}/detach', [InventoryController::class, 'detachLot'])->middleware('can:update,inventory')->name('detachLot');
         Route::delete('inventories/{inventory}/shelve/{shelve}/detach', [InventoryController::class, 'detachShelve'])->middleware('can:update,inventory')->name('detachShelve');
         Route::delete('inventories/{inventory}/waybill/{waybill}/detach', [InventoryController::class, 'detachWaybill'])->middleware('can:update,inventory')->name('detachWaybill');

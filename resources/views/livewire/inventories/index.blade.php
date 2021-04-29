@@ -18,11 +18,12 @@
                 <a class="btn btn-primary font-weight-bolder mr-2" href="{{ route('inventories.importForm') }}">
                     <i class="icon-xl la la-upload"></i> Import
                 </a>
-            @endif
+            
 
             <a class="btn btn-primary font-weight-bolder" href="{{ route('inventories.create') }}">
                 <i class="icon-xl la la-plus"></i> Create Inventory
             </a>
+            @endif
         </div>
     </div>
     <div class="card-header flex-wrap">

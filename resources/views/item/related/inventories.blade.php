@@ -4,9 +4,11 @@
             <h3 class="card-label">Inventories</h3>
         </div>
         <div class="card-toolbar">
-            <a href="{{ route('inventories.create', ['from' => url()->current(), 'itemId' => $item->id]) }}" class="btn btn-primary font-weight-bolder">
-                <i class="icon-xl la la-plus" text-success mr-5></i> Add Inventory
-            </a>
+            @if(auth()->user()->isSuperAdmin())
+                <a href="{{ route('inventories.create', ['from' => url()->current(), 'itemId' => $item->id]) }}" class="btn btn-primary font-weight-bolder">
+                    <i class="icon-xl la la-plus" text-success mr-5></i> Add Inventory
+                </a>
+            @endif
         </div>
     </div>
 
@@ -149,17 +151,6 @@
                                                     class="btn btn-sm btn-clean btn-icon">
                                                     <i class="la la-eye"></i>
                                                 </a>
-                                                <a href="{{ route('inventories.edit', $inventory->id) }}"
-                                                    class="btn btn-sm btn-clean btn-icon">
-                                                    <i class="la la-edit"></i>
-                                                </a>
-                                                <form class="d-inline" action="{{ route('inventories.destroy', $inventory->id) }}" method="post">
-                                                    @csrf
-                                                    @method('DELETE')
-                                                    <button class="btn btn-sm btn-clean btn-icon" type="submit">
-                                                        <i class="la la-trash"></i>
-                                                    </button>
-                                                </form>
                                             </div>
                                         </td>
                                     </tr>

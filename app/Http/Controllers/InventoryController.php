@@ -118,65 +118,6 @@ class InventoryController extends Controller
     }
 
     /**
-     * Show the form for editing the specified inventory.
-     *
-     * @param  \App\Models\Inventory $inventory
-     * @return \Illuminate\Http\Response
-     */
-    public function edit(Inventory $inventory)
-    {
-        $items = Item::whereHas('brand')->get();
-
-        $inventoryStates = InventoryState::getValues();
-
-        $tradeTypes = TradeType::getValues();
-
-        $warehouses = Warehouse::select('id', 'name')->orderBy('name')->get();
-
-        $waybills = Waybill::all('id', 'transaction_number', 'consignee');
-
-        $lot = $inventory->lots->first();
-
-        return view('inventory.edit', compact('inventory', 'items', 'inventoryStates', 'tradeTypes', 'warehouses', 'waybills', 'lot'));
-    }
-
-    /**
-     * Update the specified resource in storage.
-     *
-     * @param  \App\Http\Requests\InventoryRequest $request
-     * @param  \App\Models\Inventory $inventory
-     * @return \Illuminate\Http\Response
-     */
-    public function update(InventoryRequest $request, Inventory $inventory)
-    {
-        $inventory->fill($request->validated());
-
-        $inventory->user()->associate($request->user())->save();
-
-        if ($request->lot_number && $request->lot_expiration_date) {
-            $lot = $inventory->lots->first();
-            $lot->lot_number = $request->lot_number;
-            $lot->expiration_date = $request->lot_expiration_date;
-            $lot->save();
-        }
-
-        return redirect()->route('inventories.show', compact('inventory'))->withStatus('Inventory was updated!');
-    }
-
-    /**
-     * Remove the specified resource from storage.
-     *
-     * @param  \App\Models\Inventory  $inventory
-     * @return \Illuminate\Http\Response
-     */
-    public function destroy(Inventory $inventory)
-    {
-        $inventory->delete();
-
-        return redirect()->route('inventories.index')->withStatus('Inventory was deleted!');
-    }
-
-    /**
      * Show the form for attaching a waybill.
      *
      * @param  \App\Models\Inventory $inventory
