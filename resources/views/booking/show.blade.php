@@ -72,6 +72,24 @@
 
                                 <tr>
                                     <td style="width: 25%;">
+                                        <span class="text-muted">Sales Discount Amount</span>
+                                    </td>
+                                    <td>
+                                        @money($booking->sales_discount_amount ?? 0, 'PHP')
+                                    </td>
+                                </tr>
+
+                                <tr>
+                                    <td style="width: 25%;">
+                                        <span class="text-muted">Total Item Discount Amount</span>
+                                    </td>
+                                    <td>
+                                        @money($booking->item_discount_amount ?? 0, 'PHP')
+                                    </td>
+                                </tr>
+
+                                <tr>
+                                    <td style="width: 25%;">
                                         <span class="text-muted">Estimated Total Payment</span>
                                     </td>
                                     <td>
