@@ -16,13 +16,11 @@
                         <tr>
                             <th style="width: 30%">Item</th>
                             <th class="text-center">Quantity</th>
-                            <th class="text-center">Unit of Measurement</th>
-                            <th class="text-center">Unit Price</th>
+                            <th class="text-center">UOM</th>
+                            <th class="text-center">Price</th>
                             <th class="text-center">Total Price</th>
-                            @if(env('ITEM_DISCOUNT'))
-                                <th class="text-center">Discount Rate</th>
-                                <th class="text-center">Discounted Price</th>
-                            @endif
+                            <th class="text-center">Disc Rate</th>
+                            <th class="text-center">Disc Price</th>
                             <th class="text-right" style="width: 5%"></th>
                         </tr>
                     </thead>
@@ -93,35 +91,33 @@
                                     @endif
                                 </td>
 
-                                @if(env('ITEM_DISCOUNT'))
-                                    <td class="text-center align-middle">
-                                        @foreach($bookingItem->served_quantity_sizes as $servedQuantitySize)
-                                            <span class="form-control border-0 font-weight-bolder">
-                                                {{ $bookingItem->discount_rate }}%
-                                            </span>
-                                        @endforeach
-                                        @if($bookingItem->served_quantity_piece)
-                                            <span class="form-control border-0 font-weight-bolder">
-                                                {{ $bookingItem->discount_rate }}%
-                                            </span>
-                                        @endif
-                                    </td>
-                                    
-                                    <td class="text-center align-middle">
-                                        @foreach($bookingItem->served_quantity_sizes as $servedQuantitySize)
-                                            <span class="form-control border-0 font-weight-bolder">
-                                                @money($bookingItem->price_with_discount_rate
-                                                    * $servedQuantitySize->total_quantity ?? 0, 'PHP')
-                                            </span>
-                                        @endforeach
-                                        @if($bookingItem->served_quantity_piece)
-                                            <span class="form-control border-0 font-weight-bolder">
-                                                @money($bookingItem->price_with_discount_rate
-                                                    * $bookingItem->served_quantity_piece ?? 0, 'PHP')
-                                            </span>
-                                        @endif
-                                    </td>
-                                @endif
+                                <td class="text-center align-middle">
+                                    @foreach($bookingItem->served_quantity_sizes as $servedQuantitySize)
+                                        <span class="form-control border-0 font-weight-bolder">
+                                            {{ $bookingItem->discount_rate }}%
+                                        </span>
+                                    @endforeach
+                                    @if($bookingItem->served_quantity_piece)
+                                        <span class="form-control border-0 font-weight-bolder">
+                                            {{ $bookingItem->discount_rate }}%
+                                        </span>
+                                    @endif
+                                </td>
+                                
+                                <td class="text-center align-middle">
+                                    @foreach($bookingItem->served_quantity_sizes as $servedQuantitySize)
+                                        <span class="form-control border-0 font-weight-bolder">
+                                            @money($bookingItem->price_with_discount_rate
+                                                * $servedQuantitySize->total_quantity ?? 0, 'PHP')
+                                        </span>
+                                    @endforeach
+                                    @if($bookingItem->served_quantity_piece)
+                                        <span class="form-control border-0 font-weight-bolder">
+                                            @money($bookingItem->price_with_discount_rate
+                                                * $bookingItem->served_quantity_piece ?? 0, 'PHP')
+                                        </span>
+                                    @endif
+                                </td>
                                 <td class="text-right" style="width: 5%"></td>
                             </tr>
                         @endforeach
