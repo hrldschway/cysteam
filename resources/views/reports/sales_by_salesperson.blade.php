@@ -142,6 +142,7 @@
                                 <th>Gross Profit</th>
                                 <th>Vatable Sales</th>
                                 <th>VAT Amount</th>
+                                <th></th>
                             </tr>
                         </thead>
 
@@ -156,6 +157,11 @@
                                 <td>@money($user->salesperson_gross_profit ?? 0, 'PHP')</td>
                                 <td>@money($user->salesperson_vatable_sales ?? 0, 'PHP')</td>
                                 <td>@money($user->salesperson_vat_amount ?? 0, 'PHP')</td>
+                                <td>
+                                    <a href="{{ route('reports.salesBySalespersonDetails', [$user->id, $cart->id]) }}" class="btn btn-sm btn-clean btn-icon">
+                                        <i class="la la-eye"></i>
+                                    </a>
+                                </td>
                             </tr>
                             @endforeach
                         </tbody>
