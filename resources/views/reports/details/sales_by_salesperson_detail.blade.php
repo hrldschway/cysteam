@@ -128,9 +128,9 @@
                                 <tr>
                                     <th>Receipt no.</th>
                                     <th>SR/DR No.</th>
+                                    <td>Customer</td>
                                     <th>Date</th>
                                     <th>Total Sales</th>
-                                    <th>Payment Type</th>
                                 </tr>
                             </thead>
 
@@ -149,9 +149,13 @@
                                                 No DR/SR No. attached
                                             @endif
                                         </td>
+                                        <td>
+                                            @if($cart->customer)
+                                            <a href="{{ route('customers.show', $cart->customer->id) }}">{{ $cart->customer ? $cart->customer->company : "" }}</a>
+                                            @endif
+                                        </td>
                                         <td>{{ $cart->created_at }}</td>
                                         <td>@money($cart->total_sales ?? 0, 'PHP')</td>
-                                        <td>{{ $cart->payment_type }}</td>
                                         <td nowrap="">
                                             <a href="{{ route('reports.receiptDetail', $cart->id) }}" class="btn btn-sm btn-clean btn-icon" title="View details">
                                                 <i class="la la-eye"></i>

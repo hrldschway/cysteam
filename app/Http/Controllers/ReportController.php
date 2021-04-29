@@ -518,7 +518,14 @@ class ReportController extends Controller
 
         $carts = Cart::whereHas('user', function ($query) use ($user) {
                         $query->where('salesman_id', $user->id);
-                    })->where('reference_number', 'LIKE', '%' . $request->searchQuery . '%')
+                    })
+                    ->orWhereHas('customer', function ($query) use ($request) {
+                        $query->where('personnel_name', 'LIKE', '%' . $request->searchQuery . '%')
+                            ->orWhere('company', 'LIKE', '%' . $request->searchQuery . '%');
+                        })
+                    ->where('reference_number', 'LIKE', '%' . $request->searchQuery . '%')
+                    ->orWhere('si_number', 'LIKE', '%' . $request->searchQuery . '%')
+                    ->orWhere('dr_number', 'LIKE', '%' . $request->searchQuery . '%')
                     ->filterByDate($filter)->latest()->paginate(15);
 
         $carts->appends(['filter' => $request->filter, 
