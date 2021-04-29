@@ -246,4 +246,14 @@ class Cart extends Model
     {
         return $this->morphToMany(Delivery::class, 'deliverable');
     }
+
+    public function booking()
+    {
+        return $this->belongsTo(Booking::class);
+    }
+
+    public function collection()
+    {
+        return $this->morphOne(Collection::class, 'collect');
+    }
 }

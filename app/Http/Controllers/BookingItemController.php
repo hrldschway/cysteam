@@ -17,9 +17,11 @@ class BookingItemController extends Controller
      */
     public function create(Booking $booking)
     {
-        $items = Item::all('id', 'name', 'price');
+        if($booking->cart) {
+            return redirect()->back()->withStatus('The booking has been finished. You can view the receipt instead.');
+        }
 
-        return view('booking_item.create', compact('booking', 'items'));
+        return view('booking_item.create', compact('booking'));
     }
 
     /**
@@ -30,6 +32,21 @@ class BookingItemController extends Controller
      */
     public function edit(Booking $booking, BookingItem $bookingItem)
     {
+        if($booking->cart) {
+            return redirect()->back()->withStatus('The booking has been finished. You can view the receipt instead.');
+        }
+
         return view('booking_item.edit', compact('booking', 'bookingItem'));
+    }
+
+    public function destroy(Booking $booking, BookingItem $bookingItem)
+    {
+        if($booking->cart) {
+            return redirect()->back()->withStatus('The booking has been finished. You can view the receipt instead.');
+        }
+        
+        $bookingItem->delete();
+
+        return redirect()->route('bookings.show', $booking->id)->withStatus('The booking item was deleted.');
     }
 }

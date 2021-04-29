@@ -29,7 +29,7 @@ class BookingController extends Controller
      */
     public function create()
     {
-        $customers = Customer::all('id', 'personnel_name', 'company');
+        $customers = Customer::all('id', 'personnel_name', 'extension_name', 'company');
 
         return view('booking.create', compact('customers'));
     }
@@ -70,7 +70,11 @@ class BookingController extends Controller
      */
     public function edit(Booking $booking)
     {
-        $customers = Customer::all('id', 'personnel_name', 'company');
+        if($booking->cart) {
+            return redirect()->back()->withStatus('The booking has been finished. You can view the receipt instead.');
+        }
+
+        $customers = Customer::all('id', 'personnel_name', 'extension_name', 'company');
 
         return view('booking.edit', compact('booking', 'customers'));
     }
@@ -86,18 +90,18 @@ class BookingController extends Controller
     {
         $booking->fill($request->validated())->save();
 
-        return redirect()->route('bookings.index')->withStatus('Booking was updated!');
+        return redirect()->route('bookings.show', $booking->id)->withStatus('Booking was updated!');
     }
 
-    /**
-     * Remove the specified resource from storage.
-     *
-     * @param  \App\Models\Booking  $booking
-     * @return \Illuminate\Http\Response
-     */
     public function destroy(Booking $booking)
     {
-        
+        if($booking->cart) {
+            return redirect()->back()->withStatus('The booking has been finished. You can view the receipt instead.');
+        }
+
+        $booking->delete();
+
+        return redirect()->route('bookings.index')->withStatus('The booking was deleted.');
     }
 
     public function booking(Booking $booking) 
@@ -108,5 +112,10 @@ class BookingController extends Controller
     public function bookingReport(Booking $booking, BookingItem $bookingItem)
     {
         return view('booking.booking_report', compact('booking', 'bookingItem'));
+    }
+
+    public function checkout(Booking $booking)
+    {
+        return view('booking.checkout', compact('booking'));
     }
 }

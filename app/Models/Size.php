@@ -31,7 +31,8 @@ class Size extends Model
     }
 
     public function getTotalQuantityAttribute() {
-        return AttributeAccessor::format_quantity($this->quantity * object_get($this->pivot, 'total', 1));
+        return AttributeAccessor::format_quantity($this->quantity 
+            * object_get($this->pivot, 'total', object_get($this, 'pivot_total', 1)));
     }
 
     public function items()

@@ -24,7 +24,7 @@ class AttributeAccessorHelper
         $totalSizeQuantity = 0;
         
         foreach($sizes as $size) {
-            $totalSizeQuantity += ($size->quantity * $size->pivot->total);
+            $totalSizeQuantity += ($size->quantity * object_get($size->pivot, 'total', $size->pivot_total));
         }
 
         return AttributeAccessor::format_quantity($totalSizeQuantity);

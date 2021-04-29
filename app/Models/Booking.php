@@ -12,13 +12,72 @@ class Booking extends Model
     protected $fillable = ['customer_id'];
 
     protected $appends = [
-        'total_payment'
+        'item_discount_amount',
+        'gross_amount',
+        'sales_discount',
+        'sales_discount_amount',
+        'sales_discount_price',
+        'served_quantity_total_payment',
+        'total_payment',
+        'vatable_sales',
+        'vat_amount',
     ];
 
-    
+    public function getItemDiscountAmountAttribute()
+    {
+        return round($this->bookingItems->sum('total_discount'), 2);
+    }
+
+    public function getGrossAmountAttribute()
+    {
+        return round($this->bookingItems->sum('gross_amount'), 2);
+    }
+
     public function getTotalPaymentAttribute()
     {
-        return $this->bookingItems->sum('total_price');
+        return round(($this->bookingItems->sum('total_price') - $this->sales_discount_amount), 2);
+    }
+
+    public function getServedQuantityTotalPaymentAttribute()
+    {
+        return $this->bookingItems->sum('served_quantity_total_price');
+    }
+
+    public function getVatAmountAttribute()
+    {
+        return (($this->gross_amount - $this->item_discount_amount) / 1.12) * 0.12;
+    }
+
+    public function getVatableSalesAttribute()
+    {
+        return ($this->gross_amount - $this->item_discount_amount)
+            - $this->vat_amount;
+    }
+
+    public function getSalesDiscountAttribute()
+    {
+        if($this->customer->pricing && $this->customer->pricing->is_percentage) {
+            $salesDiscount = object_get($this->customer->pricing, 'sales_discount', 0);
+        } else {
+            $salesDiscount = object_get($this->customer->pricing, 'fixed_discount', 0);
+        }
+        return $salesDiscount;
+    }
+
+    public function getSalesDiscountAmountAttribute()
+    {
+        if($this->customer->pricing && $this->customer->pricing->is_percentage) {
+            $salesDiscountAmount = round($this->served_quantity_total_payment * ($this->sales_discount / 100), 2);
+        } else {
+            $salesDiscountAmount = object_get($this->customer->pricing, 'fixed_discount', 0);
+        }
+        return $salesDiscountAmount;
+    }
+
+    public function getSalesDiscountPriceAttribute()
+    {
+        return $this->served_quantity_total_payment
+            - $this->sales_discount_amount;
     }
 
     public function customer()
@@ -29,5 +88,10 @@ class Booking extends Model
     public function bookingItems()
     {
         return $this->hasMany(BookingItem::class);
+    }
+
+    public function cart()
+    {
+        return $this->hasOne(Cart::class);
     }
 }

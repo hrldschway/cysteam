@@ -16,7 +16,10 @@ class PricingRequest extends FormRequest
         return [
             'name' => ['required'],
             'description' => ['nullable'],
-            'discount_rate' => ['nullable', 'integer', 'between:0,100']
+            'discount_rate' => ['nullable', 'integer', 'between:0,100'],
+            'sales_discount' => ['nullable', 'integer', 'between:0,100'],
+            'fixed_discount' => ['nullable', 'numeric', 'min:0'],
+            'is_percentage' => ['nullable'],
         ];
     }
 }

@@ -1,0 +1,119 @@
+<?php
+
+namespace App\Http\Livewire\Bookings;
+
+use App\Enums\CartState;
+use App\Enums\CartPaymentType;
+use App\Enums\CostingMethod;
+use App\Enums\GeneralInventoryType;
+use App\Enums\PaymentTerms;
+use App\Models\Booking;
+use App\Models\BookingItem;
+use App\Models\Cart;
+use App\Models\CartItem;
+use App\Models\Collection;
+use App\Traits\GeneralInventorable;
+use App\Traits\Cartable;
+use Illuminate\Support\Facades\DB;
+use Livewire\Component;
+
+class Checkout extends Component
+{
+    use Cartable, GeneralInventorable;
+
+    public $bookingId;
+
+    public $grossAmount;
+
+    public $itemDiscountAmount;
+
+    public $vatableSales;
+    
+    public $vatAmount;
+
+    public $totalSales;
+
+    public $salesDiscountAmount;
+
+    public $totalPriceWithSalesDiscount;
+    
+    public $cash = null;
+
+    public $change = null;
+
+    public $transactionType = CartPaymentType::CASH;
+
+    public $sessionMessage = null;
+
+    protected function rules()
+    {
+        return [
+            'cash' => ['required', 'numeric', 'min:0', 'gte:' . $this->totalPriceWithSalesDiscount],
+        ];
+    }
+
+    protected function prepareForValidation($attributes)
+    {
+        ($attributes['cash'] <= $this->totalPriceWithSalesDiscount) && $this->change = null;
+        return $attributes;
+    }
+
+    protected function messages()
+    {
+        return [
+            'cash.required' => 'Enter a valid cash amount.',
+            'cash.min' => 'Enter a valid cash amount.',
+            'cash.numeric' => 'Enter a valid cash amount.',
+            'cash.gte' => 'Insufficient cash.',
+        ];
+    }
+
+    public function updatedCash($value)
+    {
+        $this->change = $value - $this->totalPriceWithSalesDiscount;
+    }
+
+    public function updated($propertyName)
+    {
+        $this->validateOnly($propertyName);
+    }
+
+    public function checkout()
+    {
+        $this->transactionType == CartPaymentType::CASH() && $this->validate();
+
+        $booking = Booking::find($this->bookingId);
+
+        $cart = $this->convertBookingToCart($booking, $this->transactionType, $this->cash);
+
+        $this->assignCartItemInventories($cart);
+        
+        $this->addToCollection($cart);
+
+        session()->flash('message', 'The booking was successfully booked.');
+
+        return redirect()->route('reports.receiptDetail', $cart->id);
+    }
+
+    public function mount($booking)
+    {
+        $this->bookingId = $booking;
+        $booking = Booking::find($this->bookingId);
+        if($booking) {
+            $this->grossAmount = $booking->gross_amount;
+            $this->totalSales = $booking->total_payment;
+            $this->totalPriceWithSalesDiscount = $booking->sales_discount_price;
+            $this->salesDiscountAmount = $booking->sales_discount_amount;
+            $this->vatableSales = $booking->vatable_sales;
+            $this->vatAmount = $booking->vatAmount;
+            $this->itemDiscountAmount = $booking->item_discount;
+        }
+    }
+
+    public function render()
+    {
+        $booking = Booking::find($this->bookingId);
+
+        return view('livewire.bookings.checkout', compact('booking'));
+    }
+}
