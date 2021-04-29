@@ -74,6 +74,7 @@
                                         @else
                                             - ({{ object_get($booking->customer, 'personnel_name', null) }})
                                         @endif
+                                        (Booking #{{ $booking->id }})
                                     </a>
                                     <span class="text-muted">{{ Carbon\Carbon::parse($booking->created_at)->format('F j, Y h:i:s A')}}</span>
                                 </div>
