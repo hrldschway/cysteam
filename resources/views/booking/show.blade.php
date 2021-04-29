@@ -125,6 +125,11 @@
         </div>
     </div>
     <!--end::Card-->
+    <div class="d-flex justify-content-end">
+        <a href="{{ route('bookings.booking', $booking->id) }}" class="btn btn-primary font-weight-bolder mx-2 mb-4">
+            Show Booking Comparison
+        </a>
+    </div>
 
     @include('booking.booking_item')
 

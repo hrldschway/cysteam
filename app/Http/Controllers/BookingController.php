@@ -46,7 +46,7 @@ class BookingController extends Controller
 
         $booking->save();
 
-        return redirect()->route('bookings.index')->withStatus('Booking was added!');
+        return redirect()->route('bookings.show', $booking->id)->withStatus('Booking was added!');
     }
 
     /**

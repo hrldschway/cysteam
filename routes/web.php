@@ -954,7 +954,7 @@ Route::group(['middleware' => ['auth']], function () {
         Route::get('bookings/{booking}/booking-comparison', [BookingController::class, 'booking'])->name('booking');
         Route::get('bookings/{booking}/booking-report', [BookingController::class, 'bookingReport'])
             ->name('bookingReport');
-        Route::get('bookings/{booking}/checkout', [BookingController::class, 'checkout'])
+        Route::get('bookings/{booking}/checkout', [BookingController::class, 'checkout'])->middleware('can:checkout,booking')
             ->name('checkout');
 
         Route::post('bookings', [BookingController::class, 'store'])->name('store');
