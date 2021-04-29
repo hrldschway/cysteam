@@ -63,7 +63,7 @@
                                                         </a>
                                                     </span>
                                                     <span class="text-muted font-weight-bold">
-                                                        #{{ $pricingItemitem->id }}
+                                                        #{{ $pricingItem->id }}
                                                     </span>
                                                 </div>
                                             </div>
