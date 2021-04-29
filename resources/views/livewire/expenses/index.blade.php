@@ -59,12 +59,12 @@
                     <table class="table table-separate table-head-custom table-checkable dataTable no-footer dtr-inline">
                         <thead>
                             <tr>
-                                <th>User</th>
+                                <th>Employee</th>
+                                <th>Particulars</th>
                                 <th>Expense Category</th>
-                                <th class="text-center">Particulars</th>
-                                <th class="text-center">Payee</th>
-                                <th class="text-center">Amount</th>
-                                <th class="text-center">Date Expense</th>
+                                <th>Payee</th>
+                                <th>Date Expense</th>
+                                <th>Amount</th>
                                 <th class="text-right"></th>
                             </tr>
                         </thead>
@@ -89,35 +89,31 @@
                                                         {{ $expense->user->name }}
                                                     </a>
                                                 </span>
+                                                <span class="text-muted font-weight-bold">
+                                                    #{{ $expense->id }}
+                                                </span>
                                             </div>
                                         </div>
                                     </td>
 
-                                    <td class="text-center">
+                                    <td>
+                                        <span class="text-dark-75 line-height-sm d-block pb-2">
+                                            {{ $expense->particulars }}
+                                        </span>
+                                    </td>
+                                    <td>
                                         <span class="text-dark-75 line-height-sm d-block pb-2">
                                             {{ $expense->expense_category }}
                                         </span>
                                     </td>
 
-                                    <td class="text-center">
-                                        <span class="text-dark-75 line-height-sm d-block pb-2">
-                                            {{ $expense->particulars }}
-                                        </span>
-                                    </td>
-
-                                    <td class="text-center">
+                                    <td>
                                         <span class="text-dark-75 line-height-sm d-block pb-2">
                                             {{ $expense->payee }}
                                         </span>
                                     </td>
 
-                                    <td class="text-center">
-                                        <span class="text-dark-75 line-height-sm d-block pb-2">
-                                            @money($expense->amount ?? 0, 'PHP')
-                                        </span>
-                                    </td>
-
-                                    <td class="text-center">
+                                    <td>
                                         <div class="d-flex align-items-center">
                                             <div class="ml-3">
                                                 <span class="text-dark-75 line-height-sm d-block pb-2">
@@ -125,6 +121,12 @@
                                                 </span>
                                             </div>
                                         </div>
+                                    </td>
+
+                                    <td>
+                                        <span class="text-dark-75 line-height-sm d-block pb-2">
+                                            @money($expense->amount ?? 0, 'PHP')
+                                        </span>
                                     </td>
 
                                     <td class="text-right">

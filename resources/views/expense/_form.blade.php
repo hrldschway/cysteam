@@ -1,6 +1,6 @@
 {{-- User --}}
 <div class="form-group row">
-    <label for="user" class="col-md-4 col-form-label text-md-right">User:</label>
+    <label for="user" class="col-md-4 col-form-label text-md-right">Employee:</label>
 
     <div class="col-md-6">
         <select name="user_id" class="form-control searchable-select" data-placeholder="Select a user.">

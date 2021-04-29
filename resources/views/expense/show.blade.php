@@ -45,7 +45,7 @@
                         <tbody>
                             <tr>
                                 <td style="width: 25%;">
-                                    <span class="text-muted">User</span>
+                                    <span class="text-muted">Employee</span>
                                 </td>
                                 <td>
                                     <a href="{{ route('users.show', $expense->user->id) }}">{{ $expense->user->name }}</a> 
