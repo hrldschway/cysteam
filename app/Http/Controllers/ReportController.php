@@ -500,7 +500,7 @@ class ReportController extends Controller
     {
         $filter = $request->filter;
         
-        $carts = Cart::where('salesman_id', $user->id)
+        $carts = Cart::where('salesman_id', $user->id)->filterByDate($filter)
                 ->where('reference_number', 'LIKE', '%' . $request->searchQuery . '%')
                 ->get()->paginate(15);
 
