@@ -159,10 +159,11 @@
                                 <td>@money($user->salesperson_vat_amount ?? 0, 'PHP')</td>
                                 <td>
                                     <a href="{{ route('reports.salesBySalespersonDetails',
-                                     [$user->id, $cart->id,
+                                     [$user->id,
                                      'filter' => $filter,
                                      'start' => request()->start,
-                                     'end' => request()->end]) }}" class="btn btn-sm btn-clean btn-icon">
+                                     'end' => request()->end]) }}" 
+                                     class="btn btn-sm btn-clean btn-icon">
                                         <i class="la la-eye"></i>
                                     </a>
                                 </td>

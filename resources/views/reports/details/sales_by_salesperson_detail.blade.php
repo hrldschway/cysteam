@@ -92,7 +92,7 @@
     <div class="card-header flex-wrap">
         <div class="card-title">
             <h3 class="card-label">
-                Salesman  Details
+                Salesman Details
             </h3>
         </div>
     </div>
@@ -121,14 +121,14 @@
         <div class="dataTables_wrapper dt-bootstrap4 no-footer">
             <div class="row">
                 <div class="col-md-12">
-                    {{-- @if($users->isNotEmpty()) --}}
+                    @if($carts->isNotEmpty())
                         <!--begin: Datatable-->
                         <table class="table table-responsive-md table-separate table-head-custom table-checkable dataTable no-footer dtr-inline">
                             <thead>
                                 <tr>
                                     <th>Receipt no.</th>
                                     <th>SR/DR No.</th>
-                                    <td>Customer</td>
+                                    <th>Customer</th>
                                     <th>Date</th>
                                     <th>Total Sales</th>
                                 </tr>
@@ -165,7 +165,7 @@
                                 @endforeach
                             </tbody>
                         </table>
-                    {{-- @endif --}}
+                    @endif
 
                     @if(method_exists($carts, 'links'))
                         <div class="d-flex justify-content-center">

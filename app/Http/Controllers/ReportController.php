@@ -516,17 +516,17 @@ class ReportController extends Controller
 
         $totalVatAmount = $totalCarts->sum('vat_amount');
 
-        $carts = Cart::whereHas('user', function ($query) use ($user) {
-                        $query->where('salesman_id', $user->id);
-                    })
-                    ->orWhereHas('customer', function ($query) use ($request) {
-                        $query->where('personnel_name', 'LIKE', '%' . $request->searchQuery . '%')
-                            ->orWhere('company', 'LIKE', '%' . $request->searchQuery . '%');
-                        })
-                    ->where('reference_number', 'LIKE', '%' . $request->searchQuery . '%')
-                    ->orWhere('si_number', 'LIKE', '%' . $request->searchQuery . '%')
-                    ->orWhere('dr_number', 'LIKE', '%' . $request->searchQuery . '%')
-                    ->filterByDate($filter)->latest()->paginate(15);
+        $carts = Cart::where(function ($query) use ($request) {
+            $query->where('reference_number', 'LIKE', '%' . $request->searchQuery . '%')
+                ->orWhere('si_number', 'LIKE', '%' . $request->searchQuery . '%')
+                ->orWhere('dr_number', 'LIKE', '%' . $request->searchQuery . '%')
+                ->orWhereHas('customer', function ($query) use ($request) {
+                    $query->where('company', 'LIKE', '%' . $request->searchQuery . '%');
+                }); })
+                ->whereHas('user', function ($query) use ($user) {
+                $query->where('salesman_id', $user->id);
+                })
+                ->filterByDate($filter)->orderByDesc('id')->paginate(15);
 
         $carts->appends(['filter' => $request->filter, 
                         'start' => $request->start,
