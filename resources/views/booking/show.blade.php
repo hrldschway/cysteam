@@ -28,7 +28,7 @@
             <div class="card-toolbar">
                 @if($booking->cart)
                     <a href="{{ route('reports.receiptDetail', $booking->cart->id) }}" 
-                        class="btn btn-primary font-weight-bolder" data-toggle="tooltip" title="View Receipt">
+                        class="btn btn-primary font-weight-bolder" target="_blank" data-toggle="tooltip" title="View Receipt">
                         <i class="icon-xl fas fa-receipt ml-1"></i>
                     </a>
                 @else
