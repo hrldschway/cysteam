@@ -267,7 +267,6 @@ Route::group(['middleware' => ['auth']], function () {
 
         Route::put('inventories/{inventory}', [InventoryController::class, 'update'])->middleware('can:update,inventory')->name('update');
 
-        Route::delete('inventories/{inventory}', [InventoryController::class, 'destroy'])->middleware('can:forceDelete,inventory')->name('destroy');
         Route::delete('inventories/{inventory}/lot/{lot}/detach', [InventoryController::class, 'detachLot'])->middleware('can:update,inventory')->name('detachLot');
         Route::delete('inventories/{inventory}/shelve/{shelve}/detach', [InventoryController::class, 'detachShelve'])->middleware('can:update,inventory')->name('detachShelve');
         Route::delete('inventories/{inventory}/waybill/{waybill}/detach', [InventoryController::class, 'detachWaybill'])->middleware('can:update,inventory')->name('detachWaybill');
