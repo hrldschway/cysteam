@@ -31,7 +31,7 @@
             <div class="card-body">
                 <span class="card-title font-weight-bolder text-dark-75 font-size-h3 mb-0 mt-0 d-block">{{ $totalSalespeopleCount }}</span>
                 <span class="font-weight-bold text-muted  font-size-sm">
-                    @if($totalSalespeopleCount > 1) Salesperson @else Salesperson @endif
+                    @if($totalSalespeopleCount > 1) Salespersons @else Salesperson @endif
                 </span>
             </div>
         </div>
@@ -158,7 +158,11 @@
                                 <td>@money($user->salesperson_vatable_sales ?? 0, 'PHP')</td>
                                 <td>@money($user->salesperson_vat_amount ?? 0, 'PHP')</td>
                                 <td>
-                                    <a href="{{ route('reports.salesBySalespersonDetails', [$user->id, $cart->id]) }}" class="btn btn-sm btn-clean btn-icon">
+                                    <a href="{{ route('reports.salesBySalespersonDetails',
+                                     [$user->id, $cart->id,
+                                     'filter' => $filter,
+                                     'start' => request()->start,
+                                     'end' => request()->end]) }}" class="btn btn-sm btn-clean btn-icon">
                                         <i class="la la-eye"></i>
                                     </a>
                                 </td>

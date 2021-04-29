@@ -499,25 +499,33 @@ class ReportController extends Controller
     public function salesBySalespersonDetails(Request $request, User $user)
     {
         $filter = $request->filter;
-        
-        $carts = Cart::where('salesman_id', $user->id)->filterByDate($filter)
-                ->where('reference_number', 'LIKE', '%' . $request->searchQuery . '%')
-                ->get()->paginate(15);
 
-        $totalTransactions = $carts->count();
+        $totalCarts = Cart::whereHas('user', function ($query) use ($user) {
+            $query->where('salesman_id', $user->id);
+        })->filterByDate($filter)->get();
 
-        $totalSales = $carts->sum('total_sales');
+        $totalTransactions = $totalCarts->count();
 
-        $totalCostOfSales = $carts->sum('cost_of_sales');
+        $totalSales = $totalCarts->sum('total_sales');
 
-        $totalGrossProfit = $carts->sum('gross_profit');
+        $totalCostOfSales = $totalCarts->sum('cost_of_sales');
 
-        $totalVatableSales = $carts->sum('vatable_sales');
+        $totalGrossProfit = $totalCarts->sum('gross_profit');
 
-        $totalVatAmount = $carts->sum('vat_amount');
+        $totalVatableSales = $totalCarts->sum('vatable_sales');
 
-        
+        $totalVatAmount = $totalCarts->sum('vat_amount');
 
-        return view('reports.details.sales_by_salesperson_detail', compact('filter', 'totalSales', 'totalGrossProfit', 'totalVatableSales', 'totalVatAmount', 'totalCostOfSales', 'totalTransactions', 'carts', 'user'));
+        $carts = Cart::whereHas('user', function ($query) use ($user) {
+                        $query->where('salesman_id', $user->id);
+                    })->where('reference_number', 'LIKE', '%' . $request->searchQuery . '%')
+                    ->filterByDate($filter)->latest()->paginate(15);
+
+        $carts->appends(['filter' => $request->filter, 
+                        'start' => $request->start,
+                        'end' => $request->end, 
+                        'searchQuery' => $request->searchQuery]);
+
+        return view('reports.details.sales_by_salesperson_detail', compact('filter', 'totalSales', 'totalCarts', 'totalGrossProfit', 'totalVatableSales', 'totalVatAmount', 'totalCostOfSales', 'totalTransactions', 'carts', 'user'));
     }
 }
