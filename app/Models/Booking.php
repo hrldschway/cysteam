@@ -35,7 +35,7 @@ class Booking extends Model
 
     public function getTotalPaymentAttribute()
     {
-        return round($this->bookingItems->sum('total_price'), 2);
+        return round(($this->bookingItems->sum('total_price') - $this->sales_discount_amount), 2);
     }
 
     public function getServedQuantityTotalPaymentAttribute()
