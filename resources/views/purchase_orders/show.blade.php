@@ -235,7 +235,7 @@
             <div class="card card-custom mb-10">
                 <div class="card-header flex-wrap">
                     <div class="card-title">
-                        <h3 class="card-label"> Discounts </h3>
+                        {{-- <h3 class="card-label"> Discounts </h3> --}}
                     </div>
                     <div class="card-toolbar">
                         <a class="btn btn-primary font-weight-bolder btn-sm" href = "{{ route('purchaseOrders.refreshDiscounts', $purchaseOrder->id) }}">
@@ -244,39 +244,9 @@
                     </div>
                 </div>
                 <div class="card-body">
-                    <span class="card-label font-weight-bold font-size-h4 text-dark-75">Purchase Item's Discount</span>
+                    <h3 class="card-label font-size-h4 text-dark-75 mb-10">Total Amount: @money($purchaseOrder->total_item_amount, 'PHP')</h3>
 
-                    <table class="table table-separate table-head-custom table-checkable dataTable no-footer dtr-inline text-left border-bottom">
-                        <tbody>
-                        
-                            @php 
-                                $supplierItemDiscounts = App\Models\SupplierItemDiscount::select('id', 'description', 'discount', 'is_percentage')
-                                    ->whereHas('purchaseDiscountSummary', function($query) { 
-                                        $query->where('purchase_order_id', 3); 
-                                    })->get()->groupBy('discount'); 
-                            @endphp
-
-                            @foreach($supplierItemDiscounts as $discountRate => $supplierItemDiscountGroup)
-                                <tr>
-                                    @php $description = [] @endphp
-                                    @php $currentTotalDiscount = 0 @endphp
-                                    @foreach($supplierItemDiscountGroup as $supplierItemDiscount)
-                                        @php $currentTotalDiscount += $supplierItemDiscount
-                                                ->purchaseDiscountSummary()
-                                                ->where('purchase_order_id', $purchaseOrder->id)
-                                                ->first()->total_discount
-                                        @endphp
-                                        @php $description[] = $supplierItemDiscount->description @endphp
-                                    @endforeach
-                                    <td>{{ implode(' | ' , $description) }}</td>
-                                    <td>{{ $discountRate }}%</td>
-                                    <td>{{ $currentTotalDiscount }}</td>
-                                </tr>
-                            @endforeach
-                        </tbody>
-                    </table>
-
-                    <span class="card-label font-weight-bold font-size-h4 text-dark-75">Purchase Discount</span>
+                    {{-- <span class="card-label font-weight-bold font-size-h4 text-dark-75">Purchase Discount</span>
 
                     <table class="table table-separate table-head-custom table-checkable dataTable no-footer dtr-inline text-left border-bottom">
                         <tbody>
@@ -288,7 +258,9 @@
                                 </tr>
                             @endforeach
                         </tbody>
-                    </table>
+                    </table> --}}
+
+                    <h3 class="card-label font-weight-bold font-size-h3 text-dark-75 mb-10">Amount Due: @money($purchaseOrder->total_amount, 'PHP')</h3>
                 </div>
             </div>
         </div>
@@ -326,7 +298,6 @@
                         <table class="table table-separate table-head-custom table-checkable dataTable no-footer dtr-inline">
                             <thead>
                                 <tr>
-                                    <th style="width: 30px">ID</th>
                                     <th>Item</th>
                                     <th>Qty</th>
                                     <th class="text-center">UOM</th>
@@ -339,8 +310,6 @@
                             <tbody>
                                 @foreach($purchaseOrderItems as $purchaseOrderItem)
                                     <tr>
-                                        <td>{{ $purchaseOrderItem->id }}</td>
-
                                         <td>
                                             <div class="d-flex align-items-center">
                                                 @if((method_exists($purchaseOrderItem->item, 'thumbnails') && $purchaseOrderItem->item->thumbnails()->isNotEmpty()))
@@ -359,6 +328,9 @@
                                                         <a href="{{ route('items.show', $purchaseOrderItem->item->id) }}">
                                                             {{ $purchaseOrderItem->item->name }}
                                                         </a>
+                                                    </span>
+                                                    <span class="text-muted font-weight-bold">
+                                                        #{{ $purchaseOrderItem->id }}
                                                     </span>
                                                 </div>
                                             </div>
@@ -396,17 +368,17 @@
                                             {{ $purchaseOrderItem->price }}
                                         </td>
 
-                                        <td class="text-right">
+                                        <td class="text-left">
                                             @php
                                                 $discountedPrice = $purchaseOrderItem->price;
                                                 if (isset($purchaseOrderItem->supplierItem->supplierItemDiscounts)) {
                                                     foreach ($purchaseOrderItem->supplierItem->supplierItemDiscounts as $supplierItemDiscount) {
                                                         if ($supplierItemDiscount->is_percentage) {
                                                             $discountedPrice = $discountedPrice - ($discountedPrice * ($supplierItemDiscount->discount / 100));
-                                                            echo "Less $supplierItemDiscount->discount%: $discountedPrice <br>";
+                                                            echo "Less $supplierItemDiscount->discount%: &nbsp; &nbsp; &nbsp; ₱$discountedPrice <br>";
                                                         }else{
                                                             $discountedPrice = $discountedPrice - $supplierItemDiscount->discount;
-                                                            echo "Less $supplierItemDiscount->discount: $discountedPrice <br>";
+                                                            echo "Less $supplierItemDiscount->discount: &nbsp; &nbsp; &nbsp; ₱$discountedPrice";
                                                         }
                                                     }
                                                 }
