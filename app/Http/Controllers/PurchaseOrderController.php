@@ -14,10 +14,11 @@ use App\Http\Requests\PurchaseOrderRequest;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use PDF;
+use App\Traits\DiscountTrait;
 
 class PurchaseOrderController extends Controller
 {
-    use AttachTrait;
+    use AttachTrait, DiscountTrait;
 
     /**
      * Display a listing of the resource.
@@ -221,6 +222,12 @@ class PurchaseOrderController extends Controller
             "totalDiscount" => $totalDiscount,
             "status" => "success"
         ];
+    }
+
+    public function refreshDiscounts(PurchaseOrder $purchaseOrder) {
+        $this->calculatePurchaseDiscounts($purchaseOrder);
+
+        return redirect()->route('purchaseOrders.show', $purchaseOrder->id)->withStatus('Refresh Discount successful!');
     }
 
 }

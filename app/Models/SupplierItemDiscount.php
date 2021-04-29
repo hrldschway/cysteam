@@ -27,6 +27,11 @@ class SupplierItemDiscount extends Model
         return $this->hasMany(Item::class);
     }
 
+    public function purchaseDiscountSummary()
+    {
+        return $this->hasOne(PurchaseDiscountSummary::class);
+    }
+
     public function suppliers()
     {
         return $this->belongsTo(Supplier::class);

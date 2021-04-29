@@ -147,4 +147,9 @@ class PurchaseOrder extends Model
     {
         return $this->getMedia('thumbnails');
     }
+
+    public function purchaseDiscountSummaries()
+    {
+        return $this->hasMany(PurchaseDiscountSummary::class);
+    }
 }
