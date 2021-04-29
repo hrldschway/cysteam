@@ -463,7 +463,7 @@ class ReportController extends Controller
         return $pdf->stream($cart->reference_number . '-receipt-detail.pdf');
     }
 
-    public function salesBySalesperson(Request $request)
+    public function salesBySalesperson(Request $request, User $user, Cart $cart)
     {
         $filter = $request->filter;
 
@@ -493,6 +493,31 @@ class ReportController extends Controller
                         'end' => $request->end, 
                         'searchQuery' => $request->searchQuery]);
 
-        return view('reports.sales_by_salesperson', compact('totalSalespeopleCount', 'totalSales', 'totalVatableSales', 'totalVatAmount', 'totalGrossProfit', 'totalCostOfSales', 'users', 'filter'));
+        return view('reports.sales_by_salesperson', compact('totalSalespeopleCount', 'user', 'cart', 'totalSales', 'totalVatableSales', 'totalVatAmount', 'totalGrossProfit', 'totalCostOfSales', 'users', 'filter'));
+    }
+
+    public function salesBySalespersonDetails(Request $request, User $user)
+    {
+        $filter = $request->filter;
+        
+        $carts = Cart::where('salesman_id', $user->id)
+                ->where('reference_number', 'LIKE', '%' . $request->searchQuery . '%')
+                ->get()->paginate(15);
+
+        $totalTransactions = $carts->count();
+
+        $totalSales = $carts->sum('total_sales');
+
+        $totalCostOfSales = $carts->sum('cost_of_sales');
+
+        $totalGrossProfit = $carts->sum('gross_profit');
+
+        $totalVatableSales = $carts->sum('vatable_sales');
+
+        $totalVatAmount = $carts->sum('vat_amount');
+
+        
+
+        return view('reports.details.sales_by_salesperson_detail', compact('filter', 'totalSales', 'totalGrossProfit', 'totalVatableSales', 'totalVatAmount', 'totalCostOfSales', 'totalTransactions', 'carts', 'user'));
     }
 }
