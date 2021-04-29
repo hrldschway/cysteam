@@ -1,0 +1,85 @@
+<?php
+
+namespace App\Traits;
+
+use App\Models\PurchaseDiscountSummary;
+use App\Models\PurchaseOrder;
+use App\Models\SupplierItemDiscount;
+
+trait DiscountTrait
+{
+    public function calculatePurchaseDiscounts(PurchaseOrder $purchaseOrder) {
+        $purchaseOrderItems = $purchaseOrder->purchaseOrderItems;
+        
+        $totalItemQuantity = $purchaseOrderItems->sum('quantity');
+        $totalItemDiscounted = 0;
+        $totalItemAmount = 0;
+        $totalAmountDiscount = 0;
+
+        $purchaseOrder->purchaseDiscountSummaries()->delete(); // reset purchase order discount summarries
+
+        foreach ($purchaseOrderItems as $purchaseOrderItem) {
+            $discountedPrice = $purchaseOrderItem->price;
+
+            if (isset($purchaseOrderItem->supplierItem->supplierItemDiscounts)) {
+                foreach ($purchaseOrderItem->supplierItem->supplierItemDiscounts as $supplierItemDiscount) {
+                    if ($supplierItemDiscount->is_percentage) {
+                        $discountedPrice = $discountedPrice - ($discountedPrice * ($supplierItemDiscount->discount / 100));
+                    }else{
+                        $discountedPrice = $discountedPrice - $supplierItemDiscount->discount;
+                    }
+
+                    // save discount
+                    $purchaseDiscountSummary = new PurchaseDiscountSummary;
+                    $purchaseDiscountSummary->purchase_order_id = $purchaseOrder->id;
+                    $purchaseDiscountSummary->supplier_item_discount_id = $supplierItemDiscount->id;
+                    $purchaseDiscountSummary->total_discount = $discountedPrice * $purchaseOrderItem->quantity;
+                    $purchaseDiscountSummary->is_item_discount = 1;
+                    $purchaseDiscountSummary->save();
+                }
+
+                $purchaseOrderItem->discount = $discountedPrice;
+                $purchaseOrderItem->update();
+
+                $itemDiscount = $discountedPrice * $purchaseOrderItem->quantity;
+                $totalItemAmount += $itemDiscount;
+                $totalItemDiscounted += ($purchaseOrderItem->price * $purchaseOrderItem->quantity) - $itemDiscount;
+            }
+        }
+
+        $totalAmount = $totalItemAmount;
+        
+        if (isset($purchaseOrder->supplier->supplierDiscounts)) {
+            foreach ($purchaseOrder->supplier->supplierDiscounts as $supplierDiscount) {
+                if ($supplierDiscount->is_percentage) {
+                    $totalAmount = $totalAmount - ($totalAmount * ($supplierDiscount->discount / 100));
+                }else{
+                    $totalAmount = $totalAmount - $supplierDiscount->discount;
+                }
+
+                // save discount
+                $purchaseDiscountSummary = new PurchaseDiscountSummary;
+                $purchaseDiscountSummary->purchase_order_id = $purchaseOrder->id;
+                $purchaseDiscountSummary->supplier_discount_id = $supplierDiscount->id;
+                $purchaseDiscountSummary->total_discount = $totalAmount;
+                $purchaseDiscountSummary->is_item_discount = 0;
+                $purchaseDiscountSummary->save();
+            }
+
+            $totalAmountDiscount = $totalItemAmount - $totalAmount;
+            $lessAamountDistributeToItem = $totalAmountDiscount / $totalItemQuantity;
+            
+            foreach ($purchaseOrderItems as $purchaseOrderItem) {
+                $purchaseOrderItem->discount = $purchaseOrderItem->discount - $lessAamountDistributeToItem;
+                $purchaseOrderItem->update();
+            }
+        }
+
+        $purchaseOrder->total_item_discount = $totalItemDiscounted;
+        $purchaseOrder->total_item_amount = $totalItemAmount;
+        $purchaseOrder->total_amount_discount = $totalAmountDiscount;
+        $purchaseOrder->total_amount = $totalAmount;
+
+        $purchaseOrder->update();
+    }
+}
