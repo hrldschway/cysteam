@@ -97,7 +97,7 @@ class Form extends Component
     public function decreaseSelectedSize($size)
     {
         if($size == 'piece') {
-            if($this->quantityByPiece > 0 && $this->totalQuantity > 1) {
+            if($this->quantityByPiece > 0 && $this->totalQuantity > 0) {
                 $this->quantityByPiece--;
             }
         } else {
@@ -158,6 +158,7 @@ class Form extends Component
         $this->selectedItem && $bookingItem->item_id = $this->selectedItem;
         $bookingItem->price = $this->price;
         $bookingItem->quantity = $this->totalQuantity;
+        $bookingItem->served_quantity = $this->totalQuantity;
         $bookingItem->save();
 
         foreach($this->selectedSizes as $selectedSize) {
