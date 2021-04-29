@@ -247,7 +247,7 @@
 
                     <div class="form-group row mb-0">
                         <div class="col-md-6 offset-md-4 d-flex justify-content-end">
-                            <button type="submit" class="btn btn-primary">
+                            <button type="submit" class="btn btn-primary" @if($totalQuantity <= 0) disabled @endif>
                                 @if($bookingItemId) Update @else Create @endif
                             </button>
                         </div>
