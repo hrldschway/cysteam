@@ -75,6 +75,7 @@
                                             - ({{ object_get($booking->customer, 'personnel_name', null) }})
                                         @endif
                                     </a>
+                                    <span class="text-muted">{{ Carbon\Carbon::parse($booking->created_at)->format('F j, Y h:i:s A')}}</span>
                                 </div>
                             </div>
                         </td>
@@ -95,19 +96,22 @@
                                     class="btn btn-sm btn-clean btn-icon">
                                     <i class="la la-eye"></i>
                                 </a>
-                                <a href="{{ route('bookings.edit', $booking->id) }}"
-                                    class="btn btn-sm btn-clean btn-icon" title="Edit details">
-                                    <i class="la la-edit"></i>
-                                </a>
 
-                                <form class="d-inline" action="{{ route('bookings.destroy', $booking->id)}}"
-                                    method="post">
-                                    @csrf
-                                    @method('DELETE')
-                                    <button class="btn btn-sm btn-clean btn-icon" type="submit">
-                                        <i class="la la-trash"></i>
-                                    </button>
-                                </form>
+                                @if(!$booking->cart)
+                                    <a href="{{ route('bookings.edit', $booking->id) }}"
+                                        class="btn btn-sm btn-clean btn-icon" title="Edit details">
+                                        <i class="la la-edit"></i>
+                                    </a>
+
+                                    <form class="d-inline" action="{{ route('bookings.destroy', $booking->id)}}"
+                                        method="post">
+                                        @csrf
+                                        @method('DELETE')
+                                        <button class="btn btn-sm btn-clean btn-icon" type="submit">
+                                            <i class="la la-trash"></i>
+                                        </button>
+                                    </form>
+                                @endif
                             </div>
                         </td>
                     </tr>
