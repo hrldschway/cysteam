@@ -9,7 +9,7 @@
             <a href="{{ route('bookings.booking', $booking->id) }}" class="btn btn-primary font-weight-bolder mr-5">
                 Show Booking Comparison
             </a>
-            
+
             @if(!$booking->cart)
                 <a href="{{ route('bookingItems.create', $booking->id) }}" class="btn btn-primary font-weight-bolder d-flex">
                     <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -50,7 +50,7 @@
                                                 </div>
                                                 <div class="ml-3">
                                                     <a href="{{ route('items.show', $bookingItem->item->id) }}" class="line-height-sm d-block pb-2">
-                                                        {{ $bookingItem->item->name }}
+                                                        {{ $bookingItem->item->name }} (Item #{{ $bookingItem->item->id }})
                                                     </a>
                                                 </div>
                                             </div>
