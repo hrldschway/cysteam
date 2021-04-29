@@ -30,11 +30,11 @@
                             <tr>
                                 <th>Item</th>
                                 <th>Quantity</th>
-                                <th>Unit Of Measurement</th>
+                                <th>UOM</th>
                                 <th>Price</th>
                                 <th>Total Price</th>
-                                <th>Discount Rate</th>
-                                <th>Discounted Total Price</th>
+                                <th>Disc Rate</th>
+                                <th>Disc Total Price</th>
                                 <th></th>
                             </tr>
                         </thead>
