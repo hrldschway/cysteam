@@ -59,6 +59,9 @@
                                                         {{ $size->name }}
                                                     </a>
                                                 </span>
+                                                <span class="text-muted font-weight-bold">
+                                                    #{{ $size->id }}
+                                                </span>
                                             </div>
                                         </div>
                                     </td>

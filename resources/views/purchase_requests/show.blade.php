@@ -245,7 +245,6 @@
                         <table class="table table-separate table-head-custom table-checkable dataTable no-footer dtr-inline">
                             <thead>
                                 <tr>
-                                    <th style="width: 30px">ID</th>
                                     <th>Item</th>
                                     <th>Supplier</th>
                                     <th>Qty</th>
@@ -259,8 +258,6 @@
                             <tbody>
                                 @foreach($purchaseRequestItems as $purchaseRequestItem)
                                     <tr>
-                                        <td>{{ $purchaseRequestItem->id }}</td>
-
                                         <td>
                                             <div class="d-flex align-items-center">
                                                 @if((method_exists($purchaseRequestItem->item, 'thumbnails') && $purchaseRequestItem->item->thumbnails()->isNotEmpty()))
@@ -279,6 +276,9 @@
                                                         <a href="{{ route('items.show', $purchaseRequestItem->item->id) }}">
                                                             {{ $purchaseRequestItem->item->name }}
                                                         </a>
+                                                    </span>
+                                                    <span class="text-muted font-weight-bold">
+                                                        #{{ $purchaseRequestItem->id }}
                                                     </span>
                                                 </div>
                                             </div>
