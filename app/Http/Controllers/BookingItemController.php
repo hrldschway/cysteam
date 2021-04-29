@@ -17,6 +17,10 @@ class BookingItemController extends Controller
      */
     public function create(Booking $booking)
     {
+        if($booking->cart) {
+            return redirect()->back()->withStatus('The booking has been finished. You can view the receipt instead.');
+        }
+
         return view('booking_item.create', compact('booking'));
     }
 
@@ -28,6 +32,10 @@ class BookingItemController extends Controller
      */
     public function edit(Booking $booking, BookingItem $bookingItem)
     {
+        if($booking->cart) {
+            return redirect()->back()->withStatus('The booking has been finished. You can view the receipt instead.');
+        }
+        
         return view('booking_item.edit', compact('booking', 'bookingItem'));
     }
 }
