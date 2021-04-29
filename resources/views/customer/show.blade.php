@@ -122,7 +122,9 @@
                                 </td>
                                 <td>
                                     @if ($customer->municipality)
-                                    <a href="{{ route('customerCategories.show', $customer->municipality->id) }}">{{ $customer->municipality->name }}</a>
+                                        <a href="{{ route('customerCategories.show', $customer->municipality->id) }}">
+                                            {{ $customer->municipality->name }}
+                                        </a>
                                     @endif
                                 </td>
                             </tr>
@@ -133,7 +135,9 @@
                                 </td>
                                 <td>
                                     @if ($customer->barangay)
-                                    <a href="{{ route('customerCategories.show', $customer->barangay->id) }}">{{ $customer->barangay->name }}</a>
+                                        <a href="{{ route('customerCategories.show', $customer->barangay->id) }}">
+                                            {{ $customer->barangay->name }}
+                                        </a>
                                     @endif
                                 </td>
                             </tr>
@@ -216,16 +220,39 @@
                                 </td>
                                 <td>
                                     @if($customer->pricing)
-                                        <a href="{{ route('pricings.show', $customer->pricing->id) }}" class="btn-link">
-                                            {{ $customer->pricing->name }}
-                                        </a>
-                                        <a href="{{ route('customers.attachPricingForm', $customer->id) }}" class="ml-2 btn btn-primary btn-sm">
-                                            Replace
-                                        </a>
+                                        <div class="row justify-content-between">
+                                            <a href="{{ route('pricings.show', $customer->pricing->id) }}"
+                                                class="ml-4 mt-2 btn-link">
+                                                {{ $customer->pricing->name }}
+                                            </a>
+
+                                            <div class="mr-4">
+                                                <a href="{{ route('customers.attachPricingForm', $customer->id) }}"
+                                                    class="btn btn-sm btn-primary btn-icon" data-toggle="tooltip"
+                                                    data-title="Change Pricing">
+                                                    <i class="la la-edit"></i>
+                                                </a>
+
+                                                <form class="d-inline" action="{{ route('customers.detachPricing', 
+                                                    [$customer->id, $customer->pricing_id]) }}" method="post">
+                                                    @csrf
+                                                    @method('DELETE')
+
+                                                    <button class="btn btn-sm btn-danger btn-icon" data-toggle="tooltip"
+                                                        data-title="Remove Pricing" type="submit">
+                                                        <i class="la la-trash mr-1"></i>
+                                                    </button>
+                                                </form>
+                                            </div>
+                                        </div>
                                     @else
-                                        <a href="{{ route('customers.attachPricingForm', $customer->id) }}" class="btn btn-primary btn-sm">
-                                            Attach Pricing
-                                        </a>
+                                        <div class="row justify-content-end mr-3">
+                                            <a href="{{ route('customers.attachPricingForm', $customer->id) }}"
+                                                class="btn btn-sm btn-primary btn-icon" data-toggle="tooltip"
+                                                data-title="Attach Pricing">
+                                                <i class="la la-plus"></i>
+                                            </a>
+                                        </div>
                                     @endif
                                 </td>
                             </tr>

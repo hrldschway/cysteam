@@ -357,7 +357,10 @@ Route::group(['middleware' => ['auth']], function () {
 
         Route::put('customers/{customer}', [CustomerController::class, 'update'])->middleware('can:update,customer')->name('update');
 
-        Route::delete('customers/{customer}', [CustomerController::class, 'destroy'])->middleware('can:forceDelete,customer')->name('destroy');
+        Route::delete('customers/{customer}', [CustomerController::class, 'destroy'])
+            ->middleware('can:forceDelete,customer')->name('destroy');
+        Route::delete('customers/{customer}/pricings/{pricing}/detach-pricing', [CustomerController::class, 'detachPricing'])
+            ->name('detachPricing');
     });
 
         /**
