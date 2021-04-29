@@ -39,7 +39,7 @@ class TruckingItemData extends Component
 
         $trucking = Trucking::find($this->truckingId);
         
-        return redirect()->route('truckings.endingInventory', ['trucking' => $trucking->id, 'page' => $this->page]);
+        return redirect()->route('truckings.endingInventory', ['trucking' => $trucking->id, '#trucking_item_id-' . $this->truckingItem->id, 'page' => $this->page]);
     }
 
     public function mount($truckingItemId, $columnName, $value, $truckingId, $page)
