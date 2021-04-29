@@ -463,7 +463,7 @@ class ReportController extends Controller
         return $pdf->stream($cart->reference_number . '-receipt-detail.pdf');
     }
 
-    public function salesBySalesperson(Request $request)
+    public function salesBySalesperson(Request $request, User $user, Cart $cart)
     {
         $filter = $request->filter;
 
@@ -493,6 +493,46 @@ class ReportController extends Controller
                         'end' => $request->end, 
                         'searchQuery' => $request->searchQuery]);
 
-        return view('reports.sales_by_salesperson', compact('totalSalespeopleCount', 'totalSales', 'totalVatableSales', 'totalVatAmount', 'totalGrossProfit', 'totalCostOfSales', 'users', 'filter'));
+        return view('reports.sales_by_salesperson', compact('totalSalespeopleCount', 'user', 'cart', 'totalSales', 'totalVatableSales', 'totalVatAmount', 'totalGrossProfit', 'totalCostOfSales', 'users', 'filter'));
+    }
+
+    public function salesBySalespersonDetails(Request $request, User $user)
+    {
+        $filter = $request->filter;
+
+        $totalCarts = Cart::whereHas('user', function ($query) use ($user) {
+            $query->where('salesman_id', $user->id);
+        })->filterByDate($filter)->get();
+
+        $totalTransactions = $totalCarts->count();
+
+        $totalSales = $totalCarts->sum('total_sales');
+
+        $totalCostOfSales = $totalCarts->sum('cost_of_sales');
+
+        $totalGrossProfit = $totalCarts->sum('gross_profit');
+
+        $totalVatableSales = $totalCarts->sum('vatable_sales');
+
+        $totalVatAmount = $totalCarts->sum('vat_amount');
+
+        $carts = Cart::where(function ($query) use ($request) {
+            $query->where('reference_number', 'LIKE', '%' . $request->searchQuery . '%')
+                ->orWhere('si_number', 'LIKE', '%' . $request->searchQuery . '%')
+                ->orWhere('dr_number', 'LIKE', '%' . $request->searchQuery . '%')
+                ->orWhereHas('customer', function ($query) use ($request) {
+                    $query->where('company', 'LIKE', '%' . $request->searchQuery . '%');
+                }); })
+                ->whereHas('user', function ($query) use ($user) {
+                $query->where('salesman_id', $user->id);
+                })
+                ->filterByDate($filter)->orderByDesc('id')->paginate(15);
+
+        $carts->appends(['filter' => $request->filter, 
+                        'start' => $request->start,
+                        'end' => $request->end, 
+                        'searchQuery' => $request->searchQuery]);
+
+        return view('reports.details.sales_by_salesperson_detail', compact('filter', 'totalSales', 'totalCarts', 'totalGrossProfit', 'totalVatableSales', 'totalVatAmount', 'totalCostOfSales', 'totalTransactions', 'carts', 'user'));
     }
 }
