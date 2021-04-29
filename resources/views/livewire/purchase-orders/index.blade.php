@@ -48,7 +48,6 @@
                                 <th>Name</th>
                                 <th>Supplier</th>
                                 <th>Purchase Order No.</th>
-                                <th>Sales Discount</th>
                                 <th>Total Amount</th>
                                 <th>Terms</th>
                                 <th>State</th>
@@ -95,12 +94,6 @@
                                     </div>
                                 </td>
                                 <td>
-                                    @if (!$purchaseOrder->is_discounts_applied)
-                                        <input type="hidden" class="purchase-order-id" value="{{ $purchaseOrder->id }}">
-                                        <button class="btn btn-primary btn-sm btn-apply-discount">Apply sales discount</button>
-                                    @endif
-                                </td>
-                                <td>
                                     <div class="d-flex align-items-center">
                                         <div class="ml-3">
                                             <span class="text-dark-75 line-height-sm d-block pb-2 total-sales">
@@ -141,9 +134,9 @@
                     <!--end: Datatable-->
 
                     @if(method_exists($purchaseOrders, 'links'))
-                    <div class="d-flex justify-content-center">
-                        {{ $purchaseOrders->links() }}
-                    </div>
+                        <div class="d-flex justify-content-center">
+                            {{ $purchaseOrders->links() }}
+                        </div>
                     @endif
                 </div>
             </div>
@@ -155,48 +148,6 @@
     <script>
         $('#state').on('change', function (e) {
             @this.set('selectedState', e.target.value);
-        });
-
-        $(document).on('click', '.btn-apply-discount', function(){
-            var _this = $(this);
-            $.ajax({
-                url: 'purchase-orders/' + _this.parents('.po-row').find('.purchase-order-id').val() + '/apply-sales-discount',
-                type: 'POST',
-                data: [],
-
-                beforeSend: function(){
-                    _this.text('processing...');
-                    _this.prop('disabled', true);
-                },
-                success:function(data) {
-                    if (data.status == "success") {
-                        _this.parents('.po-row').find('.total-sales').text(data.totalSales);
-                        Swal.fire(
-                            "Discount",
-                            "You have a total of " + data.totalDiscount + " discount!",
-                            "success");
-                        
-                        _this.hide();
-                    }else{
-                        Swal.fire(
-                            "Error!",
-                            "Something went wrong. Please try again or contact your system administrator.",
-                            "danger");
-                        _this.text('Apply sales discount');
-                    }
-                    
-                },
-                complete:function(){
-                    _this.prop('disabled', false);
-                },
-                error: function (error) {
-                    Swal.fire(
-                            "Error!",
-                            "Something went wrong. Please contact your system administrator.",
-                            "danger");
-                },
-            });
-
         });
     </script>
 @endpush
