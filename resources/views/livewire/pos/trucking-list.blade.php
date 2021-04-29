@@ -11,7 +11,7 @@
     <div class="card-body p-0">
         <div wire:ignore class="p-5">
             <div class="form-group d-flex flex-row justify-content-center">
-                <select id="trucking_id" class="clearable-searchable-select col-md-10" name="trucking_id">
+                <select id="trucking_id" class="col-md-10" name="trucking_id">
                     @if (!$model->trucking_id)
                         <option value=""></option>
                     @endif
