@@ -13,10 +13,11 @@ use App\Models\Supplier;
 use App\Traits\AttachTrait;
 use App\Http\Requests\PurchaseRequestRequest;
 use Illuminate\Http\Request;
+use App\Traits\DiscountTrait;
 
 class PurchaseRequestController extends Controller
 {
-    use AttachTrait;
+    use AttachTrait, DiscountTrait;
 
     /**
      * Display a listing of the resource.
@@ -125,10 +126,6 @@ class PurchaseRequestController extends Controller
         $companyAbbreviation = env('COMPANY_ABBREVIATION');
 
         $itemsBySupplier = $purchaseRequest->purchaseRequestItems->groupBy('supplier_id');
-
-        $itemPurchaseDiscounts = [
-
-        ];
         
         foreach($itemsBySupplier as $itemBySupplier) {
 
@@ -169,6 +166,7 @@ class PurchaseRequestController extends Controller
 
             $purchaseOrder->save();
 
+            $this->calculatePurchaseDiscounts($purchaseOrder);
         }
 
         return redirect()->route('purchaseRequests.show', compact('purchaseRequest'))->withStatus('Purchase request was approved!');
