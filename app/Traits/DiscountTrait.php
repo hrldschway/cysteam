@@ -38,7 +38,7 @@ trait DiscountTrait
                     $purchaseDiscountSummary->save();
                 }
 
-                $purchaseOrderItem->discount = $discountedPrice;
+                $purchaseOrderItem->discounted_price = $discountedPrice;
                 $purchaseOrderItem->update();
 
                 $itemDiscount = $discountedPrice * $purchaseOrderItem->quantity;
@@ -70,7 +70,7 @@ trait DiscountTrait
             $lessAamountDistributeToItem = $totalAmountDiscount / $totalItemQuantity;
             
             foreach ($purchaseOrderItems as $purchaseOrderItem) {
-                $purchaseOrderItem->discount = $purchaseOrderItem->discount - $lessAamountDistributeToItem;
+                $purchaseOrderItem->discounted_price = $purchaseOrderItem->discounted_price - $lessAamountDistributeToItem;
                 $purchaseOrderItem->update();
             }
         }
