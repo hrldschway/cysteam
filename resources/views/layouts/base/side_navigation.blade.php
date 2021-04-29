@@ -30,12 +30,14 @@
                 {{-- Main Application --}}
 
                 {{-- POS --}}
+                @if (ENV('MODULE_POS'))
                 <li class="menu-item menu-item-submenu @route('pos.*') menu-item-active @endroute" aria-haspopup="true"
                     data-menu-toggle="hover">
                     <a href="{{ route('pos.index') }}" class="menu-link">
                         <span class="menu-text">POS</span>
                     </a>
                 </li>
+                @endif
                 {{-- POS --}}
 
                 {{-- Bookings --}}
