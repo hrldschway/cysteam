@@ -26,8 +26,9 @@
             Attach Sales Invoice
         </a>
     </div>
-
-    <div class="col-md-12">
+</div>
+<div class="row">
+    <div class="col-md-7">
         <div class="card card-custom mb-10">
             <div class="card-header flex-wrap">
                 <div class="card-title">
@@ -47,8 +48,7 @@
                     <div class="row">
                         <div class="col-sm-12">
 
-                            <table
-                                class="table table-separate table-head-custom table-checkable dataTable no-footer dtr-inline text-left border-bottom">
+                            <table class="table table-separate table-head-custom table-checkable dataTable no-footer dtr-inline text-left border-bottom">
                                 <tbody>
                                     <tr>
                                         <td style="width: 25%;">
@@ -222,12 +222,54 @@
                                         </td>
                                     </tr>
                                 </tbody>
-
                             </table>
 
                         </div>
                     </div>
                 </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-5">
+        <div class="card card-custom mb-10">
+            <div class="card-header flex-wrap">
+                <div class="card-title">
+                    <h3 class="card-label"> Discounts </h3>
+                </div>
+                <div class="card-toolbar">
+                    <a class="btn btn-primary font-weight-bolder btn-sm" href = "{{ route('purchaseOrders.refreshDiscounts', $purchaseOrder->id) }}">
+                        <i class="icon-xl la la-refresh"></i>
+                    </a>
+                </div>
+            </div>
+            <div class="card-body">
+                <span class="card-label font-weight-bold font-size-h4 text-dark-75">Purchase Item's Discount</span>
+
+                <table class="table table-separate table-head-custom table-checkable dataTable no-footer dtr-inline text-left border-bottom">
+                    <tbody>
+                        @foreach ($purchaseOrder->purchaseDiscountSummaries->where('is_item_discount', 1) as $purchaseDiscountSummary)
+                            <tr>
+                                <td>{{ $purchaseDiscountSummary->supplierItemDiscount->description }}</td>
+                                <td>{{ $purchaseDiscountSummary->supplierItemDiscount->discount }} {{ $purchaseDiscountSummary->supplierItemDiscount->is_percentage ? "%" : "" }}</td>
+                                <td>{{ $purchaseDiscountSummary->total_discount }}</td>
+                            </tr>
+                        @endforeach
+                    </tbody>
+                </table>
+
+                <span class="card-label font-weight-bold font-size-h4 text-dark-75">Purchase Discount</span>
+
+                <table class="table table-separate table-head-custom table-checkable dataTable no-footer dtr-inline text-left border-bottom">
+                    <tbody>
+                        @foreach ($purchaseOrder->purchaseDiscountSummaries->where('is_item_discount', 0) as $purchaseDiscountSummary)
+                            <tr>
+                                <td>{{ $purchaseDiscountSummary->supplierDiscount->description }}</td>
+                                <td>{{ $purchaseDiscountSummary->supplierDiscount->discount }} {{ $purchaseDiscountSummary->supplierDiscount->is_percentage ? "%" : "" }}</td>
+                                <td>{{ $purchaseDiscountSummary->total_discount }}</td>
+                            </tr>
+                        @endforeach
+                    </tbody>
+                </table>
             </div>
         </div>
     </div>
