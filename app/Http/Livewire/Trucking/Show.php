@@ -17,11 +17,18 @@ class Show extends Component
 
     public $truckingId;
 
+    public $search;
+
     public $isTruckingItemFinalized = false;
 
     public $truckingItemErrorMessages = [];
 
     public $statusMessage = '';
+
+    public function updateSearch()
+    {
+        $this->resetPage();
+    }
 
     public function generateEndingInventory($truckingId)
     {
@@ -104,7 +111,7 @@ class Show extends Component
         
         $agents = $trucking->users()->paginate(15, ['*'], 'agents_page');
 
-        $truckingItems = $trucking->truckingItems()->paginate(15, ['*'], 'trucking_items_page');
+        $truckingItems = $trucking->truckingItems($this->search)->paginate(15, ['*'], 'trucking_items_page');
 
         $carts = $trucking->carts()->paginate(15, ['*'], 'trucking_carts_page');
 
