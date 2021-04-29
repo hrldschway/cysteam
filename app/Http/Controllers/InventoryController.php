@@ -164,19 +164,6 @@ class InventoryController extends Controller
     }
 
     /**
-     * Remove the specified resource from storage.
-     *
-     * @param  \App\Models\Inventory  $inventory
-     * @return \Illuminate\Http\Response
-     */
-    public function destroy(Inventory $inventory)
-    {
-        $inventory->delete();
-
-        return redirect()->route('inventories.index')->withStatus('Inventory was deleted!');
-    }
-
-    /**
      * Show the form for attaching a waybill.
      *
      * @param  \App\Models\Inventory $inventory
