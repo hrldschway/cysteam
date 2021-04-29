@@ -26,19 +26,24 @@
                 </h3>
             </div>
             <div class="card-toolbar">
-                <!--begin::Button-->
-                <a href="{{ route('bookings.edit', $booking->id) }}" class="btn btn-primary font-weight-bolder m-2">
-                    <i class="icon-xl la la-pencil" text-success mr-5></i>
-                </a>
+                @if($booking->cart)
+                    <a href="{{ route('reports.receiptDetail', $booking->cart->id) }}" 
+                        class="btn btn-primary font-weight-bolder" data-toggle="tooltip" title="View Receipt">
+                        <i class="icon-xl fas fa-receipt ml-1"></i>
+                    </a>
+                @else
+                    <a href="{{ route('bookings.edit', $booking->id) }}" class="btn btn-primary font-weight-bolder m-2">
+                        <i class="icon-xl la la-pencil" text-success mr-5></i>
+                    </a>
 
-                <form class="d-inline" action="{{ route('bookings.destroy', $booking->id)}}" method="post">
-                    @csrf
-                    @method('DELETE')
-                    <button class="btn btn-danger font-weight-bolder m-2" type="submit">
-                        <i class="icon-xl la la-trash"></i>
-                    </button>
-                </form>
-                <!--end::Button-->
+                    <form class="d-inline" action="{{ route('bookings.destroy', $booking->id)}}" method="post">
+                        @csrf
+                        @method('DELETE')
+                        <button class="btn btn-danger font-weight-bolder m-2" type="submit">
+                            <i class="icon-xl la la-trash"></i>
+                        </button>
+                    </form>
+                @endif
             </div>
         </div>
         <div class="card-body">
@@ -54,20 +59,43 @@
                                         <span class="text-muted">Customer</span>
                                     </td>
                                     <td>
-                                        {{ object_get($booking->customer, 'company', null) }}
-                                        @if(env('DISTRIBUTOR_POS') == 1)
-                                            - ({{ object_get($booking->customer, 'extension_name', null) }})
-                                        @else
-                                            - ({{ object_get($booking->customer, 'personnel_name', null) }})
-                                        @endif
+                                        <a href="{{ route('customers.show', $booking->customer_id) }}">
+                                            {{ object_get($booking->customer, 'company', null) }}
+                                            @if(env('DISTRIBUTOR_POS') == 1)
+                                                - ({{ object_get($booking->customer, 'extension_name', null) }})
+                                            @else
+                                                - ({{ object_get($booking->customer, 'personnel_name', null) }})
+                                            @endif
+                                        </a>
                                     </td>
                                 </tr>
+
                                 <tr>
                                     <td style="width: 25%;">
                                         <span class="text-muted">Estimated Total Payment</span>
                                     </td>
                                     <td>
                                         @money($booking->total_payment ?? 0, 'PHP')
+                                    </td>
+                                </tr>
+
+                                @if($booking->cart)
+                                    <tr>
+                                        <td style="width: 25%;">
+                                            <span class="text-muted">Total Payment</span>
+                                        </td>
+                                        <td>
+                                            @money($booking->cart->total_sales ?? 0, 'PHP')
+                                        </td>
+                                    </tr>
+                                @endif
+
+                                <tr>
+                                    <td style="width: 25%;">
+                                        <span class="text-muted">Date Created</span>
+                                    </td>
+                                    <td>
+                                        {{ Carbon\Carbon::parse($booking->created_at)->format('F j, Y h:i:s A') }}
                                     </td>
                                 </tr>
                             </tbody>
