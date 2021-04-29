@@ -90,7 +90,7 @@ class ReceiptEntryData extends Component
             $this->receiptEntry->save();
         }
 
-        return redirect()->route('receiptEntries.receiptEntry', ['purchaseOrder' => $this->purchaseOrderItem->purchaseOrder->id, 'page' => $this->page]);
+        return redirect()->route('receiptEntries.receiptEntry', ['purchaseOrder' => $this->purchaseOrderItem->purchaseOrder->id, '#receipt_entry_id-' . $this->receiptEntry->id, 'page' => $this->page]);
     }
 
     public function mount($receiptEntryId, $columnName, $value, $sizeId = 'piece', $page)
