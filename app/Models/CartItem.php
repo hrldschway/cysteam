@@ -191,4 +191,9 @@ class CartItem extends Model
     {
         return $this->belongsToMany(Size::class)->withPivot('total')->withTimestamps();
     }
+
+    public function bookingItem()
+    {
+        return $this->belongsTo(BookingItem::class);
+    }
 }

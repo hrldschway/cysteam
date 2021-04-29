@@ -12,73 +12,120 @@
 @endsection
 
 @section('content')
-<!--begin::Card-->
-<div class="d-flex justify-content-end">
-    <a href="{{ route('bookings.bookingReport', $booking->id) }}" class="btn btn-primary font-weight-bolder m-2">
-        <i class="icon-xl la la-receipt"></i> Print
-    </a>
-</div>
-<div class="card card-custom mb-10">
-    <div class="card-header flex-wrap">
-        <div class="card-title">
-            <h3 class="card-label">
-                Booking Details
-            </h3>
-        </div>
-        <div class="card-toolbar">
-            <!--begin::Button-->
-            <a href="{{ route('bookings.edit', $booking->id) }}" class="btn btn-primary font-weight-bolder m-2">
-                <i class="icon-xl la la-pencil" text-success mr-5></i>
-            </a>
-
-            <form class="d-inline" action="{{ route('bookings.destroy', $booking->id)}}" method="post">
-                @csrf
-                @method('DELETE')
-                <button class="btn btn-danger font-weight-bolder m-2" type="submit">
-                    <i class="icon-xl la la-trash"></i>
-                </button>
-            </form>
-            <!--end::Button-->
-        </div>
+    <!--begin::Card-->
+    <div class="d-flex justify-content-end">
+        <a href="{{ route('bookings.bookingReport', $booking->id) }}" class="btn btn-primary font-weight-bolder m-2">
+            <i class="icon-xl la la-receipt"></i> Print
+        </a>
     </div>
-    <div class="card-body">
-        <div class="dataTables_wrapper dt-bootstrap4 no-footer">
-            <div class="row">
-                <div class="col-sm-12">
-                    <!--begin: Datatable-->
-                    <table
-                        class="table table-separate table-head-custom table-checkable dataTable no-footer dtr-inline text-left border-bottom">
-                        <tbody>
-                            <tr>
-                                <td style="width: 25%;">
-                                    <span class="text-muted">Customer</span>
-                                </td>
-                                <td>
-                                    @if (!$booking->customer->company)
-                                        {{ $booking->customer->personnel_name }}
-                                    @else
-                                        ({{ $booking->customer->company }}) - {{ $booking->customer->personnel_name }}
-                                    @endif
-                                </td>
-                            </tr>
-                            <tr>
-                                <td style="width: 25%;">
-                                    <span class="text-muted">Total Payment</span>
-                                </td>
-                                <td>
-                                    @money($booking->total_payment ?? 0, 'PHP')
-                                </td>
-                            </tr>
-                        </tbody>
-                    </table>
-                    <!--end: Datatable-->
+    <div class="card card-custom mb-10">
+        <div class="card-header flex-wrap">
+            <div class="card-title">
+                <h3 class="card-label">
+                    Booking Details
+                </h3>
+            </div>
+            <div class="card-toolbar">
+                @if($booking->cart)
+                    <a href="{{ route('reports.receiptDetail', $booking->cart->id) }}" 
+                        class="btn btn-primary font-weight-bolder" target="_blank" data-toggle="tooltip" title="View Receipt">
+                        <i class="icon-xl fas fa-receipt ml-1"></i>
+                    </a>
+                @else
+                    <a href="{{ route('bookings.edit', $booking->id) }}" class="btn btn-primary font-weight-bolder m-2">
+                        <i class="icon-xl la la-pencil" text-success mr-5></i>
+                    </a>
+
+                    <form class="d-inline" action="{{ route('bookings.destroy', $booking->id)}}" method="post">
+                        @csrf
+                        @method('DELETE')
+                        <button class="btn btn-danger font-weight-bolder m-2" type="submit">
+                            <i class="icon-xl la la-trash"></i>
+                        </button>
+                    </form>
+                @endif
+            </div>
+        </div>
+        <div class="card-body">
+            <div class="dataTables_wrapper dt-bootstrap4 no-footer">
+                <div class="row">
+                    <div class="col-sm-12">
+                        <!--begin: Datatable-->
+                        <table
+                            class="table table-separate table-head-custom table-checkable dataTable no-footer dtr-inline text-left border-bottom">
+                            <tbody>
+                                <tr>
+                                    <td style="width: 25%;">
+                                        <span class="text-muted">Customer</span>
+                                    </td>
+                                    <td>
+                                        <a href="{{ route('customers.show', $booking->customer_id) }}">
+                                            {{ object_get($booking->customer, 'company', null) }}
+                                            @if(env('DISTRIBUTOR_POS') == 1)
+                                                - ({{ object_get($booking->customer, 'extension_name', null) }})
+                                            @else
+                                                - ({{ object_get($booking->customer, 'personnel_name', null) }})
+                                            @endif
+                                        </a>
+                                    </td>
+                                </tr>
+
+                                <tr>
+                                    <td style="width: 25%;">
+                                        <span class="text-muted">Sales Discount Amount</span>
+                                    </td>
+                                    <td>
+                                        @money($booking->sales_discount_amount ?? 0, 'PHP')
+                                    </td>
+                                </tr>
+
+                                <tr>
+                                    <td style="width: 25%;">
+                                        <span class="text-muted">Total Item Discount Amount</span>
+                                    </td>
+                                    <td>
+                                        @money($booking->item_discount_amount ?? 0, 'PHP')
+                                    </td>
+                                </tr>
+
+                                <tr>
+                                    <td style="width: 25%;">
+                                        <span class="text-muted">Estimated Total Payment</span>
+                                    </td>
+                                    <td>
+                                        @money($booking->total_payment ?? 0, 'PHP')
+                                    </td>
+                                </tr>
+
+                                @if($booking->cart)
+                                    <tr>
+                                        <td style="width: 25%;">
+                                            <span class="text-muted">Total Payment</span>
+                                        </td>
+                                        <td>
+                                            @money($booking->cart->total_sales ?? 0, 'PHP')
+                                        </td>
+                                    </tr>
+                                @endif
+
+                                <tr>
+                                    <td style="width: 25%;">
+                                        <span class="text-muted">Date Created</span>
+                                    </td>
+                                    <td>
+                                        {{ Carbon\Carbon::parse($booking->created_at)->format('F j, Y h:i:s A') }}
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                        <!--end: Datatable-->
+                    </div>
                 </div>
             </div>
         </div>
     </div>
-</div>
-<!--end::Card-->
+    <!--end::Card-->
 
-@include('booking.booking_item')
+    @include('booking.booking_item')
 
 @endsection

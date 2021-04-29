@@ -7,39 +7,48 @@ use App\Models\BookingItem;
 use App\Models\Item;
 use App\Models\Size;
 use Livewire\Component;
+use AttributeAccessor;
 
 class Form extends Component
 {
-    public Booking $booking;
+    public $bookingId;
 
-    public BookingItem $bookingItem;
+    public $bookingItemId;
 
-    public $quantityByPiece = 1;
+    public $selectedItem;
 
-    public $totalQuantity = 1;
+    public $price = 0;
+
+    public $priceWithTax = 0;
+
+    public $discountRate = 0;
+
+    public $discountedPrice = 0;
+
+    public $quantityByPiece = 0;
+
+    public $totalQuantity = 0;
+
+    public $sizes = [];
 
     public $selectedSizes = [];
 
     public function rules()
     {
         return [
-            'bookingItem.item_id' => ['required', 'exists:items,id'],
-            'bookingItem.price' => ['required'],
+            'price' => ['required'],
         ];
     }
         
     protected function calculateTotalQuantity()
     {
         $totalQuantity = 0;
-
         foreach($this->selectedSizes as $selectedSize) {
             $size = Size::find($selectedSize['id']);
             $totalQuantity += $size->quantity * $selectedSize['total'];
         }
-
         $totalQuantity += floatval($this->quantityByPiece);
-
-        $this->totalQuantity = $totalQuantity;
+        $this->totalQuantity = AttributeAccessor::format_quantity($totalQuantity);
     }
 
     public function updated($value)
@@ -47,10 +56,25 @@ class Form extends Component
         $this->validateOnly($value);
     }
 
-    public function updatedBookingItemItemId()
+    public function updatedSelectedItem($value)
     {
-        $item = Item::find($this->bookingItem->item_id);
+        $item = Item::find($value);
+        $booking = Booking::find($this->bookingId);
+        $this->price = $item->price;
+        $this->sizes = $item->sizes()->orderBy('name')->get();
+        $this->priceWithTax = $item->vatable_price;
+        if($booking->customer->pricing) {
+            $pricing = $booking->customer->pricing;
+            $pricingItem = $pricing->pricingItems()
+                ->where('item_id', $value)->first();
+
+            $this->discountRate = object_get($pricing, 'discount_rate', 0);
+            $pricingItem && $this->discountRate = object_get($pricingItem, 'discount_rate', 0);
+        }
+        $this->discountedPrice = ($item->vatable_price 
+            * (100 - $this->discountRate) / 100);
     }
+
     public function updatedQuantityByPiece()
     {
         $this->calculateTotalQuantity();
@@ -59,7 +83,6 @@ class Form extends Component
     public function addSelectedSize($size)
     {
         $doesExists = array_key_exists($size, $this->selectedSizes);
-        
         if($doesExists) {
             $this->selectedSizes[$size]['total'] += 1;
         } else {
@@ -68,14 +91,13 @@ class Form extends Component
                 'total' => 1,
             ];
         }
-
         $this->calculateTotalQuantity();
     }
 
     public function decreaseSelectedSize($size)
     {
         if($size == 'piece') {
-            if($this->quantityByPiece > 0 && $this->totalQuantity > 1) {
+            if($this->quantityByPiece > 0 && $this->totalQuantity > 0) {
                 $this->quantityByPiece--;
             }
         } else {
@@ -130,75 +152,87 @@ class Form extends Component
     public function save()
     {
         $this->validate();
-        
-        $isUpdate = $this->bookingItem->id ? true : false;
-        
-        $this->bookingItem->booking_id = $this->booking->id;
-        $this->bookingItem->quantity = $this->totalQuantity;
-        $this->bookingItem->save();
+        $bookingItem = BookingItem::find($this->bookingItemId);
+        !$bookingItem && $bookingItem = new BookingItem();
+        $bookingItem->booking_id = $this->bookingId;
+        $this->selectedItem && $bookingItem->item_id = $this->selectedItem;
+        $bookingItem->price = $this->price;
+        $bookingItem->quantity = $this->totalQuantity;
+        $bookingItem->served_quantity = $this->totalQuantity;
+        $bookingItem->save();
 
         foreach($this->selectedSizes as $selectedSize) {
             $currentSize = Size::find($selectedSize['id']);
-            $attachedSize = $this->bookingItem->sizes()->where('sizes.id', $currentSize->id)->first();
+            $attachedSize = $bookingItem->sizes()->where('sizes.id', $currentSize->id)->first();
             if($attachedSize) {
                 $attachedSize->pivot->total = $selectedSize['total'];
                 $attachedSize->pivot->save();
             } else {
-                $this->bookingItem->sizes()->attach($currentSize, ['total' => $selectedSize['total']]);
+                $bookingItem->sizes()->attach($currentSize, ['total' => $selectedSize['total']]);
             }
         }
 
-        $detachedSizes = $this->bookingItem->sizes()
+        $detachedSizes = $bookingItem->sizes()
             ->whereNotIn('sizes.id', array_keys($this->selectedSizes))->get();
 
         foreach($detachedSizes as $detachSize) {
-            $this->bookingItem->sizes()->detach($detachSize);
+            $bookingItem->sizes()->detach($detachSize);
         }
 
         request()->session()->flash('status','The booking item was created.');
 
-        if($isUpdate) {
+        if($this->bookingItemId) {
             request()->session()->flash('status', 'The booking item was updated.');
         }
 
-        return redirect()->route('bookings.show', $this->booking->id);
+        return redirect()->route('bookings.show', $this->bookingId);
     }
 
     public function mount($bookingId, $bookingItemId = null)
     {
-        $this->booking = Booking::find($bookingId);
+        $this->bookingId = $bookingId;
+        $this->bookingItemId = $bookingItemId;
 
-        if(BookingItem::whereId($bookingItemId)->exists()) {
-            $bookingItem = BookingItem::find($bookingItemId);
-            $this->bookingItem = $bookingItem;
-            $this->totalQuantity = $this->bookingItem->quantity;
-            $this->quantityByPiece = $this->bookingItem->quantity_by_piece;
-            foreach($this->bookingItem->sizes as $size) {
+        $booking = Booking::find($this->bookingId);
+
+        if($this->bookingItemId) {
+            $bookingItem = BookingItem::find($this->bookingItemId);
+            $this->price = $bookingItem->price;
+            $this->priceWithTax = $bookingItem->price_with_tax;
+            if($booking->customer->pricing) {
+                $pricing = $booking->customer->pricing;
+                $pricingItem = $pricing->pricingItems()
+                    ->where('item_id', $bookingItem->item_id)->first();
+
+                $this->discountRate = object_get($pricing, 'discount_rate', 0);
+                $pricingItem && $this->discountRate = object_get($pricingItem, 'discount_rate', 0);
+            }
+            $this->discountedPrice = ($bookingItem->price_with_tax 
+                * (100 - $this->discountRate) / 100);
+            $this->quantityByPiece = $bookingItem->quantity_by_piece;
+            $this->totalQuantity = $bookingItem->quantity;
+            $this->sizes = $bookingItem->item->sizes()->orderBy('name')->get();
+            foreach($bookingItem->sizes as $size) {
                 $this->selectedSizes[$size->id] = [
-                    'id' => $size->id,
+                    'id'    => $size->id,
                     'total' => $size->pivot->total,
                 ];
             }
-        } else {
-            $this->bookingItem = new BookingItem();
         }
     }
 
     public function render()
     {
-        $item = Item::find($this->bookingItem->item_id);
+        $booking = Booking::find($this->bookingId);
         
-        if($item) {
-            $this->bookingItem->price = $item->price;
-            $sizes = $item->sizes()->orderBy('name')->get();
-        } else {
-            $sizes = [];
-        }
-
-        $bookingItems = $this->booking->bookingItems->pluck('item_id');
+        $bookingItem = null;
+        
+        $this->bookingItemId && $bookingItem = BookingItem::find($this->bookingItemId);
+        
+        $bookingItems = $booking->bookingItems->pluck('item_id');
         
         $items = Item::whereNotIn('id', $bookingItems)->whereHas('inventories')->orderBy('name')->get();
 
-        return view('livewire.bookings.booking-items.form', compact('items', 'sizes'));
+        return view('livewire.bookings.booking-items.form', compact('booking', 'bookingItem', 'items'));
     }
 }

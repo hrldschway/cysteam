@@ -63,28 +63,32 @@
                             <div class="d-flex align-items-center">
                                 <div class="symbol symbol-50 symbol-light-success">
                                     <div class="symbol-label font-size-h5">
-                                        {{ strToUpper(substr($booking->customer->personnel_name, 0, 3)) }}</div>
+                                        {{ strToUpper(substr($booking->customer->company, 0, 3)) }}
+                                    </div>
                                 </div>
                                 <div class="ml-3">
-                                    <span class="text-dark-75 line-height-sm d-block pb-2">
-                                        @if (!$booking->customer->company)
-                                        {{ $booking->customer->personnel_name }}
+                                    <a @if($booking->customer) href="{{ route('customers.show', $booking->customer->id) }}" @endif class="line-height-sm d-block pb-2">
+                                        {{ object_get($booking->customer, 'company', null) }}
+                                        @if(env('DISTRIBUTOR_POS') == 1)
+                                            - ({{ object_get($booking->customer, 'extension_name', null) }})
                                         @else
-                                        ({{ $booking->customer->company }}) - {{ $booking->customer->personnel_name }}
+                                            - ({{ object_get($booking->customer, 'personnel_name', null) }})
                                         @endif
-                                    </span>
+                                        (Booking #{{ $booking->id }})
+                                    </a>
+                                    <span class="text-muted">{{ Carbon\Carbon::parse($booking->created_at)->format('F j, Y h:i:s A')}}</span>
                                 </div>
                             </div>
                         </td>
                         <td>
                             @if ($booking->is_done == 0)
-                            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-danger" viewBox="0 0 20 20" fill="currentColor">
-                                <path fill-rule="evenodd" d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z" clip-rule="evenodd" />
-                              </svg>
+                                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-danger" viewBox="0 0 20 20" fill="currentColor">
+                                    <path fill-rule="evenodd" d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z" clip-rule="evenodd" />
+                                </svg>
                             @else
-                            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-success" viewBox="0 0 20 20" fill="currentColor">
-                                <path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd" />
-                              </svg>
+                                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-success" viewBox="0 0 20 20" fill="currentColor">
+                                    <path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd" />
+                                </svg>
                             @endif
                         </td>
                         <td class="text-right">
@@ -93,19 +97,22 @@
                                     class="btn btn-sm btn-clean btn-icon">
                                     <i class="la la-eye"></i>
                                 </a>
-                                <a href="{{ route('bookings.edit', $booking->id) }}"
-                                    class="btn btn-sm btn-clean btn-icon" title="Edit details">
-                                    <i class="la la-edit"></i>
-                                </a>
 
-                                <form class="d-inline" action="{{ route('bookings.destroy', $booking->id)}}"
-                                    method="post">
-                                    @csrf
-                                    @method('DELETE')
-                                    <button class="btn btn-sm btn-clean btn-icon" type="submit">
-                                        <i class="la la-trash"></i>
-                                    </button>
-                                </form>
+                                @if(!$booking->cart)
+                                    <a href="{{ route('bookings.edit', $booking->id) }}"
+                                        class="btn btn-sm btn-clean btn-icon" title="Edit details">
+                                        <i class="la la-edit"></i>
+                                    </a>
+
+                                    <form class="d-inline" action="{{ route('bookings.destroy', $booking->id)}}"
+                                        method="post">
+                                        @csrf
+                                        @method('DELETE')
+                                        <button class="btn btn-sm btn-clean btn-icon" type="submit">
+                                            <i class="la la-trash"></i>
+                                        </button>
+                                    </form>
+                                @endif
                             </div>
                         </td>
                     </tr>
