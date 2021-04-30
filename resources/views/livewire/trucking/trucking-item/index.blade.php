@@ -5,10 +5,6 @@
                 <i class="icon-xl la la-receipt"></i> Print
             </a>
         </div>
-        @else
-        <div class="d-flex justify-content-end">
-            <span class="btn btn-primary font-weight-bolder m-2">ASA KA</span> 
-        </div>
     @endif
 
 
