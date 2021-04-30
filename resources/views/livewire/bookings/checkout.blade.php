@@ -9,6 +9,11 @@
             @livewire('pos.salesman-list', ['modelId' => $booking->id, 'modelName' => class_basename($booking)], 
                 key('salesman-list-' . auth()->user()->id))
         </div>
+
+        <div>
+            @livewire('booking.booking-cart', ['bookingId' => $booking->id], 
+                key('booking-cart-' . auth()->user()->id))
+        </div>
     </div>
 
     <div class="col-8" id="cart">

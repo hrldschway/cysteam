@@ -1,0 +1,134 @@
+<?php
+
+namespace App\Http\Livewire\Booking;
+
+use App\Enums\ReceiptType;
+use App\Models\Booking;
+use Illuminate\Support\Carbon;
+use Livewire\Component;
+
+class BookingCart extends Component
+{
+    public $bookingId;
+    public $selectedReceiptType = null;
+    public $receipt;
+    public $drNumber = null;
+    public $siNumber = null;
+    public $selectedDueDate = null;
+    public $description = null;
+
+    protected $listeners = ["selectedDueDate" => 'getSelectedDueDate'];
+
+    public function updatedSelectedReceiptType($receipt)
+    {
+        $this->receipt = $receipt;
+    }
+
+    public function updatedDrNumber($value)
+    {
+        $booking = Booking::find($this->bookingId);
+        $booking->dr_number = $value;
+        $booking->save();
+
+        $this->emit('attachDrNumber', 'Delivery number was attached to ' 
+                . strtolower(preg_replace('/(?<!\ )[A-Z]/', ' $0', class_basename($booking))) . '.');
+    }
+
+    public function updatedSiNumber($value)
+    {
+        $booking = Booking::find($this->bookingId);
+        $booking->si_number = $value;
+        $booking->save();
+
+        $this->emit('attachSiNumber', 'Sales Invoice number was attached to ' 
+                . strtolower(preg_replace('/(?<!\ )[A-Z]/', ' $0', class_basename($booking))) . '.');
+    }
+
+    public function getSelectedDueDate($date)
+    {
+        $this->selectedDueDate = $date;
+
+        $booking = Booking::find($this->bookingId);
+        $booking->due_date_at = Carbon::createFromFormat('m/d/Y', $date);
+        $booking->save();
+
+        $this->emit('setDueDate', 'Due date was set for ' 
+                . strtolower(preg_replace('/(?<!\ )[A-Z]/', ' $0', class_basename($booking))) . '.');
+    }
+
+    public function updatedDescription($value)
+    {
+        $booking = Booking::find($this->bookingId);
+        $booking->description = $value;
+        $booking->save();
+
+        $this->emit('attachDescription', 'Description was attached to ' 
+                . strtolower(preg_replace('/(?<!\ )[A-Z]/', ' $0', class_basename($booking))) . '.');
+    }
+
+    public function saveBookingCart()
+    {
+        dump($this->selectedDueDate);
+    }
+
+    public function mount($bookingId)
+    {
+        $this->bookingId = $bookingId;
+        $booking = Booking::find($this->bookingId);
+
+        if ($booking->dr_number) {
+            $this->selectedReceiptType = ReceiptType::DELIVERY;
+            $this->receipt = ReceiptType::DELIVERY;
+            $this->drNumber = $booking->dr_number;
+
+            if ($booking->due_date_at) {
+                $this->selectedDueDate = Carbon::parse($booking->due_date_at)->format('m/d/Y');
+            }
+
+            $this->description = $booking->description;
+
+        } elseif ($booking->si_number) {
+            $this->selectedReceiptType = ReceiptType::SALES_INVOICE;
+            $this->receipt = ReceiptType::SALES_INVOICE;
+            $this->siNumber = $booking->si_number;
+
+            if ($booking->due_date_at) {
+                $this->selectedDueDate = Carbon::parse($booking->due_date_at)->format('m/d/Y');
+            }
+
+            $this->description = $booking->description;
+        }
+        
+        request()->drNumber && $this->drNumber = request()->drNumber;
+        request()->siNumber && $this->siNumber = request()->siNumber;
+        request()->selectedDueDate && $this->selectedDueDate = request()->selectedDueDate;
+        request()->description && $this->description = request()->description;
+    }
+
+    public function render()
+    {
+        $booking = Booking::find($this->bookingId);
+
+        if ($this->drNumber || $this->siNumber || $this->selectedDueDate || $this->description) {
+            if ($this->receipt == ReceiptType::DELIVERY) {
+                $booking->dr_number = $this->drNumber;
+            } elseif ($this->receipt == ReceiptType::SALES_INVOICE) {
+                $booking->si_number = $this->siNumber;
+            }
+            
+            if (!is_null($this->selectedDueDate)) {
+                $booking->due_date_at = Carbon::createFromFormat('m/d/Y', $this->selectedDueDate);
+            } else {
+                $booking->due_date_at = null;
+            }
+    
+            $booking->description = $this->description;
+    
+            $booking->save();
+        }
+
+        $receiptTypes = ReceiptType::getValues();
+
+        return view('livewire.booking.booking-cart', compact('receiptTypes', 'booking'));
+    }
+}
