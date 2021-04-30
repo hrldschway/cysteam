@@ -1,5 +1,5 @@
 <div>
-    @if ($truckingItem->is_ended == true)
+    @if ($truckingItem->is_ended != 1)
         <div class="d-flex justify-content-end">
             <a href="{{ route('truckings.truckingReport', $trucking->id) }}" class="btn btn-primary font-weight-bolder m-2">
                 <i class="icon-xl la la-receipt"></i> Print
@@ -7,7 +7,7 @@
         </div>
         @else
         <div class="d-flex justify-content-end">
-            <span class="btn btn-primary font-weight-bolder m-2">asa ka bro</span> 
+            <span class="btn btn-primary font-weight-bolder m-2">ASA KA</span> 
         </div>
     @endif
 
