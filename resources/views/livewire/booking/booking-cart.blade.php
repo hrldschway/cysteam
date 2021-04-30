@@ -35,7 +35,7 @@
     </div>
 
     @if (!is_null($selectedReceiptType))
-        @if ($receipt == 'Delivery')
+        @if ($receipt == 'Delivery Receipt')
             <div class="form-group row">
                 <label for="dr_number" class="col-md-4 col-form-label text-md-right">DR No.:</label>
             
