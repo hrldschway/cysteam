@@ -38,9 +38,9 @@ class InventoryCountDiscrepancy extends Model
         return $this->belongsTo(Item::class);
     }
 
-    public function generalInventories()
+    public function generalInventory()
     {
-        return $this->morphMany(GeneralInventory::class, 'source');
+        return $this->morphOne(GeneralInventory::class, 'source');
     }
 
     public function scopeSearchInventoryCountDiscrepancies($query, $search = '') 
