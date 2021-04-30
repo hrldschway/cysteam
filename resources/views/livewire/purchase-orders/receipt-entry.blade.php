@@ -190,7 +190,7 @@
                                 {{-- Unit Of Measurement --}}
 
                                 {{-- Received Quantity --}}
-                                <td class="align-middle">
+                                <td class="align-middle"  id="scroll">
                                     @if ($purchaseOrderItem->receiptEntry->is_saved != 1)
                                         @php $totalSizeQuantity = 0 @endphp
                                         @foreach($purchaseOrderItem->receiptEntry->sizes as $size)
@@ -465,5 +465,13 @@
         });
     });
 
+    window.addEventListener('scroll',function() {
+            localStorage.setItem('scrollPosition',window.scrollY);
+        },false);
+
+    window.addEventListener('load',function() {
+        if(localStorage.getItem('scrollPosition') !== null)
+        window.scrollTo(0, localStorage.getItem('scrollPosition'));
+    },false);
 </script>
 @endpush
