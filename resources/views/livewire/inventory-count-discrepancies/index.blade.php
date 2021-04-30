@@ -100,7 +100,7 @@
                                             </div>
                                         </td>
                                         <td class="font-weight-bolder">
-                                            @if (!$inventoryCountDiscrepancy->generalInventories()
+                                            @if (!$inventoryCountDiscrepancy->generalInventory()
                                                     ->where('date', '>=', Carbon\Carbon::today())->exists())
                                                 @livewire('inventory-count-discrepancies.inventory-count-discrepancy-data', 
                                                 ['inventoryCountDiscrepancyId' => $inventoryCountDiscrepancy->id,
@@ -125,7 +125,7 @@
                                         </td>
                                         <td>
                                             @if ($inventoryCountDiscrepancy->discrepancy <= 0)
-                                                @if (!$inventoryCountDiscrepancy->generalInventories()
+                                                @if (!$inventoryCountDiscrepancy->generalInventory()
                                                     ->where('date', '>=', Carbon\Carbon::today())->exists())
                                                     <input wire:click="confirm({{ $inventoryCountDiscrepancy->id }})" type="submit" value="Save" class="btn-primary form-control flex-fill"/>
                                                 @endif
