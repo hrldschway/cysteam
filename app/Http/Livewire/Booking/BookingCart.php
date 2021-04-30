@@ -77,8 +77,8 @@ class BookingCart extends Component
         $booking = Booking::find($this->bookingId);
 
         if ($booking->dr_number) {
-            $this->selectedReceiptType = ReceiptType::DELIVERY;
-            $this->receipt = ReceiptType::DELIVERY;
+            $this->selectedReceiptType = ReceiptType::DELIVERY_RECEIPT;
+            $this->receipt = ReceiptType::DELIVERY_RECEIPT;
             $this->drNumber = $booking->dr_number;
 
             if ($booking->due_date_at) {
@@ -110,7 +110,7 @@ class BookingCart extends Component
         $booking = Booking::find($this->bookingId);
 
         if ($this->drNumber || $this->siNumber || $this->selectedDueDate || $this->description) {
-            if ($this->receipt == ReceiptType::DELIVERY) {
+            if ($this->receipt == ReceiptType::DELIVERY_RECEIPT) {
                 $booking->dr_number = $this->drNumber;
             } elseif ($this->receipt == ReceiptType::SALES_INVOICE) {
                 $booking->si_number = $this->siNumber;

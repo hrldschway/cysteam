@@ -2,7 +2,7 @@
     <!--begin::Header-->
     <div class="card-header border-0 pt-5 pl-5"  style="min-height:30px !important;">
         <h3 class="card-title align-items-start flex-column mb-0 p-0">
-            <span class="card-label font-weight-bolder text-dark mb-0">Booking Cart</span>
+            <span class="card-label font-weight-bolder text-dark mb-0">DR/SI Number</span>
         </h3>
     </div>
     <!--end::Header-->
@@ -51,7 +51,7 @@
             </div>
         @elseif ($receipt == 'Sales Invoice')
             <div class="form-group row">
-                <label for="si_number" class="col-md-4 col-form-label text-md-right">SI No:</label>
+                <label for="si_number" class="col-md-4 col-form-label text-md-right">SI No.:</label>
             
                 <div class="col-md-7">
                     <input wire:model="siNumber" id="si_number" type="text" class="form-control @error('si_number') is-invalid @enderror" name="si_number" placeholder="Sales Invoice Number" required autofocus>
