@@ -78,10 +78,8 @@
                                 </div>
                             @endif
                         </td>
-                        <td class="align-middle font-weight-bolder d-flex-inline">
-                            <div class="text-center">
-                                <span>{{ $truckingItem->actual_quantity }}</span>
-                            </div>
+                        <td class="text-right">
+                            {{ $truckingItem->actual_quantity }}
                         </td>
                       </tr>
                     @endforeach
