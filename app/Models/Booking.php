@@ -23,6 +23,23 @@ class Booking extends Model
         'vat_amount',
     ];
 
+        /**
+     * Local scope for searching labels.
+     *
+     * @param  $query
+     * @param  string $searchQuery
+     * @return void
+     */
+    public function scopeSearchBookings($query, $searchQuery = '')
+    {
+        return $query->where('id', 'LIKE', '%' . $searchQuery . '%')
+        ->orWhereHas('customer', function ($query) use ($searchQuery) {
+            $query->where('company', 'LIKE', '%' . $searchQuery . '%')
+                ->orWhere('personnel_name', 'LIKE', '%' . $searchQuery . '%')
+                ->orWhere('extension_name', 'LIKE', '%' . $searchQuery . '%');
+            });
+    }
+
     public function getItemDiscountAmountAttribute()
     {
         return round($this->bookingItems->sum('total_discount'), 2);
