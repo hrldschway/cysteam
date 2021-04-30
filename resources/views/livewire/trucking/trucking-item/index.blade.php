@@ -94,7 +94,7 @@
                                             <span>{{ $truckingItem->quantity }}</span>
                                         </div>
                                     </td>
-                                    <td class="align-middle font-weight-bolder d-flex-inline">
+                                    <td class="align-middle font-weight-bolder d-flex-inline" id="scroll">
                                         @if ($truckingItem->is_ended != 1)
                                             @livewire('trucking.trucking-item.trucking-item-data', 
                                                 ['truckingItemId' => $truckingItem->id,
@@ -149,5 +149,14 @@
                 @this.endTrucking(event.detail.truckingItemId, event.detail.page)
             });
         });
+
+        window.addEventListener('scroll',function() {
+            localStorage.setItem('scrollPosition',window.scrollY);
+        },false);
+
+        window.addEventListener('load',function() {
+            if(localStorage.getItem('scrollPosition') !== null)
+            window.scrollTo(0, localStorage.getItem('scrollPosition'));
+        },false);
     </script>
 @endpush

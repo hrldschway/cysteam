@@ -15,6 +15,8 @@ class ReceiptEntryData extends Component
     public $value;
 
     public $sizeId;
+    
+    public $page = 1;
 
     public ReceiptEntry $receiptEntry;
 
@@ -88,16 +90,17 @@ class ReceiptEntryData extends Component
             $this->receiptEntry->save();
         }
 
-        return redirect()->route('receiptEntries.receiptEntry', $this->purchaseOrderItem->purchaseOrder->id);
+        return redirect()->route('receiptEntries.receiptEntry', ['purchaseOrder' => $this->purchaseOrderItem->purchaseOrder->id, 'page' => $this->page]);
     }
 
-    public function mount($receiptEntryId, $columnName, $value, $sizeId = 'piece')
+    public function mount($receiptEntryId, $columnName, $value, $sizeId = 'piece', $page)
     {
         $this->receiptEntry = ReceiptEntry::find($receiptEntryId);
         $this->columnName = $columnName;
         $this->value = $value;
         $this->sizeId = $sizeId;
         $this->purchaseOrderItem = $this->receiptEntry->purchaseOrderItem;
+        $this->page = $page;
     }
 
     public function render()
