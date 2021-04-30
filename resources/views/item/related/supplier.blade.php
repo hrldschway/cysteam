@@ -15,6 +15,7 @@
                             <thead>
                                 <tr>
                                     <th>Name</th>
+                                    <th></th>
                                 </tr>
                             </thead>
                             <tbody>
@@ -30,6 +31,14 @@
                                                         {{ $supplierItem->supplier->name }}
                                                     </span>
                                                 </div>
+                                            </div>
+                                        </td>
+                                        <td>
+                                            <div class="text-right">
+                                                <a href="{{ route('suppliers.show', $supplierItem->supplier_id) }}"
+                                                    class="btn btn-sm btn-clean btn-icon">
+                                                    <i class="la la-eye"></i>
+                                                </a>
                                             </div>
                                         </td>
                                     </tr>
