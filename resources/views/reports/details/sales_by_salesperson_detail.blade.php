@@ -2,16 +2,36 @@
 
 @section('title', 'Sales By Label')
 
-@section('breadcrumb-items')
-    <li class="breadcrumb-item">
-        <a href="{{ route('reports.salesBySalesperson', $user->id) }}" class="text-primary">Salesman Sales</a>
-    </li>
-    <li class="breadcrumb-item">
-        <a class="text-muted">Salesman Details</a>
-    </li>
-@endsection
-
 @section('content')
+<div class="subheader py-2 py-lg-6  subheader-solid" id="kt_subheader">
+    <div class=" container-fluid  d-flex align-items-center justify-content-between flex-wrap flex-sm-nowrap">
+        <ul class="breadcrumb breadcrumb-transparent breadcrumb-dot font-weight-bold p-0 my-2 font-size-sm">
+            @if(request()->route()->getName() == 'dashboard')
+                <li class="breadcrumb-item">
+                    <a class="text-muted">Dashboard</a>
+                </li>
+            @else
+                <li class="breadcrumb-item">
+                    <a href="{{ route('dashboard') }}" class="text-primary">Dashboard</a>
+                </li>
+                @yield('breadcrumb-items')
+            @endif
+            <li class="breadcrumb-item">
+                <a href="{{ route('reports.salesBySalesperson', $user->id) }}" class="text-primary">Salesman Sales</a>
+            </li>
+            <li class="breadcrumb-item">
+                <a class="text-muted">Salesman Details</a>
+            </li>
+        </ul>
+        <x-date-filter :filter="$filter"/>
+    </div>
+</div>
+
+<h3 class="mb-5" style="margin-top: -1rem">
+    <a href="{{ route('users.show', $user->id) }}" class="font-weight-bolder text-dark-75 font-size-h3">{{ ucwords($user->name) }}</a>
+     <span class="font-weight-bold text-dark-75 font-size-h3"> Sales Report</span> 
+</h3>
+
 <div class="row">
     {{-- Salespeople --}}
     <div class="col-xl-3">
@@ -131,6 +151,7 @@
                                     <th>Customer</th>
                                     <th>Date</th>
                                     <th>Total Sales</th>
+                                    <th></th>
                                 </tr>
                             </thead>
 
