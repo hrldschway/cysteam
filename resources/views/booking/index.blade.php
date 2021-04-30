@@ -123,7 +123,7 @@
                                         class="btn btn-sm btn-clean btn-icon" title="Edit details">
                                         <i class="la la-edit"></i>
                                     </a>
-
+{{-- 
                                     <form class="d-inline" action="{{ route('bookings.destroy', $booking->id)}}"
                                         method="post">
                                         @csrf
@@ -131,7 +131,7 @@
                                         <button class="btn btn-sm btn-clean btn-icon" type="submit">
                                             <i class="la la-trash"></i>
                                         </button>
-                                    </form>
+                                    </form> --}}
                                 @endif
                             </div>
                         </td>
