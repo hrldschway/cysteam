@@ -55,6 +55,23 @@ trait Cartable
         $cart->state = CartState::COMPLETED();
         $cart->reference_number = $this->generateReferenceNumber($booking);
         $cart->is_paid = ($transactionType == CartPaymentType::CASH) ? true : false;
+
+        if ($booking->description) {
+            $cart->description = $booking->description;
+        }
+
+        if ($booking->dr_number) {
+            $cart->dr_number = $booking->dr_number;
+        }
+
+        if ($booking->si_number) {
+            $cart->si_number = $booking->si_number;
+        }
+
+        if ($booking->due_date_at) {
+            $cart->due_date_at = $booking->due_date_at;
+        }
+
         $cart->save();
         
         foreach($booking->bookingItems as $bookingItem)

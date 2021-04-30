@@ -140,6 +140,7 @@ class GenerateItemEndingInventory extends Command
                                 $costEndingInventory += (($source->debit - $soldItemsCount) * $source->source->cost);
                                 $soldItemsCount = 0;
                             } else {
+                                dd($source);
                                 $costEndingInventory += ($source->debit * $source->source->cost);
                             }
                         } elseif($source->credit) {
@@ -181,8 +182,13 @@ class GenerateItemEndingInventory extends Command
                 }
             }
 
-            $totalEndingInventory = ($beginningInventory + $purchase + $salesReturn) 
-                - ($itemsSold + $inventoryAdjustment);
+            $totalEndingInventory = ($beginningInventory + $purchase + $salesReturn) - ($itemsSold + $inventoryAdjustment);
+
+            if($totalEndingInventory <= 0){
+                $cost_per_unit = 0;
+            }else{
+                $cost_per_unit = $costEndingInventory / $totalEndingInventory;
+            }
 
             $itemEndingInventory = new ItemEndingInventory();
             $itemEndingInventory->item_id = $itemId;
@@ -193,7 +199,7 @@ class GenerateItemEndingInventory extends Command
             $itemEndingInventory->item_sold = $itemsSold;
             $itemEndingInventory->inventory_adjustment = $inventoryAdjustment;
             $itemEndingInventory->ending_inventory = $totalEndingInventory;
-            $itemEndingInventory->cost_per_unit = ($costEndingInventory / $totalEndingInventory);
+            $itemEndingInventory->cost_per_unit = $cost_per_unit;
             $itemEndingInventory->cost_of_sales = $costOfSales;
             $itemEndingInventory->cost_ending_inventory = $costEndingInventory;
             $itemEndingInventory->save();

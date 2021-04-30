@@ -123,4 +123,9 @@ class TruckingController extends Controller
     {
         return view('trucking.trucking_report', compact('trucking', 'truckingItem', 'agent'));
     }
+
+    public function endingInventoryReport(Trucking $trucking)
+    {
+        return view('trucking.ending_inventory_report', compact('trucking'));
+    }
 }
