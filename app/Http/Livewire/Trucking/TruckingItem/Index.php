@@ -8,10 +8,11 @@ use App\Models\TruckingItem;
 use Livewire\Component;
 use App\Traits\GeneralInventorable;
 use App\Traits\TruckingItemEndingInventoryTrait;
+use Livewire\WithPagination;
 
 class Index extends Component
 {
-    use GeneralInventorable, TruckingItemEndingInventoryTrait;
+    use GeneralInventorable, WithPagination, TruckingItemEndingInventoryTrait;
 
     public $truckingId;
 
@@ -31,7 +32,7 @@ class Index extends Component
 
         return redirect()->route('truckings.endingInventory', ['trucking' => $this->truckingId, 'page' => $page]);
     }
-
+    
     public function confirm($truckingItemId, $page)
     {
         $this->dispatchBrowserEvent('swal:confirm', ['truckingItemId' => $truckingItemId, 'page' => $page]);
@@ -42,7 +43,7 @@ class Index extends Component
         $this->truckingId = $truckingId;
     }
 
-    public function render()
+    public function render(TruckingItem $truckingItem)
     {
         $trucking = Trucking::find($this->truckingId);
         $trucking->is_closed = 1;
@@ -50,6 +51,6 @@ class Index extends Component
 
         $truckingItems = $trucking->truckingItems()->paginate();
         
-        return view('livewire.trucking.trucking-item.index', compact('trucking', 'truckingItems'));
+        return view('livewire.trucking.trucking-item.index', compact('trucking', 'truckingItems', 'truckingItem'));
     }
 }
