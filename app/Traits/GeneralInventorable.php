@@ -20,7 +20,7 @@ trait GeneralInventorable
 
         $generalInventory = new GeneralInventory();
 
-        $selectedGeneralInventory = $sourceModel->generalInventories()
+        $selectedGeneralInventory = $sourceModel->generalInventory()
             ->whereNotNull(strtolower($type))->first();
 
         $selectedGeneralInventory && $generalInventory = $selectedGeneralInventory;
