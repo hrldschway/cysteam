@@ -50,7 +50,16 @@ class Index extends Component
         $trucking->save();
 
         $truckingItems = $trucking->truckingItems()->paginate();
+
+        $closed = 0;
+        $count = 0;
+        foreach ($truckingItems as $truckingItem) {
+            if ($truckingItem->is_ended == 1) {
+                $count = 1;
+                $closed += $count;
+            }
+        }
         
-        return view('livewire.trucking.trucking-item.index', compact('trucking', 'truckingItems', 'truckingItem'));
+        return view('livewire.trucking.trucking-item.index', compact('trucking', 'truckingItems', 'truckingItem', 'closed'));
     }
 }
