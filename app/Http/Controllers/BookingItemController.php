@@ -45,6 +45,8 @@ class BookingItemController extends Controller
             return redirect()->back()->withStatus('The booking has been finished. You can view the receipt instead.');
         }
         
+        $bookingItem->sizes()->detach();
+        
         $bookingItem->delete();
 
         return redirect()->route('bookings.show', $booking->id)->withStatus('The booking item was deleted.');
