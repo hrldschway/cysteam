@@ -5,7 +5,7 @@
                 Carts
             </h3>
         </div>
-        <div class="card-toolbar">
+        {{-- <div class="card-toolbar">
             <!--begin::Button-->
             @if ($trucking->is_closed != 1)
                 <a href="{{ route('pos.index', ['truckingId' => $trucking->id]) }}" class="btn btn-primary font-weight-bolder">
@@ -13,7 +13,7 @@
                 </a>
             @endif
             <!--end::Button-->
-        </div>
+        </div> --}}
     </div>
     <div class="card-body">
         <div class="dataTables_wrapper dt-bootstrap4 no-footer">
