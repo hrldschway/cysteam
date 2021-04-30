@@ -1,4 +1,17 @@
 <div>
+    @if ($truckingItem->is_ended == true)
+        <div class="d-flex justify-content-end">
+            <a href="{{ route('truckings.truckingReport', $trucking->id) }}" class="btn btn-primary font-weight-bolder m-2">
+                <i class="icon-xl la la-receipt"></i> Print
+            </a>
+        </div>
+        @else
+        <div class="d-flex justify-content-end">
+            <span class="btn btn-primary font-weight-bolder m-2">asa ka bro</span> 
+        </div>
+    @endif
+
+
     <div class="card card-custom mb-10">
         <div class="card-body">
             <div class="dataTables_wrapper dt-bootstrap4 no-footer">
