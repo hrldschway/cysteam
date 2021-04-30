@@ -54,6 +54,9 @@
                                                     <span class="text-dark-75 line-height-sm d-block pb-2">
                                                         {{ $pricing->name }}
                                                     </span>
+                                                    <span class="text-muted font-weight-bold">
+                                                        #{{ $pricing->id }}
+                                                    </span>
                                                 </div>
                                             </div>
                                         </td>

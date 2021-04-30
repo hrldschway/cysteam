@@ -103,6 +103,9 @@
                                                 <span class="text-dark-75 line-height-sm d-block pb-2">
                                                     {{ $customer->company }}
                                                 </span>
+                                                <span class="text-muted font-weight-bold">
+                                                    #{{ $customer->id }}
+                                                </span>
                                             </div>
                                         </div>
                                     </td>

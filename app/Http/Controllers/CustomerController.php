@@ -296,4 +296,12 @@ class CustomerController extends Controller
 
         return redirect()->route('customers.show', compact('customer'))->withStatus('The pricing was attached to the customer.');
     }
+
+    public function detachPricing(Customer $customer, Pricing $pricing)
+    {
+        $customer->pricing_id = null;
+        $customer->save();
+
+        return redirect()->route('customers.show', $customer->id)->withStatus('The pricing was detached to customer.');
+    }
 }

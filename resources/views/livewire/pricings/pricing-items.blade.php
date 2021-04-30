@@ -62,6 +62,9 @@
                                                             {{ $pricingItem->item->name }}
                                                         </a>
                                                     </span>
+                                                    <span class="text-muted font-weight-bold">
+                                                        #{{ $pricingItem->id }}
+                                                    </span>
                                                 </div>
                                             </div>
                                         </td>

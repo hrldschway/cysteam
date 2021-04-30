@@ -62,6 +62,9 @@
                                                     <span class="text-dark-75 line-height-sm d-block pb-2">
                                                         {{ $package->type }}
                                                     </span>
+                                                    <span class="text-muted font-weight-bold">
+                                                        #{{ $package->id }}
+                                                    </span>
                                                 </div>
                                             </div>
                                         </td>

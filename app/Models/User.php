@@ -168,9 +168,9 @@ class User extends Authenticatable
      *
      * @return void
      */
-    public function carts()
+    public function carts($searchQuery = '')
     {
-        return $this->hasMany(Cart::class);
+        return $this->hasMany(Cart::class)->where('reference_number', 'LIKE', '%' . $searchQuery . '%');
     }
 
     public function cartDriven()

@@ -119,7 +119,9 @@
                         <tbody>
                             @foreach ($carts as $cart)
                             <tr>
-                                <td>{{ $cart->reference_number }}</td>
+                                <td>
+                                    {{ $cart->reference_number }}
+                                </td>
                                 <td>
                                     @if ($cart->si_number)
                                         {{ $cart->si_number }}

@@ -61,6 +61,9 @@
                                                     <span class="text-dark-75 line-height-sm d-block pb-2">
                                                         {{ $barangay->name  }}
                                                     </span>
+                                                    <span class="text-muted font-weight-bold">
+                                                        #{{ $barangay->id }}
+                                                    </span>
                                                 </div>
                                             </div>
                                         </div>

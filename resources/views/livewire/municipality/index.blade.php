@@ -60,6 +60,9 @@
                                                     <span class="text-dark-75 line-height-sm d-block pb-2">
                                                         {{ $municipality->name  }}
                                                     </span>
+                                                    <span class="text-muted font-weight-bold">
+                                                        #{{ $municipality->id }}
+                                                    </span>
                                                 </div>
                                             </div>
                                         </div>

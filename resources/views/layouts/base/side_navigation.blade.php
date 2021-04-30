@@ -30,13 +30,24 @@
                 {{-- Main Application --}}
 
                 {{-- POS --}}
+                @if (ENV('MODULE_POS'))
                 <li class="menu-item menu-item-submenu @route('pos.*') menu-item-active @endroute" aria-haspopup="true"
                     data-menu-toggle="hover">
                     <a href="{{ route('pos.index') }}" class="menu-link">
                         <span class="menu-text">POS</span>
                     </a>
                 </li>
+                @endif
                 {{-- POS --}}
+
+                {{-- Bookings --}}
+                <li class="menu-item menu-item-submenu @route(['bookings.*', 'bookingItems.*']) menu-item-active @endroute"
+                    aria-haspopup="true" data-menu-toggle="hover">
+                    <a href="{{ route('bookings.index') }}" class="menu-link menu-toggle">
+                        <span class="menu-text">Booking</span>
+                    </a>
+                </li>
+                {{-- Bookings --}}
 
                 {{-- NEW POS --}}
                 @if(env("SMALL_POS"))
@@ -479,15 +490,6 @@
                     </li>
                 @endif
                 {{-- Trucking --}}
-
-                {{-- Bookings --}}
-                <li class="menu-item menu-item-submenu @route(['bookings.*', 'bookingItems.*']) menu-item-active @endroute"
-                    aria-haspopup="true" data-menu-toggle="hover">
-                    <a href="{{ route('bookings.index') }}" class="menu-link menu-toggle">
-                        <span class="menu-text">Bookings</span>
-                    </a>
-                </li>
-                {{-- Bookings --}}
 
                 {{-- Tools --}}
                 <li class="menu-item menu-item-submenu @route('tools.*') menu-item-active menu-item-open @endroute"

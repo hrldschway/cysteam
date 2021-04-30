@@ -52,7 +52,6 @@
                             class="table table-responsive-md table-separate table-head-custom table-checkable dataTable no-footer dtr-inline">
                             <thead>
                                 <tr>
-                                    <th style="width: 50px">ID</th>
                                     <th>Name</th>
                                     <th>Start Date</th>
                                     <th>End State</th>
@@ -63,7 +62,6 @@
                             <tbody>
                                 @foreach ($truckings as $trucking)
                                 <tr>
-                                    <td>{{ $trucking->id }}</td>
                                     <td>
                                         <div class="d-flex align-items-center">
                                             <div class="symbol symbol-50 symbol-light-success">
@@ -73,6 +71,9 @@
                                             <div class="ml-3">
                                                 <span class="text-dark-75 line-height-sm d-block pb-2">
                                                     {{ $trucking->name }}
+                                                </span>
+                                                <span class="text-muted font-weight-bold">
+                                                    #{{ $trucking->id }}
                                                 </span>
                                             </div>
                                         </div>

@@ -75,6 +75,9 @@
                                                     <span class="text-dark-75 line-height-md d-block pb-2">
                                                         {{ $purchaseRequest->name }}
                                                     </span>
+                                                    <span class="text-muted font-weight-bold">
+                                                        #{{ $purchaseRequest->id }}
+                                                    </span>
                                                     @if($purchaseRequest->user && $purchaseRequest->user->isPurchaser())
                                                         <span class="label label-lg label-primary label-inline w-60 font-weight-bold py-3">
                                                             {{ $userRoles['PURCHASER'] }}

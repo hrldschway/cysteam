@@ -6,17 +6,16 @@
             </h3>
         </div>
         <div class="card-toolbar">
-            <a href="{{ route('bookings.booking', $booking->id) }}" class="btn btn-primary font-weight-bolder mr-5">
-                Show Booking Comparison
-            </a>
-
             @if(!$booking->cart)
-                <a href="{{ route('bookingItems.create', $booking->id) }}" class="btn btn-primary font-weight-bolder d-flex">
-                    <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6" />
-                    </svg>
-                    New Item
-                </a>
+            <a href="{{ route('bookingItems.create', $booking->id) }}"
+                class="btn btn-primary font-weight-bolder d-flex">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24"
+                    stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M12 6v6m0 0v6m0-6h6m-6 0H6" />
+                </svg>
+                Add Item
+            </a>
             @endif
         </div>
     </div>
@@ -25,154 +24,164 @@
             <div class="row">
                 <div class="col-md-12">
                     @if ($bookingItems->isNotEmpty())
-                        <table class="table table-responsive-md table-separate table-head-custom table-checkable dataTable no-footer dtr-inline">
-                            <thead>
-                                <tr>
-                                    <th>Item</th>
-                                    <th>Quantity</th>
-                                    <th>Unit Of Measurement</th>
-                                    <th>Price</th>
-                                    <th>Total Price</th>
-                                    <th>Discount Rate</th>
-                                    <th>Discounted Total Price</th>
-                                    <th></th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                @foreach ($bookingItems as $bookingItem)
-                                    <tr>
-                                        <td>
-                                            <div class="d-flex align-items-center">
-                                                <div class="symbol symbol-50 symbol-light-success">
-                                                    <div class="symbol-label font-size-h5">
-                                                        {{ strToUpper(substr($bookingItem->item->name, 0, 3)) }}
-                                                    </div>
-                                                </div>
-                                                <div class="ml-3">
-                                                    <a href="{{ route('items.show', $bookingItem->item->id) }}" class="line-height-sm d-block pb-2">
-                                                        {{ $bookingItem->item->name }} (Item #{{ $bookingItem->item->id }})
-                                                    </a>
-                                                </div>
+                    <table
+                        class="table table-responsive-md table-separate table-head-custom table-checkable dataTable no-footer dtr-inline">
+                        <thead>
+                            <tr>
+                                <th>Item</th>
+                                <th>Quantity</th>
+                                <th>UOM</th>
+                                <th>Price</th>
+                                <th>Total Price</th>
+                                <th>Disc Rate</th>
+                                <th>Disc Total Price</th>
+                                <th></th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach ($bookingItems as $bookingItem)
+                            <tr>
+                                <td>
+                                    <div class="d-flex align-items-center">
+                                        @if((method_exists($bookingItem->item, 'thumbnails') &&
+                                        $bookingItem->item->thumbnails()->isNotEmpty()))
+                                        <img src="{{ $bookingItem->item->thumbnails()->first()->thumbnail_url }}"
+                                            class="img-thumbnail text-center" style="height: 50px">
+                                        @else
+                                        <div class="symbol symbol-50 symbol-light-success">
+                                            <div class="symbol-label font-size-h5">
+                                                {{ strToUpper(substr($bookingItem->item->name, 0, 3)) }}
                                             </div>
-                                        </td>
+                                        </div>
+                                        @endif
+                                        <div class="ml-3">
+                                            <a href="{{ route('items.show', $bookingItem->item->id) }}"
+                                                class="line-height-sm d-block pb-2">
+                                                {{ $bookingItem->item->name }}
+                                            </a>
+                                            <span class="text-muted font-weight-bold"> #{{ $bookingItem->id }} </span>
+                                        </div>
+                                    </div>
+                                </td>
 
-                                        <td class="text-center">
-                                            @foreach($bookingItem->sizes as $size)
-                                                <span class="text-dark-75 line-height-sm d-block pt-3 pb-3">
-                                                    {{ $size->pivot->total }}
-                                                </span>
-                                            @endforeach
+                                <td class="text-center">
+                                    @foreach($bookingItem->sizes as $size)
+                                    <span class="text-dark-75 line-height-sm d-block pt-3 pb-3">
+                                        {{ $size->pivot->total }}
+                                    </span>
+                                    @endforeach
 
-                                            @if($bookingItem->quantity_by_piece)
-                                                <span class="text-dark-75 line-height-sm d-block pt-3 pb-3">
-                                                    {{ $bookingItem->quantity_by_piece }}
-                                                </span>
-                                            @endif
-                                        </td>
+                                    @if($bookingItem->quantity_by_piece)
+                                    <span class="text-dark-75 line-height-sm d-block pt-3 pb-3">
+                                        {{ $bookingItem->quantity_by_piece }}
+                                    </span>
+                                    @endif
+                                </td>
 
-                                        <td class="text-center">
-                                            @foreach($bookingItem->sizes as $size)
-                                                <a href="{{ route('sizes.show', $size->id) }}" class="line-height-sm d-block pt-3 pb-3">
-                                                    {{ $size->unit_of_measurement }}
-                                                </a>
-                                            @endforeach
+                                <td class="text-center">
+                                    @foreach($bookingItem->sizes as $size)
+                                    <a href="{{ route('sizes.show', $size->id) }}"
+                                        class="line-height-sm d-block pt-3 pb-3">
+                                        {{ $size->unit_of_measurement }}
+                                    </a>
+                                    @endforeach
 
-                                            @if($bookingItem->quantity_by_piece)
-                                                <span class="line-height-sm d-block pt-3 pb-3">
-                                                    {{ App\Enums\UnitOfMeasurement::PIECE() }}
-                                                </span>
-                                            @endif
-                                        </td>
+                                    @if($bookingItem->quantity_by_piece)
+                                    <span class="line-height-sm d-block pt-3 pb-3">
+                                        {{ App\Enums\UnitOfMeasurement::PIECE() }}
+                                    </span>
+                                    @endif
+                                </td>
 
-                                        <td class="text-center">
-                                            @foreach($bookingItem->sizes as $size)
-                                                <span class="text-dark-75 line-height-sm d-block pt-3 pb-3">
-                                                    @money($bookingItem->price_with_tax
-                                                        * $size->quantity ?? 0, 'PHP')
-                                                </span>
-                                            @endforeach
+                                <td class="text-center">
+                                    @foreach($bookingItem->sizes as $size)
+                                    <span class="text-dark-75 line-height-sm d-block pt-3 pb-3">
+                                        @money($bookingItem->price_with_tax
+                                        * $size->quantity ?? 0, 'PHP')
+                                    </span>
+                                    @endforeach
 
-                                            @if($bookingItem->quantity_by_piece)
-                                                <span class="text-dark-75 line-height-sm d-block pt-3 pb-3">
-                                                    @money($bookingItem->price_with_tax ?? 0, 'PHP')
-                                                </span>
-                                            @endif
-                                        </td>
+                                    @if($bookingItem->quantity_by_piece)
+                                    <span class="text-dark-75 line-height-sm d-block pt-3 pb-3">
+                                        @money($bookingItem->price_with_tax ?? 0, 'PHP')
+                                    </span>
+                                    @endif
+                                </td>
 
-                                        <td class="text-center">
-                                            @foreach($bookingItem->sizes as $size)
-                                                <span class="text-dark-75 line-height-sm d-block pt-3 pb-3">
-                                                    @money($bookingItem->price_with_tax 
-                                                        * $size->total_quantity ?? 0, 'PHP')
-                                                </span>
-                                            @endforeach
+                                <td class="text-center">
+                                    @foreach($bookingItem->sizes as $size)
+                                    <span class="text-dark-75 line-height-sm d-block pt-3 pb-3">
+                                        @money($bookingItem->price_with_tax
+                                        * $size->total_quantity ?? 0, 'PHP')
+                                    </span>
+                                    @endforeach
 
-                                            @if($bookingItem->quantity > $bookingItem->total_size_quantity)
-                                                <span class="text-dark-75 line-height-sm d-block pt-3 pb-3">
-                                                    @money($bookingItem->price_with_tax 
-                                                        * $bookingItem->quantity_by_piece ?? 0, 'PHP')
-                                                </span>
-                                            @endif
-                                        </td>
+                                    @if($bookingItem->quantity > $bookingItem->total_size_quantity)
+                                    <span class="text-dark-75 line-height-sm d-block pt-3 pb-3">
+                                        @money($bookingItem->price_with_tax
+                                        * $bookingItem->quantity_by_piece ?? 0, 'PHP')
+                                    </span>
+                                    @endif
+                                </td>
 
-                                        <td class="text-center">
-                                            @foreach($bookingItem->sizes as $size)
-                                                <span class="text-dark-75 line-height-sm d-block pt-3 pb-3">
-                                                    {{ $bookingItem->discount_rate }}%
-                                                </span>
-                                            @endforeach
+                                <td class="text-center">
+                                    @foreach($bookingItem->sizes as $size)
+                                    <span class="text-dark-75 line-height-sm d-block pt-3 pb-3">
+                                        {{ $bookingItem->discount_rate }}%
+                                    </span>
+                                    @endforeach
 
-                                            @if($bookingItem->quantity_by_piece)
-                                                <span class="text-dark-75 line-height-sm d-block pt-3 pb-3">
-                                                    {{ $bookingItem->discount_rate }}%
-                                                </span>
-                                            @endif
-                                        </td>
+                                    @if($bookingItem->quantity_by_piece)
+                                    <span class="text-dark-75 line-height-sm d-block pt-3 pb-3">
+                                        {{ $bookingItem->discount_rate }}%
+                                    </span>
+                                    @endif
+                                </td>
 
-                                        <td class="text-center">
-                                            @foreach($bookingItem->sizes as $size)
-                                                <span class="text-dark-75 line-height-sm d-block pt-3 pb-3">
-                                                    @money(($bookingItem->price_with_tax 
-                                                        * (100 - $bookingItem->discount_rate) / 100) 
-                                                        * $size->total_quantity ?? 0, 'PHP')
-                                                </span>
-                                            @endforeach
+                                <td class="text-center">
+                                    @foreach($bookingItem->sizes as $size)
+                                    <span class="text-dark-75 line-height-sm d-block pt-3 pb-3">
+                                        @money(($bookingItem->price_with_tax
+                                        * (100 - $bookingItem->discount_rate) / 100)
+                                        * $size->total_quantity ?? 0, 'PHP')
+                                    </span>
+                                    @endforeach
 
-                                            @if($bookingItem->quantity > $bookingItem->total_size_quantity)
-                                                <span class="text-dark-75 line-height-sm d-block pt-3 pb-3">
-                                                    @money(($bookingItem->price_with_tax 
-                                                        * (100 - $bookingItem->discount_rate) / 100) 
-                                                        * $bookingItem->quantity_by_piece ?? 0, 'PHP')
-                                                </span>
-                                            @endif
-                                        </td>
+                                    @if($bookingItem->quantity > $bookingItem->total_size_quantity)
+                                    <span class="text-dark-75 line-height-sm d-block pt-3 pb-3">
+                                        @money(($bookingItem->price_with_tax
+                                        * (100 - $bookingItem->discount_rate) / 100)
+                                        * $bookingItem->quantity_by_piece ?? 0, 'PHP')
+                                    </span>
+                                    @endif
+                                </td>
 
-                                        <td class="text-right">
-                                            <div class="d-inline-flex">
-                                                @if(!$bookingItem->cartItem)
-                                                    <a href="{{ route('bookingItems.edit', [$booking->id, $bookingItem->id]) }}" class="btn btn-sm btn-clean btn-icon"> 
-                                                        <i class="la la-edit"></i>
-                                                    </a>
+                                <td class="text-right">
+                                    <div class="d-inline-flex">
+                                        @if(!$bookingItem->cartItem)
+                                        <a href="{{ route('bookingItems.edit', [$booking->id, $bookingItem->id]) }}"
+                                            class="btn btn-sm btn-clean btn-icon">
+                                            <i class="la la-edit"></i>
+                                        </a>
 
-                                                    <form class="d-inline" action="{{ route('bookingItems.destroy', 
-                                                        [$booking->id, $bookingItem->id]) }}"
-                                                        method="post">
-                                                        @csrf
-                                                        @method('DELETE')
-                                                        <button class="btn btn-sm btn-clean btn-icon" type="submit">
-                                                            <i class="la la-trash"></i>
-                                                        </button>
-                                                    </form>
-                                                @endif
-                                            </div>
-                                        </td>
-                                    </tr>
-                                @endforeach
-                            </tbody>
-                        </table>
-                        <div class="d-flex justify-content-center">
-                            {{ $bookingItems->links() }}
-                        </div>
+                                        <form class="d-inline" action="{{ route('bookingItems.destroy', 
+                                                        [$booking->id, $bookingItem->id]) }}" method="post">
+                                            @csrf
+                                            @method('DELETE')
+                                            <button class="btn btn-sm btn-clean btn-icon" type="submit">
+                                                <i class="la la-trash"></i>
+                                            </button>
+                                        </form>
+                                        @endif
+                                    </div>
+                                </td>
+                            </tr>
+                            @endforeach
+                        </tbody>
+                    </table>
+                    <div class="d-flex justify-content-center">
+                        {{ $bookingItems->links() }}
+                    </div>
                     @endif
                 </div>
             </div>
