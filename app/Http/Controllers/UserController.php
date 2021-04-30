@@ -55,6 +55,10 @@ class UserController extends Controller
 
         $user->save();
 
+        if($request->from) {
+            return redirect(request()->from)->withStatus('Salesman was added.');
+        }
+
         return redirect()->route('users.index')->withStatus('User was created!');
     }
 
