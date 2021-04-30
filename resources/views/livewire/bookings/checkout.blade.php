@@ -1,7 +1,14 @@
 <div class="row">
     <div class="col-4">
-        @livewire('pos.trucking-list', ['modelId' => $booking->id, 'modelName' => class_basename($booking)], 
-            key('trucking-list-' . auth()->user()->id))
+        <div>
+            @livewire('pos.trucking-list', ['modelId' => $booking->id, 'modelName' => class_basename($booking)], 
+                key('trucking-list-' . auth()->user()->id))
+        </div>
+    
+        <div>
+            @livewire('pos.salesman-list', ['modelId' => $booking->id, 'modelName' => class_basename($booking)], 
+                key('salesman-list-' . auth()->user()->id))
+        </div>
     </div>
 
     <div class="col-8" id="cart">
