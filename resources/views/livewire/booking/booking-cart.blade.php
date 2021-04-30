@@ -2,7 +2,7 @@
     <!--begin::Header-->
     <div class="card-header border-0 pt-5 pl-5"  style="min-height:30px !important;">
         <h3 class="card-title align-items-start flex-column mb-0 p-0">
-            <span class="card-label font-weight-bolder text-dark mb-0">DR/SI Number</span>
+            <span class="card-label font-weight-bolder text-dark mb-0">Booking Cart</span>
         </h3>
     </div>
     <!--end::Header-->
@@ -40,7 +40,7 @@
                 <label for="dr_number" class="col-md-4 col-form-label text-md-right">DR No.:</label>
             
                 <div class="col-md-7">
-                    <input wire:model="drNumber" id="dr_number" type="text" class="form-control @error('dr_number') is-invalid @enderror" name="dr_number" placeholder="Delivery Receipt Number" required autofocus>
+                    <input wire:model.debounce.1500ms="drNumber" id="dr_number" type="text" class="form-control @error('dr_number') is-invalid @enderror" name="dr_number" placeholder="Delivery Receipt Number" required autofocus>
             
                     @error('dr_number')
                         <span class="invalid-feedback" role="alert">
@@ -51,10 +51,10 @@
             </div>
         @elseif ($receipt == 'Sales Invoice')
             <div class="form-group row">
-                <label for="si_number" class="col-md-4 col-form-label text-md-right">SI No.:</label>
+                <label for="si_number" class="col-md-4 col-form-label text-md-right">SI No:</label>
             
                 <div class="col-md-7">
-                    <input wire:model="siNumber" id="si_number" type="text" class="form-control @error('si_number') is-invalid @enderror" name="si_number" placeholder="Sales Invoice Number" required autofocus>
+                    <input wire:model.debounce.1500ms="siNumber" id="si_number" type="text" class="form-control @error('si_number') is-invalid @enderror" name="si_number" placeholder="Sales Invoice Number" required autofocus>
             
                     @error('si_number')
                         <span class="invalid-feedback" role="alert">
@@ -90,7 +90,7 @@
             <label for="description" class="col-md-4 col-form-label text-md-right">Description:</label>
 
             <div class="col-md-7">
-                <textarea wire:model="description" id="description" placeholder="Enter description" class="form-control @error('description') is-invalid @enderror" rows="3" name="description"></textarea>
+                <textarea wire:model.debounce.1500ms="description" id="description" placeholder="Enter description" class="form-control @error('description') is-invalid @enderror" rows="3" name="description"></textarea>
 
                 @error('description')
                     <span class="invalid-feedback" role="alert">
