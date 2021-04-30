@@ -75,13 +75,9 @@
         </div>
         <div class="card-toolbar">
             <!--begin::Button-->
-            <a href="{{ route('debts.create', ['from' => url()->current(), 'customerId' => $customer->id]) }}" class="btn btn-sm btn-warning mr-3">
-                Create Debt
+            <a href="{{ route('debts.create', ['from' => url()->current(), 'customerId' => $customer->id]) }}" class="btn btn-sm btn-primary mr-3">
+                <i class="icon-xl la la-plus"></i>Create Debt
             </a>
-            {{-- <a href="{{ route('payments.create', $customer->id) }}" class="btn btn-sm btn-primary">
-                Payment
-            </a> --}}
-            <!--end::Button-->
         </div> 
     </div>
 
