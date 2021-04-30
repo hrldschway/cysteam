@@ -7,18 +7,18 @@
         <div class="col m-0">
             <div class="col px-0 py-3 d-flex flex-column justify-content-between sales">
                 <div class="font-size-lg text-muted font-weight-bold">
-                    <a href="{{ route('reports.receipts', ['filter' => request()->filter]) }}">Gross Sales</a>
+                    <a href="{{ route('reports.receipts', ['filter' => request()->filter, 'start' => request()->start, 'end' => request()->end]) }}">Gross Sales</a>
                 </div>
                 <div class="font-size-h5 font-weight-bolder light-border">@money($grossAmount ?? 0, 'PHP')</div>
             </div>
             <div class="col px-0 py-3 d-flex flex-column justify-content-between sales">
                 <div class="font-size-lg text-muted font-weight-bold">
-                    <a href="{{ route('reports.discounts', ['filter' => request()->filter]) }}">Discount</a></div>
+                    <a href="{{ route('reports.discounts', ['filter' => request()->filter, 'start' => request()->start, 'end' => request()->end]) }}">Discount</a></div>
                     <div class="font-size-h5 font-weight-bolder">@money($discount ?? 0, 'PHP')</div>
             </div>
             <div class="col px-0 py-3 d-flex justify-content-between flex-column sales">
                 <div class="font-size-lg text-muted font-weight-bold">
-                    <a href="{{ route('reports.expenses', ['filter' => request()->filter]) }}">Refunds</a></div>
+                    <a href="{{ route('reports.expenses', ['filter' => request()->filter, 'start' => request()->start, 'end' => request()->end]) }}">Refunds</a></div>
                     <div class="font-size-h5 font-weight-bolder">@money($refunds ?? 0, 'PHP')</div>
             </div> 
             <div class="col px-0 py-3 d-flex justify-content-between flex-column sales mt-6">
@@ -28,27 +28,27 @@
             </div>
             <div class="col px-0 py-3 d-flex justify-content-between flex-column sales">
                 <div class="font-size-lg text-muted font-weight-bold"><a
-                    href="{{ route('reports.salesByItem', ['filter' => request()->filter]) }}">Cost Of
+                    href="{{ route('reports.salesByItem', ['filter' => request()->filter, 'start' => request()->start, 'end' => request()->end]) }}">Cost Of
                     Sales</a></div>
                 <div class="font-size-h5 font-weight-bolder">@money($costOfSales
                     ?? 0, 'PHP')</div>
             </div>
             <div class="col px-0 py-3 d-flex justify-content-between flex-column sales">
                 <div class="font-size-lg text-muted font-weight-bold"><a
-                    href="{{ route('reports.salesByItem', ['filter' => request()->filter]) }}">Gross
+                    href="{{ route('reports.salesByItem', ['filter' => request()->filter, 'start' => request()->start, 'end' => request()->end]) }}">Gross
                     Profit</a></div>
                 <div class="font-size-h5 font-weight-bolder">@money($grossProfit
                     ?? 0, 'PHP')</div>
             </div>
             <div class="col px-0 py-3 d-flex justify-content-between flex-column sales mt-6">
                 <div class="font-size-lg text-muted font-weight-bold"><a
-                    href="{{ route('reports.taxes', ['filter' => request()->filter]) }}">Vatable Sales</a></div>
+                    href="{{ route('reports.taxes', ['filter' => request()->filter, 'start' => request()->start, 'end' => request()->end]) }}">Vatable Sales</a></div>
                 <div class="font-size-h5 font-weight-bolder">@money($vatableSales
                     ?? 0, 'PHP')</div>
             </div>
             <div class="col px-0 py-3 d-flex justify-content-between flex-column sales">
                 <div class="font-size-lg text-muted font-weight-bold"><a
-                    href="{{ route('reports.taxes', ['filter' => request()->filter]) }}">Output VAT</a></div>
+                    href="{{ route('reports.taxes', ['filter' => request()->filter, 'start' => request()->start, 'end' => request()->end]) }}">Output VAT</a></div>
                 <div class="font-size-h5 font-weight-bolder">@money($vatAmount
                     ?? 0, 'PHP')</div>
             </div>
