@@ -19,7 +19,11 @@ class BookingController extends Controller
     {
         $bookings = Booking::orderBy('created_at', 'desc')->paginate(15);
 
-        return view('booking.index', compact('bookings'));
+        $totalCompleted = Booking::where('is_done', true)->count();
+
+        $totalInprogress = Booking::where('is_done', false)->count();
+
+        return view('booking.index', compact('bookings', 'totalCompleted', 'totalInprogress'));
     }
 
     /**
