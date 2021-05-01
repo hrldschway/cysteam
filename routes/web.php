@@ -859,7 +859,7 @@ Route::group(['middleware' => ['auth']], function () {
     Route::name('payments.')->group(function () {
         // Route::get('payments', [PaymentController::class, 'index'])->middleware('can:viewAny,' . Customer::class)->name('index');
         // Route::get('payments/details', [PaymentController::class, 'details'])->middleware('can:viewAny,' . Customer::class)->name('details');
-        Route::get('customers/{customer}/payments/{payment}/receipt', [PaymentController::class, 'receipt'])->name('receipt');
+        Route::get('collections/customers/{customer}/payments/{payment}/receipt', [PaymentController::class, 'receipt'])->name('receipt');
         Route::get('collections/{collection}/payment/create', [PaymentController::class, 'create'])->name('create');
         Route::get('payments/customers/{customer}/transaction', [PaymentController::class, 'transaction'])->name('transaction');
         Route::post('collections/{collection}/payment', [PaymentController::class, 'store'])->name('store');

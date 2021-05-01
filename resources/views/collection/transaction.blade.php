@@ -12,7 +12,7 @@
 @endsection
 
 @section('content')
-
+<h1>Statement of Account</h1>
 <div class="card-toolbar text-right font-weight-bolder m-2 offset-md-4 d-flex justify-content-end">
     <a href="{{ route('medias.show', ['customers', $customer->id]) }}" class="btn btn-white font-weight-bolder no-printme m-1">
         View Documents
@@ -151,9 +151,9 @@
                                     </td>
                                     <td class="text-right">
                                         @if ($collection->collect_type != 'App\Models\Payment' && $collection->is_paid == 0 && !is_null($collection->collect->due_date_at))
-                                            <a href="{{ route('collections.payments', $collection->id) }}"> 
+                                            <a href="{{ route('payments.create', $collection->id) }}"> 
                                                 <button class="btn btn-success font-weight-bolder text-nowrap">Collect Payment</button>
-                                            </a> 
+                                            </a>
                                         @endif
 
                                         @if ($collection->collect_type == 'App\Models\Cart')
@@ -165,6 +165,11 @@
                                             <a href="{{ route('collections.chargeInvoiceDetail', [$customer->id, $collection->collect_id]) }}" class="btn btn-sm btn-clean btn-icon" title="View details">
                                                 <i class="la la-eye"></i>
                                             </a>
+                                        @endif
+                                        @if ($collection->collect_type == 'App\Models\Payment')
+                                            <a href="{{ route('payments.receipt', [$collection->id, $collection->collect_id]) }}"  class="btn btn-sm btn-clean btn-icon" title="View payment receipt">
+                                                <i class="la la-eye"></i>
+                                            </a> 
                                         @endif
                                     </td>
                                 </tr>
