@@ -163,11 +163,11 @@
                                                 @php $totalSizeQuantity += ($size->quantity * $size->pivot->total) @endphp
                                                 @if(object_get($size->pivot, 'total', 1) > 1)
                                                     <span class="form-control border-0 flex-fill">
-                                                        {{ Str::plural($size->name) }}
+                                                        {{ Str::plural($size->unit_of_measurement) }}
                                                     </span>
                                                 @else
                                                     <span class="form-control border-0 flex-fill">
-                                                        {{ $size->name }}
+                                                        {{ $size->unit_of_measurement }}
                                                     </span>
                                                 @endif
                                             </span>
@@ -176,11 +176,11 @@
                                             <span class="text-dark-75 line-height-sm d-block pt-3 pb-3">
                                                 @if(($purchaseOrderItem->quantity - $totalSizeQuantity) > 1)
                                                     <span class="form-control border-0 flex-fill">
-                                                        Pieces
+                                                        PCS
                                                     </span>
                                                 @else
                                                     <span class="form-control border-0 flex-fill">
-                                                        Piece
+                                                        PC
                                                     </span>
                                                 @endif
                                             </span>
