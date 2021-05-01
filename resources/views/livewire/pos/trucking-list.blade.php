@@ -2,7 +2,7 @@
     <!--begin::Header-->
     <div class="card-header border-0 pt-5 pl-5"  style="min-height:30px !important;">
         <h3 class="card-title align-items-start flex-column mb-0 p-0">
-            <span class="card-label font-weight-bolder text-dark mb-0">Trucking</span>
+            <span class="card-label font-weight-bolder text-dark mb-0">Select Trucking</span>
         </h3>
     </div>
     <!--end::Header-->
@@ -21,7 +21,7 @@
                             @if ($trucking->id == $model->trucking_id) selected @endif 
                             @if(request()->truckingId && request()->truckingId == $trucking->id) selected @endif
                             >
-                                {{ $trucking->name }}
+                                Trucking ID: {{ $trucking->id }} ({{ $trucking->name }})
                         </option>
                     @endforeach
                 </select>
