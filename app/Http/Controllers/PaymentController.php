@@ -105,7 +105,7 @@ class PaymentController extends Controller
         $debt->collect_id = $payment->id;
         $debt->save();
 
-        return redirect()->route('collections.transaction', $customer->id)->withStatus("Payment was added!");
+        return redirect()->route('payments.receipt', [$customer->id, $payment->id])->withStatus("Payment was added!");
     }
 
     public function receipt(Customer $customer, Payment $payment)
