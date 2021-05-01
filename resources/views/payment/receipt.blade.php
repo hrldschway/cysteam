@@ -2,6 +2,15 @@
 
 @section('title', "Receipt's Details")
 
+@section('breadcrumb-items')
+    <li class="breadcrumb-item">
+        <a href="{{ route('collections.transaction', $customer->id)  }}" class="text-primary">Customer Transaction</a>
+    </li>
+    <li class="breadcrumb-item">
+        <a class="text-muted">Payment Receipt</a>
+    </li>
+@endsection
+
 @section('content')
 
 <!--begin::Card-->
