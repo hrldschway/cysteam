@@ -52,15 +52,10 @@ class DashboardController extends Controller
                     ->whereDate('created_at', '<=' , $request->end);
                 })->orderByDesc('cart_items_count')->take(5)->get();
 
-                $users = User::withCount('carts')->whereHas('carts', function($query) use ($request) {
+                $users = User::withCount('sales')->whereHas('sales', function($query) use ($request) {
                     $query->whereDate('created_at', '>=' , $request->start)
-                    ->whereDate('created_at', '<=' , $request->end);
-                })->orderByDesc('carts_count')->take(5)->get();
-
-                foreach ($users as $user) {
-                    $salemanSales = $user->carts()->whereDate('created_at', '>=' , $request->start)
-                            ->whereDate('created_at', '<=' , $request->end)->sum('total_sales');
-                }
+                        ->whereDate('created_at', '<=' , $request->end);
+                })->orderByDesc('sales_count')->take(5)->get();
 
                 $expenses = Expense::whereDate('date_expense', '>=' , request()->start)
                     ->whereDate('date_expense', '<=' , request()->end)->sum('amount');
@@ -75,13 +70,9 @@ class DashboardController extends Controller
                     $query->whereDate('created_at', Carbon::now());
                 })->orderByDesc('cart_items_count')->take(5)->get();
 
-                $users = User::withCount('carts')->whereHas('carts', function($query) {
+                $users = User::withCount('sales')->whereHas('sales', function($query) {
                     $query->whereDate('created_at', Carbon::now());
-                })->orderByDesc('carts_count')->take(5)->get();
-
-                foreach ($users as $user) {
-                    $salemanSales = $user->carts()->whereDate('created_at', Carbon::now())->sum('total_sales');
-                }
+                })->orderByDesc('sales_count')->take(5)->get();
 
                 $expenses = Expense::whereDate('date_expense', Carbon::now())->sum('amount');
 
@@ -125,6 +116,6 @@ class DashboardController extends Controller
 
         $cartItems = CartItem::whereHas('cart')->filterByDate($filter)->get();
 
-        return view('dashboard.dashboard', compact('topSellingItems', 'grossAmount', 'totalSales', 'costOfSales', 'grossProfit', 'expenses', 'vatableSales', 'discount', 'netSales', 'vatAmount', 'filter', 'cash', 'credit', 'lots', 'cartItems', 'newCustomers', 'purchaseRequests', 'purchaseOrders', 'expiredProducts', 'availableProducts', 'receivables', 'productsReturned', 'refunds', 'deliveries', 'topSalespersons', 'salemanSales'));
+        return view('dashboard.dashboard', compact('topSellingItems', 'grossAmount', 'totalSales', 'costOfSales', 'grossProfit', 'expenses', 'vatableSales', 'discount', 'netSales', 'vatAmount', 'filter', 'cash', 'credit', 'lots', 'cartItems', 'newCustomers', 'purchaseRequests', 'purchaseOrders', 'expiredProducts', 'availableProducts', 'receivables', 'productsReturned', 'refunds', 'deliveries', 'topSalespersons'));
     }
 }
