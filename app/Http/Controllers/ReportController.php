@@ -4,7 +4,6 @@ namespace App\Http\Controllers;
 
 use App\Enums\CartState;
 use App\Enums\CartPaymentType;
-use App\Models\Agent;
 use App\Models\BadOrder;
 use App\Models\Cart;
 use App\Models\CartItem;
@@ -13,8 +12,7 @@ use App\Models\Item;
 use App\Models\User;
 use App\Models\Label;
 use App\Models\Refund;
-use App\Models\Trucking;
-use App\Models\TruckingItem;
+use App\Models\Supplier;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
 use PDF;
@@ -534,5 +532,37 @@ class ReportController extends Controller
                         'searchQuery' => $request->searchQuery]);
 
         return view('reports.details.sales_by_salesperson_detail', compact('filter', 'totalSales', 'totalCarts', 'totalGrossProfit', 'totalVatableSales', 'totalVatAmount', 'totalCostOfSales', 'totalTransactions', 'carts', 'user'));
+    }
+
+    public function salesByPrincipal(Request $request)
+    {
+        $filter = $request->filter;
+        $suppliers = Supplier::all();
+
+        foreach ($suppliers as $supplier) {
+            $totalSales = 0;
+            foreach ($supplier->supplierItems as $supplierItem) {
+                if ($filter == "range") {
+                    $cartItems = $supplierItem->item->cartItems()->whereDate('created_at', '>=' , $request->start)
+                        ->whereDate('created_at', '<=' , $request->end)->get();
+                }else{
+                    $cartItems = $supplierItem->item->cartItems()->whereDate('created_at', now())->get();
+                }
+                
+                if ($cartItems->count() > 0) {
+                    if ($cartItems->count() > 0) {
+                        $averagePrice = $cartItems->sum('price')/$cartItems->count();
+                    }else{
+                        $averagePrice = $cartItems->pluck('price');
+                    }
+                    
+                    $totalSales = $averagePrice * $cartItems->sum('quantity');
+                }
+                
+            }
+            $supplier['total_sales'] = round($totalSales * 1.12, 2);
+        }
+
+        return view('reports.sales_by_supplier', compact('suppliers', 'filter'));
     }
 }
