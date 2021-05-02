@@ -36,279 +36,324 @@
     </div>
 </div>
 
-<!--begin::Card-->
-<div class="card card-custom mb-10">
-    <div class="card-header flex-wrap">
-        <div class="card-title">
-            <h3 class="card-label">
-                Customer Details
-            </h3>
-        </div>
-        <div class="card-toolbar">
-            <!--begin::Button-->
-            <a href="{{ route('customers.edit', $customer->id) }}" class="btn btn-primary font-weight-bolder m-2">
-                <i class="icon-xl la la-pencil" text-success mr-5></i>
-            </a>
+<div class="row">
+    <div class="col-md-8">
+        <div class="card card-custom mb-10">
+            <div class="card-header flex-wrap">
+                <div class="card-title">
+                    <h3 class="card-label">
+                        Customer Details
+                    </h3>
+                </div>
+                <div class="card-toolbar">
+                    <!--begin::Button-->
+                    <a href="{{ route('customers.edit', $customer->id) }}" class="btn btn-primary font-weight-bolder btn-sm">
+                        <i class="icon-xl la la-pencil" text-success mr-5></i>
+                    </a>
 
-            <form class="d-inline" action="{{ route('customers.destroy', $customer->id)}}" method="post">
-                @csrf
-                @method('DELETE')
-                <button class="btn btn-danger font-weight-bolder m-2"
-                    type="submit">
-                    <i class="icon-xl la la-trash"></i>
-                </button>
-            </form>
-            <!--end::Button-->
-        </div>
-    </div>
+                    {{-- <form class="d-inline" action="{{ route('customers.destroy', $customer->id)}}" method="post">
+                        @csrf
+                        @method('DELETE')
+                        <button class="btn btn-danger font-weight-bolder m-2"
+                            type="submit">
+                            <i class="icon-xl la la-trash"></i>
+                        </button>
+                    </form> --}}
+                    <!--end::Button-->
+                </div>
+            </div>
 
-    <div class="card-body">
-        <div class="dataTables_wrapper dt-bootstrap4 no-footer">
-            <div class="row">
-                <div class="col-sm-12">
-                    <!--begin: Datatable-->
-                    <table class="table table-separate table-head-custom table-checkable dataTable no-footer dtr-inline text-left border-bottom">
-                        <tbody>
-                            <tr>
-                                <td style="width: 25%;">
-                                    <span class="text-muted"> Company</span>
-                                </td>
-                                <td>
-                                    {{ $customer->company }}
-                                </td>
-                            </tr>
+            <div class="card-body">
+                <div class="dataTables_wrapper dt-bootstrap4 no-footer">
+                    <div class="row">
+                        <div class="col-sm-12">
+                            <!--begin: Datatable-->
+                            <table class="table table-separate table-head-custom table-checkable dataTable no-footer dtr-inline text-left border-bottom">
+                                <tbody>
+                                    <tr>
+                                        <td style="width: 25%;">
+                                            <span class="text-muted"> Company</span>
+                                        </td>
+                                        <td>
+                                            {{ $customer->company }}
+                                        </td>
+                                    </tr>
 
-                            <tr>
-                                <td style="width: 25%;">
-                                    <span class="text-muted"> Personnel Name</span>
-                                </td>
-                                <td>
-                                    {{ $customer->personnel_name }}
-                                </td>
-                            </tr>
+                                    <tr>
+                                        <td style="width: 25%;">
+                                            <span class="text-muted"> Personnel Name</span>
+                                        </td>
+                                        <td>
+                                            {{ $customer->personnel_name }}
+                                        </td>
+                                    </tr>
 
-                            <tr>
-                                <td style="width: 25%;">
-                                    <span class="text-muted"> Extension Name</span>
-                                </td>
-                                <td>
-                                    {{ $customer->extension_name }}
-                                </td>
-                            </tr>
+                                    <tr>
+                                        <td style="width: 25%;">
+                                            <span class="text-muted"> Extension Name</span>
+                                        </td>
+                                        <td>
+                                            {{ $customer->extension_name }}
+                                        </td>
+                                    </tr>
 
-                            <tr>
-                                <td style="width: 25%;">
-                                    <span class="text-muted"> Customer Category</span>
-                                </td>
-                                <td>
-                                    @if ($customer->customerCategory)
-                                    <a href="{{ route('customerCategories.show', $customer->customerCategory->id) }}">{{ $customer->customerCategory->category }}</a>
-                                    @endif
-                                </td>
-                            </tr>
+                                    <tr>
+                                        <td style="width: 25%;">
+                                            <span class="text-muted"> Customer Category</span>
+                                        </td>
+                                        <td>
+                                            @if ($customer->customerCategory)
+                                            <a href="{{ route('customerCategories.show', $customer->customerCategory->id) }}">{{ $customer->customerCategory->category }}</a>
+                                            @endif
+                                        </td>
+                                    </tr>
 
-                            <tr>
-                                <td style="width: 25%;">
-                                    <span class="text-muted"> Details</span>
-                                </td>
-                                <td>
-                                    {{ $customer->details }}
-                                </td>
-                            </tr>
+                                    <tr>
+                                        <td style="width: 25%;">
+                                            <span class="text-muted"> Details</span>
+                                        </td>
+                                        <td>
+                                            {{ $customer->details }}
+                                        </td>
+                                    </tr>
 
-                            <tr>
-                                <td style="width: 25%;">
-                                    <span class="text-muted"> Municipality/City</span>
-                                </td>
-                                <td>
-                                    @if ($customer->municipality)
-                                        <a href="{{ route('customerCategories.show', $customer->municipality->id) }}">
-                                            {{ $customer->municipality->name }}
-                                        </a>
-                                    @endif
-                                </td>
-                            </tr>
-
-                            <tr>
-                                <td style="width: 25%;">
-                                    <span class="text-muted"> Barangay</span>
-                                </td>
-                                <td>
-                                    @if ($customer->barangay)
-                                        <a href="{{ route('customerCategories.show', $customer->barangay->id) }}">
-                                            {{ $customer->barangay->name }}
-                                        </a>
-                                    @endif
-                                </td>
-                            </tr>
-
-                            <tr>
-                                <td style="width: 25%;">
-                                    <span class="text-muted"> Street</span>
-                                </td>
-                                <td>
-                                    {{ $customer->street }}
-                                </td>
-                            </tr>
-
-                            <tr>
-                                <td style="width: 25%;">
-                                    <span class="text-muted"> Contact Number</span>
-                                </td>
-                                <td>
-                                    {{ $customer->contact_number }}
-                                </td>
-                            </tr>
-
-                            <tr>
-                                <td style="width: 25%;">
-                                    <span class="text-muted"> Email</span>
-                                </td>
-                                <td>
-                                    {{ $customer->email }}
-                                </td>
-                            </tr>
-
-                            <tr>
-                                <td style="width: 25%;">
-                                    <span class="text-muted"> TIN</span>
-                                </td>
-                                <td>
-                                    {{ $customer->tin }}
-                                </td>
-                            </tr>
-
-                            <tr>
-                                <td style="width: 25%;">
-                                    <span class="text-muted"> Mode of Payment</span>
-                                </td>
-                                <td>
-                                    {{ $customer->mode_of_payment }}
-                                </td>
-                            </tr>
-
-                            <tr>
-                                <td style="width: 25%;">
-                                    <span class="text-muted"> Payment Terms</span>
-                                </td>
-                                <td>
-                                    {{ $customer->payment_terms }}
-                                </td>
-                            </tr>
-
-                            <tr>
-                                <td style="width: 25%;">
-                                    <span class="text-muted"> Credit Limit</span>
-                                </td>
-                                <td>
-                                    @money($customer->credit_limit ?? 0, 'PHP')
-                                </td>
-                            </tr>
-
-                            <tr>
-                                <td style="width: 25%;">
-                                    <span class="text-muted"> Documents: </span>
-                                </td>
-                                <td>
-                                    <a href="{{ route('medias.show', ['customers', $customer->id]) }}" class="btn-link"> View Supporting Documents </a>
-                                </td>
-                            </tr>
-
-                            <tr>
-                                <td style="width: 25%;">
-                                    <span class="text-muted"> Pricing: </span>
-                                </td>
-                                <td>
-                                    @if($customer->pricing)
-                                        <div class="row justify-content-between">
-                                            <a href="{{ route('pricings.show', $customer->pricing->id) }}"
-                                                class="ml-4 mt-2 btn-link">
-                                                {{ $customer->pricing->name }}
-                                            </a>
-
-                                            <div class="mr-4">
-                                                <a href="{{ route('customers.attachPricingForm', $customer->id) }}"
-                                                    class="btn btn-sm btn-primary btn-icon" data-toggle="tooltip"
-                                                    data-title="Change Pricing">
-                                                    <i class="la la-edit"></i>
+                                    <tr>
+                                        <td style="width: 25%;">
+                                            <span class="text-muted"> Municipality/City</span>
+                                        </td>
+                                        <td>
+                                            @if ($customer->municipality)
+                                                <a href="{{ route('customerCategories.show', $customer->municipality->id) }}">
+                                                    {{ $customer->municipality->name }}
                                                 </a>
+                                            @endif
+                                        </td>
+                                    </tr>
 
-                                                <form class="d-inline" action="{{ route('customers.detachPricing', 
-                                                    [$customer->id, $customer->pricing_id]) }}" method="post">
-                                                    @csrf
-                                                    @method('DELETE')
+                                    <tr>
+                                        <td style="width: 25%;">
+                                            <span class="text-muted"> Barangay</span>
+                                        </td>
+                                        <td>
+                                            @if ($customer->barangay)
+                                                <a href="{{ route('customerCategories.show', $customer->barangay->id) }}">
+                                                    {{ $customer->barangay->name }}
+                                                </a>
+                                            @endif
+                                        </td>
+                                    </tr>
 
-                                                    <button class="btn btn-sm btn-danger btn-icon" data-toggle="tooltip"
-                                                        data-title="Remove Pricing" type="submit">
-                                                        <i class="la la-trash mr-1"></i>
-                                                    </button>
-                                                </form>
-                                            </div>
-                                        </div>
-                                    @else
-                                        <div class="row justify-content-end mr-3">
-                                            <a href="{{ route('customers.attachPricingForm', $customer->id) }}"
-                                                class="btn btn-sm btn-primary btn-icon" data-toggle="tooltip"
-                                                data-title="Attach Pricing">
-                                                <i class="la la-plus"></i>
-                                            </a>
-                                        </div>
-                                    @endif
-                                </td>
-                            </tr>
-                        </tbody>
+                                    <tr>
+                                        <td style="width: 25%;">
+                                            <span class="text-muted"> Street</span>
+                                        </td>
+                                        <td>
+                                            {{ $customer->street }}
+                                        </td>
+                                    </tr>
 
-                    </table>
-                    <!--end: Datatable-->
+                                    <tr>
+                                        <td style="width: 25%;">
+                                            <span class="text-muted"> Contact Number</span>
+                                        </td>
+                                        <td>
+                                            {{ $customer->contact_number }}
+                                        </td>
+                                    </tr>
+
+                                    <tr>
+                                        <td style="width: 25%;">
+                                            <span class="text-muted"> Email</span>
+                                        </td>
+                                        <td>
+                                            {{ $customer->email }}
+                                        </td>
+                                    </tr>
+
+                                    <tr>
+                                        <td style="width: 25%;">
+                                            <span class="text-muted"> TIN</span>
+                                        </td>
+                                        <td>
+                                            {{ $customer->tin }}
+                                        </td>
+                                    </tr>
+
+                                    <tr>
+                                        <td style="width: 25%;">
+                                            <span class="text-muted"> Mode of Payment</span>
+                                        </td>
+                                        <td>
+                                            {{ $customer->mode_of_payment }}
+                                        </td>
+                                    </tr>
+
+                                    <tr>
+                                        <td style="width: 25%;">
+                                            <span class="text-muted"> Payment Terms</span>
+                                        </td>
+                                        <td>
+                                            {{ $customer->payment_terms }}
+                                        </td>
+                                    </tr>
+
+                                    <tr>
+                                        <td style="width: 25%;">
+                                            <span class="text-muted"> Credit Limit</span>
+                                        </td>
+                                        <td>
+                                            @money($customer->credit_limit ?? 0, 'PHP')
+                                        </td>
+                                    </tr>
+
+                                    <tr>
+                                        <td style="width: 25%;">
+                                            <span class="text-muted"> Documents: </span>
+                                        </td>
+                                        <td>
+                                            <a href="{{ route('medias.show', ['customers', $customer->id]) }}" class="btn-link"> View Supporting Documents </a>
+                                        </td>
+                                    </tr>
+
+                                    <tr>
+                                        <td style="width: 25%;">
+                                            <span class="text-muted"> Pricing: </span>
+                                        </td>
+                                        <td>
+                                            @if($customer->pricing)
+                                                <div class="row justify-content-between">
+                                                    <a href="{{ route('pricings.show', $customer->pricing->id) }}"
+                                                        class="ml-4 mt-2 btn-link">
+                                                        {{ $customer->pricing->name }}
+                                                    </a>
+
+                                                    <div class="mr-4">
+                                                        <a href="{{ route('customers.attachPricingForm', $customer->id) }}"
+                                                            class="btn btn-sm btn-primary btn-icon" data-toggle="tooltip"
+                                                            data-title="Change Pricing">
+                                                            <i class="la la-edit"></i>
+                                                        </a>
+
+                                                        <form class="d-inline" action="{{ route('customers.detachPricing', 
+                                                            [$customer->id, $customer->pricing_id]) }}" method="post">
+                                                            @csrf
+                                                            @method('DELETE')
+
+                                                            <button class="btn btn-sm btn-danger btn-icon" data-toggle="tooltip"
+                                                                data-title="Remove Pricing" type="submit">
+                                                                <i class="la la-trash mr-1"></i>
+                                                            </button>
+                                                        </form>
+                                                    </div>
+                                                </div>
+                                            @else
+                                                <div class="row justify-content-end mr-3">
+                                                    <a href="{{ route('customers.attachPricingForm', $customer->id) }}"
+                                                        class="btn btn-sm btn-primary btn-icon" data-toggle="tooltip"
+                                                        data-title="Attach Pricing">
+                                                        <i class="la la-plus"></i>
+                                                    </a>
+                                                </div>
+                                            @endif
+                                        </td>
+                                    </tr>
+                                </tbody>
+
+                            </table>
+                            <!--end: Datatable-->
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card card-body mb-10">
+            <div class="dataTables_wrapper dt-bootstrap4 no-footer">
+                <div class="row">
+                    <div class="col-sm-12  table-responsive">
+                        <!--begin: Datatable-->
+                        <table class="table table-separate table-head-custom table-checkable dataTable no-footer dtr-inline" id="kt_datatable">
+                            <thead>
+                                <tr>
+                                    <th>Date</th>
+                                    <th>Receipt no.</th>
+                                    <th>Total Sales</th>
+                                    <th>Payment Type</th>
+                                    <th></th>
+                                </tr>
+                            </thead>
+
+                            <tbody>
+                                @foreach ($carts as $cart)
+                                <tr>
+                                    <td title="{{ $cart->created_at }}">{{ Carbon\Carbon::parse($cart->created_at)->format('F j, Y') }}</td>
+                                    <td>{{ $cart->reference_number }}</td>
+                                    <td>@money($cart->total_sales ?? 0, 'PHP')</td>
+                                    <td>{{ $cart->payment_type }}</td>
+                                    <td nowrap="">
+                                        <a href="{{ route('reports.receiptDetail', $cart->id) }}" class="btn btn-sm btn-clean btn-icon" title="Edit details">
+                                            <i class="la la-eye"></i>
+                                        </a>
+                                    </td>
+                                </tr>
+                                @endforeach
+                            </tbody>
+
+                        </table>
+                        <!--end: Datatable-->
+
+                        @if(method_exists($carts, 'links'))
+                            <div class="d-flex justify-content-center">
+                                {{ $carts->links() }}
+                            </div>
+                        @endif
+                    </div>
                 </div>
             </div>
         </div>
     </div>
-</div>
-<!--end::Card-->
-<div class="card card-body mb-10">
-    <div class="dataTables_wrapper dt-bootstrap4 no-footer">
-        <div class="row">
-            <div class="col-sm-12  table-responsive">
-                <!--begin: Datatable-->
-                <table class="table table-separate table-head-custom table-checkable dataTable no-footer dtr-inline" id="kt_datatable">
-                    <thead>
-                        <tr>
-                            <th>Receipt no.</th>
-                            <th>Date</th>
-                            <th>Employee</th>
-                            <th>Total Sales</th>
-                            <th>Payment Type</th>
-                            <th></th>
-                            <th></th>
-                        </tr>
-                    </thead>
 
-                    <tbody>
-                        @foreach ($carts as $cart)
-                        <tr>
-                            <td>{{ $cart->reference_number }}</td>
-                            <td>{{ Carbon\Carbon::parse($cart->created_at)->format('F j, Y') }}</td>
-                            <td><a href="{{ route('users.show', $cart->user->id) }}">{{ $cart->user->name }}</a></td>
-                            <td>@money($cart->total_sales ?? 0, 'PHP')</td>
-                            <td>{{ $cart->payment_type }}</td>
-                            <td nowrap="">
-                                <a href="{{ route('reports.receiptDetail', $cart->id) }}" class="btn btn-sm btn-clean btn-icon" title="Edit details">
-                                    <i class="la la-eye"></i>
-                                </a>
-                            </td>
-                        </tr>
-                        @endforeach
-                    </tbody>
-
-                </table>
-                <!--end: Datatable-->
-
-                @if(method_exists($carts, 'links'))
-                    <div class="d-flex justify-content-center">
-                        {{ $carts->links() }}
+    <div class="col-md-4">
+        <div class="card card-custom mb-10">
+            <div class="card-header flex-wrap">
+                <div class="card-title">
+                    <h3 class="card-label">Adjustment</h3>
+                </div>
+                <div class="card-toolbar">
+                    <div class="dropdown dropdown-inline">
+                        <a href="#" class="btn btn-clean btn-hover-light-primary btn-sm btn-icon" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                            <i class="ki ki-bold-more-hor"></i>
+                        </a>
+                        <div class="dropdown-menu dropdown-menu-md dropdown-menu-right" style="">
+                            <!--begin::Navigation-->
+                            <ul class="navi navi-hover">
+                                <li class="navi-header font-weight-bold py-4">
+                                    <span class="font-size-lg">Choose Action</span>
+                                </li>
+                                <li class="navi-separator mb-3 opacity-70"></li>
+                                <li class="navi-item">
+                                    <a href="#" class="navi-link">
+                                        <span class="navi-text">
+                                            <span>Credit Memo</span>
+                                        </span>
+                                    </a>
+                                </li>
+                                <li class="navi-item">
+                                    <a href="#" class="navi-link">
+                                        <span class="navi-text">
+                                            <span>Debit Memo</span>
+                                        </span>
+                                    </a>
+                                </li>
+                            </ul>
+                            <!--end::Navigation-->
+                        </div>
                     </div>
-                @endif
+                </div>
+            </div>
+
+            <div class="card-body">
+                
             </div>
         </div>
     </div>

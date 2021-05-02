@@ -356,7 +356,7 @@
                                 </a>
                             </li>
                             {{-- Receipt --}}
-                            <li class="menu-item menu-item-submenu @route('reports.salesByEmployee') menu-item-active @endroute"
+                            {{-- <li class="menu-item menu-item-submenu @route('reports.salesByEmployee') menu-item-active @endroute"
                                 aria-haspopup="true" data-menu-toggle="hover">
                                 <a href="{{ route('reports.salesByEmployee') }}" class="menu-link menu-toggle">
                                     <i class="menu-bullet menu-bullet-line">
@@ -364,7 +364,7 @@
                                     </i>
                                     <span class="menu-text">Sales By Employee</span>
                                 </a>
-                            </li>
+                            </li> --}}
                             <li class="menu-item menu-item-submenu @route('reports.salesBySalesperson') menu-item-active @endroute"
                                 aria-haspopup="true" data-menu-toggle="hover">
                                 <a href="{{ route('reports.salesBySalesperson') }}" class="menu-link menu-toggle">
@@ -372,6 +372,15 @@
                                         <span></span>
                                     </i>
                                     <span class="menu-text">Sales By Salesperson</span>
+                                </a>
+                            </li>
+                            <li class="menu-item menu-item-submenu @route('reports.salesByPrincipal') menu-item-active @endroute"
+                                aria-haspopup="true" data-menu-toggle="hover">
+                                <a href="{{ route('reports.salesByPrincipal') }}" class="menu-link menu-toggle">
+                                    <i class="menu-bullet menu-bullet-line">
+                                        <span></span>
+                                    </i>
+                                    <span class="menu-text">Sales By Principal</span>
                                 </a>
                             </li>
                             <li class="menu-item menu-item-submenu @route('reports.discounts') menu-item-active @endroute"
