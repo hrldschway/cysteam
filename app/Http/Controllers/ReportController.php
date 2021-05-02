@@ -540,26 +540,27 @@ class ReportController extends Controller
         $suppliers = Supplier::all();
 
         foreach ($suppliers as $supplier) {
-            $totalSales = 0;
-            foreach ($supplier->supplierItems as $supplierItem) {
-                if ($filter == "range") {
-                    $cartItems = $supplierItem->item->cartItems()->whereDate('created_at', '>=' , $request->start)
-                        ->whereDate('created_at', '<=' , $request->end)->get();
-                }else{
-                    $cartItems = $supplierItem->item->cartItems()->whereDate('created_at', now())->get();
-                }
-                
-                if ($cartItems->count() > 0) {
-                    if ($cartItems->count() > 0) {
-                        $averagePrice = $cartItems->sum('price')/$cartItems->count();
-                    }else{
-                        $averagePrice = $cartItems->pluck('price');
-                    }
-                    
-                    $totalSales = $averagePrice * $cartItems->sum('quantity');
-                }
-                
+            $itemIds = $supplier->supplierItems->pluck('item_id');
+            
+            
+            if ($filter == "range") {
+                $cartItems = CartItem::whereIn('item_id', $itemIds)->whereDate('created_at', '>=' , $request->start)
+                    ->whereDate('created_at', '<=' , $request->end)->get();
+            }else{
+                $cartItems = CartItem::whereIn('item_id', $itemIds)->whereDate('created_at', now())->get();
             }
+            
+           
+            $totalSales = 0;
+            $totalGrossProfit = 0;
+
+            foreach ($cartItems as $cartItem) {
+                $averagePrice = $cartItems->sum('price') / $cartItems->count();
+                
+                $totalSales = $averagePrice * $cartItems->sum('quantity');
+                $totalGrossProfit += $cartItem->gross_profit;
+            }
+
             $supplier['total_sales'] = round($totalSales * 1.12, 2);
         }
 

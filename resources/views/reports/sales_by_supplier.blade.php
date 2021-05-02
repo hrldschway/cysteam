@@ -35,6 +35,7 @@
                         <thead>
                             <tr>
                                 <th>Principal</th>
+                                <th>Total Gross Profit</th>
                                 <th>Total Sales</th>
                             </tr>
                         </thead>
