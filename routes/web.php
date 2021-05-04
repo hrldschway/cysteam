@@ -75,6 +75,7 @@ use App\Http\Controllers\MunicipalityController;
 use App\Http\Controllers\SupplierDiscountController;
 use App\Http\Controllers\SupplierItemDiscountController;
 use App\Http\Controllers\ToolController;
+use App\Http\Controllers\AdjustmentController;
 use App\Models\Trucking;
 use Illuminate\Support\Facades\Route;
 
@@ -1012,6 +1013,13 @@ Route::group(['middleware' => ['auth']], function () {
     });
 
     Route::get('tools/receipt-summary', [ToolController::class, 'receiptSummary'])->name('tools.receiptSummary');
+
+    Route::name('adjustments.')->group(function () {
+        Route::get('adjustments', [AdjustmentController::class, 'index'])->name('index');
+        Route::get('adjustments/create', [AdjustmentController::class, 'create'])->name('create');
+
+        Route::post('adjustments', [AdjustmentController::class, 'store'])->name('store');
+    });
 
     /**
      * Routes for roles
