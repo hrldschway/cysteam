@@ -20,10 +20,9 @@
             </div>
 
             <div class="card-body">
-                <form method="POST" action="{{ route('adjustments.store') }}">
+                <form method="POST" action="{{ route('adjustments.store', $customer->id) }}">
                     @csrf
-                    @livewire('adjustments.form')
-                    {{-- @include('booking._form') --}}
+                    @include('adjustment._form')
 
                     <div class="form-group row mb-0">
                         <div class="col-md-6 offset-md-4 d-flex justify-content-end">
