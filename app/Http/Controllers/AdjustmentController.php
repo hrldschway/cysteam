@@ -4,6 +4,8 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\AdjustmentRequest;
 use App\Models\Adjustment;
+use App\Models\Cart;
+use App\Models\Customer;
 use Illuminate\Http\Request;
 
 class AdjustmentController extends Controller
@@ -25,9 +27,9 @@ class AdjustmentController extends Controller
      *
      * @return \Illuminate\Http\Response
      */
-    public function create()
+    public function create(Customer $customer, Cart $cart)
     {
-        return view('adjustment.create');
+        return view('adjustment.create', compact('customer', 'cart'));
     }
 
     /**
@@ -36,7 +38,7 @@ class AdjustmentController extends Controller
      * @param  \Illuminate\Http\Request  $request
      * @return \Illuminate\Http\Response
      */
-    public function store(AdjustmentRequest $request)
+    public function store(AdjustmentRequest $request, Customer $customer)
     {
         $adjustment = new Adjustment();
         $adjustment->transaction_id = $request->transaction_id;
