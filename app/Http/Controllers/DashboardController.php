@@ -20,6 +20,7 @@ use App\Models\Delivery;
 use App\Models\PurchaseOrder;
 use App\Models\PurchaseRequest;
 use App\Models\Refund;
+use App\Models\User;
 use Illuminate\Support\Carbon;
 
 class DashboardController extends Controller
@@ -51,6 +52,11 @@ class DashboardController extends Controller
                     ->whereDate('created_at', '<=' , $request->end);
                 })->orderByDesc('cart_items_count')->take(5)->get();
 
+                $users = User::withCount('sales')->whereHas('sales', function($query) use ($request) {
+                    $query->whereDate('created_at', '>=' , $request->start)
+                        ->whereDate('created_at', '<=' , $request->end);
+                })->orderByDesc('sales_count')->take(5)->get();
+
                 $expenses = Expense::whereDate('date_expense', '>=' , request()->start)
                     ->whereDate('date_expense', '<=' , request()->end)->sum('amount');
                     
@@ -64,6 +70,10 @@ class DashboardController extends Controller
                     $query->whereDate('created_at', Carbon::now());
                 })->orderByDesc('cart_items_count')->take(5)->get();
 
+                $users = User::withCount('sales')->whereHas('sales', function($query) {
+                    $query->whereDate('created_at', Carbon::now());
+                })->orderByDesc('sales_count')->take(5)->get();
+
                 $expenses = Expense::whereDate('date_expense', Carbon::now())->sum('amount');
 
                 $refunds = Refund::whereDate('created_at', Carbon::now())->sum('amount');
@@ -75,6 +85,7 @@ class DashboardController extends Controller
                     ->orderBy('expiration_date')
                     ->take(5)->get();
 
+        $topSalespersons = $users;
         $topSellingItems = $items;
         $grossAmount = $cart->sum('gross_amount');
         $totalSales = $cart->sum('total_sales');
@@ -105,6 +116,6 @@ class DashboardController extends Controller
 
         $cartItems = CartItem::whereHas('cart')->filterByDate($filter)->get();
 
-        return view('dashboard.dashboard', compact('topSellingItems', 'grossAmount', 'totalSales', 'costOfSales', 'grossProfit', 'expenses', 'vatableSales', 'discount', 'netSales', 'vatAmount', 'filter', 'cash', 'credit', 'lots', 'cartItems', 'newCustomers', 'purchaseRequests', 'purchaseOrders', 'expiredProducts', 'availableProducts', 'receivables', 'productsReturned', 'refunds', 'deliveries'));
+        return view('dashboard.dashboard', compact('topSellingItems', 'grossAmount', 'totalSales', 'costOfSales', 'grossProfit', 'expenses', 'vatableSales', 'discount', 'netSales', 'vatAmount', 'filter', 'cash', 'credit', 'lots', 'cartItems', 'newCustomers', 'purchaseRequests', 'purchaseOrders', 'expiredProducts', 'availableProducts', 'receivables', 'productsReturned', 'refunds', 'deliveries', 'topSalespersons'));
     }
 }
