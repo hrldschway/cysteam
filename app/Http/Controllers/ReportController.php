@@ -30,11 +30,25 @@ class ReportController extends Controller
         $filter = $request->filter;
        
         if ($request->receipt_type  == "si") {
-            // query fo SI
-            dd("I'm SI");
+            $carts = Cart::whereState(CartState::COMPLETED)->where(function ($query) use ($request) {
+                $query->where('reference_number', 'LIKE', '%' . $request->searchQuery . '%')
+                    ->orWhere('si_number', 'LIKE', '%' . $request->searchQuery . '%')
+                    ->orWhere('dr_number', 'LIKE', '%' . $request->searchQuery . '%')
+                    ->orWhereHas('user', function ($query) use ($request) {
+                        $query->where('name', 'LIKE', '%' . $request->searchQuery . "%");
+                    });
+            })->whereNotNull('si_number')
+            ->filterByDate($filter)->orderByDesc('id')->paginate();
         }else if ($request->receipt_type  == "dr"){
-            // Query for DR
-            dd("I'm DR");
+            $carts = Cart::whereState(CartState::COMPLETED)->where(function ($query) use ($request) {
+                $query->where('reference_number', 'LIKE', '%' . $request->searchQuery . '%')
+                    ->orWhere('si_number', 'LIKE', '%' . $request->searchQuery . '%')
+                    ->orWhere('dr_number', 'LIKE', '%' . $request->searchQuery . '%')
+                    ->orWhereHas('user', function ($query) use ($request) {
+                        $query->where('name', 'LIKE', '%' . $request->searchQuery . "%");
+                    });
+            })->whereNotNull('dr_number')
+            ->filterByDate($filter)->orderByDesc('id')->paginate();
         }else{
             $carts = Cart::whereState(CartState::COMPLETED)->where(function ($query) use ($request) {
                 $query->where('reference_number', 'LIKE', '%' . $request->searchQuery . '%')
