@@ -17,7 +17,7 @@ class AdjustmentController extends Controller
      */
     public function index()
     {
-        $adjustments = Adjustment::paginate();
+        $adjustments = Adjustment::orderByDesc('created_at')->paginate();
 
         return view('adjustment.index', compact('adjustments'));
     }
