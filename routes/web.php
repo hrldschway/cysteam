@@ -1017,6 +1017,7 @@ Route::group(['middleware' => ['auth']], function () {
     Route::name('adjustments.')->group(function () {
         Route::get('adjustments', [AdjustmentController::class, 'index'])->name('index');
         Route::get('customers/{customer}/carts/{cart}/adjustments/create', [AdjustmentController::class, 'create'])->name('create');
+        Route::get('adjustments/{adjustment}', [AdjustmentController::class, 'show'])->name('show');
 
         Route::post('customers/{customer}/adjustments', [AdjustmentController::class, 'store'])->name('store');
     });
