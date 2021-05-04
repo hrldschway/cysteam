@@ -296,6 +296,9 @@
                                 <a href="{{ route('reports.receiptDetail', $cart->id) }}" class="btn btn-sm btn-clean btn-icon" title="Edit details">
                                     <i class="la la-eye"></i>
                                 </a>
+                                <a href="{{ route('adjustments.create', [$customer->id, $cart->id]) }}" class="btn btn-sm btn-clean btn-icon" title="Adjust cart">
+                                    <i class="la la-edit"></i>
+                                </a>
                             </td>
                         </tr>
                         @endforeach
