@@ -40,6 +40,7 @@
                                 <tr>
                                     <th class="text-left">Name</th>
                                     <th class="text-center">No. of Items</th>
+                                    <th class="text-center">Bad Stocks</th>
                                     <th></th>
                                 </tr>
                             </thead>
@@ -71,6 +72,10 @@
 
                                     <td class="text-center">
                                         {{ $warehouse->inventories->count()  }}
+                                    </td>
+
+                                    <td class="text-center">
+                                        {{-- {{ $warehouse->$inventoryAdjustment->quantity->count()  }} --}}
                                     </td>
     
                                     <td class="text-right">
