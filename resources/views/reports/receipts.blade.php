@@ -8,9 +8,12 @@
     <div class=" container-fluid  d-flex align-items-center justify-content-between flex-wrap flex-sm-nowrap">
         <!--begin::Info-->
         <div class="d-flex align-items-center flex-wrap mr-2">
-
+            <a href="">All</a>
             <!--begin::Page Title-->
             <h5 class="text-dark font-weight-bold mt-2 mb-2 mr-5"></h5>
+            <a href="?receipt_type=si">All with Sales Invoice</a>
+
+            <a href="?receipt_type=dr">All with Delivery Receipt</a>
             <!--end::Page Title-->
 
             <!--begin::Action-->

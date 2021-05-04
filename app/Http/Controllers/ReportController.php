@@ -31,8 +31,10 @@ class ReportController extends Controller
        
         if ($request->receipt_type  == "si") {
             // query fo SI
+            dd("I'm SI");
         }else if ($request->receipt_type  == "dr"){
             // Query for DR
+            dd("I'm DR");
         }else{
             $carts = Cart::whereState(CartState::COMPLETED)->where(function ($query) use ($request) {
                 $query->where('reference_number', 'LIKE', '%' . $request->searchQuery . '%')
