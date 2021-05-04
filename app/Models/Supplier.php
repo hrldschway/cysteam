@@ -119,4 +119,9 @@ class Supplier extends Model
     {
         return $this->hasMany(SupplierItemDiscount::class);
     }
+
+    public function adjustment()
+    {
+        return $this->morphOne(Adjustment::class, 'partner');
+    }
 }
