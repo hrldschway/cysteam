@@ -55,7 +55,7 @@
                             <tr>
                                 <td>
                                     <div class="d-flex align-items-center">
-                                        <div class="symbol symbol-50 symbol-light-success">
+                                        {{-- <div class="symbol symbol-50 symbol-light-success">
                                             <div class="symbol-label font-size-h5">
                                                 @if ($adjustment->transaction_type == 'App\Models\Cart')
                                                     {{ strToUpper(substr($adjustment->transaction->reference_number, 0, 3)) }}
@@ -63,14 +63,18 @@
                                                     {{ strToUpper(substr($adjustment->transaction->purchase_order_no, 0, 3)) }}
                                                 @endif
                                             </div>
-                                        </div>
+                                        </div> --}}
                                         <div class="ml-3">
                                             <span class="text-dark-75 line-height-sm d-block pb-2">
                                                 {{-- {{ $lot->lot_number }} --}}
                                                 @if ($adjustment->transaction_type == 'App\Models\Cart')
-                                                    {{ $adjustment->transaction->reference_number }}
+                                                    <a href="{{ route('reports.receiptDetail', $adjustment->transaction->id) }}">
+                                                        {{ $adjustment->transaction->reference_number }}
+                                                    </a>
                                                 @elseif ($adjustment->transaction_type == 'App\Models\PurchaseOrder')
-                                                    {{ $adjustment->transaction->purchase_order_no }}
+                                                    <a href="{{ route('purchaseOrders.show', $adjustment->transaction->id) }}">
+                                                        {{ $adjustment->transaction->purchase_order_no }}
+                                                    </a>
                                                 @endif
                                             </span>
                                         </div>
@@ -107,13 +111,12 @@
                                         </span>
                                     </div>
                                 </td>
-                                {{-- <td class="text-right">
+                                <td class="text-right">
                                     <div class="d-inline-flex">
-                                        <a href="{{ route('lots.show', $lot->id) }}"
-                                            class="btn btn-sm btn-clean btn-icon">
+                                        <a href="{{ route('adjustments.show', $adjustment->id) }}" class="btn btn-sm btn-clean btn-icon" title="Adjustment Requests">
                                             <i class="la la-eye"></i>
                                         </a>
-                                        <a href="{{ route('lots.edit', $lot->id) }}"
+                                        {{-- <a href="{{ route('lots.edit', $lot->id) }}"
                                             class="btn btn-sm btn-clean btn-icon" title="Edit details">
                                             <i class="la la-edit"></i>
                                         </a>
@@ -125,9 +128,9 @@
                                             <button class="btn btn-sm btn-clean btn-icon" type="submit">
                                                 <i class="la la-trash"></i>
                                             </button>
-                                        </form>
+                                        </form> --}}
                                     </div>
-                                </td> --}}
+                                </td>
                             </tr>
                             @endforeach
                         </tbody>
