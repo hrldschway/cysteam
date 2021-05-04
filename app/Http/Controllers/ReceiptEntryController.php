@@ -54,7 +54,7 @@ class ReceiptEntryController extends Controller
         foreach($purchaseOrder->purchaseOrderItems as $purchaseOrderItem) {
             if($purchaseOrderItem->receiptEntry) {
                 $purchaseOrderItem->receiptEntry->balance = 
-                    ($purchaseOrderItem->quantity - $purchaseOrderItem->receiptEntry->received_quantity);
+                    ($purchaseOrderItem->original_quantity - $purchaseOrderItem->receiptEntry->received_quantity);
                 $purchaseOrderItem->receiptEntry->cost_per_unit = $purchaseOrderItem->discounted_price;
                 $purchaseOrderItem->receiptEntry->total_cost = ($purchaseOrderItem->receiptEntry->received_quantity * $purchaseOrderItem->receiptEntry->cost_per_unit);
                 $purchaseOrderItem->receiptEntry->save();
@@ -63,7 +63,7 @@ class ReceiptEntryController extends Controller
                 $receiptEntry->item_id = $purchaseOrderItem->item->id;
                 $receiptEntry->purchase_order_item_id = $purchaseOrderItem->id;
                 $receiptEntry->received_quantity = 0;
-                $receiptEntry->balance = ($purchaseOrderItem->quantity - $receiptEntry->received_quantity);
+                $receiptEntry->balance = ($purchaseOrderItem->original_quantity - $receiptEntry->received_quantity);
                 $receiptEntry->cost_per_unit = $purchaseOrderItem->discounted_price;
                 $receiptEntry->total_cost = ($receiptEntry->cost_per_unit * $receiptEntry->received_quantity);
                 $receiptEntry->save();

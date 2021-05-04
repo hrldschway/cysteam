@@ -151,6 +151,8 @@ class PurchaseRequestController extends Controller
 
                 $purchaseOrderItem = new PurchaseOrderItem($purchaseRequestItem->toArray());
 
+                $purchaseOrderItem->original_quantity = $purchaseRequestItem->quantity;
+
                 $purchaseOrderItem->state = PurchaseOrderItemState::getValue('IN_PROGRESS');
 
                 $purchaseOrderItem->purchase_order_id = $purchaseOrder->id;

@@ -74,11 +74,14 @@ class ReceiptEntryData extends Component
             $this->receiptEntry->{$this->columnName} = $value;
 
             if($this->columnName == 'received_quantity') {
-                if($value > $this->purchaseOrderItem->quantity) {
-                    $value = $this->purchaseOrderItem->quantity;
+                $this->purchaseOrderItem->quantity = $value;
+                
+                if($value > $this->purchaseOrderItem->original_quantity) {
+                    $value = $this->purchaseOrderItem->original_quantity;
                     $this->receiptEntry->received_quantity = $value;
                 }
-                $this->receiptEntry->balance = ($this->purchaseOrderItem->quantity - $value);
+
+                $this->receiptEntry->balance = ($this->purchaseOrderItem->original_quantity - $value);
                 $this->receiptEntry->cost_per_unit = $this->purchaseOrderItem->discounted_price;
                 $this->receiptEntry->total_cost = ($value * $this->receiptEntry->cost_per_unit);
             }
@@ -86,7 +89,6 @@ class ReceiptEntryData extends Component
             if($this->columnName == 'cost_per_unit') {
                 $this->receiptEntry->total_cost = ($this->receiptEntry->received_quantity * $value);
             }
-
             $this->receiptEntry->save();
         }
 
