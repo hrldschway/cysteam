@@ -25,4 +25,9 @@ class Adjustment extends Model
     {
         return $this->morphTo('partner');
     }
+
+    public function adjustmentRequests()
+    {
+        return $this->hasMany(AdjustmentRequest::class);
+    }
 }
