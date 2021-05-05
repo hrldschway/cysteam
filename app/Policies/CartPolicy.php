@@ -36,12 +36,17 @@ class CartPolicy
 
     public function viewReceipts(User $user)
     {
-        return $user->isSuperAdmin() || $user->isManager() || $user->isAdmin() || $user->isCashier();
+        return $user->isSuperAdmin() || $user->isManager() || $user->isAdmin() || $user->isCashier() || $user->isAccountant();
     }
 
     public function viewReports(User $user)
     {
         return $user->isSuperAdmin() || $user->isManager();
+    }
+
+    public function viewExpenses(User $user)
+    {
+        return $user->isSuperAdmin() || $user->isManager() || $user->isAccountant();
     }
 
     public function viewReport(User $user, Cart $cart)
