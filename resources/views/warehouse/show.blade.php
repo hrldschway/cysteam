@@ -71,5 +71,6 @@
 <!--end::Card-->
 
 @livewire('warehouse.inventory', ['warehouseId' => $warehouse->id])
+@livewire('warehouse.badstocks', ['warehouseId' => $warehouse->id])
 @endsection
 

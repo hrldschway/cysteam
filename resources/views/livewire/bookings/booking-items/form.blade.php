@@ -48,7 +48,7 @@
                                         @error('selectedItem') is-invalid @enderror" data-placeholder="Select an item.">
                                         <option value=""></option>
                                         @foreach($items as $item)
-                                            <option value="{{ $item->id }}">
+                                            <option value="@if($truckingId) {{ $item->item_id }} @else {{ $item->id }} @endif">
                                                 {{ $item->name }}
                                             </option>
                                         @endforeach
@@ -108,30 +108,6 @@
                     </div>
                     {{-- Discounted Price --}}
 
-                    
-                    {{-- Sizes --}}
-                    <div class="form-group row">
-                        <label for="size" class="col-md-4 col-form-label text-md-right">Select Sizes:</label>
-                        <div class="col-md-6">
-                            <select class="form-control" id="selectedSize">
-                                <option value="" @if(object_get($bookingItem, 'item_id', false)) 
-                                    selected disabled @endif>Select a size.</option>
-                                @foreach ($sizes as $size)
-                                    <option value="{{ $size->id }}">
-                                        {{ ucwords(object_get($size, 'name', null)) }}
-                                    </option>
-                                @endforeach
-                            </select>
-
-                            @error('selectedSizes')
-                                <span class="invalid-feedback" role="alert">
-                                    <strong>{{ $message }}</strong>
-                                </span>
-                            @enderror
-                        </div>
-                    </div>
-                    {{-- Sizes --}}
-
                     {{-- Selected Sizes --}}
                     <div class="offset-md-1 col-md-9">
                         <div class="table-responsive">
@@ -179,17 +155,7 @@
                                                     </div>
                                                 </a>
                                             </td>
-                                            <td class="text-right align-middle font-weight-bolder">
-                                                <a wire:click="detachSize({{ $selectedSize['id'] }})" 
-                                                    class="btn btn-xs btn-light-danger btn-icon mr-2">
-                                                    <div wire:loading wire:target="detachSize({{ $selectedSize['id'] }})">
-                                                        <i class="spinner-border spinner-border-sm"></i>
-                                                    </div>
-                                                    <div wire:loading.remove wire:target="detachSize({{ $selectedSize['id'] }})">
-                                                        <i class="ki ki-close icon-xs"></i>
-                                                    </div>
-                                                </a>
-                                            </td>
+                                            <td></td>
                                         </tr>
                                     @endforeach
                                     
@@ -244,10 +210,32 @@
                         </div>
                     </div>
                     {{-- Total Quantity --}}
+                    
+                    {{-- Allowed Total Quantity --}}
+                    <div class="form-group row">
+                        <label for="quantity" class="col-md-4 col-form-label text-md-right">Allowed Total Quantity:</label>
+
+                        <div class="col-md-6">
+                            <span class="form-control border-0 text-right">
+                                {{ $allowedTotalQuantity }}
+                            </span>
+                        </div>
+                    </div>
+                    {{-- Allowed Total Quantity --}}
+
+                    {{-- Error Message --}}
+                    @if($errorMessage)
+                        <div class="form-group row">
+                            <div class="offset-1 col-form-label col-9 alert alert-danger" role="alert">
+                                {{ $errorMessage }}
+                            </div>
+                        </div>
+                    @endif
+                    {{-- Error Message --}}
 
                     <div class="form-group row mb-0">
                         <div class="col-md-6 offset-md-4 d-flex justify-content-end">
-                            <button type="submit" class="btn btn-primary" @if($totalQuantity <= 0) disabled @endif>
+                            <button type="submit" class="btn btn-primary" @if($totalQuantity <= 0 || $this->errorMessage) disabled @endif>
                                 @if($bookingItemId) Update @else Create @endif
                             </button>
                         </div>

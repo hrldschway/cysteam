@@ -66,7 +66,7 @@
                                     }
                                     
                                     $totalSales += $totalItemAmount - ($totalItemAmount * ($itemDiscount/100));
-                                    $vatAmount = $totalSales * 0.12;
+                                    $vatAmount = round(($totalSales/1.12) * 0.12, 2);
                                     $vatableSales = $totalSales - $vatAmount;
                                 @endphp
                                 <tr class="item-wrapper" style="border-bottom: 0" data-price="{{ $cartItem->item->price }}" data-cartitem="{{ $cartItem->id }}">

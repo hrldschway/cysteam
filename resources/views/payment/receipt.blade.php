@@ -1,9 +1,11 @@
-@extends('layouts.admin')
+@extends('layouts.admin_nobread')
 
 @section('title', "Receipt's Details")
 
 @section('content')
-
+<button onclick="goBack()" type="submit" class="btn btn-transparent-primary font-weight-bold m-4 no-printme">
+    <i class="flaticon2-back"></i> Back
+</button>
 <!--begin::Card-->
 <div class="card card-custom gutter-b">
     <div class="card-body p-0">
@@ -61,6 +63,10 @@
     </div>
 </div>
 <!--end::Card-->
-
-
 @endsection
+
+<script>
+function goBack() {
+    window.history.back();
+}
+</script>

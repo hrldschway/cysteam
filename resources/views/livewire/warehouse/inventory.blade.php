@@ -27,7 +27,7 @@
                     <table class="table table-separate table-head-custom table-checkable dataTable no-footer dtr-inline text-left border-bottom">
                         <thead>
                             <th>Item</th>
-                            <th>Quantity</th>
+                            <th class="text-center">Quantity</th>
                         </thead>
                         <tbody>
                             @foreach ($inventories as $inventory)
@@ -56,7 +56,7 @@
                                         </div>
                                     </div>
                                 </td>
-                                <td>
+                                <td class="text-center">
                                     {{ $inventory->quantity }} 
                                 </td>
                             </tr>
