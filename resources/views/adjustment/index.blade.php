@@ -113,7 +113,7 @@
                                 </td>
                                 <td class="text-right">
                                     <div class="d-inline-flex">
-                                        <a href="{{ route('adjustments.show', $adjustment->id) }}" class="btn btn-sm btn-clean btn-icon" title="Adjustment Requests">
+                                        <a href="{{ route('adjustments.show', $adjustment->id) }}" class="btn btn-sm btn-clean btn-icon" title="Adjustment Details">
                                             <i class="la la-eye"></i>
                                         </a>
                                         {{-- <a href="{{ route('lots.edit', $lot->id) }}"
