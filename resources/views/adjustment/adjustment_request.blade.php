@@ -54,14 +54,14 @@
                                             <a href="{{ route('adjustmentRequests.show', [$adjustment->id, $adjustmentRequest->id]) }}" class="btn btn-sm btn-clean btn-icon" title="Adjustment Request Details">
                                                 <i class="la la-eye"></i>
                                             </a>
-                                            {{-- <form class="d-inline" action="{{ route('agents.destroy', [$trucking->id, $agent->id]) }}" method="post">
+                                            <form class="d-inline" action="{{ route('adjustmentRequests.destroy', [$adjustment->id, $adjustmentRequest->id]) }}" method="post">
                                                 @csrf
                                                 @method('DELETE')
                                                 <button class="btn btn-sm btn-clean btn-icon"
                                                     type="submit">
                                                     <i class="la la-trash"></i>
                                                 </button>
-                                            </form> --}}
+                                            </form>
                                         </td>
                                     </tr>
                                 @endforeach
