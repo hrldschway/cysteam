@@ -793,6 +793,7 @@ Route::group(['middleware' => ['auth']], function () {
         Route::get('reports/cart/{cart}/receipt-detail', [ReportController::class, 'receiptDetail'])->middleware('can:viewReport,cart')->name('receiptDetail');
         Route::get('reports/new-receipt-detail', [ReportController::class, 'newReceiptDetail'])->name('newReceiptDetail');
         Route::get('reports/sales-by-employee', [ReportController::class, 'salesByEmployee'])->middleware('can:viewReports,' . Cart::class)->name('salesByEmployee');
+        Route::get('reports/sales-by-principal', [ReportController::class, 'salesByPrincipal'])->middleware('can:viewReports,' . Cart::class)->name('salesByPrincipal');
         Route::get('reports/receivables/payment-type/{paymentType}', [ReportController::class, 'receivables'])->middleware('can:viewReports,' . Cart::class)->name('receivables');
         Route::get('reports/receivables/{cart}/receivable-detail', [ReportController::class, 'receivableDetail'])->middleware('can:viewReports,' . Cart::class)->name('receivableDetail');
         Route::get('reports/receivables/{cart}/collect', [ReportController::class, 'collectReceivableForm'])->middleware('can:viewReports,' . Cart::class)->name('collectReceivableForm');
@@ -859,7 +860,7 @@ Route::group(['middleware' => ['auth']], function () {
     Route::name('payments.')->group(function () {
         // Route::get('payments', [PaymentController::class, 'index'])->middleware('can:viewAny,' . Customer::class)->name('index');
         // Route::get('payments/details', [PaymentController::class, 'details'])->middleware('can:viewAny,' . Customer::class)->name('details');
-        Route::get('customers/{customer}/payments/{payment}/receipt', [PaymentController::class, 'receipt'])->name('receipt');
+        Route::get('collections/customers/{customer}/payments/{payment}/receipt', [PaymentController::class, 'receipt'])->name('receipt');
         Route::get('collections/{collection}/payment/create', [PaymentController::class, 'create'])->name('create');
         Route::get('payments/customers/{customer}/transaction', [PaymentController::class, 'transaction'])->name('transaction');
         Route::post('collections/{collection}/payment', [PaymentController::class, 'store'])->name('store');

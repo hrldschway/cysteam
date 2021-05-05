@@ -6,18 +6,11 @@
 
 <div class="subheader py-2 py-lg-6  subheader-solid " id="kt_subheader">
     <div class=" container-fluid  d-flex align-items-center justify-content-between flex-wrap flex-sm-nowrap">
-        <!--begin::Info-->
-        <div class="d-flex align-items-center flex-wrap mr-2">
-
-            <!--begin::Page Title-->
-            <h5 class="text-dark font-weight-bold mt-2 mb-2 mr-5"></h5>
-            <!--end::Page Title-->
-
-            <!--begin::Action-->
-            <div class="subheader-separator subheader-separator-ver mt-2 mb-2 mr-4 bg-gray-200"></div>
-
-        </div>
-        <!--end::Info-->
+          <div class="input-group col-4">
+                <a href="{{ route('reports.receipts', ['receipt_type' => 'all', 'filter' => $filter, 'start' => request()->start, 'end' => request()->end]) }}" class="btn btn-light-primary font-weight-bold mr-2 form-control menu-all-si-dr">All</a>
+                <a href="{{ route('reports.receipts', ['receipt_type' => 'si', 'filter' => $filter, 'start' => request()->start, 'end' => request()->end]) }}" class="btn btn-light-primary font-weight-bold mr-2 form-control menu-all-si-dr">SI Number</a>
+                <a href="{{ route('reports.receipts', ['receipt_type' => 'dr', 'filter' => $filter, 'start' => request()->start, 'end' => request()->end]) }}" class="btn btn-light-primary font-weight-bold mr-2 form-control menu-all-si-dr">DR Number</a>
+            </div>
 
         <x-date-filter :filter="$filter"/>
 

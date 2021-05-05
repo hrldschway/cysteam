@@ -51,7 +51,7 @@ class Supplier extends Model
     {
         return $this->hasMany(SupplierItem::class)
                     ->WhereHas('item', function($query) use($searchQuery) {
-                        $query->where('name', 'LIKE', '%' . $searchQuery . '%');
+                        $query->whereHas('supplierItems');
                     });
     }
 

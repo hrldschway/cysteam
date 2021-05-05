@@ -104,7 +104,11 @@
             <div class="card-header flex-wrap d-flex justify-content-between">
                 <div class="card-title">
                     <h3 class="card-label">
-                        Cart
+                        @if ($booking->cart)
+                            Delivered
+                        @else
+                            Cart
+                        @endif
                     </h3>
                 </div>
                 <div class="card-toolbar">
@@ -129,7 +133,13 @@
                             <thead>
                                 <tr>
                                     <th class="text-left">Item</th>
-                                    <th class="text-center">Available</th>
+
+                                    @if ($booking->cart)
+                                        <th class="text-center">Quantity</th>
+                                    @else
+                                        <th class="text-center">Available</th>
+                                    @endif
+
                                     <th class="text-center">Status</th>
                                 </tr>
                             </thead>

@@ -70,10 +70,10 @@
                                             </div>
                                             <div class="ml-3">
                                                 <span class="text-dark-75 line-height-sm d-block pb-2">
-                                                    {{ $trucking->name }}
+                                                    Trucking ID: {{ $trucking->id }}
                                                 </span>
                                                 <span class="text-muted font-weight-bold">
-                                                    #{{ $trucking->id }}
+                                                    {{ $trucking->name }}
                                                 </span>
                                             </div>
                                         </div>
@@ -107,19 +107,21 @@
                                                 class="btn btn-sm btn-clean btn-icon">
                                                 <i class="la la-eye"></i>
                                             </a>
-                                            <a href="{{ route('truckings.edit', $trucking->id) }}"
-                                                class="btn btn-sm btn-clean btn-icon" title="Edit details">
-                                                <i class="la la-edit"></i>
-                                            </a>
-    
-                                            <form class="d-inline" action="{{ route('truckings.destroy', $trucking->id)}}"
-                                                method="post">
-                                                @csrf
-                                                @method('DELETE')
-                                                <button class="btn btn-sm btn-clean btn-icon" type="submit">
-                                                    <i class="la la-trash"></i>
-                                                </button>
-                                            </form>
+                                            @if ($trucking->is_closed == 0)
+                                                <a href="{{ route('truckings.edit', $trucking->id) }}"
+                                                    class="btn btn-sm btn-clean btn-icon" title="Edit details">
+                                                    <i class="la la-edit"></i>
+                                                </a>
+        
+                                                <form class="d-inline" action="{{ route('truckings.destroy', $trucking->id)}}"
+                                                    method="post">
+                                                    @csrf
+                                                    @method('DELETE')
+                                                    <button class="btn btn-sm btn-clean btn-icon" type="submit">
+                                                        <i class="la la-trash"></i>
+                                                    </button>
+                                                </form>
+                                            @endif
                                         </div>
                                     </td>
                                 </tr>

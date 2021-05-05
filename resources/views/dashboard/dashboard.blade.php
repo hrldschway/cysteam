@@ -41,7 +41,7 @@
         @include('dashboard.top_selling')
     </div>
     <div class="col-xl-6">
-        @include('dashboard.expiry_watcher')
+        @include('dashboard.top_salesman')
     </div>
 </div>
 <div class="row">
