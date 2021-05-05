@@ -87,7 +87,7 @@ class BatchDeliveryPolicy
      * @param  \App\Models\ReceiptEntry  $receiptEntry
      * @return mixed
      */
-    public function forceDelete(User $user, ReceiptEntry $receiptEntry)
+    public function forceDelete(User $user, BatchDelivery $receiptEntry)
     {
         return $user->isSuperAdmin();
     }
