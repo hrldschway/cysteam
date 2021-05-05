@@ -140,6 +140,8 @@ class Form extends Component
         $this->discountedPrice = ($item->vatable_price 
             * (100 - $this->discountRate) / 100);
 
+        $this->reset('selectedSizes');
+
         foreach($item->sizes as $size)
         {
             $this->selectedSizes[$size->id] = [
