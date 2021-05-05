@@ -75,7 +75,7 @@
                                     </td>
 
                                     <td class="text-center">
-                                        {{-- {{ $warehouse->$inventoryAdjustment->quantity->count()  }} --}}
+                                        {{ $warehouse->bad_stock_quantity }}
                                     </td>
     
                                     <td class="text-right">
