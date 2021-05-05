@@ -49,6 +49,7 @@ class ReceiptEntryData extends Component
 
         if($this->columnName == 'size') {
             if($this->sizeId != 'piece') {
+
                 $selectedSize = $this->receiptEntry->sizes()->where('sizes.id', $this->sizeId)->first();
 
                 if($selectedSize->pivot->total > $this->value) {
@@ -58,6 +59,8 @@ class ReceiptEntryData extends Component
                     $this->receiptEntry->received_quantity += $selectedSize->quantity 
                         * ($this->value - $selectedSize->pivot->total);
                 }
+                $this->purchaseOrderItem->quantity = $this->receiptEntry->received_quantity;
+                $this->purchaseOrderItem->save();
                 $this->receiptEntry->save();
                 $selectedSize->pivot->total = $this->value;
                 $selectedSize->pivot->save();
@@ -68,6 +71,8 @@ class ReceiptEntryData extends Component
                 }
                 $totalSizeQuantity += $this->value;
                 $this->receiptEntry->received_quantity = $totalSizeQuantity;
+                $this->purchaseOrderItem->quantity = $this->receiptEntry->received_quantity;
+                $this->purchaseOrderItem->save();
                 $this->receiptEntry->save();
             }
         } else {
@@ -92,7 +97,8 @@ class ReceiptEntryData extends Component
             $this->receiptEntry->save();
         }
 
-        return redirect()->route('receiptEntries.receiptEntry', ['purchaseOrder' => $this->purchaseOrderItem->purchaseOrder->id, 'page' => $this->page]);
+        return redirect()->route('receiptEntries.receiptEntry', ['purchaseOrder' => 
+            $this->purchaseOrderItem->purchaseOrder->id, 'page' => $this->page]);
     }
 
     public function mount($receiptEntryId, $columnName, $value, $sizeId = 'piece', $page)
