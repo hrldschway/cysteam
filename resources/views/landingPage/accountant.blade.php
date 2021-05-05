@@ -10,18 +10,11 @@
     </div>
 
     <div class="feature feature__items-5">
-
-        <a class="nav-link py-10 rounded  feature-card" href="{{ route('endingInventories.index') }}">
-            <i class="fas fa-desktop feature-card__icon"></i>
-            <span class="nav-text font-size-lg py-2 font-weight-bolder text-center feature-card__text">
-                Ending Inventory
-            </span>
-        </a>
     
-        <a class="nav-link py-10 rounded  feature-card" href="{{ route('expenses.index') }}">
-            <i class="fas fa-hand-holding-usd feature-card__icon"></i>
+        <a class="nav-link py-10 rounded  feature-card" href="{{ route('reports.receipts') }}">
+            <i class="fas fa-users feature-card__icon"></i>
             <span class="nav-text font-size-lg py-2 font-weight-bolder text-center feature-card__text">
-                Expenses
+                Receipts Report
             </span>
         </a>
     
@@ -32,10 +25,24 @@
             </span>
         </a>
     
-        <a class="nav-link py-10 rounded  feature-card" href="{{ route('reports.receipts') }}">
-            <i class="fas fa-users feature-card__icon"></i>
+        <a class="nav-link py-10 rounded  feature-card" href="{{ route('expenses.index') }}">
+            <i class="fas fa-hand-holding-usd feature-card__icon"></i>
             <span class="nav-text font-size-lg py-2 font-weight-bolder text-center feature-card__text">
-                Receipts Report
+                Expenses
+            </span>
+        </a>
+
+        <a class="nav-link py-10 rounded  feature-card" href="{{ route('inventories.valuation') }}">
+            <i class="fas fa-desktop feature-card__icon"></i>
+            <span class="nav-text font-size-lg py-2 font-weight-bolder text-center feature-card__text">
+                Valuation
+            </span>
+        </a>
+
+        <a class="nav-link py-10 rounded  feature-card" href="{{ route('endingInventories.index') }}">
+            <i class="fas fa-desktop feature-card__icon"></i>
+            <span class="nav-text font-size-lg py-2 font-weight-bolder text-center feature-card__text">
+                Ending Inventory
             </span>
         </a>
         
