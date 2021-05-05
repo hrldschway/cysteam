@@ -4,7 +4,10 @@
 
 @section('breadcrumb-items')
     <li class="breadcrumb-item">
-        <a href="{{ route('adjustments.index') }}" class="text-primary">Adjustment Requests</a>
+        <a href="{{ route('adjustments.index') }}" class="text-primary">Adjustments</a>
+    </li>
+    <li class="breadcrumb-item">
+        <a href="{{ route('adjustments.show', $adjustment->id) }}" class="text-primary">Adjustment Details</a>
     </li>
     <li class="breadcrumb-item">
         <a class="text-muted">Create Adjustment Request</a>
