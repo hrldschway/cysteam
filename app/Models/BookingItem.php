@@ -170,4 +170,10 @@ class BookingItem extends Model
     {
         return $this->hasOne(CartItem::class);
     }
+
+    public function truckingItems()
+    {
+        return $this->belongsToMany(TruckingItem::class)
+            ->withPivot('quantity')->withTimestamps();
+    }
 }
