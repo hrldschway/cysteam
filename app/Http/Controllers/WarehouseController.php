@@ -3,10 +3,8 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\WarehouseRequest;
-use App\Models\Inventory;
 use App\Models\Warehouse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
 
 class WarehouseController extends Controller
 {
@@ -66,23 +64,6 @@ class WarehouseController extends Controller
      */
     public function show(Warehouse $warehouse)
     {
-        // $b = DB::table('inventory_adjustments')
-        //             ->selectRaw('items.name, sum(inventory_adjustments.quantity) as quantity')
-        //             ->join('items', 'items.id', '=', 'inventory_adjustments.item_id')
-        //             ->join('inventories', 'inventories.item_id', '=', 'items.id')
-        //             ->where('inventories.warehouse_id', $warehouse->id)
-        //             ->groupBy('items.name')
-        //             ->get();
-        // dd($b);
-
-        $inventories = $warehouse->inventories;
-        // dd($inventories->groupBy('item_id'))
-        foreach ($inventories as $inventory) {
-            $badStocks = $inventory->item->inventoryAdjustments->sum('quantity');
-            dump($badStocks);
-        }
-        dd('a');
-
         return view('warehouse.show', compact('warehouse'));
     }
 
