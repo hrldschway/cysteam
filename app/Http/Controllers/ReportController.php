@@ -571,13 +571,10 @@ class ReportController extends Controller
             $totalGrossProfit = 0;
 
             foreach ($cartItems as $cartItem) {
-                $averagePrice = $cartItems->sum('price') / $cartItems->count();
-                
-                $totalSales = $averagePrice * $cartItems->sum('quantity');
-                $totalGrossProfit += $cartItem->gross_profit;
+                $totalSales = $cartItems->sum('gross_profiit');
             }
 
-            $supplier['total_sales'] = round($totalSales * 1.12, 2);
+            $supplier['total_sales'] = $totalSales;
         }
 
         return view('reports.sales_by_supplier', compact('suppliers', 'filter'));
