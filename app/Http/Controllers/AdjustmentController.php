@@ -69,7 +69,10 @@ class AdjustmentController extends Controller
      */
     public function show(Adjustment $adjustment)
     {
-        //
+        $adjustmentRequests = $adjustment->adjustmentRequests()
+            ->orderByDesc('created_at')->paginate();
+            
+        return view('adjustment.show', compact('adjustment', 'adjustmentRequests'));
     }
 
     /**
