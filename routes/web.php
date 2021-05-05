@@ -76,6 +76,7 @@ use App\Http\Controllers\SupplierDiscountController;
 use App\Http\Controllers\SupplierItemDiscountController;
 use App\Http\Controllers\ToolController;
 use App\Http\Controllers\AdjustmentController;
+use App\Http\Controllers\AdjustmentRequestController;
 use App\Models\Trucking;
 use Illuminate\Support\Facades\Route;
 
@@ -1020,6 +1021,13 @@ Route::group(['middleware' => ['auth']], function () {
         Route::get('adjustments/{adjustment}', [AdjustmentController::class, 'show'])->name('show');
 
         Route::post('customers/{customer}/adjustments', [AdjustmentController::class, 'store'])->name('store');
+    });
+
+    Route::name('adjustmentRequests.')->group(function () {
+        Route::get('adjustments/{adjustment}/adjustment-requests/create', [AdjustmentRequestController::class, 'create'])->name('create');
+        Route::get('adjustments/{adjustment}/adjustment-requests/{adjustmentRequest}', [AdjustmentRequestController::class, 'show'])->name('show');
+
+        Route::post('adjustments/{adjustment}/adjustment-requests', [AdjustmentRequestController::class, 'store'])->name('store');
     });
 
     /**
