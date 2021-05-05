@@ -14,11 +14,6 @@
 @section('content')
     <div class="row">
         <div class="col-md-12">
-            {{-- <div class="d-flex justify-content-end">
-                <a href="{{ route('truckings.truckingReport', $trucking->id) }}" class="btn btn-primary font-weight-bolder m-2">
-                    <i class="icon-xl la la-receipt"></i> Print
-                </a>
-            </div> --}}
             <div class="card card-custom mb-10">
                 <div class="card-header flex-wrap">
                     <div class="card-title">
@@ -26,33 +21,15 @@
                             Adjustment Details
                         </h3>
                     </div>
-                    {{-- <div class="card-toolbar">
-                        <div>
-                            @if ($trucking->end_at <= Carbon\Carbon::today())
-                                @if ($trucking->is_closed != 1)
-                                    <button wire:click="confirm({{ $trucking->id }})" type="submit" class="btn-primary form-control flex-fill">
-                                        Generate Ending Inventory
-                                    </button>
-                                @elseif($trucking->is_closed == 1)
-                                    <a href="{{ route('truckings.endingInventory', $trucking->id) }}" class="btn btn-primary font-weight-bolder m-2">
-                                        View Ending Inventory
-                                    </a>
-                                @endif
-                            @endif
-                        </div>
-        
-                        <a href="{{ route('truckings.edit', $trucking->id) }}" class="btn btn-primary font-weight-bolder m-2">
-                            <i class="icon-xl la la-pencil" text-success mr-5></i>
-                        </a>
-        
-                        <form class="d-inline" action="{{ route('truckings.destroy', $trucking->id)}}" method="post">
+                    <div class="card-toolbar">
+                        <form class="d-inline" action="{{ route('adjustments.destroy', $adjustment->id) }}" method="post">
                             @csrf
                             @method('DELETE')
                             <button class="btn btn-danger font-weight-bolder m-2" type="submit">
                                 <i class="icon-xl la la-trash"></i>
                             </button>
                         </form>
-                    </div> --}}
+                    </div>
                 </div>
                 <div class="card-body">
                     <div class="dataTables_wrapper dt-bootstrap4 no-footer">
@@ -114,24 +91,6 @@
                                                 @endif
                                             </td>
                                         </tr>
-        
-                                        {{-- <tr>
-                                            <td style="width: 25%;">
-                                                <span class="text-muted">Start Date</span>
-                                            </td>
-                                            <td>
-                                                {{ Carbon\Carbon::parse($trucking->start_at)->format('F j, Y') }}
-                                            </td>
-                                        </tr>
-        
-                                        <tr>
-                                            <td style="width: 25%;">
-                                                <span class="text-muted">End Date</span>
-                                            </td>
-                                            <td>
-                                                {{ Carbon\Carbon::parse($trucking->end_at)->format('F j, Y') }}
-                                            </td>
-                                        </tr> --}}
                                     </tbody>
                                 </table>
                             </div>
