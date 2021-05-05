@@ -153,11 +153,6 @@ class User extends Authenticatable
         return $this->isRole(UserRole::PURCHASER());
     }
 
-    public function isAccountant()
-    {
-        return $this->isRole(UserRole::ACCOUNTANT());
-    }
-
     /**
      * Get the documents of user.
      *
