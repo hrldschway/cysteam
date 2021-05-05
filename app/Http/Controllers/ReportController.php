@@ -28,41 +28,25 @@ class ReportController extends Controller
     public function receipt(Request $request)
     {
         $filter = $request->filter;
-       
-        if ($request->receipt_type  == "si") {
-            $carts = Cart::whereState(CartState::COMPLETED)->where(function ($query) use ($request) {
-                $query->where('reference_number', 'LIKE', '%' . $request->searchQuery . '%')
-                    ->orWhere('si_number', 'LIKE', '%' . $request->searchQuery . '%')
-                    ->orWhereHas('user', function ($query) use ($request) {
-                        $query->where('name', 'LIKE', '%' . $request->searchQuery . "%");
-                    });
-            })->whereNotNull('si_number')
-            ->filterByDate($filter)->orderByDesc('id')->paginate();
-        }else if ($request->receipt_type  == "dr"){
-            $carts = Cart::whereState(CartState::COMPLETED)->where(function ($query) use ($request) {
-                $query->where('reference_number', 'LIKE', '%' . $request->searchQuery . '%')
-                    ->orWhere('dr_number', 'LIKE', '%' . $request->searchQuery . '%')
-                    ->orWhereHas('user', function ($query) use ($request) {
-                        $query->where('name', 'LIKE', '%' . $request->searchQuery . "%");
-                    });
-            })->whereNotNull('dr_number')
-            ->filterByDate($filter)->orderByDesc('id')->paginate();
-        }else{
-            $carts = Cart::whereState(CartState::COMPLETED)->where(function ($query) use ($request) {
-                $query->where('reference_number', 'LIKE', '%' . $request->searchQuery . '%')
-                    ->orWhere('si_number', 'LIKE', '%' . $request->searchQuery . '%')
-                    ->orWhere('dr_number', 'LIKE', '%' . $request->searchQuery . '%')
-                    ->orWhereHas('user', function ($query) use ($request) {
-                        $query->where('name', 'LIKE', '%' . $request->searchQuery . "%");
-                    });
-            })->filterByDate($filter)->orderByDesc('id')->paginate();
-        }
 
-        $totalCarts = $carts;
+        $totalCarts = Cart::whereState(CartState::COMPLETED)->whereHas('user')->filterByDate($filter)->get();
+
         $totalCartsCount = $totalCarts->count();
+
         $totalCustomersCount = $totalCarts->unique('customer_id')->count();
+
         $totalEmployeesCount = $totalCarts->unique('user_id')->count();
+
         $totalSales = $totalCarts->sum('total_sales');
+
+        $carts = Cart::whereState(CartState::COMPLETED)->where(function ($query) use ($request) {
+            $query->where('reference_number', 'LIKE', '%' . $request->searchQuery . '%')
+                ->orWhere('si_number', 'LIKE', '%' . $request->searchQuery . '%')
+                ->orWhere('dr_number', 'LIKE', '%' . $request->searchQuery . '%')
+                ->orWhereHas('user', function ($query) use ($request) {
+                    $query->where('name', 'LIKE', '%' . $request->searchQuery . "%");
+                });
+        })->filterByDate($filter)->orderByDesc('id')->paginate();
 
         $carts->appends([
             'filter' => $request->filter, 
@@ -571,10 +555,9 @@ class ReportController extends Controller
             $totalGrossProfit = 0;
 
             foreach ($cartItems as $cartItem) {
-                $averagePrice = $cartItems->sum('price') / $cartItems->count();
+                $averagePrice = $cartItems->sum('gross_profit') ;
                 
-                $totalSales = $averagePrice * $cartItems->sum('quantity');
-                $totalGrossProfit += $cartItem->gross_profit;
+                $totalSales = $averagePrice;
             }
 
             $supplier['total_sales'] = round($totalSales * 1.12, 2);
