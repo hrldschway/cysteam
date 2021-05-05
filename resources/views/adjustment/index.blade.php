@@ -19,22 +19,21 @@
     </div>
     <div class="card-body">
         @if ($adjustments->isNotEmpty())
-        <div class="row justify-content-end">
-            <div class="w-100">
-                <form action="" method="GET">
-                    <div class="form-group">
-                        <div class="input-group">
-                            <input type="text" class="form-control" name="searchLot"
-                                value="{{ request()->get('searchLot') }}" placeholder="Search for..." />
+            <div class="row justify-content-end">
+                <div class="w-100">
+                    <form action="" method="GET">
+                        <div class="form-group">
+                            <div class="input-group">
+                                <input type="text" class="form-control" name="search" value="{{ request()->get('search') }}" placeholder="Search for..." />
 
-                            <div class="input-group-append">
-                                <button class="btn btn-secondary" type="submit">Search</button>
+                                <div class="input-group-append">
+                                    <button class="btn btn-secondary" type="submit">Search</button>
+                                </div>
                             </div>
                         </div>
-                    </div>
-                </form>
+                    </form>
+                </div>
             </div>
-        </div>
         @endif
         <div class="dataTables_wrapper dt-bootstrap4 no-footer">
             <div class="row">
@@ -55,18 +54,8 @@
                             <tr>
                                 <td>
                                     <div class="d-flex align-items-center">
-                                        {{-- <div class="symbol symbol-50 symbol-light-success">
-                                            <div class="symbol-label font-size-h5">
-                                                @if ($adjustment->transaction_type == 'App\Models\Cart')
-                                                    {{ strToUpper(substr($adjustment->transaction->reference_number, 0, 3)) }}
-                                                @elseif ($adjustment->transaction_type == 'App\Models\PurchaseOrder')
-                                                    {{ strToUpper(substr($adjustment->transaction->purchase_order_no, 0, 3)) }}
-                                                @endif
-                                            </div>
-                                        </div> --}}
                                         <div class="ml-3">
                                             <span class="text-dark-75 line-height-sm d-block pb-2">
-                                                {{-- {{ $lot->lot_number }} --}}
                                                 @if ($adjustment->transaction_type == 'App\Models\Cart')
                                                     <a href="{{ route('reports.receiptDetail', $adjustment->transaction->id) }}">
                                                         {{ $adjustment->transaction->reference_number }}
@@ -116,19 +105,15 @@
                                         <a href="{{ route('adjustments.show', $adjustment->id) }}" class="btn btn-sm btn-clean btn-icon" title="Adjustment Details">
                                             <i class="la la-eye"></i>
                                         </a>
-                                        {{-- <a href="{{ route('lots.edit', $lot->id) }}"
-                                            class="btn btn-sm btn-clean btn-icon" title="Edit details">
-                                            <i class="la la-edit"></i>
-                                        </a>
 
-                                        <form class="d-inline" action="{{ route('lots.destroy', $lot->id)}}"
+                                        <form class="d-inline" action="{{ route('adjustments.destroy', $adjustment->id) }}"
                                             method="post">
                                             @csrf
                                             @method('DELETE')
                                             <button class="btn btn-sm btn-clean btn-icon" type="submit">
                                                 <i class="la la-trash"></i>
                                             </button>
-                                        </form> --}}
+                                        </form>
                                     </div>
                                 </td>
                             </tr>
