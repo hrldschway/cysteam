@@ -10,11 +10,6 @@ class BookingPolicy
 {
     use HandlesAuthorization;
 
-    public function viewAny(User $user)
-    {
-        return $user->isSuperAdmin() || $user->isManager() || $user->isAdmin() || $user->isCashier() || $user->isPurchaser();
-    }
-
   /**
      * Determine whether the user can view the model.
      *

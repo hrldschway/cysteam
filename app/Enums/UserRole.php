@@ -10,7 +10,6 @@ use BenSampo\Enum\Enum;
  * @method static static ADMIN()
  * @method static static CASHIER()
  * @method static static PURCHASER()
- * @method static static ACCOUNTANT()
  */
 final class UserRole extends Enum
 {
@@ -18,6 +17,5 @@ final class UserRole extends Enum
     const MANAGER = "Manager";
     const ADMIN = "Admin";
     const CASHIER = "Cashier";
-    const PURCHASER = "Purchaser";
-    const ACCOUNTANT = "Accountant";
+    const PURCHASER = 'Purchaser';
 }

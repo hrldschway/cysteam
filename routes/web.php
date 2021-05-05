@@ -239,7 +239,7 @@ Route::group(['middleware' => ['auth']], function () {
     });
 
     Route::name('generalInventories.')->group(function() {
-        Route::get('general-inventories', [GeneralInventoryController::class, 'index'])->middleware('can:viewAny,generalInventory')->name('index');
+        Route::get('general-inventories', [GeneralInventoryController::class, 'index'])->name('index');
     });
 
     /**
@@ -247,7 +247,7 @@ Route::group(['middleware' => ['auth']], function () {
      */
     Route::name('inventories.')->group(function () {
         Route::get('inventories', [InventoryController::class, 'index'])->middleware('can:viewAny,' . Inventory::class)->name('index');
-        Route::get('inventories/valuation', [InventoryController::class, 'valuation'])->middleware('can:viewValuation,' . Inventory::class)->name('valuation');
+        Route::get('inventories/valuation', [InventoryController::class, 'valuation'])->middleware('can:viewAny,' . Inventory::class)->name('valuation');
         Route::get('inventories/valuation/{item}', [InventoryController::class, 'valuationDetails'])->middleware('can:viewAny,' . Inventory::class)->name('valuationDetails');
         Route::get('inventories/create', [InventoryController::class, 'create'])->middleware('can:create,' . Inventory::class)->name('create');
         Route::get('inventories/export', [InventoryController::class, 'export'])->middleware('can:viewAny,' . Inventory::class)->name('export');
@@ -408,7 +408,7 @@ Route::group(['middleware' => ['auth']], function () {
     });
 
     Route::name('sizes.')->group(function() {
-        Route::get('sizes', [SizeController::class, 'index'])->middleware('can:viewAny,size')->name('index');
+        Route::get('sizes', [SizeController::class, 'index'])->name('index');
         Route::get('sizes/create', [SizeController::class, 'create'])->name('create');
         Route::get('sizes/edit/{size}', [SizeController::class, 'edit'])->name('edit');
         Route::get('sizes/{size}/attach-item', [SizeController::class, 'attachItemForm'])->name('attachItemForm');
@@ -424,7 +424,7 @@ Route::group(['middleware' => ['auth']], function () {
     });
 
     Route::name('pricings.')->group(function() {
-        Route::get('pricings', [PricingController::class, 'index'])->middleware('can:viewAny,pricing')->name('index');
+        Route::get('pricings', [PricingController::class, 'index'])->name('index');
         Route::get('pricings/create', [PricingController::class, 'create'])->name('create');
         Route::get('pricings/{pricing}/edit', [PricingController::class, 'edit'])->name('edit');
         Route::get('pricings/{pricing}', [PricingController::class, 'show'])->name('show');
@@ -799,7 +799,7 @@ Route::group(['middleware' => ['auth']], function () {
         Route::get('reports/receivables/{cart}/collect', [ReportController::class, 'collectReceivableForm'])->middleware('can:viewReports,' . Cart::class)->name('collectReceivableForm');
         Route::get('reports/discounts', [ReportController::class, 'discount'])->middleware('can:viewReports,' . Cart::class)->name('discounts');
         Route::get('reports/taxes', [ReportController::class, 'taxes'])->middleware('can:viewReports,' . Cart::class)->name('taxes');
-        Route::get('reports/expenses', [ReportController::class, 'expenses'])->middleware('can:viewExpenses,' . Cart::class)->name('expenses');
+        Route::get('reports/expenses', [ReportController::class, 'expenses'])->middleware('can:viewReports,' . Cart::class)->name('expenses');
         Route::get('reports/refunds', [ReportController::class, 'refunds'])->middleware('can:viewReports,' . Cart::class)->name('refunds');
         Route::get('reports/bad-orders', [ReportController::class, 'badOrders'])->middleware('can:viewReports,' . Cart::class)->name('badOrders');
         Route::get('reports/bad-orders/{badOrder}', [ReportController::class, 'badOrderShow'])->middleware('can:viewReports,' . Cart::class)->name('badOrderShow');
@@ -845,8 +845,8 @@ Route::group(['middleware' => ['auth']], function () {
     });
 
     Route::name('debts.')->group(function () {
-        Route::get('debts', [DebtController::class, 'index'])->middleware('can:viewAny,debt')->name('index');
-        Route::get('debts/create', [DebtController::class, 'create'])->middleware('can:create,debt')->name('create');
+        Route::get('debts', [DebtController::class, 'index'])->name('index');
+        Route::get('debts/create', [DebtController::class, 'create'])->name('create');
         Route::get('debts/edit/{debt}', [DebtController::class, 'edit'])->name('edit');
         Route::get('debts/{debt}', [DebtController::class, 'show'])->name('show');
 
@@ -867,14 +867,14 @@ Route::group(['middleware' => ['auth']], function () {
     });
 
     Route::name('expiredInventories.')->group(function () {
-        Route::get('expired-inventories', [ExpiredInventoryController::class, 'index'])->middleware('can:viewAny,expiredInventory')->name('index');
+        Route::get('expired-inventories', [ExpiredInventoryController::class, 'index'])->name('index');
         Route::get('expired-inventories/item/{item}', [ExpiredInventoryController::class, 'item'])->name('item');
         Route::get('expired-inventories/{expiredInventory}', [ExpiredInventoryController::class, 'show'])->name('show');
     });
     Route::name('chartOfAccounts.')->group(function () {
-        Route::get('chart-of-accounts', [ChartOfAccountController::class, 'index'])->middleware('can:viewAny,chartOfAccount')->name('index');
+        Route::get('chart-of-accounts', [ChartOfAccountController::class, 'index'])->name('index');
         Route::get('chart-of-accounts/tree-view', [ChartOfAccountController::class, 'treeView'])->name('treeView');
-        Route::get('chart-of-accounts/create', [ChartOfAccountController::class, 'create'])->middleware('can:create,chartOfAccount')->name('create');
+        Route::get('chart-of-accounts/create', [ChartOfAccountController::class, 'create'])->name('create');
         Route::get('chart-of-accounts/edit/{chartOfAccount}', [ChartOfAccountController::class, 'edit'])->name('edit');
         Route::get('chart-of-accounts/{chartOfAccount}', [ChartOfAccountController::class, 'show'])->name('show');
         Route::get('chart-of-accounts/{chartOfAccount}/account-title/create', [ChartOfAccountController::class, 'accountTitleCreate'])->name('accountTitleCreate');
@@ -919,7 +919,7 @@ Route::group(['middleware' => ['auth']], function () {
     });
 
     Route::name('inventoryAdjustments.')->group(function () {
-        Route::get('inventory-adjustments', [InventoryAdjustmentController::class, 'index'])->middleware('can:viewAny,inventoryAdjustment')->name('index');
+        Route::get('inventory-adjustments', [InventoryAdjustmentController::class, 'index'])->name('index');
         Route::get('inventory-adjustments/create', [InventoryAdjustmentController::class, 'create'])->name('create');
         Route::get('inventory-adjustments/{inventoryAdjustment}', [InventoryAdjustmentController::class, 'show'])->name('show');
 
@@ -927,7 +927,7 @@ Route::group(['middleware' => ['auth']], function () {
     });
 
     Route::name('receiptEntries.')->group(function () {
-        Route::get('receipt-entries', [ReceiptEntryController::class, 'index'])->middleware('can:viewAny,receiptEntry')->name('index');
+        Route::get('receipt-entries', [ReceiptEntryController::class, 'index'])->name('index');
         Route::get('receipt-entries/suppliers/{supplier}/purchase-orders', [ReceiptEntryController::class, 'supplierPurchaseOrder'])->name('supplierPurchaseOrder');
         Route::get('receipt-entries/purchase-orders/{purchaseOrder}/receipt-entry', [ReceiptEntryController::class, 'receiptEntry'])->name('receiptEntry');
         Route::get('receipt-entries/{receiptEntry}/inventory/create', [ReceiptEntryController::class, 'inventory'])->name('inventory');
@@ -950,7 +950,7 @@ Route::group(['middleware' => ['auth']], function () {
     });
 
     Route::name('bookings.')->group(function () {
-        Route::get('bookings', [BookingController::class, 'index'])->middleware('can:viewAny,booking')->name('index');
+        Route::get('bookings', [BookingController::class, 'index'])->name('index');
         Route::get('bookings/create', [BookingController::class, 'create'])->name('create');
         Route::get('bookings/edit/{booking}', [BookingController::class, 'edit'])->name('edit');
         Route::get('bookings/{booking}', [BookingController::class, 'show'])->name('show');
@@ -979,12 +979,12 @@ Route::group(['middleware' => ['auth']], function () {
     });
 
     Route::name('inventoryCountDiscrepancies.')->group(function () {
-        Route::get('inventory-count-discrepancies', [InventoryCountDiscrepancyController::class, 'index'])->middleware('can:viewAny,inventoryCountDiscrepancy')->name('index');
+        Route::get('inventory-count-discrepancies', [InventoryCountDiscrepancyController::class, 'index'])->name('index');
     });
 
     Route::name('batchDeliveries.')->group(function () {
-        Route::get('deliveries/batch-deliveries', [BatchDeliveryController::class, 'index'])->middleware('can:viewAny,batchDelivery')->name('index');
-        Route::get('deliveries/batch-deliveries/create', [BatchDeliveryController::class, 'create'])->middleware('can:create,batchDelivery')->name('create');
+        Route::get('deliveries/batch-deliveries', [BatchDeliveryController::class, 'index'])->name('index');
+        Route::get('deliveries/batch-deliveries/create', [BatchDeliveryController::class, 'create'])->name('create');
         Route::get('deliveries/batch-deliveries/edit/{batchDelivery}', [BatchDeliveryController::class, 'edit'])->name('edit');
         Route::get('deliveries/batch-deliveries/{batchDelivery}', [BatchDeliveryController::class, 'show'])->name('show');
 
@@ -997,8 +997,8 @@ Route::group(['middleware' => ['auth']], function () {
      * @return route
      */
     Route::name('deliveries.')->group(function() {
-        Route::get('deliveries', [DeliveryController::class, 'index'])->middleware('can:viewAny,delivery')->name('index');
-        Route::get('deliveries/create', [DeliveryController::class, 'create'])->middleware('can:create,delivery')->name('create');
+        Route::get('deliveries', [DeliveryController::class, 'index'])->name('index');
+        Route::get('deliveries/create', [DeliveryController::class, 'create'])->name('create');
         Route::get('deliveries/attach-cart/{delivery}', [DeliveryController::class, 'attachCartForm'])->name('attachCartForm');
         Route::get('deliveries/edit/{delivery}', [DeliveryController::class, 'edit'])->name('edit');
         Route::get('deliveries/{delivery}', [DeliveryController::class, 'show'])->name('show');
@@ -1012,7 +1012,7 @@ Route::group(['middleware' => ['auth']], function () {
         Route::delete('deliveries/{delivery}/carts/{cart}/detach-cart', [DeliveryController::class, 'detachCart'])->name('detachCart');
     });
 
-    Route::get('tools/receipt-summary', [ToolController::class, 'receiptSummary'])->middleware('can:viewAny,receipt')->name('tools.receiptSummary');
+    Route::get('tools/receipt-summary', [ToolController::class, 'receiptSummary'])->name('tools.receiptSummary');
 
     /**
      * Routes for roles
