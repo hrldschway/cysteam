@@ -30,4 +30,15 @@ class Adjustment extends Model
     {
         return $this->hasMany(AdjustmentRequest::class);
     }
+
+    public function scopeSearchAdjustments($query, $searchQuery = '')
+    {
+        return $query->whereHas('transaction', function ($query) use ($searchQuery) {
+                $query->where('reference_number', 'LIKE', '%' . $searchQuery . '%');
+            })->orWhereHas('partner', function ($query) use ($searchQuery) {
+                    $query->where('personnel_name', 'LIKE', '%' . $searchQuery . '%')
+                        ->orWhere('company', 'LIKE', '%' . $searchQuery . '%')
+                        ->orWhere('extension_name', 'LIKE', '%' . $searchQuery . '%');
+            });
+    }
 }
