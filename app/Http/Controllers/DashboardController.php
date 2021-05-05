@@ -39,8 +39,6 @@ class DashboardController extends Controller
             return view('landingPage.admin');
         } elseif(auth()->user()->isCashier()) {
             return view('landingPage.cashier');
-        } elseif(auth()->user()->isAccountant()) {
-            return view('landingPage.accountant');
         }
 
         $filter = $request->filter;

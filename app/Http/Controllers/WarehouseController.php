@@ -3,7 +3,6 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\WarehouseRequest;
-use App\Models\Inventory;
 use App\Models\Warehouse;
 use Illuminate\Http\Request;
 

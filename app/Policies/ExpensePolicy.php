@@ -18,7 +18,7 @@ class ExpensePolicy
      */
     public function viewAny(User $user)
     {
-        return $user->isSuperAdmin() || $user->isManager() || $user->isAdmin() || $user->isAccountant();
+        return $user->isSuperAdmin() || $user->isManager() || $user->isAdmin();
     }
 
     /**

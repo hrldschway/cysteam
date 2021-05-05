@@ -811,7 +811,7 @@ Route::group(['middleware' => ['auth']], function () {
         Route::get('reports/receivables/{cart}/collect', [ReportController::class, 'collectReceivableForm'])->middleware('can:viewReports,' . Cart::class)->name('collectReceivableForm');
         Route::get('reports/discounts', [ReportController::class, 'discount'])->middleware('can:viewReports,' . Cart::class)->name('discounts');
         Route::get('reports/taxes', [ReportController::class, 'taxes'])->middleware('can:viewReports,' . Cart::class)->name('taxes');
-        Route::get('reports/expenses', [ReportController::class, 'expenses'])->middleware('can:viewExpenses,' . Cart::class)->name('expenses');
+        Route::get('reports/expenses', [ReportController::class, 'expenses'])->middleware('can:viewReports,' . Cart::class)->name('expenses');
         Route::get('reports/refunds', [ReportController::class, 'refunds'])->middleware('can:viewReports,' . Cart::class)->name('refunds');
         Route::get('reports/bad-orders', [ReportController::class, 'badOrders'])->middleware('can:viewReports,' . Cart::class)->name('badOrders');
         Route::get('reports/bad-orders/{badOrder}', [ReportController::class, 'badOrderShow'])->middleware('can:viewReports,' . Cart::class)->name('badOrderShow');
