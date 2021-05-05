@@ -19,4 +19,9 @@ class AdjustmentRequest extends Model
     {
         return $this->belongsTo(Adjustment::class);
     }
+
+    public function adjustmentRequestItems()
+    {
+        return $this->hasMany(AdjustmentRequestItem::class);
+    }
 }
