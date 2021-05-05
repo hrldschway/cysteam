@@ -558,7 +558,6 @@ class ReportController extends Controller
         foreach ($suppliers as $supplier) {
             $itemIds = $supplier->supplierItems->pluck('item_id');
             
-            
             if ($filter == "range") {
                 $cartItems = CartItem::whereIn('item_id', $itemIds)->whereDate('created_at', '>=' , $request->start)
                     ->whereDate('created_at', '<=' , $request->end)->get();
@@ -566,13 +565,7 @@ class ReportController extends Controller
                 $cartItems = CartItem::whereIn('item_id', $itemIds)->whereDate('created_at', now())->get();
             }
             
-           
-            $totalSales = 0;
-            $totalGrossProfit = 0;
-
-            foreach ($cartItems as $cartItem) {
-                $totalSales = $cartItems->sum('gross_profiit');
-            }
+            $totalSales = $cartItems->sum('gross_profit');
 
             $supplier['total_sales'] = $totalSales;
         }
