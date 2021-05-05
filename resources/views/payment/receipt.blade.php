@@ -1,18 +1,11 @@
-@extends('layouts.admin')
+@extends('layouts.admin_nobread')
 
 @section('title', "Receipt's Details")
 
-@section('breadcrumb-items')
-    <li class="breadcrumb-item">
-        <a href="{{ route('collections.transaction', $customer->id)  }}" class="text-primary">Customer Transaction</a>
-    </li>
-    <li class="breadcrumb-item">
-        <a class="text-muted">Payment Receipt</a>
-    </li>
-@endsection
-
 @section('content')
-
+<button onclick="goBack()" type="submit" class="btn btn-transparent-primary font-weight-bold m-4 no-printme">
+    <i class="flaticon2-back"></i> Back
+</button>
 <!--begin::Card-->
 <div class="card card-custom gutter-b">
     <div class="card-body p-0">
@@ -70,6 +63,10 @@
     </div>
 </div>
 <!--end::Card-->
-
-
 @endsection
+
+<script>
+function goBack() {
+    window.history.back();
+}
+</script>
