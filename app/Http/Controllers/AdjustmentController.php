@@ -15,9 +15,11 @@ class AdjustmentController extends Controller
      *
      * @return \Illuminate\Http\Response
      */
-    public function index()
+    public function index(Request $request)
     {
-        $adjustments = Adjustment::orderByDesc('created_at')->paginate();
+        $adjustments = Adjustment::searchAdjustments($request->get('search'))->orderByDesc('created_at')->paginate();
+        
+        $adjustments->appends(['search' => $request->get('search')]);
 
         return view('adjustment.index', compact('adjustments'));
     }
@@ -58,7 +60,7 @@ class AdjustmentController extends Controller
 
         $adjustment->save();
         
-        return redirect()->route('adjustments.index')->withStatus('Adjustment was added!');
+        return redirect()->route('adjustments.show', $adjustment->id)->withStatus('Adjustment was added!');
     }
 
     /**
@@ -74,30 +76,7 @@ class AdjustmentController extends Controller
             
         return view('adjustment.show', compact('adjustment', 'adjustmentRequests'));
     }
-
-    /**
-     * Show the form for editing the specified resource.
-     *
-     * @param  \App\Models\Adjustment  $adjustment
-     * @return \Illuminate\Http\Response
-     */
-    public function edit(Adjustment $adjustment)
-    {
-        //
-    }
-
-    /**
-     * Update the specified resource in storage.
-     *
-     * @param  \Illuminate\Http\Request  $request
-     * @param  \App\Models\Adjustment  $adjustment
-     * @return \Illuminate\Http\Response
-     */
-    public function update(Request $request, Adjustment $adjustment)
-    {
-        //
-    }
-
+    
     /**
      * Remove the specified resource from storage.
      *
@@ -106,6 +85,8 @@ class AdjustmentController extends Controller
      */
     public function destroy(Adjustment $adjustment)
     {
-        //
+        $adjustment->delete();
+
+        return redirect()->route('adjustments.index')->withStatus('Adjustment was deleted!');
     }
 }
