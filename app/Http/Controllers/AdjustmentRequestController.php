@@ -11,16 +11,6 @@ use Illuminate\Http\Request;
 class AdjustmentRequestController extends Controller
 {
     /**
-     * Display a listing of the resource.
-     *
-     * @return \Illuminate\Http\Response
-     */
-    public function index()
-    {
-        //
-    }
-
-    /**
      * Show the form for creating a new resource.
      *
      * @return \Illuminate\Http\Response
@@ -52,42 +42,26 @@ class AdjustmentRequestController extends Controller
      * @param  \App\Models\AdjustmentRequest  $adjustmentRequest
      * @return \Illuminate\Http\Response
      */
-    public function show(Adjustment $adjustment, AdjustmentRequest $adjustmentRequest)
+    public function show(Request $request, Adjustment $adjustment, AdjustmentRequest $adjustmentRequest)
     {
-        //
-    }
+        $adjustmentRequestItems = $adjustmentRequest->adjustmentRequestItems()
+                                    ->searchAdjustmentRequestItems($request->get('search'))->orderByDesc('created_at')->paginate();
 
-    /**
-     * Show the form for editing the specified resource.
-     *
-     * @param  \App\Models\AdjustmentRequest  $adjustmentRequest
-     * @return \Illuminate\Http\Response
-     */
-    public function edit(AdjustmentRequest $adjustmentRequest)
-    {
-        //
-    }
+        $adjustmentRequestItems->appends(['search' => $request->get('search')]);
 
-    /**
-     * Update the specified resource in storage.
-     *
-     * @param  \Illuminate\Http\Request  $request
-     * @param  \App\Models\AdjustmentRequest  $adjustmentRequest
-     * @return \Illuminate\Http\Response
-     */
-    public function update(Request $request, AdjustmentRequest $adjustmentRequest)
-    {
-        //
+        return view('adjustment_request.show', compact('adjustment', 'adjustmentRequest', 'adjustmentRequestItems'));
     }
-
+    
     /**
      * Remove the specified resource from storage.
      *
      * @param  \App\Models\AdjustmentRequest  $adjustmentRequest
      * @return \Illuminate\Http\Response
      */
-    public function destroy(AdjustmentRequest $adjustmentRequest)
+    public function destroy(Adjustment $adjustment, AdjustmentRequest $adjustmentRequest)
     {
-        //
+        $adjustmentRequest->delete();
+
+        return redirect()->route('adjustments.show', $adjustment->id)->withStatus('Adjustment request was deleted!');
     }
 }
