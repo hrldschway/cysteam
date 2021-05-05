@@ -11,6 +11,21 @@ class Warehouse extends Model
 
     protected $fillable =['name'];
 
+    protected $append = ['bad_stock_quantity'];
+
+    public function getBadStockQuantityAttribute()
+    {
+        $inventories = $this->inventories;
+        $quantity = 0;
+
+        foreach ($inventories as $inventory) {
+            $badStocks = $inventory->item->inventoryAdjustments->sum('quantity');
+            $quantity += $badStocks;
+        }
+        
+        return $quantity;
+    }
+
     /**
      * Get the inventories that belongs to warehouse
      * 
