@@ -91,4 +91,9 @@ class InventoryPolicy
     {
         return $user->isSuperAdmin();
     }
+
+    public function viewValuation(User $user)
+    {
+        return $user->isSuperAdmin() || $user->isManager() || $user->isAdmin() || $user->isPurchaser() || $user->isAccountant();
+    }
 }
