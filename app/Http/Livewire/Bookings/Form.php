@@ -27,7 +27,17 @@ class Form extends Component
         $trucking = Trucking::where('id', $this->truckingId)
             ->where('is_closed', 1)->whereHas('truckingItems')->first();
 
-        return $trucking ? $trucking : null;
+        $isDone = true;
+        
+        if($trucking) {
+            foreach($trucking->truckingItems as $truckingItem) {
+                if($truckingItem->quantity > $truckingItem->bookingItems->sum('pivot.quantity')) {
+                    $isDone = false;
+                }
+            }
+        }
+
+        return ($isDone === false) ? $trucking : null;
     }
 
     protected function getCustomers()
@@ -74,7 +84,7 @@ class Form extends Component
 
     public function updatedTruckingId($value)
     {
-        $this->validateOnly('truckingId');
+        $this->validate();
 
         $this->getTrucking();
     }
@@ -117,9 +127,9 @@ class Form extends Component
     {
         $booking = $this->getBooking();
 
-        $trucking = $this->getTrucking();
-
         $customers = $this->getCustomers();
+        
+        $trucking = $this->getTrucking();
 
         return view('livewire.bookings.form', compact('booking', 'customers', 'trucking'));
     }
