@@ -33,7 +33,6 @@ class ReportController extends Controller
             $carts = Cart::whereState(CartState::COMPLETED)->where(function ($query) use ($request) {
                 $query->where('reference_number', 'LIKE', '%' . $request->searchQuery . '%')
                     ->orWhere('si_number', 'LIKE', '%' . $request->searchQuery . '%')
-                    ->orWhere('dr_number', 'LIKE', '%' . $request->searchQuery . '%')
                     ->orWhereHas('user', function ($query) use ($request) {
                         $query->where('name', 'LIKE', '%' . $request->searchQuery . "%");
                     });
@@ -42,7 +41,6 @@ class ReportController extends Controller
         }else if ($request->receipt_type  == "dr"){
             $carts = Cart::whereState(CartState::COMPLETED)->where(function ($query) use ($request) {
                 $query->where('reference_number', 'LIKE', '%' . $request->searchQuery . '%')
-                    ->orWhere('si_number', 'LIKE', '%' . $request->searchQuery . '%')
                     ->orWhere('dr_number', 'LIKE', '%' . $request->searchQuery . '%')
                     ->orWhereHas('user', function ($query) use ($request) {
                         $query->where('name', 'LIKE', '%' . $request->searchQuery . "%");
