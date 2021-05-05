@@ -536,4 +536,9 @@ class Item extends Model
     {
         return $this->hasMany(ReceiptEntryInventory::class);
     }
+
+    public function adjustmentRequestItems()
+    {
+        return $this->hasMane(AdjustmentRequestItem::class);
+    }
 }
