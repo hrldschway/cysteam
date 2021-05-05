@@ -1,12 +1,12 @@
 <?php
 
-namespace App\Policies\policies;
+namespace App\Policies;
 
 use App\Models\BatchDelivery;
 use App\Models\User;
 use Illuminate\Auth\Access\HandlesAuthorization;
 
-class BacthDeliveryPolicy
+class BatchDeliveryPolicy
 {
     use HandlesAuthorization;
 
@@ -72,10 +72,10 @@ class BacthDeliveryPolicy
      * Determine whether the user can restore the model.
      *
      * @param  \App\Models\User  $user
-     * @param  \App\Models\BatchDelivery  $batchDelivery
+     * @param  \App\Models\BatchDelivery  $receiptEntry
      * @return mixed
      */
-    public function restore(User $user, BatchDelivery $batchDelivery)
+    public function restore(User $user, BatchDelivery $receiptEntry)
     {
         return $user->isSuperAdmin() || $user->isManager() || $user->isAdmin() || $user->isCashier() || $user->isPurchaser();
     }
@@ -84,10 +84,10 @@ class BacthDeliveryPolicy
      * Determine whether the user can permanently delete the model.
      *
      * @param  \App\Models\User  $user
-     * @param  \App\Models\BatchDelivery  $batchDelivery
+     * @param  \App\Models\ReceiptEntry  $receiptEntry
      * @return mixed
      */
-    public function forceDelete(User $user, BatchDelivery $batchDelivery)
+    public function forceDelete(User $user, ReceiptEntry $receiptEntry)
     {
         return $user->isSuperAdmin();
     }

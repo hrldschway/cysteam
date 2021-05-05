@@ -1,8 +1,7 @@
 <?php
 
-namespace App\Policies\policies;
+namespace App\Policies;
 
-use App\Models\InventoryCountDiscrepancy;
 use App\Models\ReceiptEntry;
 use App\Models\User;
 use Illuminate\Auth\Access\HandlesAuthorization;

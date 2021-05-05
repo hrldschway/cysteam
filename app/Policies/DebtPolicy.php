@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Policies\policies;
+namespace App\Policies;
 
 use App\Models\Debt;
 use App\Models\User;
