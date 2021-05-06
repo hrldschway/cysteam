@@ -434,7 +434,7 @@
                 {{-- Report --}}
 
                 {{-- CRM & SRM --}}
-                <li class="menu-item menu-item-submenu @route(['suppliers.*', 'customers.*']) menu-item-active menu-item-open @endroute"
+                <li class="menu-item menu-item-submenu @route(['suppliers.*', 'customers.*', 'adjustments.*', 'adjustmentRequests.*', 'adjustmentRequestItems.*']) menu-item-active menu-item-open @endroute"
                     aria-haspopup="true" data-menu-toggle="hover">
                     <a href="javascript:;" class="menu-link menu-toggle">
                         <span class="menu-text">CRM & SRM</span>
@@ -467,6 +467,16 @@
                                 </a>
                             </li>
                             {{-- Supplier --}}
+
+                            <li class="menu-item menu-item-submenu @route(['adjustments.*', 'adjustmentRequests.*', 'adjustmentRequestItems.*']) menu-item-active @endroute"
+                                aria-haspopup="true" data-menu-toggle="hover">
+                                <a href="{{ route('adjustments.index') }}" class="menu-link menu-toggle">
+                                    <i class="menu-bullet menu-bullet-line">
+                                        <span></span>
+                                    </i>
+                                    <span class="menu-text">Customer Adjustment</span>
+                                </a>
+                            </li>
                         </ul>
                     </div>
                 </li>

@@ -242,4 +242,9 @@ class Cart extends Model
     {
         return $this->morphOne(Collection::class, 'collect');
     }
+
+    public function adjustment()
+    {
+        return $this->morphOne(Adjustment::class, 'transaction');
+    }
 }

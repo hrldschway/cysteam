@@ -75,6 +75,9 @@ use App\Http\Controllers\MunicipalityController;
 use App\Http\Controllers\SupplierDiscountController;
 use App\Http\Controllers\SupplierItemDiscountController;
 use App\Http\Controllers\ToolController;
+use App\Http\Controllers\AdjustmentController;
+use App\Http\Controllers\AdjustmentRequestController;
+use App\Http\Controllers\AdjustmentRequestItemController;
 use App\Models\BatchDelivery;
 use App\Models\Booking;
 use App\Models\ChartOfAccount;
@@ -1025,6 +1028,34 @@ Route::group(['middleware' => ['auth']], function () {
     });
 
     Route::get('tools/receipt-summary', [ToolController::class, 'receiptSummary'])->middleware('can:viewAny,' . Cart::class)->name('tools.receiptSummary');
+
+    Route::name('adjustments.')->group(function () {
+        Route::get('adjustments', [AdjustmentController::class, 'index'])->name('index');
+        Route::get('customers/{customer}/carts/{cart}/adjustments/create', [AdjustmentController::class, 'create'])->name('create');
+        Route::get('adjustments/{adjustment}', [AdjustmentController::class, 'show'])->name('show');
+
+        Route::post('customers/{customer}/adjustments', [AdjustmentController::class, 'store'])->name('store');
+        
+        Route::delete('adjustments/{adjustment}', [AdjustmentController::class, 'destroy'])->name('destroy');
+    });
+
+    Route::name('adjustmentRequests.')->group(function () {
+        Route::get('adjustments/{adjustment}/adjustment-requests/create', [AdjustmentRequestController::class, 'create'])->name('create');
+        Route::get('adjustments/{adjustment}/adjustment-requests/{adjustmentRequest}', [AdjustmentRequestController::class, 'show'])->name('show');
+
+        Route::post('adjustments/{adjustment}/adjustment-requests', [AdjustmentRequestController::class, 'store'])->name('store');
+
+        Route::delete('adjustments/{adjustment}/adjustment-requests/{adjustmentRequest}', [AdjustmentRequestController::class, 'destroy'])->name('destroy');
+    });
+
+    Route::name('adjustmentRequestItems.')->group(function () {
+        Route::get('adjustments/{adjustment}/adjustment-requests/{adjustmentRequest}/adjustment-request-items/create', [AdjustmentRequestItemController::class, 'create'])->name('create');
+        Route::get('adjustments/{adjustment}/adjustment-requests/{adjustmentRequest}/adjustment-request-items/{adjustmentRequestItem}', [AdjustmentRequestItemController::class, 'show'])->name('show');
+
+        Route::post('adjustments/{adjustment}/adjustment-requests/{adjustmentRequest}/adjustment-request-items', [AdjustmentRequestItemController::class, 'store'])->name('store');
+
+        Route::delete('adjustments/{adjustment}/adjustment-requests/{adjustmentRequest}/adjustment-request-items/{adjustmentRequestItem}', [AdjustmentRequestItemController::class, 'destroy'])->name('destroy');
+    });
 
     /**
      * Routes for roles
