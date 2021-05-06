@@ -383,6 +383,19 @@
                                     <span class="menu-text">Sales By Principal</span>
                                 </a>
                             </li>
+
+                            {{-- Sales By Customer Category --}}
+                            <li class="menu-item menu-item-submenu @route('reports.salesByCustomerCategory') 
+                                menu-item-active @endroute" aria-haspopup="true" data-menu-toggle="hover">
+                                <a href="{{ route('reports.salesByCustomerCategory') }}" class="menu-link menu-toggle">
+                                    <i class="menu-bullet menu-bullet-line">
+                                        <span></span>
+                                    </i>
+                                    <span class="menu-text">Sales By Customer Category</span>
+                                </a>
+                            </li>
+                            {{-- Sales By Customer Category --}}
+
                             <li class="menu-item menu-item-submenu @route('reports.discounts') menu-item-active @endroute"
                                 aria-haspopup="true" data-menu-toggle="hover">
                                 <a href="{{ route('reports.discounts') }}" class="menu-link menu-toggle">
