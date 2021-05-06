@@ -9,11 +9,13 @@
                 </div>
             </div>
         </div>
+        @if(auth()->user()->isSuperAdmin() || auth()->user()->isManager() || auth()->user()->isAdmin())
         <div class="card-toolbar">
             <a href="{{ route('expenses.create') }}" class="btn btn-primary font-weight-bolder">
                 <i class="icon-xl la la-plus"></i>Create Expense
             </a>
         </div>
+        @endif
     </div>
 
     <div class="card-header flex-wrap">
