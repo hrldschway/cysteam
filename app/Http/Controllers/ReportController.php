@@ -572,4 +572,9 @@ class ReportController extends Controller
 
         return view('reports.sales_by_supplier', compact('suppliers', 'filter'));
     }
+
+    public function salesByCustomerCategory()
+    {
+        return view('reports.sales_by.customer_category');
+    }
 }

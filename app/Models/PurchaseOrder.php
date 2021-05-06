@@ -152,4 +152,9 @@ class PurchaseOrder extends Model
     {
         return $this->hasMany(PurchaseDiscountSummary::class);
     }
+
+    public function adjustment()
+    {
+        return $this->morphOne(Adjustment::class, 'transaction');
+    }
 }
