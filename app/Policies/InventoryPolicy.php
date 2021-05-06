@@ -21,6 +21,11 @@ class InventoryPolicy
         return $user->isSuperAdmin() || $user->isManager() || $user->isAdmin() || $user->isPurchaser();
     }
 
+    public function viewValuation(User $user)
+    {
+        return $user->isSuperAdmin() || $user->isManager() || $user->isAdmin() || $user->isPurchaser() || $user->isAccountant();
+    }
+
     /**
      * Determine whether the user can view the model.
      *

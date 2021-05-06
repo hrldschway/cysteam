@@ -19,7 +19,7 @@
                     <span class="text-muted font-weight-bold font-size-base d-none d-md-inline mr-1">Hi,</span>
                     <span class="text-dark-50 font-weight-bolder font-size-base d-none d-md-inline mr-3">
                         @auth
-                        {{ Auth::user()->name }}
+                        {{ ucwords(Auth::user()->name) }}
                         @endauth
                     </span>
                     @if(Auth::user()->profilePhoto()->first())

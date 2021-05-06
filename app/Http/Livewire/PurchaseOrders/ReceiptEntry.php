@@ -5,11 +5,12 @@ namespace App\Http\Livewire\PurchaseOrders;
 use App\Models\PurchaseOrder;
 use App\Models\ReceiptEntry as ReceiptEntryModel;
 use App\Traits\GeneralInventorable;
+use App\Traits\DiscountTrait;
 use Livewire\Component;
 
 class ReceiptEntry extends Component
 {
-    use GeneralInventorable;
+    use GeneralInventorable, DiscountTrait;
 
     public PurchaseOrder $purchaseOrder;
     
@@ -35,6 +36,16 @@ class ReceiptEntry extends Component
         $refresh;
     }
 
+    public function finalizeReceiptEntries()
+    {
+        $this->calculatePurchaseDiscounts($this->purchaseOrder);
+
+        $this->purchaseOrder->is_finalized = true;
+        $this->purchaseOrder->save();
+
+        $refresh;
+    }
+
     public function saveReceiptEntry($receiptEntryId, $page)
     {
         $receiptEntry = ReceiptEntryModel::find($receiptEntryId);
@@ -57,12 +68,16 @@ class ReceiptEntry extends Component
 
     public function render()
     {
+        $isReadyForInventory = !$this->purchaseOrder->purchaseOrderItems()
+            ->whereHas('receiptEntry', function($query) {
+                $query->where('is_saved', false); })->exists();
+
         $purchaseOrderItems = $this->purchaseOrder->purchaseOrderItems()->paginate();
         
         foreach($purchaseOrderItems as $purchaseOrderItem) {
             $receiptEntries[$purchaseOrderItem->id] = $purchaseOrderItem->receiptEntry;
         }
 
-        return view('livewire.purchase-orders.receipt-entry', compact('purchaseOrderItems'));
+        return view('livewire.purchase-orders.receipt-entry', compact('purchaseOrderItems', 'isReadyForInventory'));
     }
 }

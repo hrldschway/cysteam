@@ -36,8 +36,19 @@ class PurchaseOrderItem extends Model
     protected $appends = [
         'amount',
         'remarks_count',
+        'total_size_quantity',
         'piece_quantity',
     ];
+
+    public function getOriginalQuantityAttribute($value)
+    {
+        if(empty($value) && empty(object_get($this->receiptEntry, 'received_quantity', null))) {
+            $value = $this->quantity;
+            $this->save();
+        }
+
+        return $value;
+    }
 
     /**
      * Accessor for amount attribute.
@@ -46,7 +57,7 @@ class PurchaseOrderItem extends Model
      */
     public function getAmountAttribute()
     {
-        return Money::PHP($this->quantity * str_replace('₱', '', $this->price));
+        return Money::PHP($this->original_quantity * str_replace('₱', '', $this->price));
     }
 
     /**
@@ -58,20 +69,15 @@ class PurchaseOrderItem extends Model
     {
         return $this->comments()->count();
     }
-    
+        
+    public function getTotalSizeQuantityAttribute()
+    {
+        return AttributeAccessor::getTotalSizeQuantity($this->sizes);
+    }
+
     public function getPieceQuantityAttribute()
     {
-        $totalSizeQuantity = 0;
-
-        foreach($this->sizes as $size) {
-            $totalSizeQuantity += $size->quantity * $size->pivot->total;
-        }
-
-        if($this->quantity > $totalSizeQuantity) {
-            return $this->quantity - $totalSizeQuantity;
-        }
-
-        return 0;
+        return AttributeAccessor::getPieceQuantity($this->sizes, $this, 'original_quantity');
     }
 
     /**
