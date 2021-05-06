@@ -85,7 +85,7 @@ class CustomerCategory extends Component
 
     public function mount()
     {
-        $this->startDate = request()->start ? request()->start : date('Y-m-d', strtotime('2021-01-01'));
+        $this->startDate = request()->start ? request()->start : date('Y-m-d');
         $this->endDate = request()->end ? request()->end : date('Y-m-d');
     }
 
