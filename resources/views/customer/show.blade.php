@@ -14,7 +14,7 @@
 @section('content')
 
 <div class="row">
-    <div class="col-xl-4">
+    <div class="col-xl-6">
         <div class="card card-custom bgi-no-repeat gutter-b" style="background-position: right top; background-size: 30% auto; background-image: url({{ asset('metronic/media/svg/shapes/abstract-1.svg')  }})">
             <div class="card-body">
                 <span class="card-title font-weight-bolder text-dark-75 font-size-h3 mb-0 mt-0 d-block">@money($totalAmount ?? 0, 'PHP')</span>
@@ -24,7 +24,7 @@
             </div>
         </div>
     </div>
-    <div class="col-xl-4">
+    <div class="col-xl-6">
         <div class="card card-custom bgi-no-repeat gutter-b" style="background-position: right top; background-size: 30% auto; background-image: url({{ asset('metronic/media/svg/shapes/abstract-1.svg')  }})">
             <div class="card-body">
                 <span class="card-title font-weight-bolder text-dark-75 font-size-h3 mb-0 mt-0 d-block">@money($carts->sum('total_sales') ?? 0, 'PHP')</span>
@@ -37,7 +37,7 @@
 </div>
 
 <div class="row">
-    <div class="col-md-8">
+    <div class="col-md-12">
         <div class="card card-custom mb-10">
             <div class="card-header flex-wrap">
                 <div class="card-title">
@@ -262,51 +262,6 @@
                             </table>
                             <!--end: Datatable-->
                         </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <div class="card card-body mb-10">
-            <div class="dataTables_wrapper dt-bootstrap4 no-footer">
-                <div class="row">
-                    <div class="col-sm-12  table-responsive">
-                        <!--begin: Datatable-->
-                        <table class="table table-separate table-head-custom table-checkable dataTable no-footer dtr-inline" id="kt_datatable">
-                            <thead>
-                                <tr>
-                                    <th>Date</th>
-                                    <th>Receipt no.</th>
-                                    <th>Total Sales</th>
-                                    <th>Payment Type</th>
-                                    <th></th>
-                                </tr>
-                            </thead>
-
-                            <tbody>
-                                @foreach ($carts as $cart)
-                                <tr>
-                                    <td title="{{ $cart->created_at }}">{{ Carbon\Carbon::parse($cart->created_at)->format('F j, Y') }}</td>
-                                    <td>{{ $cart->reference_number }}</td>
-                                    <td>@money($cart->total_sales ?? 0, 'PHP')</td>
-                                    <td>{{ $cart->payment_type }}</td>
-                                    <td nowrap="">
-                                        <a href="{{ route('reports.receiptDetail', $cart->id) }}" class="btn btn-sm btn-clean btn-icon" title="Edit details">
-                                            <i class="la la-eye"></i>
-                                        </a>
-                                    </td>
-                                </tr>
-                                @endforeach
-                            </tbody>
-
-                        </table>
-                        <!--end: Datatable-->
-
-                        @if(method_exists($carts, 'links'))
-                            <div class="d-flex justify-content-center">
-                                {{ $carts->links() }}
-                            </div>
-                        @endif
                     </div>
                 </div>
             </div>
