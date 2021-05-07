@@ -15,6 +15,8 @@ class Form extends Component
 
     public $truckingId;
 
+    public $useTrucking = false;
+
     protected function getBooking()
     {
         $booking = Booking::where('id', $this->bookingId)->first();
@@ -55,15 +57,15 @@ class Form extends Component
                 function ($attribute, $value, $fail) {
                     $trucking = Trucking::find($value);
                     $isDone = true;
-
-                    foreach($trucking->truckingItems as $truckingItem) {
-                        if($truckingItem->quantity > $truckingItem->bookingItems->sum('pivot.quantity')) {
-                            $isDone = false;
+                    if($trucking) {
+                        foreach($trucking->truckingItems as $truckingItem) {
+                            if($truckingItem->quantity > $truckingItem->bookingItems->sum('pivot.quantity')) {
+                                $isDone = false;
+                            }
                         }
                     }
-
                     if($isDone) {
-                        $fail('Select a valid trucking.');
+                        $fail('The trucking items of this trucking has been used up. Select another.');
                     }
                 },  
             ],
@@ -73,7 +75,7 @@ class Form extends Component
     protected function messages()
     {
         return [ 
-            'truckingId.exists' => 'Select a valid trucking.',  
+            'truckingId.exists' => 'Trucking does not exists.',  
         ];
     }
 
@@ -100,7 +102,10 @@ class Form extends Component
         }
 
         $booking->customer_id = $this->selectedCustomer;
-        $booking->trucking_id = $this->truckingId ? $this->truckingId : null;
+        if($this->useTrucking) {
+            $booking->trucking_id = $this->truckingId ? $this->truckingId : null;
+        }
+
         $booking->save();
 
         if($this->bookingId) {
