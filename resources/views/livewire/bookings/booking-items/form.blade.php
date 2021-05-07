@@ -40,28 +40,78 @@
                             </a>
                         </div>
                     @else
+                        {{-- Selected Supplier --}}
                         <div class="form-group row">
-                            <label for="selectedItem" class="col-md-4 col-form-label text-md-right">Item:</label>
+                            <label for="selectedSupplier" class="col-md-4 col-form-label text-md-right">Supplier:</label>
                             <div class="col-md-6">
-                                <div wire:ignore>
-                                    <select wire:model="selectedItem" id="item_id" class="form-control searchable-select 
-                                        @error('selectedItem') is-invalid @enderror" data-placeholder="Select an item.">
-                                        <option value=""></option>
-                                        @foreach($items as $item)
-                                            <option value="@if($truckingId) {{ $item->item_id }} @else {{ $item->id }} @endif">
-                                                {{ $item->name }}
-                                            </option>
-                                        @endforeach
-                                    </select>
-                                </div>
+                                <select wire:model="selectedSupplier" id="supplier" class="form-control 
+                                    @error('selectedSupplier') is-invalid @enderror">
+                                    <option value="" selected>Select a supplier.</option>
+                                    @foreach($suppliers as $supplier)
+                                        <option value="{{ $supplier->id }}">
+                                            {{ $supplier->name }}
+                                        </option>
+                                    @endforeach
+                                </select>
 
-                                @error('selectedItem')
+                                @error('selectedSupplier')
                                     <span class="invalid-feedback" role="alert">
                                         <strong>{{ $message }}</strong>
                                     </span>
                                 @enderror
                             </div>
                         </div>
+                        {{-- Selected Supplier --}}
+
+                        {{-- Selected Category --}}
+                        @if($categories->isNotEmpty())
+                            <div class="form-group row">
+                                <label for="selectedCategory" class="col-md-4 col-form-label text-md-right">Category:</label>
+                                <div class="col-md-6">
+                                    <select wire:model="selectedCategory" id="category" class="form-control 
+                                        @error('selectedCategory') is-invalid @enderror">
+                                        <option value="" default>Select a category.</option>
+                                        @foreach($categories as $category)
+                                            <option value="{{ $category->id }}">
+                                                {{ $category->name }}
+                                            </option>
+                                        @endforeach
+                                    </select>
+
+                                    @error('selectedCategory')
+                                        <span class="invalid-feedback" role="alert">
+                                            <strong>{{ $message }}</strong>
+                                        </span>
+                                    @enderror
+                                </div>
+                            </div>
+                        @endif
+                        {{-- Selected Category --}}
+
+                        {{-- Selected Item --}}
+                        @if($items->isNotEmpty())
+                            <div class="form-group row">
+                                <label for="selectedItem" class="col-md-4 col-form-label text-md-right">Item:</label>
+                                <div class="col-md-6">
+                                    <select wire:model="selectedItem" id="item_id" class="form-control 
+                                        @error('selectedItem') is-invalid @enderror">
+                                        <option value="" default hidden>Select an item.</option>
+                                        @foreach($items as $item)
+                                            <option value="{{ $item->id }}">
+                                                {{ $item->name }}
+                                            </option>
+                                        @endforeach
+                                    </select>
+
+                                    @error('selectedItem')
+                                        <span class="invalid-feedback" role="alert">
+                                            <strong>{{ $message }}</strong>
+                                        </span>
+                                    @enderror
+                                </div>
+                            </div>
+                        @endif
+                        {{-- Selected Item --}}
                     @endif
 
                     {{-- Price --}}
@@ -247,10 +297,16 @@
 </div>
 
 <script>
-    $(document).ready(function() {
-        $('#item_id').on('change', function (e) {
-            @this.set('selectedItem', e.target.value);
-        });
+    $('#category').on('change', function (e) {
+        @this.set('selectedCategory', e.target.value);
+    });
+
+    $('#supplier').on('change', function (e) {
+        @this.set('selectedSupplier', e.target.value);
+    });
+
+    $('#item_id').on('change', function (e) {
+        @this.set('selectedItem', e.target.value);
     });
     
     $('#selectedSize').on('change', function (e) {
