@@ -50,8 +50,8 @@ class Supplier extends Model
     public function supplierItems($searchQuery = '')
     {
         return $this->hasMany(SupplierItem::class)
-                    ->WhereHas('item', function($query) {
-                        $query->whereHas('supplierItems');
+                    ->WhereHas('item', function($query) use ($searchQuery){
+                        $query->where('name', 'LIKE', '%' . $searchQuery . '%');;
                     });
     }
 
