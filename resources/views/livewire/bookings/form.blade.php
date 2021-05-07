@@ -52,25 +52,29 @@
                     </div>
                     {{-- Customer --}}
 
-                    <div class="form-group row">
-                        <label for="truckingId" class="col-md-4 col-form-label text-md-right">Trucking:</label>
+                    @if(!$useTrucking)
+                        <div class="form-group row">
+                            <label for="truckingId" class="col-md-4 col-form-label text-md-right">Trucking:</label>
 
-                        <div class="col-md-6">
-                            <input wire:model.debounce.500ms="truckingId" type="text" class="form-control 
-                                @error('truckingId') is-invalid @enderror" name="truckingId"
-                                placeholder="Search Trucking ID.">
+                            <div class="col-md-6">
+                                <input wire:model.debounce.500ms="truckingId" type="text" class="form-control 
+                                    @error('truckingId') is-invalid @enderror" name="truckingId"
+                                    placeholder="Search Trucking ID.">
 
-                            @error('truckingId')
-                                <span class="invalid-feedback" role="alert">
-                                    <strong>{{ $message }}</strong>
-                                </span>
-                            @enderror
+                                @error('truckingId')
+                                    <span class="invalid-feedback" role="alert">
+                                        <strong>{{ $message }}</strong>
+                                    </span>
+                                @enderror
+                            </div>
                         </div>
-                    </div>
+                    @endif
 
                     @if($trucking)
                         <div class="form-group row">
-                            <label for="truckingId" class="col-md-4 col-form-label text-md-right">Selected Trucking:</label>
+                            <label for="truckingId" class="col-md-4 col-form-label text-md-right">
+                                Selected Trucking:
+                            </label>
 
                             <div class="col-md-6">
                                 <div class="form-control border-0">
@@ -78,6 +82,16 @@
                                         {{ $trucking->name }}
                                     </a>
                                 </div>
+                            </div>
+                        </div>
+                        
+                        <div class="form-group row">
+                            <div class="offset-4 col-md-6">
+                                <label class="checkbox checkbox-outline checkbox-outline-2x checkbox-primary">
+                                    <input wire:model="useTrucking" type="checkbox"/>
+                                    <span class="mr-1"></span>
+                                    Use Trucking?
+                                </label>
                             </div>
                         </div>
                     @endif
