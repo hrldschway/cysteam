@@ -4,8 +4,11 @@ namespace App\Http\Livewire\Bookings\BookingItems;
 
 use App\Models\Booking;
 use App\Models\BookingItem;
+use App\Models\Category;
 use App\Models\Item;
 use App\Models\Size;
+use App\Models\Supplier;
+use App\Models\Trucking;
 use App\Models\TruckingItem;
 use Livewire\Component;
 use AttributeAccessor;
@@ -18,7 +21,11 @@ class Form extends Component
 
     public $bookingItemId;
 
-    public $selectedItem;
+    public $selectedSupplier = null;
+
+    public $selectedCategory = null;
+
+    public $selectedItem = null;
 
     public $price = 0;
 
@@ -39,20 +46,115 @@ class Form extends Component
     public $allowedTotalQuantity = 0;
 
     public $errorMessage = null;
+    
+    protected function getSuppliers()
+    {
+        $booking = Booking::find($this->bookingId);
+        $bookingItems = $booking->bookingItems->pluck('item_id');
+        $trucking = Trucking::find($this->truckingId);
+        
+        $suppliers = Supplier::all('id', 'name');
+        if($trucking) {
+            $itemIds = $trucking->truckingItems->pluck('item_id')
+                ->diff($bookingItems);
+            $items = Item::whereIn('id', $itemIds)->get();
+            $supplierIds = collect();
+            foreach($items as $item) {
+                $supplierItems = $item->supplierItems->pluck('supplier_id');
+                foreach($supplierItems as $supplierItem) {
+                    $supplierIds->push($supplierItem);
+                }
+            }
+
+            $suppliers = Supplier::select('id', 'name')
+                ->whereIn('id', $supplierIds->unique())
+                ->orderBy('name')->get();
+        }
+        return $suppliers;
+    }
+
+    protected function getCategories()
+    {
+        $supplier = Supplier::find($this->selectedSupplier);
+        $trucking = Trucking::find($this->truckingId);
+        
+        if($trucking) {
+            $categoryIds = collect();
+            $truckingItems = $trucking->truckingItems()->pluck('item_id');
+            if($supplier) {
+                foreach($supplier->supplierItems as $supplierItem) {
+                    if($truckingItems->contains($supplierItem->item_id)) {
+                        $categoryIds->push($supplierItem->item->category_id);
+                    }
+                }
+            } else {
+                foreach($truckingItems as $truckingItem) {
+                    $currentItem = Item::find($truckingItem);
+                    $categoryIds->push($currentItem->category_id);
+                }
+            }
+            $categories = Category::select('id', 'name')
+                ->whereIn('id', $categoryIds->unique())
+                ->orderBy('name')->get();
+        } else {
+            if($supplier) {
+                $categoryIds = collect();
+                foreach($supplier->supplierItems as $supplierItem) {
+                    $categoryIds->push($supplierItem->item->category_id);
+                }
+                $categories = Category::select('id', 'name')
+                    ->whereIn('id', $categoryIds->unique())
+                    ->orderBy('name')->get();
+            } else {
+                $categories = Category::select('id', 'name')
+                    ->orderBy('name')->get();
+            }
+        }
+
+        return $categories;
+    }
 
     protected function getItems()
     {
         $booking = Booking::find($this->bookingId);
-
         $bookingItems = $booking->bookingItems->pluck('item_id');
+        $trucking = Trucking::find($this->truckingId);
+        $supplier = Supplier::find($this->selectedSupplier);
+        $category = Category::find($this->selectedCategory);
 
-        if($this->truckingId) {
-            $items = TruckingItem::whereNotIn('trucking_items.item_id', $bookingItems)
-                ->where('trucking_id', $this->truckingId)
-                ->join('items', 'items.id', '=' , 'trucking_items.item_id')
-                ->orderBy('items.name')->select('trucking_items.*', 'items.name')->get();
+        if($trucking) {
+            $itemIds = $trucking->truckingItems->pluck('item_id')
+                ->diff($bookingItems);
+            if($supplier && !$category) {
+                $items = Item::whereIn('id', $itemIds)
+                    ->whereHas('supplierItems', function($query) use($supplier) {
+                        $query->where('supplier_id', $supplier->id);
+                    })->orderBy('name')->get();
+            } elseif($category && !$supplier) {
+                $items = Item::whereIn('id', $itemIds)
+                    ->where('category_id', $category->id)->get();
+            } elseif($category && $supplier) {
+                $items = Item::whereIn('id', $itemIds)
+                    ->where('category_id', $category->id)
+                    ->whereHas('supplierItems', function($query) 
+                        use($supplier) { $query->where('supplier_id', 
+                        $supplier->id); })->orderBy('name')->get();
+            } else {
+                $items = Item::whereIn('id', $itemIds)->orderBy('name')->get();
+            }
         } else {
-            $items = Item::whereNotIn('id', $bookingItems)->whereHas('inventories')->orderBy('name')->get();
+            if($supplier && !$category) {
+                $supplierItems = $supplier->supplierItems()->pluck('item_id');
+                $items = Item::whereIn('id', $supplierItems)->orderBy('name')->get();
+            } elseif($category && !$supplier) {
+                $items = $category->items()->orderBy('name')->get();
+            } elseif($supplier && $category) {
+                $supplierItemIds = $supplier->supplierItems()->whereHas('item', function($query) 
+                    use($category) { $query->where('category_id', $category->id); })->pluck('item_id');
+                $items = Item::whereIn('id', $supplierItemIds)->orderBy('name')->get();
+            } else {
+                $items = Item::whereNotIn('id', $bookingItems)->whereHas('inventories')->orderBy('name')->get();
+            }
         }
 
         return $items;
@@ -306,8 +408,12 @@ class Form extends Component
         
         $this->bookingItemId && $bookingItem = BookingItem::find($this->bookingItemId);
         
+        $suppliers = $this->getSuppliers();
+        
+        $categories = $this->getCategories();
+        
         $items = $this->getItems();
 
-        return view('livewire.bookings.booking-items.form', compact('booking', 'bookingItem', 'items'));
+        return view('livewire.bookings.booking-items.form', compact('booking', 'bookingItem', 'categories', 'suppliers', 'items'));
     }
 }
