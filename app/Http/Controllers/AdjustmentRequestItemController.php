@@ -28,12 +28,7 @@ class AdjustmentRequestItemController extends Controller
      */
     public function create(Adjustment $adjustment, AdjustmentRequest $adjustmentRequest)
     {
-        if ($adjustment->transaction_type == 'App\Models\Cart') {
-            $cart = Cart::find($adjustment->transaction_id);
-            $items = $cart->cartItems;
-        }
-
-        return view('adjustment_request_item.create', compact('adjustment', 'adjustmentRequest', 'items'));
+        return view('adjustment_request_item.create', compact('adjustment', 'adjustmentRequest'));
     }
 
     /**
