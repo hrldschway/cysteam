@@ -21,6 +21,8 @@
                                 <tr>
                                     <th>Document Type</th>
                                     <th>Amount</th>
+                                    <th>Created At</th>
+                                    <th>Status</th>
                                     <th></th>
                                 </tr>
                             </thead>
@@ -45,6 +47,32 @@
                                                     <span class="text-dark-75 line-height-sm d-block pb-2">
                                                         @money($adjustmentRequest->amount ?? 0, 'PHP')
                                                     </span>
+                                                </div>
+                                            </div>
+                                        </td>
+                                        <td>
+                                            <div class="d-flex align-items-center">
+                                                <div class="ml-3">
+                                                    <span class="text-dark-75 line-height-sm d-block pb-2">
+                                                        {{ Carbon\Carbon::parse($adjustmentRequest->created_at)->format('F j, Y') }}
+                                                    </span>
+                                                </div>
+                                            </div>
+                                        </td>
+                                        <td>
+                                            <div class="d-flex align-items-center">
+                                                <div class="ml-3">
+                                                    @if ($adjustmentRequest->is_done == 0)
+                                                        <span class="font-weight-bolder label label-sm label-light-danger label-inline p-2 min-w-45px">
+                                                            In-progress
+                                                        </span>
+                                                    @else
+                                                        <span class="font-weight-bolder label label-sm label-light-success label-inline p-2 min-w-45px">
+                                                            Completed
+                                                        </span>
+                                                    @endif
+                                                    {{-- <span class="text-dark-75 line-height-sm d-block pb-2">
+                                                    </span> --}}
                                                 </div>
                                             </div>
                                         </td>
