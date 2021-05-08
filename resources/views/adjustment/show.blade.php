@@ -12,23 +12,22 @@
 @endsection
 
 @section('content')
+    {{-- <form class="d-inline" action="{{ route('adjustments.destroy', $adjustment->id) }}" method="post">
+        @csrf
+        @method('DELETE')
+        <button class="btn btn-danger font-weight-bolder btn-sm" type="submit">
+            <i class="icon-xl la la-trash"></i>
+        </button>
+    </form> --}}
+
     <div class="row">
-        <div class="col-md-12">
+        <div class="col-md-4">
             <div class="card card-custom mb-10">
                 <div class="card-header flex-wrap">
                     <div class="card-title">
                         <h3 class="card-label">
                             Adjustment Details
                         </h3>
-                    </div>
-                    <div class="card-toolbar">
-                        <form class="d-inline" action="{{ route('adjustments.destroy', $adjustment->id) }}" method="post">
-                            @csrf
-                            @method('DELETE')
-                            <button class="btn btn-danger font-weight-bolder m-2" type="submit">
-                                <i class="icon-xl la la-trash"></i>
-                            </button>
-                        </form>
                     </div>
                 </div>
                 <div class="card-body">
@@ -100,7 +99,7 @@
             </div>
         </div>
 
-        <div class="col-md-12">
+        <div class="col-md-8">
             @include('adjustment.adjustment_request')
         </div>
     </div>

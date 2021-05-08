@@ -49,7 +49,7 @@
 </div>
 
 <div class="form-group row">
-    <label for="amount" class="col-md-4 col-form-label text-md-right">Amount:</label>
+    <label for="amount" class="col-md-4 col-form-label text-md-right">Total Amount:</label>
 
     <div class="col-md-6">
         <input id="amount" type="text" class="form-control @error('amount') is-invalid @enderror" name="amount" value="{{ old('amount', $adjustmentRequestItem->quantity ?? null) }}" placeholder="Amount" readonly>

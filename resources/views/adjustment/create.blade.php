@@ -13,25 +13,23 @@
 
 @section('content')
 <div class="row">
-    <div class="col-md-8">
+    <div class="col-md-6">
         <div class="card">
             <div class="card-header">
-                <h3>Create Adjustment</h3>
+                <h3>Are you sure you want to create this adjustment?</h3>
             </div>
-
             <div class="card-body">
                 <form method="POST" action="{{ route('adjustments.store', $customer->id) }}">
                     @csrf
                     @include('adjustment._form')
 
-                    <div class="form-group row mb-0">
-                        <div class="col-md-6 offset-md-4 d-flex justify-content-end">
+                    <div class="form-group  mb-0">
+                        <div class=" d-flex justify-content-end">
                             <button type="submit" class="btn btn-primary">
-                                Add
+                                Yes
                             </button>
                         </div>
                     </div>
-
                 </form>
             </div>
         </div>

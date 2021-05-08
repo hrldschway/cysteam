@@ -8,7 +8,7 @@
         <div class="card-toolbar">
             <!--begin::Button-->
             <a href="{{ route('adjustmentRequestItems.create', [$adjustment->id, $adjustmentRequest->id]) }}" class="btn btn-primary font-weight-bolder">
-                <i class="icon-xl la la-plus" text-success mr-5></i>Add Adjustment Request
+                <i class="icon-xl la la-plus"></i> Add Item
             </a>
             <!--end::Button-->
         </div>

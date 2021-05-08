@@ -1,14 +1,12 @@
 <div class="card card-custom mb-10">
     <div class="card-header flex-wrap">
         <div class="card-title">
-            <h3 class="card-label">
-                Adjustment Requests
-            </h3>
+            
         </div>
         <div class="card-toolbar">
             <!--begin::Button-->
-            <a href="{{ route('adjustmentRequests.create', $adjustment->id) }}" class="btn btn-primary font-weight-bolder">
-                <i class="icon-xl la la-plus" text-success mr-5></i>Add Adjustment Request
+            <a href="{{ route('adjustmentRequests.create', $adjustment->id) }}" class="btn btn-primary btn-sm">
+                <i class="icon-xl la la-plus"></i>Add Adjustment Request
             </a>
             <!--end::Button-->
         </div>

@@ -301,9 +301,13 @@
                                 </a>
                             </td>
                             <td>
-                                @if (!$cart->adjustment)
-                                    <a href="{{ route('adjustments.create', [$customer->id, $cart->id]) }}" class="btn btn-sm btn-clean btn-icon" title="Adjust cart">
-                                        <button class="btn btn-success font-weight-bolder text-nowrap">Adjust Cart</button>
+                                @if ($cart->adjustment)
+                                    <a href="{{ route('adjustments.show', [$cart->adjustment->id]) }}" class="btn btn-sm btn-primary" title="Adjust cart">
+                                        Adjustment
+                                    </a>
+                                @else
+                                    <a href="{{ route('adjustments.create', [$customer->id, $cart->id]) }}" class="btn btn-sm btn-primary" title="Adjust cart">
+                                        Adjustment
                                     </a>
                                 @endif
                             </td>
