@@ -45,7 +45,7 @@ class AdjustmentRequestController extends Controller
     public function show(Request $request, Adjustment $adjustment, AdjustmentRequest $adjustmentRequest)
     {
         $adjustmentRequestItems = $adjustmentRequest->adjustmentRequestItems()
-                                    ->searchAdjustmentRequestItems($request->get('search'))->orderByDesc('created_at')->paginate();
+                                    ->orderByDesc('created_at')->paginate();
 
         $adjustmentRequestItems->appends(['search' => $request->get('search')]);
 
@@ -63,5 +63,13 @@ class AdjustmentRequestController extends Controller
         $adjustmentRequest->delete();
 
         return redirect()->route('adjustments.show', $adjustment->id)->withStatus('Adjustment request was deleted!');
+    }
+
+    public function finalizeAdjustmentRequest(Adjustment $adjustment, AdjustmentRequest $adjustmentRequest)
+    {
+        $adjustmentRequest->is_done = 1;
+        $adjustmentRequest->save();
+
+        return redirect()->route('adjustments.show', $adjustment->id)->withStatus('Adjustment request was finalized!');
     }
 }
