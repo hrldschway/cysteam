@@ -7,6 +7,9 @@
         <a href="{{ route('adjustments.index') }}" class="text-primary">Adjustments</a>
     </li>
     <li class="breadcrumb-item">
+        <a href="{{ route('customers.show', $adjustment->partner->id) }}" class="text-primary">Customer</a>
+    </li>
+    <li class="breadcrumb-item">
         <a class="text-muted">Adjustment Details</a>
     </li>
 @endsection
@@ -88,6 +91,46 @@
                                                 @elseif ($adjustment->partner_type == 'App\Models\Supplier')
                                                     {{ $adjustment->partner->name }}
                                                 @endif
+                                            </td>
+                                        </tr>
+
+                                        <tr>
+                                            <td style="width: 25%;">
+                                                <span class="text-muted">
+                                                    Total Amount
+                                                </span>
+                                            </td>
+                                            <td>
+                                                @if ($adjustment->partner_type == 'App\Models\Customer')
+                                                    @money($adjustment->transaction->total_sales ?? 0, 'PHP')
+                                                @elseif ($adjustment->partner_type == 'App\Models\Supplier')
+                                                    @money($adjustment->transaction->total_amount ?? 0, 'PHP')
+                                                @endif
+                                            </td>
+                                        </tr>
+
+                                        <tr>
+                                            <td style="width: 25%;">
+                                                <span class="text-muted">
+                                                    Latest Amount
+                                                </span>
+                                            </td>
+                                            <td>
+                                                @php
+                                                    $latestAmount = $adjustment->transaction->total_sales;
+                                                    foreach ($adjustment->adjustmentRequests as $adjustmentRequest) {
+                                                        if ($adjustmentRequest->is_done == 1) {
+                                                            if ($adjustment->partner_type == 'App\Models\Customer') {
+                                                                if ($adjustmentRequest->document_type == 'Credit') {
+                                                                    $latestAmount -= $adjustmentRequest->amount;
+                                                                } elseif ($adjustmentRequest->document_type == 'Debit') {
+                                                                    $latestAmount += $adjustmentRequest->amount;
+                                                                }
+                                                            }
+                                                        }
+                                                    }
+                                                @endphp
+                                                @money($latestAmount ?? 0, 'PHP')
                                             </td>
                                         </tr>
                                     </tbody>
