@@ -27,13 +27,7 @@ class AdjustmentRequestRequest extends FormRequest
     {
         return [
             'adjustment_id' => ['bail', 'required', 'exists:adjustments,id'],
-            'document_type' => ['bail', 'required', new EnumValue(DocumentType::class)],
-            'amount' => [
-                'bail',
-                'required',
-                'numeric',
-                'between:0,999999.99'
-            ],
+            'document_type' => ['bail', 'required', new EnumValue(DocumentType::class)]
         ];
     }
 }
