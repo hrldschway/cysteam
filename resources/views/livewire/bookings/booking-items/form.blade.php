@@ -42,17 +42,11 @@
                     @else
                         {{-- Selected Supplier --}}
                         <div class="form-group row">
-                            <label for="selectedSupplier" class="col-md-4 col-form-label text-md-right">Supplier:</label>
+                            <label class="col-md-4 col-form-label text-md-right">Supplier:</label>
                             <div class="col-md-6">
-                                <select wire:model="selectedSupplier" id="supplier" class="form-control 
-                                    @error('selectedSupplier') is-invalid @enderror">
-                                    <option value="" selected>Select a supplier.</option>
-                                    @foreach($suppliers as $supplier)
-                                        <option value="{{ $supplier->id }}">
-                                            {{ $supplier->name }}
-                                        </option>
-                                    @endforeach
-                                </select>
+                                <x-input.select wire:model="selectedSupplier" collectionName="suppliers" 
+                                    prettyname="selectedSupplier" :isRemovable="true" :options="$suppliers" 
+                                    selected="('selectedSupplier')" placeholder="Select a supplier."/>
 
                                 @error('selectedSupplier')
                                     <span class="invalid-feedback" role="alert">
@@ -64,19 +58,12 @@
                         {{-- Selected Supplier --}}
 
                         {{-- Selected Category --}}
-                        @if($categories->isNotEmpty())
+                        @if($categories)
                             <div class="form-group row">
-                                <label for="selectedCategory" class="col-md-4 col-form-label text-md-right">Category:</label>
+                                <label class="col-md-4 col-form-label text-md-right">Category:</label>
                                 <div class="col-md-6">
-                                    <select wire:model="selectedCategory" id="category" class="form-control 
-                                        @error('selectedCategory') is-invalid @enderror">
-                                        <option value="" default>Select a category.</option>
-                                        @foreach($categories as $category)
-                                            <option value="{{ $category->id }}">
-                                                {{ $category->name }}
-                                            </option>
-                                        @endforeach
-                                    </select>
+                                    <x-input.select wire:model="selectedCategory" collectionName="categories"
+                                        prettyname="selectedCategory" :isRemovable="true" :options="$categories" selected="('selectedCategory')" placeholder="Select a category."/>
 
                                     @error('selectedCategory')
                                         <span class="invalid-feedback" role="alert">
@@ -89,19 +76,13 @@
                         {{-- Selected Category --}}
 
                         {{-- Selected Item --}}
-                        @if($items->isNotEmpty())
+                        @if($items)
                             <div class="form-group row">
-                                <label for="selectedItem" class="col-md-4 col-form-label text-md-right">Item:</label>
+                                <label class="col-md-4 col-form-label text-md-right">Item:</label>
                                 <div class="col-md-6">
-                                    <select wire:model="selectedItem" id="item_id" class="form-control 
-                                        @error('selectedItem') is-invalid @enderror">
-                                        <option value="" default hidden>Select an item.</option>
-                                        @foreach($items as $item)
-                                            <option value="{{ $item->id }}">
-                                                {{ $item->name }}
-                                            </option>
-                                        @endforeach
-                                    </select>
+                                    <x-input.select wire:model="selectedItem" collectionName="items" 
+                                        prettyname="selectedItem" :isRemovable="false" :options="$items" 
+                                        selected="('selectedItem')" placeholder="Select an item."/>
 
                                     @error('selectedItem')
                                         <span class="invalid-feedback" role="alert">
@@ -299,10 +280,6 @@
 <script>
     $('#category').on('change', function (e) {
         @this.set('selectedCategory', e.target.value);
-    });
-
-    $('#supplier').on('change', function (e) {
-        @this.set('selectedSupplier', e.target.value);
     });
 
     $('#item_id').on('change', function (e) {

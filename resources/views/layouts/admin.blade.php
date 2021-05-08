@@ -13,6 +13,7 @@
     <!--end::Fonts-->
     <link rel="stylesheet" href="{{ asset('css/main.css') }}">
     <link rel="stylesheet" href="{{ asset('css/app.css') }}">
+    <link rel="stylesheet" href="{{ asset('css/choices.min.css') }}">
 
     <!--begin::Page Vendors Styles(used by this page)-->
     <link href="{{ asset('metronic/plugins/custom/fullcalendar/fullcalendar.bundle.css') }}" rel="stylesheet" type="text/css" />
@@ -48,9 +49,8 @@
 
     <script src="{{ asset('js/jquery-3.5.1.min.js') }}"></script>
     <script src="{{ asset('js/app.js') }}"></script>
-
     <script src="{{ asset('js/alpine.min.js') }}" defer></script>
-
+    <script src="{{ asset('js/choices.min.js') }}" defer></script>
 
     <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
     @livewireStyles

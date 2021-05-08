@@ -47,6 +47,13 @@ class Form extends Component
 
     public $errorMessage = null;
     
+    protected function resetCollections()
+    {
+        $categories = [];
+        $suppliers  = [];
+        $items      = [];
+    }
+
     protected function getSuppliers()
     {
         $booking = Booking::find($this->bookingId);
@@ -70,7 +77,8 @@ class Form extends Component
                 ->whereIn('id', $supplierIds->unique())
                 ->orderBy('name')->get();
         }
-        return $suppliers;
+
+        return $suppliers->pluck('name', 'id')->toArray();
     }
 
     protected function getCategories()
@@ -111,7 +119,7 @@ class Form extends Component
             }
         }
 
-        return $categories;
+        return $categories->pluck('name', 'id')->toArray();
     }
 
     protected function getItems()
@@ -148,6 +156,9 @@ class Form extends Component
                 $items = Item::whereIn('id', $supplierItems)->orderBy('name')->get();
             } elseif($category && !$supplier) {
                 $items = $category->items()->orderBy('name')->get();
+                if(!$items->contains('name', $this->selectedItem)) {
+                    $this->selectedItem = null;
+                }
             } elseif($supplier && $category) {
                 $supplierItemIds = $supplier->supplierItems()->whereHas('item', function($query) 
                     use($category) { $query->where('category_id', $category->id); })->pluck('item_id');
@@ -157,7 +168,7 @@ class Form extends Component
             }
         }
 
-        return $items;
+        return $items->pluck('name', 'id')->toArray();
     }
 
     protected function getTruckingItem()
@@ -402,6 +413,8 @@ class Form extends Component
 
     public function render()
     {
+        $this->resetCollections();
+
         $booking = Booking::find($this->bookingId);
         
         $bookingItem = null;
