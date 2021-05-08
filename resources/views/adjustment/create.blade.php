@@ -7,6 +7,9 @@
         <a href="{{ route('adjustments.index') }}" class="text-primary">Adjustments</a>
     </li>
     <li class="breadcrumb-item">
+        <a href="{{ route('customers.show', $customer->id) }}" class="text-primary">Customer</a>
+    </li>
+    <li class="breadcrumb-item">
         <a class="text-muted">Create Adjustment</a>
     </li>
 @endsection
@@ -24,6 +27,11 @@
                     @include('adjustment._form')
 
                     <div class="form-group  mb-0">
+                        <div>
+                            <a class="btn btn-danger font-weight-bolder d-flex float-left" href="{{ route('customers.show', $customer->id) }}">
+                                Cancel
+                            </a>
+                        </div>
                         <div class=" d-flex justify-content-end">
                             <button type="submit" class="btn btn-primary">
                                 Yes
