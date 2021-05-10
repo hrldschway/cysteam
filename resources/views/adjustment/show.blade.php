@@ -24,7 +24,7 @@
     </form> --}}
 
     <div class="row">
-        <div class="col-md-4">
+        <div class="col-md-5">
             <div class="card card-custom mb-10">
                 <div class="card-header flex-wrap">
                     <div class="card-title">
@@ -41,7 +41,7 @@
                                     class="table table-separate table-head-custom table-checkable dataTable no-footer dtr-inline text-left border-bottom">
                                     <tbody>
                                         <tr>
-                                            <td style="width: 25%;">
+                                            <td style="width: 35%;">
                                                 <span class="text-muted">Transaction Type</span>
                                             </td>
                                             <td>
@@ -54,7 +54,7 @@
                                         </tr>
         
                                         <tr>
-                                            <td style="width: 25%;">
+                                            <td style="width: 35%;">
                                                 <span class="text-muted">Transaction</span>
                                             </td>
                                             <td>
@@ -71,7 +71,7 @@
                                         </tr>
 
                                         <tr>
-                                            <td style="width: 25%;">
+                                            <td style="width: 35%;">
                                                 <span class="text-muted">
                                                     @if ($adjustment->transaction_type == 'App\Models\Cart')
                                                         Customer
@@ -95,9 +95,9 @@
                                         </tr>
 
                                         <tr>
-                                            <td style="width: 25%;">
+                                            <td style="width: 35%;">
                                                 <span class="text-muted">
-                                                    Total Amount
+                                                    Original Total Amount
                                                 </span>
                                             </td>
                                             <td>
@@ -110,9 +110,9 @@
                                         </tr>
 
                                         <tr>
-                                            <td style="width: 25%;">
+                                            <td style="width: 35%;">
                                                 <span class="text-muted">
-                                                    Latest Amount
+                                                    Latest Total Amount
                                                 </span>
                                             </td>
                                             <td>
@@ -142,7 +142,7 @@
             </div>
         </div>
 
-        <div class="col-md-8">
+        <div class="col-md-7">
             @include('adjustment.adjustment_request')
         </div>
     </div>

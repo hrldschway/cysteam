@@ -23,7 +23,7 @@
                                 <tr>
                                     <th>Item</th>
                                     <th>Quantity</th>
-                                    <th>Price</th>
+                                    <th>Updated Price</th>
                                     <th>Amount</th>
                                     <th>Description</th>
                                     <th></th>
