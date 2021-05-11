@@ -74,7 +74,9 @@ class AdjustmentController extends Controller
         $adjustmentRequests = $adjustment->adjustmentRequests()
             ->orderBy('created_at')->paginate();
             
-        return view('adjustment.show', compact('adjustment', 'adjustmentRequests'));
+        $inProgress = $adjustment->adjustmentRequests()->where('is_done', 0)->get();
+
+        return view('adjustment.show', compact('adjustment', 'adjustmentRequests', 'inProgress'));
     }
     
     /**
