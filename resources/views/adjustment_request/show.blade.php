@@ -16,7 +16,7 @@
 
 @section('content')
 <div class="row d-flex justify-content-end">
-    @if ($adjustmentRequest->is_done != 1)
+    @if ($adjustmentRequest->is_done != 1 && $adjustmentRequest->adjustmentRequestItems->count())
         <form action="{{ route('adjustmentRequests.finalizeAdjustmentRequest', [$adjustment->id, $adjustmentRequest->id]) }}" method="POST">
             @csrf
             @method('PUT')
