@@ -2,20 +2,22 @@
     <div class="form-group row">
         <label for="item_id" class="col-md-4 col-form-label text-md-right">Item:</label>
         <div class="col-md-6">
-            <select wire:model="selectedItem" id="item_id" name="item_id" class="form-control @error('item_id') is-invalid @enderror" data-placeholder="Select item type." style="max-width: 400px">
-                <option value="null">Select Item</option>
-                @foreach($items as $item)
-                    <option value="{{ $item->item->id }}">
-                        {{ $item->item->name }}
-                    </option>
-                @endforeach
-            </select>
-    
-            @error('item_id')
-                <span class="invalid-feedback" role="alert">
-                    <strong>{{ $message }}</strong>
-                </span>
-            @enderror
+            <div wire:ignore>
+                <select wire:model="selectedItem" id="item_id" name="item_id" class="form-control @error('item_id') is-invalid @enderror">
+                    <option value=""></option>
+                    @foreach($items as $item)
+                        <option value="{{ $item->item->id }}">
+                            {{ $item->item->name }}
+                        </option>
+                    @endforeach
+                </select>
+        
+                @error('item_id')
+                    <span class="invalid-feedback" role="alert">
+                        <strong>{{ $message }}</strong>
+                    </span>
+                @enderror
+            </div>
         </div>
     </div>
     
@@ -23,7 +25,7 @@
         <label for="quantity" class="col-md-4 col-form-label text-md-right">Quantity:</label>
     
         <div class="col-md-6">
-            <input id="quantity" type="text" class="form-control @error('quantity') is-invalid @enderror" name="quantity" placeholder="Quantity" required >
+            <input wire:model="quantity" id="quantity" type="text" class="form-control @error('quantity') is-invalid @enderror" name="quantity" placeholder="Quantity" @if ($adjustmentRequest->document_type == 'Debit') readonly @else required @endif>
     
             @error('quantity')
                 <span class="invalid-feedback" role="alert">
@@ -51,7 +53,7 @@
         <label for="amount" class="col-md-4 col-form-label text-md-right">Total Amount:</label>
     
         <div class="col-md-6">
-            <input id="amount" type="text" class="form-control @error('amount') is-invalid @enderror" name="amount" placeholder="Amount" readonly>
+            <input id="amount" type="text" class="form-control @error('amount') is-invalid @enderror" name="amount" placeholder="Amount" readonly @if ($adjustmentRequest->document_type == 'Debit') wire:model="totalAmount" @endif>
     
             @error('amount')
                 <span class="invalid-feedback" role="alert">
@@ -61,3 +63,20 @@
         </div>
     </div>
 </div>
+
+@push('scripts')
+    <script>
+        $(document).ready(function() {
+            $('#item_id').select2({
+                placeholder: 'Select an item.',
+                width: '100%',
+                dropdownAutoWidth: true,
+                allowClear: true,
+            });
+        });
+
+        $('#item_id').on('change', function (e) {
+            @this.set('selectedItem', e.target.value);
+        });
+    </script>
+@endpush
