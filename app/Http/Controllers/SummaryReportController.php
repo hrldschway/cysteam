@@ -2,9 +2,13 @@
 
 namespace App\Http\Controllers;
 
+use App\Enums\CartState;
 use App\Models\Cart;
 use App\Models\CartItem;
 use App\Models\User;
+use App\Models\Supplier;
+use App\Models\Customer;
+use App\Models\CustomerCategory;
 use Illuminate\Http\Request;
 
 class SummaryReportController extends Controller
@@ -12,6 +16,10 @@ class SummaryReportController extends Controller
     public function index(Request $request,User $user, Cart $cart)
     {
         $filter = $request->filter;
+
+        $totalCartItems = CartItem::whereHas('item')->filterByDate($filter)->get();
+
+        $totalGrossProfitItems = $totalCartItems->sum('gross_profit');
 
         $totalUsers = User::whereHas('sales', function ($query) use ($filter) {
             $query->filterByDate($filter);
@@ -28,7 +36,53 @@ class SummaryReportController extends Controller
                         'start' => $request->start,
                         'end' => $request->end, 
                         ]);
+        
+        $suppliers = Supplier::all();
 
-        return view('reports.summaryReport.index', compact('totalGrossProfit', 'users'));
+            foreach ($suppliers as $supplier) {
+               $itemIds = $supplier->supplierItems->pluck('item_id');
+                            
+                if ($filter == "range") {
+                     $cartItems = CartItem::whereIn('item_id', $itemIds)->whereDate('created_at', '>=' , $request->start)                            ->whereDate('created_at', '<=' , $request->end)->get();
+                        }else{
+                            $cartItems = CartItem::whereIn('item_id', $itemIds)->whereDate('created_at', now())->get();
+                        }
+                        
+                    $totalSales = $cartItems->sum('gross_profit');
+                
+                    $supplier['total_sales'] = $totalSales;
+            }
+
+        $carts = Cart::whereState(CartState::COMPLETED)->filterByDate($filter);
+        $totalCarts = $carts;
+        $totalCartsCount = $totalCarts->count();
+        
+
+        $customerCategories = Customer::select('id', 'customer_category_id')
+            ->with('carts', function($query) {
+                $query->select('id', 'customer_id', 'gross_profit')
+                    ->where('state', CartState::COMPLETED);
+            })->get()->groupBy('customer_category_id');
+
+        $categories = collect();
+
+        foreach($customerCategories as $customerCategoryId => $customerCategory) {
+            $selectedCustomerCategory = CustomerCategory::where('id', $customerCategoryId)->first();
+
+            $totalSales = 0;
+
+            foreach($customerCategory as $customer) {
+                $totalSales += $customer->carts->sum('gross_profit');
+            }
+
+            $categories->push([
+                'id' => $customerCategoryId,
+                'name' => object_get($selectedCustomerCategory, 'category', 'None'),
+                'sales' => $totalSales,
+            ]);
+        }
+        $customerCategories = $categories->all();
+        
+        return view('reports.summaryReport.index', compact('totalGrossProfit', 'users', 'suppliers', 'totalGrossProfitItems', 'totalCartsCount', 'customerCategories'));
     }
 }
