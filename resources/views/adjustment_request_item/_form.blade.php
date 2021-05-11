@@ -1,7 +1,7 @@
 <input type="hidden" name="adjustment_request_id" value="{{ $adjustmentRequest->id }}">
 <input type="hidden" name="item_type" value="CartItem">
 
-@livewire('adjustment-request-item.form', ['adjustmentId' => $adjustment->id], key($user->id))
+@livewire('adjustment-request-item.form', ['adjustmentId' => $adjustment->id, 'adjustmentRequestId' => $adjustmentRequest->id], key($user->id))
 
 <div class="form-group row">
     <label for="description" class="col-md-4 col-form-label text-md-right">Description:</label>
