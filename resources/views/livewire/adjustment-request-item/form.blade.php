@@ -25,8 +25,11 @@
         <label for="quantity" class="col-md-4 col-form-label text-md-right">Quantity:</label>
     
         <div class="col-md-6">
-            <input wire:model="quantity" id="quantity" type="text" class="form-control @error('quantity') is-invalid @enderror" name="quantity" placeholder="Quantity" @if ($adjustmentRequest->document_type == 'Debit') readonly @else required @endif>
-    
+            <input wire:model="quantity" id="quantity" type="text" class="form-control 
+                @if($adjustmentRequest->document_type == 'Debit') border-0 @endif 
+                @error('quantity') is-invalid @enderror" name="quantity" placeholder="Quantity" 
+                @if ($adjustmentRequest->document_type == 'Debit') readonly @else required @endif>
+        
             @error('quantity')
                 <span class="invalid-feedback" role="alert">
                     <strong>{{ $message }}</strong>
