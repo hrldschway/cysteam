@@ -2,6 +2,7 @@
 
 namespace App\Http\Livewire\AdjustmentRequestItem;
 
+use App\Enums\DocumentType;
 use App\Models\Adjustment;
 use App\Models\AdjustmentRequest;
 use App\Models\Cart;
@@ -14,6 +15,8 @@ class Form extends Component
     public $adjustmentRequestId;
     public $selectedItem = null;
     public $price;
+    public $quantity;
+    public $totalAmount;
 
     public function updatedSelectedItem($itemId)
     {
@@ -21,25 +24,49 @@ class Form extends Component
             $item = Item::find($itemId);
             if (!is_null($item)) {
                 $this->price = $item->vatable_price;
+            } else {
+                $this->price = 0;
             }
+        }
+
+        $adjustmentRequest = AdjustmentRequest::find($this->adjustmentRequestId);
+        if ($adjustmentRequest->document_type == DocumentType::DEBIT) {
+            $adjustment = Adjustment::find($this->adjustmentId);
+            $adjustmentRequests = $adjustment->adjustmentRequests()->where('document_type', DocumentType::CREDIT)->get();
+
+            $itemQuantity = 0;
+            foreach ($adjustmentRequests as $request) {
+                $adjustmentRequestItems = $request->adjustmentRequestItems()->where('item_id', $itemId)->get();
+                foreach ($adjustmentRequestItems as $adjustmentRequestItem) {
+                    $itemQuantity += $adjustmentRequestItem->quantity;
+                }
+            }
+
+            if ($adjustment->transaction_type == 'App\Models\Cart') {
+                $cart = Cart::find($adjustment->transaction_id);
+                $cartItemQuantity = $cart->cartItems()->where('item_id', $itemId)->sum('quantity');
+            }
+            $this->quantity = abs($cartItemQuantity - $itemQuantity);
+            $this->totalAmount = $this->quantity * $this->price;
         }
     }
 
-    public function mount($adjustmentId)
+    public function mount($adjustmentId, $adjustmentRequestId)
     {
         $this->adjustmentId = $adjustmentId;
+        $this->adjustmentRequestId = $adjustmentRequestId;
     }
 
     public function render()
     {
         $adjustment = Adjustment::find($this->adjustmentId);
-        $ajdustmentRequest = AdjustmentRequest::find($this->adjustmentRequestId);
-
+        $adjustmentRequest = AdjustmentRequest::find($this->adjustmentRequestId);
+        
         if ($adjustment->transaction_type == 'App\Models\Cart') {
             $cart = Cart::find($adjustment->transaction_id);
             $items = $cart->cartItems;
         }
 
-        return view('livewire.adjustment-request-item.form', compact('adjustment', 'ajdustmentRequest', 'items'));
+        return view('livewire.adjustment-request-item.form', compact('adjustment', 'adjustmentRequest', 'items'));
     }
 }
