@@ -3,13 +3,19 @@
         <div class="card-title">
             
         </div>
-        <div class="card-toolbar">
-            <!--begin::Button-->
-            <a href="{{ route('adjustmentRequests.create', $adjustment->id) }}" class="btn btn-primary btn-sm">
-                <i class="icon-xl la la-plus"></i>Add Adjustment Request
-            </a>
-            <!--end::Button-->
-        </div>
+        @if ($inProgress->count())
+            <div class="card-toolbar">
+                <span class="text-warning">
+                    You have adjustment in-progress
+                </span>
+            </div>
+        @else
+            <div class="card-toolbar">
+                <a href="{{ route('adjustmentRequests.create', $adjustment->id) }}" class="btn btn-primary btn-sm">
+                    <i class="icon-xl la la-plus"></i>Add Adjustment Request
+                </a>
+            </div>
+        @endif
     </div>
     <div class="card-body">
         <div class="dataTables_wrapper dt-bootstrap4 no-footer">
@@ -79,6 +85,9 @@
                                         <td class="text-right">
                                             <a href="{{ route('adjustmentRequests.show', [$adjustment->id, $adjustmentRequest->id]) }}" class="btn btn-sm btn-clean btn-icon" title="Adjustment Request Details">
                                                 <i class="la la-eye"></i>
+                                            </a>
+                                            <a href="" class="btn btn-sm btn-clean btn-icon" title="View Receipt">
+                                                <i class="fas fa-receipt"></i>
                                             </a>
                                             @if (!$adjustmentRequest->is_done)
                                                 <form class="d-inline" action="{{ route('adjustmentRequests.destroy', [$adjustment->id, $adjustmentRequest->id]) }}" method="post">
