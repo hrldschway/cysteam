@@ -16,7 +16,7 @@
 
 @section('content')
 <div class="row">
-    <div class="col-md-8">
+    <div class="col-md-6">
         <div class="card">
             <div class="card-header">
                 <h3>Create Adjustment Request</h3>
@@ -27,8 +27,8 @@
                     @csrf
                     @include('adjustment_request._form')
 
-                    <div class="form-group row mb-0">
-                        <div class="col-md-6 offset-md-4 d-flex justify-content-end">
+                    <div class="form-group mb-0">
+                        <div class="d-flex justify-content-end">
                             <button type="submit" class="btn btn-primary">
                                 Add
                             </button>

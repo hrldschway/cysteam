@@ -1,17 +1,21 @@
 <div class="card card-custom mb-10">
     <div class="card-header flex-wrap">
         <div class="card-title">
-            <h3 class="card-label">
-                Adjustment Requests
-            </h3>
+            
         </div>
-        <div class="card-toolbar">
-            <!--begin::Button-->
-            <a href="{{ route('adjustmentRequests.create', $adjustment->id) }}" class="btn btn-primary font-weight-bolder">
-                <i class="icon-xl la la-plus" text-success mr-5></i>Add Adjustment Request
-            </a>
-            <!--end::Button-->
-        </div>
+        @if ($inProgress->count())
+            <div class="card-toolbar">
+                <span class="text-warning">
+                    You have adjustment in-progress
+                </span>
+            </div>
+        @else
+            <div class="card-toolbar">
+                <a href="{{ route('adjustmentRequests.create', $adjustment->id) }}" class="btn btn-primary btn-sm">
+                    <i class="icon-xl la la-plus"></i>Add Adjustment Request
+                </a>
+            </div>
+        @endif
     </div>
     <div class="card-body">
         <div class="dataTables_wrapper dt-bootstrap4 no-footer">
@@ -23,6 +27,8 @@
                                 <tr>
                                     <th>Document Type</th>
                                     <th>Amount</th>
+                                    <th>Created At</th>
+                                    <th>Status</th>
                                     <th></th>
                                 </tr>
                             </thead>
@@ -50,18 +56,49 @@
                                                 </div>
                                             </div>
                                         </td>
+                                        <td>
+                                            <div class="d-flex align-items-center">
+                                                <div class="ml-3">
+                                                    <span class="text-dark-75 line-height-sm d-block pb-2">
+                                                        {{ Carbon\Carbon::parse($adjustmentRequest->created_at)->format('F j, Y') }}
+                                                    </span>
+                                                </div>
+                                            </div>
+                                        </td>
+                                        <td>
+                                            <div class="d-flex align-items-center">
+                                                <div class="ml-3">
+                                                    @if ($adjustmentRequest->is_done == 0)
+                                                        <span class="font-weight-bolder label label-sm label-light-danger label-inline p-2 min-w-45px">
+                                                            In-progress
+                                                        </span>
+                                                    @else
+                                                        <span class="font-weight-bolder label label-sm label-light-success label-inline p-2 min-w-45px">
+                                                            Completed
+                                                        </span>
+                                                    @endif
+                                                    {{-- <span class="text-dark-75 line-height-sm d-block pb-2">
+                                                    </span> --}}
+                                                </div>
+                                            </div>
+                                        </td>
                                         <td class="text-right">
                                             <a href="{{ route('adjustmentRequests.show', [$adjustment->id, $adjustmentRequest->id]) }}" class="btn btn-sm btn-clean btn-icon" title="Adjustment Request Details">
                                                 <i class="la la-eye"></i>
                                             </a>
-                                            <form class="d-inline" action="{{ route('adjustmentRequests.destroy', [$adjustment->id, $adjustmentRequest->id]) }}" method="post">
-                                                @csrf
-                                                @method('DELETE')
-                                                <button class="btn btn-sm btn-clean btn-icon"
-                                                    type="submit">
-                                                    <i class="la la-trash"></i>
-                                                </button>
-                                            </form>
+                                            <a href="" class="btn btn-sm btn-clean btn-icon" title="View Receipt">
+                                                <i class="fas fa-receipt"></i>
+                                            </a>
+                                            @if (!$adjustmentRequest->is_done)
+                                                <form class="d-inline" action="{{ route('adjustmentRequests.destroy', [$adjustment->id, $adjustmentRequest->id]) }}" method="post">
+                                                    @csrf
+                                                    @method('DELETE')
+                                                    <button class="btn btn-sm btn-clean btn-icon"
+                                                        type="submit">
+                                                        <i class="la la-trash"></i>
+                                                    </button>
+                                                </form>
+                                            @endif
                                         </td>
                                     </tr>
                                 @endforeach

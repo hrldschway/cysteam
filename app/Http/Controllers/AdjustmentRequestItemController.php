@@ -28,12 +28,7 @@ class AdjustmentRequestItemController extends Controller
      */
     public function create(Adjustment $adjustment, AdjustmentRequest $adjustmentRequest)
     {
-        if ($adjustment->transaction_type == 'App\Models\Cart') {
-            $cart = Cart::find($adjustment->transaction_id);
-            $items = $cart->cartItems;
-        }
-
-        return view('adjustment_request_item.create', compact('adjustment', 'adjustmentRequest', 'items'));
+        return view('adjustment_request_item.create', compact('adjustment', 'adjustmentRequest'));
     }
 
     /**
@@ -50,7 +45,11 @@ class AdjustmentRequestItemController extends Controller
             $adjustmentRequestItem->item_type = 'App\Models\CartItem';
         }
         
+        $adjustmentRequestItem->amount = round($request->price * $request->quantity, 2);
         $adjustmentRequestItem->save();
+
+        $adjustmentRequest->amount = $adjustmentRequest->adjustmentRequestItems->sum('amount');
+        $adjustmentRequest->update();
         
         return redirect()->route('adjustmentRequests.show', [$adjustment->id, $adjustmentRequest->id])->withStatus('Adjustment request item was added!');
     }
