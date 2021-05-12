@@ -16,7 +16,9 @@ class AdjustmentRequestItem extends Model
         'price',
         'quantity',
         'amount',
-        'description'
+        'description',
+        'adjustment_state',
+        'is_returned'
     ];
 
     public function adjustmentRequest()
