@@ -66,7 +66,6 @@
                 <span class="font-weight-bold text-muted  font-size-sm">
                     <tbody>
                         @foreach ($customerCategories as $key => $customerCategory)
-                        {{-- {{ print_r($customerCategory) }} --}}
                             <tr>
                                 <td>
                                     @if($customerCategory['id'])
@@ -90,9 +89,24 @@
     <div class="col-xl-3">
         <div class="card card-custom bgi-no-repeat gutter-b" style="background-position: right top; background-size: 30% auto; background-image: url({{ asset('metronic/media/svg/shapes/abstract-1.svg')  }})">
             <div class="card-body">
-                <span class="card-title font-weight-bolder text-dark-75 font-size-h3 mb-0 mt-0 d-block"></span>
+                <span class="card-title font-weight-bolder text-dark-75 font-size-h3 mb-0 mt-0 d-block">Total Sales of Areas </span>
                 <span class="font-weight-bold text-muted  font-size-sm">
-                    Total Sales of Areas 
+                    <tbody>
+                        @foreach ($municipalities as $key => $municipality)
+                            <tr>
+                                <td>
+                                    @if($municipality['id'])
+                                        <a href="{{ route('municipalities.show', $municipality['id']) }}">
+                                            {{ $municipality['name'] }}
+                                        </a>
+                                    @else
+                                        <span>{{ $municipality['name'] }}</span>
+                                    @endif
+                                </td>
+                                <td>@money($municipality['sales'] ?? 0, 'PHP')</td>
+                            </tr>
+                        @endforeach
+                    </tbody>
                 </span>
             </div>
         </div>
