@@ -33,7 +33,7 @@ class AdjustmentRequestController extends Controller
         $adjustmentRequest = new AdjustmentRequest($request->validated());
         $adjustmentRequest->save();
 
-        return redirect()->route('adjustments.show', $adjustment->id)->withStatus('Adjustment request was added!');
+        return redirect()->route('adjustmentRequests.show', [$adjustment->id, $adjustmentRequest->id])->withStatus('Adjustment request was added!');
     }
 
     /**
