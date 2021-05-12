@@ -4,8 +4,11 @@ namespace App\Http\Livewire\Bookings\BookingItems;
 
 use App\Models\Booking;
 use App\Models\BookingItem;
+use App\Models\Category;
 use App\Models\Item;
 use App\Models\Size;
+use App\Models\Supplier;
+use App\Models\Trucking;
 use App\Models\TruckingItem;
 use Livewire\Component;
 use AttributeAccessor;
@@ -18,7 +21,11 @@ class Form extends Component
 
     public $bookingItemId;
 
-    public $selectedItem;
+    public $selectedSupplier = null;
+
+    public $selectedCategory = null;
+
+    public $selectedItem = null;
 
     public $price = 0;
 
@@ -39,24 +46,6 @@ class Form extends Component
     public $allowedTotalQuantity = 0;
 
     public $errorMessage = null;
-
-    protected function getItems()
-    {
-        $booking = Booking::find($this->bookingId);
-
-        $bookingItems = $booking->bookingItems->pluck('item_id');
-
-        if($this->truckingId) {
-            $items = TruckingItem::whereNotIn('trucking_items.item_id', $bookingItems)
-                ->where('trucking_id', $this->truckingId)
-                ->join('items', 'items.id', '=' , 'trucking_items.item_id')
-                ->orderBy('items.name')->select('trucking_items.*', 'items.name')->get();
-        } else {
-            $items = Item::whereNotIn('id', $bookingItems)->whereHas('inventories')->orderBy('name')->get();
-        }
-
-        return $items;
-    }
 
     protected function getTruckingItem()
     {
@@ -122,35 +111,40 @@ class Form extends Component
     {
         $this->validateOnly($value);
     }
-
+    
     public function updatedSelectedItem($value)
     {
         $item = Item::find($value);
         $booking = Booking::find($this->bookingId);
-        $this->price = $item->price;
-        $this->priceWithTax = $item->vatable_price;
-        if($booking->customer->pricing) {
-            $pricing = $booking->customer->pricing;
-            $pricingItem = $pricing->pricingItems()
-                ->where('item_id', $value)->first();
+        if($item) {
+            $this->price = $item->price;
+            $this->priceWithTax = $item->vatable_price;
+            if($booking->customer->pricing) {
+                $pricing = $booking->customer->pricing;
+                $pricingItem = $pricing->pricingItems()
+                    ->where('item_id', $value)->first();
 
-            $this->discountRate = object_get($pricing, 'discount_rate', 0);
-            $pricingItem && $this->discountRate = object_get($pricingItem, 'discount_rate', 0);
+                $this->discountRate = object_get($pricing, 'discount_rate', 0);
+                $pricingItem && $this->discountRate = object_get($pricingItem, 'discount_rate', 0);
+            }
+            $this->discountedPrice = ($item->vatable_price 
+                * (100 - $this->discountRate) / 100);
+
+            $this->reset('selectedSizes');
+
+            foreach($item->sizes as $size)
+            {
+                $this->selectedSizes[$size->id] = [
+                    'id' => $size->id,
+                    'total' => 0,
+                ];
+            }
+
+            $this->allowedTotalQuantity = $this->getAllowedTotalQuantity();
+        } else {
+            $this->reset(['price', 'priceWithTax', 'discountRate', 'discountedPrice', 
+                'sizes', 'totalQuantity', 'allowedTotalQuantity']);
         }
-        $this->discountedPrice = ($item->vatable_price 
-            * (100 - $this->discountRate) / 100);
-
-        $this->reset('selectedSizes');
-
-        foreach($item->sizes as $size)
-        {
-            $this->selectedSizes[$size->id] = [
-                'id' => $size->id,
-                'total' => 0,
-            ];
-        }
-
-        $this->allowedTotalQuantity = $this->getAllowedTotalQuantity();
     }
 
     public function updatedQuantityByPiece()
@@ -305,9 +299,7 @@ class Form extends Component
         $bookingItem = null;
         
         $this->bookingItemId && $bookingItem = BookingItem::find($this->bookingItemId);
-        
-        $items = $this->getItems();
 
-        return view('livewire.bookings.booking-items.form', compact('booking', 'bookingItem', 'items'));
+        return view('livewire.bookings.booking-items.form', compact('booking', 'bookingItem'));
     }
 }
