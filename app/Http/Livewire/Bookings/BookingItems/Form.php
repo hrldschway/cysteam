@@ -46,130 +46,6 @@ class Form extends Component
     public $allowedTotalQuantity = 0;
 
     public $errorMessage = null;
-    
-    protected function resetCollections()
-    {
-        $categories = [];
-        $suppliers  = [];
-        $items      = [];
-    }
-
-    protected function getSuppliers()
-    {
-        $booking = Booking::find($this->bookingId);
-        $bookingItems = $booking->bookingItems->pluck('item_id');
-        $trucking = Trucking::find($this->truckingId);
-        
-        $suppliers = Supplier::all('id', 'name');
-        if($trucking) {
-            $itemIds = $trucking->truckingItems->pluck('item_id')
-                ->diff($bookingItems);
-            $items = Item::whereIn('id', $itemIds)->get();
-            $supplierIds = collect();
-            foreach($items as $item) {
-                $supplierItems = $item->supplierItems->pluck('supplier_id');
-                foreach($supplierItems as $supplierItem) {
-                    $supplierIds->push($supplierItem);
-                }
-            }
-
-            $suppliers = Supplier::select('id', 'name')
-                ->whereIn('id', $supplierIds->unique())
-                ->orderBy('name')->get();
-        }
-
-        return $suppliers->pluck('name', 'id')->toArray();
-    }
-
-    protected function getCategories()
-    {
-        $supplier = Supplier::find($this->selectedSupplier);
-        $trucking = Trucking::find($this->truckingId);
-        
-        if($trucking) {
-            $categoryIds = collect();
-            $truckingItems = $trucking->truckingItems()->pluck('item_id');
-            if($supplier) {
-                foreach($supplier->supplierItems as $supplierItem) {
-                    if($truckingItems->contains($supplierItem->item_id)) {
-                        $categoryIds->push($supplierItem->item->category_id);
-                    }
-                }
-            } else {
-                foreach($truckingItems as $truckingItem) {
-                    $currentItem = Item::find($truckingItem);
-                    $categoryIds->push($currentItem->category_id);
-                }
-            }
-            $categories = Category::select('id', 'name')
-                ->whereIn('id', $categoryIds->unique())
-                ->orderBy('name')->get();
-        } else {
-            if($supplier) {
-                $categoryIds = collect();
-                foreach($supplier->supplierItems as $supplierItem) {
-                    $categoryIds->push($supplierItem->item->category_id);
-                }
-                $categories = Category::select('id', 'name')
-                    ->whereIn('id', $categoryIds->unique())
-                    ->orderBy('name')->get();
-            } else {
-                $categories = Category::select('id', 'name')
-                    ->orderBy('name')->get();
-            }
-        }
-
-        return $categories->pluck('name', 'id')->toArray();
-    }
-
-    protected function getItems()
-    {
-        $booking = Booking::find($this->bookingId);
-        $bookingItems = $booking->bookingItems->pluck('item_id');
-        $trucking = Trucking::find($this->truckingId);
-        $supplier = Supplier::find($this->selectedSupplier);
-        $category = Category::find($this->selectedCategory);
-
-        if($trucking) {
-            $itemIds = $trucking->truckingItems->pluck('item_id')
-                ->diff($bookingItems);
-            if($supplier && !$category) {
-                $items = Item::whereIn('id', $itemIds)
-                    ->whereHas('supplierItems', function($query) use($supplier) {
-                        $query->where('supplier_id', $supplier->id);
-                    })->orderBy('name')->get();
-            } elseif($category && !$supplier) {
-                $items = Item::whereIn('id', $itemIds)
-                    ->where('category_id', $category->id)->get();
-            } elseif($category && $supplier) {
-                $items = Item::whereIn('id', $itemIds)
-                    ->where('category_id', $category->id)
-                    ->whereHas('supplierItems', function($query) 
-                        use($supplier) { $query->where('supplier_id', 
-                        $supplier->id); })->orderBy('name')->get();
-            } else {
-                $items = Item::whereIn('id', $itemIds)->orderBy('name')->get();
-            }
-        } else {
-            if($supplier && !$category) {
-                $supplierItems = $supplier->supplierItems()->pluck('item_id');
-                $items = Item::whereIn('id', $supplierItems)->orderBy('name')->get();
-            } elseif($category && !$supplier) {
-                $items = $category->items()->orderBy('name')->get();
-                if(!$items->contains('name', $this->selectedItem)) {
-                    $this->selectedItem = null;
-                }
-            } elseif($supplier && $category) {
-                $supplierItemIds = $supplier->supplierItems()->whereHas('item', function($query) 
-                    use($category) { $query->where('category_id', $category->id); })->pluck('item_id');
-                $items = Item::whereIn('id', $supplierItemIds)->orderBy('name')->get();
-            } else {
-                $items = Item::whereNotIn('id', $bookingItems)->whereHas('inventories')->orderBy('name')->get();
-            }
-        }
-
-        return $items->pluck('name', 'id')->toArray();
-    }
 
     protected function getTruckingItem()
     {
@@ -235,35 +111,40 @@ class Form extends Component
     {
         $this->validateOnly($value);
     }
-
+    
     public function updatedSelectedItem($value)
     {
         $item = Item::find($value);
         $booking = Booking::find($this->bookingId);
-        $this->price = $item->price;
-        $this->priceWithTax = $item->vatable_price;
-        if($booking->customer->pricing) {
-            $pricing = $booking->customer->pricing;
-            $pricingItem = $pricing->pricingItems()
-                ->where('item_id', $value)->first();
+        if($item) {
+            $this->price = $item->price;
+            $this->priceWithTax = $item->vatable_price;
+            if($booking->customer->pricing) {
+                $pricing = $booking->customer->pricing;
+                $pricingItem = $pricing->pricingItems()
+                    ->where('item_id', $value)->first();
 
-            $this->discountRate = object_get($pricing, 'discount_rate', 0);
-            $pricingItem && $this->discountRate = object_get($pricingItem, 'discount_rate', 0);
+                $this->discountRate = object_get($pricing, 'discount_rate', 0);
+                $pricingItem && $this->discountRate = object_get($pricingItem, 'discount_rate', 0);
+            }
+            $this->discountedPrice = ($item->vatable_price 
+                * (100 - $this->discountRate) / 100);
+
+            $this->reset('selectedSizes');
+
+            foreach($item->sizes as $size)
+            {
+                $this->selectedSizes[$size->id] = [
+                    'id' => $size->id,
+                    'total' => 0,
+                ];
+            }
+
+            $this->allowedTotalQuantity = $this->getAllowedTotalQuantity();
+        } else {
+            $this->reset(['price', 'priceWithTax', 'discountRate', 'discountedPrice', 
+                'sizes', 'totalQuantity', 'allowedTotalQuantity']);
         }
-        $this->discountedPrice = ($item->vatable_price 
-            * (100 - $this->discountRate) / 100);
-
-        $this->reset('selectedSizes');
-
-        foreach($item->sizes as $size)
-        {
-            $this->selectedSizes[$size->id] = [
-                'id' => $size->id,
-                'total' => 0,
-            ];
-        }
-
-        $this->allowedTotalQuantity = $this->getAllowedTotalQuantity();
     }
 
     public function updatedQuantityByPiece()
@@ -413,20 +294,12 @@ class Form extends Component
 
     public function render()
     {
-        $this->resetCollections();
-
         $booking = Booking::find($this->bookingId);
         
         $bookingItem = null;
         
         $this->bookingItemId && $bookingItem = BookingItem::find($this->bookingItemId);
-        
-        $suppliers = $this->getSuppliers();
-        
-        $categories = $this->getCategories();
-        
-        $items = $this->getItems();
 
-        return view('livewire.bookings.booking-items.form', compact('booking', 'bookingItem', 'categories', 'suppliers', 'items'));
+        return view('livewire.bookings.booking-items.form', compact('booking', 'bookingItem'));
     }
 }
