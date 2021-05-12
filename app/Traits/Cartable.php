@@ -29,7 +29,7 @@ trait Cartable
         return date('Y-m-d') . '-' . $cartId;
     }
 
-    public function convertBookingToCart(Booking $booking, $transactionType = CartPaymentType::CASH, $cash = 0)
+    public function convertBookingToCart(Booking $booking, $transactionType = CartPaymentType::CASH, $cash = 0, $bank = null, $cheque = null)
     {
         if($transactionType == CartPaymentType::CASH && $cash < $booking->sales_discount_price) {
             return 'Insufficient cash.';
@@ -42,7 +42,9 @@ trait Cartable
         $cart->trucking_id = $booking->trucking_id;
         $cart->salesman_id = $booking->salesman_id;
         $cart->booking_id = $booking->id;
-        $cart->payment_type = $transactionType;
+        $cart->payment_type = ($transactionType == CartPaymentType::CASH 
+            || $transactionType == CartPaymentType::CHEQUE) 
+            ? CartPaymentType::CASH : $transactionType;
         $cart->cash = $cash;
         $cart->change = $transactionType == CartPaymentType::CASH 
             ? $cash - $booking->sales_discount_price : null;
@@ -55,6 +57,8 @@ trait Cartable
         $cart->state = CartState::COMPLETED();
         $cart->reference_number = $this->generateReferenceNumber($booking);
         $cart->is_paid = ($transactionType == CartPaymentType::CASH) ? true : false;
+        $cart->bank = ($transactionType == CartPaymentType::CHEQUE) ? $bank : null;
+        $cart->cheque = ($transactionType == CartPaymentType::CHEQUE) ? $cheque : null;
 
         if ($booking->description) {
             $cart->description = $booking->description;
