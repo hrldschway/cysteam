@@ -86,7 +86,8 @@ class SummaryReportController extends Controller
                 'sales' => $totalSales,
             ]);
         }
-        $customerCategories = $categories->all();
+        $sorted = $categories->sortByDesc('sales');
+        $customerCategories = $sorted->values()->all();
 
         //Area
         $municipalities = Customer::select('id', 'municipality_id')
@@ -112,7 +113,8 @@ class SummaryReportController extends Controller
                 'sales' => $totalSales,
             ]);
         }
-        $municipalities = $areas->all();
+        $sorted = $areas->sortByDesc('sales');
+        $municipalities = $sorted->values()->all();
 
         return view('reports.summaryReport.index', compact('totalGrossProfit', 'users', 'suppliers', 'totalGrossProfitItems', 'totalCartsCount', 'customerCategories', 'municipalities'));
     }
