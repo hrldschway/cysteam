@@ -241,29 +241,7 @@
                                             </div>
                                         </div>
                                     </div>
-                                    @if($transactionType == App\Enums\CartPaymentType::CASH)
-                                        <div class="form-group row">
-                                            <label class="font-weight-bolder col-4 mt-2 text-right">Cash Amount:</label>
-                                            <div class="col-7">
-                                                <input wire:model.debounce.800ms="cash" 
-                                                    name="cash" type="text" class="form-control text-right
-                                                    @error('cash') is-invalid  @enderror" placeholder="Enter cash.">
-                                                @error('cash')
-                                                    <span class="invalid-feedback d-block" role="alert">
-                                                        <strong>{{ $message }}</strong>
-                                                    </span>
-                                                @enderror
-                                            </div>
-                                        </div>
-                                        <div class="form-group row">
-                                            <label class="font-weight-bolder text-right border-0 col-4">
-                                                Change:
-                                            </label>
-                                            <span class="font-weight-bolder font-size-h4 text-right border-0 col-7">
-                                                @money($change ?? 0, 'PHP')
-                                            </span>
-                                        </div>
-                                    @elseif($transactionType == App\Enums\CartPaymentType::CHEQUE)
+                                    @if($transactionType == App\Enums\CartPaymentType::CHEQUE)
                                         <div class="form-group row">
                                             <label class="font-weight-bolder col-4 mt-2 text-right">Bank:</label>
                                             <div class="col-7">
@@ -290,6 +268,30 @@
                                                     </span>
                                                 @enderror
                                             </div>
+                                        </div>
+                                    @endif
+                                    @if($transactionType == App\Enums\CartPaymentType::CASH 
+                                        || $transactionType == App\Enums\CartPaymentType::CHEQUE)
+                                        <div class="form-group row">
+                                            <label class="font-weight-bolder col-4 mt-2 text-right">Cash Amount:</label>
+                                            <div class="col-7">
+                                                <input wire:model.debounce.800ms="cash" 
+                                                    name="cash" type="text" class="form-control text-right
+                                                    @error('cash') is-invalid  @enderror" placeholder="Enter cash.">
+                                                @error('cash')
+                                                    <span class="invalid-feedback d-block" role="alert">
+                                                        <strong>{{ $message }}</strong>
+                                                    </span>
+                                                @enderror
+                                            </div>
+                                        </div>
+                                        <div class="form-group row">
+                                            <label class="font-weight-bolder text-right border-0 col-4">
+                                                Change:
+                                            </label>
+                                            <span class="font-weight-bolder font-size-h4 text-right border-0 col-7">
+                                                @money($change ?? 0, 'PHP')
+                                            </span>
                                         </div>
                                     @endif
                                 </div>
