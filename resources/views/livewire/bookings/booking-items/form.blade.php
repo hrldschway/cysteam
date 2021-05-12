@@ -44,9 +44,12 @@
                         <div class="form-group row">
                             <label class="col-md-4 col-form-label text-md-right">Supplier:</label>
                             <div class="col-md-6">
-                                <x-input.select wire:model="selectedSupplier" collectionName="suppliers" 
-                                    prettyname="selectedSupplier" :isRemovable="true" :options="$suppliers" 
-                                    selected="('selectedSupplier')" placeholder="Select a supplier."/>
+                                <div wire:ignore>
+                                    <select wire:model="selectedSupplier" id="supplier">
+                                        <option value="" @if(empty($selectedSupplier)) selected="selected" @endif>
+                                        </option>
+                                    </select>
+                                </div>
 
                                 @error('selectedSupplier')
                                     <span class="invalid-feedback" role="alert">
@@ -58,40 +61,43 @@
                         {{-- Selected Supplier --}}
 
                         {{-- Selected Category --}}
-                        @if($categories)
-                            <div class="form-group row">
-                                <label class="col-md-4 col-form-label text-md-right">Category:</label>
-                                <div class="col-md-6">
-                                    <x-input.select wire:model="selectedCategory" collectionName="categories"
-                                        prettyname="selectedCategory" :isRemovable="true" :options="$categories" selected="('selectedCategory')" placeholder="Select a category."/>
-
-                                    @error('selectedCategory')
-                                        <span class="invalid-feedback" role="alert">
-                                            <strong>{{ $message }}</strong>
-                                        </span>
-                                    @enderror
+                        <div class="form-group row">
+                            <label class="col-md-4 col-form-label text-md-right">Category:</label>
+                            <div class="col-md-6">
+                                <div wire:ignore>
+                                    <select wire:model="selectedCategory" id="category">
+                                        <option value="" @if(empty($selectedCategory)) selected="selected" @endif>
+                                        </option>
+                                    </select>
                                 </div>
+
+                                @error('selectedCategory')
+                                    <span class="invalid-feedback" role="alert">
+                                        <strong>{{ $message }}</strong>
+                                    </span>
+                                @enderror
                             </div>
-                        @endif
+                        </div>
                         {{-- Selected Category --}}
 
                         {{-- Selected Item --}}
-                        @if($items)
-                            <div class="form-group row">
-                                <label class="col-md-4 col-form-label text-md-right">Item:</label>
-                                <div class="col-md-6">
-                                    <x-input.select wire:model="selectedItem" collectionName="items" 
-                                        prettyname="selectedItem" :isRemovable="false" :options="$items" 
-                                        selected="('selectedItem')" placeholder="Select an item."/>
-
-                                    @error('selectedItem')
-                                        <span class="invalid-feedback" role="alert">
-                                            <strong>{{ $message }}</strong>
-                                        </span>
-                                    @enderror
+                        <div class="form-group row">
+                            <label class="col-md-4 col-form-label text-md-right">Item:</label>
+                            <div class="col-md-6">
+                                <div wire:ignore>
+                                    <select wire:model="selectedItem" id="item">
+                                        <option value="" @if(empty($selectedItem)) selected="selected" @endif>
+                                        </option>
+                                    </select>
                                 </div>
+
+                                @error('selectedItem')
+                                    <span class="invalid-feedback" role="alert">
+                                        <strong>{{ $message }}</strong>
+                                    </span>
+                                @enderror
                             </div>
-                        @endif
+                        </div>
                         {{-- Selected Item --}}
                     @endif
 
@@ -277,17 +283,127 @@
     </div>
 </div>
 
-<script>
-    $('#category').on('change', function (e) {
-        @this.set('selectedCategory', e.target.value);
-    });
+@push('scripts')
+    <script>
+        $(document).ready(function() {
+            renderSuppliersSelect();
+            renderCategoriesSelect();
+            renderItemsSelect();
 
-    $('#item_id').on('change', function (e) {
-        @this.set('selectedItem', e.target.value);
-    });
-    
-    $('#selectedSize').on('change', function (e) {
-        @this.addSelectedSize(e.target.value);
-        $('#selectedSize').val('');
-    });
-</script>
+            $('#supplier').on('change', function (e) {
+                @this.set('selectedSupplier', e.target.value);
+                $('#category').empty();
+                $('#item').empty();
+                renderCategoriesSelect(e.target.value);
+                renderItemsSelect(e.target.value)
+            });
+
+            $('#category').on('change', function (e) {
+                @this.set('selectedCategory', e.target.value);
+                $('#item').empty();
+                renderItemsSelect($('#supplier').val(), e.target.value)
+            });
+
+            $('#item').on('change', function (e) {
+                @this.set('selectedItem', e.target.value);
+            });
+
+            $('#selectedSize').on('change', function (e) {
+                @this.addSelectedSize(e.target.value);
+                $('#selectedSize').val('');
+            });
+        });
+
+        function renderSuppliersSelect()
+        {
+            $('#supplier').select2({
+                placeholder: 'Select a supplier.',
+                width: "100%",
+                allowClear: true,
+                dropdownAutoWidth: true,
+                ajax: {
+                    url: "{{ route('bookings.suppliers', $booking->id) }}",
+                    data: function (params) {
+                        var query = {
+                            search: params.term,
+                            page: params.page || 1
+                        }
+
+                        return query;
+                    },
+                    processResults: function (data) {
+                        return {
+                            results: data.results,
+                            pagination: {
+                                more: data.hasMorePages,
+                            },
+                        };
+                    }
+                },
+            });
+        }
+
+        function renderCategoriesSelect(supplierId = null)
+        {
+            console.log('Selected supplier: ', supplierId);
+            $('#category').select2({
+                placeholder: 'Select a category.',
+                width: "100%",
+                allowClear: true,
+                dropdownAutoWidth: true,
+                ajax: {
+                    url: "{{ route('bookings.categories', [$booking->id]) }}",
+                    data: function (params) {
+                        var query = {
+                            selectedSupplier: supplierId,
+                            search: params.term,
+                            page: params.page || 1
+                        }
+
+                        return query;
+                    },
+                    processResults: function (data) {
+                        return {
+                            results: data.results,
+                            pagination: {
+                                more: data.hasMorePages,
+                            },
+                        };
+                    }
+                },
+            });
+        }
+
+        function renderItemsSelect(supplierId = null, categoryId = null)
+        {
+            console.log('Selected supplier: ', supplierId);
+            console.log('Selected category: ', categoryId);
+            $('#item').select2({
+                placeholder: 'Select an item.',
+                width: "100%",
+                dropdownAutoWidth: true,
+                ajax: {
+                    url: "{{ route('bookings.items', [$booking->id]) }}",
+                    data: function (params) {
+                        var query = {
+                            selectedSupplier: supplierId,
+                            selectedCategory: categoryId,
+                            search: params.term,
+                            page: params.page || 1
+                        }
+
+                        return query;
+                    },
+                    processResults: function (data) {
+                        return {
+                            results: data.results,
+                            pagination: {
+                                more: data.hasMorePages,
+                            },
+                        };
+                    }
+                },
+            });
+        }
+    </script>
+@endpush
