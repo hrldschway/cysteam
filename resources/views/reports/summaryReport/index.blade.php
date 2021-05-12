@@ -6,12 +6,13 @@
 <div class="row">
     {{-- Receipts --}}
     <div class="col-xl-6">
-        <div class="card card-custom bgi-no-repeat gutter-b" style="background-position: right top; background-size: 30% auto; background-image: url({{ asset('metronic/media/svg/shapes/abstract-1.svg')  }})">
+        <div class="card card-custom bgi-no-repeat gutter-b"
+            style="background-position: right top; background-size: 30% auto; background-image: url({{ asset('metronic/media/svg/shapes/abstract-1.svg')  }})">
             <div class="card-body">
                 <span class="font-weight-bold text-muted  font-size-h4">Total Receipts </span>
                 <span class="card-title font-weight-bolder text-dark-75 font-size-h2 mb-0 mt-0 d-block">
-                    {{ $totalCartsCount }} 
-                 </span>
+                    {{ $totalCartsCount }}
+                </span>
             </div>
         </div>
     </div>
@@ -19,7 +20,8 @@
 
     {{-- Items --}}
     <div class="col-xl-6">
-        <div class="card card-custom bgi-no-repeat gutter-b" style="background-position: right top; background-size: 30% auto; background-image: url({{ asset('metronic/media/svg/shapes/abstract-1.svg')  }})">
+        <div class="card card-custom bgi-no-repeat gutter-b"
+            style="background-position: right top; background-size: 30% auto; background-image: url({{ asset('metronic/media/svg/shapes/abstract-1.svg')  }})">
             <div class="card-body">
                 <span class="font-weight-bold text-muted  font-size-h4">Total Sales of Items </span>
                 <span class="card-title font-weight-bolder text-dark-75 font-size-h2 mb-0 mt-0 d-block">
@@ -35,18 +37,23 @@
         <div class="card card-custom gutter-b">
             <div class="card-body">
                 <div class="font-weight-bold text-muted  font-size-h4 d-flex justify-content-between mb-4">
-                    <span >Total Sales by Salespersons</span>
+                    <span>Total Sales by Salespersons</span>
                     <span>@money($totalGrossProfit ?? 0, 'PHP')</span>
                 </div>
                 @foreach ($users as $user)
                 <div class="d-flex justify-content-between mb-1">
-                    <div class="d-flex align-items-center mr-2">
-                        <div class="symbol symbol-30 mr-3 symbol-light-success">
+                    <div class="d-flex align-items-center">
+                        @if((method_exists($user, 'thumbnails') && $user->thumbnails()->isNotEmpty()))
+                        <img src="{{ $user->thumbnails()->first()->thumbnail_url }}" class="img-thumbnail text-center"
+                            style="height: 30px">
+                        @else
+                        <div class="symbol symbol-30 symbol-light-success">
                             <div class="symbol-label">
                                 {{ strToUpper(substr($user->name, 0, 3)) }}
                             </div>
                         </div>
-                        <div>
+                        @endif
+                        <div class="ml-2">
                             <span class="font-size-lg text-dark-75 primary font-weight-bolder">{{ $user->name }}</span>
                         </div>
                     </div>
@@ -64,7 +71,7 @@
         <div class="card card-custom gutter-b">
             <div class="card-body">
                 <div class="font-weight-bold text-muted  font-size-h4 d-flex justify-content-between mb-4">
-                    <span >Sales of Principals</span>
+                    <span>Sales of Principals</span>
                 </div>
                 @foreach ($suppliers as $supplier)
                 <div class="d-flex justify-content-between mb-1">
@@ -75,7 +82,8 @@
                             </div>
                         </div>
                         <div>
-                            <span class="font-size-lg text-dark-75 primary font-weight-bolder">{{ $supplier->name }}</span>
+                            <span
+                                class="font-size-lg text-dark-75 primary font-weight-bolder">{{ $supplier->name }}</span>
                         </div>
                     </div>
                     <div class=" font-weight-bold text-dark-50 font-size-base">
@@ -93,7 +101,7 @@
         <div class="card card-custom gutter-b">
             <div class="card-body">
                 <div class="font-weight-bold text-muted  font-size-h4 d-flex justify-content-between mb-4">
-                    <span >Total Sales of Channels</span>
+                    <span>Total Sales of Channels</span>
                 </div>
                 @foreach ($customerCategories as $key => $customerCategory)
                 <div class="d-flex justify-content-between mb-1">
@@ -104,7 +112,8 @@
                             </div>
                         </div>
                         <div>
-                            <span class="font-size-lg text-dark-75 primary font-weight-bolder">{{  $customerCategory['name'] }}</span>
+                            <span
+                                class="font-size-lg text-dark-75 primary font-weight-bolder">{{  $customerCategory['name'] }}</span>
                         </div>
                     </div>
                     <div class=" font-weight-bold text-dark-50 font-size-base">
@@ -121,29 +130,31 @@
         <div class="card card-custom gutter-b">
             <div class="card-body">
                 <div class="font-weight-bold text-muted  font-size-h4 d-flex justify-content-between mb-4">
-                    <span >Total Sales of Areas</span>
+                    <span>Total Sales of Areas</span>
                 </div>
                 @foreach ($municipalities as $key => $municipality)
                 <div class="d-flex justify-content-between mb-1">
                     <div class="d-flex align-items-center mr-2">
-                        <div class="symbol symbol-30 mr-3 symbol-light-success">
+                        {{-- <div class="symbol symbol-30 mr-3 symbol-light-success">
                             <div class="symbol-label">
                                 {{ strToUpper(substr( $municipality['name'], 0, 3)) }}
-                            </div>
-                        </div>
-                        <div>
-                            <span class="font-size-lg text-dark-75 primary font-weight-bolder">{{  $municipality['name'] }}</span>
-                        </div>
                     </div>
-                    <div class=" font-weight-bold text-dark-50 font-size-base">
-                        @money($municipality['sales'] ?? 0, 'PHP')
-                    </div>
+                </div> --}}
+                <i class="fa fa-genderless text-primary icon-xl mr-2"></i>
+                <div>
+                    <span
+                        class="font-size-lg text-dark-75 primary font-weight-bolder">{{  $municipality['name'] }}</span>
                 </div>
-                @endforeach
+            </div>
+            <div class=" font-weight-bold text-dark-50 font-size-base">
+                @money($municipality['sales'] ?? 0, 'PHP')
             </div>
         </div>
+        @endforeach
     </div>
-    {{-- Areas--}}
+</div>
+</div>
+{{-- Areas--}}
 </div>
 
 @endsection
