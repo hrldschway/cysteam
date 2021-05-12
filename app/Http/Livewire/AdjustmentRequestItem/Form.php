@@ -17,6 +17,7 @@ class Form extends Component
     public $price;
     public $quantity;
     public $totalAmount;
+    public $cartItemQuantity;
 
     public function updatedSelectedItem($itemId)
     {
@@ -30,6 +31,16 @@ class Form extends Component
         }
 
         $adjustmentRequest = AdjustmentRequest::find($this->adjustmentRequestId);
+
+        if ($adjustmentRequest->document_type == DocumentType::CREDIT) {
+            $adjustment = Adjustment::find($this->adjustmentId);
+
+            if ($adjustment->transaction_type == 'App\Models\Cart') {
+                $cart = Cart::find($adjustment->transaction_id);
+                $this->cartItemQuantity = $cart->cartItems()->where('item_id', $itemId)->sum('quantity');
+            }
+        }
+
         if ($adjustmentRequest->document_type == DocumentType::DEBIT) {
             $adjustment = Adjustment::find($this->adjustmentId);
             $adjustmentRequests = $adjustment->adjustmentRequests()->where('document_type', DocumentType::CREDIT)->get();
