@@ -46,7 +46,8 @@ trait Cartable
             || $transactionType == CartPaymentType::CHEQUE) 
             ? CartPaymentType::CASH : $transactionType;
         $cart->cash = $cash;
-        $cart->change = $transactionType == CartPaymentType::CASH 
+        $cart->change = ($transactionType == CartPaymentType::CASH 
+            || $transactionType == CartPaymentType::CHEQUE) 
             ? $cash - $booking->sales_discount_price : null;
         $cart->total_item_discount = $booking->item_discount_amount;
         $cart->discount = $booking->sales_discount_amount;
