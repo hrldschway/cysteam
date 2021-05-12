@@ -51,9 +51,17 @@ class Checkout extends Component
 
     protected function rules()
     {
-        return [
-            'cash' => ['required', 'numeric', 'min:0', 'gte:' . $this->totalPriceWithSalesDiscount],
-        ];
+        if($this->transactionType == CartPaymentType::CHEQUE) {
+            return [
+                'cash' => ['required', 'numeric', 'min:0', 'gte:' . $this->totalPriceWithSalesDiscount],
+                'bank' => ['required'],
+                'cheque' => ['required', 'numeric'],
+            ];
+        } else {
+            return [
+                'cash' => ['required', 'numeric', 'min:0', 'gte:' . $this->totalPriceWithSalesDiscount],
+            ];
+        }
     }
 
     protected function prepareForValidation($attributes)
@@ -84,7 +92,9 @@ class Checkout extends Component
 
     public function checkout()
     {
-        $this->transactionType == CartPaymentType::CASH() && $this->validate();
+        ($this->transactionType == CartPaymentType::CASH() 
+            || $this->transactionType == CartPaymentType::CHEQUE())
+            && $this->validate();
 
         $booking = Booking::find($this->bookingId);
 
