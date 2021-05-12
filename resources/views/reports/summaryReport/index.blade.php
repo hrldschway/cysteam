@@ -4,9 +4,35 @@
 
 @section('content')
 <div class="row">
-    {{-- Salespersons --}}
-    <div class="col-xl-3">
+    {{-- Receipts --}}
+    <div class="col-xl-6">
         <div class="card card-custom bgi-no-repeat gutter-b" style="background-position: right top; background-size: 30% auto; background-image: url({{ asset('metronic/media/svg/shapes/abstract-1.svg')  }})">
+            <div class="card-body">
+                <span class="font-weight-bold text-muted  font-size-lg">Total Receipts </span>
+                <span class="card-title font-weight-bolder text-dark-75 font-size-h2 mb-0 mt-0 d-block">
+                    {{ $totalCartsCount }}
+                 </span>
+            </div>
+        </div>
+    </div>
+    {{-- Receipts --}}
+
+    {{-- Items --}}
+    <div class="col-xl-6">
+        <div class="card card-custom bgi-no-repeat gutter-b" style="background-position: right top; background-size: 30% auto; background-image: url({{ asset('metronic/media/svg/shapes/abstract-1.svg')  }})">
+            <div class="card-body">
+                <span class="font-weight-bold text-muted  font-size-lg">Total Sales of Items </span>
+                <span class="card-title font-weight-bolder text-dark-75 font-size-h2 mb-0 mt-0 d-block">
+                    @money($totalGrossProfit ?? 0, 'PHP')
+                </span>
+            </div>
+        </div>
+    </div>
+    {{-- Items --}}
+
+    {{-- Salespersons --}}
+    <div class="col-xl-6">
+        <div class="card card-custom gutter-b">
             <div class="card-body">
                 <span class="card-title font-weight-bolder text-dark-75 font-size-h3 mb-0 mt-0 d-block">Total Sales by Salespersons{{ $totalGrossProfit }}</span>
                 <span class="font-weight-bold text-muted  font-size-sm">
@@ -26,8 +52,8 @@
     </div>
     {{-- Salespersons --}}
     {{-- Principals --}}
-    <div class="col-xl-3">
-        <div class="card card-custom bgi-no-repeat gutter-b" style="background-position: right top; background-size: 30% auto; background-image: url({{ asset('metronic/media/svg/shapes/abstract-1.svg')  }})">
+    <div class="col-xl-6">
+        <div class="card card-custom gutter-b">
             <div class="card-body">
                 <span class="card-title font-weight-bolder text-dark-75 font-size-h3 mb-0 mt-0 d-block">Sales of Principals</span>
                 <span class="font-weight-bold text-muted  font-size-sm">
@@ -46,21 +72,10 @@
         </div>
     </div>
     {{-- Principals --}}
-    {{-- Items --}}
-    <div class="col-xl-3">
-        <div class="card card-custom bgi-no-repeat gutter-b" style="background-position: right top; background-size: 30% auto; background-image: url({{ asset('metronic/media/svg/shapes/abstract-1.svg')  }})">
-            <div class="card-body">
-                <span class="card-title font-weight-bolder text-dark-75 font-size-h3 mb-0 mt-0 d-block">Total Sales of Items </span>
-                <span class="font-weight-bold text-muted  font-size-sm">
-                    @money($totalGrossProfit ?? 0, 'PHP')
-                </span>
-            </div>
-        </div>
-    </div>
-    {{-- Items --}}
+
     {{-- Channels --}}
-    <div class="col-xl-3">
-        <div class="card card-custom bgi-no-repeat gutter-b" style="background-position: right top; background-size: 30% auto; background-image: url({{ asset('metronic/media/svg/shapes/abstract-1.svg')  }})">
+    <div class="col-xl-6">
+        <div class="card card-custom gutter-b">
             <div class="card-body">
                 <span class="card-title font-weight-bolder text-dark-75 font-size-h3 mb-0 mt-0 d-block">Total Sales of Channels</span>
                 <span class="font-weight-bold text-muted  font-size-sm">
@@ -86,8 +101,8 @@
     </div>
     {{-- Channels --}}
     {{-- Areas --}}
-    <div class="col-xl-3">
-        <div class="card card-custom bgi-no-repeat gutter-b" style="background-position: right top; background-size: 30% auto; background-image: url({{ asset('metronic/media/svg/shapes/abstract-1.svg')  }})">
+    <div class="col-xl-6">
+        <div class="card card-custom gutter-b">
             <div class="card-body">
                 <span class="card-title font-weight-bolder text-dark-75 font-size-h3 mb-0 mt-0 d-block">Total Sales of Areas </span>
                 <span class="font-weight-bold text-muted  font-size-sm">
@@ -112,18 +127,6 @@
         </div>
     </div>
     {{-- Areas--}}
-    {{-- Receipts --}}
-    <div class="col-xl-3">
-        <div class="card card-custom bgi-no-repeat gutter-b" style="background-position: right top; background-size: 30% auto; background-image: url({{ asset('metronic/media/svg/shapes/abstract-1.svg')  }})">
-            <div class="card-body">
-                <span class="card-title font-weight-bolder text-dark-75 font-size-h3 mb-0 mt-0 d-block">Total Receipts </span>
-                <span class="font-weight-bold text-muted  font-size-sm">
-                    {{ $totalCartsCount }}
-                </span>
-            </div>
-        </div>
-    </div>
-    {{-- Receipts --}}
 </div>
 
 @endsection
