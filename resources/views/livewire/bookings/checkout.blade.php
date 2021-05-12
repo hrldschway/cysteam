@@ -230,19 +230,48 @@
                                     <div class="form-group row">
                                         <label class="col-4 font-weight-bolder text-right">Transaction Type:</label>
                                         <div class="col-7 text-right">
-                                            <div class="justify-content-end radio-inline">
-                                                <label class="radio">
-                                                <input wire:model="transactionType" type="radio" name="transactionType"
-                                                    value="{{ App\Enums\CartPaymentType::CASH }}">
-                                                <span></span>{{ App\Enums\CartPaymentType::CASH }}</label>
-                                                <label class="radio">
-                                                <input wire:model="transactionType" type="radio" name="transactionType" 
-                                                    value="{{ App\Enums\CartPaymentType::CREDIT }}">
-                                                <span></span>{{ App\Enums\CartPaymentType::CREDIT }}</label>
+                                            <div class="justify-content-end">
+                                                @foreach($cartPaymentTypes as $cartPaymentType)
+                                                    <label class="radio mb-2">
+                                                    <input wire:model="transactionType" type="radio"   
+                                                        name="transactionType"
+                                                        value="{{ $cartPaymentType }}">
+                                                    <span></span>{{ $cartPaymentType }}</label>
+                                                @endforeach
                                             </div>
                                         </div>
                                     </div>
-                                    @if($transactionType == App\Enums\CartPaymentType::CASH)
+                                    @if($transactionType == App\Enums\CartPaymentType::CHEQUE)
+                                        <div class="form-group row">
+                                            <label class="font-weight-bolder col-4 mt-2 text-right">Bank:</label>
+                                            <div class="col-7">
+                                                <input wire:model.debounce.800ms="bank" 
+                                                    name="bank" type="text" class="form-control text-right
+                                                    @error('bank') is-invalid  @enderror" placeholder="Enter bank name.">
+                                                @error('bank')
+                                                    <span class="invalid-feedback d-block" role="alert">
+                                                        <strong>{{ $message }}</strong>
+                                                    </span>
+                                                @enderror
+                                            </div>
+                                        </div>
+                                        <div class="form-group row">
+                                            <label class="font-weight-bolder col-4 mt-2 text-right">Cheque No.:</label>
+                                            <div class="col-7">
+                                                <input wire:model.debounce.800ms="cheque" 
+                                                    name="cheque" type="text" class="form-control text-right
+                                                    @error('cheque') is-invalid  @enderror" 
+                                                    placeholder="Enter cheque no.">
+                                                @error('cheque')
+                                                    <span class="invalid-feedback d-block" role="alert">
+                                                        <strong>{{ $message }}</strong>
+                                                    </span>
+                                                @enderror
+                                            </div>
+                                        </div>
+                                    @endif
+                                    @if($transactionType == App\Enums\CartPaymentType::CASH 
+                                        || $transactionType == App\Enums\CartPaymentType::CHEQUE)
                                         <div class="form-group row">
                                             <label class="font-weight-bolder col-4 mt-2 text-right">Cash Amount:</label>
                                             <div class="col-7">

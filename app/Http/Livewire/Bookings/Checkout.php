@@ -36,6 +36,10 @@ class Checkout extends Component
     public $salesDiscountAmount;
 
     public $totalPriceWithSalesDiscount;
+
+    public $bank = null;
+
+    public $cheque = null;
     
     public $cash = null;
 
@@ -84,7 +88,7 @@ class Checkout extends Component
 
         $booking = Booking::find($this->bookingId);
 
-        $cart = $this->convertBookingToCart($booking, $this->transactionType, $this->cash);
+        $cart = $this->convertBookingToCart($booking, $this->transactionType, $this->cash, $this->bank, $this->cheque);
 
         $this->assignCartItemInventories($cart);
         
@@ -119,6 +123,8 @@ class Checkout extends Component
     {
         $booking = Booking::find($this->bookingId);
 
-        return view('livewire.bookings.checkout', compact('booking'));
+        $cartPaymentTypes = CartPaymentType::getValues();
+
+        return view('livewire.bookings.checkout', compact('booking', 'cartPaymentTypes'));
     }
 }
