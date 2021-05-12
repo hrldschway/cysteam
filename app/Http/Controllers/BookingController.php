@@ -3,6 +3,9 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\BookingRequest;
+use App\Http\Resources\CategoryResource;
+use App\Http\Resources\ItemResource;
+use App\Http\Resources\SupplierResource;
 use App\Models\Booking;
 use App\Models\BookingItem;
 use App\Models\Customer;
@@ -152,13 +155,13 @@ class BookingController extends Controller
                 ->orderBy('name')->simplePaginate(5);
         }
 
-        return response()->json(['results' => $suppliers->items(), 
+        return response()->json(['results' => SupplierResource::collection($suppliers), 
             'hasMorePages' => $suppliers->hasMorePages()]);
     }
 
-    public function categories(Request $request, Booking $booking, $supplierId = 0)
+    public function categories(Request $request, Booking $booking)
     {
-        $supplier = Supplier::find($supplierId);
+        $supplier = Supplier::find($request->selectedSupplier);
         
         if($booking->trucking) {
             $categoryIds = collect();
@@ -194,55 +197,78 @@ class BookingController extends Controller
             }
         }
 
-        return response()->json(['results' => $categories->items(), 
+        return response()->json(['results' => CategoryResource::collection($categories), 
             'hasMorePages' => $categories->hasMorePages()]);
     }
 
-    public function items(Request $request, Booking $booking, $supplierId = null, $categoryId = null)
+    public function items(Request $request, Booking $booking)
     {
         $bookingItems = $booking->bookingItems->pluck('item_id');
-        $supplier = Supplier::find($this->selectedSupplier);
-        $category = Category::find($this->selectedCategory);
+        $supplier = Supplier::find($request->selectedSupplier);
+        $category = Category::find($request->selectedCategory);
 
         if($booking->trucking) {
-            $itemIds = $booking->trucking->truckingItems->pluck('item_id')
+            $itemIds = $booking->trucking->truckingItems
+                ->pluck('item_id')
                 ->diff($bookingItems);
             if($supplier && !$category) {
-                $items = Item::whereIn('id', $itemIds)
+                $items = Item::select('id', 'name as text')
+                    ->whereIn('id', $itemIds)
                     ->whereHas('supplierItems', function($query) use($supplier) {
                         $query->where('supplier_id', $supplier->id);
-                    })->orderBy('name')->simplePaginate(5);
+                    })->orderBy('name')
+                    ->simplePaginate(5);
             } elseif($category && !$supplier) {
-                $items = Item::whereIn('id', $itemIds)
-                    ->where('category_id', $category->id)->simplePaginate(5);
+                $items = Item::select('id', 'name as text')
+                    ->whereIn('id', $itemIds)
+                    ->where('category_id', $category->id)
+                    ->simplePaginate(5);
             } elseif($category && $supplier) {
-                $items = Item::whereIn('id', $itemIds)
+                $items = Item::select('id', 'name as text')
+                    ->whereIn('id', $itemIds)
                     ->where('category_id', $category->id)
                     ->whereHas('supplierItems', function($query) 
                         use($supplier) { $query->where('supplier_id', 
-                        $supplier->id); })->orderBy('name')->simplePaginate(5);
+                        $supplier->id); })
+                    ->orderBy('name')
+                    ->simplePaginate(5);
             } else {
-                $items = Item::whereIn('id', $itemIds)->orderBy('name')->simplePaginate(5);
+                $items = Item::select('id', 'name as text')
+                    ->whereIn('id', $itemIds)
+                    ->orderBy('name')
+                    ->simplePaginate(5);
             }
         } else {
             if($supplier && !$category) {
-                $supplierItems = $supplier->supplierItems()->pluck('item_id');
-                $items = Item::whereIn('id', $supplierItems)->orderBy('name')->simplePaginate(5);
+                $supplierItems = $supplier->supplierItems()
+                    ->pluck('item_id');
+                $items = Item::select('id', 'name as text')
+                    ->whereIn('id', $supplierItems)
+                    ->orderBy('name')
+                    ->simplePaginate(5);
             } elseif($category && !$supplier) {
-                $items = $category->items()->orderBy('name')->simplePaginate(5);
-                if(!$items->contains('name', $this->selectedItem)) {
-                    $this->selectedItem = null;
-                }
+                $items = $category->items()
+                    ->select('id', 'name as text')
+                    ->orderBy('name')
+                    ->simplePaginate(5);
             } elseif($supplier && $category) {
-                $supplierItemIds = $supplier->supplierItems()->whereHas('item', function($query) 
-                    use($category) { $query->where('category_id', $category->id); })->pluck('item_id');
-                $items = Item::whereIn('id', $supplierItemIds)->orderBy('name')->simplePaginate(5);
+                $supplierItemIds = $supplier->supplierItems()
+                    ->whereHas('item', function($query) use($category) { 
+                        $query->where('category_id', $category->id); 
+                    })->pluck('item_id');
+                $items = Item::select('id', 'name as text')
+                    ->whereIn('id', $supplierItemIds)
+                    ->orderBy('name')->simplePaginate(5);
             } else {
-                $items = Item::whereNotIn('id', $bookingItems)->whereHas('inventories')->orderBy('name')->simplePaginate(5);
+                $items = Item::select('id', 'name as text')
+                    ->whereNotIn('id', $bookingItems)
+                    ->whereHas('inventories')
+                    ->orderBy('name')
+                    ->simplePaginate(5);
             }
         }
 
-        return response()->json(['results' => $items->items(), 
+        return response()->json(['results' => ItemResource::collection($items), 
             'hasMorePages' => $items->hasMorePages()]);
     }
 }
