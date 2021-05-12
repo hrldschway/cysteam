@@ -68,13 +68,15 @@
                                         <td>
                                             <div class="d-flex align-items-center">
                                                 <div class="ml-3">
-                                                    <span class="font-weight-bolder label label-sm label-light-danger label-inline p-2 min-w-45px text-nowrap mb-3">
-                                                        @if ($adjustmentRequest->is_done == 0)
+                                                    @if ($adjustmentRequest->is_done == 0)
+                                                        <span class="font-weight-bolder label label-sm label-light-danger label-inline p-2 min-w-45px text-nowrap mb-3">
                                                             In-progress
-                                                        @else
+                                                        </span>
+                                                    @else
+                                                        <span class="font-weight-bolder label label-sm label-light-success label-inline p-2 min-w-45px text-nowrap mb-3">
                                                             Completed
-                                                        @endif
-                                                    </span>
+                                                        </span>
+                                                    @endif
                                                     {{-- <span class="text-dark-75 line-height-sm d-block pb-2">
                                                     </span> --}}
                                                 </div>
