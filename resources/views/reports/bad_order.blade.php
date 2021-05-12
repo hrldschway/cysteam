@@ -65,6 +65,7 @@
                                 <th>ITEM</th>
                                 <th>QUANTITY</th>
                                 <th>AMOUNT</th>
+                                <th></th>
                             </tr>
                         </thead>
                         
