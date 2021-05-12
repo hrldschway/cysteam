@@ -969,6 +969,8 @@ Route::group(['middleware' => ['auth']], function () {
     Route::name('bookings.')->group(function () {
         Route::get('bookings', [BookingController::class, 'index'])->middleware('can:viewAny,' . Booking::class)->name('index');
         Route::get('bookings/create', [BookingController::class, 'create'])->name('create');
+        Route::get('bookings/customers', [BookingController::class, 'customers'])
+            ->name('customers');
         Route::get('bookings/edit/{booking}', [BookingController::class, 'edit'])->name('edit');
         Route::get('bookings/{booking}', [BookingController::class, 'show'])->name('show');
         Route::get('bookings/{booking}/booking-comparison', [BookingController::class, 'booking'])->name('booking');
@@ -976,12 +978,12 @@ Route::group(['middleware' => ['auth']], function () {
             ->name('bookingReport');
         Route::get('bookings/{booking}/checkout', [BookingController::class, 'checkout'])
             ->middleware('can:checkout,booking')->name('checkout');
-        Route::get('bookings/{booking}/suppliers', [BookingController::class, 'suppliers'])
-            ->name('suppliers');
         Route::get('bookings/{booking}/categories', [BookingController::class, 'categories'])
             ->name('categories');
         Route::get('bookings/{booking}/items', [BookingController::class, 'items'])
             ->name('items');
+        Route::get('bookings/{booking}/suppliers', [BookingController::class, 'suppliers'])
+            ->name('suppliers');
 
         Route::post('bookings', [BookingController::class, 'store'])->name('store');
 
