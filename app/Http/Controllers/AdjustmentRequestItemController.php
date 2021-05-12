@@ -2,15 +2,21 @@
 
 namespace App\Http\Controllers;
 
+use App\Enums\CartItemState;
 use App\Http\Requests\AdjustmentRequestItemRequest;
 use App\Models\Adjustment;
 use App\Models\AdjustmentRequest;
 use App\Models\AdjustmentRequestItem;
 use App\Models\Cart;
 use Illuminate\Http\Request;
+use App\Traits\ItemAdjustmentTrait;
+use App\Traits\ComputeSaleTrait;
+use App\Traits\GeneralInventorable;
 
 class AdjustmentRequestItemController extends Controller
 {
+    use ItemAdjustmentTrait, ComputeSaleTrait, GeneralInventorable;
+
     /**
      * Display a listing of the resource.
      *
@@ -28,7 +34,9 @@ class AdjustmentRequestItemController extends Controller
      */
     public function create(Adjustment $adjustment, AdjustmentRequest $adjustmentRequest)
     {
-        return view('adjustment_request_item.create', compact('adjustment', 'adjustmentRequest'));
+        $adjustmentStates = collect(['Refund', 'Bad Order']);
+
+        return view('adjustment_request_item.create', compact('adjustment', 'adjustmentRequest', 'adjustmentStates'));
     }
 
     /**
@@ -43,6 +51,17 @@ class AdjustmentRequestItemController extends Controller
 
         if ($request->item_type == 'CartItem') {
             $adjustmentRequestItem->item_type = 'App\Models\CartItem';
+
+            if ($request->adjustment_state) {
+                $cart = Cart::find($adjustment->transaction_id);
+                $cartItem = $cart->cartItems()->where('item_id', $request->item_id)->first();
+
+                $this->adjust($request, $cartItem->inventories, $cartItem);
+                
+                if ($request->is_returned) {
+                    $this->computeSales($request, $cart);
+                }
+            }
         }
         
         $adjustmentRequestItem->amount = round($request->price * $request->quantity, 2);
