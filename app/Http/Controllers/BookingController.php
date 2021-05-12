@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\BookingRequest;
 use App\Http\Resources\CategoryResource;
+use App\Http\Resources\CustomerResource;
 use App\Http\Resources\ItemResource;
 use App\Http\Resources\SupplierResource;
 use App\Models\Booking;
@@ -127,6 +128,23 @@ class BookingController extends Controller
     public function checkout(Booking $booking)
     {
         return view('booking.checkout', compact('booking'));
+    }
+
+    public function customers(Request $request)
+    {
+        $customers = Customer::select('id')
+            ->when(env('DISTRIBUTOR_POS'), function($query) use($request) {
+                $query->selectRaw("CONCAT(company, ' (', extension_name, ')') as text")
+                    ->where('extension_name', 'LIKE', '%' . $request->search . '%');
+            })->when(!env('DISTRIBUTOR_POS'), function($query) use($request) {
+                $query->selectRaw("CONCAT(company, ' (', personnel_name, ')') as text")
+                    ->where('personnel_name', 'LIKE', '%' . $request->search . '%');
+            })->orWhere('company', 'LIKE', '%' . $request->search . '%')
+            ->orderBy('company')
+            ->simplePaginate(5);
+
+        return response()->json(['results' => CustomerResource::collection($customers), 
+            'hasMorePages' => $customers->hasMorePages()]);
     }
 
     public function suppliers(Request $request, Booking $booking)
