@@ -40,6 +40,7 @@
                 @if($adjustmentRequest->document_type == 'Debit') border-0 @endif 
                 @error('quantity') is-invalid @enderror" name="quantity" placeholder="Quantity" 
                 @if ($adjustmentRequest->document_type == 'Debit') readonly @else required @endif>
+                <i class="text-muted text-sm">Remaining Quantity: {{ $cartItemQuantity }}</i>
         
             @error('quantity')
                 <span class="invalid-feedback" role="alert">
