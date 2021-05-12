@@ -111,4 +111,9 @@ class Booking extends Model
     {
         return $this->hasOne(Cart::class);
     }
+
+    public function trucking()
+    {
+        return $this->belongsTo(Trucking::class);
+    }
 }

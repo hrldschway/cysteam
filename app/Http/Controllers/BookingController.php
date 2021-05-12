@@ -3,9 +3,16 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\BookingRequest;
+use App\Http\Resources\CategoryResource;
+use App\Http\Resources\CustomerResource;
+use App\Http\Resources\ItemResource;
+use App\Http\Resources\SupplierResource;
 use App\Models\Booking;
 use App\Models\BookingItem;
 use App\Models\Customer;
+use App\Models\Category;
+use App\Models\Item;
+use App\Models\Supplier;
 use Illuminate\Http\Request;
 
 class BookingController extends Controller
@@ -121,5 +128,165 @@ class BookingController extends Controller
     public function checkout(Booking $booking)
     {
         return view('booking.checkout', compact('booking'));
+    }
+
+    public function customers(Request $request)
+    {
+        $customers = Customer::select('id')
+            ->when(env('DISTRIBUTOR_POS'), function($query) use($request) {
+                $query->selectRaw("CONCAT(company, ' (', extension_name, ')') as text")
+                    ->where('extension_name', 'LIKE', '%' . $request->search . '%');
+            })->when(!env('DISTRIBUTOR_POS'), function($query) use($request) {
+                $query->selectRaw("CONCAT(company, ' (', personnel_name, ')') as text")
+                    ->where('personnel_name', 'LIKE', '%' . $request->search . '%');
+            })->orWhere('company', 'LIKE', '%' . $request->search . '%')
+            ->orderBy('company')
+            ->simplePaginate(5);
+
+        return response()->json(['results' => CustomerResource::collection($customers), 
+            'hasMorePages' => $customers->hasMorePages()]);
+    }
+
+    public function suppliers(Request $request, Booking $booking)
+    {
+        $bookingItems = $booking->bookingItems->pluck('item_id');
+        
+        $suppliers = Supplier::select('id', 'name as text')
+            ->where('name', 'LIKE', '%' . $request->search . '%')
+            ->simplePaginate(5);
+
+        if($booking->trucking) {
+            $itemIds = $booking->trucking->truckingItems
+                ->pluck('item_id')->diff($bookingItems);
+            $items = Item::whereIn('id', $itemIds)->get();
+            $supplierIds = collect();
+            foreach($items as $item) {
+                $supplierItems = $item->supplierItems->pluck('supplier_id');
+                foreach($supplierItems as $supplierItem) {
+                    $supplierIds->push($supplierItem);
+                }
+            }
+
+            $suppliers = Supplier::select('id', 'name as text')
+                ->whereIn('id', $supplierIds->unique())
+                ->where('name', 'LIKE', '%' . $request->search . '%')
+                ->orderBy('name')->simplePaginate(5);
+        }
+
+        return response()->json(['results' => SupplierResource::collection($suppliers), 
+            'hasMorePages' => $suppliers->hasMorePages()]);
+    }
+
+    public function categories(Request $request, Booking $booking)
+    {
+        $supplier = Supplier::find($request->selectedSupplier);
+        
+        if($booking->trucking) {
+            $categoryIds = collect();
+            $truckingItems = $booking->trucking->truckingItems()->pluck('item_id');
+            if($supplier) {
+                foreach($supplier->supplierItems as $supplierItem) {
+                    if($truckingItems->contains($supplierItem->item_id)) {
+                        $categoryIds->push($supplierItem->item->category_id);
+                    }
+                }
+            } else {
+                foreach($truckingItems as $truckingItem) {
+                    $currentItem = Item::find($truckingItem);
+                    $categoryIds->push($currentItem->category_id);
+                }
+            }
+            $categories = Category::select('id', 'name as text')
+                ->whereIn('id', $categoryIds->unique())
+                ->where('name', 'LIKE', '%' . $request->search . '%')
+                ->orderBy('name')->simplePaginate(5);
+        } else {
+            if($supplier) {
+                $categoryIds = collect();
+                foreach($supplier->supplierItems as $supplierItem) {
+                    $categoryIds->push($supplierItem->item->category_id);
+                }
+                $categories = Category::select('id', 'name as text')
+                    ->whereIn('id', $categoryIds->unique())
+                    ->orderBy('name')->simplePaginate(5);
+            } else {
+                $categories = Category::select('id', 'name as text')
+                    ->orderBy('name')->simplePaginate(5);
+            }
+        }
+
+        return response()->json(['results' => CategoryResource::collection($categories), 
+            'hasMorePages' => $categories->hasMorePages()]);
+    }
+
+    public function items(Request $request, Booking $booking)
+    {
+        $bookingItems = $booking->bookingItems->pluck('item_id');
+        $supplier = Supplier::find($request->selectedSupplier);
+        $category = Category::find($request->selectedCategory);
+
+        if($booking->trucking) {
+            $itemIds = $booking->trucking->truckingItems
+                ->pluck('item_id')
+                ->diff($bookingItems);
+            if($supplier && !$category) {
+                $items = Item::select('id', 'name as text')
+                    ->whereIn('id', $itemIds)
+                    ->whereHas('supplierItems', function($query) use($supplier) {
+                        $query->where('supplier_id', $supplier->id);
+                    })->orderBy('name')
+                    ->simplePaginate(5);
+            } elseif($category && !$supplier) {
+                $items = Item::select('id', 'name as text')
+                    ->whereIn('id', $itemIds)
+                    ->where('category_id', $category->id)
+                    ->simplePaginate(5);
+            } elseif($category && $supplier) {
+                $items = Item::select('id', 'name as text')
+                    ->whereIn('id', $itemIds)
+                    ->where('category_id', $category->id)
+                    ->whereHas('supplierItems', function($query) 
+                        use($supplier) { $query->where('supplier_id', 
+                        $supplier->id); })
+                    ->orderBy('name')
+                    ->simplePaginate(5);
+            } else {
+                $items = Item::select('id', 'name as text')
+                    ->whereIn('id', $itemIds)
+                    ->orderBy('name')
+                    ->simplePaginate(5);
+            }
+        } else {
+            if($supplier && !$category) {
+                $supplierItems = $supplier->supplierItems()
+                    ->pluck('item_id');
+                $items = Item::select('id', 'name as text')
+                    ->whereIn('id', $supplierItems)
+                    ->orderBy('name')
+                    ->simplePaginate(5);
+            } elseif($category && !$supplier) {
+                $items = $category->items()
+                    ->select('id', 'name as text')
+                    ->orderBy('name')
+                    ->simplePaginate(5);
+            } elseif($supplier && $category) {
+                $supplierItemIds = $supplier->supplierItems()
+                    ->whereHas('item', function($query) use($category) { 
+                        $query->where('category_id', $category->id); 
+                    })->pluck('item_id');
+                $items = Item::select('id', 'name as text')
+                    ->whereIn('id', $supplierItemIds)
+                    ->orderBy('name')->simplePaginate(5);
+            } else {
+                $items = Item::select('id', 'name as text')
+                    ->whereNotIn('id', $bookingItems)
+                    ->whereHas('inventories')
+                    ->orderBy('name')
+                    ->simplePaginate(5);
+            }
+        }
+
+        return response()->json(['results' => ItemResource::collection($items), 
+            'hasMorePages' => $items->hasMorePages()]);
     }
 }

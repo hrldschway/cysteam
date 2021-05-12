@@ -81,4 +81,9 @@ class Trucking extends Model
     {
         return $this->belongsToMany(BatchDelivery::class)->withTimestamps();
     }
+
+    public function booking()
+    {
+        return $this->hasOne(Booking::class);
+    }
 }
