@@ -42,11 +42,6 @@ class Form extends Component
         return ($isDone === false) ? $trucking : null;
     }
 
-    protected function getCustomers()
-    {
-        return Customer::orderBy('company')->get();
-    }
-
     protected function rules()
     {
         return [
@@ -131,11 +126,9 @@ class Form extends Component
     public function render()
     {
         $booking = $this->getBooking();
-
-        $customers = $this->getCustomers();
         
         $trucking = $this->getTrucking();
 
-        return view('livewire.bookings.form', compact('booking', 'customers', 'trucking'));
+        return view('livewire.bookings.form', compact('booking', 'trucking'));
     }
 }
