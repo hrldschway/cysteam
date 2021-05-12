@@ -17,10 +17,8 @@ class ItemResource extends JsonResource
         return [
             "id" => $this->id,
             "name" => $this->name,
-            "generic_name" => $this->generic_name,
-            "effects" => $this->effects,
+            "text" => $this->text,
             "price" => $this->price,
-            "is_prescribed" => $this->is_prescribed,
         ];
     }
 }
