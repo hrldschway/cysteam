@@ -345,7 +345,6 @@
 
         function renderCategoriesSelect(supplierId = null)
         {
-            console.log('Selected supplier: ', supplierId);
             $('#category').select2({
                 placeholder: 'Select a category.',
                 width: "100%",
@@ -376,8 +375,6 @@
 
         function renderItemsSelect(supplierId = null, categoryId = null)
         {
-            console.log('Selected supplier: ', supplierId);
-            console.log('Selected category: ', categoryId);
             $('#item').select2({
                 placeholder: 'Select an item.',
                 width: "100%",
