@@ -267,7 +267,7 @@ class BookingController extends Controller
         } else {
             if($supplier && !$category) {
                 $supplierItems = $supplier->supplierItems()
-                    ->pluck('item_id');
+                    ->pluck('item_id')->diff($bookingItems);
                 $items = Item::select('id', 'name as text')
                     ->withCount('inventories')
                     ->having('inventories_count', '>', 0)
@@ -276,9 +276,10 @@ class BookingController extends Controller
                     ->simplePaginate(5);
             } elseif($category && !$supplier) {
                 $items = $category->items()
+                    ->select('id', 'name as text')
+                    ->whereNotIn('id', $bookingItems)
                     ->withCount('inventories')
                     ->having('inventories_count', '>', 0)
-                    ->select('id', 'name as text')
                     ->orderBy('name')
                     ->simplePaginate(5);
             } elseif($supplier && $category) {
@@ -289,6 +290,7 @@ class BookingController extends Controller
                 $items = Item::select('id', 'name as text')
                     ->withCount('inventories')
                     ->having('inventories_count', '>', 0)
+                    ->whereNotIn('id', $bookingItems)
                     ->whereIn('id', $supplierItemIds)
                     ->orderBy('name')
                     ->simplePaginate(5);
