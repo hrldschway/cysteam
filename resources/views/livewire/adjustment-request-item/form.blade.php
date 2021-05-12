@@ -1,5 +1,16 @@
 <div>
     <div class="form-group row">
+        <label class="col-md-4 col-form-label text-md-right">Document Type:</label>
+        <span class="col-md-6 col-form-label text-right">
+            @if ($adjustmentRequest->document_type == 'Credit')
+                Credit
+            @elseif ($adjustmentRequest->document_type == 'Debit')
+                Debit
+            @endif
+        </span>
+    </div>
+
+    <div class="form-group row">
         <label for="item_id" class="col-md-4 col-form-label text-md-right">Item:</label>
         <div class="col-md-6">
             <div wire:ignore>
@@ -25,7 +36,7 @@
         <label for="quantity" class="col-md-4 col-form-label text-md-right">Quantity:</label>
     
         <div class="col-md-6">
-            <input wire:model="quantity" id="quantity" type="text" class="form-control 
+            <input wire:model="quantity" id="quantity" type="text" class="form-control text-right
                 @if($adjustmentRequest->document_type == 'Debit') border-0 @endif 
                 @error('quantity') is-invalid @enderror" name="quantity" placeholder="Quantity" 
                 @if ($adjustmentRequest->document_type == 'Debit') readonly @else required @endif>
@@ -42,7 +53,7 @@
         <label for="price" class="col-md-4 col-form-label text-md-right">Price:</label>
     
         <div class="col-md-6">
-            <input wire:model="price" id="price" type="text" class="form-control @error('price') is-invalid @enderror" name="price" placeholder="Price" required >
+            <input wire:model="price" id="price" type="text" class="form-control text-right @error('price') is-invalid @enderror" name="price" placeholder="Price" required >
     
             @error('price')
                 <span class="invalid-feedback" role="alert">
@@ -56,7 +67,7 @@
         <label for="amount" class="col-md-4 col-form-label text-md-right">Total Amount:</label>
     
         <div class="col-md-6">
-            <input id="amount" type="text" class="form-control @error('amount') is-invalid @enderror" name="amount" placeholder="Amount" readonly @if ($adjustmentRequest->document_type == 'Debit') wire:model="totalAmount" @endif>
+            <input id="amount" type="text" class="form-control text-right @error('amount') is-invalid @enderror" name="amount" placeholder="Amount" readonly @if ($adjustmentRequest->document_type == 'Debit') wire:model="totalAmount" @endif>
     
             @error('amount')
                 <span class="invalid-feedback" role="alert">
