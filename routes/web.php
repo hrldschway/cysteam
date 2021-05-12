@@ -978,10 +978,10 @@ Route::group(['middleware' => ['auth']], function () {
             ->middleware('can:checkout,booking')->name('checkout');
         Route::get('bookings/{booking}/suppliers', [BookingController::class, 'suppliers'])
             ->name('suppliers');
-        Route::get('bookings/{booking}/suppliers/{supplier?}/categories', [BookingController::class, 'categories'])
+        Route::get('bookings/{booking}/categories', [BookingController::class, 'categories'])
             ->name('categories');
-        Route::get('bookings/{booking}/suppliers/{supplier?}/categories/{category?}items', 
-            [BookingController::class, 'items'])->name('items');
+        Route::get('bookings/{booking}/items', [BookingController::class, 'items'])
+            ->name('items');
 
         Route::post('bookings', [BookingController::class, 'store'])->name('store');
 
