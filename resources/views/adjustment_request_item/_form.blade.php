@@ -1,6 +1,17 @@
 <input type="hidden" name="adjustment_request_id" value="{{ $adjustmentRequest->id }}">
 <input type="hidden" name="item_type" value="CartItem">
 
+<div class="form-group row">
+    <label class="col-md-4 col-form-label text-md-right">Document Type:</label>
+    <span class="col-md-6 col-form-label">
+        @if ($adjustmentRequest->document_type == 'Credit')
+            Credit
+        @elseif ($adjustmentRequest->document_type == 'Debit')
+            Debit
+        @endif
+    </span>
+</div>
+
 @livewire('adjustment-request-item.form', ['adjustmentId' => $adjustment->id, 'adjustmentRequestId' => $adjustmentRequest->id], key($user->id))
 
 <div class="form-group row">
@@ -16,38 +27,6 @@
         @enderror
     </div>
 </div>
-
-@if ($adjustmentRequest->document_type == 'Credit')
-    <div class="form-group row">
-        <label for="adjustment_state" class="col-md-4 col-form-label text-md-right">Adjustment State:</label>
-        <div class="col-md-6 radio-inline">
-            @foreach ($adjustmentStates as $adjustmentState)
-                <label class="radio">
-                    <input type="radio" class="form-check-input" id="adjustment_state" name="adjustment_state" value="{{ $adjustmentState }}"/>
-                    <span></span>
-                    {{ $adjustmentState }}
-                </label>
-            @endforeach
-        </div>
-    </div>
-
-    <div class="form-group row">
-        <label for="isReturned" class="col-md-4 col-form-label text-md-right">Return to Inventory:</label>
-
-        <div class="col-md-6">
-            <label class="checkbox">
-                <input type="hidden" name="is_returned" value="0">
-                <input type="checkbox" id="is_returned" name="is_returned" value="1">
-                <span></span>
-            </label>
-            @error('is_returned')
-                <span class="invalid-feedback ml-4" role="alert">
-                    <strong>{{ $message }}</strong>
-                </span>
-            @enderror
-        </div>
-    </div>
-@endif
 
 @push('scripts')
     <script>
