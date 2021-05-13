@@ -144,29 +144,30 @@
                 <div class="font-weight-bold text-muted  font-size-h4 d-flex justify-content-between mb-4 border-bottom">
                     <span>Total Sales of Areas</span>
                 </div>
-                @foreach ($municipalities as $key => $municipality)
-                <div class="d-flex justify-content-between mb-1">
-                    <div class="d-flex align-items-center mr-2">
-                        {{-- <div class="symbol symbol-30 mr-3 symbol-light-success">
-                            <div class="symbol-label">
-                                {{ strToUpper(substr( $municipality['name'], 0, 3)) }}
-                    </div>
-                </div> --}}
-                <i class="fa fa-genderless text-primary icon-xl mr-2"></i>
-                <div>
-                    <span
-                        class="font-size-lg text-dark-75 primary font-weight-bolder">{{  $municipality['name'] }}</span>
-                </div>
-            </div>
-            <div class=" font-weight-bold text-dark-50 font-size-base">
-                @money($municipality['sales'] ?? 0, 'PHP')
+                <table class="table table-hover table-responsive-md border-bottom-0 table-separate table-head-custom table-checkable dataTable no-footer dtr-inline">
+                    <tbody>
+                        @foreach ($municipalities as $key => $municipality)
+                        <tr>
+                            <td class="text-left d-flex align-items-center p-1 border-bottom-0">
+                                <i class="fa fa-genderless text-primary icon-xl mr-2"></i>
+                                <div>
+                                    <span
+                                        class="font-size-lg text-dark-75 primary font-weight-bolder">{{  $municipality['name'] }}</span>
+                                </div>
+                            </td>
+                            <td class="text-right p-1 border-bottom-0">
+                                <div class=" font-weight-bold text-dark-50 font-size-base">
+                                    @money($municipality['sales'] ?? 0, 'PHP')
+                                </div>
+                            </td>
+                        </tr>
+                        @endforeach
+                    </tbody>
+                </table>
             </div>
         </div>
-        @endforeach
     </div>
-</div>
-</div>
-{{-- Areas--}}
+    {{-- Areas--}}
 </div>
 
 @endsection
