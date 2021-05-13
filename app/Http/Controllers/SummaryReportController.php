@@ -56,6 +56,7 @@ class SummaryReportController extends Controller
                 
                     $supplier['total_sales'] = $totalSales;
             }
+        
 
         //Receipt
         $carts = Cart::whereState(CartState::COMPLETED)->filterByDate($filter);
@@ -116,6 +117,6 @@ class SummaryReportController extends Controller
         $sorted = $areas->sortByDesc('sales');
         $municipalities = $sorted->values()->all();
 
-        return view('reports.summaryReport.index', compact('totalGrossProfit', 'users', 'suppliers', 'totalGrossProfitItems', 'totalCartsCount', 'customerCategories', 'municipalities'));
+        return view('reports.summaryReport.index', compact('filter', 'totalGrossProfit', 'users', 'suppliers', 'totalGrossProfitItems', 'totalCartsCount', 'customerCategories', 'municipalities'));
     }
 }
