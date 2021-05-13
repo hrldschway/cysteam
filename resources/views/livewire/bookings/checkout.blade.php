@@ -225,18 +225,18 @@
                     @if(!$booking->cart)
                         <div class="p-10">
                             <div class="row">
-                                <div class="col-md-6"></div>
-                                <div class="col-md-6">
+                                <div class="col-md-4"></div>
+                                <div class="col-md-8">
                                     <div class="form-group row">
                                         <label class="col-4 font-weight-bolder text-right">Transaction Type:</label>
                                         <div class="col-7 text-right">
-                                            <div class="justify-content-end">
+                                            <div class="d-flex justify-content-between">
                                                 @foreach($cartPaymentTypes as $cartPaymentType)
                                                     <label class="radio mb-2">
                                                     <input wire:model="transactionType" type="radio"   
                                                         name="transactionType"
                                                         value="{{ $cartPaymentType }}">
-                                                    <span></span>{{ $cartPaymentType }}</label>
+                                                    <span class="mr-2"></span>{{ $cartPaymentType }}</label>
                                                 @endforeach
                                             </div>
                                         </div>
