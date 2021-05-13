@@ -40,4 +40,9 @@ class AdjustmentRequestItem extends Model
                         $query->where('name', 'LIKE', '%' . $searchQuery . '%');
                     });
     }
+
+    public function generalInventory()
+    {
+        return $this->morphOne(GeneralInventory::class, 'source');
+    }
 }
