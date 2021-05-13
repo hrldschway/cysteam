@@ -25,19 +25,17 @@ trait ItemAdjustmentTrait {
     public function adjust(Request $request, $inventories, $cartItem)
     {
         Validator::make($request->all(), [
-            'adjustment_state' => ['bail', 'required', Rule::in(CartItemState::getValues())],
-            'quantity' => ['bail', 'required', 'numeric', 'min:1', 'lte:' . $cartItem->quantity],
+            'state' => ['bail', 'required', Rule::in(CartItemState::getValues())],
+            'adjust_quantity' => ['bail', 'required', 'numeric', 'min:1', 'lte:' . $cartItem->quantity],
         ])->validate();
 
-        $totalReturnItemQuantity = $request->quantity;
+        $totalReturnItemQuantity = $request->adjust_quantity;
         $refundAmount = 0;
         $badOrderAmount = 0;
 
         foreach($inventories as $index => $inventory) {
             if($inventory->pivot->quantity >= $totalReturnItemQuantity) {
-                if ($request->adjustment_state == 'Bad Order' && $request->is_returned == 1) {
-                    $inventory->quantity += $totalReturnItemQuantity;
-                } elseif ($request->adjustment_state == 'Refund' && $request->is_returned == 1) {
+                if ($request->state != 'Bad Order') {
                     $inventory->quantity += $totalReturnItemQuantity;
                 }
                 
@@ -50,12 +48,12 @@ trait ItemAdjustmentTrait {
                     $cartItem->save();
                     $cartItem->inventories()->updateExistingPivot($inventory->id, ['quantity' => $pivotQuantity]);
                     
-                    if($request->adjustment_state == 'Refund') {
+                    if($request->state == 'Refund') {
                         $refund = new Refund();
                         $refund->cart_item_id = $cartItem->id;
                         $refund->quantity = $totalReturnItemQuantity;
                         $refund->amount = $refundAmount;
-                        $refund->remarks = $request->description;
+                        $refund->remarks = $request->notes;
                         $refund->save();
 
                         $creditMemo = new CreditMemo();
@@ -65,12 +63,12 @@ trait ItemAdjustmentTrait {
                         $creditMemo->save();
                     }
 
-                    if($request->adjustment_state == 'Bad Order') {
+                    if($request->state == 'Bad Order') {
                         $badOrder = new BadOrder();
                         $badOrder->cart_item_id = $cartItem->id;
                         $badOrder->quantity = $totalReturnItemQuantity;
                         $badOrder->amount = $badOrderAmount;
-                        $badOrder->remarks = $request->description;
+                        $badOrder->remarks = $request->notes;
                         $badOrder->save();
 
                         $creditMemo = new CreditMemo();
@@ -84,12 +82,12 @@ trait ItemAdjustmentTrait {
                     $cartItem->save();
                     $cartItem->inventories()->detach($inventory->id);
 
-                    if($request->adjustment_state == 'Refund') {
+                    if($request->state == 'Refund') {
                         $refund = new Refund();
                         $refund->cart_item_id = $cartItem->id;
                         $refund->quantity = $inventory->pivot->quantity;
                         $refund->amount = $refundAmount;
-                        $refund->remarks = $request->description;
+                        $refund->remarks = $request->notes;
                         $refund->save();
 
                         $creditMemo = new CreditMemo();
@@ -99,12 +97,12 @@ trait ItemAdjustmentTrait {
                         $creditMemo->save();
                     }
 
-                    if($request->adjustment_state == 'Bad Order') {
+                    if($request->state == 'Bad Order') {
                         $badOrder = new BadOrder();
                         $badOrder->cart_item_id = $cartItem->id;
                         $badOrder->quantity = $totalReturnItemQuantity;
                         $badOrder->amount = $badOrderAmount;
-                        $badOrder->remarks = $request->description;
+                        $badOrder->remarks = $request->notes;
                         $badOrder->save();
 
                         $creditMemo = new CreditMemo();
@@ -123,16 +121,12 @@ trait ItemAdjustmentTrait {
             if($totalReturnItemQuantity > $inventory->pivot->quantity) {
                 $totalReturnItemQuantity -= $inventory->pivot->quantity;
                 if($index === 0) {
-                    if ($request->adjustment_state == 'Bad Order' && $request->is_returned == 1) {
-                        $inventory->quantity += $inventory->pivot->quantity;
-                    } elseif ($request->adjustment_state == 'Refund' && $request->is_returned == 1) {
+                    if ($request->state != 'Bad Order') {
                         $inventory->quantity += $inventory->pivot->quantity;
                     }
                     $cartItem->inventories()->detach($inventory->id);
                 } else {
-                    if ($request->adjustment_state == 'Bad Order' && $request->is_returned == 1) {
-                        $inventory->quantity += $totalReturnItemQuantity;
-                    } elseif ($request->adjustment_state == 'Refund' && $request->is_returned == 1) {
+                    if ($request->state != 'Bad Order') {
                         $inventory->quantity += $totalReturnItemQuantity;
                     }
                     $cartItem->inventories()->detach($inventory->id);
@@ -142,12 +136,12 @@ trait ItemAdjustmentTrait {
                 $refundAmount += (($totalReturnItemQuantity * $inventory->item->price) - $cartItem->discount);
                 $badOrderAmount += (($totalReturnItemQuantity * $inventory->item->price) - $cartItem->discount);
                     
-                if($request->adjustment_state == 'Refund') {
+                if($request->state == 'Refund') {
                     $refund = new Refund();
                     $refund->cart_item_id = $cartItem->id;
                     $refund->quantity = $cartItem->quantity;
                     $refund->amount = $refundAmount;
-                    $refund->remarks = $request->description;
+                    $refund->remarks = $request->notes;
                     $refund->save();
 
                     $creditMemo = new CreditMemo();
@@ -157,12 +151,12 @@ trait ItemAdjustmentTrait {
                     $creditMemo->save();
                 }
 
-                if($request->adjustment_state == 'Bad Order') {
+                if($request->state == 'Bad Order') {
                     $badOrder = new BadOrder();
                     $badOrder->cart_item_id = $cartItem->id;
                     $badOrder->quantity = $totalReturnItemQuantity;
                     $badOrder->amount = $badOrderAmount;
-                    $badOrder->remarks = $request->description;
+                    $badOrder->remarks = $request->notes;
                     $badOrder->save();
 
                     $creditMemo = new CreditMemo();
@@ -174,21 +168,19 @@ trait ItemAdjustmentTrait {
             }
         }
 
-        if ($request->adjustment_state == CartItemState::REFUND()) {
+        if($request->state == CartItemState::REFUND()) {
             foreach($cartItem->refunds()->whereDoesntHave('generalInventory')->get() as $refund) {
                 $this->generateGeneralInventory($refund);
             }
         } else {
-            if ($request->adjustment_state == 'Bad Order' && $request->is_returned == 1) {
-                $this->generateGeneralInventory($cartItem, GeneralInventoryType::DEBIT(), $request->quantity);
-            } elseif ($request->adjustment_state != 'Bad Order') {
-                $this->generateGeneralInventory($cartItem, GeneralInventoryType::DEBIT(), $request->quantity);
+            if($request->state != 'Bad Order') {
+                $this->generateGeneralInventory($cartItem, GeneralInventoryType::DEBIT(), $request->adjust_quantity);
             }
         }
 
-        if($request->description) {
+        if($request->notes) {
             $cartItem->comments()->create([
-                'comment' => $request->description,
+                'comment' => $request->notes,
                 'user_id' => $request->user()->id,
             ]);
         }
