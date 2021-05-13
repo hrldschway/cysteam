@@ -42,20 +42,20 @@ class SummaryReportController extends Controller
         
         //Supplier
         $suppliers = Supplier::all();
-
-            foreach ($suppliers as $supplier) {
-               $itemIds = $supplier->supplierItems->pluck('item_id');
-                            
-                if ($filter == "range") {
-                     $cartItems = CartItem::whereIn('item_id', $itemIds)->whereDate('created_at', '>=' , $request->start)                            ->whereDate('created_at', '<=' , $request->end)->get();
-                        }else{
-                            $cartItems = CartItem::whereIn('item_id', $itemIds)->whereDate('created_at', now())->get();
-                        }
+        $suppliersTotalSales = 0;
+        foreach ($suppliers as $supplier) {
+            $itemIds = $supplier->supplierItems->pluck('item_id');
                         
-                    $totalSales = $cartItems->sum('gross_profit');
-                
-                    $supplier['total_sales'] = $totalSales;
+            if ($filter == "range") {
+                $cartItems = CartItem::whereIn('item_id', $itemIds)->whereDate('created_at', '>=' , $request->start)                            ->whereDate('created_at', '<=' , $request->end)->get();
+            } else {
+                $cartItems = CartItem::whereIn('item_id', $itemIds)->whereDate('created_at', now())->get();
             }
+                    
+            $totalSales = $cartItems->sum('gross_profit');
+            $supplier['total_sales'] = $totalSales;
+            $suppliersTotalSales += $totalSales;
+        }
         
 
         //Receipt
@@ -71,15 +71,17 @@ class SummaryReportController extends Controller
             })->get()->groupBy('customer_category_id');
 
         $categories = collect();
+        $channelsTotalSales = 0;
 
         foreach($customerCategories as $customerCategoryId => $customerCategory) {
             $selectedCustomerCategory = CustomerCategory::where('id', $customerCategoryId)->first();
 
             $totalSales = 0;
-
+ 
             foreach($customerCategory as $customer) {
-                $totalSales += $customer->carts->sum('gross_profit');
+                $totalSales += $customer->carts->sum('gross_profit');            
             }
+            $channelsTotalSales += $totalSales;
 
             $categories->push([
                 'id' => $customerCategoryId,
@@ -98,6 +100,7 @@ class SummaryReportController extends Controller
             })->get()->groupBy('municipality_id');
 
         $areas = collect();
+        $areasTotalSales = 0;
 
         foreach($municipalities as $municipalityId => $municipality){
             $selectedMunicipality = Municipality::where('id', $municipalityId)->first();
@@ -108,15 +111,19 @@ class SummaryReportController extends Controller
                 $totalSales += $customer->carts->sum('gross_profit');
             }
 
+            $areasTotalSales += $totalSales;
+
             $areas->push([
                 'id' => $municipalityId,
-                'name' => object_get($selectedMunicipality, 'name'),
+                'name' => object_get($selectedMunicipality, 'name', 'None'),
                 'sales' => $totalSales,
             ]);
         }
         $sorted = $areas->sortByDesc('sales');
         $municipalities = $sorted->values()->all();
 
-        return view('reports.summaryReport.index', compact('filter', 'totalGrossProfit', 'users', 'suppliers', 'totalGrossProfitItems', 'totalCartsCount', 'customerCategories', 'municipalities'));
+        return view('reports.summaryReport.index', compact('filter', 
+            'totalGrossProfit', 'users', 'suppliers', 'suppliersTotalSales', 'totalGrossProfitItems', 
+            'totalCartsCount', 'customerCategories', 'channelsTotalSales', 'municipalities', 'areasTotalSales'));
     }
 }
