@@ -52,28 +52,35 @@
                     <span>Total Sales by Salespersons</span>
                     <span>@money($totalGrossProfit ?? 0, 'PHP')</span>
                 </div>
-                @foreach ($users as $user)
-                <div class="d-flex justify-content-between mb-1">
-                    <div class="d-flex align-items-center">
-                        @if((method_exists($user, 'thumbnails') && $user->thumbnails()->isNotEmpty()))
-                        <img src="{{ $user->thumbnails()->first()->thumbnail_url }}" class="img-thumbnail text-center"
-                            style="height: 30px">
-                        @else
-                        <div class="symbol symbol-30 symbol-light-success">
-                            <div class="symbol-label">
-                                {{ strToUpper(substr($user->name, 0, 3)) }}
-                            </div>
-                        </div>
-                        @endif
-                        <div class="ml-2">
-                            <span class="font-size-lg text-dark-75 primary font-weight-bolder">{{ $user->name }}</span>
-                        </div>
-                    </div>
-                    <div class=" font-weight-bold text-dark-50 font-size-base">
-                        @money($user->salesperson_gross_profit ?? 0, 'PHP')
-                    </div>
-                </div>
-                @endforeach
+                <table class="table table-hover table-responsive-md border-bottom-0 table-separate table-head-custom table-checkable dataTable no-footer dtr-inline">
+                    <tbody>
+                        @foreach ($users as $user)
+                        <tr>
+                            <td class="text-left d-flex align-items-center p-1 border-bottom-0">
+                                @if((method_exists($user, 'thumbnails') && $user->thumbnails()->isNotEmpty()))
+                                <img src="{{ $user->thumbnails()->first()->thumbnail_url }}" class="img-thumbnail text-center"
+                                    style="height: 30px">
+                                @else
+                                <div class="symbol symbol-30 symbol-light-success">
+                                    <div class="symbol-label">
+                                        {{ strToUpper(substr($user->name, 0, 3)) }}
+                                    </div>
+                                </div>
+                                @endif
+                                <div>
+                                    <span
+                                        class="font-size-lg text-dark-75 primary font-weight-bolder ml-3">{{ $user->name }}</span>
+                                </div>
+                            </td>
+                            <td class="text-right p-1 border-bottom-0">
+                                <div class=" font-weight-bold text-dark-50 font-size-base">
+                                    @money($user->salesperson_gross_profit ?? 0, 'PHP')
+                                </div>
+                            </td>
+                        </tr>
+                        @endforeach
+                    </tbody>
+                </table>
             </div>
         </div>
     </div>
@@ -84,25 +91,32 @@
             <div class="card-body">
                 <div class="font-weight-bold text-muted  font-size-h4 d-flex justify-content-between mb-4 border-bottom">
                     <span>Sales of Principals</span>
+                    <span>@money($suppliersTotalSales ?? 0 , 'PHP')</span>
                 </div>
-                @foreach ($suppliers as $supplier)
-                <div class="d-flex justify-content-between mb-1">
-                    <div class="d-flex align-items-center mr-2">
-                        <div class="symbol symbol-30 mr-3 symbol-light-success">
-                            <div class="symbol-label">
-                                {{ strToUpper(substr($supplier->name, 0, 3)) }}
-                            </div>
-                        </div>
-                        <div>
-                            <span
-                                class="font-size-lg text-dark-75 primary font-weight-bolder">{{ $supplier->name }}</span>
-                        </div>
-                    </div>
-                    <div class=" font-weight-bold text-dark-50 font-size-base">
-                        @money($supplier->total_sales ?? 0, 'PHP')
-                    </div>
-                </div>
-                @endforeach
+                <table class="table table-hover table-responsive-md border-bottom-0 table-separate table-head-custom table-checkable dataTable no-footer dtr-inline">
+                    <tbody>
+                        @foreach ($suppliers as $supplier)
+                        <tr>
+                            <td class="text-left d-flex align-items-center p-1 border-bottom-0">
+                                <div class="symbol symbol-30 mr-3 symbol-light-success">
+                                    <div class="symbol-label">
+                                        {{ strToUpper(substr($supplier->name, 0, 3)) }}
+                                    </div>
+                                </div>
+                                <div>
+                                    <span
+                                        class="font-size-lg text-dark-75 primary font-weight-bolder">{{ $supplier->name }}</span>
+                                </div>
+                            </td>
+                            <td class="text-right p-1 border-bottom-0">
+                                <div class=" font-weight-bold text-dark-50 font-size-base">
+                                    @money($supplier->total_sales ?? 0, 'PHP')
+                                </div>
+                            </td>
+                        </tr>
+                        @endforeach
+                    </tbody>
+                </table>
             </div>
         </div>
     </div>
@@ -114,25 +128,32 @@
             <div class="card-body">
                 <div class="font-weight-bold text-muted  font-size-h4 d-flex justify-content-between mb-4 border-bottom">
                     <span>Total Sales of Channels</span>
+                    <span>@money($channelsTotalSales ?? 0 , 'PHP')</span>
                 </div>
-                @foreach ($customerCategories as $key => $customerCategory)
-                <div class="d-flex justify-content-between mb-1">
-                    <div class="d-flex align-items-center mr-2">
-                        <div class="symbol symbol-30 mr-3 symbol-light-success">
-                            <div class="symbol-label">
-                                {{ strToUpper(substr( $customerCategory['name'], 0, 3)) }}
-                            </div>
-                        </div>
-                        <div>
-                            <span
-                                class="font-size-lg text-dark-75 primary font-weight-bolder">{{  $customerCategory['name'] }}</span>
-                        </div>
-                    </div>
-                    <div class=" font-weight-bold text-dark-50 font-size-base">
-                        @money($customerCategory['sales'] ?? 0, 'PHP')
-                    </div>
-                </div>
-                @endforeach
+                <table class="table table-hover table-responsive-md border-bottom-0 table-separate table-head-custom table-checkable dataTable no-footer dtr-inline">
+                    <tbody>
+                        @foreach ($customerCategories as $key => $customerCategory)
+                        <tr>
+                            <td class="text-left d-flex align-items-center p-1 border-bottom-0">
+                                <div class="symbol symbol-30 mr-3 symbol-light-success">
+                                    <div class="symbol-label">
+                                        {{ strToUpper(substr( $customerCategory['name'], 0, 3)) }}
+                                    </div>
+                                </div>
+                                <div>
+                                    <span
+                                        class="font-size-lg text-dark-75 primary font-weight-bolder">{{  $customerCategory['name'] }}</span>
+                                </div>
+                            </td>
+                            <td class="text-right p-1 border-bottom-0">
+                                <div class=" font-weight-bold text-dark-50 font-size-base">
+                                    @money($customerCategory['sales'] ?? 0, 'PHP')
+                                </div>
+                            </td>
+                        </tr>
+                        @endforeach
+                    </tbody>
+                </table>
             </div>
         </div>
     </div>
@@ -143,6 +164,7 @@
             <div class="card-body">
                 <div class="font-weight-bold text-muted  font-size-h4 d-flex justify-content-between mb-4 border-bottom">
                     <span>Total Sales of Areas</span>
+                    <span>@money($areasTotalSales ?? 0 , 'PHP')</span>
                 </div>
                 <table class="table table-hover table-responsive-md border-bottom-0 table-separate table-head-custom table-checkable dataTable no-footer dtr-inline">
                     <tbody>
