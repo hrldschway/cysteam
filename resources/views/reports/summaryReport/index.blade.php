@@ -3,6 +3,18 @@
 @section('title', 'Sales By Item')
 
 @section('content')
+<div class="subheader py-2 py-lg-6  subheader-solid " id="kt_subheader">
+    <div class=" container-fluid  d-flex align-items-center justify-content-between flex-wrap flex-sm-nowrap">
+        <!--begin::Info-->
+        <div class="d-flex align-items-center flex-wrap mr-2">
+
+        </div>
+        <!--end::Info-->
+
+        <x-date-filter :filter="$filter"/>
+
+    </div>
+</div>
 <div class="row">
     {{-- Receipts --}}
     <div class="col-xl-6">
@@ -36,7 +48,7 @@
     <div class="col-xl-6">
         <div class="card card-custom gutter-b">
             <div class="card-body">
-                <div class="font-weight-bold text-muted  font-size-h4 d-flex justify-content-between mb-4">
+                <div class="font-weight-bold text-muted  font-size-h4 d-flex justify-content-between mb-4 border-bottom">
                     <span>Total Sales by Salespersons</span>
                     <span>@money($totalGrossProfit ?? 0, 'PHP')</span>
                 </div>
@@ -70,7 +82,7 @@
     <div class="col-xl-6">
         <div class="card card-custom gutter-b">
             <div class="card-body">
-                <div class="font-weight-bold text-muted  font-size-h4 d-flex justify-content-between mb-4">
+                <div class="font-weight-bold text-muted  font-size-h4 d-flex justify-content-between mb-4 border-bottom">
                     <span>Sales of Principals</span>
                 </div>
                 @foreach ($suppliers as $supplier)
@@ -100,7 +112,7 @@
     <div class="col-xl-6">
         <div class="card card-custom gutter-b">
             <div class="card-body">
-                <div class="font-weight-bold text-muted  font-size-h4 d-flex justify-content-between mb-4">
+                <div class="font-weight-bold text-muted  font-size-h4 d-flex justify-content-between mb-4 border-bottom">
                     <span>Total Sales of Channels</span>
                 </div>
                 @foreach ($customerCategories as $key => $customerCategory)
@@ -129,7 +141,7 @@
     <div class="col-xl-6">
         <div class="card card-custom gutter-b">
             <div class="card-body">
-                <div class="font-weight-bold text-muted  font-size-h4 d-flex justify-content-between mb-4">
+                <div class="font-weight-bold text-muted  font-size-h4 d-flex justify-content-between mb-4 border-bottom">
                     <span>Total Sales of Areas</span>
                 </div>
                 @foreach ($municipalities as $key => $municipality)
