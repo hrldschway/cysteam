@@ -127,6 +127,12 @@
 @push('scripts')
     <script>
         $(document).ready(function() {
+            $('#adjustment_state').select2({
+                placeholder: 'Select adjustment state.',
+                width: '100%',
+                dropdownAutoWidth: true,
+                allowClear: true,
+            });
             $('#item_id').select2({
                 placeholder: 'Select an item.',
                 width: '100%',
@@ -135,22 +141,12 @@
             });
         });
 
-        $('#item_id').on('change', function (e) {
-            @this.set('selectedItem', e.target.value);
-        });
-    </script>
-    <script>
-        $(document).ready(function() {
-            $('#adjustment_state').select2({
-                placeholder: 'Select adjustment state.',
-                width: '100%',
-                dropdownAutoWidth: true,
-                allowClear: true,
-            });
-        });
-
         $('#adjustment_state').on('change', function (e) {
             @this.set('selectedAdjustmentState', e.target.value);
+        });
+
+        $('#item_id').on('change', function (e) {
+            @this.set('selectedItem', e.target.value);
         });
     </script>
 @endpush
