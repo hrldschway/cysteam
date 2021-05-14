@@ -37,7 +37,7 @@
             <div class="card-body">
                 <span class="font-weight-bold text-muted  font-size-h4">Total Sales of Items </span>
                 <span class="card-title font-weight-bolder text-dark-75 font-size-h2 mb-0 mt-0 d-block">
-                    @money($totalGrossProfit ?? 0, 'PHP')
+                    @money($totalGrossProfitItems ?? 0, 'PHP')
                 </span>
             </div>
         </div>
