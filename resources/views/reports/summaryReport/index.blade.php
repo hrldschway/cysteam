@@ -55,8 +55,8 @@
                 <table class="table table-hover table-responsive-md border-bottom-0 table-separate table-head-custom table-checkable dataTable no-footer dtr-inline">
                     <tbody>
                         @foreach ($users as $user)
-                        <tr>
-                            <td class="text-left d-flex align-items-center p-1 border-bottom-0">
+                        <tr class="d-flex align-items-center justify-content-between">
+                            <td class="d-flex align-items-center p-1 border-bottom-0">
                                 @if((method_exists($user, 'thumbnails') && $user->thumbnails()->isNotEmpty()))
                                 <img src="{{ $user->thumbnails()->first()->thumbnail_url }}" class="img-thumbnail text-center"
                                     style="height: 30px">
@@ -72,7 +72,7 @@
                                         class="font-size-lg text-dark-75 primary font-weight-bolder ml-3">{{ $user->name }}</span>
                                 </div>
                             </td>
-                            <td class="text-right p-1 border-bottom-0">
+                            <td class="p-1 border-bottom-0">
                                 <div class=" font-weight-bold text-dark-50 font-size-base">
                                     @money($user->salesperson_gross_profit ?? 0, 'PHP')
                                 </div>
@@ -96,8 +96,8 @@
                 <table class="table table-hover table-responsive-md border-bottom-0 table-separate table-head-custom table-checkable dataTable no-footer dtr-inline">
                     <tbody>
                         @foreach ($suppliers as $supplier)
-                        <tr>
-                            <td class="text-left d-flex align-items-center p-1 border-bottom-0">
+                        <tr class="d-flex align-items-center justify-content-between">
+                            <td class="d-flex align-items-center p-1 border-bottom-0">
                                 <div class="symbol symbol-30 mr-3 symbol-light-success">
                                     <div class="symbol-label">
                                         {{ strToUpper(substr($supplier->name, 0, 3)) }}
@@ -108,7 +108,7 @@
                                         class="font-size-lg text-dark-75 primary font-weight-bolder">{{ $supplier->name }}</span>
                                 </div>
                             </td>
-                            <td class="text-right p-1 border-bottom-0">
+                            <td class="p-1 border-bottom-0">
                                 <div class=" font-weight-bold text-dark-50 font-size-base">
                                     @money($supplier->total_sales ?? 0, 'PHP')
                                 </div>
@@ -133,8 +133,8 @@
                 <table class="table table-hover table-responsive-md border-bottom-0 table-separate table-head-custom table-checkable dataTable no-footer dtr-inline">
                     <tbody>
                         @foreach ($customerCategories as $key => $customerCategory)
-                        <tr>
-                            <td class="text-left d-flex align-items-center p-1 border-bottom-0">
+                        <tr class="d-flex align-items-center justify-content-between">
+                            <td class="d-flex align-items-center p-1 border-bottom-0">
                                 <div class="symbol symbol-30 mr-3 symbol-light-success">
                                     <div class="symbol-label">
                                         {{ strToUpper(substr( $customerCategory['name'], 0, 3)) }}
@@ -145,7 +145,7 @@
                                         class="font-size-lg text-dark-75 primary font-weight-bolder">{{  $customerCategory['name'] }}</span>
                                 </div>
                             </td>
-                            <td class="text-right p-1 border-bottom-0">
+                            <td class="p-1 border-bottom-0">
                                 <div class=" font-weight-bold text-dark-50 font-size-base">
                                     @money($customerCategory['sales'] ?? 0, 'PHP')
                                 </div>
@@ -169,15 +169,15 @@
                 <table class="table table-hover table-responsive-md border-bottom-0 table-separate table-head-custom table-checkable dataTable no-footer dtr-inline">
                     <tbody>
                         @foreach ($municipalities as $key => $municipality)
-                        <tr>
-                            <td class="text-left d-flex align-items-center p-1 border-bottom-0">
+                        <tr class="d-flex align-items-center justify-content-between">
+                            <td class="d-flex align-items-center p-1 border-bottom-0">
                                 <i class="fa fa-genderless text-primary icon-xl mr-2"></i>
                                 <div>
                                     <span
                                         class="font-size-lg text-dark-75 primary font-weight-bolder">{{  $municipality['name'] }}</span>
                                 </div>
                             </td>
-                            <td class="text-right p-1 border-bottom-0">
+                            <td class="p-1 border-bottom-0">
                                 <div class=" font-weight-bold text-dark-50 font-size-base">
                                     @money($municipality['sales'] ?? 0, 'PHP')
                                 </div>
