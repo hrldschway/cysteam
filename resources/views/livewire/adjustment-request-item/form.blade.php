@@ -22,22 +22,24 @@
             </div>
         </div>
 
-        <div class="form-group row">
-            <label for="isReturned" class="col-md-4 col-form-label text-md-right">Return to Inventory:</label>
+        @if ($enableReturn == 1)
+            <div class="form-group row">
+                <label for="isReturned" class="col-md-4 col-form-label text-md-right">Return to Inventory:</label>
 
-            <div class="col-md-6 checkbox-inline">
-                <label class="checkbox">
-                    <input type="hidden" name="is_returned" value="0">
-                    <input type="checkbox" id="is_returned" name="is_returned" value="1">
-                    <span></span>
-                </label>
-                @error('is_returned')
-                    <span class="invalid-feedback ml-4" role="alert">
-                        <strong>{{ $message }}</strong>
-                    </span>
-                @enderror
+                <div class="col-md-6 checkbox-inline">
+                    <label class="checkbox">
+                        <input type="hidden" name="is_returned" value="0">
+                        <input type="checkbox" id="is_returned" name="is_returned" value="1">
+                        <span></span>
+                    </label>
+                    @error('is_returned')
+                        <span class="invalid-feedback ml-4" role="alert">
+                            <strong>{{ $message }}</strong>
+                        </span>
+                    @enderror
+                </div>
             </div>
-        </div>
+        @endif
     @endif
 
 
@@ -106,9 +108,8 @@
     
         <div class="col-md-6">
             <input id="amount" type="text" class="form-control text-right @error('amount') is-invalid @enderror" name="amount" placeholder="Amount" readonly 
-            @if ($adjustmentRequest->document_type == 'Debit' && $price == $vatablePrice) 
+            @if ($adjustmentRequest->document_type == 'Debit' && $price == $vatablePrice || $itemId == null) 
                 wire:model="totalAmount" 
-            {{-- @endif --}}
             @elseif ($adjustmentRequest->document_type == 'Credit' && $quantity == null)
                 wire:model="totalAmount"
             @endif
