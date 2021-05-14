@@ -22,20 +22,17 @@ class Form extends Component
     public $selectedAdjustmentState;
     public $isDisabled = 0;
     public $itemId;
-    public $enableReturn = 0;
 
     public function updatedSelectedAdjustmentState($value)
     {
         if ($value != null) {
             $this->isDisabled = 1;
-            $this->enableReturn = 1;
 
             if ($this->itemId != null) {
                 $this->price = $this->vatablePrice;
             }
         } else {
             $this->isDisabled = 0;
-            $this->enableReturn = 0;
         }
     }
 

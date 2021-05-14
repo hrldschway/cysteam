@@ -22,24 +22,22 @@
             </div>
         </div>
 
-        @if ($enableReturn == 1)
-            <div class="form-group row">
-                <label for="isReturned" class="col-md-4 col-form-label text-md-right">Return to Inventory:</label>
+        <div class="form-group row">
+            <label for="isReturned" class="col-md-4 col-form-label text-md-right">Return to Inventory:</label>
 
-                <div class="col-md-6 checkbox-inline">
-                    <label class="checkbox">
-                        <input type="hidden" name="is_returned" value="0">
-                        <input type="checkbox" id="is_returned" name="is_returned" value="1">
-                        <span></span>
-                    </label>
-                    @error('is_returned')
-                        <span class="invalid-feedback ml-4" role="alert">
-                            <strong>{{ $message }}</strong>
-                        </span>
-                    @enderror
-                </div>
+            <div class="col-md-6 checkbox-inline">
+                <label class="checkbox">
+                    <input type="hidden" name="is_returned" value="0">
+                    <input type="checkbox" id="is_returned" name="is_returned" value="1">
+                    <span></span>
+                </label>
+                @error('is_returned')
+                    <span class="invalid-feedback ml-4" role="alert">
+                        <strong>{{ $message }}</strong>
+                    </span>
+                @enderror
             </div>
-        @endif
+        </div>
     @endif
 
 
