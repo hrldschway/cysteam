@@ -3,13 +3,18 @@
 namespace App\Http\Controllers;
 
 use App\Enums\DocumentType;
+use App\Enums\GeneralInventoryType;
 use App\Http\Requests\AdjustmentRequestRequest;
 use App\Models\Adjustment;
 use App\Models\AdjustmentRequest;
+use App\Models\Inventory;
 use Illuminate\Http\Request;
+use App\Traits\GeneralInventorable;
 
 class AdjustmentRequestController extends Controller
 {
+    use GeneralInventorable;
+
     /**
      * Show the form for creating a new resource.
      *
@@ -69,6 +74,19 @@ class AdjustmentRequestController extends Controller
     {
         $adjustmentRequest->is_done = 1;
         $adjustmentRequest->save();
+
+        if ($adjustmentRequest->document_type == DocumentType::CREDIT) {
+            foreach ($adjustmentRequest->adjustmentRequestItems as $adjustmentRequestItem) {
+                if ($adjustmentRequestItem->is_returned == 1) {
+                    $inventory = Inventory::where('item_id', $adjustmentRequestItem->item->id)->latest()->first();
+                    $newInventory = new Inventory($inventory->getOriginal());
+                    $newInventory->quantity = $adjustmentRequestItem->quantity;
+                    $newInventory->save();
+        
+                    $this->generateGeneralInventory($adjustmentRequestItem, GeneralInventoryType::DEBIT, $adjustmentRequestItem->quantity);
+                }
+            }
+        }
 
         return redirect()->route('adjustments.show', $adjustment->id)->withStatus('Adjustment request was finalized!');
     }
