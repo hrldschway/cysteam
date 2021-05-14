@@ -100,14 +100,16 @@
                                             {{-- <a href="{{ route('adjustmentRequestItems.show', [$adjustment->id, $adjustmentRequest->id, $adjustmentRequestItem->id]) }}" class="btn btn-sm btn-clean btn-icon" title="Adjust$adjustment->idment Request Item Details">
                                                 <i class="la la-eye"></i>
                                             </a> --}}
-                                            <form class="d-inline" action="{{ route('adjustmentRequestItems.destroy', [$adjustment->id, $adjustmentRequest->id, $adjustmentRequestItem->id]) }}" method="post">
-                                                @csrf
-                                                @method('DELETE')
-                                                <button class="btn btn-sm btn-clean btn-icon"
-                                                    type="submit">
-                                                    <i class="la la-trash"></i>
-                                                </button>
-                                            </form>
+                                            @if ($adjustmentRequest->is_done != 1)
+                                                <form class="d-inline" action="{{ route('adjustmentRequestItems.destroy', [$adjustment->id, $adjustmentRequest->id, $adjustmentRequestItem->id]) }}" method="post">
+                                                    @csrf
+                                                    @method('DELETE')
+                                                    <button class="btn btn-sm btn-clean btn-icon"
+                                                        type="submit">
+                                                        <i class="la la-trash"></i>
+                                                    </button>
+                                                </form>
+                                            @endif
                                         </td>
                                     </tr>
                                 @endforeach
