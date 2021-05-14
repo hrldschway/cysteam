@@ -51,4 +51,9 @@ class InventoryCountDiscrepancy extends Model
             });
         });
     }
+    
+    public function inventoryExpense()
+    {
+        return $this->hasOne(InventoryExpense::class);
+    }
 }
