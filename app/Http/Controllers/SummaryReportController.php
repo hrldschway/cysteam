@@ -20,7 +20,7 @@ class SummaryReportController extends Controller
 
         //Items
         $totalCartItems = CartItem::whereHas('item')->filterByDate($filter)->get();
-
+        
         $totalGrossProfitItems = $totalCartItems->sum('gross_profit');
 
         //Salesperson
