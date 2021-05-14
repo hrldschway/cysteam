@@ -21,54 +21,70 @@ class Form extends Component
     public $vatablePrice;
     public $selectedAdjustmentState;
     public $isDisabled = 0;
+    public $itemId;
+    public $enableReturn = 0;
 
     public function updatedSelectedAdjustmentState($value)
     {
-        $this->isDisabled = 1;
+        if ($value != null) {
+            $this->isDisabled = 1;
+            $this->enableReturn = 1;
+
+            if ($this->itemId != null) {
+                $this->price = $this->vatablePrice;
+            }
+        } else {
+            $this->isDisabled = 0;
+            $this->enableReturn = 0;
+        }
     }
 
     public function updatedSelectedItem($itemId)
     {
-        if (!is_null($itemId)) {
+        $this->itemId = $itemId;
+        
+        if ($itemId != null) {
             $item = Item::find($itemId);
-            if (!is_null($item)) {
-                $this->price = $item->vatable_price;
+            
+            $this->price = $item->vatable_price;
+
+            $this->vatablePrice = $item->vatable_price;
+
+            $adjustmentRequest = AdjustmentRequest::find($this->adjustmentRequestId);
+
+            $adjustment = Adjustment::find($this->adjustmentId);
+            $adjustmentRequests = $adjustment->adjustmentRequests()->where('document_type', DocumentType::CREDIT)->get();
+
+            $itemQuantity = 0;
+            foreach ($adjustmentRequests as $request) {
+                $adjustmentRequestItems = $request->adjustmentRequestItems()->where('item_id', $itemId)->get();
+                foreach ($adjustmentRequestItems as $adjustmentRequestItem) {
+                    $itemQuantity += $adjustmentRequestItem->quantity;
+                }
+            }
+
+            if ($adjustmentRequest->document_type == DocumentType::CREDIT) {
+                if ($adjustment->transaction_type == 'App\Models\Cart') {
+                    $cart = Cart::find($adjustment->transaction_id);
+                    $quantity = $cart->cartItems()->where('item_id', $itemId)->sum('quantity');
+                    $this->cartItemQuantity = abs($quantity - $itemQuantity);
+                }
                 $this->quantity = null;
                 $this->totalAmount = null;
-                $this->vatablePrice = $item->vatable_price;
-            } else {
-                $this->price = 0;
             }
-        }
 
-        $adjustmentRequest = AdjustmentRequest::find($this->adjustmentRequestId);
-
-        $adjustment = Adjustment::find($this->adjustmentId);
-        $adjustmentRequests = $adjustment->adjustmentRequests()->where('document_type', DocumentType::CREDIT)->get();
-
-        $itemQuantity = 0;
-        foreach ($adjustmentRequests as $request) {
-            $adjustmentRequestItems = $request->adjustmentRequestItems()->where('item_id', $itemId)->get();
-            foreach ($adjustmentRequestItems as $adjustmentRequestItem) {
-                $itemQuantity += $adjustmentRequestItem->quantity;
+            if ($adjustmentRequest->document_type == DocumentType::DEBIT) {
+                if ($adjustment->transaction_type == 'App\Models\Cart') {
+                    $cart = Cart::find($adjustment->transaction_id);
+                    $cartItemQuantity = $cart->cartItems()->where('item_id', $itemId)->sum('quantity');
+                }
+                $this->quantity = abs($cartItemQuantity - $itemQuantity);
+                $this->totalAmount = round($this->quantity * $this->price, 2);
             }
-        }
-
-        if ($adjustmentRequest->document_type == DocumentType::CREDIT) {
-            if ($adjustment->transaction_type == 'App\Models\Cart') {
-                $cart = Cart::find($adjustment->transaction_id);
-                $quantity = $cart->cartItems()->where('item_id', $itemId)->sum('quantity');
-                $this->cartItemQuantity = abs($quantity - $itemQuantity);
-            }
-        }
-
-        if ($adjustmentRequest->document_type == DocumentType::DEBIT) {
-            if ($adjustment->transaction_type == 'App\Models\Cart') {
-                $cart = Cart::find($adjustment->transaction_id);
-                $cartItemQuantity = $cart->cartItems()->where('item_id', $itemId)->sum('quantity');
-            }
-            $this->quantity = abs($cartItemQuantity - $itemQuantity);
-            $this->totalAmount = round($this->quantity * $this->price, 2);
+        } else {
+            $this->quantity = null;
+            $this->price = null;
+            $this->totalAmount = null;
         }
     }
 
