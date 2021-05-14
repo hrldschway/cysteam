@@ -142,4 +142,9 @@ class Inventory extends Model
     {
         return $this->morphOne(History::class, 'source');
     }
+
+    public function inventoryExpense()
+    {
+        return $this->hasOne(InventoryExpense::class);
+    }
 }
