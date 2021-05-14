@@ -77,8 +77,6 @@
                                                             Completed
                                                         </span>
                                                     @endif
-                                                    {{-- <span class="text-dark-75 line-height-sm d-block pb-2">
-                                                    </span> --}}
                                                 </div>
                                             </div>
                                         </td>
