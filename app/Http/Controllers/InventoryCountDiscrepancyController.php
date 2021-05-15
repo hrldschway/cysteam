@@ -31,12 +31,15 @@ class InventoryCountDiscrepancyController extends Controller
 
     public function items(Request $request)
     {
+        $itemsWithCurrentDateInventoryCountDiscrepancy = Item::select('id')
+            ->whereHas('inventoryCountDiscrepancies', function($query) { 
+                $query->whereDate('date', '=', Carbon::today());
+            })->pluck('id');
+
         $items = Item::select('id', 'name as text')
             ->where('name', 'LIKE', '%' . $request->search . '%')
-            ->whereDoesntHave('inventoryCountDiscrepancies')
-            ->orWhereHas('inventoryCountDiscrepancies', function($query) { 
-                $query->whereDate('created_at', '!=', Carbon::today()); 
-            })->orderBy('name')
+            ->whereNotIn('id', $itemsWithCurrentDateInventoryCountDiscrepancy)
+            ->orderBy('name')
             ->simplePaginate(5);
         
         return response()->json(['results' => ItemResource::collection($items), 
