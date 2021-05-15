@@ -21,7 +21,7 @@
                         <label for="item" class="col-md-4 col-form-label text-md-right">Item:</label>
                         <div class="col-md-6">
                             <div wire:ignore>
-                                <select wire:model="selectedItem" name="selectedItem" id="item"
+                                <select wire:click="checkDate()" wire:model="selectedItem" name="selectedItem" id="item"
                                     class="form-control @error('selectedItem') is-invalid @enderror"></select>
                             </div>
                             
@@ -33,6 +33,50 @@
                         </div>
                     </div>
                     {{-- Item --}}
+
+                    {{-- Date --}}
+                    <div class="form-group row">
+                        <label for="date" class="col-md-4 col-form-label text-md-right">Date:</label>
+                    
+                        <div class="col-md-6">
+                            <div class="input-group date">
+                                <input 
+                                    wire:model="date" type="text" class="form-control datepicker
+                                    @error('date') is-invalid @enderror" autocomplete="off"
+                                    data-provide="datepicker" data-date-autoclose="true" 
+                                    data-date-format="mm/dd/yyyy" data-date-today-highlight="true"                        
+                                    onchange="this.dispatchEvent(new InputEvent('input'))"
+                                    id="date" name="date" placeholder="Select date."
+                                >
+
+                                <div class="input-group-append">
+                                    <span class="input-group-text">
+                                        <i class="la la-calendar-check-o"></i>
+                                    </span>
+                                </div>
+                                
+                                @error('date')
+                                    <span class="invalid-feedback" role="alert">
+                                        <strong>{{ $message }}</strong>
+                                    </span>
+                                @enderror
+                            </div>
+
+                            <span class="form-text text-muted">
+                                @if(Carbon\Carbon::parse($latestInventoryCountDiscrepancyDate)
+                                    ->diffInDays(Carbon\Carbon::now()) > 1)
+                                    Available Dates:
+                                    {{ Carbon\Carbon::parse($latestInventoryCountDiscrepancyDate)->addDay()
+                                        ->format('F j, Y') }} to {{ date('F j, Y') }}.
+                                @else
+                                    Available Date:
+                                    {{ Carbon\Carbon::parse($latestInventoryCountDiscrepancyDate)->addDay()
+                                        ->format('F j, Y') }}
+                                @endif
+                            </span>
+                        </div>
+                    </div>
+                    {{-- Date --}}
 
                     {{-- Item Inventory Quantity --}}
                     <div class="form-group row">
@@ -68,7 +112,7 @@
                     
                     <div class="form-group row mb-0">
                         <div class="col-md-6 offset-md-4 d-flex justify-content-end">
-                            <button type="submit" class="btn btn-primary" @if(!$selectedItem) disabled @endif>
+                            <button type="submit" class="btn btn-primary" @if(!$selectedItem || $errors->isNotEmpty()) disabled @endif>
                                 Save
                             </button>
                         </div>
