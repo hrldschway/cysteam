@@ -10,6 +10,7 @@ use App\Models\InventoryExpense;
 use App\Traits\GeneralInventorable;
 use Illuminate\Support\Facades\DB;
 use Livewire\Component;
+use Carbon\Carbon;
 
 class Form extends Component
 {
@@ -23,19 +24,38 @@ class Form extends Component
 
     public $actualInventoryQuantity = 0;
 
+    public $latestInventoryCountDiscrepancyDate;
+
+    public $date;
+
     protected function rules()
     {
         return [
             'selectedItem' => ['required', 'exists:items,id'],
+            'date' => ['required', 'date', 'after:' . $this->latestInventoryCountDiscrepancyDate,
+                'before_or_equal:' . date('m/d/Y')],
             'actualInventoryQuantity' => ['numeric']
         ];
     }
 
     protected function messages()
     {
+        $startDate = Carbon::parse($this->latestInventoryCountDiscrepancyDate)
+            ->addDay()->format('F j, Y');
+
+        $endDate = Carbon::now()->format('F j, Y');
+
+        if(Carbon::parse($startDate)->diffInDays($endDate) > 1) {
+            $dateErrorMessage = 'between ' . $startDate . ' to ' . $endDate . '.';
+        } else {
+            $dateErrorMessage = 'of '. $startDate . '.';
+        }
+
         return [
             'selectedItem.required' => 'Please select an item.',
             'selectedItem.exists'   => 'Please select a valid item.',
+            'date.after' => 'The date must be a date ' . $dateErrorMessage,
+            'date.before_or_equal' => 'The date must be a date ' . $dateErrorMessage,
         ];
     }
 
@@ -103,12 +123,21 @@ class Form extends Component
         $item = Item::find($value);
 
         $item && $this->selectedItemInventoryQuantity = $item->inventories->sum('quantity');
+
+        $latestInventoryCountDiscrepancy = $item->inventoryCountDiscrepancies()->latest()->first();
+
+        $this->latestInventoryCountDiscrepancyDate = Carbon::yesterday()->format('m/d/Y');
+
+        if($latestInventoryCountDiscrepancy) {
+            $this->latestInventoryCountDiscrepancyDate = Carbon::parse($latestInventoryCountDiscrepancy->date)
+                ->format('m/d/Y');
+        }
     }
 
     public function save()
     {
         $this->validate();
-
+        
         $item = Item::find($this->selectedItem);
 
         $inventoryCountDiscrepancy = InventoryCountDiscrepancy::find($this->inventoryCountDiscrepancyId);
@@ -120,7 +149,7 @@ class Form extends Component
         $inventoryCountDiscrepancy->quantity = $this->selectedItemInventoryQuantity;
         $inventoryCountDiscrepancy->actual_inventory = $this->actualInventoryQuantity;
         $inventoryCountDiscrepancy->discrepancy = $discrepancyQuantity;
-        $inventoryCountDiscrepancy->date = date('Y-m-d');
+        $inventoryCountDiscrepancy->date = Carbon::parse($this->date)->format('Y-m-d');
         $inventoryCountDiscrepancy->save();
 
         $this->checkQuantities($item, $inventoryCountDiscrepancy);
@@ -137,6 +166,8 @@ class Form extends Component
     public function mount($inventoryCountDiscrepancy = null)
     {
         $this->inventoryCountDiscrepancyId = $inventoryCountDiscrepancy;
+        $this->latestInventoryCountDiscrepancyDate = Carbon::yesterday()->format('m/d/Y');
+        $this->date = Carbon::now()->format('m/d/Y');
     }
 
     public function render()
