@@ -68,11 +68,11 @@
     
         <div class="col-md-6">
             <input wire:model="quantity" id="quantity" type="text" class="form-control text-right
-                @if($adjustmentRequest->document_type == 'Debit') border-0 @endif 
+                @if($adjustmentRequest->document_type == 'Debit' || $selectedAdjustmentState == 'Adjustment Price') border-0 @endif 
                 @error('quantity') is-invalid @enderror" name="quantity" placeholder="Quantity" 
-                @if ($adjustmentRequest->document_type == 'Debit') readonly @else required @endif>
+                @if ($adjustmentRequest->document_type == 'Debit' || $selectedAdjustmentState == 'Adjustment Price') readonly @else required @endif>
 
-                @if ($adjustmentRequest->document_type == 'Credit')
+                @if ($adjustmentRequest->document_type == 'Credit' && $selectedAdjustmentState != 'Adjustment Price')
                     <i class="text-muted text-sm">Remaining Quantity: {{ round($cartItemQuantity, 2) }}</i>
                 @endif
         
