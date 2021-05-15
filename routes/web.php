@@ -78,6 +78,7 @@ use App\Http\Controllers\ToolController;
 use App\Http\Controllers\AdjustmentController;
 use App\Http\Controllers\AdjustmentRequestController;
 use App\Http\Controllers\AdjustmentRequestItemController;
+use App\Http\Controllers\SummaryReportController;
 use App\Models\BatchDelivery;
 use App\Models\Booking;
 use App\Models\ChartOfAccount;
@@ -969,13 +970,21 @@ Route::group(['middleware' => ['auth']], function () {
     Route::name('bookings.')->group(function () {
         Route::get('bookings', [BookingController::class, 'index'])->middleware('can:viewAny,' . Booking::class)->name('index');
         Route::get('bookings/create', [BookingController::class, 'create'])->name('create');
+        Route::get('bookings/customers', [BookingController::class, 'customers'])
+            ->name('customers');
         Route::get('bookings/edit/{booking}', [BookingController::class, 'edit'])->name('edit');
         Route::get('bookings/{booking}', [BookingController::class, 'show'])->name('show');
         Route::get('bookings/{booking}/booking-comparison', [BookingController::class, 'booking'])->name('booking');
         Route::get('bookings/{booking}/booking-report', [BookingController::class, 'bookingReport'])
             ->name('bookingReport');
-        Route::get('bookings/{booking}/checkout', [BookingController::class, 'checkout'])->middleware('can:checkout,booking')
-            ->name('checkout');
+        Route::get('bookings/{booking}/checkout', [BookingController::class, 'checkout'])
+            ->middleware('can:checkout,booking')->name('checkout');
+        Route::get('bookings/{booking}/categories', [BookingController::class, 'categories'])
+            ->name('categories');
+        Route::get('bookings/{booking}/items', [BookingController::class, 'items'])
+            ->name('items');
+        Route::get('bookings/{booking}/suppliers', [BookingController::class, 'suppliers'])
+            ->name('suppliers');
 
         Route::post('bookings', [BookingController::class, 'store'])->name('store');
 
@@ -1046,6 +1055,8 @@ Route::group(['middleware' => ['auth']], function () {
         Route::get('adjustments/{adjustment}/adjustment-requests/{adjustmentRequest}', [AdjustmentRequestController::class, 'show'])->name('show');
 
         Route::post('adjustments/{adjustment}/adjustment-requests', [AdjustmentRequestController::class, 'store'])->name('store');
+        
+        Route::put('adjustments/{adjustment}/adjustment-requests/{adjustmentRequest}', [AdjustmentRequestController::class, 'finalizeAdjustmentRequest'])->name('finalizeAdjustmentRequest');
 
         Route::delete('adjustments/{adjustment}/adjustment-requests/{adjustmentRequest}', [AdjustmentRequestController::class, 'destroy'])->name('destroy');
     });
@@ -1057,6 +1068,10 @@ Route::group(['middleware' => ['auth']], function () {
         Route::post('adjustments/{adjustment}/adjustment-requests/{adjustmentRequest}/adjustment-request-items', [AdjustmentRequestItemController::class, 'store'])->name('store');
 
         Route::delete('adjustments/{adjustment}/adjustment-requests/{adjustmentRequest}/adjustment-request-items/{adjustmentRequestItem}', [AdjustmentRequestItemController::class, 'destroy'])->name('destroy');
+    });
+
+    Route::name('summaryReport.')->group(function () {
+        Route::get('summaryReport', [SummaryReportController::class, 'index'])->name('index');
     });
 
     /**
