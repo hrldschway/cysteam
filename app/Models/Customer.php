@@ -251,9 +251,12 @@ class Customer extends Model
      *
      * @return void
      */
-    public function carts()
+    public function carts($search = '')
     {
-        return $this->hasMany(Cart::class);
+        return $this->hasMany(Cart::class)
+                ->where('reference_number', 'LIKE', '%' . $search . '%')
+                ->orWhere('si_number', 'LIKE', '%' . $search . '%')
+                ->orWhere('dr_number', 'LIKE', '%' . $search . '%');
     }
     
     /**
