@@ -27,23 +27,3 @@
         @enderror
     </div>
 </div>
-
-@push('scripts')
-    <script>
-        $(document).on('change paste keyup', '#price', function() {
-            let price = $('#price').val();
-            let quantity = $('#quantity').val();
-            let amount = +(quantity * price).toFixed(2);
-
-            $('#amount').val(amount);
-        });
-        
-        $(document).on('change paste keyup', '#quantity', function() {
-            let quantity = $('#quantity').val();
-            let price = $('#price').val();
-            let amount = +(quantity * price).toFixed(2);
-
-            $('#amount').val(amount);
-        });
-    </script>
-@endpush
