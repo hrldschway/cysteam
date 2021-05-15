@@ -48,7 +48,7 @@ class AdjustmentRequestItemController extends Controller
 
         $itemQuantity = 0;
         foreach ($adjustmentRequests as $adjustmentPlea) {
-            $adjustmentRequestItems = $adjustmentPlea->adjustmentRequestItems()->where('item_id', $request->item_id)->get();
+            $adjustmentRequestItems = $adjustmentPlea->adjustmentRequestItems()->where('item_id', $request->item_id)->where('adjustment_state', 'Bad Order')->get();
             foreach ($adjustmentRequestItems as $adjustmentRequestItem) {
                 $itemQuantity += $adjustmentRequestItem->quantity;
             }
