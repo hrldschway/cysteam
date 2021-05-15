@@ -48,7 +48,7 @@
                 </div>
                 <div class="d-flex">
                     <span class="col-3 text-left text-dark text-lg">Remarks:</span>
-                    <span class="col-9 text-left ml-10 text-lg">Sample Remarks</span>
+                    <span class="col-9 text-left ml-10 text-lg">{{ $cart->description }}</span>
                 </div>
             </div>
         </div>
