@@ -78,6 +78,30 @@
                     </div>
                     {{-- Date --}}
 
+                    {{-- Transaction Type --}}
+                    <div class="form-group row">
+                        <label for="item" class="col-md-4 col-form-label text-md-right">Transaction Type:</label>
+                        <div class="col-md-6">
+                            <div wire:ignore>
+                                <select wire:model="selectedTransactionType" id="transactionType" 
+                                    name="selectedTransactionType" class="form-control 
+                                    @error('selectedTransactionType') is-invalid @enderror"
+                                >
+                                    @foreach($transactionTypes as $transactionType)
+                                        <option value="{{ $transactionType }}">{{ $transactionType }}</option>
+                                    @endforeach
+                                </select>
+                            </div>
+                            
+                            @error('selectedTransactionType')
+                                <span class="invalid-feedback d-block" role="alert">
+                                    <strong>{{ $message }}</strong>
+                                </span>
+                            @enderror
+                        </div>
+                    </div>
+                    {{-- Transaction Type --}}
+
                     {{-- Item Inventory Quantity --}}
                     <div class="form-group row">
                         <label for="actualInventoryQuantity" class="col-md-4 col-form-label text-md-right">
@@ -127,9 +151,14 @@
     <script>
         $(document).ready(function() {
             renderItemsSelect();
+            renderTransactionTypeSelect();
 
             $('#item').on('change', function (e) {
                 @this.set('selectedItem', e.target.value);
+            });
+
+            $('#transactionType').on('change', function (e) {
+                @this.set('selectedTransactionType', e.target.value);
             });
         });
 
@@ -138,7 +167,6 @@
             $('#item').select2({
                 placeholder: 'Select an item.',
                 width: "100%",
-                dropdownAutoWidth: true,
                 ajax: {
                     url: "{{ route('inventoryCountDiscrepancies.items') }}",
                     data: function (params) {
@@ -158,6 +186,14 @@
                         };
                     }
                 },
+            });
+        }
+
+        function renderTransactionTypeSelect()
+        {
+            $('#transactionType').select2({
+                placeholder: 'Select a transaction type.',
+                width: "100%",
             });
         }
     </script>
