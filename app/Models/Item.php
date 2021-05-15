@@ -114,7 +114,7 @@ class Item extends Model
         $retailValue = $this->retail_value;
         $itemCost = 0;
         foreach ($this->inventories as $inventory) {
-            $itemCost += $inventory->quantity * $this->purchase_price;
+            $itemCost += $inventory->quantity * ($this->purchase_price/1.12);
         }
         $salesLessCost = $retailValue - $itemCost;
 
