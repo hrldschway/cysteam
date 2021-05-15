@@ -124,7 +124,7 @@
                                                                 if ($adjustmentRequest->document_type == 'Credit') {
                                                                     $latestAmount -= $adjustmentRequest->amount;
                                                                 } elseif ($adjustmentRequest->document_type == 'Debit') {
-                                                                    $latestAmount += $adjustmentRequest->amount;
+                                                                    $latestAmount += abs($adjustmentRequest->amount - $adjustment->transaction->total_sales);
                                                                 }
                                                             }
                                                         }
