@@ -21,7 +21,7 @@
                         <label for="item" class="col-md-4 col-form-label text-md-right">Item:</label>
                         <div class="col-md-6">
                             <div wire:ignore>
-                                <select wire:click="checkDate()" wire:model="selectedItem" name="selectedItem" id="item"
+                                <select wire:model="selectedItem" name="selectedItem" id="item"
                                     class="form-control @error('selectedItem') is-invalid @enderror"></select>
                             </div>
                             
