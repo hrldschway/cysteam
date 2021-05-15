@@ -37,16 +37,11 @@ class AdjustmentRequestItemRequest extends FormRequest
                 'bail',
                 'required',
                 'numeric',
-                'between:0,999999.99'
-            ],
-            'amount' => [
-                'bail',
-                'required',
-                'numeric',
+                'min:1',
                 'between:0,999999.99'
             ],
             'description' => ['bail', 'required'], 
-            'adjustment_state' => ['bail', 'nullable'],
+            'adjustment_state' => ['bail', 'required'],
             'is_returned' => ['bail', 'boolean', 'nullable']
         ];
     }
