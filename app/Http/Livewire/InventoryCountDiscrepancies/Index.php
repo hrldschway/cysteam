@@ -44,7 +44,7 @@ class Index extends Component
 
     public function mount()
     {
-        $this->startDateRange = '0000-00-00';
+        $this->startDateRange = date('Y-m-d');
         $this->endDateRange = date('Y-m-d');
     }
 
