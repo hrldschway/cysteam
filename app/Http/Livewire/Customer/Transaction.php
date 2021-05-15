@@ -14,6 +14,7 @@ class Transaction extends Component
     protected $paginationTheme = 'bootstrap';
 
     public $search;
+
     public $customerId;
 
     public function updatedSearch()
@@ -29,7 +30,9 @@ class Transaction extends Component
     public function render()
     {
         $customer = Customer::find($this->customerId);
-        $carts = Cart::where('customer_id', $customer->id)->searchCarts($this->search)->latest()->paginate(15);
+
+        $carts = Cart::where('customer_id', $customer->id)
+            ->searchCarts($this->search)->latest()->paginate();
 
         return view('livewire.customer.transaction', compact('customer', 'carts'));
     }
