@@ -16,23 +16,17 @@ class Form extends Component
     public $selectedItem = null;
     public $price;
     public $quantity;
-    public $totalAmount;
     public $cartItemQuantity;
     public $vatablePrice;
     public $selectedAdjustmentState;
-    public $isDisabled = 0;
     public $itemId;
 
     public function updatedSelectedAdjustmentState($value)
     {
         if ($value != null) {
-            $this->isDisabled = 1;
-
             if ($this->itemId != null) {
                 $this->price = $this->vatablePrice;
             }
-        } else {
-            $this->isDisabled = 0;
         }
     }
 
@@ -67,7 +61,6 @@ class Form extends Component
                     $this->cartItemQuantity = abs($quantity - $itemQuantity);
                 }
                 $this->quantity = null;
-                $this->totalAmount = null;
             }
 
             if ($adjustmentRequest->document_type == DocumentType::DEBIT) {
@@ -76,12 +69,10 @@ class Form extends Component
                     $cartItemQuantity = $cart->cartItems()->where('item_id', $itemId)->sum('quantity');
                 }
                 $this->quantity = abs($cartItemQuantity - $itemQuantity);
-                $this->totalAmount = round($this->quantity * $this->price, 2);
             }
         } else {
             $this->quantity = null;
             $this->price = null;
-            $this->totalAmount = null;
         }
     }
 
@@ -101,7 +92,11 @@ class Form extends Component
             $items = $cart->cartItems;
         }
 
-        $adjustmentStates = collect(['Refund', 'Bad Order']);
+        if ($adjustmentRequest->document_type == 'Debit') {
+            $adjustmentStates = collect(['Adjustment Price']);
+        } else {
+            $adjustmentStates = collect(['Adjustment Price', 'Bad Order']);
+        }
 
         return view('livewire.adjustment-request-item.form', compact('adjustment', 'adjustmentRequest', 'items', 'adjustmentStates'));
     }
