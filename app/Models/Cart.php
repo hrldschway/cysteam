@@ -47,6 +47,18 @@ class Cart extends Model
         'total_discount'
     ];
 
+         /**
+     * Get the carts of the customer.
+     *
+     * @return void
+     */
+    public function scopeSearchCarts($query, $search = '')
+    {
+        return $query->where('reference_number', 'LIKE', '%' . $search . '%')
+                ->orWhere('si_number', 'LIKE', '%' . $search . '%')
+                ->orWhere('dr_number', 'LIKE', '%' . $search . '%');
+    }
+
     public function getTotalDiscountAttribute()
     {
         return $this->cartItems->sum('discount');
