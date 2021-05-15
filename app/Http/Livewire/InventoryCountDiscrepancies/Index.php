@@ -55,7 +55,7 @@ class Index extends Component
             ->whereDate('date', '<=' , $this->endDateRange)
             ->when(request()->id, function($query) {
                 $query->where('id', request()->id);
-            })->orderByDesc('id')
+            })->orderByDesc('date', 'id')
             ->paginate();
 
         return view('livewire.inventory-count-discrepancies.index', compact('inventoryCountDiscrepancies'));
