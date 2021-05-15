@@ -2,6 +2,7 @@
 
 namespace App\Http\Livewire\InventoryCountDiscrepancies;
 
+use App\Enums\TransactionType;
 use App\Enums\GeneralInventoryType;
 use App\Models\InventoryCountDiscrepancy;
 use App\Models\Item;
@@ -19,6 +20,8 @@ class Form extends Component
     public $inventoryCountDiscrepancyId;
 
     public $selectedItem;
+
+    public $selectedTransactionType;
 
     public $selectedItemInventoryQuantity = 0;
 
@@ -168,12 +171,16 @@ class Form extends Component
         $this->inventoryCountDiscrepancyId = $inventoryCountDiscrepancy;
         $this->latestInventoryCountDiscrepancyDate = Carbon::yesterday()->format('m/d/Y');
         $this->date = Carbon::now()->format('m/d/Y');
+        $this->selectedTransactionType = TransactionType::FOR_CHARGING;
     }
 
     public function render()
     {
         $inventoryCountDiscrepancy = InventoryCountDiscrepancy::find($this->inventoryCountDiscrepancyId);
 
-        return view('livewire.inventory-count-discrepancies.form', compact('inventoryCountDiscrepancy'));
+        $transactionTypes = TransactionType::getValues();
+
+        return view('livewire.inventory-count-discrepancies.form', 
+            compact('inventoryCountDiscrepancy', 'transactionTypes'));
     }
 }
