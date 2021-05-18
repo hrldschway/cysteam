@@ -274,12 +274,16 @@
                                         || $transactionType == App\Enums\CartPaymentType::CHEQUE)
 
                                         @if ($transactionType == App\Enums\CartPaymentType::CASH)
-                                            <div class="form-group row">
-                                                <label class="font-weight-bolder col-4 mt-2 text-right">Use Wallet:</label>
-                                                <div class="col-7 align-items-center">
-                                                    <input class="h-7 w-7" type="checkbox">
+                                        <div class="form-group row">
+                                            <div class="col-4"></div>
+                                            <div class="col-7 flex align-items-center">
+                                                <input class="h-7 w-7" type="checkbox">
+                                                <div class="flex-column justify-content-center ml-3">
+                                                   <div class="font-weight-bolder">Use Wallet</div>
+                                                   <div class="font-weight-bold text-muted">₱ 1,000.00</div>
                                                 </div>
                                             </div>
+                                        </div>
                                         @endif
                                         <div class="form-group row">
                                             <label class="font-weight-bolder col-4 mt-2 text-right">Cash Amount:</label>

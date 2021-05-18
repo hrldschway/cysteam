@@ -1,9 +1,12 @@
 {{-- Use Wallet --}}
 <div class="form-group row">
-    <label class="col-md-4 col-form-label text-md-right">Use Wallet:</label>
+    <div class="col-4"></div>
     <div class="col-7 flex align-items-center">
-        <input class="h-6 w-6" type="checkbox">
-        <label class="ml-4 pt-2">Available Balance</label>
+        <input class="h-7 w-7" type="checkbox">
+        <div class="flex-column justify-content-center ml-3">
+           <div class="font-weight-bolder">Use Wallet</div>
+           <div class="font-weight-bold text-muted">₱ 1,000.00</div>
+        </div>
     </div>
 </div>
 {{-- Use Wallet --}}
