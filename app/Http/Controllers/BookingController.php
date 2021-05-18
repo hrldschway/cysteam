@@ -14,6 +14,7 @@ use App\Models\Category;
 use App\Models\Item;
 use App\Models\Supplier;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 
 class BookingController extends Controller
 {
@@ -134,12 +135,22 @@ class BookingController extends Controller
     {
         $customers = Customer::select('id')
             ->when(env('DISTRIBUTOR_POS'), function($query) use($request) {
-                $query->selectRaw("CONCAT(company, ' (', extension_name, ')') as text")
+                $query->selectRaw("CONCAT(
+                        IFNULL(company, ''), 
+                        IF(extension_name IS NULL, '', 
+                        CONCAT(' (', extension_name , ')')))
+                        as text")
                     ->where('extension_name', 'LIKE', '%' . $request->search . '%');
-            })->when(!env('DISTRIBUTOR_POS'), function($query) use($request) {
-                $query->selectRaw("CONCAT(company, ' (', personnel_name, ')') as text")
+            })
+            ->when(!env('DISTRIBUTOR_POS'), function($query) use($request) {
+                $query->selectRaw("CONCAT(
+                        IFNULL(company, ''), 
+                        IF(personnel_name IS NULL, '', 
+                        CONCAT(' (', personnel_name , ')')))
+                        as text")
                     ->where('personnel_name', 'LIKE', '%' . $request->search . '%');
-            })->orWhere('company', 'LIKE', '%' . $request->search . '%')
+            })
+            ->orWhere('company', 'LIKE', '%' . $request->search . '%')
             ->orderBy('company')
             ->simplePaginate(5);
 
