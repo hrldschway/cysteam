@@ -112,9 +112,10 @@
                 placeholder: 'Select a customer.',
                 width: "100%",
                 allowClear: true,
-                dropdownAutoWidth: true,
+                minimumInputLength: 3,
                 ajax: {
                     url: "{{ route('bookings.customers') }}",
+                    delay: 250,
                     data: function (params) {
                         var query = {
                             search: params.term,
