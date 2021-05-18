@@ -77,7 +77,7 @@ class AdjustmentRequestController extends Controller
 
         if ($adjustmentRequest->document_type == DocumentType::CREDIT) {
             foreach ($adjustmentRequest->adjustmentRequestItems as $adjustmentRequestItem) {
-                if ($adjustmentRequestItem->is_returned == 1) {
+                if ($adjustmentRequestItem->is_returned == 1 && $adjustmentRequestItem->adjustment_state != 'Adjustment Price') {
                     $inventory = Inventory::where('item_id', $adjustmentRequestItem->item->id)->latest()->first();
                     $newInventory = new Inventory($inventory->getOriginal());
                     $newInventory->quantity = $adjustmentRequestItem->quantity;

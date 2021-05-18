@@ -1,5 +1,4 @@
 <div>
-    @if ($adjustmentRequest->document_type == 'Credit')
         <div class="form-group row">
             <label for="adjustment_state" class="col-md-4 col-form-label text-md-right">Adjustment State:</label>
             <div class="col-md-6">
@@ -22,6 +21,7 @@
             </div>
         </div>
 
+    @if ($adjustmentRequest->document_type == 'Credit')
         <div class="form-group row">
             <label for="isReturned" class="col-md-4 col-form-label text-md-right">Return to Inventory:</label>
 
@@ -68,11 +68,11 @@
     
         <div class="col-md-6">
             <input wire:model="quantity" id="quantity" type="text" class="form-control text-right
-                @if($adjustmentRequest->document_type == 'Debit') border-0 @endif 
+                @if($adjustmentRequest->document_type == 'Debit' || $selectedAdjustmentState == 'Adjustment Price') border-0 @endif 
                 @error('quantity') is-invalid @enderror" name="quantity" placeholder="Quantity" 
-                @if ($adjustmentRequest->document_type == 'Debit') readonly @else required @endif>
+                @if ($adjustmentRequest->document_type == 'Debit' || $selectedAdjustmentState == 'Adjustment Price') readonly @else required @endif>
 
-                @if ($adjustmentRequest->document_type == 'Credit')
+                @if ($adjustmentRequest->document_type == 'Credit' && $selectedAdjustmentState != 'Adjustment Price')
                     <i class="text-muted text-sm">Remaining Quantity: {{ round($cartItemQuantity, 2) }}</i>
                 @endif
         
@@ -89,31 +89,12 @@
     
         <div class="col-md-6">
             <input wire:model="price" id="price" type="text" class="form-control text-right
-                @if($isDisabled == 1) border-0 @endif 
+                @if ($selectedAdjustmentState == 'Bad Order') border-0 @endif 
                 @error('price') is-invalid @enderror" name="price" placeholder="Price"
-                @if ($isDisabled == 1) readonly @else required @endif>
+                @if ($selectedAdjustmentState == 'Bad Order') readonly @else 
+                required @endif>
     
             @error('price')
-                <span class="invalid-feedback" role="alert">
-                    <strong>{{ $message }}</strong>
-                </span>
-             @enderror
-        </div>
-    </div>
-    
-    <div class="form-group row">
-        <label for="amount" class="col-md-4 col-form-label text-md-right">Total Amount:</label>
-    
-        <div class="col-md-6">
-            <input id="amount" type="text" class="form-control text-right @error('amount') is-invalid @enderror" name="amount" placeholder="Amount" readonly 
-            @if ($adjustmentRequest->document_type == 'Debit' && $price == $vatablePrice || $itemId == null) 
-                wire:model="totalAmount" 
-            @elseif ($adjustmentRequest->document_type == 'Credit' && $quantity == null)
-                wire:model="totalAmount"
-            @endif
-            >
-    
-            @error('amount')
                 <span class="invalid-feedback" role="alert">
                     <strong>{{ $message }}</strong>
                 </span>

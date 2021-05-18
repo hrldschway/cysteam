@@ -8,6 +8,7 @@ use App\Models\Adjustment;
 use App\Models\AdjustmentRequest;
 use App\Models\AdjustmentRequestItem;
 use App\Models\Cart;
+use App\Models\Item;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
 
@@ -31,11 +32,23 @@ class AdjustmentRequestItemController extends Controller
      */
     public function store(AdjustmentRequestItemRequest $request, Adjustment $adjustment, AdjustmentRequest $adjustmentRequest)
     {
+        $item = Item::find($request->item_id);
+
+        if ($adjustmentRequest->document_type == DocumentType::CREDIT) {
+            Validator::make($request->all(), [
+                'price' => ['bail', 'required', 'numeric', 'min:1', 'lte:' . $item->vatable_price],
+            ])->validate();
+        } elseif ($adjustmentRequest->document_type == DocumentType::DEBIT) {
+            Validator::make($request->all(), [
+                'price' => ['bail', 'required', 'numeric', 'gte:' . $item->vatable_price],
+            ])->validate();
+        }
+
         $adjustmentRequests = $adjustment->adjustmentRequests()->where('document_type', DocumentType::CREDIT)->get();
 
         $itemQuantity = 0;
         foreach ($adjustmentRequests as $adjustmentPlea) {
-            $adjustmentRequestItems = $adjustmentPlea->adjustmentRequestItems()->where('item_id', $request->item_id)->get();
+            $adjustmentRequestItems = $adjustmentPlea->adjustmentRequestItems()->where('item_id', $request->item_id)->where('adjustment_state', 'Bad Order')->get();
             foreach ($adjustmentRequestItems as $adjustmentRequestItem) {
                 $itemQuantity += $adjustmentRequestItem->quantity;
             }

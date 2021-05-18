@@ -16,23 +16,28 @@ class Form extends Component
     public $selectedItem = null;
     public $price;
     public $quantity;
-    public $totalAmount;
     public $cartItemQuantity;
     public $vatablePrice;
     public $selectedAdjustmentState;
-    public $isDisabled = 0;
     public $itemId;
 
     public function updatedSelectedAdjustmentState($value)
     {
         if ($value != null) {
-            $this->isDisabled = 1;
-
             if ($this->itemId != null) {
                 $this->price = $this->vatablePrice;
+
+                if ($this->selectedAdjustmentState == 'Adjustment Price') {
+                    $this->quantity = $this->cartItemQuantity;
+                } else {
+                    $this->quantity = null;
+                }
+
+                $adjustmentRequest = AdjustmentRequest::find($this->adjustmentRequestId);
+                if ($adjustmentRequest->document_type == DocumentType::DEBIT) {
+                    
+                }
             }
-        } else {
-            $this->isDisabled = 0;
         }
     }
 
@@ -54,7 +59,7 @@ class Form extends Component
 
             $itemQuantity = 0;
             foreach ($adjustmentRequests as $request) {
-                $adjustmentRequestItems = $request->adjustmentRequestItems()->where('item_id', $itemId)->get();
+                $adjustmentRequestItems = $request->adjustmentRequestItems()->where('item_id', $itemId)->where('adjustment_state', 'Bad Order')->get();
                 foreach ($adjustmentRequestItems as $adjustmentRequestItem) {
                     $itemQuantity += $adjustmentRequestItem->quantity;
                 }
@@ -66,8 +71,11 @@ class Form extends Component
                     $quantity = $cart->cartItems()->where('item_id', $itemId)->sum('quantity');
                     $this->cartItemQuantity = abs($quantity - $itemQuantity);
                 }
-                $this->quantity = null;
-                $this->totalAmount = null;
+                if ($this->selectedAdjustmentState == 'Adjustment Price') {
+                    $this->quantity = abs($quantity - $itemQuantity);
+                } else {
+                    $this->quantity = null;
+                }
             }
 
             if ($adjustmentRequest->document_type == DocumentType::DEBIT) {
@@ -76,12 +84,11 @@ class Form extends Component
                     $cartItemQuantity = $cart->cartItems()->where('item_id', $itemId)->sum('quantity');
                 }
                 $this->quantity = abs($cartItemQuantity - $itemQuantity);
-                $this->totalAmount = round($this->quantity * $this->price, 2);
+                $this->cartItemQuantity = $this->quantity;
             }
         } else {
             $this->quantity = null;
             $this->price = null;
-            $this->totalAmount = null;
         }
     }
 
@@ -101,7 +108,11 @@ class Form extends Component
             $items = $cart->cartItems;
         }
 
-        $adjustmentStates = collect(['Refund', 'Bad Order']);
+        if ($adjustmentRequest->document_type == 'Debit') {
+            $adjustmentStates = collect(['Adjustment Price']);
+        } else {
+            $adjustmentStates = collect(['Adjustment Price', 'Bad Order']);
+        }
 
         return view('livewire.adjustment-request-item.form', compact('adjustment', 'adjustmentRequest', 'items', 'adjustmentStates'));
     }

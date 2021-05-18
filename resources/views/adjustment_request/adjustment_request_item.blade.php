@@ -85,8 +85,8 @@
                                             <div class="d-flex align-items-center">
                                                 <div class="ml-3">
                                                     <span class="text-dark-75 line-height-sm d-block pb-2">
-                                                        @if ($adjustmentRequestItem->adjustment_state == 'Refund')
-                                                            Refund
+                                                        @if ($adjustmentRequestItem->adjustment_state == 'Adjustment Price')
+                                                            Adjustment Price
                                                         @elseif ($adjustmentRequestItem->adjustment_state == 'Bad Order')
                                                             Bad Order
                                                         @else
