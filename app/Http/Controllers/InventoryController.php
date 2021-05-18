@@ -272,10 +272,10 @@ class InventoryController extends Controller
         if ($allItems->isNotEmpty()) {
             foreach ($allItems as $item) {
                 $cost = 0;
-                $value = $item->inventories->sum('quantity') * ($item->price); // Todo: only for vatabble
+                $value = $item->inventories->sum('quantity') * ($item->price);
     
                 foreach ($item->inventories as $inventory) {
-                    $cost += $inventory->quantity * $inventory->purchase_price;
+                    $cost += $inventory->quantity * ($inventory->purchase_price/1.12);
                 }
     
                 $total_inventory_value += $cost;

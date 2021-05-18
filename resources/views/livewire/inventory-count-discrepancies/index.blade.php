@@ -38,8 +38,17 @@
     <div class="col-12 mt-4">
         <div class="card card-custom gutter-b">
             <!--begin::Header-->
-            <div class="card-header pt-5 pl-5">
-                <h3 class="card-title align-items-start flex-column mb-2"> Inventory Count Discrepancies</h3>
+            <div class="card-header pl-5">
+                <div class="card-title">
+                    <h3 class="align-items-start flex-column mb-2">
+                        Inventory Count Discrepancies
+                    </h3>
+                </div>
+                <div class="card-toolbar">
+                    <a href="{{ route('inventoryCountDiscrepancies.create') }}" class="btn btn-primary font-weight-bolder">
+                        <i class="icon-xl la la-plus" text-success mr-5></i> Create Inventory Count Discrepancy
+                    </a>
+                </div>
             </div>
             <!--end::Header-->
             <!--begin::Body-->
@@ -64,23 +73,24 @@
                                 @foreach($inventoryCountDiscrepancies as $inventoryCountDiscrepancy)
                                     <tr>
                                         <td class="w-25">
-                                        <div class="d-flex align-items-center">
-                                            @if ($inventoryCountDiscrepancy->item->thumbnails()->isNotEmpty())
-                                            <img src="{{ Storage::url($inventoryCountDiscrepancy->item->thumbnails()->first()->id . '/conversions/thumbnail/' . $inventoryCountDiscrepancy->item->thumbnails()->first()->file_name) }}"
-                                                class="img-thumbnail text-center" style="height: 60px"
-                                                alt="{{ $inventoryCountDiscrepancy->item->name }} image.">
-                                            @else
-                                            <div class="symbol symbol-60 symbol-light-success">
-                                                <div class="symbol-label font-size-h5">
-                                                    {{ strToUpper(substr($inventoryCountDiscrepancy->item->name, 0, 3)) }}
+                                            <div class="d-flex align-items-center">
+                                                @if((method_exists($inventoryCountDiscrepancy->item, 'thumbnails') && $inventoryCountDiscrepancy->item->thumbnails()->isNotEmpty()))
+                                                <img src="{{ $inventoryCountDiscrepancy->item->thumbnails()->first()->thumbnail_url }}"
+                                                    class="img-thumbnail text-center" style="height: 50px">
+                                                @else
+                                                <div class="symbol symbol-50 symbol-light-success">
+                                                    <div class="symbol-label font-size-h5">
+                                                        {{ strToUpper(substr($inventoryCountDiscrepancy->item->name, 0, 3)) }}
+                                                    </div>
                                                 </div>
-                                            </div>
-                                            @endif
+                                                @endif
                                                 <div class="ml-3">
-                                                    <span class="text-dark-75 line-height-sm d-block pb-1">
-                                                        <a href="{{ route('items.show', $inventoryCountDiscrepancy->item->id) }}">
-                                                            {{ $inventoryCountDiscrepancy->item->name }}
-                                                        </a>
+                                                    <a href="{{ route('items.show', $inventoryCountDiscrepancy->item->id) }}" 
+                                                        class="line-height-sm">
+                                                        {{ $inventoryCountDiscrepancy->item->name }}
+                                                    </span>
+                                                    <span class="text-muted d-block">
+                                                        #{{ $inventoryCountDiscrepancy->id }}
                                                     </span>
                                                 </div>
                                             </div>
@@ -100,36 +110,17 @@
                                             </div>
                                         </td>
                                         <td class="font-weight-bolder">
-                                            @if (!$inventoryCountDiscrepancy->generalInventory()
-                                                    ->where('date', '>=', Carbon\Carbon::today())->exists())
-                                                @livewire('inventory-count-discrepancies.inventory-count-discrepancy-data', 
-                                                ['inventoryCountDiscrepancyId' => $inventoryCountDiscrepancy->id,
-                                                'columnName' => 'actual_inventory',
-                                                'value' => $inventoryCountDiscrepancy->actual_inventory], 
-                                                key('inventoryCountDiscrepancy-' . $inventoryCountDiscrepancy->id . '-actual_inventory' ))
-                                            @else
-                                                <div class="text-center mt-3">
-                                                    <span>{{ $inventoryCountDiscrepancy->actual_inventory }}</span>
-                                                </div>
-                                            @endif
-                                        </td>
-                                        <td>
-                                            <div class="font-weight-bolder mt-3">
-                                                @livewire('inventory-count-discrepancies.inventory-count-discrepancy-data', 
-                                                    ['inventoryCountDiscrepancyId' => $inventoryCountDiscrepancy->id,
-                                                     'columnName' => 'discrepancy',
-                                                     'value' => $inventoryCountDiscrepancy->discrepancy], 
-                                                     key('inventoryCountDiscrepancy-' . $inventoryCountDiscrepancy->id 
-                                                     . '-discrepancy'))
+                                            <div class="text-center mt-3">
+                                                <span>{{ $inventoryCountDiscrepancy->actual_inventory }}</span>
                                             </div>
                                         </td>
                                         <td>
-                                            @if ($inventoryCountDiscrepancy->discrepancy <= 0)
-                                                @if (!$inventoryCountDiscrepancy->generalInventory()
-                                                    ->where('date', '>=', Carbon\Carbon::today())->exists())
-                                                    <input wire:click="confirm({{ $inventoryCountDiscrepancy->id }})" type="submit" value="Save" class="btn-primary form-control flex-fill"/>
-                                                @endif
-                                            @endif
+                                            <div class="text-center mt-3">
+                                                <span>{{ $inventoryCountDiscrepancy->discrepancy }}</span>
+                                            </div>
+                                        </td>
+                                        <td>
+
                                         </td>
                                     </tr>
                                 @endforeach

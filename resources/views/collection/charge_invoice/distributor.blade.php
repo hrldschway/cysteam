@@ -101,7 +101,7 @@
                 <div class="d-flex">
                     <span class="col-3 text-nowrap text-lg">Salesman:</span>
                     <span class="col-9 text-left ml-10 text-lg">
-                        {{ object_get($cart->user, 'name', null) }}
+                        {{ object_get($cart->salesman, 'name', null) }}
                     </span>
                 </div>
             </div>
