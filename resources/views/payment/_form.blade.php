@@ -1,3 +1,13 @@
+{{-- Use Wallet --}}
+<div class="form-group row">
+    <label class="col-md-4 col-form-label text-md-right">Use Wallet:</label>
+    <div class="col-7 flex align-items-center">
+        <input class="h-6 w-6" type="checkbox">
+        <label class="ml-4 pt-2">Available Balance</label>
+    </div>
+</div>
+{{-- Use Wallet --}}
+
 {{-- Amount --}}
 <div class="form-group row">
     <label for="amount" class="col-md-4 col-form-label text-md-right">Amount:</label>

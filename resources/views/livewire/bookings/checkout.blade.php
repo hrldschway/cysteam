@@ -272,6 +272,15 @@
                                     @endif
                                     @if($transactionType == App\Enums\CartPaymentType::CASH 
                                         || $transactionType == App\Enums\CartPaymentType::CHEQUE)
+
+                                        @if ($transactionType == App\Enums\CartPaymentType::CASH)
+                                            <div class="form-group row">
+                                                <label class="font-weight-bolder col-4 mt-2 text-right">Use Wallet:</label>
+                                                <div class="col-7 align-items-center">
+                                                    <input class="h-7 w-7" type="checkbox">
+                                                </div>
+                                            </div>
+                                        @endif
                                         <div class="form-group row">
                                             <label class="font-weight-bolder col-4 mt-2 text-right">Cash Amount:</label>
                                             <div class="col-7">
