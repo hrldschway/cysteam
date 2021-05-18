@@ -1,4 +1,4 @@
-<div class="card card-custom mb-10">
+<div class="card card-custom mb-10 row">
     <div class="card-header flex-wrap">
         <div class="card-title">
             <h3 class="card-label">
@@ -6,17 +6,10 @@
             </h3>
         </div>
         <div class="card-toolbar">
-            <!--begin::Button-->
-            @if ($trucking->is_closed != 1 && !$isTruckingItemFinalized)
-            <button wire:click="finalizeTruckingItems" type="submit" class="btn btn-primary font-weight-bolder">
-                <i class="flaticon-lock"></i>Finalize Trucking Items
-            </button>
-            @endif
-
             @if ($trucking->is_closed != 1 && !$isTruckingItemFinalized)
             <a href="{{ route('truckingItems.create', $trucking->id) }}"
                 class="ml-3 btn btn-primary font-weight-bolder">
-                <i class="icon-xl la la-plus" text-success mr-5></i>New Item
+                <i class="icon-xl la la-plus" text-success mr-5></i>Add Item
             </a>
             @endif
             <!--end::Button-->
