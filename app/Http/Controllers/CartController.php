@@ -2,7 +2,6 @@
 
 namespace App\Http\Controllers;
 
-use App\Enums\CartItemState;
 use App\Enums\CartPaymentType;
 use App\Enums\CartState;
 use App\Enums\CostingMethod;
@@ -377,8 +376,7 @@ class CartController extends Controller
 
     public function adjustment(Cart $cart, CartItem $cartItem)
     {
-        $cartItemStates = array_values(CartItemState::asArray());
-        return view('cart.adjustment', compact('cart', 'cartItem', 'cartItemStates'));
+        return view('cart.adjustment', compact('cart', 'cartItem'));
     }
 
     public function adjustItem(Request $request, Cart $cart, CartItem $cartItem)
