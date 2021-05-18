@@ -25,6 +25,8 @@ class Show extends Component
 
     public $statusMessage = '';
 
+    public $closed = 0;
+
     public function updateSearch()
     {
         $this->resetPage();
@@ -106,7 +108,15 @@ class Show extends Component
         $trucking = Trucking::find($this->truckingId);
         
         if($trucking->truckingItems->isNotEmpty()) {
-            $this->isTruckingItemFinalized = $trucking->truckingItems()->first()->inventories->isNotEmpty() ?? false;
+            $count = 0;
+            foreach ($trucking->truckingItems as $truckingItem) {
+                $this->isTruckingItemFinalized = $truckingItem->inventories->isNotEmpty() ?? false;
+                
+                if ($truckingItem->is_ended == 1) {
+                    $count = 1;
+                    $this->closed += $count;
+                }
+            }
         }
         
         $agents = $trucking->users()->paginate(15, ['*'], 'agents_page');
@@ -117,6 +127,6 @@ class Show extends Component
 
         $batchDeliveries = $trucking->batchDeliveries()->paginate(15, ['*'], 'batch_deliveries_page');
 
-        return view('livewire.trucking.show', compact('trucking', 'agents', 'truckingItems', 'carts','batchDeliveries'));
+        return view('livewire.trucking.show', compact('trucking', 'agents', 'truckingItems', 'carts', 'batchDeliveries'));
     }
 }
