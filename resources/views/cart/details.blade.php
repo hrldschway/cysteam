@@ -241,7 +241,7 @@
                                     <td>No Brand</td>
                                 @endif
                                 <td>{{ $cartItem->quantity }}</td>
-                                <td>{{ $cartItem->price }}</td>
+                                <td>{{ $cartItem->item->vatable_price }}</td>
                                 <td>{{ $cartItem->gross_profit }}</td>
                                 <td>{{ date('F j, Y H:i:s A', strtotime($cartItem->created_at)) }}</td>
                                 @if ($cartItem->quantity != 0)
