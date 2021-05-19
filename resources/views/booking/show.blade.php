@@ -65,6 +65,19 @@
                                     </td>
                                 </tr>
 
+                                @if($booking->trucking)
+                                    <tr>
+                                        <td style="width: 25%;">
+                                            <span class="text-muted">Trucking</span>
+                                        </td>
+                                        <td>
+                                            <a href="{{ route('truckings.show', $booking->trucking_id) }}">
+                                                {{ object_get($booking->trucking, 'name', null) }}
+                                            </a>
+                                        </td>
+                                    </tr>
+                                @endif
+
                                 <tr>
                                     <td style="width: 25%;">
                                         <span class="text-muted">Sales Discount Amount</span>
