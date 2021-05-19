@@ -323,4 +323,9 @@ class Customer extends Model
     {
         return $this->morphOne(Adjustment::class, 'partner');
     }
+
+    public function deductions()
+    {
+        return $this->hasMany(Deduction::class);
+    }
 }
