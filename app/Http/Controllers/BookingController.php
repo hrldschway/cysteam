@@ -263,10 +263,8 @@ class BookingController extends Controller
                 })->when($category && !$supplier, function($query) use($category) {
                     $query->where('category_id', $category->id);
                 })->when($category && $supplier, function($query) use($category, $supplier) {
-                    $query->where('category_id', $category->id)
-                        ->whereHas('supplierItems', function($query) use($supplier) { 
-                            $query->where('supplier_id', $supplier->id); 
-                        });
+                    $supplierItemIds = $supplier->supplierItems->pluck('item_id');
+                    $query->whereIn('id', $supplierItemIds)->where('category_id', $category->id);
                 });
         } else {
             $items->whereNotIn('id', $bookingItems)
@@ -278,12 +276,8 @@ class BookingController extends Controller
                 })->when($category && !$supplier, function($query) use($category) {
                     $query->where('category_id', $category->id);
                 })->when($category && $supplier, function($query) use($category, $supplier) {
-                    $supplierItemIds = $supplier->supplierItems()
-                        ->whereHas('item', function($query) use($category) { 
-                            $query->where('category_id', $category->id); 
-                        })->pluck('item_id');
-                    
-                    $query->whereIn('id', $supplierItemIds);
+                    $supplierItemIds = $supplier->supplierItems->pluck('item_id');
+                    $query->whereIn('id', $supplierItemIds)->where('category_id', $category->id);
                 });
         }
         
