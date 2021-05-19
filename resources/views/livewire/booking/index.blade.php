@@ -96,17 +96,11 @@
                                             <div class="ml-3">
                                                 <a @if($booking->customer)
                                                     href="{{ route('customers.show', $booking->customer->id) }}" @endif
-                                                    class="line-height-sm d-block pb-2">
-                                                    {{ object_get($booking->customer, 'company', null) }}
-                                                    @if(env('DISTRIBUTOR_POS') == 1)
-                                                    - ({{ object_get($booking->customer, 'extension_name', null) }})
-                                                    @else
-                                                    - ({{ object_get($booking->customer, 'personnel_name', null) }})
-                                                    @endif
+                                                    class="line-height-sm pb-2">
+                                                    {{ object_get($booking->customer, 'name', null) }}
                                                     <span class="text-muted font-weight-bold"> #{{ $booking->id }} </span>
                                                 </a>
-                                                <span
-                                                    class="text-muted">{{ Carbon\Carbon::parse($booking->created_at)->format('F j, Y h:i:s A')}}</span>
+                                                <span class="d-block text-muted">{{ Carbon\Carbon::parse($booking->created_at)->format('F j, Y h:i:s A')}}</span>
     
                                             </div>
                                         </div>

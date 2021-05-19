@@ -1,4 +1,4 @@
-<div class="card card-custom mb-10">
+<div class="card card-custom mb-10 row">
     <div class="card-header flex-wrap">
         <div class="card-title">
             <h3 class="card-label">
@@ -6,9 +6,11 @@
             </h3>
         </div>
         <div class="card-toolbar">
-            <a href="{{ route('truckings.attachBatchDeliveryForm', $trucking->id) }}" class="btn btn-primary font-weight-bolder">
-                <i class="icon-xl la la-plus" text-success mr-5></i>Attach Batch Delivery
-            </a>
+            @if ($trucking->is_closed != 1)
+                <a href="{{ route('truckings.attachBatchDeliveryForm', $trucking->id) }}" class="btn btn-primary font-weight-bolder">
+                    <i class="icon-xl la la-plus" text-success mr-5></i>Attach Batch Delivery
+                </a>
+            @endif
         </div>
     </div>
     <div class="card-body">

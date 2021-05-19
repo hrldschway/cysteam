@@ -60,15 +60,23 @@
                                     </td>
                                     <td>
                                         <a href="{{ route('customers.show', $booking->customer_id) }}">
-                                            {{ object_get($booking->customer, 'company', null) }}
-                                            @if(env('DISTRIBUTOR_POS') == 1)
-                                                - ({{ object_get($booking->customer, 'extension_name', null) }})
-                                            @else
-                                                - ({{ object_get($booking->customer, 'personnel_name', null) }})
-                                            @endif
+                                            {{ object_get($booking->customer, 'name', null) }}
                                         </a>
                                     </td>
                                 </tr>
+
+                                @if($booking->trucking)
+                                    <tr>
+                                        <td style="width: 25%;">
+                                            <span class="text-muted">Trucking</span>
+                                        </td>
+                                        <td>
+                                            <a href="{{ route('truckings.show', $booking->trucking_id) }}">
+                                                {{ object_get($booking->trucking, 'name', null) }}
+                                            </a>
+                                        </td>
+                                    </tr>
+                                @endif
 
                                 <tr>
                                     <td style="width: 25%;">
