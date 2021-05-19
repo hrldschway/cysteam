@@ -17,18 +17,11 @@
                     @csrf
                     <div class="form-group row">
                         <label for="booking_id" class="col-md-4 col-form-label text-md-right">Booking:</label>
-                        <label for="booking_id" class="col-md-6 col-form-label pr-7">
-                            @if (!$booking->customer->company)
-                                {{ $booking->customer->personnel_name }}
-                            @else
-                                {{ $booking->customer->company }} - 
-                                @if(env('DISTRIBUTOR_POS'))
-                                    ({{ $booking->customer->extension_name }})
-                                @else
-                                    ({{ $booking->customer->personnel_name }})
-                                @endif
-                            @endif
-                        </label>
+                        <div for="customer" class="col-md-6 col-form-label pr-7">
+                            <a class="col-form-label" href="{{ route('customers.show', $booking->customer->id) }}">
+                                {{ object_get($booking->customer, 'name', null) }}
+                            </a>
+                        </div>
                     </div>
 
                     @if($bookingItemId)
@@ -320,7 +313,7 @@
                 placeholder: 'Select a supplier.',
                 width: "100%",
                 allowClear: true,
-                dropdownAutoWidth: true,
+                minimumInputLength: 3,
                 ajax: {
                     url: "{{ route('bookings.suppliers', $booking->id) }}",
                     data: function (params) {
@@ -349,7 +342,7 @@
                 placeholder: 'Select a category.',
                 width: "100%",
                 allowClear: true,
-                dropdownAutoWidth: true,
+                minimumInputLength: 3,
                 ajax: {
                     url: "{{ route('bookings.categories', [$booking->id]) }}",
                     data: function (params) {
@@ -378,7 +371,7 @@
             $('#item').select2({
                 placeholder: 'Select an item.',
                 width: "100%",
-                dropdownAutoWidth: true,
+                minimumInputLength: 3,
                 ajax: {
                     url: "{{ route('bookings.items', [$booking->id]) }}",
                     data: function (params) {
