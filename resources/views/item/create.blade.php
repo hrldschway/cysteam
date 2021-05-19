@@ -17,6 +17,9 @@
             <div class="card">
                 <div class="card-header">
                     <h3>Create Item</h3>
+                    <button data-toggle="tooltip" title="Input Price without Tax">
+                        <i class="fa fa-question-circle text-primary"></i>
+                    </button>
                 </div>
 
                 <div class="card-body">
