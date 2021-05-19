@@ -7,9 +7,11 @@
         </div>
         <div class="card-toolbar">
             <!--begin::Button-->
-            <a href="{{ route('agents.create', $trucking->id) }}" class="btn btn-primary font-weight-bolder">
-                <i class="icon-xl la la-plus" text-success mr-5></i>Attach Agent
-            </a>
+            @if ($trucking->is_closed != 1)
+                <a href="{{ route('agents.create', $trucking->id) }}" class="btn btn-primary font-weight-bolder">
+                    <i class="icon-xl la la-plus" text-success mr-5></i>Attach Agent
+                </a>
+            @endif
             <!--end::Button-->
         </div>
     </div>
