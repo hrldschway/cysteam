@@ -69,18 +69,26 @@
 {{-- Package Code --}}
 
 {{-- Price --}}
-<div class="form-group row">
+<div class="form-group row d-flex align-items-center">
     <label for="price" class="col-md-4 col-form-label text-md-right">Price:</label>
 
     <div class="col-md-6">
-        <input id="price" type="text" class="form-control @error('price') is-invalid @enderror" name="price" value="{{ old('price', $item->price ?? null) }}" placeholder="Item Price" required autofocus>
-        <small id="price-with-tax" class="form-text text-muted">Price with tax: ₱ @isset($item){{ round($item->price * 1.12, 2) }}@endisset</small>
+        <small class="form-text text-muted d-block font-italic">Input Price without tax!</small>
+        <div class="input-group">
+            <input id="price" type="text" class="form-control @error('price') is-invalid @enderror" name="price" value="{{ old('price', $item->price ?? null) }}" placeholder="Item Price" required>
+            <div class="input-group-append">
+                <span class="input-group-text" data-toggle="tooltip" title="Input Price without Tax">
+                    <i class="fa fa-question-circle text-primary"></i>
+                </span>
+            </div>
 
-        @error('price')
-            <span class="invalid-feedback mr-2" role="alert">
-                <strong>{{ $message }}</strong>
-            </span>
-        @enderror
+            @error('price')
+                <span class="invalid-feedback" role="alert">
+                    <strong>{{ $message }}</strong>
+                </span>
+            @enderror
+        </div>
+        <small id="price-with-tax" class="form-text text-muted d-block">Price with tax: ₱ @isset($item){{ round($item->price * 1.12, 2) }}@endisset</small>
     </div>
 </div>
 {{-- Price --}}
