@@ -73,7 +73,6 @@
     <label for="price" class="col-md-4 col-form-label text-md-right">Price:</label>
 
     <div class="col-md-6">
-        <small class="form-text text-muted d-block font-italic">Input Price without tax!</small>
         <div class="input-group">
             <input id="price" type="text" class="form-control @error('price') is-invalid @enderror" name="price" value="{{ old('price', $item->price ?? null) }}" placeholder="Item Price" required>
             <div class="input-group-append">
@@ -119,7 +118,7 @@
 
     <div class="col-md-6">
         <input id="reorder_point" type="text" class="form-control @error('reorder_point') is-invalid @enderror" name="reorder_point" value="{{ old('reorder_point', $item->reorder_point ?? null) }}" placeholder="Reorder Point">
-
+        <small class="form-text text-muted d-block font-italic">A reorder point is the unit quantity that triggers the purchase of a particular stock item.</small>
         @error('reorder_point')
             <span class="invalid-feedback mr-2" role="alert">
                 <strong>{{ $message }}</strong>
