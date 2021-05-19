@@ -48,7 +48,7 @@
     <label for="amount" class="col-md-4 col-form-label text-md-right">Amount:</label>
 
     <div class="col-md-6">
-        <input id="amount" type="text" class="form-control text-right @error('amount') is-invalid @enderror" name="amount" value="{{ old('amount', $deduction->amount ?? null) }}" placeholder="Amount" required autofocus>
+        <input id="amount" type="text" class="form-control text-right @error('amount') is-invalid @enderror" name="amount" value="{{ old('amount', $deduction->amount ?? null) }}" placeholder="Amount" required>
 
         @error('amount')
             <span class="invalid-feedback" role="alert">
