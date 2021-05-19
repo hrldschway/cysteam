@@ -47,7 +47,7 @@
                                 <input wire:model.debounce.500ms="truckingId" type="text" 
                                     class="form-control @error('truckingId') is-invalid @enderror" 
                                     name="truckingId" placeholder="Search Trucking ID.">
-
+                                <small class="form-text text-muted d-block font-italic">Input the Trucking ID of the trucking.</small>
                                 @error('truckingId')
                                     <span class="invalid-feedback" role="alert">
                                         <strong>{{ $message }}</strong>
