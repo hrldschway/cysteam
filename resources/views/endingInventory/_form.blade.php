@@ -16,6 +16,7 @@
                 </span>
             @enderror
         </div>
+        <small class="form-text text-muted d-block font-italic">The date range of ending inventory to be generate from the last ending inventory date to the requested date..</small>
     </div>
 </div>
 {{-- Requested At --}}
