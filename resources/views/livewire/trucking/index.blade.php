@@ -94,7 +94,7 @@
                                     </td>
                                     <td>
                                         <div class="ml-3">
-                                            @if ($trucking->is_closed == 1)
+                                            @if ($trucking->generated_ending == 1)
                                                 <span class="font-weight-bolder label label-sm label-light-success label-inline p-2 min-w-45px">Completed</span>
                                              @else
                                                 <span class="font-weight-bolder label label-sm label-light-danger label-inline p-2 min-w-45px">In-progress</span>

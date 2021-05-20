@@ -14,7 +14,7 @@ use Livewire\Component;
 
 class Form extends Component
 {
-    use GeneralInventorable;
+    // use GeneralInventorable;
 
     public $truckingId;
 
@@ -216,7 +216,7 @@ class Form extends Component
                 $truckingItem->sizes()->detach($detachSize);
             }
             
-            $this->generateGeneralInventory($truckingItem, GeneralInventoryType::getValue('CREDIT'));
+            // $this->generateGeneralInventory($truckingItem, GeneralInventoryType::getValue('CREDIT'));
         });
 
         $messageStatus = 'The trucking item was created.';
