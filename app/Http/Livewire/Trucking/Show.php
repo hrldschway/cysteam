@@ -3,14 +3,16 @@
 namespace App\Http\Livewire\Trucking;
 
 use App\Enums\CostingMethod;
+use App\Enums\GeneralInventoryType;
 use App\Models\Item;
 use App\Models\Trucking;
 use Livewire\Component;
 use Livewire\WithPagination;
+use App\Traits\GeneralInventorable;
 
 class Show extends Component
 {
-    use WithPagination;
+    use WithPagination, GeneralInventorable;
 
     protected $paginationTheme = 'bootstrap';
 
@@ -91,10 +93,13 @@ class Show extends Component
                         continue;
                     }
                 }
+
+                
+                $this->generateGeneralInventory($truckingItem, GeneralInventoryType::getValue('CREDIT'));
                 
                 $trucking->is_closed = 1;
                 $trucking->save();
-                
+
                 $this->statusMessage = 'The trucking items has been finalized.';
             }
         }
