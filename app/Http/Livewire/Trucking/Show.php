@@ -50,8 +50,6 @@ class Show extends Component
     public function finalizeTruckingItems()
     {
         $trucking = Trucking::findOrFail($this->truckingId);
-        $trucking->is_closed = 1;
-        $trucking->save();
 
         foreach($trucking->truckingItems as $truckingItem) {
             $item = Item::findOrFail($truckingItem->item_id);
@@ -93,11 +91,13 @@ class Show extends Component
                         continue;
                     }
                 }
-    
+                
+                $trucking->is_closed = 1;
+                $trucking->save();
+                
+                $this->statusMessage = 'The trucking items has been finalized.';
             }
         }
-
-        $this->statusMessage = 'The trucking items has been finalized.';
         
     }
 
