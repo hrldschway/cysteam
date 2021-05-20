@@ -93,7 +93,6 @@ class Show extends Component
                         continue;
                     }
                 }
-
                 
                 $this->generateGeneralInventory($truckingItem, GeneralInventoryType::getValue('CREDIT'));
                 
@@ -103,7 +102,6 @@ class Show extends Component
                 $this->statusMessage = 'The trucking items has been finalized.';
             }
         }
-        
     }
 
     public function mount($truckingId)
