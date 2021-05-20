@@ -690,7 +690,6 @@ Route::group(['middleware' => ['auth']], function () {
      */
     Route::name('pos.')->group(function () {
         Route::get('pos', [CartController::class, 'index'])->middleware('can:viewAny,' . Cart::class)->name('index');
-        Route::post('pos/search-reference', [CartController::class, 'searchReference'])->middleware('can:viewAny,' . Cart::class)->name('searchReference');
     });
 
     Route::name('cart.')->group(function () {
