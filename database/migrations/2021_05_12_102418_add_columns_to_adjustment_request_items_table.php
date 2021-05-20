@@ -17,6 +17,7 @@ class AddColumnsToAdjustmentRequestItemsTable extends Migration
             $table->after('description', function ($table) {
                 $table->string('adjustment_state')->nullable();
                 $table->boolean('is_returned')->default(0);
+                $table->decimal('amount_difference', 16, 2)->default(0);
             });
         });
     }
@@ -31,6 +32,7 @@ class AddColumnsToAdjustmentRequestItemsTable extends Migration
         Schema::table('adjustment_request_items', function (Blueprint $table) {
             $table->dropColumn('adjustment_state');
             $table->dropColumn('is_returned');
+            $table->dropColumn('amount_difference');
         });
     }
 }
