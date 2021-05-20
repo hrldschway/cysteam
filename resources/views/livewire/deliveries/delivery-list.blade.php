@@ -169,11 +169,6 @@
             }).then(function(result) {
                 if (result.value) {
                     @this.confirmDelete(event.detail.deliveryId);
-                    Swal.fire(
-                        "Confirmed!",
-                        "Delivery was deleted!",
-                        "success"
-                    );
                 }
             });
         });

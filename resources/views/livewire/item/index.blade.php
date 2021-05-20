@@ -202,11 +202,6 @@
             }).then(function(result) {
                 if (result.value) {
                     @this.confirmDelete(event.detail.itemId);
-                    Swal.fire(
-                        "Confirmed!",
-                        "Item was deleted!",
-                        "success"
-                    );
                 }
             });
         });

@@ -113,14 +113,9 @@
                                                     <i class="la la-edit"></i>
                                                 </a>
         
-                                                <form class="d-inline" action="{{ route('truckings.destroy', $trucking->id)}}"
-                                                    method="post">
-                                                    @csrf
-                                                    @method('DELETE')
-                                                    <button class="btn btn-sm btn-clean btn-icon" type="submit">
-                                                        <i class="la la-trash"></i>
-                                                    </button>
-                                                </form>
+                                                <button wire:click="confirm({{ $trucking->id }})" class="btn btn-sm btn-clean btn-icon" type="submit">
+                                                    <i class="la la-trash"></i>
+                                                </button>
                                             @endif
                                         </div>
                                     </td>
@@ -143,6 +138,23 @@
     <script>
         $('#status').on('change', function (e) {
             @this.set('selectedStatus', e.target.value);
+        });
+    </script>
+    <script>
+        window.addEventListener('swal:confirm', event => {
+            Swal.fire({
+                title: "Are you sure?",
+                text: "Please be sure that there are no trucking item/s remaining!",
+                icon: "warning",
+                showCancelButton: true,
+                confirmButtonText: "Yes, delete trucking!",
+                cancelButtonText: "No, cancel!",
+                reverseButtons: true
+            }).then(function(result) {
+                if (result.value) {
+                    @this.confirmDelete(event.detail.truckingId);
+                }
+            });
         });
     </script>
 @endpush

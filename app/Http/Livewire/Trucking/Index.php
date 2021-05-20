@@ -27,6 +27,18 @@ class Index extends Component
         $this->resetPage();
     }
 
+    public function confirmDelete($truckingId)
+    {
+        session()->flash('status', 'Trucking was deleted!');
+
+        Trucking::find($truckingId)->delete();
+    }
+
+    public function confirm($truckingId)
+    {
+        $this->dispatchBrowserEvent('swal:confirm', ['truckingId' => $truckingId]);
+    }
+
     public function render(Request $request)
     {
         $truckings = Trucking::searchTruckings($this->search)

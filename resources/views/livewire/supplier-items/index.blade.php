@@ -123,11 +123,6 @@
             }).then(function(result) {
                 if (result.value) {
                     @this.confirmDelete(event.detail.supplierItemId);
-                    Swal.fire(
-                        "Confirmed!",
-                        "Supplier item was deleted!",
-                        "success"
-                    );
                 }
             });
         });

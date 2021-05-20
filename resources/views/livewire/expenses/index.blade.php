@@ -183,11 +183,6 @@
             }).then(function(result) {
                 if (result.value) {
                     @this.confirmDelete(event.detail.expenseId);
-                    Swal.fire(
-                        "Confirmed!",
-                        "Expense was deleted!",
-                        "success"
-                    );
                 }
             });
         });

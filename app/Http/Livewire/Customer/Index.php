@@ -27,7 +27,6 @@ class Index extends Component
 
     public $municipality = 'All';
 
-
     public function updatingSearch(): void
     {
         $this->resetPage();

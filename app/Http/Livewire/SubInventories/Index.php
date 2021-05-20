@@ -24,6 +24,18 @@ class Index extends Component
         $this->resetPage();
     }
 
+    public function confirmDelete($subinventoryId)
+    {
+        session()->flash('status', 'Subinventory was deleted!');
+
+        SubInventory::find($subinventoryId)->delete();
+    }
+
+    public function confirm($subinventoryId)
+    {
+        $this->dispatchBrowserEvent('swal:confirm', ['subinventoryId' => $subinventoryId]);
+    }
+
     public function render()
     {
         $subInventories = SubInventory::searchSubInventories($this->search)

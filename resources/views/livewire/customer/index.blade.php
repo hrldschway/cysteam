@@ -238,11 +238,6 @@
             }).then(function(result) {
                 if (result.value) {
                     @this.confirmDelete(event.detail.customerId);
-                    Swal.fire(
-                        "Confirmed!",
-                        "Customer was deleted!",
-                        "success"
-                    );
                 }
             });
         });

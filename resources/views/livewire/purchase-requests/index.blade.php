@@ -183,11 +183,6 @@
             }).then(function(result) {
                 if (result.value) {
                     @this.confirmDelete(event.detail.purchaseRequestId);
-                    Swal.fire(
-                        "Confirmed!",
-                        "Purchase request was deleted!",
-                        "success"
-                    );
                 }
             });
         });
