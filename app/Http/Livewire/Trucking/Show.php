@@ -5,7 +5,6 @@ namespace App\Http\Livewire\Trucking;
 use App\Enums\CostingMethod;
 use App\Models\Item;
 use App\Models\Trucking;
-use App\Models\TruckingItem;
 use Livewire\Component;
 use Livewire\WithPagination;
 
@@ -37,7 +36,7 @@ class Show extends Component
         session()->flash('status', 'Generating ending inventory enabled!');
 
         $trucking = Trucking::find($truckingId);
-        $trucking->is_closed = 1;
+        $trucking->generated_ending = 1;
         $trucking->save();
 
         return redirect()->route('truckings.endingInventory', $trucking->id);
@@ -51,6 +50,8 @@ class Show extends Component
     public function finalizeTruckingItems()
     {
         $trucking = Trucking::findOrFail($this->truckingId);
+        $trucking->is_closed = 1;
+        $trucking->save();
 
         foreach($trucking->truckingItems as $truckingItem) {
             $item = Item::findOrFail($truckingItem->item_id);
@@ -60,42 +61,44 @@ class Show extends Component
             if($truckingItem->quantity > $itemTotalQuantity) {
                 $this->truckingItemErrorMessages[] = 'Insufficient inventory quantity for item: ' . $item->name;
             }
-        }
 
-        if(empty($this->truckingItemErrorMessages)) {
-            if ($truckingItem->item->costing_method == CostingMethod::FIFO) {
-                $inventories = $truckingItem->item->inventories->sortBy('purchase_date');
-            } else {
-                $inventories = $truckingItem->item->inventories->sortByDesc('purchase_date');
-            }
-
-            $quantity = $truckingItem->quantity;
-
-            foreach ($inventories as $inventory) {
-                if ($inventory->quantity >= $quantity) {
-                    $pivotQty = $quantity;
-                    $removeQuantity = $inventory->quantity - $quantity;
-                    $quantity = 0;
+            if(empty($this->truckingItemErrorMessages)) {
+                if ($truckingItem->item->costing_method == CostingMethod::FIFO) {
+                    $inventories = $truckingItem->item->inventories->sortBy('purchase_date');
                 } else {
-                    $pivotQty = $inventory->quantity;
-                    $removeQuantity = 0;
-                    $quantity = $quantity - $inventory->quantity;
+                    $inventories = $truckingItem->item->inventories->sortByDesc('purchase_date');
                 }
-
-                if ($pivotQty > 0) {
-                    $truckingItem->inventories()->attach($inventory, ["quantity" => $pivotQty]);
+    
+                $quantity = $truckingItem->quantity;
+    
+                foreach ($inventories as $inventory) {
+                    if ($inventory->quantity >= $quantity) {
+                        $pivotQty = $quantity;
+                        $removeQuantity = $inventory->quantity - $quantity;
+                        $quantity = 0;
+                    } else {
+                        $pivotQty = $inventory->quantity;
+                        $removeQuantity = 0;
+                        $quantity = $quantity - $inventory->quantity;
+                    }
+    
+                    if ($pivotQty > 0) {
+                        $truckingItem->inventories()->attach($inventory, ["quantity" => $pivotQty]);
+                    }
+                    
+                    $inventory->quantity = $removeQuantity;
+                    $inventory->save();
+    
+                    if ($quantity === 0) {
+                        continue;
+                    }
                 }
-                
-                $inventory->quantity = $removeQuantity;
-                $inventory->save();
-
-                if ($quantity === 0) {
-                    continue;
-                }
+    
             }
-
-            $this->statusMessage = 'The trucking items has been finalized.';
         }
+
+        $this->statusMessage = 'The trucking items has been finalized.';
+        
     }
 
     public function mount($truckingId)
@@ -110,8 +113,6 @@ class Show extends Component
         if($trucking->truckingItems->isNotEmpty()) {
             $count = 0;
             foreach ($trucking->truckingItems as $truckingItem) {
-                $this->isTruckingItemFinalized = $truckingItem->inventories->isNotEmpty() ?? false;
-                
                 if ($truckingItem->is_ended == 1) {
                     $count = 1;
                     $this->closed += $count;
