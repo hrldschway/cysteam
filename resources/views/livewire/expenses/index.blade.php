@@ -139,13 +139,9 @@
                                             <a href="{{ route('expenses.edit', $expense->id) }}" class="btn btn-sm btn-clean btn-icon">
                                                 <i class="la la-edit"></i>
                                             </a>
-                                            <form class="d-inline" action="{{ route('expenses.destroy', $expense->id) }}" method="post">
-                                                @csrf
-                                                @method('DELETE')
-                                                <button class="btn btn-sm btn-clean btn-icon" type="submit">
-                                                    <i class="la la-trash"></i>
-                                                </button>
-                                            </form>
+                                            <button wire:click="confirm({{ $expense->id }})" class="btn btn-sm btn-clean btn-icon" type="submit">
+                                                <i class="la la-trash"></i>
+                                            </button>
                                         </div>
                                     </td>
                                 </tr>
@@ -172,6 +168,28 @@
         });
         $('#sort').on('change', function (e) {
             @this.set('sortBy', e.target.value);
+        });
+    </script>
+    <script>
+        window.addEventListener('swal:confirm', event => {
+            Swal.fire({
+                title: "Are you sure?",
+                text: "You won't be able to revert this!",
+                icon: "warning",
+                showCancelButton: true,
+                confirmButtonText: "Yes, delete expense!",
+                cancelButtonText: "No, cancel!",
+                reverseButtons: true
+            }).then(function(result) {
+                if (result.value) {
+                    @this.confirmDelete(event.detail.expenseId);
+                    Swal.fire(
+                        "Confirmed!",
+                        "Expense was deleted!",
+                        "success"
+                    );
+                }
+            });
         });
     </script>
 @endpush

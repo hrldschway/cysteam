@@ -33,6 +33,18 @@ class Index extends Component
         $this->resetPage();
     }
 
+    public function confirmDelete($customerId)
+    {
+        session()->flash('status', 'Customer was deleted!');
+
+        Customer::find($customerId)->delete();
+    }
+
+    public function confirm($customerId)
+    {
+        $this->dispatchBrowserEvent('swal:confirm', ['customerId' => $customerId]);
+    }
+
     public function render()
     {
         $customerCategories = CustomerCategory::whereHas('customers')->get();

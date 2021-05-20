@@ -192,14 +192,9 @@
                                                 <i class="la la-edit"></i>
                                             </a>
 
-                                            {{-- <form class="d-inline" action="{{ route('customers.destroy', $customer->id) }}"
-                                                method="post">
-                                                @csrf
-                                                @method('DELETE') --}}
-                                                <button onclick="deleteConfirmation({{ $customer->id }})" class="btn btn-sm btn-clean btn-icon" type="submit">
-                                                    <i class="la la-trash"></i>
-                                                </button>
-                                            {{-- </form> --}}
+                                            <button wire:click="confirm({{ $customer->id }})" class="btn btn-sm btn-clean btn-icon" type="submit">
+                                                <i class="la la-trash"></i>
+                                            </button>
                                         </div>
                                     </td>
                                 </tr>
@@ -222,91 +217,35 @@
 
 
 @push('scripts')
-{{-- <script>
-    function deleteConfirmation(id) {
-        swal({
-            title: "Delete?",
-            text: "Please ensure and then confirm!",
-            type: "warning",
-            showCancelButton: !0,
-            confirmButtonText: "Yes, delete it!",
-            cancelButtonText: "No, cancel!",
-            reverseButtons: !0
-        }).then(function (e) {
-
-            if (e.value === true) {
-                var CSRF_TOKEN = $('meta[name="csrf-token"]').attr('content');
-
-                $.ajax({
-                    type: 'POST',
-                    url: "/customers/" + id,
-                    data: {_token: CSRF_TOKEN},
-                    dataType: 'JSON',
-                    success: function (results) {
-
-                        if (results.success === true) {
-                            swal("Done!", results.message, "success");
-                        } else {
-                            swal("Error!", results.message, "error");
-                        }
-                    }
-                });
-
-            } else {
-                e.dismiss;
-            }
-
-        }, function (dismiss) {
-            return false;
-        })
-    }
-</script> --}}
-<script type="text/javascript">
-    function deleteConfirmation(id) {
-        swal({
-            title: "Delete?",
-            text: "Please ensure and then confirm!",
-            type: "warning",
-            showCancelButton: !0,
-            confirmButtonText: "Yes, delete it!",
-            cancelButtonText: "No, cancel!",
-            reverseButtons: !0
-        }).then(function (e) {
-
-            if (e.value === true) {
-                var CSRF_TOKEN = $('meta[name="csrf-token"]').attr('content');
-
-                $.ajax({
-                    type: 'POST',
-                    url: "{{url('/customers')}}/" + id,
-                    data: {_token: CSRF_TOKEN},
-                    dataType: 'JSON',
-                    success: function (results) {
-
-                        if (results.success === true) {
-                            swal("Done!", results.message, "success");
-                        } else {
-                            swal("Error!", results.message, "error");
-                        }
-                    }
-                });
-
-            } else {
-                e.dismiss;
-            }
-
-        }, function (dismiss) {
-            return false;
-        })
-    }
-</script>
-<script>
-    $('#customerCategory').on('change', function (e) {
-        @this.set('customerCategory', e.target.value);
+    <script>
+        $('#customerCategory').on('change', function (e) {
+            @this.set('customerCategory', e.target.value);
         });
 
-    $('#municipality').on('change', function (e) {
-    @this.set('municipality', e.target.value);
-    });
-</script>
+        $('#municipality').on('change', function (e) {
+            @this.set('municipality', e.target.value);
+        });
+    </script>
+    <script>
+        window.addEventListener('swal:confirm', event => {
+            Swal.fire({
+                title: "Are you sure?",
+                text: "You won't be able to revert this!",
+                icon: "warning",
+                showCancelButton: true,
+                confirmButtonText: "Yes, delete customer!",
+                cancelButtonText: "No, cancel!",
+                reverseButtons: true
+            }).then(function(result) {
+                if (result.value) {
+                    @this.confirmDelete(event.detail.customerId);
+                    Swal.fire(
+                        "Confirmed!",
+                        "Customer was deleted!",
+                        "success"
+                    );
+                }
+            });
+        });
+    </script>
 @endpush
