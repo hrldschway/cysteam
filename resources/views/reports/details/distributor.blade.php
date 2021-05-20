@@ -5,6 +5,9 @@
         <div class="d-flex align-items-center justify-content-between">
             <div>
                 <h1 class="text-center" style="font-weight: 600; letter-spacing: 2px">{{ env('COMPANY') }}</h1>
+                @if ($cart->payment_type == 'Credit')
+                    <h1 class="text-left" style="font-weight: 600;">CHARGE INVOICE</h1>
+                @endif
                 {{-- <img src="{{ env("COMPANY_RECEIPT_LOGO") }}" alt="" style="height: 100px"> --}}
             </div>
 
