@@ -319,12 +319,6 @@ Route::group(['middleware' => ['auth']], function () {
         Route::get('collections/dues', [CollectionController::class, 'dues'])->name('dues');
         Route::get('collections/dues/overdue', [CollectionController::class, 'overdue'])->name('overdue');
         Route::get('collections/{collection}/payments', [CollectionController::class, 'payments'])->name('payments');
-        Route::get('collections/customers/{customer}/cart/{cart}/charge-invoice-detail', [CollectionController::class, 'chargeInvoiceDetail'])->name('chargeInvoiceDetail');
-        Route::get('collections/customers/{customer}/cart/{cart}/deliveryReceiptNumber/add', [CollectionController::class, 'addDeliveryReceiptNumber'])->name('addDeliveryReceiptNumber');
-        Route::get('collections/customers/{customer}/cart/{cart}/salesInvoiceNumber/add', [CollectionController::class, 'addsalesInvoiceNumber'])->name('addsalesInvoiceNumber');
-
-        Route::put('collections/customers/{customer}/cart/{cart}/salesInvoiceNumber', [CollectionController::class, 'storesalesInvoiceNumber'])->name('storesalesInvoiceNumber');
-        Route::put('collections/customers/{customer}/cart/{cart}/deliveryReceiptNumber', [CollectionController::class, 'storeDeliveryReceiptNumber'])->name('storeDeliveryReceiptNumber');
     });
 
     /**
