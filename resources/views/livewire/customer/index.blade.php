@@ -215,7 +215,6 @@
     </div>
 </div>
 
-
 @push('scripts')
     <script>
         $('#customerCategory').on('change', function (e) {
