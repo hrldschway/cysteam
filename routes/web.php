@@ -454,7 +454,7 @@ Route::group(['middleware' => ['auth']], function () {
 
     Route::name('pricingItems.')->group(function() {
         Route::get('pricings/{pricing}/pricing-item/create', [PricingItemController::class, 'create'])->name('create');
-        Route::get('pricings/{pricing}/pricing-item/item-price', [PricingItemController::class, 'fetchItemPrice'])->name('fetchItemPrice');
+        Route::get('pricings/{pricing}/items', [PricingItemController::class, 'items'])->name('items');
         Route::get('pricings/{pricing}/pricing-item/{pricingItem}/edit', [PricingItemController::class, 'edit'])->name('edit');
         Route::get('pricings/{pricing}/pricing-item/{pricingItem}', [PricingItemController::class, 'show'])->name('show');
 
