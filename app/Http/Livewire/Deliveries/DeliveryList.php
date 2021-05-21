@@ -28,6 +28,18 @@ class DeliveryList extends Component
         $this->resetPage();
     }
 
+    public function confirmDelete($deliveryId)
+    {
+        session()->flash('status', 'Delivery was deleted!');
+
+        Delivery::find($deliveryId)->delete();
+    }
+
+    public function confirm($deliveryId)
+    {
+        $this->dispatchBrowserEvent('swal:confirm', ['deliveryId' => $deliveryId]);
+    }
+
     public function render()
     {
         $deliveries = Delivery::searchDeliveries($this->search)

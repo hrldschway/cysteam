@@ -48,9 +48,7 @@
 
     <script src="{{ asset('js/jquery-3.5.1.min.js') }}"></script>
     <script src="{{ asset('js/app.js') }}"></script>
-
     <script src="{{ asset('js/alpine.min.js') }}" defer></script>
-
 
     <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
     @livewireStyles

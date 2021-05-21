@@ -269,64 +269,8 @@
     </div>
 </div>
 <!--end::Card-->
-<div class="card card-body mb-10">
-    <div class="dataTables_wrapper dt-bootstrap4 no-footer">
-        <div class="row">
-            <div class="col-sm-12  table-responsive">
-                <!--begin: Datatable-->
-                <table class="table table-separate table-head-custom table-checkable dataTable no-footer dtr-inline" id="kt_datatable">
-                    <thead>
-                        <tr>
-                            <th>Receipt no.</th>
-                            <th>Date</th>
-                            <th>Employee</th>
-                            <th>Total Sales</th>
-                            <th>Payment Type</th>
-                            <th></th>
-                            <th></th>
-                        </tr>
-                    </thead>
 
-                    <tbody>
-                        @foreach ($carts as $cart)
-                        <tr>
-                            <td>{{ $cart->reference_number }}</td>
-                            <td>{{ Carbon\Carbon::parse($cart->created_at)->format('F j, Y') }}</td>
-                            <td><a href="{{ route('users.show', $cart->user->id) }}">{{ $cart->user->name }}</a></td>
-                            <td>@money($cart->total_sales ?? 0, 'PHP')</td>
-                            <td>{{ $cart->payment_type }}</td>
-                            <td nowrap="">
-                                <a href="{{ route('reports.receiptDetail', $cart->id) }}" class="btn btn-sm btn-clean btn-icon" title="Edit details">
-                                    <i class="la la-eye"></i>
-                                </a>
-                            </td>
-                            <td>
-                                @if ($cart->adjustment)
-                                    <a href="{{ route('adjustments.show', [$cart->adjustment->id]) }}" class="btn btn-sm btn-primary" title="View Cart Adjustment">
-                                        Adjustment
-                                    </a>
-                                @else
-                                    <a href="{{ route('adjustments.create', [$customer->id, $cart->id]) }}" class="btn btn-sm btn-primary" title="Adjust Cart">
-                                        Adjustment
-                                    </a>
-                                @endif
-                            </td>
-                        </tr>
-                        @endforeach
-                    </tbody>
-
-                </table>
-                <!--end: Datatable-->
-
-                @if(method_exists($carts, 'links'))
-                    <div class="d-flex justify-content-center">
-                        {{ $carts->links() }}
-                    </div>
-                @endif
-            </div>
-        </div>
-    </div>
-</div>
+@livewire('customer.transaction', ['customerId' => $customer->id])
 
 @endsection
 

@@ -34,7 +34,7 @@
                                     <span class="text-muted"> Customer</span>
                                 </td>
                                 <td>
-                                    <a href="">
+                                    <a href="{{ route('customers.show', $customer->id) }}">
                                         @if (!$customer->company)
                                             {{ $customer->personnel_name }}
                                         @else
@@ -162,7 +162,7 @@
                                                     Set Due Date
                                                 </a>  
                                             @endif
-                                            <a href="{{ route('collections.chargeInvoiceDetail', [$customer->id, $collection->collect_id]) }}" class="btn btn-sm btn-clean btn-icon" title="View details">
+                                            <a href="{{ route('reports.receiptDetail', $collection->collect_id) }}" class="btn btn-sm btn-clean btn-icon" title="View details">
                                                 <i class="la la-eye"></i>
                                             </a>
                                         @endif

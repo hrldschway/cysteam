@@ -240,12 +240,16 @@
                                     <td>No Brand</td>
                                 @endif
                                 <td>{{ $cartItem->quantity }}</td>
-                                <td>{{ $cartItem->price }}</td>
+                                <td>{{ $cartItem->item->vatable_price }}</td>
                                 <td>{{ $cartItem->gross_profit }}</td>
                                 <td>{{ date('F j, Y H:i:s A', strtotime($cartItem->created_at)) }}</td>
+                                @if ($cartItem->quantity != 0)
+                                    <td class="text-right">
+                                        <a class="btn btn-primary" href="{{ route('cart.adjustment', [$cart->id, $cartItem->id]) }}">Refund</a>
+                                    </td>
+                                @endif
                             </tr>
                             @endforeach
-
                         </tbody>
 
                     </table>

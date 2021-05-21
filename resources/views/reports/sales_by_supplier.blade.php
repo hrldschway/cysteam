@@ -22,7 +22,7 @@
     <div class="card-header flex-wrap">
         <div class="card-title">
             <h3 class="card-label">
-                Sales By Pricinpal
+                Sales By Principal
             </h3>
         </div>
     </div>

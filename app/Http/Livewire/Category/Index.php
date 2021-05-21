@@ -19,6 +19,18 @@ class Index extends Component
         $this->resetPage();
     }
 
+    public function confirmDelete($categoryId)
+    {
+        session()->flash('status', 'Category was deleted!');
+
+        Category::find($categoryId)->delete();
+    }
+
+    public function confirm($categoryId)
+    {
+        $this->dispatchBrowserEvent('swal:confirm', ['categoryId' => $categoryId]);
+    }
+
     public function render()
     {
         $categories = Category::searchCategories($this->search)->latest()->paginate(15);

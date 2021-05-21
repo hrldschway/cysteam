@@ -84,11 +84,11 @@
                                     <th style="width: 25%;">Item</th>
                                     <th>Receipt Number</th>
                                     <th>Customer</th>
-                                    <th>Brand</th>
                                     <th>Quantity</th>
                                     <th>Item Price</th>
                                     <th>Total Sales</th>
                                     <th>Cost of Sale</th>
+                                    <th>Discount</th>
                                     <th>Gross Profit</th>
                                 </tr>
                             </thead>
@@ -142,26 +142,6 @@
 
                                         <td>
                                             <div class="d-flex align-items-center">
-                                                @if ($item->item->brand)
-                                                    <div class="ml-3">
-                                                        <span class="text-dark-75 line-height-sm d-block pb-2">
-                                                            <a href="{{ route('brands.show', $item->item->brand->id) }}">{{ $item->item->brand->name }}</a>
-                                                        </span>
-                                                    </div>
-                                                @else
-                                                    <div class="d-flex align-items-center">
-                                                        <div class="ml-3">
-                                                            <span class="text-dark-75 line-height-md d-block pb-2">
-                                                                No Brand
-                                                            </span>
-                                                        </div>
-                                                    </div>
-                                                @endif
-                                            </div>
-                                        </td>
-
-                                        <td>
-                                            <div class="d-flex align-items-center">
                                                 <div class="ml-3">
                                                     <span class="text-dark-75 line-height-sm d-block pb-2">
                                                         {{ $item->quantity }}
@@ -174,7 +154,7 @@
                                             <div class="d-flex align-items-center">
                                                 <div class="ml-3">
                                                     <span class="text-dark-75 line-height-sm d-block pb-2">
-                                                        @money($item->item->price ?? 0, 'PHP') 
+                                                        @money($item->item->vatable_price ?? 0, 'PHP') 
                                                     </span>
                                                 </div>
                                             </div>
@@ -184,7 +164,7 @@
                                             <div class="d-flex align-items-center">
                                                 <div class="ml-3">
                                                     <span class="text-dark-75 line-height-sm d-block pb-2">
-                                                        @money($item->item->price * $item->quantity ?? 0, 'PHP') 
+                                                        @money($item->item->vatable_price * $item->quantity ?? 0, 'PHP') 
                                                     </span>
                                                 </div>
                                             </div>
@@ -195,6 +175,16 @@
                                                 <div class="ml-3">
                                                     <span class="text-dark-75 line-height-sm d-block pb-2">
                                                         @money($item->cost_of_sales ?? 0, 'PHP')
+                                                    </span>
+                                                </div>
+                                            </div>
+                                        </td>
+
+                                        <td>
+                                            <div class="d-flex align-items-center">
+                                                <div class="ml-3">
+                                                    <span class="text-dark-75 line-height-sm d-block pb-2">
+                                                        @money(($item->discount) * 1.12 ?? 0, 'PHP')
                                                     </span>
                                                 </div>
                                             </div>

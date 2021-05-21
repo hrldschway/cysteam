@@ -192,14 +192,9 @@
                                                 <i class="la la-edit"></i>
                                             </a>
 
-                                            <form class="d-inline" action="{{ route('customers.destroy', $customer->id) }}"
-                                                method="post">
-                                                @csrf
-                                                @method('DELETE')
-                                                <button class="btn btn-sm btn-clean btn-icon" type="submit">
-                                                    <i class="la la-trash"></i>
-                                                </button>
-                                            </form>
+                                            <button wire:click="confirm({{ $customer->id }})" class="btn btn-sm btn-clean btn-icon" type="submit">
+                                                <i class="la la-trash"></i>
+                                            </button>
                                         </div>
                                     </td>
                                 </tr>
@@ -220,15 +215,31 @@
     </div>
 </div>
 
-
 @push('scripts')
-<script>
-    $('#customerCategory').on('change', function (e) {
-        @this.set('customerCategory', e.target.value);
+    <script>
+        $('#customerCategory').on('change', function (e) {
+            @this.set('customerCategory', e.target.value);
         });
 
-    $('#municipality').on('change', function (e) {
-    @this.set('municipality', e.target.value);
-    });
-</script>
+        $('#municipality').on('change', function (e) {
+            @this.set('municipality', e.target.value);
+        });
+    </script>
+    <script>
+        window.addEventListener('swal:confirm', event => {
+            Swal.fire({
+                title: "Are you sure?",
+                text: "You won't be able to revert this!",
+                icon: "warning",
+                showCancelButton: true,
+                confirmButtonText: "Yes, delete customer!",
+                cancelButtonText: "No, cancel!",
+                reverseButtons: true
+            }).then(function(result) {
+                if (result.value) {
+                    @this.confirmDelete(event.detail.customerId);
+                }
+            });
+        });
+    </script>
 @endpush

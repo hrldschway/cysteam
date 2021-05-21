@@ -44,10 +44,26 @@ class Customer extends Model
      * @var array
      */
     protected $appends = [
+        'name',
         'total_collection',
         'outstanding_balance',
-        'last_payment_transaction'
+        'last_payment_transaction',
     ];
+
+    public function getNameAttribute()
+    {
+        $appendedName = $this->personnel_name 
+            ? ' (' . $this->personnel_name . ')' 
+            : null;
+        
+        if(env('DISTRIBUTOR_POS') == 1) {
+            $appendedName = $this->extension_name
+                ? ' (' . $this->extension_name . ')' 
+                : null;
+        }
+
+        return $this->company . $appendedName;
+    }
 
     // Todo: move to trait or use date range
     /**
@@ -110,7 +126,6 @@ class Customer extends Model
             return floatval($outstandingBalance - $payment);
         }
     }
-
 
     /**
      * Get the total collection attribute.
@@ -251,9 +266,12 @@ class Customer extends Model
      *
      * @return void
      */
-    public function carts()
+    public function carts($search = '')
     {
-        return $this->hasMany(Cart::class);
+        return $this->hasMany(Cart::class)
+                ->where('reference_number', 'LIKE', '%' . $search . '%')
+                ->orWhere('si_number', 'LIKE', '%' . $search . '%')
+                ->orWhere('dr_number', 'LIKE', '%' . $search . '%');
     }
     
     /**
@@ -319,5 +337,10 @@ class Customer extends Model
     public function adjustment()
     {
         return $this->morphOne(Adjustment::class, 'partner');
+    }
+
+    public function deductions()
+    {
+        return $this->hasMany(Deduction::class);
     }
 }

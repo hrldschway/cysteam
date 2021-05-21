@@ -167,7 +167,7 @@ class ReportController extends Controller
 
         $totalGrossProfit = $totalCartItems->sum('gross_profit');
 
-        $items = CartItem::select('item_id')->selectRaw('sum(quantity) as quantity, sum(cost_of_sales) as cost_of_sales, sum(gross_profit) as gross_profit')
+        $items = CartItem::select('item_id')->selectRaw('sum(quantity) as quantity, sum(cost_of_sales) as cost_of_sales, sum(gross_profit) as gross_profit, sum(discount) as itemDiscount')
         ->where(function ($query) use ($request) {
             $query->whereHas('item', function ($query) use($request) {
                 $query->where('name', 'LIKE', '%' . $request->searchQuery . '%');

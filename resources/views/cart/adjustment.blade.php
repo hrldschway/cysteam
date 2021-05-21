@@ -15,11 +15,8 @@
                     <div class="form-group row">
                         <label for="state" class="col-md-4 col-form-label text-md-right">Transaction:</label>
                         <div class="col-md-7">
-                            <select name="state" class="form-control @error('state') is-invalid @enderror" id="state">
-                                @foreach ($cartItemStates as $cartItemState)
-                                    <option value="{{ $cartItemState }}" {{ (isset($cartItem) && $cartItem->state == $cartItemState ? 'selected' : null) }}>{{ ucwords($cartItemState) }}</option>
-                                @endforeach
-                            </select>
+                            <label for="state" class="col-sm-6 col-form-label pr-7">Refund</label>
+                            <input type="hidden" name="state" value="Refund">
 
                             @error('state')
                                 <span class="invalid-feedback" role="alert">

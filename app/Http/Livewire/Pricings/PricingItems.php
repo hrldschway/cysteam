@@ -3,6 +3,7 @@
 namespace App\Http\Livewire\Pricings;
 
 use App\Models\Pricing;
+use App\Models\PricingItem;
 use Livewire\Component;
 use Livewire\WithPagination;
 
@@ -15,6 +16,18 @@ class PricingItems extends Component
     public $searchQuery = null;
 
     public Pricing $pricing;
+
+    public function confirmDelete($pricingItemId)
+    {
+        session()->flash('status', 'Pricing item was deleted!');
+
+        PricingItem::find($pricingItemId)->delete();
+    }
+
+    public function confirm($pricingItemId)
+    {
+        $this->dispatchBrowserEvent('swal:confirm', ['pricingItemId' => $pricingItemId]);
+    }
 
     public function mount($pricingId)
     {

@@ -78,6 +78,8 @@ use App\Http\Controllers\ToolController;
 use App\Http\Controllers\AdjustmentController;
 use App\Http\Controllers\AdjustmentRequestController;
 use App\Http\Controllers\AdjustmentRequestItemController;
+use App\Http\Controllers\SummaryReportController;
+use App\Http\Controllers\DeductionController;
 use App\Models\BatchDelivery;
 use App\Models\Booking;
 use App\Models\ChartOfAccount;
@@ -317,12 +319,6 @@ Route::group(['middleware' => ['auth']], function () {
         Route::get('collections/dues', [CollectionController::class, 'dues'])->name('dues');
         Route::get('collections/dues/overdue', [CollectionController::class, 'overdue'])->name('overdue');
         Route::get('collections/{collection}/payments', [CollectionController::class, 'payments'])->name('payments');
-        Route::get('collections/customers/{customer}/cart/{cart}/charge-invoice-detail', [CollectionController::class, 'chargeInvoiceDetail'])->name('chargeInvoiceDetail');
-        Route::get('collections/customers/{customer}/cart/{cart}/deliveryReceiptNumber/add', [CollectionController::class, 'addDeliveryReceiptNumber'])->name('addDeliveryReceiptNumber');
-        Route::get('collections/customers/{customer}/cart/{cart}/salesInvoiceNumber/add', [CollectionController::class, 'addsalesInvoiceNumber'])->name('addsalesInvoiceNumber');
-
-        Route::put('collections/customers/{customer}/cart/{cart}/salesInvoiceNumber', [CollectionController::class, 'storesalesInvoiceNumber'])->name('storesalesInvoiceNumber');
-        Route::put('collections/customers/{customer}/cart/{cart}/deliveryReceiptNumber', [CollectionController::class, 'storeDeliveryReceiptNumber'])->name('storeDeliveryReceiptNumber');
     });
 
     /**
@@ -969,13 +965,21 @@ Route::group(['middleware' => ['auth']], function () {
     Route::name('bookings.')->group(function () {
         Route::get('bookings', [BookingController::class, 'index'])->middleware('can:viewAny,' . Booking::class)->name('index');
         Route::get('bookings/create', [BookingController::class, 'create'])->name('create');
+        Route::get('bookings/customers', [BookingController::class, 'customers'])
+            ->name('customers');
         Route::get('bookings/edit/{booking}', [BookingController::class, 'edit'])->name('edit');
         Route::get('bookings/{booking}', [BookingController::class, 'show'])->name('show');
         Route::get('bookings/{booking}/booking-comparison', [BookingController::class, 'booking'])->name('booking');
         Route::get('bookings/{booking}/booking-report', [BookingController::class, 'bookingReport'])
             ->name('bookingReport');
-        Route::get('bookings/{booking}/checkout', [BookingController::class, 'checkout'])->middleware('can:checkout,booking')
-            ->name('checkout');
+        Route::get('bookings/{booking}/checkout', [BookingController::class, 'checkout'])
+            ->middleware('can:checkout,booking')->name('checkout');
+        Route::get('bookings/{booking}/categories', [BookingController::class, 'categories'])
+            ->name('categories');
+        Route::get('bookings/{booking}/items', [BookingController::class, 'items'])
+            ->name('items');
+        Route::get('bookings/{booking}/suppliers', [BookingController::class, 'suppliers'])
+            ->name('suppliers');
 
         Route::post('bookings', [BookingController::class, 'store'])->name('store');
 
@@ -996,7 +1000,12 @@ Route::group(['middleware' => ['auth']], function () {
     });
 
     Route::name('inventoryCountDiscrepancies.')->group(function () {
-        Route::get('inventory-count-discrepancies', [InventoryCountDiscrepancyController::class, 'index'])->middleware('can:viewAny,' . InventoryCountDiscrepancy::class)->name('index');
+        Route::get('inventory-count-discrepancies', [InventoryCountDiscrepancyController::class, 'index'])
+            ->middleware('can:viewAny,' . InventoryCountDiscrepancy::class)->name('index');
+        Route::get('inventory-count-discrepancies/create', [InventoryCountDiscrepancyController::class, 'create'])
+            ->middleware('can:create,' . InventoryCountDiscrepancy::class)->name('create');
+        Route::get('inventory-count-discrepancies/items', [InventoryCountDiscrepancyController::class, 'items'])
+            ->name('items');
     });
 
     Route::name('batchDeliveries.')->group(function () {
@@ -1059,6 +1068,23 @@ Route::group(['middleware' => ['auth']], function () {
         Route::post('adjustments/{adjustment}/adjustment-requests/{adjustmentRequest}/adjustment-request-items', [AdjustmentRequestItemController::class, 'store'])->name('store');
 
         Route::delete('adjustments/{adjustment}/adjustment-requests/{adjustmentRequest}/adjustment-request-items/{adjustmentRequestItem}', [AdjustmentRequestItemController::class, 'destroy'])->name('destroy');
+    });
+
+    Route::name('summaryReport.')->group(function () {
+        Route::get('summaryReport', [SummaryReportController::class, 'index'])->name('index');
+    });
+
+    Route::name('deductions.')->group(function () {
+        Route::get('deductions', [DeductionController::class, 'index'])->name('index');
+        Route::get('deductions/create', [DeductionController::class, 'create'])->name('create');
+        Route::get('deductions/customers/{customer}/edit/{deduction}', [DeductionController::class, 'edit'])->name('edit');
+        Route::get('deductions/customers/{customer}/details', [DeductionController::class, 'show'])->name('show');
+
+        Route::post('deductions', [DeductionController::class, 'store'])->name('store');
+
+        Route::put('deductions/{deduction}/customers/{customer}', [DeductionController::class, 'update'])->name('update');
+
+        Route::delete('deductions/{deduction}/customers/{customer}', [DeductionController::class, 'destroy'])->name('destroy');
     });
 
     /**

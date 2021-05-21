@@ -44,6 +44,8 @@ class BookingItemController extends Controller
         if($booking->cart) {
             return redirect()->back()->withStatus('The booking has been finished. You can view the receipt instead.');
         }
+
+        $bookingItem->truckingItems()->detach();
         
         $bookingItem->sizes()->detach();
         

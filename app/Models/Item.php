@@ -62,6 +62,7 @@ class Item extends Model
      * @var array
      */
     protected $appends = [
+        'name_with_brand',
         'purchase_price',
         'quantity',
         'cost_of_sales',
@@ -73,6 +74,15 @@ class Item extends Model
         'margin',
         'vatable_price',
     ];
+
+    public function getNameWithBrandAttribute()
+    {
+        $brand = null;
+
+        $this->brand && $brand = ' (' . $this->brand->name . ')';
+
+        return $this->name . $brand;
+    }
 
     public function getVatablePriceAttribute()
     {
@@ -114,7 +124,7 @@ class Item extends Model
         $retailValue = $this->retail_value;
         $itemCost = 0;
         foreach ($this->inventories as $inventory) {
-            $itemCost += $inventory->quantity * $this->purchase_price;
+            $itemCost += $inventory->quantity * ($this->purchase_price/1.12);
         }
         $salesLessCost = $retailValue - $itemCost;
 

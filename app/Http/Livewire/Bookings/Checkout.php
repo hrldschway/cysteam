@@ -36,6 +36,10 @@ class Checkout extends Component
     public $salesDiscountAmount;
 
     public $totalPriceWithSalesDiscount;
+
+    public $bank = null;
+
+    public $cheque = null;
     
     public $cash = null;
 
@@ -47,9 +51,17 @@ class Checkout extends Component
 
     protected function rules()
     {
-        return [
-            'cash' => ['required', 'numeric', 'min:0', 'gte:' . $this->totalPriceWithSalesDiscount],
-        ];
+        if($this->transactionType == CartPaymentType::CHEQUE) {
+            return [
+                'cash' => ['required', 'numeric', 'min:0', 'gte:' . $this->totalPriceWithSalesDiscount],
+                'bank' => ['required'],
+                'cheque' => ['required', 'numeric'],
+            ];
+        } else {
+            return [
+                'cash' => ['required', 'numeric', 'min:0', 'gte:' . $this->totalPriceWithSalesDiscount],
+            ];
+        }
     }
 
     protected function prepareForValidation($attributes)
@@ -80,11 +92,13 @@ class Checkout extends Component
 
     public function checkout()
     {
-        $this->transactionType == CartPaymentType::CASH() && $this->validate();
+        ($this->transactionType == CartPaymentType::CASH() 
+            || $this->transactionType == CartPaymentType::CHEQUE())
+            && $this->validate();
 
         $booking = Booking::find($this->bookingId);
 
-        $cart = $this->convertBookingToCart($booking, $this->transactionType, $this->cash);
+        $cart = $this->convertBookingToCart($booking, $this->transactionType, $this->cash, $this->bank, $this->cheque);
 
         $this->assignCartItemInventories($cart);
         
@@ -119,6 +133,8 @@ class Checkout extends Component
     {
         $booking = Booking::find($this->bookingId);
 
-        return view('livewire.bookings.checkout', compact('booking'));
+        $cartPaymentTypes = CartPaymentType::getValues();
+
+        return view('livewire.bookings.checkout', compact('booking', 'cartPaymentTypes'));
     }
 }
