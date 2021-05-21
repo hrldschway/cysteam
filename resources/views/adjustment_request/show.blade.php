@@ -68,7 +68,7 @@
                                             <span class="text-muted">Amount</span>
                                         </td>
                                         <td>
-                                            @money($adjustmentRequest->adjustmentRequestItems->sum('amount') ?? 0, 'PHP')
+                                            @money($adjustmentRequest->adjustmentRequestItems->sum('amount_difference') ?? 0, 'PHP')
                                         </td>
                                     </tr>
 
