@@ -33,6 +33,18 @@ class Index extends Component
         $this->resetPage();
     }
 
+    public function confirmDelete($expenseId)
+    {
+        session()->flash('status', 'Expense was deleted!');
+
+        Expense::find($expenseId)->delete();
+    }
+
+    public function confirm($expenseId)
+    {
+        $this->dispatchBrowserEvent('swal:confirm', ['expenseId' => $expenseId]);
+    }
+
     public function mount()
     {
         $this->expenseCategories = ExpenseCategory::getValues();

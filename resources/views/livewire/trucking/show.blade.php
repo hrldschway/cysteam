@@ -100,13 +100,9 @@
                             <i class="icon-xl la la-pencil" text-success mr-5></i>
                         </a>
                         @if ($trucking->is_closed == 0)
-                            <form class="d-inline" action="{{ route('truckings.destroy', $trucking->id)}}" method="post">
-                                @csrf
-                                @method('DELETE')
-                                <button class="btn btn-danger font-weight-bolder m-2" type="submit">
-                                    <i class="icon-xl la la-trash"></i>
-                                </button>
-                            </form>
+                            <button wire:click="confirmDeleteTrucking({{ $trucking->id }})" class="btn btn-danger font-weight-bolder m-2 d-inline" type="submit">
+                                <i class="icon-xl la la-trash"></i>
+                            </button>
                         @endif
                     </div>
                 </div>
@@ -309,6 +305,23 @@
                         "You are unable to generate ending inventory.",
                         "error"
                     );
+                }
+            });
+        });
+    </script>
+    <script>
+        window.addEventListener('swal:confirmDeleteTrucking', event => {
+            Swal.fire({
+                title: "Are you sure?",
+                text: "Please be sure that there are no trucking item/s remaining!",
+                icon: "warning",
+                showCancelButton: true,
+                confirmButtonText: "Yes, delete trucking!",
+                cancelButtonText: "No, cancel!",
+                reverseButtons: true
+            }).then(function(result) {
+                if (result.value) {
+                    @this.deleteTrucking(event.detail.truckingId);
                 }
             });
         });

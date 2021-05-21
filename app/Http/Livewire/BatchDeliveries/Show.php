@@ -23,6 +23,20 @@ class Show extends Component
     public $batchDeliveryId;
     public $cartId = 0;
 
+    public function confirmDelete($batchDeliveryId)
+    {
+        session()->flash('status', 'Batch delivery was deleted!');
+
+        BatchDelivery::find($batchDeliveryId)->delete();
+
+        return redirect()->route('batchDeliveries.index');
+    }
+
+    public function confirm($batchDeliveryId)
+    {
+        $this->dispatchBrowserEvent('swal:confirm', ['batchDeliveryId' => $batchDeliveryId]);
+    }
+
     public function mount($batchDeliveryId)
     {
         $this->batchDeliveryId = $batchDeliveryId;
