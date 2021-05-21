@@ -42,7 +42,7 @@
                             $salesmanSales = $topSalesperson->sales()->whereDate('created_at', Carbon\Carbon::now())->get();
                         }
                     
-                        echo money($salesmanSales->sum('gross_amount') ?? 0, 'PHP');
+                        echo money($salesmanSales->sum('gross_profit') ?? 0, 'PHP');
                     @endphp
                 </div>
                 <!--end::Label-->
