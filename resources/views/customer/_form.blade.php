@@ -93,13 +93,6 @@
     </div>
 </div>
 
-{{-- @if ($customer != null)
-    @livewire('customer.address.form', ['customerId' => $customer->id], key($user->id))
-@else
-    @livewire('customer.address.form', key($user->id))
-@endif --}}
-
-
 <div class="form-group row">
     <label for="street" class="col-md-4 col-form-label text-md-right">Street:</label>
 
