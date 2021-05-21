@@ -13,9 +13,35 @@ class PricingItems extends Component
 
     protected $paginationTheme = 'bootstrap';
 
-    public $searchQuery = null;
+    public $search = null;
 
-    public Pricing $pricing;
+    protected $queryString = [
+        'search' => ['except' => ''],
+        'page' => ['except' => 1],
+    ];
+
+    public $pricingId;
+
+    protected function getPricingItems()
+    {
+        $pricing = Pricing::find($this->pricingId);
+
+        $pricingItems = $pricing->pricingItems()
+            ->when($this->search, function($query) {
+                $query->whereHas('item', function($query) {
+                    $query->where('name', 'LIKE', '%' . $this->search . '%');
+                });
+            })->join('items', 'pricing_items.item_id', '=', 'items.id')
+            ->orderBy('items.name')->select('pricing_items.*')
+            ->paginate();
+
+        return $pricingItems;
+    }
+
+    public function updatedSearch()
+    {
+        $this->reset('page');
+    }
 
     public function confirmDelete($pricingItemId)
     {
@@ -31,18 +57,15 @@ class PricingItems extends Component
 
     public function mount($pricingId)
     {
-        $this->pricing = Pricing::find($pricingId);
+        $this->pricingId = $pricingId;
     }
 
     public function render()
     {
-        $pricingItems = $this->pricing->pricingItems()
-            ->when($this->searchQuery, function($query) {
-                $query->whereHas('item', function($query) {
-                    $query->where('name', 'LIKE', '%' . $this->searchQuery . '%');
-                });
-            })->paginate();
+        $pricing = Pricing::find($this->pricingId);
 
-        return view('livewire.pricings.pricing-items', compact('pricingItems'));
+        $pricingItems = $this->getPricingItems();
+
+        return view('livewire.pricings.pricing-items', compact('pricing', 'pricingItems'));
     }
 }

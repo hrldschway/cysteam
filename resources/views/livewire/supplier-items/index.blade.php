@@ -1,36 +1,34 @@
-<div>
-    <div class="card card-custom mb-10">
-        <div class="card-header flex-wrap">
-            <div class="card-title">
-                <h3 class="card-label">
-                    Supplier Item
-                </h3>
-            </div>
-            <div class="card-toolbar">
-                <a href="{{ route('supplierItems.create', $supplier->id) }}" class="btn btn-primary font-weight-bolder">
-                    <i class="icon-xl la la-plus" text-success mr-5></i> New Record
-                </a>
-            </div>
-        </div>
-    
-        <div class="card-body">
-            <div class="row justify-content-end">
-                <div class="w-100">
-                    <form action="" method="GET">
-                        <div class="form-group">
-                            <div class="input-group">
-                                <input wire:model="search" type="text" class="form-control" name="search" placeholder="Search for..." />
-                                <div class="input-group-append">
-                                    <button class="btn btn-secondary" type="submit">Search</button>
-                                </div>
-                            </div>
-                        </div>
-                    </form>
+<div class="row">
+    <div class="col-6">
+        <div class="form-group">
+            <div class="input-group">
+                <input wire:model="search" type="text" class="form-control" name="search" placeholder="Search for..." />
+                <div class="input-group-append">
+                    <button class="btn btn-secondary" type="submit">Search</button>
                 </div>
             </div>
-    
-            <div class="dataTables_wrapper dt-bootstrap4 no-footer">
-                <div class="row">
+        </div>
+    </div>
+
+    <div class="col-6">
+        <a href="{{ route('supplierItems.create', $supplier->id) }}" 
+            class="btn btn-primary font-weight-bolder float-right">
+            <i class="icon-xl la la-plus"></i> Add Supplier Item
+        </a>
+    </div>
+
+    <div class="col-12">
+        <div class="card card-custom mb-10">
+            <div class="card-header flex-wrap">
+                <div class="card-title">
+                    <h3 class="card-label">
+                        Supplier Item
+                    </h3>
+                </div>
+            </div>
+        
+            <div class="card-body">
+                <div class="dataTables_wrapper dt-bootstrap4 no-footer">
                     <div class="col-md-12">
                         <!--begin: Datatable-->
                         <table
@@ -39,12 +37,12 @@
                                 <tr>
                                     <th class="text-left">Name</th>
                                     <th class="text-left">Price</th>
-                                    <th class="text-left">Discount Rate</th>
+                                    <th class="text-center">Discount Rate</th>
                                     <th class="text-left">Remarks</th>
                                     <th></th>
                                 </tr>
                             </thead>
-    
+
                             <tbody>
                                 @foreach($supplierItems as $supplierItem)
                                 <tr>
@@ -56,9 +54,10 @@
                                                 </div>
                                             </div>
                                             <div class="ml-3">
-                                                <span class="text-dark-75 line-height-sm d-block pb-2">
+                                                <a href="{{ route('items.show', $supplierItem->item_id) }}" 
+                                                    class="line-height-sm d-block pb-2">
                                                     {{ $supplierItem->item->name }}
-                                                </span>
+                                                </a>
                                             </div>
                                         </div>
                                     </td>
@@ -66,22 +65,22 @@
                                     <td class="text-left">
                                         {{ $supplierItem->price }}
                                     </td>
-    
-                                    <td class="text-left">
+
+                                    <td class="text-center">
                                         {{ $supplierItem->discount_rate }}
                                     </td>
 
                                     <td class="text-left">
                                         {{ $supplierItem->remarks }}
                                     </td>
-    
+
                                     <td class="text-right">
                                         <div class="d-inline-flex">
                                             <a href="{{ route('supplierItems.show', [$supplier->id, $supplierItem->id]) }}"
                                                 class="btn btn-sm btn-clean btn-icon">
                                                 <i class="la la-eye"></i>
                                             </a>
-    
+
                                             <a href="{{ route('supplierItems.edit', [$supplier->id, $supplierItem->id]) }}"
                                                 class="btn btn-sm btn-clean btn-icon">
                                                 <i class="la la-edit"></i>
@@ -96,11 +95,11 @@
                                 @endforeach
                             </tbody>
                         </table>
-    
+
                         @if(method_exists($supplierItems, 'links'))
-                        <div class="d-flex justify-content-center">
-                            {{ $supplierItems->links() }}
-                        </div>
+                            <div class="d-flex justify-content-center">
+                                {{ $supplierItems->links() }}
+                            </div>
                         @endif
                     </div>
                 </div>
