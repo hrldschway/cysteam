@@ -126,14 +126,9 @@
 
                                     <td class="text-right">
                                         <div class="d-inline-flex">
-                                            <form class="d-inline" action="{{ route('sizes.detachItem', [$size->id, $item->id]) }}"
-                                                method="post">
-                                                @csrf
-                                                @method('DELETE')
-                                                <button class="btn btn-sm btn-clean btn-icon" type="submit">
-                                                    <i class="la la-trash"></i>
-                                                </button>
-                                            </form>
+                                            <button wire:click="confirm('{{  $size->id }}', '{{ $item->id }}')" class="btn btn-sm btn-clean btn-icon" type="submit">
+                                                <i class="la la-trash"></i>
+                                            </button>
                                         </div>
                                     </td>
                                 </tr>
@@ -153,3 +148,28 @@
         </div>
     </div>
 </div>
+
+@push('scripts')
+    <script>
+        $('#state').on('change', function (e) {
+            @this.set('selectedState', e.target.value);
+        });
+    </script>
+    <script>
+        window.addEventListener('swal:confirm', event => {
+            Swal.fire({
+                title: "Are you sure?",
+                text: "You won't be able to revert this!",
+                icon: "warning",
+                showCancelButton: true,
+                confirmButtonText: "Yes, detach item!",
+                cancelButtonText: "No, cancel!",
+                reverseButtons: true
+            }).then(function(result) {
+                if (result.value) {
+                    @this.confirmDelete(event.detail.sizeId, event.detail.itemId);
+                }
+            });
+        });
+    </script>
+@endpush

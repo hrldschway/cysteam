@@ -7,9 +7,11 @@
         </div>
         <div class="card-toolbar">
             <!--begin::Button-->
-            <a href="{{ route('agents.create', $trucking->id) }}" class="btn btn-primary font-weight-bolder">
-                <i class="icon-xl la la-plus" text-success mr-5></i>Attach Agent
-            </a>
+            @if ($trucking->is_closed != 1)
+                <a href="{{ route('agents.create', $trucking->id) }}" class="btn btn-primary font-weight-bolder">
+                    <i class="icon-xl la la-plus" text-success mr-5></i>Attach Agent
+                </a>
+            @endif
             <!--end::Button-->
         </div>
     </div>
@@ -51,14 +53,9 @@
                                             </div>
                                         </td>
                                         <td class="text-right">
-                                            <form class="d-inline" action="{{ route('agents.destroy', [$trucking->id, $agent->id]) }}" method="post">
-                                                @csrf
-                                                @method('DELETE')
-                                                <button class="btn btn-sm btn-clean btn-icon"
-                                                    type="submit">
-                                                    <i class="la la-trash"></i>
-                                                </button>
-                                            </form>
+                                            <button wire:click="confirmDeleteAgent('{{ $trucking->id }}', '{{ $agent->id }}')" class="btn btn-sm btn-clean btn-icon" type="submit">
+                                                <i class="la la-trash"></i>
+                                            </button>
                                         </td>
                                     </tr>
                                 @endforeach
@@ -73,3 +70,23 @@
         </div>
     </div>
 </div>
+
+@push('scripts')
+    <script>
+        window.addEventListener('swal:confirmDeleteAgent', event => {
+            Swal.fire({
+                title: "Are you sure?",
+                text: "You won't be able to revert this!",
+                icon: "warning",
+                showCancelButton: true,
+                confirmButtonText: "Yes, delete agent!",
+                cancelButtonText: "No, cancel!",
+                reverseButtons: true
+            }).then(function(result) {
+                if (result.value) {
+                    @this.deleteAgent(event.detail.truckingId, event.detail.agentId);
+                }
+            });
+        });
+    </script>
+@endpush

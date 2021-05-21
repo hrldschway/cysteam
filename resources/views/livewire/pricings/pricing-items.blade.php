@@ -1,4 +1,4 @@
-<div class="row">
+<div id="main-container" class="row">
     <div class="col-6">
         <div class="form-group">
             <div class="input-group">
@@ -85,26 +85,18 @@
 
                                                 <td class="text-right">
                                                     <div class="d-inline-flex">
-                                                        <a href="{{ route('pricingItems.edit', [
-                                                                'pricing' => $pricing->id, 
-                                                                'pricingItem' => $pricingItem->id,
-                                                                'search' => $search]) }}"
+                                                        <a href="{{ route('pricingItems.edit', [$pricing->id, $pricingItem->id]) }}"
                                                                 class="btn btn-sm btn-clean btn-icon">
                                                             <i class="la la-edit"></i>
                                                         </a>
-                                                        <form class="d-inline" action="{{ route('pricingItems.destroy', 
-                                                            [$pricing->id, $pricingItem->id]) }}" method="post">
-                                                            @csrf
-                                                            @method('DELETE')
-                                                            <button class="btn btn-sm btn-clean btn-icon" type="submit">
-                                                                <i class="la la-trash"></i>
-                                                            </button>
-                                                        </form>
+                                                        <button wire:click="confirm({{ $pricingItem->id }})" class="btn btn-sm btn-clean btn-icon" type="submit">
+                                                            <i class="la la-trash"></i>
+                                                        </button>
                                                     </div>
                                                 </td>
                                             </tr>
-                                        @endforeach
-                                    </tbody>
+                                        </tbody>
+                                    @endforeach
                                 </table>
                             @endif
 
@@ -125,15 +117,33 @@
     <script>
         $(document).ready(function() {
             let pricingItem = $(location).attr('hash');
+            
+            if(pricingItem) {
+                $('html, body').animate({
+                    scrollTop: $(pricingItem).offset().top
+                }, 1500).css('margin-top', 60);
 
-            $('html, body').animate({
-                scrollTop: $(pricingItem).offset().top
-            }, 1500).css('margin-top', 60);
+                $(document).scroll(function() { 
+                    if($(window).scrollTop() === 0) {
+                        $('html, body').css('margin-top', 0);
+                    }
+                });
+            }
 
-            $(document).scroll(function() { 
-                if($(window).scrollTop() === 0) {
-                    $('html, body').css('margin-top', 0);
-                }
+            window.addEventListener('swal:confirm', event => {
+                Swal.fire({
+                    title: "Are you sure?",
+                    text: "You won't be able to revert this!",
+                    icon: "warning",
+                    showCancelButton: true,
+                    confirmButtonText: "Yes, delete pricing item!",
+                    cancelButtonText: "No, cancel!",
+                    reverseButtons: true
+                }).then(function(result) {
+                    if (result.value) {
+                        @this.confirmDelete(event.detail.pricingItemId);
+                    }
+                });
             });
         });
     </script>

@@ -24,6 +24,18 @@ class Index extends Component
         $this->resetPage();
     }
 
+    public function confirmDelete($purchaseRequestId)
+    {
+        session()->flash('status', 'Purchase request was deleted!');
+
+        PurchaseRequest::find($purchaseRequestId)->delete();
+    }
+
+    public function confirm($purchaseRequestId)
+    {
+        $this->dispatchBrowserEvent('swal:confirm', ['purchaseRequestId' => $purchaseRequestId]);
+    }
+
     public function mount()
     {
         $this->purchaseRequestStates = PurchaseRequestState::getValues();
