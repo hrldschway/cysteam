@@ -55,8 +55,9 @@ class AdjustmentRequestItemController extends Controller
         }
 
         $cart = Cart::find($adjustment->transaction_id);
+        $cartItem = $cart->cartItems()->where('item_id', $request->item_id)->first();
 
-        $quantity = $cart->cartItems()->where('item_id', $request->item_id)->sum('quantity');
+        $quantity = $cartItem->quantity;
         $cartItemQuantity = abs($quantity - $itemQuantity);
 
         $adjustmentRequestItem = new AdjustmentRequestItem($request->validated());
@@ -71,8 +72,8 @@ class AdjustmentRequestItemController extends Controller
         
         $adjustmentRequestItem->amount = round($request->price * $request->quantity, 2);
 
-        $amountDifference = abs(($request->quantity * $item->vatable_price) - $adjustmentRequestItem->amount);
-
+        $amountDifference = abs(($request->quantity * $cartItem->unit_price_with_discount) - $adjustmentRequestItem->amount);
+        
         if ($adjustmentRequestItem->adjustment_state == 'Adjustment Price') {
             $adjustmentRequestItem->amount_difference = round($amountDifference, 2);
         } elseif ($adjustmentRequestItem->adjustment_state == 'Bad Order') {
