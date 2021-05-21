@@ -70,9 +70,18 @@ class AdjustmentRequestItemController extends Controller
         }
         
         $adjustmentRequestItem->amount = round($request->price * $request->quantity, 2);
+
+        $amountDifference = abs(($request->quantity * $item->vatable_price) - $adjustmentRequestItem->amount);
+
+        if ($adjustmentRequestItem->adjustment_state == 'Adjustment Price') {
+            $adjustmentRequestItem->amount_difference = round($amountDifference, 2);
+        } elseif ($adjustmentRequestItem->adjustment_state == 'Bad Order') {
+            $adjustmentRequestItem->amount_difference = $adjustmentRequestItem->amount;
+        }
+
         $adjustmentRequestItem->save();
 
-        $adjustmentRequest->amount = $adjustmentRequest->adjustmentRequestItems->sum('amount');
+        $adjustmentRequest->amount = $adjustmentRequest->adjustmentRequestItems->sum('amount_difference');
         $adjustmentRequest->update();
         
         return redirect()->route('adjustmentRequests.show', [$adjustment->id, $adjustmentRequest->id])->withStatus('Adjustment request item was added!');
