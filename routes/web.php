@@ -79,6 +79,7 @@ use App\Http\Controllers\AdjustmentController;
 use App\Http\Controllers\AdjustmentRequestController;
 use App\Http\Controllers\AdjustmentRequestItemController;
 use App\Http\Controllers\SummaryReportController;
+use App\Http\Controllers\DeductionController;
 use App\Models\BatchDelivery;
 use App\Models\Booking;
 use App\Models\ChartOfAccount;
@@ -318,12 +319,6 @@ Route::group(['middleware' => ['auth']], function () {
         Route::get('collections/dues', [CollectionController::class, 'dues'])->name('dues');
         Route::get('collections/dues/overdue', [CollectionController::class, 'overdue'])->name('overdue');
         Route::get('collections/{collection}/payments', [CollectionController::class, 'payments'])->name('payments');
-        Route::get('collections/customers/{customer}/cart/{cart}/charge-invoice-detail', [CollectionController::class, 'chargeInvoiceDetail'])->name('chargeInvoiceDetail');
-        Route::get('collections/customers/{customer}/cart/{cart}/deliveryReceiptNumber/add', [CollectionController::class, 'addDeliveryReceiptNumber'])->name('addDeliveryReceiptNumber');
-        Route::get('collections/customers/{customer}/cart/{cart}/salesInvoiceNumber/add', [CollectionController::class, 'addsalesInvoiceNumber'])->name('addsalesInvoiceNumber');
-
-        Route::put('collections/customers/{customer}/cart/{cart}/salesInvoiceNumber', [CollectionController::class, 'storesalesInvoiceNumber'])->name('storesalesInvoiceNumber');
-        Route::put('collections/customers/{customer}/cart/{cart}/deliveryReceiptNumber', [CollectionController::class, 'storeDeliveryReceiptNumber'])->name('storeDeliveryReceiptNumber');
     });
 
     /**
@@ -1077,6 +1072,19 @@ Route::group(['middleware' => ['auth']], function () {
 
     Route::name('summaryReport.')->group(function () {
         Route::get('summaryReport', [SummaryReportController::class, 'index'])->name('index');
+    });
+
+    Route::name('deductions.')->group(function () {
+        Route::get('deductions', [DeductionController::class, 'index'])->name('index');
+        Route::get('deductions/create', [DeductionController::class, 'create'])->name('create');
+        Route::get('deductions/customers/{customer}/edit/{deduction}', [DeductionController::class, 'edit'])->name('edit');
+        Route::get('deductions/customers/{customer}/details', [DeductionController::class, 'show'])->name('show');
+
+        Route::post('deductions', [DeductionController::class, 'store'])->name('store');
+
+        Route::put('deductions/{deduction}/customers/{customer}', [DeductionController::class, 'update'])->name('update');
+
+        Route::delete('deductions/{deduction}/customers/{customer}', [DeductionController::class, 'destroy'])->name('destroy');
     });
 
     /**

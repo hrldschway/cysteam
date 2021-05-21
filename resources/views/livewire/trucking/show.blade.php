@@ -197,12 +197,12 @@
                         </div>
                         <div class="d-flex flex-grow-1 mr-2">
                             <span class="font-weight-bold text-dark-75 font-size-md">
-                                @if ($truckingItems->isNotEmpty() && !$isTruckingItemFinalized)
+                                @if ($truckingItems->isNotEmpty() && $trucking->is_closed == 0)
                                     <button wire:click="finalizeTruckingItems" type="submit" class="btn btn-primary font-weight-bolder">
                                         <i class="flaticon-lock"></i>Finalize Trucking Items
                                     </button>
-                                @elseif ($trucking->is_closed == 1 || !$truckingItems->isNotEmpty() || $isTruckingItemFinalized)
-                                    <button wire:click="finalizeTruckingItems" type="submit" class="btn btn-secondary font-weight-bolder" style="cursor: not-allowed;" disabled>
+                                @else
+                                    <button type="submit" class="btn btn-secondary font-weight-bolder" style="cursor: not-allowed;" disabled>
                                         <i class="flaticon-lock"></i>Finalize Trucking Items
                                     </button>
                                 @endif
@@ -212,7 +212,7 @@
                     
                     <div class="d-flex align-items-center gutter-b">
                         <div class="mr-3">
-                            @if (!$isTruckingItemFinalized)
+                            @if ($trucking->is_closed == 0)
                                 <span class="label label-rounded">3</span>
                             @else
                                 <span class="label label-rounded label-success h-5 mb-0"><i class="fas fa-check text-white"></i></span>
@@ -220,8 +220,8 @@
                         </div>
                         <div class="d-flex flex-column flex-grow-1 mr-2">
                             <span class="font-weight-bold text-dark-75 font-size-md">
-                                @if (!$isTruckingItemFinalized || $trucking->is_closed == 1 || $trucking->end_at > Carbon\Carbon::today())
-                                    <button wire:click="confirm({{ $trucking->id }})" type="submit" class="btn btn-secondary font-weight-bolder flex-fill" style="cursor: not-allowed;" disabled>
+                                @if ($trucking->is_closed == 0 || $trucking->generated_ending == 1)
+                                    <button type="submit" class="btn btn-secondary font-weight-bolder flex-fill" style="cursor: not-allowed;" disabled>
                                         Generate Ending Inventory
                                     </button>
                                 @else
@@ -235,7 +235,7 @@
 
                     <div class="d-flex align-items-center gutter-b">
                         <div class="mr-3">
-                            @if ($trucking->is_closed != 1)
+                            @if ($trucking->generated_ending != 1)
                                 <span class="label label-rounded">4</span>
                             @else
                                 <span class="label label-rounded label-success h-5 mb-0"><i class="fas fa-check text-white"></i></span>
@@ -243,11 +243,11 @@
                         </div>
                         <div class="d-flex flex-column flex-grow-1 mr-2">
                             <span class="font-weight-bold text-dark-75 font-size-md">
-                                @if ($trucking->is_closed == 1)
+                                @if ($trucking->generated_ending)
                                     <a href="{{ route('truckings.endingInventory', $trucking->id) }}" class="btn btn-primary font-weight-bolder">
                                         View Ending Inventory
                                     </a>
-                                @elseif ($trucking->is_closed != 1)
+                                @elseif ($trucking->generated_ending != 1)
                                     <button class="btn btn-secondary font-weight-bolder flex-fill" style="cursor: not-allowed;" disabled>
                                         View Ending Inventory
                                     </button>
