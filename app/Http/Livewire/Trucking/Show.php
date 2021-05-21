@@ -3,15 +3,18 @@
 namespace App\Http\Livewire\Trucking;
 
 use App\Enums\CostingMethod;
+use App\Models\Agent;
+use App\Models\BatchDelivery;
 use App\Models\Item;
 use App\Models\Trucking;
 use App\Models\TruckingItem;
+use App\Traits\AttachTrait;
 use Livewire\Component;
 use Livewire\WithPagination;
 
 class Show extends Component
 {
-    use WithPagination;
+    use WithPagination, AttachTrait;
 
     protected $paginationTheme = 'bootstrap';
 
@@ -46,6 +49,48 @@ class Show extends Component
     public function confirm($truckingId)
     {
         $this->dispatchBrowserEvent('swal:confirm', ['truckingId' => $truckingId]);
+    }
+
+    public function deleteTrucking($truckingId)
+    {
+        session()->flash('status', 'Trucking was deleted!');
+
+        Trucking::find($truckingId)->delete();
+
+        return redirect()->route('truckings.index');
+    }
+
+    public function confirmDeleteTrucking($truckingId)
+    {
+        $this->dispatchBrowserEvent('swal:confirmDeleteTrucking', ['truckingId' => $truckingId]);
+    }
+
+    public function deleteAgent($truckingId, $agentId)
+    {
+        session()->flash('status', 'Agent was deleted!');
+
+        $agent = Agent::where('trucking_id', $truckingId)->where('user_id', $agentId);
+        $agent->delete();
+    }
+
+    public function confirmDeleteAgent($truckingId, $agentId)
+    {
+        $this->dispatchBrowserEvent('swal:confirmDeleteAgent', ['truckingId' => $truckingId, 'agentId' => $agentId]);
+    }
+
+    public function detachBatchDelivery($truckingId, $batchDeliveryId)
+    {
+        session()->flash('status', 'Batch delivery was detached!');
+
+        $trucking = Trucking::find($truckingId);
+        $batchDelivery = BatchDelivery::find($batchDeliveryId);
+
+        $this->detach($trucking, $batchDelivery);
+    }
+
+    public function confirmDetachBatchDelivery($truckingId, $batchDeliveryId)
+    {
+        $this->dispatchBrowserEvent('swal:confirmDetachBatchDelivery', ['truckingId' => $truckingId, 'batchDeliveryId' => $batchDeliveryId]);
     }
 
     public function finalizeTruckingItems()
