@@ -84,9 +84,6 @@
                                             <a class="text-muted">Dashboard</a>
                                         </li>
                                     @else
-                                        <li class="breadcrumb-item">
-                                            <a href="{{ route('dashboard') }}" class="text-primary">Dashboard</a>
-                                        </li>
                                         @yield('breadcrumb-items')
                                     @endif
                                 </ul>
