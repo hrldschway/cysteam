@@ -66,6 +66,11 @@ class Form extends Component
         return $this->pricingItemId ? $this->search : null;
     }
 
+    public function updated($propertyName)
+    {
+        $this->validateOnly($propertyName);
+    }
+
     public function updatedSelectedItem($value)
     {
         $item = Item::find($value);
@@ -75,8 +80,6 @@ class Form extends Component
 
     public function save()
     {
-        $this->validate();
-
         $pricing = Pricing::find($this->pricingId);
 
         $pricingItem = PricingItem::find($this->pricingItemId);
