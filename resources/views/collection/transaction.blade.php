@@ -34,7 +34,7 @@
                                     <span class="text-muted"> Customer</span>
                                 </td>
                                 <td>
-                                    <a href="">
+                                    <a href="{{ route('customers.show', $customer->id) }}">
                                         @if (!$customer->company)
                                             {{ $customer->personnel_name }}
                                         @else
