@@ -12,7 +12,7 @@
                             <h3 class="menu-heading menu-toggle"><i class="menu-bullet menu-bullet-dot"><span></span></i><span
                                 class="menu-text">Sales Reports</span><i class="menu-arrow"></i></h3>
                             <ul class="menu-inner">
-                                <li class="menu-item " aria-haspopup="true"><a href="{{ route('summaryReport.index') }}" class="menu-link "><i
+                                <li class="menu-item " aria-haspopup="true"><a href="{{ route('reports.summaryReport') }}" class="menu-link "><i
                                             class="menu-bullet menu-bullet-line"><span></span></i><span
                                             class="menu-text">Summary Report</span></a></li>
                                 <li class="menu-item " aria-haspopup="true"><a href="{{ route('reports.salesByItem') }}" class="menu-link "><i
