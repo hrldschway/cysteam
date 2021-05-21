@@ -16,11 +16,6 @@ class Cart extends Model
 {
     use HasFactory, CastsEnums, HasMedia;
 
-    /**
-     * Set the fillable columns.
-     *
-     * @var array
-     */
     protected $fillable = [
         'user_id',
         'state',
@@ -37,21 +32,12 @@ class Cart extends Model
         'description'
     ];
 
-    /**
-     * Attributes to be appended.
-     *
-     * @var array
-     */
     protected $appends = [
         'quantity',
-        'total_discount'
+        'cart_item_discount',
+        'total_discount',
     ];
 
-         /**
-     * Get the carts of the customer.
-     *
-     * @return void
-     */
     public function scopeSearchCarts($query, $search = '')
     {
         return $query->where('reference_number', 'LIKE', '%' . $search . '%')
@@ -59,16 +45,16 @@ class Cart extends Model
                 ->orWhere('dr_number', 'LIKE', '%' . $search . '%');
     }
 
-    public function getTotalDiscountAttribute()
+    public function getCartItemDiscountAttribute()
     {
         return $this->cartItems->sum('discount');
     }
-    /**
-     * Accessor for vatable sales attribute.
-     *
-     * @param [type] $value
-     * @return void
-     */
+
+    public function getTotalDiscountAttribute()
+    {
+        return $this->discount + $this->cart_item_discount;
+    }
+
     public function getVatableSalesAttribute($value)
     {
         if (strpos(request()->route()->getName(), 'index') !== false) {
@@ -78,12 +64,6 @@ class Cart extends Model
         return $value;
     }
 
-    /**
-     * Accessor for vat amount attribute.
-     *
-     * @param [type] $value
-     * @return void
-     */
     public function getVatAmountAttribute($value)
     {
         if (strpos(request()->route()->getName(), 'index') !== false) {
@@ -93,53 +73,28 @@ class Cart extends Model
         return $value;
     }
 
-    /**
-     * Accessor for quantity attribute.
-     *
-     * @return void
-     */
     public function getQuantityAttribute()
     {
         return $this->cartItems->sum('quantity');
     }
 
-    /**
-     * Attributes to be set by default when creating an instance of the model.
-     *
-     * @var array $attributes
-     */
     protected $attributes = [
         'payment_type' => CartPaymentType::CASH,
         'state' => CartState::DRAFT,
         'trucking_state' => TruckingState::IN_PROGRESS,
     ];
 
-    /**
-     * Cast the specified attributes to their other data types.
-     *
-     * @var array $enumCasts
-     */
     protected $enumCasts = [
         'payment_type' => CartPaymentType::class,
         'state' => CartState::class,
         'trucking_state' => TruckingState::class,
     ];
 
-    /**
-     * Get the customer that owns the cart.
-     *
-     * @return void
-     */
     public function customer()
     {
         return $this->belongsTo(Customer::class);
     }
 
-    /**
-     * Get the user that owns the user.
-     *
-     * @return void
-     */
     public function user()
     {
         return $this->belongsTo(User::class);
@@ -170,13 +125,6 @@ class Cart extends Model
                     });
     }
 
-    /**
-     * Local scope for filtering carts by payment type.
-     *
-     * @param $query
-     * @param string $paymentType
-     * @return void
-     */
     public function scopeFilterByPaymentType($query, $paymentType = 'All')
     {
         return $query->when(in_array($paymentType, [CartPaymentType::NA(), CartPaymentType::CREDIT()]), function($query) use($paymentType) {
@@ -184,13 +132,6 @@ class Cart extends Model
         })->where('payment_type', '!=', CartPaymentType::CASH())->where('total_sales', '!=', null);
     }
 
-    /**
-     * Local scope for filtering carts by date.
-     *
-     * @param  object $query
-     * @param  string $filter
-     * @return void
-     */
     public function scopeFilterByDate($query, $filter = null)
     {
         switch($filter) {

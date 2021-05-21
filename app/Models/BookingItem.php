@@ -95,15 +95,25 @@ class BookingItem extends Model
     public function getDiscountRateAttribute()
     {
         $discountRate = 0;
+
         $pricing = object_get($this->booking->customer, 'pricing', false);
+
         if($pricing) {
             $pricingItem = $pricing->pricingItems()
                 ->where('item_id', $this->item_id)->first();
 
+            $discountRate = $pricing->discount_rate;
+
             if($pricingItem) {
-                $discountRate = $pricingItem->discount_rate;
-            } else {
-                $discountRate = $pricing->discount_rate;
+                if($pricingItem->is_percentage) {
+                    $discountRate = $pricingItem->discount;
+                } else {
+                    $discountRate = round(($pricingItem->discount 
+                        / (env('VATABLE') == 1 
+                        ? $this->price_with_tax 
+                        : $this->price)) 
+                        * 100, 2);
+                }
             }
         }
 

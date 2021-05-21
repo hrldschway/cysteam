@@ -104,40 +104,42 @@
 
                     @yield('header')
 
-                    <div class="container">
-                        <!-- Display the status session message. -->
-                        @if(session()->has('status'))
-                            <!-- Status alert -->
-                            <div class="alert alert-success alert-styled-left alert-dismissible">
-                                <button type="button" class="close" data-dismiss="alert"><span>&times;</span></button>
-                                {{ session()->get('status') }}
-                            </div>
-                            <!-- Status alert -->
-                        @endif
-                        <!-- Display the status session message. -->
+                    <div class="d-flex flex-column-fluid">
+                        <div class="container">
+                            <!-- Display the status session message. -->
+                            @if(session()->has('status'))
+                                <!-- Status alert -->
+                                <div class="alert alert-success alert-styled-left alert-dismissible">
+                                    <button type="button" class="close" data-dismiss="alert"><span>&times;</span></button>
+                                    {{ session()->get('status') }}
+                                </div>
+                                <!-- Status alert -->
+                            @endif
+                            <!-- Display the status session message. -->
 
-                        <!-- Display the info status message. -->
-                        @if(session()->has('info'))
-                            <!-- Info alert -->
-                            <div class="alert alert-info alert-styled-left alert-dismissible">
-                                <button type="button" class="close" data-dismiss="alert"><span>&times;</span></button>
-                                {{ session()->get('info') }}
-                            </div>
-                            <!-- Info alert -->
-                        @endif
+                            <!-- Display the info status message. -->
+                            @if(session()->has('info'))
+                                <!-- Info alert -->
+                                <div class="alert alert-info alert-styled-left alert-dismissible">
+                                    <button type="button" class="close" data-dismiss="alert"><span>&times;</span></button>
+                                    {{ session()->get('info') }}
+                                </div>
+                                <!-- Info alert -->
+                            @endif
 
-                        <!-- Display the info status message. -->
-                        @if(session()->has('error'))
-                            <!-- Info alert -->
-                            <div class="alert alert-danger alert-styled-left alert-dismissible">
-                                <button type="button" class="close" data-dismiss="alert"><span>&times;</span></button>
-                                {{ session()->get('error') }}
-                            </div>
-                            <!-- Info alert -->
-                        @endif
+                            <!-- Display the info status message. -->
+                            @if(session()->has('error'))
+                                <!-- Info alert -->
+                                <div class="alert alert-danger alert-styled-left alert-dismissible">
+                                    <button type="button" class="close" data-dismiss="alert"><span>&times;</span></button>
+                                    {{ session()->get('error') }}
+                                </div>
+                                <!-- Info alert -->
+                            @endif
 
-                        <!-- Display the info status message. -->
-                        @yield('content')
+                            <!-- Display the info status message. -->
+                            @yield('content')
+                        </div>
                     </div>
                 </div>
                 <!--end::Content-->
