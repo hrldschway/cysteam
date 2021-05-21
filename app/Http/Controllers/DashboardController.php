@@ -12,12 +12,15 @@ use App\Models\CartItem;
 use App\Models\Collection;
 use App\Models\Customer;
 use App\Models\Expense;
+use App\Models\ExpiredInventory;
 use App\Models\Inventory;
 use App\Models\Lot;
 use App\Models\Payable;
+use App\Models\Delivery;
 use App\Models\PurchaseOrder;
 use App\Models\PurchaseRequest;
 use App\Models\Refund;
+use App\Models\User;
 use Illuminate\Support\Carbon;
 
 class DashboardController extends Controller
@@ -36,18 +39,25 @@ class DashboardController extends Controller
             return view('landingPage.admin');
         } elseif(auth()->user()->isCashier()) {
             return view('landingPage.cashier');
+        } elseif(auth()->user()->isAccountant()) {
+            return view('landingPage.accountant');
         }
 
         $filter = $request->filter;
 
         switch($filter) {
             case "range":
-                $cart = Cart::where('state', CartState::COMPLETED)->whereDate('updated_at', '>=' , $request->start)->whereDate('updated_at', '<=' , $request->end)->get();
+                $cart = Cart::where('state', CartState::COMPLETED)->whereDate('created_at', '>=' , $request->start)->whereDate('created_at', '<=' , $request->end)->get();
 
                 $items = Item::withCount('cartItems')->whereHas('cartItems', function($query) use($request) {
                     $query->whereDate('created_at', '>=' , $request->start)
                     ->whereDate('created_at', '<=' , $request->end);
                 })->orderByDesc('cart_items_count')->take(5)->get();
+
+                $users = User::withCount('sales')->whereHas('sales', function($query) use ($request) {
+                    $query->whereDate('created_at', '>=' , $request->start)
+                        ->whereDate('created_at', '<=' , $request->end);
+                })->orderByDesc('sales_count')->take(5)->get();
 
                 $expenses = Expense::whereDate('date_expense', '>=' , request()->start)
                     ->whereDate('date_expense', '<=' , request()->end)->sum('amount');
@@ -56,11 +66,15 @@ class DashboardController extends Controller
                     ->whereDate('created_at', '<=' , request()->end)->sum('amount');
                 break;
             default:
-                $cart = Cart::where('state', CartState::COMPLETED)->whereDate('updated_at', Carbon::now())->get();
+                $cart = Cart::where('state', CartState::COMPLETED)->whereDate('created_at', Carbon::now())->get();
 
                 $items = Item::withCount('cartItems')->whereHas('cartItems', function($query) {
                     $query->whereDate('created_at', Carbon::now());
                 })->orderByDesc('cart_items_count')->take(5)->get();
+
+                $users = User::withCount('sales')->whereHas('sales', function($query) {
+                    $query->whereDate('created_at', Carbon::now());
+                })->orderByDesc('sales_count')->take(5)->get();
 
                 $expenses = Expense::whereDate('date_expense', Carbon::now())->sum('amount');
 
@@ -73,37 +87,37 @@ class DashboardController extends Controller
                     ->orderBy('expiration_date')
                     ->take(5)->get();
 
+        $topSalespersons = $users;
         $topSellingItems = $items;
+        $grossAmount = $cart->sum('gross_amount');
         $totalSales = $cart->sum('total_sales');
         $costOfSales = $cart->sum('cost_of_sales');
-        $grossProfit = $cart->sum('gross_profit');
+        $grossProfit = $totalSales - $costOfSales; //$cart->sum('gross_profit');
         $vatableSales = $cart->sum('vatable_sales');
-        $discount = $cart->sum('discount');
+        $discount = $cart->sum('discount') + $cart->sum('total_item_discount');
         $netSales = $vatableSales - $discount ?? 0;
         $vatAmount = $cart->sum('vat_amount');
         $cash = $cart->where('payment_type', CartPaymentType::CASH);
         $credit = $cart->where('payment_type', CartPaymentType::CREDIT);
 
-        
-        $customers = Customer::whereHas('collections', function ($query){
-            $query->whereDate('due_date_at', Carbon::today());
-        })->get();
+        $collections = Collection::all();
 
-        $receivables = $customers->sum('outstanding_balance');
+        $receivables = $collections->sum('receivable');
+        
         $newCustomers = Customer::whereDate('created_at', Carbon::today())->count();
         $availableProducts = Item::whereHas('inventories', function ($query) {
                                         $query->where('quantity', '>', 0);
                                     })->count();
         $productsReturned = Refund::whereDate('created_at', Carbon::today())->count();
-        $expiredProducts = Inventory::whereHas('lots', function ($query) {
-                                    $query->whereDate('expiration_date', Carbon::today());
-                                })->count();
+
+        $expiredProducts = ExpiredInventory::whereDate('expiration_date', Carbon::today())->count();
+
         $purchaseRequests = PurchaseRequest::where('state', PurchaseRequestState::REVIEW)->count();
         $purchaseOrders = PurchaseOrder::whereDate('created_at', Carbon::today())->count();
-
+        $deliveries = Delivery::whereDate('delivered_at', Carbon::today())->where('is_delivered', 0)->count();                       
 
         $cartItems = CartItem::whereHas('cart')->filterByDate($filter)->get();
 
-        return view('dashboard.dashboard', compact('topSellingItems', 'totalSales', 'costOfSales', 'grossProfit', 'expenses', 'vatableSales', 'discount', 'netSales', 'vatAmount', 'filter', 'cash', 'credit', 'lots', 'cartItems', 'newCustomers', 'purchaseRequests', 'purchaseOrders', 'expiredProducts', 'availableProducts', 'receivables', 'productsReturned', 'refunds'));
+        return view('dashboard.dashboard', compact('topSellingItems', 'grossAmount', 'totalSales', 'costOfSales', 'grossProfit', 'expenses', 'vatableSales', 'discount', 'netSales', 'vatAmount', 'filter', 'cash', 'credit', 'lots', 'cartItems', 'newCustomers', 'purchaseRequests', 'purchaseOrders', 'expiredProducts', 'availableProducts', 'receivables', 'productsReturned', 'refunds', 'deliveries', 'topSalespersons'));
     }
 }

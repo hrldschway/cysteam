@@ -5,10 +5,11 @@ namespace App\Models;
 use App\Enums\PurchaseOrderState;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Optix\Media\HasMedia;
 
 class PurchaseOrder extends Model
 {
-    use HasFactory;
+    use HasFactory,HasMedia;
 
     /**
      * Set the fillable columns.
@@ -41,7 +42,14 @@ class PurchaseOrder extends Model
 
     public function getTotalAmountAttribute()
     {
-        return $this->purchaseOrderItems->sum('price');
+        $totalAmount = 0;
+
+        foreach($this->purchaseOrderItems as $purchaseOrderItem) {
+            $totalAmount += object_get($purchaseOrderItem, 'quantity', 0) 
+                * object_get($purchaseOrderItem, 'discounted_price', 0);
+        }
+
+        return $totalAmount;
     }
 
     /**
@@ -52,11 +60,20 @@ class PurchaseOrder extends Model
     public function scopePurchaseOrders($query, $state = 'All', $searchQuery = '')
     {
         return $query->when(in_array($state, PurchaseOrderState::getValues()), function ($query) use ($state) {
-            $query->whereState($state);
-        })->where(function ($query) use ($searchQuery) {
-            $query->where('name', 'LIKE', '%' . $searchQuery . '%')
-                ->orWhere('description', 'LIKE', '%' . $searchQuery . '%');
-        });
+                $query->whereState($state);
+            })->where(function ($query) use ($searchQuery) {
+                $query->where('name', 'LIKE', '%' . $searchQuery . '%')
+                    ->orWhere('purchase_order_no', 'LIKE', '%' . $searchQuery . '%')
+                    ->orWhere('description', 'LIKE', '%' . $searchQuery . '%');
+            });
+    }
+
+    public function scopeSearchPurchaseOrders($query, $searchQuery = '')
+    {
+        return  $query->where(function($query) use($searchQuery) {
+                    $query->where('name', 'LIKE', '%' . $searchQuery . '%')
+                    ->orWhere('purchase_order_no', 'LIKE', '%' . $searchQuery . '%');
+                });
     }
 
     /**
@@ -100,5 +117,44 @@ class PurchaseOrder extends Model
     public function payable()
     {
         return $this->morphOne(Payable::class, 'payable');
+    }
+
+    /**
+     * Register thumbnails media group.
+     *
+     * @return void
+     */
+    public function registerMediaGroups()
+    {
+        $this->addMediaGroup('thumbnails')->performConversions('thumbnail');
+    }
+    /**
+     * Get the images of item.
+     *
+     * @return void
+     */
+    public function images()
+    {
+        return $this->getMedia('images');
+    }
+
+    /**
+     * Get the thumbnails of item.
+     *
+     * @return void
+     */
+    public function thumbnails()
+    {
+        return $this->getMedia('thumbnails');
+    }
+
+    public function purchaseDiscountSummaries()
+    {
+        return $this->hasMany(PurchaseDiscountSummary::class);
+    }
+
+    public function adjustment()
+    {
+        return $this->morphOne(Adjustment::class, 'transaction');
     }
 }

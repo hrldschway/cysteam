@@ -2,12 +2,21 @@
 
 @section('title', 'Add Warehouse')
 
+@section('breadcrumb-items')
+    <li class="breadcrumb-item">
+        <a href="{{ route('warehouses.index') }}" class="text-primary">Warehouses</a>
+    </li>
+    <li class="breadcrumb-item">
+        <a class="text-muted">Create Warehouse</a>
+    </li>
+@endsection
+
 @section('content')
 <div class="row">
     <div class="col-md-8">
         <div class="card">
             <div class="card-header">
-                <h3>Add Warehouse</h3>
+                <h3>Create Warehouse</h3>
             </div>
 
             <div class="card-body">

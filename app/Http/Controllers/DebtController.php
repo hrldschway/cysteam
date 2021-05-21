@@ -18,17 +18,16 @@ class DebtController extends Controller
      */
     public function index()
     {
-        $debts = Debt::whereHas('customer')->orderBy('created_at')->paginate(15);
-
         $customers = Customer::whereHas('debts')->get();
 
         $totalDebts = 0;
+
         foreach($customers as $customer) {
             $amount = $customer->debts->sum('amount_due');
             $totalDebts += $amount;
         }
 
-        return view('debt.index', compact('debts', 'totalDebts', 'customers'));
+        return view('debt.index', compact('totalDebts', 'customers'));
     }
 
     /**

@@ -5,10 +5,12 @@ namespace App\Http\Controllers;
 use App\Enums\ModeOfPayment;
 use App\Enums\PaymentTerms;
 use App\Exports\SuppliersExport;
+use App\Http\Requests\SupplierDiscountRequest;
 use App\Imports\SuppliersImport;
 use App\Http\Requests\SupplierRequest;
 use App\Models\Supplier;
 use App\Models\PurchaseOrder;
+use App\Models\SupplierDiscount;
 use App\Traits\AttachTrait;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
@@ -76,7 +78,9 @@ class SupplierController extends Controller
 
         $supplierItems->appends(['searchSupplierItem' => $request->get('searchSupplierItem')]);
 
-        return view('supplier.show', compact('supplier', 'supplierItems'));
+        $supplierDiscounts = $supplier->supplierDiscounts()->get()->paginate(15);
+
+        return view('supplier.show', compact('supplier', 'supplierItems', 'supplierDiscounts'));
     }
 
     /**

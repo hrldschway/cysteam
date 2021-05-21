@@ -29,7 +29,12 @@ class Cart extends Model
         'discount',
         'si_number',
         'driver_id',
-        'due_date_at'
+        'due_date_at',
+        'dr_number',
+        'salesman_id',
+        'receipt_date',
+        'po_number',
+        'description'
     ];
 
     /**
@@ -38,9 +43,26 @@ class Cart extends Model
      * @var array
      */
     protected $appends = [
-        'quantity'
+        'quantity',
+        'total_discount'
     ];
 
+         /**
+     * Get the carts of the customer.
+     *
+     * @return void
+     */
+    public function scopeSearchCarts($query, $search = '')
+    {
+        return $query->where('reference_number', 'LIKE', '%' . $search . '%')
+                ->orWhere('si_number', 'LIKE', '%' . $search . '%')
+                ->orWhere('dr_number', 'LIKE', '%' . $search . '%');
+    }
+
+    public function getTotalDiscountAttribute()
+    {
+        return $this->cartItems->sum('discount');
+    }
     /**
      * Accessor for vatable sales attribute.
      *
@@ -128,11 +150,15 @@ class Cart extends Model
         return $this->belongsTo(User::class);
     }
 
-    /**
-     * Get the cart items of the cart.
-     *
-     * @return void
-     */
+    public function salesman()
+    {
+        return $this->belongsTo(User::class);
+    }
+
+    public function trucking() {
+        return $this->belongsTo(Trucking::class);
+    }
+
     public function cartItems($searchQuery = '')
     {
         return $this->hasMany(CartItem::class)
@@ -169,28 +195,14 @@ class Cart extends Model
     {
         switch($filter) {
             case "today":
-                $query->whereDate('updated_at', Carbon::now());
-                break;
-            case "yesterday":
-                $query->whereDate('updated_at', Carbon::yesterday());
-                break;
-            case "last7days":
-                $query->whereDate('updated_at', '>=', Carbon::now()->subDays(7));
-                break;
-            case "thismonth":
-                $query->whereMonth('updated_at', Carbon::now()->month)
-                      ->whereYear('updated_at', Carbon::now()->year);
-                break;
-            case "lastmonth":
-                $query->whereMonth('updated_at', Carbon::now()->subMonth(1)->month)
-                      ->whereYear('updated_at', Carbon::now()->subMonth(1)->year);
+                $query->whereDate('created_at', Carbon::now());
                 break;
             case "range":
-                $query->whereDate('updated_at', '>=' , request()->start)
-                      ->whereDate('updated_at', '<=' , request()->end);
+                $query->whereDate('created_at', '>=' , request()->start)
+                      ->whereDate('created_at', '<=' , request()->end);
                 break;
             default:
-                $query->whereDate('updated_at', Carbon::now());
+                $query->whereDate('created_at', Carbon::now());
                 break;
         }
     }
@@ -231,5 +243,20 @@ class Cart extends Model
     public function deliveries()
     {
         return $this->morphToMany(Delivery::class, 'deliverable');
+    }
+
+    public function booking()
+    {
+        return $this->belongsTo(Booking::class);
+    }
+
+    public function collection()
+    {
+        return $this->morphOne(Collection::class, 'collect');
+    }
+
+    public function adjustment()
+    {
+        return $this->morphOne(Adjustment::class, 'transaction');
     }
 }

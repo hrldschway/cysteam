@@ -2,7 +2,7 @@
 <div class="form-group row">
     <label for="name" class="col-md-4 col-form-label text-md-right">Name:</label>
     <div class="col-md-6">
-        @if(request()->route()->getName() == 'items.create')
+        {{-- @if(request()->route()->getName() == 'items.create') --}}
             <input id="name" type="text" class="form-control @error('name') is-invalid @enderror" name="name" value="{{ old('name', $item->name ?? null) }}" placeholder="Name" required autofocus>
 
             @error('name')
@@ -10,15 +10,63 @@
                     <strong>{{ $message }}</strong>
                 </span>
             @enderror
-        @else
+        {{-- @else
             <div class="input-group">
                 <div class="input-group-text form-control">{{ $item->name }}</div>
                 <input type="hidden" name="name" value="{{ $item->name }}">
             </div>
-        @endif
+        @endif --}}
     </div>
 </div>
 {{-- Name --}}
+
+{{-- Item Code --}}
+<div class="form-group row">
+    <label for="item_code" class="col-md-4 col-form-label text-md-right">Item Code:</label>
+
+    <div class="col-md-6">
+        <input id="item_code" type="text" class="form-control @error('item_code') is-invalid @enderror" name="item_code" value="{{ old('item_code', $item->item_code ?? null) }}" placeholder="Item Code" autofocus>
+
+        @error('item_code')
+            <span class="invalid-feedback mr-2" role="alert">
+                <strong>{{ $message }}</strong>
+            </span>
+        @enderror
+    </div>
+</div>
+{{-- Item Code --}}
+
+{{-- Box Code --}}
+<div class="form-group row">
+    <label for="box_code" class="col-md-4 col-form-label text-md-right">Box Code:</label>
+
+    <div class="col-md-6">
+        <input id="box_code" type="text" class="form-control @error('box_code') is-invalid @enderror" name="box_code" value="{{ old('box_code', $item->box_code ?? null) }}" placeholder="Box Code" autofocus>
+
+        @error('box_code')
+            <span class="invalid-feedback mr-2" role="alert">
+                <strong>{{ $message }}</strong>
+            </span>
+        @enderror
+    </div>
+</div>
+{{-- Box Code --}}
+
+{{-- Package Code --}}
+<div class="form-group row">
+    <label for="package_code" class="col-md-4 col-form-label text-md-right">Package Code:</label>
+
+    <div class="col-md-6">
+        <input id="package_code" type="text" class="form-control @error('package_code') is-invalid @enderror" name="package_code" value="{{ old('package_code', $item->package_code ?? null) }}" placeholder="Package Code" autofocus>
+
+        @error('package_code')
+            <span class="invalid-feedback mr-2" role="alert">
+                <strong>{{ $message }}</strong>
+            </span>
+        @enderror
+    </div>
+</div>
+{{-- Package Code --}}
 
 {{-- Price --}}
 <div class="form-group row">
@@ -26,6 +74,7 @@
 
     <div class="col-md-6">
         <input id="price" type="text" class="form-control @error('price') is-invalid @enderror" name="price" value="{{ old('price', $item->price ?? null) }}" placeholder="Item Price" required autofocus>
+        <small id="price-with-tax" class="form-text text-muted">Price with tax: ₱ @isset($item){{ round($item->price * 1.12, 2) }}@endisset</small>
 
         @error('price')
             <span class="invalid-feedback mr-2" role="alert">
@@ -193,6 +242,20 @@
 </div>
 {{-- Brand --}}
 
+<div class="form-group row">
+    <label for="duration_before_expiration" class="col-md-4 col-form-label text-md-right">Months before expiration:</label>
+
+    <div class="col-md-6">
+        <input id="duration_before_expiration" type="text" class="form-control @error('duration_before_expiration') is-invalid @enderror" name="duration_before_expiration" value="{{ old('duration_before_expiration', $item->duration_before_expiration ?? null) }}" placeholder="Month/s to notify before expiration">
+
+        @error('duration_before_expiration')
+            <span class="invalid-feedback mr-2" role="alert">
+                <strong>{{ $message }}</strong>
+            </span>
+        @enderror
+    </div>
+</div>
+
 @push('scripts')
     <script>
         $(document).ready(function() {
@@ -224,6 +287,19 @@
                 allowClear: true,
                 dropdownAutoWidth: true,
             });
+
         });
+
+        $("#price").on("change keyup paste", function(){
+            calculatePriceWithTax();
+        })
+
+        function calculatePriceWithTax()
+        {
+            let price = parseFloat($('#price').val()) ? parseFloat($('#price').val()) : 0;
+            let priceWithTax = price * 1.12;
+            $('#price-with-tax').text('Price with tax: ₱' + priceWithTax.toFixed(2));
+            $('#price').val(price);
+        }
     </script>
 @endpush

@@ -81,4 +81,9 @@ class Delivery extends Model
                     });
                 });
     }
+
+    public function batchDelivery()
+    {
+        return $this->belongsTo(BatchDelivery::class);
+    }
 }

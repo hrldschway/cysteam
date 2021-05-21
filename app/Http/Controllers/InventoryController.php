@@ -14,28 +14,23 @@ use App\Enums\TradeType;
 use App\Http\Requests\InventoryRequest;
 use App\Models\Warehouse;
 use App\Traits\AttachTrait;
+use App\Traits\GeneralInventorable;
+use App\Traits\HistoryTrait;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
 
 class InventoryController extends Controller
 {
-    use AttachTrait;
+    use AttachTrait, GeneralInventorable, HistoryTrait;
 
     /**
      * Display the list of inventories.
      *
-     * @param  \Illuminate\Http\Request $request
      * @return \Illuminate\Http\Response
      */
-    public function index(Request $request)
+    public function index()
     {
-        $sort = $request->input('sort', 'desc');
-
-        $inventories = Inventory::orderBy('quantity', $sort)->inventoriesGroupByItem($request->get('searchInventory'))->paginate(15);
-
-        $inventories->appends(['searchInventory' => $request->get('searchInventory'), 'sort' => $sort]);
-
-        return view('inventory.index', compact('inventories'));
+        return view('inventory.index');
     }
 
     public function item(Request $request, Item $item)
@@ -79,6 +74,8 @@ class InventoryController extends Controller
         $inventory = new Inventory($request->validated());
 
         $inventory->user()->associate($request->user())->save();
+        
+        $this->generateGeneralInventory($inventory);
 
         if ($request->lot_number && $request->lot_expiration_date) {
 
@@ -118,65 +115,6 @@ class InventoryController extends Controller
         $lots = $inventory->lots;
 
         return view('inventory.show', compact('inventory', 'waybills', 'shelves', 'lots'));
-    }
-
-    /**
-     * Show the form for editing the specified inventory.
-     *
-     * @param  \App\Models\Inventory $inventory
-     * @return \Illuminate\Http\Response
-     */
-    public function edit(Inventory $inventory)
-    {
-        $items = Item::whereHas('brand')->get();
-
-        $inventoryStates = InventoryState::getValues();
-
-        $tradeTypes = TradeType::getValues();
-
-        $warehouses = Warehouse::select('id', 'name')->orderBy('name')->get();
-
-        $waybills = Waybill::all('id', 'transaction_number', 'consignee');
-
-        $lot = $inventory->lots->first();
-
-        return view('inventory.edit', compact('inventory', 'items', 'inventoryStates', 'tradeTypes', 'warehouses', 'waybills', 'lot'));
-    }
-
-    /**
-     * Update the specified resource in storage.
-     *
-     * @param  \App\Http\Requests\InventoryRequest $request
-     * @param  \App\Models\Inventory $inventory
-     * @return \Illuminate\Http\Response
-     */
-    public function update(InventoryRequest $request, Inventory $inventory)
-    {
-        $inventory->fill($request->validated());
-
-        $inventory->user()->associate($request->user())->save();
-
-        if ($request->lot_number && $request->lot_expiration_date) {
-            $lot = $inventory->lots->first();
-            $lot->lot_number = $request->lot_number;
-            $lot->expiration_date = $request->lot_expiration_date;
-            $lot->save();
-        }
-
-        return redirect()->route('inventories.show', compact('inventory'))->withStatus('Inventory was updated!');
-    }
-
-    /**
-     * Remove the specified resource from storage.
-     *
-     * @param  \App\Models\Inventory  $inventory
-     * @return \Illuminate\Http\Response
-     */
-    public function destroy(Inventory $inventory)
-    {
-        $inventory->delete();
-
-        return redirect()->route('inventories.index')->withStatus('Inventory was deleted!');
     }
 
     /**
@@ -330,21 +268,23 @@ class InventoryController extends Controller
         $total_retail_value = 0;
         $potential_profit = 0;
         $margin = 0;
-
-        foreach ($allItems as $item) {
-            $cost = 0;
-            $value = $item->inventories->sum('quantity') * $item->price;
-
-            foreach ($item->inventories as $inventory) {
-                $cost += $inventory->quantity * $inventory->purchase_price;
+        
+        if ($allItems->isNotEmpty()) {
+            foreach ($allItems as $item) {
+                $cost = 0;
+                $value = $item->inventories->sum('quantity') * ($item->price);
+    
+                foreach ($item->inventories as $inventory) {
+                    $cost += $inventory->quantity * ($inventory->purchase_price/1.12);
+                }
+    
+                $total_inventory_value += $cost;
+                $total_retail_value += $value;
+                $potential_profit += $value - $cost;
             }
-
-            $total_inventory_value += $cost;
-            $total_retail_value += $value;
-            $potential_profit += $value - $cost;
+    
+            $margin = (($total_retail_value - $total_inventory_value) / $total_retail_value) * 100;
         }
-
-        $margin = (($total_retail_value - $total_inventory_value) / $total_retail_value) * 100;
 
         return view('inventory.valuation', compact('items', 'inventories', 'total_inventory_value', 'total_retail_value', 'potential_profit', 'margin'));
     }

@@ -2,6 +2,8 @@
 
 namespace App\Http\Requests;
 
+use App\Enums\PaymentTerms;
+use BenSampo\Enum\Rules\EnumValue;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Contracts\Validation\Validator;
 use Illuminate\Validation\ValidationException;
@@ -16,16 +18,21 @@ class CustomerRequest extends FormRequest
     public function rules()
     {
         return [
-            'personnel_name' => ['bail', 'required'],
+            'barangay_id' => ['bail', 'nullable', 'exists:barangays,id'],
+            'customer_category_id' => ['bail', 'nullable', 'exists:customer_categories,id'],
+            'municipality_id' => ['bail', 'nullable', 'exists:municipalities,id'],
+            'sub_inventory_id' => ['nullable', 'exists:sub_inventories,id'],
             'company' => ['bail', 'nullable'],
-            'details' => ['bail', 'nullable'],
-            'address' => ['bail', 'nullable'],
             'contact_number' => ['bail', 'nullable', 'numeric'],
-            'email' => ['bail', 'nullable'],
-            'tin' => ['bail', 'nullable'],
-            'mode_of_payment' => ['bail', 'required'],
             'credit_limit' => ['bail', 'nullable', 'numeric'],
-            'sub_inventory_id' => ['nullable', 'exists:sub_inventories,id']
+            'details' => ['bail', 'nullable'],
+            'email' => ['bail', 'nullable'],
+            'extension_name' => ['bail', 'nullable'],
+            'mode_of_payment' => ['bail', 'required'],
+            'personnel_name' => ['bail', 'nullable'],
+            'street' => ['bail', 'nullable'],
+            'tin' => ['bail', 'nullable'],
+            'payment_terms' => ['bail', 'required', new EnumValue(PaymentTerms::class)]
         ];
     }
 

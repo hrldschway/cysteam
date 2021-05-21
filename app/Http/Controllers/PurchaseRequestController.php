@@ -13,10 +13,11 @@ use App\Models\Supplier;
 use App\Traits\AttachTrait;
 use App\Http\Requests\PurchaseRequestRequest;
 use Illuminate\Http\Request;
+use App\Traits\DiscountTrait;
 
 class PurchaseRequestController extends Controller
 {
-    use AttachTrait;
+    use AttachTrait, DiscountTrait;
 
     /**
      * Display a listing of the resource.
@@ -24,20 +25,9 @@ class PurchaseRequestController extends Controller
      * @param  \Illuminate\Http\Request  $request
      * @return \Illuminate\Http\Response
      */
-    public function index(Request $request, $state = 'all')
+    public function index(Request $request)
     {
-        $state = ucwords(str_replace('-', ' ', $state));
-
-        $purchaseRequestStates = PurchaseRequestState::getValues();
-
-        if(!in_array($state, array_merge(['All'], $purchaseRequestStates))) return abort(404);
-
-        $purchaseRequests = PurchaseRequest::purchaseRequests($state, $request->get('searchPurchaseRequest'))
-            ->orderByDesc('created_at')->orderBy('state')->paginate(15);
-
-        $purchaseRequests->appends(['state' => $state, 'searchPurchaseRequest' => $request->get('searchPurchaseRequest')]);
-
-        return view('purchase_requests.index', compact('purchaseRequests', 'state'));
+        return view('purchase_requests.index');
     }
 
     /**
@@ -133,8 +123,10 @@ class PurchaseRequestController extends Controller
 
         $purchaseRequest->save();
 
-        $itemsBySupplier = $purchaseRequest->purchaseRequestItems->groupBy('supplier_id');
+        $companyAbbreviation = env('COMPANY_ABBREVIATION');
 
+        $itemsBySupplier = $purchaseRequest->purchaseRequestItems->groupBy('supplier_id');
+        
         foreach($itemsBySupplier as $itemBySupplier) {
 
             $purchaseOrder = new PurchaseOrder($purchaseRequest->toArray());
@@ -145,7 +137,7 @@ class PurchaseRequestController extends Controller
 
             $purchaseOrder->purchase_request_id = $purchaseRequest->id;
 
-            $purchaseOrder->purchase_order_no = 'A26' . '-' . str_pad($purchaseRequest->id, 6, '0', STR_PAD_LEFT);
+            $purchaseOrder->purchase_order_no = env('COMPANY_ABBREVIATION') . '-' . str_pad($purchaseRequest->id, 6, '0', STR_PAD_LEFT);
 
             $purchaseOrder->terms = Supplier::find($itemBySupplier->first()->supplier_id)->terms;
 
@@ -159,17 +151,24 @@ class PurchaseRequestController extends Controller
 
                 $purchaseOrderItem = new PurchaseOrderItem($purchaseRequestItem->toArray());
 
+                $purchaseOrderItem->original_quantity = $purchaseRequestItem->quantity;
+
                 $purchaseOrderItem->state = PurchaseOrderItemState::getValue('IN_PROGRESS');
 
                 $purchaseOrderItem->purchase_order_id = $purchaseOrder->id;
 
                 $purchaseOrderItem->save();
+
+                foreach($purchaseRequestItem->sizes as $size) {
+                    $purchaseOrderItem->sizes()->attach($size, ['total' => object_get($size->pivot, 'total', 1)]);
+                }
             }
             
-            $purchaseOrder->purchase_order_no = 'A26' . '-' . str_pad($purchaseOrder->id, 6, '0', STR_PAD_LEFT);
+            $purchaseOrder->purchase_order_no = env('COMPANY_ABBREVIATION') . '-' . str_pad($purchaseOrder->id, 6, '0', STR_PAD_LEFT);
 
             $purchaseOrder->save();
 
+            $this->calculatePurchaseDiscounts($purchaseOrder);
         }
 
         return redirect()->route('purchaseRequests.show', compact('purchaseRequest'))->withStatus('Purchase request was approved!');

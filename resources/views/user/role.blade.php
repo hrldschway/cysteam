@@ -2,6 +2,18 @@
 
 @section('title', 'Attach Role')
 
+@section('breadcrumb-items')
+    <li class="breadcrumb-item">
+        <a href="{{ route('users.index') }}" class="text-primary">Users</a>
+    </li>
+    <li class="breadcrumb-item">
+        <a href="{{ route('users.show', $user->id) }}" class="text-primary">{{ $user->name }}</a>
+    </li>
+    <li class="breadcrumb-item">
+        <a class="text-muted">Attach Role</a>
+    </li>
+@endsection
+
 @section('content')
 
 <x-attach-form 

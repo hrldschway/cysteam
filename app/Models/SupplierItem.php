@@ -19,10 +19,15 @@ class SupplierItem extends Model
         'price',
         'remarks',
         'discount_rate',
+        'discount',
+        'is_discount_rate',
         'item_id'
     ];
 
-
+    protected $attributes = [
+        'discount_rate' => 0
+    ];
+    
     /**
      * Accessor for price attribute.
      *
@@ -55,5 +60,15 @@ class SupplierItem extends Model
     public function item()
     {
         return $this->belongsTo(Item::class);
+    }
+
+        /**
+     * Get the item that owns the supplier item.
+     *
+     * @return void
+     */
+    public function supplierItemDiscounts()
+    {
+        return $this->hasMany(SupplierItemDiscount::class);
     }
 }

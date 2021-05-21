@@ -2,6 +2,18 @@
 
 @section('title', 'Edit Delivery')
 
+@section('breadcrumb-items')
+    <li class="breadcrumb-item">
+        <a href="{{ route('deliveries.index') }}" class="text-primary">Deliveries</a>
+    </li>
+    <li class="breadcrumb-item">
+        <a href="{{ route('deliveries.show', $delivery->id) }}" class="text-primary">Delivery Details</a>
+    </li>
+    <li class="breadcrumb-item">
+        <a class="text-muted">Edit Delivery</a>
+    </li>
+@endsection
+
 @section('content')
 <div class="container">
     <div class="row">

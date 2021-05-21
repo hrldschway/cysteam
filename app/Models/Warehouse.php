@@ -11,14 +11,37 @@ class Warehouse extends Model
 
     protected $fillable =['name'];
 
+    protected $append = ['bad_stock_quantity'];
+
+    public function getBadStockQuantityAttribute()
+    {
+        $inventories = $this->inventories;
+        $quantity = 0;
+
+        foreach ($inventories as $inventory) {
+            $badStocks = $inventory->item->inventoryAdjustments->sum('quantity');
+            $quantity += $badStocks;
+        }
+        
+        return $quantity;
+    }
+
     /**
      * Get the inventories that belongs to warehouse
      * 
      * @return void
      */
-    public function inventories()
+    public function inventories($searchQuery = '')
     {
-        return $this->hasMany(Inventory::class);
+        return $this->hasMany(Inventory::class)
+                ->whereHas('item', function ($query) use ($searchQuery) {
+                    $query->where('name', 'LIKE', '%' . $searchQuery . '%');
+                });
+    }
+
+    public function expiredInventories()
+    {
+        return $this->hasMany(ExpiredInventory::class);
     }
 
     /**
@@ -31,5 +54,15 @@ class Warehouse extends Model
     public function scopeSearchWarehouses($query, $searchQuery = '')
     {
         return $query->where('name', 'LIKE', '%' . $searchQuery . '%');
+    }
+
+    public function scopeSearchWarehouseInventories($query, $searchQuery = '')
+    {
+        return $query->where('name', 'LIKE', '%' . $searchQuery . '%');
+    }
+
+    public function receiptEntryInventories()
+    {
+        return $this->hasMany(ReceiptEntryInventory::class);
     }
 }

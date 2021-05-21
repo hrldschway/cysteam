@@ -2,6 +2,20 @@
 
 @section('title', 'Edit Inventory')
 
+@section('breadcrumb-items')
+    <li class="breadcrumb-item">
+        <a href="{{ route('inventories.index') }}" class="text-primary">Inventories</a>
+    </li>
+    <li class="breadcrumb-item">
+        <a href="{{ route('inventories.show', $inventory->id) }}" class="text-primary">
+            Inventory Details
+        </a>
+    </li>
+    <li class="breadcrumb-item">
+        <a class="text-muted">Edit Inventory</a>
+    </li>
+@endsection
+
 @section('content')
     <div class="row">
         <div class="col-md-12">

@@ -14,10 +14,11 @@ use App\Http\Requests\PurchaseOrderRequest;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use PDF;
+use App\Traits\DiscountTrait;
 
 class PurchaseOrderController extends Controller
 {
-    use AttachTrait;
+    use AttachTrait, DiscountTrait;
 
     /**
      * Display a listing of the resource.
@@ -36,13 +37,7 @@ class PurchaseOrderController extends Controller
 
         $totalPendingPurchaseOrder = PurchaseOrder::where('state', PurchaseOrderState::IN_PROGRESS())->count();
 
-        $state = ucwords(str_replace('-', ' ', $state));
-
-        $purchaseOrders = PurchaseOrder::purchaseOrders($state, $request->get('searchPurchaseOrder'))->orderByDesc('created_at')->orderBy('state')->paginate(15);
-
-        $purchaseOrders->appends(['searchPurchaseOrder' => $request->get('searchPurchaseOrder')]);
-
-        return view('purchase_orders.index', compact('purchaseOrders', 'state', 'totalDuePurchaseOrder', 'totalPaidPurchaseOrder', 'totalPendingPurchaseOrder', 'deliveryToday'));
+        return view('purchase_orders.index', compact('totalDuePurchaseOrder', 'totalPaidPurchaseOrder', 'totalPendingPurchaseOrder', 'deliveryToday'));
     }
 
     public function edit(PurchaseOrder $purchaseOrder)
@@ -126,11 +121,12 @@ class PurchaseOrderController extends Controller
         $checkedBy = CompanyDetail::where('type', CompanyDetailType::CHECKED_BY())->first();
         $requestedBy = CompanyDetail::where('type', CompanyDetailType::REQUESTED_BY())->first();
         $approvedBy = CompanyDetail::where('type', CompanyDetailType::APPROVED_BY())->first();
+        $footNote = CompanyDetail::where('type', CompanyDetailType::FOOT_NOTE())->first();
 
         $pdf = PDF::loadView('pdf.purchase-order', 
             compact('purchaseOrder', 'companyLogo', 'companyAddress', 
             'companyTelNo', 'companyMobileNo', 'companyEmailAddress',
-            'preparedBy', 'checkedBy', 'requestedBy', 'approvedBy'
+            'preparedBy', 'checkedBy', 'requestedBy', 'approvedBy', 'footNote'
         ));
 
         return $pdf->stream($purchaseOrder->purchase_order_no . '-purchase-order.pdf');
@@ -177,6 +173,61 @@ class PurchaseOrderController extends Controller
         $purchaseOrders->appends(['searchPurchaseOrder' => $request->get('searchPurchaseOrder')]);
 
         return view('purchase_orders.dashboard.delivery', compact('purchaseOrders'));
+    }
+
+    public function applySalesDiscount(PurchaseOrder $purchaseOrder)
+    {
+        if ($purchaseOrder->is_discounts_applied)
+        {
+            return [
+                "status" => "error"
+            ];
+        }
+
+        $totalSales = 0;
+        $totalDiscount = 0;
+        foreach ($purchaseOrder->purchaseOrderItems as $purchaseOrderItem)
+        {
+            $totalSales += round($purchaseOrderItem->quantity * $purchaseOrderItem->discounted_price, 2);
+        }
+
+        foreach ($purchaseOrder->supplier->supplierDiscounts as $supplierDiscount)
+        {
+            $newItemDiscount = 0;
+            if ($supplierDiscount->is_percentage)
+            {
+                $newItemDiscount = round($totalSales * ($supplierDiscount->discount/100), 2);
+                $totalDiscount += $newItemDiscount;
+                $totalSales = round($totalSales - ($totalSales * ($supplierDiscount->discount/100)), 2);
+            }else{
+                $newItemDiscount = round($totalSales - $supplierDiscount->discount, 2);
+                $totalSales = $newItemDiscount;
+                $totalDiscount += $newItemDiscount;
+            }
+        }
+
+        $newDiscountPerTotalItem = $totalDiscount/$purchaseOrder->purchaseOrderItems->count();
+
+        foreach ($purchaseOrder->purchaseOrderItems as $purchaseOrderItem)
+        {
+            $purchaseOrderItem->discounted_price = $purchaseOrderItem->discounted_price - round($newDiscountPerTotalItem / $purchaseOrderItem->quantity, 2);
+            $purchaseOrderItem->save();
+        }
+
+        $purchaseOrder->is_discounts_applied = 1;
+        $purchaseOrder->save();
+
+        return [
+            "totalSales" =>$totalSales,
+            "totalDiscount" => $totalDiscount,
+            "status" => "success"
+        ];
+    }
+
+    public function refreshDiscounts(PurchaseOrder $purchaseOrder) {
+        $this->calculatePurchaseDiscounts($purchaseOrder);
+
+        return redirect()->route('purchaseOrders.show', $purchaseOrder->id)->withStatus('Refresh Discount successful!');
     }
 
 }

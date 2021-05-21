@@ -75,7 +75,7 @@
     {{-- Gross Profit --}}
 </div>
 
-<div class="card  table-responsive card-custom mb-10">
+<div class="card card-custom mb-10">
     <div class="card-header flex-wrap">
         <div class="card-title">
             <h3 class="card-label">
@@ -93,6 +93,8 @@
                             <input type="text" class="form-control" name="searchQuery" value="{{ request()->searchQuery }}" placeholder="Search for..."/>
 
                             <input type="hidden" name="filter" value="{{ $filter }}">
+                            <input type="hidden" name="start" value="{{ request()->start }}">
+                            <input type="hidden" name="end" value="{{ request()->end }}">
 
                             <div class="input-group-append">
                                 <button class="btn btn-secondary" type="submit">Search</button>
@@ -105,36 +107,26 @@
 
         <div class="dataTables_wrapper dt-bootstrap4 no-footer">
             <div class="row">
-                <div class="col-md-12">
+                <div class="col-md-12 table-responsive">
                     @if($items->isNotEmpty())
                         <!--begin: Datatable-->
                         <table class="table table-separate table-head-custom table-checkable dataTable no-footer dtr-inline" id="kt_datatable">
                             <thead>
                                 <tr>
-                                    <th>Receipt Number</th>
                                     <th style="width: 25%;">Item</th>
-                                    <th>Brand</th>
                                     <th>Quantity</th>
                                     <th>Item Price</th>
                                     <th>Total Sales</th>
                                     <th>Cost of Sale</th>
+                                    <th>Discount</th>
                                     <th>Gross Profit</th>
+                                    <th></th>
                                 </tr>
                             </thead>
 
                             <tbody>
                                 @foreach($items as $item)
                                     <tr>
-                                        <td>
-                                            <div class="d-flex align-items-center">
-                                                <div class="ml-3">
-                                                    <span class="text-dark-75 line-height-sm d-block pb-2">
-                                                        <a href="{{ route('reports.receiptDetail', $item->cart->id) }}">{{ $item->cart->reference_number }}</a>
-                                                    </span>
-                                                </div>
-                                            </div>
-                                        </td>
-
                                         <td>
                                             <div class="d-flex align-items-center">
                                                 @if ($item->item->thumbnails()->isNotEmpty())
@@ -157,26 +149,6 @@
 
                                         <td>
                                             <div class="d-flex align-items-center">
-                                                @if ($item->item->brand)
-                                                    <div class="ml-3">
-                                                        <span class="text-dark-75 line-height-sm d-block pb-2">
-                                                            <a href="{{ route('brands.show', $item->item->brand->id) }}">{{ $item->item->brand->name }}</a>
-                                                        </span>
-                                                    </div>
-                                                @else
-                                                    <div class="d-flex align-items-center">
-                                                        <div class="ml-3">
-                                                            <span class="text-dark-75 line-height-md d-block pb-2">
-                                                                No Brand
-                                                            </span>
-                                                        </div>
-                                                    </div>
-                                                @endif
-                                            </div>
-                                        </td>
-
-                                        <td>
-                                            <div class="d-flex align-items-center">
                                                 <div class="ml-3">
                                                     <span class="text-dark-75 line-height-sm d-block pb-2">
                                                         {{ $item->quantity }}
@@ -189,7 +161,7 @@
                                             <div class="d-flex align-items-center">
                                                 <div class="ml-3">
                                                     <span class="text-dark-75 line-height-sm d-block pb-2">
-                                                        @money($item->item->price ?? 0, 'PHP') 
+                                                        @money($item->item->vatable_price ?? 0, 'PHP') 
                                                     </span>
                                                 </div>
                                             </div>
@@ -199,12 +171,12 @@
                                             <div class="d-flex align-items-center">
                                                 <div class="ml-3">
                                                     <span class="text-dark-75 line-height-sm d-block pb-2">
-                                                        @money($item->item->price * $item->quantity ?? 0, 'PHP') 
+                                                        @money($item->item->vatable_price * $item->quantity ?? 0, 'PHP') 
                                                     </span>
                                                 </div>
                                             </div>
                                         </td>
-
+                                        
                                         <td>
                                             <div class="d-flex align-items-center">
                                                 <div class="ml-3">
@@ -219,9 +191,27 @@
                                             <div class="d-flex align-items-center">
                                                 <div class="ml-3">
                                                     <span class="text-dark-75 line-height-sm d-block pb-2">
+                                                        @money($item->itemDiscount ?? 0, 'PHP')
+                                                    </span>
+                                                </div>
+                                            </div>
+                                        </td>
+
+                                        <td>
+                                            <div class="d-flex align-items-center">
+                                                <div class="ml-3">
+                                                    <span class="text-dark-75 line-height-sm d-block pb-2">
                                                         @money($item->gross_profit ?? 0, 'PHP')
                                                     </span>
                                                 </div>
+                                            </div>
+                                        </td>
+
+                                        <td class="text-center">
+                                            <div class="d-inline-flex">
+                                                <a href="{{ route('reports.salesByItemDetails', ['item' => $item->item->id, 'filter' => $filter, 'start' => request()->start, 'end' => request()->end]) }}" class="btn btn-sm btn-clean btn-icon">
+                                                    <i class="la la-eye"></i>
+                                                </a>
                                             </div>
                                         </td>
                                     </tr>

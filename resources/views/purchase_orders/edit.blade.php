@@ -2,6 +2,18 @@
 
 @section('title', 'Edit Purchase Order')
 
+@section('breadcrumb-items')
+    <li class="breadcrumb-item">
+        <a href="{{ route('purchaseOrders.index') }}" class="text-primary">Purchase Orders</a>
+    </li>
+    <li class="breadcrumb-item">
+        <a href="{{ route('purchaseOrders.show', $purchaseOrder->id) }}" class="text-primary">Purchase Order Details</a>
+    </li>
+    <li class="breadcrumb-item">
+        <a class="text-muted">Edit Purchase Order</a>
+    </li>
+@endsection
+
 @section('content')
     <div class="row">
         <div class="col-md-8">

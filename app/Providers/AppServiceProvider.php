@@ -98,12 +98,11 @@ class AppServiceProvider extends ServiceProvider
         $charts->register([
             \App\Charts\SalesChart::class,
             \App\Charts\ModeOfPaymentChart::class,
-            \App\Charts\TermsChart::class
+            \App\Charts\TermsChart::class,
+            \App\Charts\CustomerCategoryChart::class,
+            \App\Charts\CustomerAddressChart::class,
+            \App\Charts\SalesByMunicipality::class
         ]);
-
-        view()->share('purchaseRequestStates', array_merge(['ALL' => 'All'], collect(PurchaseRequestState::getKeys())->combine(PurchaseRequestState::getValues())->toArray()));
-
-        view()->share('purchaseOrderStates', array_merge(['ALL' => 'All'], collect(PurchaseOrderState::getKeys())->combine(PurchaseOrderState::getValues())->toArray()));
 
         view()->share('stockAdjustmentTransactions', array_merge(['ALL' => 'All'], collect(StockAdjustmentTransaction::getKeys())->combine(StockAdjustmentTransaction::getValues())->toArray()));
 

@@ -52,8 +52,8 @@
         @enderror
     </div>
 
-    <a href="{{ route('customers.create', ['from' => url()->current(),
-        'customerId' => (isset($delivery) && $delivery->customer) ? $delivery->customer_id : request()->customerId]) }}" class="btn-sm btn-light font-weight-bolder">
+    <a href="{{ route('users.create', ['from' => url()->current(),
+        'userId' => (isset($delivery) && $delivery->user) ? $delivery->user_id : request()->userId]) }}" class="btn-sm btn-light font-weight-bolder">
         <i class="icon-xl la la-plus"></i>
     </a>
 </div>

@@ -3,16 +3,24 @@
 namespace App\Http\Controllers;
 
 use App\Enums\ModeOfPayment;
+use App\Models\Cart;
 use App\Models\Customer;
+use App\Models\Pricing;
 use App\Models\PurchaseOrder;
 use App\Exports\CustomersExport;
 use App\Imports\CustomersImport;
 use App\Http\Requests\CustomerRequest;
+use App\Models\BadOrder;
+use App\Models\Barangay;
+use App\Models\CreditMemo;
 use App\Models\SubInventory;
 use App\Traits\AttachTrait;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
-use App\Models\Cart;
+use App\Models\CustomerCategory;
+use App\Models\Municipality;
+use App\Models\Refund;
+use App\Enums\PaymentTerms;
 use Illuminate\Support\Carbon;
 
 class CustomerController extends Controller
@@ -27,7 +35,7 @@ class CustomerController extends Controller
      */
     public function index(Request $request)
     {
-        $customers = Customer::searchCustomers($request->get('searchCustomer'))->orderByDesc('created_at')->paginate(15);
+        $customers = Customer::searchCustomers($request->get('searchCustomer'));
 
         $totalCustomerCounts = Customer::all()->count();
 
@@ -39,7 +47,7 @@ class CustomerController extends Controller
             $query->whereDate('created_at', '>=', Carbon::today()->subDays(30));
         })->count();
 
-        $customers->appends(['searchCustomer' => $request->get('searchCustomer')]);
+        // $customers->appends(['searchCustomer' => $request->get('searchCustomer')]);
 
         return view('customer.index', compact('customers', 'totalCustomerCounts', 'totalCustomerIndebted', 'totalCustomerTransactions'));
     }
@@ -55,9 +63,19 @@ class CustomerController extends Controller
 
         $modes = ModeOfPayment::getValues();
 
+        $paymentTerms = PaymentTerms::getValues();
+
         $subInventories = SubInventory::whereDoesntHave('customer')->get();
 
-        return view('customer.create', compact('modes', 'subInventories'))->withFrom($request->session()->get('from'));
+        $customerCategories = CustomerCategory::all('id', 'category');
+
+        $municipalities = Municipality::all('id', 'name');
+
+        $barangays = Barangay::all('id', 'name');
+
+        $customer = null;
+
+        return view('customer.create', compact('modes', 'customerCategories', 'municipalities', 'barangays', 'paymentTerms', 'subInventories', 'customer'))->withFrom($request->session()->get('from'));
     }
 
     /**
@@ -72,9 +90,13 @@ class CustomerController extends Controller
 
         $customer = new Customer($request->validated());
 
+        $customer->credit_limit 
+            ? $customer->credit_limit = $request->credit_limit 
+            : $customer->credit_limit = $request->credit_limit = 0;
+
         $customer->save();
 
-        return $from
+        return request()->from
             ? redirect()->route($from)->with(['status' => 'Customer was created.', 'customerId' => $customer->id])
             : redirect()->route('customers.index')->withStatus('Customer was added!');
     }
@@ -89,11 +111,30 @@ class CustomerController extends Controller
      */
     public function show(Request $request, Customer $customer)
     {
-        $carts = $customer->carts($request->get('searchCart'))->paginate(15);
+        $carts = $customer->carts($request->get('searchCart'))->orderBy('created_at', 'desc')->paginate(15);
         
         $carts->appends(['searchCart' => $request->get('searchCart')]);
+
+        // $municipalities = Municipality::all('id', 'name');
         
-        return view('customer.show', compact('customer', 'carts'));
+        $creditMemos = CreditMemo::where('customer_id', $customer->id)->get();
+
+        $refundAmount = 0;
+        $badOrderAmount = 0;
+        $totalAmount = 0;
+        foreach ($creditMemos as $creditMemo) {
+            if ($creditMemo->source_type == 'App\Models\BadOrder') {
+                $badOrder = BadOrder::find($creditMemo->source_id);
+                $badOrderAmount += $badOrder->amount;
+            }
+            if ($creditMemo->source_type == 'App\Models\Refund') {
+                $refund = Refund::find($creditMemo->source_id);
+                $refundAmount += $refund->amount;
+            }
+            $totalAmount = $badOrderAmount + $refundAmount;
+        }
+        
+        return view('customer.show', compact('customer', 'carts', 'totalAmount'));
     }
 
     /**
@@ -104,11 +145,19 @@ class CustomerController extends Controller
      */
     public function edit(Customer $customer)
     {
+        $customerCategories = CustomerCategory::all();
+
+        $municipalities = Municipality::all();
+
+        $barangays = Barangay::all();
+
         $modes = ModeOfPayment::getValues();
+
+        $paymentTerms = PaymentTerms::getValues();
 
         $subInventories = SubInventory::all();
 
-        return view('customer.edit', compact('customer', 'modes', 'subInventories'));
+        return view('customer.edit', compact('customer', 'modes', 'paymentTerms', 'subInventories', 'customerCategories', 'municipalities', 'barangays'));
     }
 
     /**
@@ -224,5 +273,35 @@ class CustomerController extends Controller
         }
 
         return $customer;
+    }
+
+    public function attachPricingForm(Customer $customer)
+    {
+        $pricings = Pricing::all('id', 'name');
+
+        return view('customer.attach.pricing', compact('customer', 'pricings'));
+    }
+
+    public function attachPricingStore(Request $request, Customer $customer)
+    {
+        Validator::make(
+            $request->all(),
+            [
+                'pricing_id' => ['nullable', 'exists:pricings,id']
+            ]
+        )->validate();
+
+        $customer->pricing_id = $request->pricing_id;
+        $customer->save();
+
+        return redirect()->route('customers.show', compact('customer'))->withStatus('The pricing was attached to the customer.');
+    }
+
+    public function detachPricing(Customer $customer, Pricing $pricing)
+    {
+        $customer->pricing_id = null;
+        $customer->save();
+
+        return redirect()->route('customers.show', $customer->id)->withStatus('The pricing was detached to customer.');
     }
 }

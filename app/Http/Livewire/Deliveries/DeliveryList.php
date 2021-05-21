@@ -13,13 +13,24 @@ class DeliveryList extends Component
 
     protected $paginationTheme = 'bootstrap';
 
-    public $searchQuery = '';
+    protected $queryString = [
+        'page' => ['except' => 1],
+        'search' => ['except' => ''],
+        'selectedStatus' => ['except' => 'all'],
+    ];
+
+    public $search;
 
     public $selectedStatus;
 
+    public function updatingSearch(): void
+    {
+        $this->resetPage();
+    }
+
     public function render()
     {
-        $deliveries = Delivery::searchDeliveries($this->searchQuery)
+        $deliveries = Delivery::searchDeliveries($this->search)
             ->when($this->selectedStatus == 'isDelivered', function($query) {
                 $query->where('is_delivered', 1);
             })->when($this->selectedStatus == 'isPending', function($query) {

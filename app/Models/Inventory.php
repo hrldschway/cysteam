@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use AttributeAccessor;
 
 class Inventory extends Model
 {
@@ -27,7 +28,9 @@ class Inventory extends Model
     ];
 
     protected $appends = [
-        'brand'
+        'brand',
+        'amount',
+        'total_value'
     ];
 
     public function getBrandAttribute()
@@ -35,15 +38,19 @@ class Inventory extends Model
         return $this->item->brand;
     }
 
+    public function getAmountAttribute()
+    {
+        return $this->quantity * $this->purchase_price;
+    }
+
     public function getQuantityAttribute($value)
     {
-        $whole = (int) $value;
-        $fraction = $value - $whole;
-        if($fraction == '.0') {
-            return $whole;
-        }
-        
-        return $value;
+        return AttributeAccessor::format_quantity($value);
+    }
+
+    public function getTotalValueAttribute()
+    {
+        return $this->quantity * $this->purchase_price;
     }
 
     public function item()
@@ -73,7 +80,7 @@ class Inventory extends Model
 
     public function scopeInventoriesGroupByItem($query, $searchQuery)
     {
-        return $query->select('item_id')->selectRaw('sum(quantity) as quantity')
+        return $query->select('item_id')->selectRaw('sum(quantity) as quantity, sum(purchase_price * quantity) as total')
             ->where(function ($query) use ($searchQuery) {
                 $query->whereQuantity($searchQuery)
                     ->orWhereHas('item', function ($query) use ($searchQuery) {
@@ -82,7 +89,7 @@ class Inventory extends Model
             })->groupBy('item_id');
     }
 
-    public function scopeRelatedInventoriesOfItem($query, $searchQuery)
+    public function scopeRelatedInventoriesOfItem($query, $searchQuery, $sortBy = 'none')
     {
         return $query->where(function ($query) use ($searchQuery) {
             $query->wherePurchasePrice($searchQuery)
@@ -92,6 +99,10 @@ class Inventory extends Model
                 })->orWhereHas('item', function ($query) use ($searchQuery) {
                     $query->where('name', 'LIKE', '%' . $searchQuery . '%');
                 });
+        })->when($sortBy == 'desc' || $sortBy == 'asc', function($query) use($sortBy) {
+            $query->orderBy('quantity', $sortBy);
+        })->when($sortBy == 'none', function($query) {
+            $query->orderBy('purchase_date', 'desc');
         });
     }
 
@@ -115,5 +126,25 @@ class Inventory extends Model
     public function purchaseOrderItem()
     {
         return $this->belongsTo(PurchaseOrderItem::class);
+    }
+
+    public function truckingItems()
+    {
+        return $this->belongsToMany(TruckingItem::class)->withPivot('trucking_item_id')->withTimestamps();
+    }
+
+    public function generalInventory()
+    {
+        return $this->morphOne(GeneralInventory::class, 'source');
+    }
+
+    public function history()
+    {
+        return $this->morphOne(History::class, 'source');
+    }
+
+    public function inventoryExpense()
+    {
+        return $this->hasOne(InventoryExpense::class);
     }
 }

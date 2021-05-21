@@ -1,0 +1,119 @@
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+
+class Booking extends Model
+{
+    use HasFactory;
+
+    protected $fillable = ['customer_id'];
+
+    protected $appends = [
+        'item_discount_amount',
+        'gross_amount',
+        'sales_discount',
+        'sales_discount_amount',
+        'sales_discount_price',
+        'served_quantity_total_payment',
+        'total_payment',
+        'vatable_sales',
+        'vat_amount',
+    ];
+
+        /**
+     * Local scope for searching labels.
+     *
+     * @param  $query
+     * @param  string $searchQuery
+     * @return void
+     */
+    public function scopeSearchBookings($query, $searchQuery = '')
+    {
+        return $query->where('id', 'LIKE', '%' . $searchQuery . '%')
+        ->orWhereHas('customer', function ($query) use ($searchQuery) {
+            $query->where('company', 'LIKE', '%' . $searchQuery . '%')
+                ->orWhere('personnel_name', 'LIKE', '%' . $searchQuery . '%')
+                ->orWhere('extension_name', 'LIKE', '%' . $searchQuery . '%');
+            });
+    }
+
+    public function getItemDiscountAmountAttribute()
+    {
+        return round($this->bookingItems->sum('total_discount'), 2);
+    }
+
+    public function getGrossAmountAttribute()
+    {
+        return round($this->bookingItems->sum('gross_amount'), 2);
+    }
+
+    public function getTotalPaymentAttribute()
+    {
+        return round(($this->bookingItems->sum('total_price') - $this->sales_discount_amount), 2);
+    }
+
+    public function getServedQuantityTotalPaymentAttribute()
+    {
+        return $this->bookingItems->sum('served_quantity_total_price');
+    }
+
+    public function getVatAmountAttribute()
+    {
+        return (($this->gross_amount - $this->item_discount_amount) / 1.12) * 0.12;
+    }
+
+    public function getVatableSalesAttribute()
+    {
+        return ($this->gross_amount - $this->item_discount_amount)
+            - $this->vat_amount;
+    }
+
+    public function getSalesDiscountAttribute()
+    {
+        if($this->customer->pricing && $this->customer->pricing->is_percentage) {
+            $salesDiscount = object_get($this->customer->pricing, 'sales_discount', 0);
+        } else {
+            $salesDiscount = object_get($this->customer->pricing, 'fixed_discount', 0);
+        }
+        return $salesDiscount;
+    }
+
+    public function getSalesDiscountAmountAttribute()
+    {
+        if($this->customer->pricing && $this->customer->pricing->is_percentage) {
+            $salesDiscountAmount = round($this->served_quantity_total_payment * ($this->sales_discount / 100), 2);
+        } else {
+            $salesDiscountAmount = object_get($this->customer->pricing, 'fixed_discount', 0);
+        }
+        return $salesDiscountAmount;
+    }
+
+    public function getSalesDiscountPriceAttribute()
+    {
+        return $this->served_quantity_total_payment
+            - $this->sales_discount_amount;
+    }
+
+    public function customer()
+    {
+        return $this->belongsTo(Customer::class);
+    }
+
+    public function bookingItems()
+    {
+        return $this->hasMany(BookingItem::class);
+    }
+
+    public function cart()
+    {
+        return $this->hasOne(Cart::class);
+    }
+
+    public function trucking()
+    {
+        return $this->belongsTo(Trucking::class);
+    }
+}

@@ -34,7 +34,7 @@ class PaymentRequest extends FormRequest
             'business_style' => ['nullable'],
             'payment_for' => ['nullable'],
             'is_full' => ['bail', 'nullable'],
-            'is_payment' => ['bail', 'nullable'],
+            'payment_type' => ['bail', 'nullable'],
             'bank' => ['bail', 'nullable'],
             'check_number' => ['bail', 'nullable'],
             'date' => ['bail', 'required', 'date']

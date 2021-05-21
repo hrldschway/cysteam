@@ -65,7 +65,7 @@ class WaybillPolicy
      */
     public function delete(User $user, Waybill $waybill)
     {
-        return $user->isSuperAdmin() || $user->isManager() || $user->isAdmin() || $user->isPurchaser();
+        return $user->isSuperAdmin();
     }
 
     /**
@@ -89,6 +89,6 @@ class WaybillPolicy
      */
     public function forceDelete(User $user, Waybill $waybill)
     {
-        return $user->isSuperAdmin() || $user->isManager() || $user->isAdmin() || $user->isPurchaser();
+        return $user->isSuperAdmin();
     }
 }

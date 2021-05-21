@@ -15,13 +15,9 @@ class SubInventoryController extends Controller
      *
      * @return \Illuminate\Http\Response
      */
-    public function index(Request $request)
-    {
-        $subInventories = SubInventory::searchSubInventories($request->get('searchSubInventory'))->orderBy('name')->paginate(15);
-
-        $subInventories->appends(['searchSubInventory' => $request->get('searchSubInventory')]);
-        
-        return view('sub_inventory.index', compact('subInventories'));
+    public function index()
+    {   
+        return view('sub_inventory.index');
     }
 
     /**

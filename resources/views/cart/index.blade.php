@@ -5,26 +5,26 @@
 @section('content')
 
 @if ($draftCarts)
-<div class="row">
-    <div class="col-md-12 mb-5">
-        @foreach($draftCarts as $draftCart)
-            <a href="{{ route('pos.index', ['cart_id' => $draftCart->id]) }}" class="btn btn-secondary btn-success m-2">
-                <i class="lg-flaticon-shopping-basket"></i>
-                <b>
-                (#{{ $draftCart->id }}) {{ $draftCart->customer->company }} - {{ $draftCart->customer->personnel_name }}</b>
-                by {{ $draftCart->user->name }}
-            </a>
+    <div class="row">
+        <div class="col-md-12 mb-5">
+            @foreach($draftCarts as $draftCart)
+                <a href="{{ route('pos.index', ['cart_id' => $draftCart->id]) }}" class="btn btn-secondary btn-success m-2">
+                    <i class="lg-flaticon-shopping-basket"></i>
+                    <b>
+                    (#{{ $draftCart->id }}) {{ $draftCart->customer->company }} - {{ $draftCart->customer->personnel_name }}</b>
+                    by {{ $draftCart->user->name }}
+                </a>
 
-            <form class="d-inline" action="{{ route('cart.removeDraftCart', ['cart' => $draftCart->id]) }}" method="post">
-                @csrf
-                @method('DELETE')
-                <button class="btn btn-sm btn-clean btn-icon mr-5" type="submit">
-                    <i class="la la-close"></i>
-                </button>
-            </form>
-        @endforeach
+                <form class="d-inline" action="{{ route('cart.removeDraftCart', ['cart' => $draftCart->id]) }}" method="post">
+                    @csrf
+                    @method('DELETE')
+                    <button class="btn btn-sm btn-clean btn-icon mr-5" type="submit">
+                        <i class="la la-close"></i>
+                    </button>
+                </form>
+            @endforeach
+        </div>
     </div>
-</div>
 @endif
 
 <div class="form-group d-flex flex-row justify-content-between align-items-center d-lg-none d-sm-block">
@@ -46,7 +46,7 @@
 @enderror
 
 <div class="row">
-    <livewire:filter-item-by-brand />
+    <livewire:filter-item-by-brand :cartId="$cart->id" />
 
     <div class="col-md-6">
         <div class="card card-custom gutter-b">
@@ -67,7 +67,7 @@
                             @endif
 
                             @foreach ($customers as $customer)
-                                <option value="{{ $customer->id }}" @if ($customer->id == $cart->customer_id) selected @endif @if(session('customerId') && session('customerId') == $customer->id) selected @endif >{{ $customer->company }} ({{ $customer->personnel_name }})</option>
+                                <option value="{{ $customer->id }}" @if ($customer->id == $cart->customer_id) selected @endif @if(session('customerId') && session('customerId') == $customer->id) selected @endif >{{ $customer->company }} ({{ $customer->personnel_name ?? $customer->extension_name }})</option>
                             @endforeach
                         </select>
 
@@ -78,7 +78,6 @@
                 </div>
             </div>
         </div>
-
 
         <div class="basket-wrapper" id="cart">
             @include('cart.basket')

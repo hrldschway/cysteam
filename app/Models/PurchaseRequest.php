@@ -23,6 +23,22 @@ class PurchaseRequest extends Model
         'state'
     ];
 
+    protected $appends = [
+        'total_amount',
+    ];
+
+    public function getTotalAmountAttribute()
+    {
+        $totalAmount = 0;
+
+        foreach($this->purchaseRequestItems as $purchaseRequestItem) {
+            $totalAmount += object_get($purchaseRequestItem, 'quantity', 0) 
+                * object_get($purchaseRequestItem, 'discounted_price', 0);
+        }
+
+        return $totalAmount;
+    }
+
     /**
      * Get all purchase requests.
      * 
@@ -85,5 +101,4 @@ class PurchaseRequest extends Model
     {
         return $this->belongsTo(User::class);
     }
-
 }

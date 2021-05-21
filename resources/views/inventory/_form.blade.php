@@ -31,14 +31,14 @@
         @php $item = App\Models\Item::find(request()->itemId) @endphp
         <div class="col-md-6">
             <div class="input-group">
-                <div class="input-group-text form-control">{{ $item->name }}</div>
+                <div class="input-group-text form-control rounded text-truncate">{{ $item->name }}</div>
                 <input type="hidden" name="item_id" value="{{ $item->id }}">
             </div>
         </div>
     @else
         <div class="col-md-6">
             <div class="input-group">
-                <div class="input-group-text form-control">{{ $inventory->item->name }}</div>
+                <div class="input-group-text form-control rounded text-truncate">{{ $inventory->item->name }}</div>
                 <input type="hidden" name="item_id" value="{{ $inventory->item->id }}">
             </div>
         </div>
@@ -153,7 +153,7 @@
     <label class="col-md-4 col-form-label text-md-right">Purchase Date:</label>
     <div class="col-md-6">
         <div class="input-group date">
-            <input type="text" class="form-control datepicker" name="purchase_date" value="{{ old('purchase_date', isset($inventory) ? date('m/d/Y', strtotime($inventory->purchase_date)) : date('m/d/Y')) }}" readonly placeholder="Select date"/>
+            <input type="text" class="form-control datepicker-inventory" name="purchase_date" value="{{ old('purchase_date', isset($inventory) ? date('m/d/Y', strtotime($inventory->purchase_date)) : date('m/d/Y')) }}" readonly placeholder="Select date"/>
             <div class="input-group-append">
                 <span class="input-group-text">
                     <i class="la la-calendar-check-o"></i>
@@ -191,7 +191,7 @@
     <label class="col-md-4 col-form-label text-md-right">Lot Expiration Date:</label>
     <div class="col-md-6">
         <div class="input-group date">
-            <input type="text" class="form-control datepicker" name="lot_expiration_date" value="{{ old('purchase_date', isset($lot) ? date('m/d/Y', strtotime($lot->expiration_date)) : date('m/d/Y')) }}" readonly placeholder="Select date"/>
+            <input type="text" class="form-control datepicker-inventory" name="lot_expiration_date" value="{{ old('purchase_date', isset($lot) ? date('m/d/Y', strtotime($lot->expiration_date)) : date('m/d/Y')) }}" readonly placeholder="Select date"/>
             <div class="input-group-append">
                 <span class="input-group-text">
                     <i class="la la-calendar-check-o"></i>
@@ -207,3 +207,21 @@
     </div>
 </div>
 {{-- Lot expiration date --}}
+
+
+@push('scripts')
+    <script>
+         var arrows;
+         arrows = {
+            leftArrow: '<i class="la la-angle-left"></i>',
+            rightArrow: '<i class="la la-angle-right"></i>'
+        }
+        $(function(){
+            $('.datepicker-inventory').datepicker({
+                todayHighlight: true,
+                orientation: "top left",
+                templates: arrows
+            });
+        })
+    </script>
+@endpush

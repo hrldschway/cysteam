@@ -10,6 +10,18 @@
     </div>
 @endif
 
+@if(isset($quantityMessage) && $quantityMessage)
+    <div class="alert alert-custom alert-outline-danger fade show mb-5" role="alert">
+        <div class="alert-icon"><i class="flaticon-warning"></i></div>
+        <div class="alert-text"><b>{{ $quantityMessage }}</div>
+        <div class="alert-close">
+            <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+                <span aria-hidden="true"><i class="ki ki-close"></i></span>
+            </button>
+        </div>
+    </div>
+@endif
+
 <div class="card card-custom gutter-b">
     <!--begin::Header-->
     <div class="card-header pt-5 pl-5">
@@ -37,20 +49,36 @@
                     </thead>
                     <!--end::Cart Header-->
                     <tbody>
-                        <?php $vatableSales = 0; ?>
+                        <?php 
+                            $vatableSales = 0;
+                            $totalSales = 0;
+                            $vatAmount = 0;
+                             ?>
 
                         @if (isset($cart->cartItems))
                             @foreach ($cart->cartItems as $cartItem)
-                                <tr class="item-wrapper" data-price="{{ $cartItem->item->price }}" data-cartitem="{{ $cartItem->id }}">
+                                @php
+                                    $totalItemAmount = round($cartItem->price * 1.12, 2) * $cartItem->quantity;
+                                    $itemDiscount = 0;
+                                    
+                                    if ($cartItem->discount > 0) {
+                                        $itemDiscount = number_format(($cartItem->discount / ($cartItem->item->price * $cartItem->quantity)) * 100);
+                                    }
+                                    
+                                    $totalSales += $totalItemAmount - ($totalItemAmount * ($itemDiscount/100));
+                                    $vatAmount = round(($totalSales/1.12) * 0.12, 2);
+                                    $vatableSales = $totalSales - $vatAmount;
+                                @endphp
+                                <tr class="item-wrapper" style="border-bottom: 0" data-price="{{ $cartItem->item->price }}" data-cartitem="{{ $cartItem->id }}">
                                     <td class="align-middle">
                                         <div class="d-inline-flex flex-column">
-                                            <span>{{ $cartItem->item->name }}</span>
+                                            <span class="jquery-item-name">{{ $cartItem->item->name }}</span>
                                         </div>
                                         @if($cartItem->item->brand)
-                                                <span class="label label-sm label-light-gray label-inline text-truncate">
-                                                    {{ $cartItem->item->brand->name }}
-                                                </span>
-                                            @endif
+                                            <span class="label label-sm label-light-gray label-inline text-truncate">
+                                                {{ $cartItem->item->brand->name }}
+                                            </span>
+                                        @endif
                                     </td>
                                     <td class="text-center align-middle qty-wrapper item-wrapper">
                                         <input type="hidden" class="jquery-item-id" value="{{ $cartItem->item_id }}" />
@@ -65,14 +93,17 @@
                                         </button>
                                     </td>
                                     @if(env('ITEM_DISCOUNT') == 1)
-                                        <td class="align-middle font-weight-bolder d-flex">
-                                            <input type="text" value="{{ $cartItem->discount }}" class="text-center form-control flex-fill jquery-cart-item-discount" data-element="input" data-cartitem="{{ $cartItem->id }}" data-item="{{ $cartItem->item_id }}" />
+                                        <td class="align-middle text-center font-weight-bolder">
+                                            <span class="jquery-cart-total-price">
+                                                @if ($cartItem->discount && $cartItem->discount > 0)
+                                                    {{ $itemDiscount }}%
+                                                @endif
+                                            </span>
                                         </td>
                                     @endif
                                     <td class="text-center align-middle font-weight-bolder">
                                         <span class="jquery-cart-total-price">
-                                            @money(($cartItem->quantity * $cartItem->item->price) - $cartItem->discount ?? 0, 'PHP')
-                                            @php $vatableSales = $vatableSales + (($cartItem->quantity * $cartItem->item->price) - $cartItem->discount); @endphp
+                                            @money($totalItemAmount - ($totalItemAmount * ($itemDiscount/100))?? 0, 'PHP')
                                         </span>
                                     </td>
                                     <td class="text-right align-middle font-weight-bolder">
@@ -81,36 +112,45 @@
                                         </button>
                                     </td>
                                 </tr>
+
+                                @if ($cartItem->sizes->count() > 0)
+                                    <tr>
+                                        <td colspan="5">
+                                            @foreach ($cartItem->sizes as $size)
+                                                @for ($i = 1; $i <= $size->pivot->total; $i++)
+                                                    <button class="btn btn-secondary btn-sm mr-4">
+                                                        {{ $size->name }} &nbsp; &nbsp; <a href="javascript:;" class="btn-delete-size" data-cart-id="{{ $cart->id }}" data-size-id="{{ $size->id }}" data-cart-item-id="{{ $cartItem->id }}"><i class="flaticon2-trash"></i> </a>
+                                                    </button>
+                                                @endfor
+                                            @endforeach
+                                        </td>
+                                    </tr>
+                                @endif
                             @endforeach
                         @endif
 
                         <tr>
                             <td class="font-weight-bolder text-right border-bottom-0" colspan="2">
-                                @if(env('VATABLE') == 1)
-                                    Vatable Sales
-                                @else
-                                    Gross Sales
-                                @endif
+                                Vatable Sales
                             </td>
-                            <td class="font-weight-bolder font-size-h4 text-right border-bottom-0" colspan="2">@money($vatableSales ?? 0, 'PHP')</td>
+                            <td class="font-weight-bolder font-size-h4 text-right border-bottom-0" colspan="2">
+                                @money($vatableSales ?? 0, 'PHP')
+                            </td>
                         </tr>
 
-                        @if(env('VATABLE') == 1)
-                            <tr>
-                                <td class="font-weight-bolder text-right border-0" colspan="2">Vat Amount</td>
-                                <td class="font-weight-bolder font-size-h4 text-right border-0" colspan="2">@money(($vatableSales * 0.12) ?? 0, 'PHP')</td>
-                            </tr>
-                        @endif
+                        <tr>
+                            <td class="font-weight-bolder text-right border-0" colspan="2">
+                                Vat Amount
+                            </td>
+                            <td class="font-weight-bolder font-size-h4 text-right border-0" colspan="2">
+                                @money(($vatAmount) ?? 0, 'PHP')
+                            </td>
+                        </tr>
 
                         <tr>
                             <td class="font-weight-bolder text-right border-0" colspan="2">Total Sales</td>
                             <td class="font-weight-bolder font-size-h4 text-right border-0" colspan="2">
-                                @if(env('VATABLE') == 1)
-                                    @money((($vatableSales - $cart->discount) + ($vatableSales * 0.12) + $cart->delivery_charge) ?? 0, 'PHP')
-                                @endif
-                                @if(env('VATABLE') == 0)
-                                    @money($vatableSales ?? 0, 'PHP')
-                                @endif
+                                @money($totalSales ?? 0, 'PHP')
                             </td>
                         </tr>
                     </tbody>

@@ -2,7 +2,22 @@
 
 @section('title', 'Collection')
 
+@section('breadcrumb-items')
+    <li class="breadcrumb-item">
+        <a href="{{ route('collections.index') }}" class="text-primary">Collections</a>
+    </li>
+    <li class="breadcrumb-item">
+        <a class="text-muted">Transactions</a>
+    </li>
+@endsection
+
 @section('content')
+<h1>Statement of Account</h1>
+<div class="card-toolbar text-right font-weight-bolder m-2 offset-md-4 d-flex justify-content-end">
+    <a href="{{ route('medias.show', ['customers', $customer->id]) }}" class="btn btn-white font-weight-bolder no-printme m-1">
+        View Documents
+    </a>
+</div>
 
 <div class="card card-custom mb-10">
     
@@ -19,7 +34,7 @@
                                     <span class="text-muted"> Customer</span>
                                 </td>
                                 <td>
-                                    <a href="">
+                                    <a href="{{ route('customers.show', $customer->id) }}">
                                         @if (!$customer->company)
                                             {{ $customer->personnel_name }}
                                         @else
@@ -60,13 +75,9 @@
         </div>
         <div class="card-toolbar">
             <!--begin::Button-->
-            <a href="{{ route('debts.create', ['from' => url()->current(), 'customerId' => $customer->id]) }}" class="btn btn-sm btn-warning mr-3">
-                Create Debt
+            <a href="{{ route('debts.create', ['from' => url()->current(), 'customerId' => $customer->id]) }}" class="btn btn-sm btn-primary mr-3">
+                <i class="icon-xl la la-plus"></i>Create Debt
             </a>
-            {{-- <a href="{{ route('payments.create', $customer->id) }}" class="btn btn-sm btn-primary">
-                Payment
-            </a> --}}
-            <!--end::Button-->
         </div> 
     </div>
 
@@ -95,17 +106,31 @@
                                         {{ $collection->created_at }}
                                     </td>
                                     <td>
-                                        @php
-                                            switch($collection->collect_type)
-                                            {
-                                                case "App\Models\Cart":
-                                                    echo money($collection->collect->total_sales, 'PHP') . " (Cart)";
-                                                    break;
-                                                case "App\Models\Debt":
-                                                    echo money($collection->collect->amount_due, 'PHP') . " (Debt)";
-                                                    break;
-                                            }
-                                        @endphp
+                                        @switch($collection->collect_type)
+                                            @case("App\Models\Cart")
+                                                <span>@money($collection->collect->total_sales, 'PHP') (Cart)</span>
+                                                @if ($collection->collect->si_number)
+                                                    SI No.:
+                                                    <span class="text-danger">
+                                                        {{ $collection->collect->si_number }}
+                                                    </span>
+                                                @elseif ($collection->collect->dr_number)
+                                                    DR No.:
+                                                    <span class="text-danger">
+                                                        {{ $collection->collect->dr_number }}
+                                                    </span>
+                                                @else
+                                                    Ref No.:
+                                                    <span class="text-danger">
+                                                        {{ $collection->collect->reference_number }}
+                                                    </span>
+                                                @endif
+                                                @break
+                                            @case("App\Models\Debt")
+                                                <span>@money($collection->collect->amount_due, 'PHP') (Debt)</span>
+                                                @break
+                                            @default
+                                        @endswitch
                                     </td>
 
                                     <td>
@@ -126,8 +151,8 @@
                                     </td>
                                     <td class="text-right">
                                         @if ($collection->collect_type != 'App\Models\Payment' && $collection->is_paid == 0 && !is_null($collection->collect->due_date_at))
-                                            <a href="{{ route('collections.payments', $collection->id) }}" class="btn btn-sm btn-clean btn-icon"> 
-                                                <i class="fas fa-cash-register"></i>
+                                            <a href="{{ route('payments.create', $collection->id) }}"> 
+                                                <button class="btn btn-success font-weight-bolder text-nowrap">Collect Payment</button>
                                             </a>
                                         @endif
 
@@ -137,6 +162,14 @@
                                                     Set Due Date
                                                 </a>  
                                             @endif
+                                            <a href="{{ route('reports.receiptDetail', $collection->collect_id) }}" class="btn btn-sm btn-clean btn-icon" title="View details">
+                                                <i class="la la-eye"></i>
+                                            </a>
+                                        @endif
+                                        @if ($collection->collect_type == 'App\Models\Payment')
+                                            <a href="{{ route('payments.receipt', [$collection->id, $collection->collect_id]) }}"  class="btn btn-sm btn-clean btn-icon" title="View payment receipt">
+                                                <i class="la la-eye"></i>
+                                            </a> 
                                         @endif
                                     </td>
                                 </tr>

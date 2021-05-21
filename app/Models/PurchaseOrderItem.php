@@ -5,6 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Akaunting\Money\Money;
+use AttributeAccessor;
 
 class PurchaseOrderItem extends Model
 {
@@ -24,6 +25,7 @@ class PurchaseOrderItem extends Model
         'discount',
         'discounted_price',
         'state',
+        'supplier_item_id'
     ];
 
     /**
@@ -33,8 +35,20 @@ class PurchaseOrderItem extends Model
      */
     protected $appends = [
         'amount',
-        'remarks_count'
+        'remarks_count',
+        'total_size_quantity',
+        'piece_quantity',
     ];
+
+    public function getOriginalQuantityAttribute($value)
+    {
+        if(empty($value) && empty(object_get($this->receiptEntry, 'received_quantity', null))) {
+            $value = $this->quantity;
+            $this->save();
+        }
+
+        return $value;
+    }
 
     /**
      * Accessor for amount attribute.
@@ -43,7 +57,7 @@ class PurchaseOrderItem extends Model
      */
     public function getAmountAttribute()
     {
-        return Money::PHP($this->quantity * str_replace('₱', '', $this->price));
+        return Money::PHP($this->original_quantity * str_replace('₱', '', $this->price));
     }
 
     /**
@@ -54,6 +68,16 @@ class PurchaseOrderItem extends Model
     public function getRemarksCountAttribute()
     {
         return $this->comments()->count();
+    }
+        
+    public function getTotalSizeQuantityAttribute()
+    {
+        return AttributeAccessor::getTotalSizeQuantity($this->sizes);
+    }
+
+    public function getPieceQuantityAttribute()
+    {
+        return AttributeAccessor::getPieceQuantity($this->sizes, $this, 'original_quantity');
     }
 
     /**
@@ -86,23 +110,42 @@ class PurchaseOrderItem extends Model
         return $this->morphMany(Comment::class, 'commentable');
     }
 
-    public function inventory()
+    public function inventories()
     {
-        return $this->hasOne(Inventory::class);
+        return $this->hasMany(Inventory::class);
     }
 
     public function supplier() {
        return $this->belongsTo(Supplier::class);
     }
 
+    public function expiredInventory()
+    {
+        return $this->hasOne(ExpiredInventory::class);
+    }
+    
     public function getQuantityAttribute($value)
     {
-        $whole = (int) $value;
-        $fraction = $value - $whole;
-        if($fraction == '.0') {
-            return $whole;
-        }
-        
-        return $value;
+        return AttributeAccessor::format_quantity($value);
+    }
+
+    public function receiptEntry()
+    {
+        return $this->hasOne(ReceiptEntry::class);
+    }
+
+    public function receiptEntryInventories()
+    {
+        return $this->hasMany(ReceiptEntryInventory::class);
+    }
+    
+    public function sizes()
+    {
+        return $this->belongsToMany(Size::class)->withPivot('total')->withTimestamps();
+    }
+
+    public function supplierItem()
+    {
+        return $this->belongsTo(SupplierItem::class);
     }
 }

@@ -48,9 +48,7 @@
 
     <script src="{{ asset('js/jquery-3.5.1.min.js') }}"></script>
     <script src="{{ asset('js/app.js') }}"></script>
-
     <script src="{{ asset('js/alpine.min.js') }}" defer></script>
-
 
     <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
     @livewireStyles
@@ -73,6 +71,37 @@
                 <!--begin::Content-->
                 <div class="content d-flex flex-column flex-column-fluid" id="kt_content">
                     @include('layouts.base.top_header')
+
+                    <!--begin::Subheader-->
+                    <div class="subheader py-2 py-lg-4  subheader-solid " id="kt_subheader">
+                        <div class=" container-fluid  d-flex align-items-center justify-content-between flex-wrap flex-sm-nowrap">
+                            <!--begin::Info-->
+                            <div class="d-flex align-items-center flex-wrap mr-2">
+                                <!--begin::Breadcrumb-->
+                                <ul class="breadcrumb breadcrumb-transparent breadcrumb-dot font-weight-bold p-0 my-2 font-size-sm">
+                                    @if(request()->route()->getName() == 'dashboard')
+                                        <li class="breadcrumb-item">
+                                            <a class="text-muted">Dashboard</a>
+                                        </li>
+                                    @else
+                                        <li class="breadcrumb-item">
+                                            <a href="{{ route('dashboard') }}" class="text-primary">Dashboard</a>
+                                        </li>
+                                        @yield('breadcrumb-items')
+                                    @endif
+                                </ul>
+                                <!--end::Breadcrumb-->
+                            </div>
+                            <!--end::Info-->
+                    
+                            @hasSection ('showDateFilter')
+                                <x-date-filter :filter="request()->filter"/>
+                            @endif
+
+                        </div>
+                    </div>
+                    <!--end::Subheader-->
+
                     @yield('header')
 
                     <div class="container">

@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Enums\CartPaymentType;
+use App\Enums\PaymentType;
 use App\Http\Requests\CollectionRequest;
 use App\Http\Requests\PaymentRequest;
 use App\Models\Cart;
@@ -22,7 +23,9 @@ class PaymentController extends Controller
      */
     public function create(Collection $collection)
     {
-        return view('payment.create', compact('collection'));
+        $paymentTypes = PaymentType::getValues();
+
+        return view('payment.create', compact('collection', 'paymentTypes'));
     }
 
     /**
@@ -45,7 +48,7 @@ class PaymentController extends Controller
         $debt->collect_type = get_class($payment);
         
         if ($collection->collect_type == "App\Models\Cart") {
-            
+            $cart = Cart::find($collection->collect_id);
             $balance = $collection->collect->total_sales - $collection->payments->sum('amount');
 
             if ($payment->amount > $balance) {
@@ -56,6 +59,9 @@ class PaymentController extends Controller
 
                 $collection->is_paid = 1;
                 $collection->save();
+
+                $cart->is_paid = 1;
+                $cart->save();
             }
 
             if ($payment->amount == $balance) {
@@ -64,6 +70,9 @@ class PaymentController extends Controller
 
                 $collection->is_paid = 1;
                 $collection->save();
+                
+                $cart->is_paid = 1;
+                $cart->save();
             }
 
         } elseif ($collection->collect_type == "App\Models\Debt") {
@@ -96,7 +105,7 @@ class PaymentController extends Controller
         $debt->collect_id = $payment->id;
         $debt->save();
 
-        return redirect()->route('collections.transaction', $customer->id)->withStatus("Payment was added!");
+        return redirect()->route('payments.receipt', [$customer->id, $payment->id])->withStatus("Payment was added!");
     }
 
     public function receipt(Customer $customer, Payment $payment)

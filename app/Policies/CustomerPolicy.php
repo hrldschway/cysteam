@@ -65,7 +65,7 @@ class CustomerPolicy
      */
     public function delete(User $user, Customer $customer)
     {
-        return $user->isSuperAdmin() || $user->isManager();
+        return $user->isSuperAdmin();
     }
 
     /**
@@ -89,6 +89,6 @@ class CustomerPolicy
      */
     public function forceDelete(User $user, Customer $customer)
     {
-        return $user->isSuperAdmin() || $user->isManager();
+        return $user->isSuperAdmin();
     }
 }

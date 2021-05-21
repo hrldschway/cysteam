@@ -2,6 +2,18 @@
 
 @section('title', 'Edit User')
 
+@section('breadcrumb-items')
+    <li class="breadcrumb-item">
+        <a href="{{ route('users.index') }}" class="text-primary">Users</a>
+    </li>
+    <li class="breadcrumb-item">
+        <a href="{{ route('users.show', $user->id) }}" class="text-primary">User Details</a>
+    </li>
+    <li class="breadcrumb-item">
+        <a class="text-muted">Edit User</a>
+    </li>
+@endsection
+
 @section('content')
 <div class="container">
     <div class="row">

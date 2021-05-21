@@ -395,7 +395,13 @@
 
         <table id="notice">
             <tr>
-                <td>If you have any questions concerning this purchase order, please contact Renz Arevalo at +63 919-6553-007 or email us at a26trading@yahoo.com</td>
+                <td>
+                    <span>@if($footNote && $footNote->content) 
+                        {{ $footNote->content }} 
+                        @endif
+                    </span>
+                  </td>
+                {{-- <td>If you have any questions concerning this purchase order, please contact Renz Arevalo at +63 919-6553-007 or email us at a26trading@yahoo.com</td> --}}
             </tr>
         </table>
 

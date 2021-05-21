@@ -1,0 +1,48 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Enums\GeneralInventoryType;
+use App\Models\Item;
+use App\Models\InventoryCountDiscrepancy;
+use App\Http\Resources\ItemResource;
+use App\Traits\GeneralInventorable;
+use Carbon\Carbon;
+use Illuminate\Http\Request;
+
+class InventoryCountDiscrepancyController extends Controller
+{
+    use GeneralInventorable;
+
+    public function index()
+    {
+        return view('inventory_count_discrepancy.index');
+    }
+
+    public function create()
+    {
+        return view('inventory_count_discrepancy.create');
+    }
+
+    public function edit(InventoryCountDiscrepancy $inventoryCountDiscrepancy)
+    {
+        return view('inventory_count_discrepancy.edit', compact('inventoryCountDiscrepancy'));
+    }
+
+    public function items(Request $request)
+    {
+        $itemsWithCurrentDateInventoryCountDiscrepancy = Item::select('id')
+            ->whereHas('inventoryCountDiscrepancies', function($query) { 
+                $query->whereDate('date', '=', Carbon::today());
+            })->pluck('id');
+
+        $items = Item::select('id', 'name as text')
+            ->where('name', 'LIKE', '%' . $request->search . '%')
+            ->whereNotIn('id', $itemsWithCurrentDateInventoryCountDiscrepancy)
+            ->orderBy('name')
+            ->simplePaginate(5);
+        
+        return response()->json(['results' => ItemResource::collection($items), 
+            'hasMorePages' => $items->hasMorePages()]);
+    }
+}

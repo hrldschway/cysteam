@@ -65,7 +65,7 @@ class BrandPolicy
      */
     public function delete(User $user, Brand $brand)
     {
-        return $user->isSuperAdmin() || $user->isManager() || $user->isAdmin();
+        return $user->isSuperAdmin();
     }
 
     /**
@@ -89,6 +89,6 @@ class BrandPolicy
      */
     public function forceDelete(User $user, Brand $brand)
     {
-        return $user->isSuperAdmin() || $user->isManager() || $user->isAdmin();
+        return $user->isSuperAdmin();
     }
 }

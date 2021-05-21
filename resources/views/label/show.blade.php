@@ -2,7 +2,17 @@
 
 @section('title', 'Show Label')
 
-@section('content')<!--begin::Card-->
+@section('breadcrumb-items')
+    <li class="breadcrumb-item">
+        <a href="{{ route('labels.index') }}" class="text-primary">Labels</a>
+    </li>
+    <li class="breadcrumb-item">
+        <a class="text-muted">Label Details</a>
+    </li>
+@endsection
+
+@section('content')
+<!--begin::Card-->
 <div class="card card-custom mb-10">
     <div class="card-header flex-wrap">
         <div class="card-title">

@@ -2,16 +2,10 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\Cart;
 use App\Models\Collection;
 use App\Models\Customer;
-use App\Http\Requests\CollectionRequest;
 use Illuminate\Http\Request;
-use Illuminate\Database\Eloquent\Builder;
-use App\Enums\CartPaymentType;
-use App\Models\Debt;
 use Illuminate\Support\Carbon;
-use Illuminate\Support\Facades\Auth;
 
 class CollectionController extends Controller
 {

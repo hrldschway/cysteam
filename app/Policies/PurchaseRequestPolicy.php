@@ -66,7 +66,7 @@ class PurchaseRequestPolicy
      */
     public function delete(User $user, PurchaseRequest $purchaseRequest)
     {
-        return $user->isSuperAdmin() || $user->isManager() || $user->isPurchaser();
+        return $user->isSuperAdmin();
     }
 
     /**
@@ -90,7 +90,7 @@ class PurchaseRequestPolicy
      */
     public function forceDelete(User $user, PurchaseRequest $purchaseRequest)
     {
-        return $user->isSuperAdmin() || $user->isManager() || $user->isPurchaser();
+        return $user->isSuperAdmin();
     }
 
     /**

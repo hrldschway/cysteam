@@ -5,8 +5,6 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Optix\Media\HasMedia;
-use Akaunting\Money\Money;
-use App\Enums\CartPaymentType;
 use Illuminate\Support\Carbon;
 
 class Customer extends Model
@@ -19,16 +17,25 @@ class Customer extends Model
      * @var array
      */
     protected $fillable = [
-        'personnel_name',
+        'barangay_id',
+        'customer_category_id',
+        'municipality_id',
+        'sub_inventory_id',
         'company',
-        'details',
-        'address',
         'contact_number',
-        'email',
-        'tin',
-        'mode_of_payment',
         'credit_limit',
-        'sub_inventory_id'
+        'details',
+        'email',
+        'extension_name',
+        'mode_of_payment',
+        'personnel_name',
+        'street',
+        'tin',
+        'payment_terms',
+    ];
+
+    protected $attributes = [
+        'credit_limit' => 0,
     ];
 
     /**
@@ -37,10 +44,26 @@ class Customer extends Model
      * @var array
      */
     protected $appends = [
+        'name',
         'total_collection',
         'outstanding_balance',
-        'last_payment_transaction'
+        'last_payment_transaction',
     ];
+
+    public function getNameAttribute()
+    {
+        $appendedName = $this->personnel_name 
+            ? ' (' . $this->personnel_name . ')' 
+            : null;
+        
+        if(env('DISTRIBUTOR_POS') == 1) {
+            $appendedName = $this->extension_name
+                ? ' (' . $this->extension_name . ')' 
+                : null;
+        }
+
+        return $this->company . $appendedName;
+    }
 
     // Todo: move to trait or use date range
     /**
@@ -103,7 +126,6 @@ class Customer extends Model
             return floatval($outstandingBalance - $payment);
         }
     }
-
 
     /**
      * Get the total collection attribute.
@@ -203,7 +225,7 @@ class Customer extends Model
             $query->where('personnel_name', 'LIKE', '%' . $searchQuery . '%')
                 ->orWhere('company', 'LIKE', '%' . $searchQuery . '%')
                 ->orWhere('details', 'LIKE', '%' . $searchQuery . '%')
-                ->orWhere('address', 'LIKE', '%' . $searchQuery . '%')
+                ->orWhere('street', 'LIKE', '%' . $searchQuery . '%')
                 ->orWhere('contact_number', $searchQuery)
                 ->orWhere('email', $searchQuery);
         });
@@ -244,9 +266,12 @@ class Customer extends Model
      *
      * @return void
      */
-    public function carts()
+    public function carts($search = '')
     {
-        return $this->hasMany(Cart::class);
+        return $this->hasMany(Cart::class)
+                ->where('reference_number', 'LIKE', '%' . $search . '%')
+                ->orWhere('si_number', 'LIKE', '%' . $search . '%')
+                ->orWhere('dr_number', 'LIKE', '%' . $search . '%');
     }
     
     /**
@@ -277,5 +302,45 @@ class Customer extends Model
     public function deliveries()
     {
         return $this->hasMany(Delivery::class);
+    }
+
+    public function booking()
+    {
+        return $this->hasMany(Booking::class);
+    }
+
+    public function customerCategory()
+    {
+        return $this->belongsTo(CustomerCategory::class);
+    }
+
+    public function municipality()
+    {
+        return $this->belongsTo(Municipality::class);
+    }
+
+    public function barangay()
+    {
+        return $this->belongsTo(Barangay::class);
+    }
+    
+    public function pricing()
+    {
+        return $this->belongsTo(Pricing::class);
+    }
+
+    public function creditMemos()
+    {
+        return $this->hasMany(CreditMemo::class);
+    }
+
+    public function adjustment()
+    {
+        return $this->morphOne(Adjustment::class, 'partner');
+    }
+
+    public function deductions()
+    {
+        return $this->hasMany(Deduction::class);
     }
 }

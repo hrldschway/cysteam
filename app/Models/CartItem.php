@@ -2,11 +2,12 @@
 
 namespace App\Models;
 
+use App\Enums\CartItemState;
+use BenSampo\Enum\Traits\CastsEnums;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
-use BenSampo\Enum\Traits\CastsEnums;
-use App\Enums\CartItemState;
 use Illuminate\Support\Carbon;
+use AttributeAccessor;
 
 class CartItem extends Model
 {
@@ -21,6 +22,11 @@ class CartItem extends Model
         'state' => CartItemState::COMPLETED
     ];
 
+    protected $appends = [
+        'total_size_quantity',
+        'quantity_by_piece',
+    ];
+
     /**
      * Cast the specified attributes to their other data types.
      *
@@ -30,14 +36,36 @@ class CartItem extends Model
         'state' => CartItemState::class
     ];
 
+    public function getTotalSizeQuantityAttribute()
+    {
+        return AttributeAccessor::getTotalSizeQuantity($this->sizes);
+    }
+
+    public function getQuantityByPieceAttribute()
+    {
+        return AttributeAccessor::getPieceQuantity($this->sizes, $this);
+    }
+
     public function getQuantityAttribute($value)
     {
-        $whole = (int) $value;
-        $fraction = $value - $whole;
-        if($fraction == '.0') {
-            return $whole;
+        return AttributeAccessor::format_quantity($value);
+    }
+
+    public function getDiscountAttribute($value)
+    {
+        if($this->cart->customer && $this->cart->customer->pricing && env('DISTRIBUTOR_POS')) {
+            $pricingItem = $this->cart->customer->pricing->pricingItems()->where('item_id', $this->item_id)->first();
+            $value = 0;
+            if($pricingItem) {
+                $discountRate = $pricingItem->discount_rate;
+                $value = ($this->item->price * $discountRate) / 100;
+            } elseif($this->cart->customer->pricing->discount_rate) {
+                $discountRate = $this->cart->customer->pricing->discount_rate;
+                $value = ($this->item->price * $discountRate) / 100;
+            }
+            $value = $this->quantity * $value;
         }
-        
+
         return $value;
     }
 
@@ -143,9 +171,29 @@ class CartItem extends Model
                 break;
         }
     }
-
-    public function refund()
+    
+    public function generalInventory()
     {
-        return $this->belongsTo(Refund::class);
+        return $this->morphOne(GeneralInventory::class, 'source');
+    }
+
+    public function refunds()
+    {
+        return $this->hasMany(Refund::class);
+    }
+
+    public function badOrders()
+    {
+        return $this->hasMany(BadOrder::class);
+    }
+
+    public function sizes()
+    {
+        return $this->belongsToMany(Size::class)->withPivot('total')->withTimestamps();
+    }
+
+    public function bookingItem()
+    {
+        return $this->belongsTo(BookingItem::class);
     }
 }

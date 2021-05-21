@@ -50,12 +50,8 @@ class Supplier extends Model
     public function supplierItems($searchQuery = '')
     {
         return $this->hasMany(SupplierItem::class)
-                    ->where(function($query) use ($searchQuery) {
-                        $query->where('price', 'LIKE', '%' . $searchQuery . '%')
-                            ->orWhere('remarks', 'LIKE', '%' . $searchQuery . '%')
-                            ->orWhereHas('item', function($query) use($searchQuery) {
-                                $query->where('name', 'LIKE', '%' . $searchQuery . '%');
-                            });
+                    ->WhereHas('item', function($query) use ($searchQuery){
+                        $query->where('name', 'LIKE', '%' . $searchQuery . '%');;
                     });
     }
 
@@ -109,8 +105,23 @@ class Supplier extends Model
         return $this->getMedia('thumbnails');
     }
 
-    public function purchaseOrderItems()
+    public function purchaseRequestItems()
     {
-        return $this->hasMany(PurchaseOrderItem::class);
+        return $this->hasMany(PurchaseRequestItem::class);
+    }
+
+    public function supplierDiscounts()
+    {
+        return $this->hasMany(SupplierDiscount::class);
+    }
+    
+    public function supplierItemDiscounts()
+    {
+        return $this->hasMany(SupplierItemDiscount::class);
+    }
+
+    public function adjustment()
+    {
+        return $this->morphOne(Adjustment::class, 'partner');
     }
 }

@@ -2,6 +2,15 @@
 
 @section('title', 'Add User')
 
+@section('breadcrumb-items')
+    <li class="breadcrumb-item">
+        <a href="{{ route('users.index') }}" class="text-primary">Users</a>
+    </li>
+    <li class="breadcrumb-item">
+        <a class="text-muted">Create User</a>
+    </li>
+@endsection
+
 @section('content')
 <div class="row">
     <div class="col-md-8">
@@ -11,7 +20,7 @@
             </div>
 
             <div class="card-body">
-                <form method="POST" action="{{ route('users.store') }}">
+                <form method="POST" action="{{ route('users.store', ['from' => request()->from]) }}">
                     @csrf
                     @include('user._form')
 

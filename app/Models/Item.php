@@ -20,6 +20,9 @@ class Item extends Model
      */
     protected $fillable = [
         'name',
+        'item_code',
+        'box_code',
+        'package_code',
         'generic_name',
         'effects',
         'price',
@@ -29,7 +32,8 @@ class Item extends Model
         'unit_of_measurement',
         'brand_id',
         'category_id',
-        'section_id'
+        'section_id',
+        'duration_before_expiration'
     ];
 
     /**
@@ -58,11 +62,32 @@ class Item extends Model
      * @var array
      */
     protected $appends = [
+        'name_with_brand',
         'purchase_price',
         'quantity',
         'cost_of_sales',
-        'gross_profit'
+        'gross_profit',
+        'in_stock',
+        'inventory_value',
+        'retail_value',
+        'potential_profit',
+        'margin',
+        'vatable_price',
     ];
+
+    public function getNameWithBrandAttribute()
+    {
+        $brand = null;
+
+        $this->brand && $brand = ' (' . $this->brand->name . ')';
+
+        return $this->name . $brand;
+    }
+
+    public function getVatablePriceAttribute()
+    {
+        return round($this->price * 1.12, 2);
+    }
 
     /**
      * Accessor for purchase price attribute.
@@ -72,6 +97,42 @@ class Item extends Model
     public function getPurchasePriceAttribute()
     {
         return $this->inventories->avg('purchase_price');
+    }
+
+    public function getInStockAttribute()
+    {
+        return $this->inventories->sum('quantity');
+    }
+
+    public function getInventoryValueAttribute()
+    {
+        return $this->in_stock * $this->purchase_price;
+    }
+
+    public function getRetailValueAttribute()
+    {
+        return $this->in_stock * ($this->price);
+    }
+
+    public function getPotentialProfitAttribute()
+    {
+        return $this->retail_value - $this->inventory_value;
+    }
+
+    public function getMarginAttribute()
+    {
+        $retailValue = $this->retail_value;
+        $itemCost = 0;
+        foreach ($this->inventories as $inventory) {
+            $itemCost += $inventory->quantity * ($this->purchase_price/1.12);
+        }
+        $salesLessCost = $retailValue - $itemCost;
+
+        if ($salesLessCost && $retailValue) {
+           return $margin = ($salesLessCost / $retailValue) * 100;
+        } else {
+           return $margin = 0;
+        } 
     }
 
     /**
@@ -280,12 +341,11 @@ class Item extends Model
                                 // ->orWhere('trade_type', $searchQuery)
                                 ->orWhere('warehouse', $searchQuery);
                                 // ->orWhere('state', $searchQuery);
-                        })->orderBy('purchase_date');
+                        });
         }
 
         return $this->hasMany(Inventory::class)
-            ->where('quantity', '>', 0)
-            ->orderBy('purchase_date');
+            ->where('quantity', '>', 0);
     }
 
     /**
@@ -321,9 +381,7 @@ class Item extends Model
      */
     public function supplierItems($searchQuery = '')
     {
-        return $this->hasMany(SupplierItem::class)
-                    ->select('id', 'name')
-                    ->where('name', 'LIKE', '%' . $searchQuery . '%');
+        return $this->hasMany(SupplierItem::class);
     }
 
     /**
@@ -357,7 +415,8 @@ class Item extends Model
     {
         return $query->where(function($query) use($search) {
                     $query->where('name', 'LIKE', '%' . $search . '%')
-                        ->orWhere('generic_name', 'LIKE', '%' . $search . '%');
+                        ->orWhere('generic_name', 'LIKE', '%' . $search . '%')
+                        ->orWhere('item_code', 'LIKE', '%' . $search . '%');
                 });
     }
 
@@ -421,5 +480,75 @@ class Item extends Model
         return $query->whereHas('inventories', function($query) {
             $query->where('quantity', '>', 0);
         });
+    }
+
+    public function expiredInventories($searchQuery = '')
+    {
+        if(!empty($searchQuery)) {
+            return $this->hasMany(ExpiredInventory::class)
+                        ->where(function ($query) use ($searchQuery) {
+                            $query->wherePurchasePrice($searchQuery)
+                                ->orWhere('quantity', $searchQuery)
+                                ->orWhere('warehouse', $searchQuery);
+                        })->orderBy('purchase_date');
+        }
+
+        return $this->hasMany(ExpiredInventory::class)
+            ->orderBy('purchase_date');
+    }
+    
+    public function truckingItems()
+    {
+        return $this->hasMany(TruckingItem::class);
+    }
+
+    public function bookingItems()
+    {
+        return $this->hasMany(BookingItem::class);
+    }
+
+    public function inventoryAdjustments()
+    {
+        return $this->hasMany(InventoryAdjustment::class);
+    }
+
+    public function generalInventories()
+    {
+        return $this->hasMany(GeneralInventory::class);
+    }
+
+    public function inventoryCountDiscrepancies()
+    {
+        return $this->hasMany(InventoryCountDiscrepancy::class);
+    }
+    
+    public function receiptEntry()
+    {
+        return $this->hasOne(ReceiptEntry::class);
+    }
+
+    public function itemEndingInventories()
+    {
+        return $this->hasMany(ItemEndingInventory::class);
+    }
+
+    public function pricingItems()
+    {
+        return $this->hasMany(PricingItem::class);
+    }
+
+    public function sizes()
+    {
+        return $this->belongsToMany(Size::class)->withTimestamps();
+    }
+
+    public function receiptEntryInventories()
+    {
+        return $this->hasMany(ReceiptEntryInventory::class);
+    }
+
+    public function adjustmentRequestItems()
+    {
+        return $this->hasMane(AdjustmentRequestItem::class);
     }
 }

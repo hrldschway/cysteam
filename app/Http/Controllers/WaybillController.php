@@ -17,13 +17,9 @@ class WaybillController extends Controller
      * @param  \Illuminate\Http\Request  $request
      * @return \Illuminate\Http\Response
      */
-    public function index(Request $request)
+    public function index()
     {
-        $waybills = Waybill::searchWaybills($request->get('searchWaybill'))->paginate(15);
-
-        $waybills->appends(['searchWaybill' => $request->get('searchWaybill')]);
-
-        return view('waybill.index', compact('waybills'));
+        return view('waybill.index');
     }
 
     /**

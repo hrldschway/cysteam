@@ -2,6 +2,12 @@
 
 @section('title', 'Create Label')
 
+@section('breadcrumb-items')
+    <li class="breadcrumb-item">
+        <a class="text-muted">Labels</a>
+    </li>
+@endsection
+
 @section('content')
 
 {{-- Label Items table --}}

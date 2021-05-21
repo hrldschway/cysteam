@@ -2,6 +2,18 @@
 
 @section('title', 'Edit Package')
 
+@section('breadcrumb-items')
+    <li class="breadcrumb-item">
+        <a href="{{ route('packages.index') }}" class="text-primary">Packages</a>
+    </li>
+    <li class="breadcrumb-item">
+        <a href="{{ route('packages.show') }}" class="text-primary">Package Details</a>
+    </li>
+    <li class="breadcrumb-item">
+        <a class="text-muted">Edit Package</a>
+    </li>
+@endsection
+
 @section('content')
 <div class="container">
     <div class="row">

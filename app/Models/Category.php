@@ -14,9 +14,9 @@ class Category extends Model
         'name',
     ];
 
-    public function items()
+    public function items($searchQuery = '')
     {
-        return $this->belongsTo(Category::class);
+        return $this->hasMany(Item::class)->where('name', 'LIKE', '%' . $searchQuery . '%');
     }
     
     public function registerMediaGroups()
@@ -32,5 +32,9 @@ class Category extends Model
     public function thumbnails()
     {
         return $this->getMedia('thumbnails');
+    }
+    public function scopeSearchCategories($query, $searchQuery = '')
+    {
+        return $query->where('name', 'LIKE', '%' . $searchQuery . '%');
     }
 }

@@ -20,7 +20,7 @@
 
     <!--begin::Daterange-->
     <a href="#" class="btn btn-sm font-weight-bold mr-2" id="kt_dashboard_daterangepicker" data-toggle="tooltip" title="Select dashboard daterange" data-placement="left">
-        <span class="text-muted font-size-base font-weight-bold mr-2" id="kt_dashboard_daterangepicker_title">Custom</span>
+        <span class="text-muted font-size-base font-weight-bold mr-2" id="kt_dashboard_daterangepicker_title">Custom Date</span>
         <span class="text-primary font-size-base font-weight-bolder" id="kt_dashboard_daterangepicker_date">@if(request()->start){{ date('M j', strtotime(request()->start)) . ' - ' }}@endif @if(request()->end){{ date('M j', strtotime(request()->end)) }}@endif</span>
     </a>
     <!--end::Daterange-->

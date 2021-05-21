@@ -3,6 +3,7 @@
 namespace App\Http\Livewire;
 
 use App\Models\Brand;
+use App\Models\Cart;
 use App\Models\Category;
 use App\Models\Item;
 use Livewire\Component;
@@ -12,83 +13,43 @@ class FilterItemByBrand extends Component
 {
     use WithPagination;
 
-    /**
-     * Set the pagination theme.
-     *
-     * @var string
-     */
     protected $paginationTheme = 'bootstrap';
 
-    /**
-     * Display the list of brands.
-     *
-     * @var object
-     */
+    public $cartId;
+
     public $brands;
 
-    /**
-     * Display the list of brands.
-     *
-     * @var object
-     */
     public $categories;
 
-    /**
-     * Get the selected brand id.
-     *
-     * @var integer
-     */
     public $selectedBrand;
 
     public $selectedCategory;
 
     public $selectedCheckCategories = [];
 
-    /**
-     * Set the search query value.
-     *
-     * @var string
-     */
     public $search = '';
 
-    /**
-     * Reset the pagination page if the search is being modified.
-     *
-     * @return void
-     */
     public function updatingSearch()
     {
         $this->resetPage();
     }
 
-    /**
-     * Reset the pagination page if the search is being modified.
-     *
-     * @return void
-     */
     public function updatingSelectedBrand()
     {
         $this->resetPage();
     }
 
-    /**
-     * Set the initial values of component.
-     *
-     * @return void
-     */
-    public function mount()
+    public function mount($cartId)
     {
+        $this->cartId = $cartId;
         $this->brands = Brand::all('id', 'name');
         $this->categories = Category::all('id', 'name');
     }
 
-    /**
-     * Render the component.
-     *
-     * @return void
-     */
     public function render()
     {
+        $cart = Cart::find($this->cartId);
+
         $items = Item::when(!empty(trim($this->selectedBrand)), function($query) {
             $query->orWhere('brand_id', $this->selectedBrand);
         })
@@ -97,6 +58,6 @@ class FilterItemByBrand extends Component
         })
         ->searchItems($this->search)->paginate(10);
 
-        return view('livewire.filter-item-by-brand', compact('items'));
+        return view('livewire.filter-item-by-brand', compact('cart', 'items'));
     }
 }

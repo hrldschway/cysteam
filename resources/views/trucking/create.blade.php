@@ -1,17 +1,26 @@
 @extends('layouts.admin')
 
-@section('title', 'Add Trucking')
+@section('title', 'Create Trucking')
+
+@section('breadcrumb-items')
+    <li class="breadcrumb-item">
+        <a href="{{ route('truckings.index') }}" class="text-primary">Truckings</a>
+    </li>
+    <li class="breadcrumb-item">
+        <a class="text-muted">Create Trucking</a>
+    </li>
+@endsection
 
 @section('content')
 <div class="row">
     <div class="col-md-8">
         <div class="card">
             <div class="card-header">
-                <h3>Add Trucking</h3>
+                <h3>Create Trucking</h3>
             </div>
 
             <div class="card-body">
-                <form method="POST" action="{{ route('truckings.store') }}">
+                <form method="POST" action="{{ route('truckings.store', ['from' => request()->from]) }}">
                     @csrf
                     @include('trucking._form')
 

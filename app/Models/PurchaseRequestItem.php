@@ -5,6 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Akaunting\Money\Money;
+use AttributeAccessor;
 
 class PurchaseRequestItem extends Model
 {
@@ -23,6 +24,7 @@ class PurchaseRequestItem extends Model
         'discounted_price',
         'item_id',
         'supplier_id',
+        'supplier_item_id'
     ];
 
     /**
@@ -33,6 +35,8 @@ class PurchaseRequestItem extends Model
     protected $appends = [
         'amount',
         'supplier_price',
+        'total_size_quantity',
+        'piece_quantity',
     ];
 
     /**
@@ -56,19 +60,15 @@ class PurchaseRequestItem extends Model
     {
         return 'PHP ' . number_format(($this->quantity * strrchr($this->price, ' ')), 2);
     }
-
-    /**
-     * Accessor for price attribute.
-     *
-     * @return void
-     */
-    public function getPriceAttribute($value)
+    
+    public function getTotalSizeQuantityAttribute()
     {
-        if((strpos(request()->route()->getName(), 'index') !== false) || (strpos(request()->route()->getName(), 'show') !== false)) {
-            return Money::PHP($value ?? 0)->format();
-        }
+        return AttributeAccessor::getTotalSizeQuantity($this->sizes);
+    }
 
-        return $value;
+    public function getPieceQuantityAttribute()
+    {
+        return AttributeAccessor::getPieceQuantity($this->sizes, $this);
     }
 
     /**
@@ -103,12 +103,16 @@ class PurchaseRequestItem extends Model
 
     public function getQuantityAttribute($value)
     {
-        $whole = (int) $value;
-        $fraction = $value - $whole;
-        if($fraction == '.0') {
-            return $whole;
-        }
-        
-        return $value;
+        return AttributeAccessor::format_quantity($value);
+    }
+
+    public function sizes()
+    {
+        return $this->belongsToMany(Size::class)->withPivot('total')->withTimestamps();
+    }
+
+    public function supplierItem()
+    {
+        return $this->belongsTo(SupplierItem::class);
     }
 }

@@ -2,6 +2,18 @@
 
 @section('title', 'Edit Expense')
 
+@section('breadcrumb-items')
+    <li class="breadcrumb-item">
+        <a href="{{ route('expenses.index') }}" class="text-primary">Expenses</a>
+    </li>
+    <li class="breadcrumb-item">
+        <a href="{{ route('expenses.show', $expense->id) }}" class="text-primary">Expense Details</a>
+    </li>
+    <li class="breadcrumb-item">
+        <a class="text-muted">Edit Expense</a>
+    </li>
+@endsection
+
 @section('content')
 <div class="container">
     <div class="row">

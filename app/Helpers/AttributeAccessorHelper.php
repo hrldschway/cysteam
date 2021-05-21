@@ -1,0 +1,46 @@
+<?php
+
+namespace App\Helpers;
+
+use AttributeAccessor;
+
+class AttributeAccessorHelper
+{
+    public static function format_quantity($value)
+    {
+        if(preg_match('/^[0-9]+(\.[0-9]{1,2})?$/', $value) || $value < 0) {
+            $whole = (int) $value;
+            $fraction = $value - $whole;
+            if($fraction == '.0') {
+                return $whole;
+            }
+        }
+        
+        return $value;
+    }
+
+    public static function getTotalSizeQuantity($sizes)
+    {
+        $totalSizeQuantity = 0;
+        
+        foreach($sizes as $size) {
+            $totalSizeQuantity += ($size->quantity * object_get($size->pivot, 'total', $size->pivot_total));
+        }
+
+        return AttributeAccessor::format_quantity($totalSizeQuantity);
+    }
+
+    public static function getPieceQuantity($sizes, $model, $totalQuantityName = 'quantity')
+    {
+        $totalSizeQuantity = AttributeAccessor::getTotalSizeQuantity($sizes);
+        if($model->{$totalQuantityName} > $totalSizeQuantity) {
+            return $model->{$totalQuantityName} - $totalSizeQuantity;
+        }
+        return 0;
+    }
+
+    public static function divnum($numerator, $denominator)
+    {
+        return $denominator == 0 ? 0 : ($numerator / $denominator);
+    }
+}

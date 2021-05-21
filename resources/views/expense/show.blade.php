@@ -2,6 +2,15 @@
 
 @section('title', 'Show Expense')
 
+@section('breadcrumb-items')
+    <li class="breadcrumb-item">
+        <a href="{{ route('expenses.index') }}" class="text-primary">Expenses</a>
+    </li>
+    <li class="breadcrumb-item">
+        <a class="text-muted">Expense Details</a>
+    </li>
+@endsection
+
 @section('content')<!--begin::Card-->
 <div class="card card-custom mb-10">
     <div class="card-header flex-wrap">
@@ -36,7 +45,7 @@
                         <tbody>
                             <tr>
                                 <td style="width: 25%;">
-                                    <span class="text-muted">User</span>
+                                    <span class="text-muted">Employee</span>
                                 </td>
                                 <td>
                                     <a href="{{ route('users.show', $expense->user->id) }}">{{ $expense->user->name }}</a> 

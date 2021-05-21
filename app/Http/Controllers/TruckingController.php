@@ -3,12 +3,20 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\TruckingRequest;
+use App\Models\Agent;
+use App\Models\BatchDelivery;
+use App\Models\Cart;
 use App\Models\Trucking;
+use App\Models\TruckingItem;
+use App\Traits\AttachTrait;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
+use Validator;
 
 class TruckingController extends Controller
 {
+    use AttachTrait;
+
     /**
      * Display a listing of the truckings.
      *
@@ -24,9 +32,9 @@ class TruckingController extends Controller
         return view('trucking.index', compact('truckings'));
     }
 
-    public function create()
+    public function create(Request $request)
     {
-        return view('trucking.create');
+        return view('trucking.create', ['from' => $request->from]);
     }
 
     public function store(TruckingRequest $request)
@@ -35,6 +43,10 @@ class TruckingController extends Controller
         $trucking->start_at = Carbon::createFromFormat('m/d/Y', $request->start_at);
         $trucking->end_at = Carbon::createFromFormat('m/d/Y', $request->end_at);
         $trucking->save();
+
+        if($request->from) {
+            return redirect(request()->from)->withStatus('Trucking was added.');
+        }
 
         return redirect()->route('truckings.show', $trucking->id)->withStatus('Trucking was added!');
     }
@@ -72,4 +84,48 @@ class TruckingController extends Controller
         return redirect()->route('truckings.index')->withStatus('Trucking was deleted!');
     }
 
+    public function endingInventory(Trucking $trucking)
+    {
+        return view('trucking.ending_inventory', compact('trucking'));
+    }
+
+    public function attachBatchDeliveryForm(Trucking $trucking)
+    {
+        $batchDeliveries = BatchDelivery::all('id', 'name');
+        
+        if ($batchDeliveries->isEmpty()) return redirect()->route('batchDeliveries.create')->withStatus('Create a batch delivery first!');
+
+        return view('trucking.attach_batch_delivery', compact('trucking', 'batchDeliveries'));
+    }
+
+    public function attachBatchDeliveryStore(Request $request, Trucking $trucking)
+    {
+        $this->attach($request, $trucking, 'batchDelivery', 'multiple');
+
+        return redirect()->route(($request->submit === 'Add' ? 'truckings.show' : 'truckings.attachBatchDeliveryForm'), compact('trucking'))->withStatus('Batch delivery was attached to the trucking!');
+    }
+
+    public function detachBatchDelivery(Trucking $trucking, BatchDelivery $batchDelivery)
+    {
+        $this->detach($trucking, $batchDelivery);
+
+        return redirect()->route('truckings.show', compact('trucking'))->withStatus('Batch delivery was detached to the trucking!');
+    }
+
+    public function cart(Trucking $trucking, Cart $cart)
+    {
+        $cartItems = $cart->cartItems()->paginate();
+
+        return view('trucking.cartItems', compact('trucking', 'cart', 'cartItems'));
+    }
+
+    public function truckingReport(Trucking $trucking, TruckingItem $truckingItem, Agent $agent)
+    {
+        return view('trucking.trucking_report', compact('trucking', 'truckingItem', 'agent'));
+    }
+
+    public function endingInventoryReport(Trucking $trucking)
+    {
+        return view('trucking.ending_inventory_report', compact('trucking'));
+    }
 }

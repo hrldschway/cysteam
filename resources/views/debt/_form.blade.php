@@ -8,7 +8,12 @@
                     @if((request('customerId') && request('customerId') == $customer->id))
                         selected="selected"
                     @endif>
-                    {{ ucwords($customer->company) }} ({{ $customer->personnel_name }})
+                    {{ ucwords($customer->company) }} 
+                    @if(env('DISTRIBUTOR_POS'))
+                        {{ $customer->extension_name }}
+                    @else
+                        {{ $customer->personnel_name }}
+                    @endif
                 </option>
             @endforeach
         </select>

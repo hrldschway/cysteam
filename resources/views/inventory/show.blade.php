@@ -2,6 +2,15 @@
 
 @section('title', 'Show Inventory')
 
+@section('breadcrumb-items')
+    <li class="breadcrumb-item">
+        <a href="{{ route('inventories.index') }}" class="text-primary">Inventories</a>
+    </li>
+    <li class="breadcrumb-item">
+        <a class="text-muted">Inventory Details</a>
+    </li>
+@endsection
+
 @section('content')
 <!--begin::Card-->
 <div class="card card-custom mb-10">
@@ -10,26 +19,6 @@
             <h3 class="card-label">
                 Inventory Details
             </h3>
-        </div>
-        <div class="card-toolbar">
-
-            {{-- Edit Button --}}
-            <a href="{{ route('inventories.edit', $inventory->id) }}" class="btn btn-primary font-weight-bolder m-2">
-                <i class="icon-xl la la-pencil" text-success mr-5></i>
-            </a>
-            {{-- Edit Button --}}
-
-            {{-- Delete Button --}}
-            <form class="d-inline" action="{{ route('inventories.destroy', $inventory->id)}}" method="post">
-                @csrf
-                @method('DELETE')
-                <button class="btn btn-danger font-weight-bolder m-2"
-                    type="submit">
-                    <i class="icon-xl la la-trash"></i>
-                </button>
-            </form>
-            {{-- Delete Button --}}
-
         </div>
     </div>
     <div class="card-body">

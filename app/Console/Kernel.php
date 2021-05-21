@@ -28,6 +28,8 @@ class Kernel extends ConsoleKernel
     protected function schedule(Schedule $schedule)
     {
         $schedule->command('stocks:low-stocks-monitoring')->twiceDaily(8, 16);
+        $schedule->command('inventory:expiration')->daily();
+        $schedule->command('item-ending-inventories:generate')->cron('00 19-22 * * *');
     }
 
     /**

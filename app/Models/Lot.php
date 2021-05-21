@@ -41,7 +41,7 @@ class Lot extends Model
      */
     public function getExpirationDateAttribute($value)
     {
-        if(!strpos(request()->route()->getName(), 'edit') !== false) {
+        if(!is_null(request()->route()) && !strpos(request()->route()->getName(), 'edit') !== false) {
             return date('F j, Y', strtotime($value));
         }
 
@@ -74,9 +74,6 @@ class Lot extends Model
      */
     public function scopeSearchLots($query, $searchQuery = '')
     {
-        if(!empty($searchQuery)) {
-            return  $query->whereLotNumber($searchQuery)
-                        ->orWhere('expiration_date', $searchQuery);
-        }
+        return $query->where('lot_number', 'LIKE', '%' . $searchQuery . '%');
     }
 }
