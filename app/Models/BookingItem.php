@@ -108,7 +108,11 @@ class BookingItem extends Model
                 if($pricingItem->is_percentage) {
                     $discountRate = $pricingItem->discount;
                 } else {
-                    $discountRate = round(($pricingItem->discount / $this->price) * 100, 2);
+                    $discountRate = round(($pricingItem->discount 
+                        / (env('VATABLE') == 1 
+                        ? $this->price_with_tax 
+                        : $this->price)) 
+                        * 100, 2);
                 }
             }
         }
