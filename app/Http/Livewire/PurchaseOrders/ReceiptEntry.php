@@ -7,14 +7,19 @@ use App\Models\ReceiptEntry as ReceiptEntryModel;
 use App\Traits\GeneralInventorable;
 use App\Traits\DiscountTrait;
 use Livewire\Component;
+use Livewire\WithPagination;
 
 class ReceiptEntry extends Component
 {
-    use GeneralInventorable, DiscountTrait;
+    use DiscountTrait, GeneralInventorable, WithPagination;
 
-    public PurchaseOrder $purchaseOrder;
-    
-    public $receiptEntries;
+    protected $paginationTheme = 'bootstrap';
+
+    protected $queryString = [
+        'page' => ['except' => 1],
+    ];
+
+    public $purchaseOrderId;
 
     public $messageStatus;
 
@@ -23,6 +28,44 @@ class ReceiptEntry extends Component
         return [
             'purchaseOrder.invoice_number' => ['nullable']
         ];
+    }
+
+    protected function getPurchaseOrder()
+    {
+        $purchaseOrder = PurchaseOrder::find($this->purchaseOrderId);
+
+        !$purchaseOrder && $purchaseOrder = new PurchaseOrder();
+
+        return $purchaseOrder;
+    }
+
+    protected function checkPurchaseOrderItems(PurchaseOrder $purchaseOrder)
+    {
+        $purchaseOrderItems = $purchaseOrder->purchaseOrderItems()
+            ->whereNull('original_quantity')->get();
+
+        foreach($purchaseOrderItems as $purchaseOrderItem) {
+            $purchaseOrderItem->original_quantity = $purchaseOrderItem->quantity;
+            $purchaseOrderItem->save();
+        }
+    }
+
+    protected function getReceiptEntries($purchaseOrderItems)
+    {
+        $receiptEntries = [];
+
+        foreach($purchaseOrderItems as $purchaseOrderItem) {
+            $receiptEntries[$purchaseOrderItem->id] = $purchaseOrderItem->receiptEntry;
+        }
+
+        return $receiptEntries;
+    }
+
+    protected function isReadyForInventory(PurchaseOrder $purchaseOrder)
+    {
+        return !$purchaseOrder->purchaseOrderItems()
+            ->whereHas('receiptEntry', function($query) {
+                $query->where('is_saved', false); })->exists();
     }
 
     public function updatedPurchaseOrderInvoiceNumber($value)
@@ -68,16 +111,22 @@ class ReceiptEntry extends Component
 
     public function render()
     {
-        $isReadyForInventory = !$this->purchaseOrder->purchaseOrderItems()
-            ->whereHas('receiptEntry', function($query) {
-                $query->where('is_saved', false); })->exists();
+        $purchaseOrder = $this->getPurchaseOrder();
 
-        $purchaseOrderItems = $this->purchaseOrder->purchaseOrderItems()->paginate();
+        $this->checkPurchaseOrderItems($purchaseOrder);
+
+        $isReadyForInventory = $this->isReadyForInventory($purchaseOrder);
+
+        $purchaseOrderItems = $purchaseOrder->purchaseOrderItems()->paginate(1);
         
-        foreach($purchaseOrderItems as $purchaseOrderItem) {
-            $receiptEntries[$purchaseOrderItem->id] = $purchaseOrderItem->receiptEntry;
-        }
+        $receiptEntries = $this->getReceiptEntries($purchaseOrderItems);
 
-        return view('livewire.purchase-orders.receipt-entry', compact('purchaseOrderItems', 'isReadyForInventory'));
+        $this->emit('rerenderSidebar');
+
+        return view('livewire.purchase-orders.receipt-entry', compact(
+                'purchaseOrder', 'purchaseOrderItems',
+                'receiptEntries', 'isReadyForInventory',
+            )
+        );
     }
 }
