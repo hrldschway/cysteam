@@ -3,9 +3,6 @@
 @section('title', 'Trucking Sales')
 @section('breadcrumb-items')
 <li class="breadcrumb-item">
-    <a class="text-muted">Dashboard</a>
-</li>
-<li class="breadcrumb-item">
     <a href="{{ route('reports.truckingSales', $trucking->id) }}" class="text-primary">Trucking Sales</a>
 </li>
 <li class="breadcrumb-item">
