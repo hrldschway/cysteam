@@ -73,13 +73,13 @@
                                     </div>
                                 </td>
                                 <td class="text-left">
-                                    @money($trucking->carts->sum('total_sales') ?? 0, 'PHP')
+                                    @money($trucking->carts->sum('gross_amount') ?? 0, 'PHP')
                                 </td>
                                 <td class="text-left">
                                     @money($trucking->carts->sum('cost_of_sales') ?? 0, 'PHP')
                                 </td>
                                 <td class="text-left">
-                                    @money($trucking->carts->sum('discount') ?? 0, 'PHP')
+                                    @money($trucking->carts->sum('discount') + $trucking->carts->sum('total_item_discount') ?? 0, 'PHP')
                                 </td>
                                 <td class="text-left">
                                     @money($trucking->carts->sum('gross_profit') ?? 0, 'PHP')
