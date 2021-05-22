@@ -49,6 +49,37 @@ class Checkout extends Component
 
     public $sessionMessage = null;
 
+    public $selectedWallet = false;
+
+    public $useWalletAmount = 0;
+
+    public function updatedSelectedWallet($value)
+    {
+        $booking = Booking::find($this->bookingId);
+        if ($value) {
+            $walletBalance = $booking->customer->wallet->balance;
+
+            $toPay = $this->totalPriceWithSalesDiscount - $this->cash;
+
+            if ($toPay > $walletBalance) {
+                $this->useWalletAmount = $walletBalance;
+                $this->cash = $this->cash + $this->useWalletAmount;
+            }else if ($toPay <= $walletBalance){
+                $this->useWalletAmount = $toPay;
+                $this->cash = round($this->useWalletAmount + $this->cash, 2);
+            }
+        }else{
+            if ($this->cash > $this->useWalletAmount) {
+                $this->cash = round($this->cash - $this->useWalletAmount, 2);
+            }else{
+                $this->cash = round($this->useWalletAmount - $this->cash, 2);
+            }
+
+            $this->useWalletAmount = 0;
+            $this->validateOnly('cash');
+        }
+    }
+
     protected function rules()
     {
         if($this->transactionType == CartPaymentType::CHEQUE) {
@@ -98,7 +129,7 @@ class Checkout extends Component
 
         $booking = Booking::find($this->bookingId);
 
-        $cart = $this->convertBookingToCart($booking, $this->transactionType, $this->cash, $this->bank, $this->cheque);
+        $cart = $this->convertBookingToCart($booking, $this->transactionType, $this->cash, $this->bank, $this->cheque, $this->selectedWallet, $this->useWalletAmount);
 
         $this->assignCartItemInventories($cart);
         
