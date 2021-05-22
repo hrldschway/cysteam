@@ -97,6 +97,19 @@
                                 </td>
                             </tr>
 
+                            @if ($expense->trucking_id)
+                                <tr>
+                                    <td style="width: 25%;">
+                                        <span class="text-muted">Trucking</span>
+                                    </td>
+                                    <td>
+                                        <a href="{{ route('truckings.show', $expense->trucking->id) }}" class="btn-link">
+                                            {{ $expense->trucking->name }} 
+                                        </a>
+                                    </td>
+                                </tr>
+                            @endif
+
                             <tr>
                                 <td style="width: 25%;">
                                     <span class="text-muted"> Documents: </span>

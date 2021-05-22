@@ -52,7 +52,9 @@ class ExpenseController extends Controller
 
         $expense->save();
 
-        return redirect()->route('expenses.index')->withStatus('Expense was added!');
+        return request()->truckingId
+            ? redirect()->route('truckings.show', request()->truckingId)->withStatus('Expense was added!')
+            : redirect()->route('expenses.index')->withStatus('Expense was added!');
     }
 
     /**
@@ -105,7 +107,9 @@ class ExpenseController extends Controller
         
         $expense->save();
 
-        return redirect()->route('expenses.index')->withStatus('Expense was updated!');
+        return request()->truckingId
+            ? redirect()->route('truckings.show', request()->truckingId)->withStatus('Expense was updated!')
+            : redirect()->route('expenses.index')->withStatus('Expense was updated!');
     }
 
     /**
