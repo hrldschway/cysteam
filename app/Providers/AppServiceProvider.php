@@ -22,7 +22,9 @@ use Intervention\Image\Image;
 use Optix\Media\Facades\Conversion;
 use ConsoleTVs\Charts\Registrar as Charts;
 use App\Observers\DeductionObserver;
+use App\Observers\CustomerObserver;
 use App\Models\Deduction;
+use App\Models\Customer;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -119,5 +121,6 @@ class AppServiceProvider extends ServiceProvider
         view()->share('cartPaymentTypes', array_combine(CartPaymentType::getKeys(), CartPaymentType::getValues()));
 
         Deduction::observe(DeductionObserver::class);
+        Customer::observe(CustomerObserver::class);
     }
 }
