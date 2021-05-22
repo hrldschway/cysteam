@@ -6,13 +6,9 @@
             </h3>
         </div>
         <div class="card-toolbar">
-            <!--begin::Button-->
-            @if ($trucking->generated_ending != 1)
-                <a href="{{ route('expenses.create', ['truckingId' => $trucking->id]) }}" class="btn btn-primary font-weight-bolder">
-                    <i class="icon-xl la la-plus" text-success mr-5></i>Attach Expense
-                </a>
-            @endif
-            <!--end::Button-->
+            <a href="{{ route('expenses.create', ['truckingId' => $trucking->id]) }}" class="btn btn-primary font-weight-bolder">
+                <i class="icon-xl la la-plus" text-success mr-5></i>Attach Expense
+            </a>
         </div>
     </div>
     <div class="card-body">
@@ -90,17 +86,15 @@
                                             </div>
                                         </td>
                                         <td class="text-right">
-                                            @if ($trucking->generated_ending != 1)
-                                                <div class="d-inline-flex">
-                                                    <a href="{{ route('expenses.edit', [$expense->id, 'truckingId' => $trucking->id]) }}"
-                                                        class="btn btn-sm btn-clean btn-icon">
-                                                        <i class="la la-edit"></i>
-                                                    </a>
-                                                    <button wire:click="confirmDeleteExpense({{ $expense->id }})" class="btn btn-sm btn-clean btn-icon" type="submit">
-                                                        <i class="la la-trash"></i>
-                                                    </button>
-                                                </div>
-                                            @endif
+                                            <div class="d-inline-flex">
+                                                <a href="{{ route('expenses.edit', [$expense->id, 'truckingId' => $trucking->id]) }}"
+                                                    class="btn btn-sm btn-clean btn-icon">
+                                                    <i class="la la-edit"></i>
+                                                </a>
+                                                <button wire:click="confirmDeleteExpense({{ $expense->id }})" class="btn btn-sm btn-clean btn-icon" type="submit">
+                                                    <i class="la la-trash"></i>
+                                                </button>
+                                            </div>
                                         </td>
                                     </tr>
                                 @endforeach
