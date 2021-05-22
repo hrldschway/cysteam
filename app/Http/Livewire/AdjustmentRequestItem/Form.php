@@ -20,12 +20,22 @@ class Form extends Component
     public $vatablePrice;
     public $selectedAdjustmentState;
     public $itemId;
+    public $cartId;
 
     public function updatedSelectedAdjustmentState($value)
     {
         if ($value != null) {
             if ($this->itemId != null) {
-                $this->price = $this->vatablePrice;
+                if ($this->cartId) {
+                    $cart = Cart::find($this->cartId);
+                    $cartItem = $cart->cartItems()->where('item_id', $this->itemId)->first();
+                    
+                    if ($cartItem->discount) {
+                        $this->price = round($cartItem->unit_price_with_discount, 2);
+                    } else {
+                        $this->price = round($this->vatablePrice, 2);
+                    }
+                }
 
                 if ($this->selectedAdjustmentState == 'Adjustment Price') {
                     $this->quantity = $this->cartItemQuantity;
@@ -47,8 +57,6 @@ class Form extends Component
         
         if ($itemId != null) {
             $item = Item::find($itemId);
-            
-            $this->price = $item->vatable_price;
 
             $this->vatablePrice = $item->vatable_price;
 
@@ -65,9 +73,19 @@ class Form extends Component
                 }
             }
 
+            $cart = Cart::find($adjustment->transaction_id);
+            $cartItem = $cart->cartItems()->where('item_id', $this->itemId)->first();
+
+            if ($cartItem->discount) {
+                $this->price = round($cartItem->unit_price_with_discount, 2);
+            } else {
+                $this->price = round($this->vatablePrice, 2);
+            }
+
+            $this->cartId = $cart->id;
+
             if ($adjustmentRequest->document_type == DocumentType::CREDIT) {
                 if ($adjustment->transaction_type == 'App\Models\Cart') {
-                    $cart = Cart::find($adjustment->transaction_id);
                     $quantity = $cart->cartItems()->where('item_id', $itemId)->sum('quantity');
                     $this->cartItemQuantity = abs($quantity - $itemQuantity);
                 }
@@ -80,7 +98,6 @@ class Form extends Component
 
             if ($adjustmentRequest->document_type == DocumentType::DEBIT) {
                 if ($adjustment->transaction_type == 'App\Models\Cart') {
-                    $cart = Cart::find($adjustment->transaction_id);
                     $cartItemQuantity = $cart->cartItems()->where('item_id', $itemId)->sum('quantity');
                 }
                 $this->quantity = abs($cartItemQuantity - $itemQuantity);
