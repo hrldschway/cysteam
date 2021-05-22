@@ -11,7 +11,7 @@ use Throwable;
 
 trait WalletTrait
 {
-    public function transaction(Model $model, Model $partner, WalletTransactionType $type)
+    public function transaction(Model $model, Model $partner, WalletTransactionType $type, $amount = 0)
     {
         try {
             DB::beginTransaction();
@@ -22,7 +22,7 @@ trait WalletTrait
                 $walletTransaction->wallet_id = $wallet->id;
                 $walletTransaction->source_id = $model->id;
                 $walletTransaction->source_type = get_class($model);
-                $walletTransaction->amount = $model->amount;
+                $walletTransaction->amount = $amount <> 0 ? $amount : $model->amount;
                 $walletTransaction->type = $type;
                 $walletTransaction->save();
 
