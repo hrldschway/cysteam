@@ -8,8 +8,8 @@
         <div class="card-toolbar">
             <!--begin::Button-->
             @if ($trucking->is_closed != 1)
-                <a href="{{ route('expenses.create', ['from' => url()->current(), 'truckingId' => $trucking->id]) }}" class="btn btn-primary font-weight-bolder">
-                    <i class="icon-xl la la-plus" text-success mr-5></i>Attach Agent
+                <a href="{{ route('expenses.create', ['truckingId' => $trucking->id]) }}" class="btn btn-primary font-weight-bolder">
+                    <i class="icon-xl la la-plus" text-success mr-5></i>Attach Expense
                 </a>
             @endif
             <!--end::Button-->
@@ -19,26 +19,27 @@
         <div class="dataTables_wrapper dt-bootstrap4 no-footer">
             <div class="row">
                 <div class="col-md-12">
-                    {{-- @if ($agents->isNotEmpty())
+                    @if ($expenses->isNotEmpty())
                         <table class="table table-responsive-md table-separate table-head-custom table-checkable dataTable no-footer dtr-inline">
                             <thead>
                                 <tr>
-                                    <th>Name</th>
-                                    <th>Job Description</th>
+                                    <th>Expense Category</th>
+                                    <th>Particulars</th>
+                                    <th>Reference</th>
+                                    <th>Payee</th>
+                                    <th>Date Expense</th>
+                                    <th>Amount</th>
                                     <th></th>
                                 </tr>
                             </thead>
                             <tbody>
-                                @foreach ($agents as $agent)
+                                @foreach ($expenses as $expense)
                                     <tr>
                                         <td>
                                             <div class="d-flex align-items-center">
-                                                <div class="symbol symbol-50 symbol-light-success">
-                                                    <div class="symbol-label font-size-h5">{{ strToUpper(substr($agent->name, 0, 3)) }}</div>
-                                                </div>
                                                 <div class="ml-3">
                                                     <span class="text-dark-75 line-height-sm d-block pb-2">
-                                                        {{ $agent->name }}
+                                                        {{ $expense->expense_category }}
                                                     </span>
                                                 </div>
                                             </div>
@@ -47,13 +48,49 @@
                                             <div class="d-flex align-items-center">
                                                 <div class="ml-3">
                                                     <span class="text-dark-75 line-height-sm d-block pb-2">
-                                                        {{ $agent->pivot->job_description }}
+                                                        {{ $expense->particulars }}
+                                                    </span>
+                                                </div>
+                                            </div>
+                                        </td>
+                                        <td>
+                                            <div class="d-flex align-items-center">
+                                                <div class="ml-3">
+                                                    <span class="text-dark-75 line-height-sm d-block pb-2">
+                                                        {{ $expense->reference }}
+                                                    </span>
+                                                </div>
+                                            </div>
+                                        </td>
+                                        <td>
+                                            <div class="d-flex align-items-center">
+                                                <div class="ml-3">
+                                                    <span class="text-dark-75 line-height-sm d-block pb-2">
+                                                        {{ $expense->payee }}
+                                                    </span>
+                                                </div>
+                                            </div>
+                                        </td>
+                                        <td>
+                                            <div class="d-flex align-items-center">
+                                                <div class="ml-3">
+                                                    <span class="text-dark-75 line-height-sm d-block pb-2">
+                                                        {{ Carbon\Carbon::parse($expense->date_expense)->format('F j, Y') }}
+                                                    </span>
+                                                </div>
+                                            </div>
+                                        </td>
+                                        <td>
+                                            <div class="d-flex align-items-center">
+                                                <div class="ml-3">
+                                                    <span class="text-dark-75 line-height-sm d-block pb-2">
+                                                        @money($expense->amount ?? 0, 'PHP')
                                                     </span>
                                                 </div>
                                             </div>
                                         </td>
                                         <td class="text-right">
-                                            <button wire:click="confirmDeleteAgent('{{ $trucking->id }}', '{{ $agent->id }}')" class="btn btn-sm btn-clean btn-icon" type="submit">
+                                            <button wire:click="confirmDeleteExpense({{ $expense->id }})" class="btn btn-sm btn-clean btn-icon" type="submit">
                                                 <i class="la la-trash"></i>
                                             </button>
                                         </td>
@@ -64,29 +101,29 @@
                         <div class="d-flex justify-content-center">
                             {{ $agents->links() }}
                         </div>
-                    @endif --}}
+                    @endif
                 </div>
             </div>
         </div>
     </div>
 </div>
 
-{{-- @push('scripts')
+@push('scripts')
     <script>
-        window.addEventListener('swal:confirmDeleteAgent', event => {
+        window.addEventListener('swal:confirmDeleteExpense', event => {
             Swal.fire({
                 title: "Are you sure?",
                 text: "You won't be able to revert this!",
                 icon: "warning",
                 showCancelButton: true,
-                confirmButtonText: "Yes, delete agent!",
+                confirmButtonText: "Yes, delete expense!",
                 cancelButtonText: "No, cancel!",
                 reverseButtons: true
             }).then(function(result) {
                 if (result.value) {
-                    @this.deleteAgent(event.detail.truckingId, event.detail.agentId);
+                    @this.deleteExpense(event.detail.expenseId);
                 }
             });
         });
     </script>
-@endpush --}}
+@endpush
