@@ -277,6 +277,7 @@
         @include('trucking.cart')
         @include('trucking.agent')
         @include('trucking.batch_delivery')
+        @include('trucking.expense')
     </div>
 </div>
 

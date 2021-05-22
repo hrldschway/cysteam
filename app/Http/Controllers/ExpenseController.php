@@ -46,13 +46,18 @@ class ExpenseController extends Controller
      */
     public function store(ExpenseRequest $request)
     {
+        dd(request()->from);
         $expense = new Expense($request->validated());
 
         $expense->date_expense = Carbon::createFromFormat('m/d/Y', $request->date_expense);
 
         $expense->save();
 
-        return redirect()->route('expenses.index')->withStatus('Expense was added!');
+        // return redirect()->route('expenses.index')->withStatus('Expense was added!');
+
+        return request()->from
+            ? redirect()->route(request()->from)->withStatus('Expense was added!')
+            : redirect()->route('expenses.index')->withStatus('Expense was added!');
     }
 
     /**

@@ -1,3 +1,13 @@
+@if (request()->truckingId && App\Models\Trucking::where('id', request()->truckingId)->exists())
+    @php $trucking = App\Models\Trucking::find(request()->truckingId) @endphp
+    <div class="form-group">
+        <label for="trucking_id" class="col-sm-4 col-form-label text-md-right">Trucking:</label>
+        <label for="trucking_id" class="col-sm-6 col-form-label pr-7">
+            {{ $trucking->name }}
+        </label>
+        <input type="hidden" name="trucking_id" value="{{ $trucking->id }}">
+    </div>
+@endif
 {{-- User --}}
 <div class="form-group row">
     <label for="user" class="col-md-4 col-form-label text-md-right">Employee:</label>

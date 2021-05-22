@@ -151,4 +151,9 @@ class Expense extends Model
     {
         return $this->getMedia('thumbnails');
     }
+
+    public function trucking()
+    {
+        return $this->belongsTo(Trucking::class);
+    }
 }
