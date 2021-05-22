@@ -2,19 +2,10 @@
 
 namespace App\Http\Livewire\Bookings;
 
-use App\Enums\CartState;
 use App\Enums\CartPaymentType;
-use App\Enums\CostingMethod;
-use App\Enums\GeneralInventoryType;
-use App\Enums\PaymentTerms;
 use App\Models\Booking;
-use App\Models\BookingItem;
-use App\Models\Cart;
-use App\Models\CartItem;
-use App\Models\Collection;
 use App\Traits\GeneralInventorable;
 use App\Traits\Cartable;
-use Illuminate\Support\Facades\DB;
 use Livewire\Component;
 
 class Checkout extends Component
@@ -56,6 +47,10 @@ class Checkout extends Component
     public function updatedSelectedWallet($value)
     {
         $booking = Booking::find($this->bookingId);
+
+        if (empty($this->cash) || $this->cash === null) {
+            $this->cash = 0;
+        }
         if ($value) {
             $walletBalance = $booking->customer->wallet->balance;
 
