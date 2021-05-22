@@ -270,29 +270,29 @@
                                             </div>
                                         </div>
                                     @endif
-                                    @if($transactionType == App\Enums\CartPaymentType::CASH 
-                                        || $transactionType == App\Enums\CartPaymentType::CHEQUE)
-
-                                        @if ($transactionType == App\Enums\CartPaymentType::CASH)
-                                        <div class="form-group row">
-                                            <div class="col-4"></div>
-                                            <div class="col-7 flex align-items-center">
-                                                <input class="h-7 w-7" type="checkbox" wire:model="selectedWallet">
-                                                <div class="flex-column justify-content-center ml-3">
-                                                   <div class="font-weight-bolder">Use Wallet</div>
-                                                   <div class="font-weight-bold text-muted">
-                                                       @money($booking->customer->wallet->balance - $this->useWalletAmount ?? 0, 'PHP')
+                                    @if($transactionType == App\Enums\CartPaymentType::CASH || $transactionType == App\Enums\CartPaymentType::CHEQUE)
+                                        @if ($booking->customer->wallet->balance > 0)
+                                            <div class="form-group row">
+                                                <div class="col-4"></div>
+                                                <div class="col-7 flex align-items-center">
+                                                    <input class="h-7 w-7" type="checkbox" wire:model="selectedWallet">
+                                                    <div class="flex-column justify-content-center ml-3">
+                                                    <div class="font-weight-bolder">Use Wallet</div>
+                                                    <div class="font-weight-bold text-muted">
+                                                        @money($booking->customer->wallet->balance - $this->useWalletAmount ?? 0, 'PHP')
+                                                        </div>
                                                     </div>
                                                 </div>
                                             </div>
-                                        </div>
                                         @endif
                                         <div class="form-group row">
                                             <label class="font-weight-bolder col-4 mt-2 text-right">Cash Amount:</label>
                                             <div class="col-7">
-                                                <input wire:model.debounce.800ms="cash" 
-                                                    name="cash" type="text" class="form-control text-right
-                                                    @error('cash') is-invalid  @enderror" placeholder="Enter cash.">
+                                                @if($this->cash && $this->cash >= $totalPriceWithSalesDiscount)
+                                                    <input wire:model.debounce.800ms="cash" name="cash" type="text" class="form-control text-right @error('cash') is-invalid  @enderror" placeholder="Enter cash." disabled>
+                                                @else
+                                                    <input wire:model.debounce.800ms="cash" name="cash" type="text" class="form-control text-right @error('cash') is-invalid  @enderror" placeholder="Enter cash.">
+                                                @endif
                                                 @error('cash')
                                                     <span class="invalid-feedback d-block" role="alert">
                                                         <strong>{{ $message }}</strong>
@@ -317,12 +317,8 @@
             </div>
             @if(!$booking->cart)
                 <div class="card-footer text-right">
-                    <button wire:loading wire:target="checkout" class="btn btn-success font-weight-bolder px-8 mr-8">
-                        <i class="spinner-border spinner-border-sm mr-2"></i> Processing
-                    </button>
-                    <button wire:loading.remove wire:target="checkout" wire:click="checkout" class="btn btn-success font-weight-bolder px-8 mr-8">
-                        Check Out
-                    </button>
+                    <button wire:loading wire:target="checkout" class="btn btn-success font-weight-bolder px-8 mr-8"> <i class="spinner-border spinner-border-sm mr-2"></i> Processing </button>
+                    <button wire:loading.remove wire:target="checkout" wire:click="checkout" class="btn btn-success font-weight-bolder px-8 mr-8"> Check Out </button>
                 </div>
             @endif
         </div>
