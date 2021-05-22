@@ -110,8 +110,9 @@
     <label for="lot_number" class="col-md-4 col-form-label text-md-right">Lot Number:</label>
 
     <div class="col-md-6">
-        <input id="lot_number" type="text" class="form-control @error('lot_number') is-invalid @enderror" name="lot_number" value="@isset($lot) {{ $lot->lot_number }} @endisset" placeholder="Lot Number" autofocus>
-
+        <input id="lot_number" type="text" class="form-control @error('lot_number') is-invalid @enderror" name="lot_number" value="@isset($lot) {{ $lot->lot_number }} @endisset" placeholder="Lot Number">
+        <small class="form-text text-muted d-block font-italic">Input the Lot number or Batch number.</small>
+        
         @error('lot_number')
             <span class="invalid-feedback" role="alert">
                 <strong>{{ $message }}</strong>

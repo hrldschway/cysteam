@@ -78,6 +78,20 @@
             </div>
         </div>
         {{-- Total Sales of Carts --}}
+
+        <div class="col-xl-3">
+            <div class="card card-custom bgi-no-repeat gutter-b"
+                style="background-position: right top; background-size: 30% auto; background-image: url({{ asset('metronic/media/svg/shapes/abstract-1.svg')  }})">
+                <div class="card-body">
+                    <span class="card-title font-weight-bolder text-dark-75 font-size-h3 mb-0 mt-0 d-block">
+                        @money($trucking->expenses->sum('amount') ?? 0, 'PHP')
+                    </span>
+                    <span class="font-weight-bold text-muted  font-size-sm">
+                        Total Expenses
+                    </span>
+                </div>
+            </div>
+        </div>
     </div>
 
     <div class="d-flex justify-content-end">
@@ -100,13 +114,9 @@
                             <i class="icon-xl la la-pencil" text-success mr-5></i>
                         </a>
                         @if ($trucking->is_closed == 0)
-                            <form class="d-inline" action="{{ route('truckings.destroy', $trucking->id)}}" method="post">
-                                @csrf
-                                @method('DELETE')
-                                <button class="btn btn-danger font-weight-bolder m-2" type="submit">
-                                    <i class="icon-xl la la-trash"></i>
-                                </button>
-                            </form>
+                            <button wire:click="confirmDeleteTrucking({{ $trucking->id }})" class="btn btn-danger font-weight-bolder m-2 d-inline" type="submit">
+                                <i class="icon-xl la la-trash"></i>
+                            </button>
                         @endif
                     </div>
                 </div>
@@ -281,6 +291,7 @@
         @include('trucking.cart')
         @include('trucking.agent')
         @include('trucking.batch_delivery')
+        @include('trucking.expense')
     </div>
 </div>
 
@@ -309,6 +320,23 @@
                         "You are unable to generate ending inventory.",
                         "error"
                     );
+                }
+            });
+        });
+    </script>
+    <script>
+        window.addEventListener('swal:confirmDeleteTrucking', event => {
+            Swal.fire({
+                title: "Are you sure?",
+                text: "Please be sure that there are no trucking item/s remaining!",
+                icon: "warning",
+                showCancelButton: true,
+                confirmButtonText: "Yes, delete trucking!",
+                cancelButtonText: "No, cancel!",
+                reverseButtons: true
+            }).then(function(result) {
+                if (result.value) {
+                    @this.deleteTrucking(event.detail.truckingId);
                 }
             });
         });

@@ -31,7 +31,9 @@ class Form extends Component
 
     public $priceWithTax = 0;
 
-    public $discountRate = 0;
+    public $discount = 0;
+
+    public $isPercentage;
 
     public $discountedPrice = 0;
 
@@ -78,7 +80,7 @@ class Form extends Component
         return $allowedTotalQuantity;
     }
 
-    public function rules()
+    protected function rules()
     {
         return [
             'price' => ['required'],
@@ -96,6 +98,45 @@ class Form extends Component
         $this->totalQuantity = AttributeAccessor::format_quantity($totalQuantity);
 
         $this->checkTotalQuantity();
+    }
+
+    protected function getDiscount($bookingItemId = null)
+    {
+        $booking = Booking::find($this->bookingId);
+
+        $bookingItem = BookingItem::find($bookingItemId);
+
+        $selectedItem = $bookingItem ? $bookingItem->item_id : $this->selectedItem;
+
+        if($booking->customer->pricing) {
+            $pricing = $booking->customer->pricing;
+            $pricingItem = $pricing->pricingItems()
+                ->where('item_id', $selectedItem)->first();
+
+            $this->discount = object_get($pricing, 'discount_rate', 0);
+
+            if($pricingItem) {
+                $this->isPercentage = false;
+                $pricingItem->is_percentage && $this->isPercentage = true;
+                $this->discount = object_get($pricingItem, 'discount', 0);
+            }
+
+            $this->calculateDiscountedPrice();
+        }
+    }
+
+    protected function calculateDiscountedPrice()
+    {
+        $price = (env('VATABLE') == 1 
+        ? $this->priceWithTax 
+        : $this->price);
+        
+        $this->discountedPrice = $price - $this->discount;
+        
+        if($this->isPercentage) {
+            $this->discountedPrice = ($price
+            * (100 - $this->discount) / 100);
+        }
     }
 
     protected function checkTotalQuantity()
@@ -119,17 +160,7 @@ class Form extends Component
         if($item) {
             $this->price = $item->price;
             $this->priceWithTax = $item->vatable_price;
-            if($booking->customer->pricing) {
-                $pricing = $booking->customer->pricing;
-                $pricingItem = $pricing->pricingItems()
-                    ->where('item_id', $value)->first();
-
-                $this->discountRate = object_get($pricing, 'discount_rate', 0);
-                $pricingItem && $this->discountRate = object_get($pricingItem, 'discount_rate', 0);
-            }
-            $this->discountedPrice = ($item->vatable_price 
-                * (100 - $this->discountRate) / 100);
-
+            $this->getDiscount();
             $this->reset('selectedSizes');
 
             foreach($item->sizes as $size)
@@ -257,6 +288,7 @@ class Form extends Component
     {
         $this->bookingId = $bookingId;
         $this->bookingItemId = $bookingItemId;
+        $this->isPercentage = true;
 
         $booking = Booking::find($this->bookingId);
 
@@ -267,16 +299,7 @@ class Form extends Component
             $this->selectedItem = $bookingItem->item_id;
             $this->price = $bookingItem->price;
             $this->priceWithTax = $bookingItem->price_with_tax;
-            if($booking->customer->pricing) {
-                $pricing = $booking->customer->pricing;
-                $pricingItem = $pricing->pricingItems()
-                    ->where('item_id', $bookingItem->item_id)->first();
-
-                $this->discountRate = object_get($pricing, 'discount_rate', 0);
-                $pricingItem && $this->discountRate = object_get($pricingItem, 'discount_rate', 0);
-            }
-            $this->discountedPrice = ($bookingItem->price_with_tax 
-                * (100 - $this->discountRate) / 100);
+            $this->getDiscount($bookingItem->id);
             $this->quantityByPiece = $bookingItem->quantity_by_piece;
             $this->totalQuantity = $bookingItem->quantity;
 
@@ -296,9 +319,9 @@ class Form extends Component
     {
         $booking = Booking::find($this->bookingId);
         
-        $bookingItem = null;
-        
-        $this->bookingItemId && $bookingItem = BookingItem::find($this->bookingItemId);
+        $bookingItem = BookingItem::find($this->bookingItemId);
+
+        !$bookingItem && $bookingItem = new BookingItem();
 
         return view('livewire.bookings.booking-items.form', compact('booking', 'bookingItem'));
     }

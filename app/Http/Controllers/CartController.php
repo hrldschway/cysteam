@@ -381,6 +381,7 @@ class CartController extends Controller
 
     public function adjustItem(Request $request, Cart $cart, CartItem $cartItem)
     {
+        // Todo: refactor refund
         $this->adjust($request, $cartItem->inventories, $cartItem);
 
         $this->computeSales($request, $cart);

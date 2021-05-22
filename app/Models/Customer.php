@@ -145,7 +145,6 @@ class Customer extends Model
         return $payment;
     }
 
-
     /**
      * Get the last transaction date attribute.
      *
@@ -156,7 +155,6 @@ class Customer extends Model
         $collection = $this->collections()->where('collect_type', 'App\Models\Payment')->latest()->first();
         return $collection ? [ "amount" => $collection->collect->amount, "created_at" => $collection->collect->created_at] : null;
     }
-
 
      /**
      * Local scope for filtering customer by date.
@@ -284,6 +282,7 @@ class Customer extends Model
         return $this->hasMany(Collection::class);
     }
 
+    // Todo: remove
     public function subInventory()
     {
         return $this->belongsTo(SubInventory::class);
@@ -314,6 +313,7 @@ class Customer extends Model
         return $this->belongsTo(CustomerCategory::class);
     }
 
+    // Todo: di na ata need ito? kung connected ka na sa barangay malalaman mo na kung ano municipality nya
     public function municipality()
     {
         return $this->belongsTo(Municipality::class);
@@ -342,5 +342,10 @@ class Customer extends Model
     public function deductions()
     {
         return $this->hasMany(Deduction::class);
+    }
+
+    public function wallet()
+    {
+        return $this->morphOne(Wallet::class, 'partner');
     }
 }

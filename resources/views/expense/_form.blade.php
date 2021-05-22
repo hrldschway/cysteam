@@ -1,3 +1,13 @@
+@if (request()->truckingId && App\Models\Trucking::where('id', request()->truckingId)->exists())
+    @php $trucking = App\Models\Trucking::find(request()->truckingId) @endphp
+    <div class="form-group">
+        <label for="trucking_id" class="col-sm-4 col-form-label text-md-right">Trucking:</label>
+        <label for="trucking_id" class="col-sm-6 col-form-label pr-7">
+            {{ $trucking->name }}
+        </label>
+        <input type="hidden" name="trucking_id" value="{{ $trucking->id }}">
+    </div>
+@endif
 {{-- User --}}
 <div class="form-group row">
     <label for="user" class="col-md-4 col-form-label text-md-right">Employee:</label>
@@ -44,7 +54,7 @@
 
     <div class="col-md-6">
         <input id="particulars" type="text" class="form-control @error('particulars') is-invalid @enderror" name="particulars" value="{{ old('particulars', $expense->particulars ?? null) }}" placeholder="Particulars" required autofocus>
-
+        <small class="form-text text-muted d-block font-italic">Input the expenses particulars or description.</small>
         @error('particulars')
             <span class="invalid-feedback" role="alert">
                 <strong>{{ $message }}</strong>
@@ -60,7 +70,7 @@
 
     <div class="col-md-6">
         <input id="reference" type="text" class="form-control @error('reference') is-invalid @enderror" name="reference" value="{{ old('reference', $expense->reference ?? null) }}" placeholder="Reference" required autofocus>
-
+        <small class="form-text text-muted d-block font-italic">Input the expenses reference or Receipt Number.</small>
         @error('reference')
             <span class="invalid-feedback" role="alert">
                 <strong>{{ $message }}</strong>
@@ -76,7 +86,7 @@
 
     <div class="col-md-6">
         <input id="payee" type="text" class="form-control @error('payee') is-invalid @enderror" name="payee" value="{{ old('payee', $expense->payee ?? null) }}" placeholder="Payee" required autofocus>
-
+        <small class="form-text text-muted d-block font-italic">A person or establishment to whom money is paid or is to be paid, especially the person to whom a check is made payable</small>
         @error('payee')
             <span class="invalid-feedback" role="alert">
                 <strong>{{ $message }}</strong>

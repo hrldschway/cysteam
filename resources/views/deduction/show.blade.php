@@ -25,12 +25,12 @@
                                     <span class="text-muted"> Customer</span>
                                 </td>
                                 <td>
-                                    <a href="">
+                                    <a href="{{ route('customers.show', $customer->id) }}">
                                         {{ $customer->company }} 
-                                        @if (!empty($customer->personnel_name))
-                                            - ({{ $customer->personnel_name }}) 
-                                        @elseif (!empty($customer->extension_name))
-                                            - ({{ $customer->extension_name }})
+                                        @if (!empty($customer->extension_name))
+                                            ({{ $customer->extension_name }}) 
+                                        @elseif (!empty($customer->personnel_name))
+                                            ({{ $customer->personnel_name }})
                                         @endif
                                     </a>
                                 </td>
@@ -38,10 +38,10 @@
 
                             <tr>
                                 <td style="width: 25%;">
-                                    <span class="text-muted"> Total Deductions</span>
+                                    <span class="text-muted"> Wallet Balance</span>
                                 </td>
                                 <td>
-                                    @money($customer->deductions->sum('amount') ?? 0, 'PHP')
+                                    @money($customer->wallet->balance ?? 0, 'PHP')
                                 </td>
                             </tr>
                         </tbody>
@@ -62,7 +62,7 @@
         </div>
         <div class="card-toolbar">
             <a href="{{ route('deductions.create', ['from' => url()->current(), 'customerId' => $customer->id]) }}" class="btn btn-sm btn-primary mr-3">
-                <i class="icon-xl la la-plus"></i>Add Deduction
+                <i class="icon-xl la la-plus"></i> Create Deduction
             </a>
         </div> 
     </div>
@@ -76,8 +76,8 @@
                             <tr>
                                 <th class="text-left text-nowrap">Deduction Type</th>
                                 <th class="text-left">Description</th>
-                                <th class="text-right">Amount</th>
-                                {{-- <th></th> --}}
+                                <th class="text-left">Amount</th>
+                                <th class="text-left">Created At</th>
                             </tr>
                         </thead>
 
@@ -92,27 +92,13 @@
                                         {{ $deduction->description }}
                                     </td>
 
-                                    <td class="text-right">
+                                    <td class="text-left">
                                         @money($deduction->amount ?? 0, 'PHP')
                                     </td>
 
-                                    {{-- <td>
-                                        <div class="d-inline-flex">
-                                            <a href="{{ route('deductions.edit', [$customer->id, $deduction->id]) }}"
-                                                class="btn btn-sm btn-clean btn-icon">
-                                                <i class="la la-edit"></i>
-                                            </a>
-    
-                                            <form class="d-inline" action="{{ route('deductions.destroy', [$deduction->id, $customer->id]) }}"
-                                                method="post">
-                                                @csrf
-                                                @method('DELETE')
-                                                <button class="btn btn-sm btn-clean btn-icon" type="submit">
-                                                    <i class="la la-trash"></i>
-                                                </button>
-                                            </form>
-                                        </div>
-                                    </td> --}}
+                                    <td class="text-left">
+                                        {{ $deduction->created_at }}
+                                    </td>
                                 </tr>
                             @endforeach
                         </tbody>

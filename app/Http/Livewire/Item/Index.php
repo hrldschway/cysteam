@@ -19,6 +19,18 @@ class Index extends Component
         $this->resetPage();
     }
 
+    public function confirmDelete($itemId)
+    {
+        session()->flash('status', 'Item was deleted!');
+
+        Item::find($itemId)->delete();
+    }
+
+    public function confirm($itemId)
+    {
+        $this->dispatchBrowserEvent('swal:confirm', ['itemId' => $itemId]);
+    }
+
     public function render()
     {
         $items = Item::searchItems($this->search)->orderBy('name')->paginate();

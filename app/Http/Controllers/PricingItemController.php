@@ -7,6 +7,7 @@ use App\Models\Item;
 use App\Models\Pricing;
 use App\Models\PricingItem;
 use App\Http\Requests\PricingItemRequest;
+use App\Http\Resources\ItemResource;
 use Illuminate\Http\Request;
 
 class PricingItemController extends Controller
@@ -69,5 +70,30 @@ class PricingItemController extends Controller
         }
 
         return ['original' => $original, 'formatted' => $price];
+    }
+    
+    public function items(Request $request, Pricing $pricing)
+    {
+        $pricingItems = $pricing->pricingItems->pluck('item_id');
+
+        $items = Item::query();
+
+        $items->join('brands', 'brands.id', '=', 'items.brand_id')
+            ->selectRaw('items.id as id')
+            ->selectRaw("CONCAT(
+                IFNULL(items.name, ''), 
+                IF(brands.name IS NULL, '', 
+                CONCAT(' (', brands.name , ')')))
+                as text")
+            ->whereNotIn('items.id', $pricingItems)
+            ->where('items.name', 'LIKE', '%' . $request->search . '%')
+            ->orWhere('brands.name', 'LIKE', '%' . $request->search . '%');
+
+        $items = $items->orderBy('items.name')->simplePaginate(5);
+
+        return response()->json([
+            'results' => ItemResource::collection($items), 
+            'hasMorePages' => $items->hasMorePages()
+        ]);
     }
 }

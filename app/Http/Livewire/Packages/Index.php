@@ -19,6 +19,18 @@ class Index extends Component
         $this->resetPage();
     }
 
+    public function confirmDelete($packageId)
+    {
+        session()->flash('status', 'Package was deleted!');
+
+        Package::find($packageId)->delete();
+    }
+
+    public function confirm($packageId)
+    {
+        $this->dispatchBrowserEvent('swal:confirm', ['packageId' => $packageId]);
+    }
+
     public function render()
     {        
         $packages = Package::searchPackages($this->searchQuery)->paginate();

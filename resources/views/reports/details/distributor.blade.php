@@ -39,12 +39,7 @@
                 <div class="d-flex">
                     <span class="col-3 text-left text-dark text-lg">Ship to:</span>
                     <span class="col-9 text-left ml-10 text-lg">
-                        {{ object_get($cart->customer, 'company', null) }}
-                        @if(env('DISTRIBUTOR_POS'))
-                            {{ object_get($cart->customer, 'extension_name', null) }}
-                        @else
-                            {{ object_get($cart->customer, 'personnel_name', null) }}
-                        @endif
+                        {{ object_get($cart->customer, 'name', null) }}
                     </span>
                 </div>
                 <div class="d-flex">
@@ -59,12 +54,7 @@
                 <div class="d-flex">
                     <span class="col-3 text-dark text-lg">Sold to:</span>
                     <span class="col-9 text-left ml-10 text-lg">
-                        {{ object_get($cart->customer, 'company', null) }}
-                        @if(env('DISTRIBUTOR_POS'))
-                            {{ object_get($cart->customer, 'extension_name', null) }}
-                        @else
-                            {{ object_get($cart->customer, 'personnel_name', null) }}
-                        @endif
+                        {{ object_get($cart->customer, 'name', null) }}
                     </span>
                 </div>
                 <div class="d-flex">
@@ -124,16 +114,8 @@
                   </tr>
                 </thead>
                 <tbody>
-                    @php
-                        $totalDiscount = 0;
-                    @endphp
                     @foreach($cart->cartItems as $cartItem)
                         @foreach($cartItem->sizes as $size)
-                            @php
-                                $totalItemAmount = round($cartItem->price * 1.12, 2) * ($size->pivot->total * $size->quantity);
-                                $itemDiscount = number_format(($cartItem->discount / ($cartItem->item->price * $cartItem->quantity)) * 100);
-                                $totalDiscount += $itemDiscount;
-                            @endphp
                             <tr>
                                 <td class="text-left text-xl py-0">
                                     {{ object_get($cartItem->item, 'item_code', null) }}
@@ -156,20 +138,17 @@
                                     @money(round($cartItem->price * 1.12, 2) ?? 0 , 'PHP')
                                 </td>
                                 <td class="text-left text-xl py-0">
-                                    {{ $itemDiscount }}%
+                                    {{ $cartItem->discount_rate }}%
                                 </td>
                                 <td class="text-right text-xl py-0">
-                                    @money($totalItemAmount ?? 0, 'PHP')
+                                    @money($size->total_quantity 
+                                        * $cartItem->unit_price_with_discount 
+                                        ?? 0, 'PHP')
                                 </td>
                             </tr>
                         @endforeach
 
-                        @if($cartItem->quantity > $cartItem->total_size_quantity ?? 0)
-                            @php
-                                $totalItemAmount = round($cartItem->price * 1.12, 2) * ($cartItem->quantity - $cartItem->total_size_quantity);
-                                $itemDiscount = ($cartItem->discount / ($cartItem->item->price * $cartItem->quantity)) * 100;
-                                $totalDiscount += $itemDiscount;
-                            @endphp
+                        @if($cartItem->quantity_by_piece)
                             <tr>
                                 <td class="text-left text-xl py-0">{{ object_get($cartItem->item, 'item_code', null) }}</td>
                                 <td class="text-left d-flex flex-col py-0">
@@ -184,16 +163,18 @@
                                     PC
                                 </td>
                                 <td class="text-center text-xl py-0">
-                                    {{ $cartItem->quantity - $cartItem->total_size_quantity ?? 0 }}
+                                    {{ $cartItem->quantity_by_piece ?? 0 }}
                                 </td>
                                 <td class="text-left text-xl py-0">
                                     @money($cartItem->price * 1.12 ?? 0, 'PHP')
                                 </td>
                                 <td class="text-left text-xl py-0">
-                                    {{ number_format($itemDiscount) }}%
+                                    {{ $cartItem->discount_rate }}%
                                 </td>
                                 <td class="text-right text-xl py-0">
-                                    @money($totalItemAmount ?? 0, 'PHP')
+                                    @money($cartItem->quantity_by_piece 
+                                        * $cartItem->unit_price_with_discount 
+                                        ?? 0, 'PHP')
                                 </td>
                             </tr>
                         @endif
@@ -279,14 +260,14 @@
                       <tr>
                         <td class="text-left text-nowrap text-md">Less Discount</td>
                         <td class="text-right text-nowrap text-md">
-                            @money($cart->discount + $cart->total_item_discount ?? 0, 'PHP')
+                            @money($cart->total_discount ?? 0, 'PHP')
                         </td>
                       </tr>
 
                       <tr style="border-bottom: 2px solid #ccc">
                         <td class="text-left text-nowrap text-md">Net Sales</td>
                         <td class="text-right text-nowrap text-md">
-                            @money($cart->gross_amount - ($cart->discount + $cart->total_item_discount) ?? 0, 'PHP')
+                            @money($cart->gross_amount - ($cart->total_discount) ?? 0, 'PHP')
                         </td>
                       </tr>
                       

@@ -35,7 +35,8 @@ class ExpenseRequest extends FormRequest
             'expense_category' => [
                 'required', 
                 new EnumValue(ExpenseCategory::class)
-            ]
+            ],
+            'trucking_id' => ['bail', 'nullable', 'exists:truckings,id']
         ];
     }
 }
