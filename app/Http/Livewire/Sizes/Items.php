@@ -4,12 +4,13 @@ namespace App\Http\Livewire\Sizes;
 
 use App\Models\Item;
 use App\Models\Size;
+use App\Traits\AttachTrait;
 use Livewire\Component;
 use Livewire\WithPagination;
 
 class Items extends Component
 {
-    use WithPagination;
+    use WithPagination, AttachTrait;
 
     protected $paginationTheme = 'bootstrap';
 
@@ -21,6 +22,21 @@ class Items extends Component
     public $search = null;
 
     public $sizeId = null;
+
+    public function confirmDelete($sizeId, $itemId)
+    {
+        session()->flash('status', 'Item was detached!');
+
+        $size = Size::find($sizeId);
+        $item = Item::find($itemId);
+
+        $this->detach($size, $item);
+    }
+
+    public function confirm($sizeId,$itemId)
+    {
+        $this->dispatchBrowserEvent('swal:confirm', ['sizeId' => $sizeId,'itemId' => $itemId]);
+    }
 
     public function mount($sizeId)
     {

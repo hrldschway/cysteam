@@ -2,20 +2,14 @@
 
 @section('title', 'Salesman Sales')
 
+@section('breadcrumb-items')
+<li class="breadcrumb-item">
+    <a class="">Sales by Principal</a>
+</li>
+@endsection
+@section('showDateFilter', true)
+
 @section('content')
-
-<div class="subheader py-2 py-lg-6  subheader-solid " id="kt_subheader">
-    <div class=" container-fluid  d-flex align-items-center justify-content-between flex-wrap flex-sm-nowrap">
-        <!--begin::Info-->
-        <div class="d-flex align-items-center flex-wrap mr-2">
-
-        </div>
-        <!--end::Info-->
-
-        <x-date-filter :filter="$filter"/>
-
-    </div>
-</div>
 
 <!--begin::Card-->
 <div class="card table-responsive card-custom mb-10">

@@ -23,6 +23,18 @@ class Index extends Component
     {
         $this->resetPage();
     }
+
+    public function confirmDelete($batchDeliveryId)
+    {
+        session()->flash('status', 'Batch delivery was deleted!');
+
+        BatchDelivery::find($batchDeliveryId)->delete();
+    }
+
+    public function confirm($batchDeliveryId)
+    {
+        $this->dispatchBrowserEvent('swal:confirm', ['batchDeliveryId' => $batchDeliveryId]);
+    }
     
     public function render()
     {

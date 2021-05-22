@@ -47,7 +47,7 @@
                                 <input wire:model.debounce.500ms="truckingId" type="text" 
                                     class="form-control @error('truckingId') is-invalid @enderror" 
                                     name="truckingId" placeholder="Search Trucking ID.">
-
+                                <small class="form-text text-muted d-block font-italic">Input the Trucking ID of the trucking.</small>
                                 @error('truckingId')
                                     <span class="invalid-feedback" role="alert">
                                         <strong>{{ $message }}</strong>
@@ -112,9 +112,10 @@
                 placeholder: 'Select a customer.',
                 width: "100%",
                 allowClear: true,
-                dropdownAutoWidth: true,
+                minimumInputLength: 3,
                 ajax: {
                     url: "{{ route('bookings.customers') }}",
+                    delay: 250,
                     data: function (params) {
                         var query = {
                             search: params.term,

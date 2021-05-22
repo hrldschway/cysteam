@@ -141,13 +141,9 @@
                                                 <a href="{{ route('waybills.edit', $waybill->id) }}" class="btn btn-sm btn-clean btn-icon">
                                                     <i class="la la-edit"></i>
                                                 </a>
-                                                <form class="d-inline" action="{{ route('waybills.destroy', $waybill->id) }}" method="post">
-                                                    @csrf
-                                                    @method('DELETE')
-                                                    <button class="btn btn-sm btn-clean btn-icon" type="submit">
-                                                        <i class="la la-trash"></i>
-                                                    </button>
-                                                </form>
+                                                <button wire:click="confirm({{ $waybill->id }})" class="btn btn-sm btn-clean btn-icon" type="submit">
+                                                    <i class="la la-trash"></i>
+                                                </button>
                                             </div>
                                         </td>
                                     </tr>
@@ -167,3 +163,23 @@
         </div>
     </div>
 </div>
+
+@push('scripts')
+    <script>
+        window.addEventListener('swal:confirm', event => {
+            Swal.fire({
+                title: "Are you sure?",
+                text: "You won't be able to revert this!",
+                icon: "warning",
+                showCancelButton: true,
+                confirmButtonText: "Yes, delete waybill!",
+                cancelButtonText: "No, cancel!",
+                reverseButtons: true
+            }).then(function(result) {
+                if (result.value) {
+                    @this.confirmDelete(event.detail.waybillId);
+                }
+            });
+        });
+    </script>
+@endpush

@@ -1,4 +1,4 @@
-<div class="card card-custom mb-10">
+<div class="card card-custom mb-10 row">
     <div class="card-header flex-wrap">
         <div class="card-title">
             <h3 class="card-label">
@@ -6,9 +6,11 @@
             </h3>
         </div>
         <div class="card-toolbar">
-            <a href="{{ route('truckings.attachBatchDeliveryForm', $trucking->id) }}" class="btn btn-primary font-weight-bolder">
-                <i class="icon-xl la la-plus" text-success mr-5></i>Attach Batch Delivery
-            </a>
+            @if ($trucking->is_closed != 1)
+                <a href="{{ route('truckings.attachBatchDeliveryForm', $trucking->id) }}" class="btn btn-primary font-weight-bolder">
+                    <i class="icon-xl la la-plus" text-success mr-5></i>Attach Batch Delivery
+                </a>
+            @endif
         </div>
     </div>
     <div class="card-body">
@@ -43,14 +45,9 @@
                                                 class="btn btn-sm btn-clean btn-icon">
                                                 <i class="la la-eye"></i>
                                             </a>
-                                            <form class="d-inline" action="{{ route('truckings.detachBatchDelivery', [$trucking->id, $batchDelivery->id]) }}" method="post">
-                                                @csrf
-                                                @method('DELETE')
-                                                <button class="btn btn-sm btn-clean btn-icon"
-                                                    type="submit">
-                                                    <i class="la la-trash"></i>
-                                                </button>
-                                            </form>
+                                            <button wire:click="confirmDetachBatchDelivery('{{ $trucking->id }}', '{{ $batchDelivery->id }}')" class="btn btn-sm btn-clean btn-icon" type="submit">
+                                                <i class="la la-trash"></i>
+                                            </button>
                                         </td>
                                     </tr>
                                 @endforeach
@@ -65,3 +62,23 @@
         </div>
     </div>
 </div>
+
+@push('scripts')
+    <script>
+        window.addEventListener('swal:confirmDetachBatchDelivery', event => {
+            Swal.fire({
+                title: "Are you sure?",
+                text: "You won't be able to revert this!",
+                icon: "warning",
+                showCancelButton: true,
+                confirmButtonText: "Yes, detach batch delivery!",
+                cancelButtonText: "No, cancel!",
+                reverseButtons: true
+            }).then(function(result) {
+                if (result.value) {
+                    @this.detachBatchDelivery(event.detail.truckingId, event.detail.batchDeliveryId);
+                }
+            });
+        });
+    </script>
+@endpush

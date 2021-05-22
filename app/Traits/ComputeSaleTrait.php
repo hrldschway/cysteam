@@ -11,6 +11,7 @@ use App\Models\PricingItem;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
+use AttributeAccessor;
 
 trait ComputeSaleTrait {
     
@@ -57,7 +58,7 @@ trait ComputeSaleTrait {
                 $cartItem->discount = $cartItemDiscount;
                 $cartItem->gross_profit = $cartItemGrossProfit;
                 $cartItem->cost_of_sales = $cartItemCostOfSales;
-                $cartItem->cost = $totalItemCost/$totalItemInventoryCount;
+                $cartItem->cost = AttributeAccessor::divnum($totalItemCost, $totalItemInventoryCount);
                 $cartItem->save();
             }
 

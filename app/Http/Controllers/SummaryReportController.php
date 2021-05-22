@@ -14,7 +14,7 @@ use Illuminate\Http\Request;
 
 class SummaryReportController extends Controller
 {
-    public function index(Request $request,User $user, Cart $cart)
+    public function summaryReport(Request $request,User $user, Cart $cart)
     {
         $filter = $request->filter;
 
@@ -122,7 +122,7 @@ class SummaryReportController extends Controller
         $sorted = $areas->sortByDesc('sales');
         $municipalities = $sorted->values()->all();
 
-        return view('reports.summaryReport.index', compact('filter', 
+        return view('reports.summary_report.summary_report', compact('filter', 
             'totalGrossProfit', 'users', 'suppliers', 'suppliersTotalSales', 'totalGrossProfitItems', 
             'totalCartsCount', 'customerCategories', 'channelsTotalSales', 'municipalities', 'areasTotalSales'));
     }
