@@ -4,9 +4,6 @@
 
 @section('breadcrumb-items')
 <li class="breadcrumb-item">
-    <a href="{{ route('dashboard') }}" class="text-primary">Dashboard</a>
-</li>
-<li class="breadcrumb-item">
     <a class="text-muted">Trucking Sales</a>
 </li>
 @endsection
