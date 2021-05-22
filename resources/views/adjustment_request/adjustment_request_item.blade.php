@@ -26,6 +26,7 @@
                                     <th>Updated Price</th>
                                     <th>Amount</th>
                                     <th>Description</th>
+                                    <th>Adjustment Type</th>
                                     <th></th>
                                 </tr>
                             </thead>
@@ -66,7 +67,7 @@
                                             <div class="d-flex align-items-center">
                                                 <div class="ml-3">
                                                     <span class="text-dark-75 line-height-sm d-block pb-2">
-                                                        @money($adjustmentRequestItem->amount ?? 0, 'PHP')
+                                                        @money($adjustmentRequestItem->amount_difference ?? 0, 'PHP')
                                                     </span>
                                                 </div>
                                             </div>
@@ -80,18 +81,35 @@
                                                 </div>
                                             </div>
                                         </td>
+                                        <td>
+                                            <div class="d-flex align-items-center">
+                                                <div class="ml-3">
+                                                    <span class="text-dark-75 line-height-sm d-block pb-2">
+                                                        @if ($adjustmentRequestItem->adjustment_state == 'Adjustment Price')
+                                                            Adjustment Price
+                                                        @elseif ($adjustmentRequestItem->adjustment_state == 'Bad Order')
+                                                            Bad Order
+                                                        @else
+                                                            No adjustment state selected!
+                                                        @endif
+                                                    </span>
+                                                </div>
+                                            </div>
+                                        </td>
                                         <td class="text-right">
                                             {{-- <a href="{{ route('adjustmentRequestItems.show', [$adjustment->id, $adjustmentRequest->id, $adjustmentRequestItem->id]) }}" class="btn btn-sm btn-clean btn-icon" title="Adjust$adjustment->idment Request Item Details">
                                                 <i class="la la-eye"></i>
                                             </a> --}}
-                                            <form class="d-inline" action="{{ route('adjustmentRequestItems.destroy', [$adjustment->id, $adjustmentRequest->id, $adjustmentRequestItem->id]) }}" method="post">
-                                                @csrf
-                                                @method('DELETE')
-                                                <button class="btn btn-sm btn-clean btn-icon"
-                                                    type="submit">
-                                                    <i class="la la-trash"></i>
-                                                </button>
-                                            </form>
+                                            @if ($adjustmentRequest->is_done != 1)
+                                                <form class="d-inline" action="{{ route('adjustmentRequestItems.destroy', [$adjustment->id, $adjustmentRequest->id, $adjustmentRequestItem->id]) }}" method="post">
+                                                    @csrf
+                                                    @method('DELETE')
+                                                    <button class="btn btn-sm btn-clean btn-icon"
+                                                        type="submit">
+                                                        <i class="la la-trash"></i>
+                                                    </button>
+                                                </form>
+                                            @endif
                                         </td>
                                     </tr>
                                 @endforeach

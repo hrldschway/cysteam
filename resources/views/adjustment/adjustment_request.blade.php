@@ -20,12 +20,12 @@
     <div class="card-body">
         <div class="dataTables_wrapper dt-bootstrap4 no-footer">
             <div class="row">
-                <div class="col-md-12">
+                <div class="col-md-12 table-responsive">
                     @if ($adjustmentRequests->isNotEmpty())
-                        <table class="table table-responsive-md table-separate table-head-custom table-checkable dataTable no-footer dtr-inline">
+                        <table class="table table-separate table-head-custom table-checkable dataTable no-footer dtr-inline">
                             <thead>
                                 <tr>
-                                    <th>Document Type</th>
+                                    <th class="text-nowrap">Document Type</th>
                                     <th>Amount</th>
                                     <th>Created At</th>
                                     <th>Status</th>
@@ -59,7 +59,7 @@
                                         <td>
                                             <div class="d-flex align-items-center">
                                                 <div class="ml-3">
-                                                    <span class="text-dark-75 line-height-sm d-block pb-2">
+                                                    <span class="text-dark-75 line-height-sm d-block pb-2 text-nowrap">
                                                         {{ Carbon\Carbon::parse($adjustmentRequest->created_at)->format('F j, Y') }}
                                                     </span>
                                                 </div>
@@ -69,36 +69,36 @@
                                             <div class="d-flex align-items-center">
                                                 <div class="ml-3">
                                                     @if ($adjustmentRequest->is_done == 0)
-                                                        <span class="font-weight-bolder label label-sm label-light-danger label-inline p-2 min-w-45px">
+                                                        <span class="font-weight-bolder label label-sm label-light-danger label-inline p-2 min-w-45px text-nowrap mb-3">
                                                             In-progress
                                                         </span>
                                                     @else
-                                                        <span class="font-weight-bolder label label-sm label-light-success label-inline p-2 min-w-45px">
+                                                        <span class="font-weight-bolder label label-sm label-light-success label-inline p-2 min-w-45px text-nowrap mb-3">
                                                             Completed
                                                         </span>
                                                     @endif
-                                                    {{-- <span class="text-dark-75 line-height-sm d-block pb-2">
-                                                    </span> --}}
                                                 </div>
                                             </div>
                                         </td>
                                         <td class="text-right">
-                                            <a href="{{ route('adjustmentRequests.show', [$adjustment->id, $adjustmentRequest->id]) }}" class="btn btn-sm btn-clean btn-icon" title="Adjustment Request Details">
-                                                <i class="la la-eye"></i>
-                                            </a>
-                                            <a href="" class="btn btn-sm btn-clean btn-icon" title="View Receipt">
-                                                <i class="fas fa-receipt"></i>
-                                            </a>
-                                            @if (!$adjustmentRequest->is_done)
-                                                <form class="d-inline" action="{{ route('adjustmentRequests.destroy', [$adjustment->id, $adjustmentRequest->id]) }}" method="post">
-                                                    @csrf
-                                                    @method('DELETE')
-                                                    <button class="btn btn-sm btn-clean btn-icon"
-                                                        type="submit">
-                                                        <i class="la la-trash"></i>
-                                                    </button>
-                                                </form>
-                                            @endif
+                                            <div class="d-flex align-items-center">
+                                                <a href="{{ route('adjustmentRequests.show', [$adjustment->id, $adjustmentRequest->id]) }}" class="btn btn-sm btn-clean btn-icon" title="Adjustment Request Details">
+                                                    <i class="la la-eye"></i>
+                                                </a>
+                                                <a href="" class="btn btn-sm btn-clean btn-icon" title="View Receipt">
+                                                    <i class="fas fa-receipt"></i>
+                                                </a>
+                                                @if (!$adjustmentRequest->is_done)
+                                                    <form class="d-inline" action="{{ route('adjustmentRequests.destroy', [$adjustment->id, $adjustmentRequest->id]) }}" method="post">
+                                                        @csrf
+                                                        @method('DELETE')
+                                                        <button class="btn btn-sm btn-clean btn-icon"
+                                                            type="submit">
+                                                            <i class="la la-trash"></i>
+                                                        </button>
+                                                    </form>
+                                                @endif
+                                            </div>
                                         </td>
                                     </tr>
                                 @endforeach

@@ -35,15 +35,17 @@
                         Adjustment Request Details
                     </h3>
                 </div>
-                <div class="card-toolbar">
-                    <form class="d-inline" action="{{ route('adjustmentRequests.destroy', [$adjustment->id, $adjustmentRequest->id]) }}" method="post">
-                        @csrf
-                        @method('DELETE')
-                        <button class="btn btn-danger font-weight-bolder m-2" type="submit">
-                            <i class="icon-xl la la-trash"></i>
-                        </button>
-                    </form>
-                </div>
+                @if ($adjustmentRequest->is_done != 1)
+                    <div class="card-toolbar">
+                        <form class="d-inline" action="{{ route('adjustmentRequests.destroy', [$adjustment->id, $adjustmentRequest->id]) }}" method="post">
+                            @csrf
+                            @method('DELETE')
+                            <button class="btn btn-danger font-weight-bolder m-2" type="submit">
+                                <i class="icon-xl la la-trash"></i>
+                            </button>
+                        </form>
+                    </div>
+                @endif
             </div>
             <div class="card-body">
                 <div class="dataTables_wrapper dt-bootstrap4 no-footer">
@@ -66,7 +68,7 @@
                                             <span class="text-muted">Amount</span>
                                         </td>
                                         <td>
-                                            @money($adjustmentRequest->adjustmentRequestItems->sum('amount') ?? 0, 'PHP')
+                                            @money($adjustmentRequest->adjustmentRequestItems->sum('amount_difference') ?? 0, 'PHP')
                                         </td>
                                     </tr>
 

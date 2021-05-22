@@ -24,7 +24,7 @@
     </form> --}}
 
     <div class="row">
-        <div class="col-md-5">
+        <div class="col-md-4">
             <div class="card card-custom mb-10">
                 <div class="card-header flex-wrap">
                     <div class="card-title">
@@ -142,7 +142,7 @@
             </div>
         </div>
 
-        <div class="col-md-7">
+        <div class="col-md-8">
             @include('adjustment.adjustment_request')
         </div>
     </div>
