@@ -23,8 +23,10 @@ use Optix\Media\Facades\Conversion;
 use ConsoleTVs\Charts\Registrar as Charts;
 use App\Observers\DeductionObserver;
 use App\Observers\CustomerObserver;
+use App\Observers\AdjustmentRequestItemObserver;
 use App\Models\Deduction;
 use App\Models\Customer;
+use App\Models\AdjustmentRequestItem;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -122,5 +124,6 @@ class AppServiceProvider extends ServiceProvider
 
         Deduction::observe(DeductionObserver::class);
         Customer::observe(CustomerObserver::class);
+        AdjustmentRequestItem::observe(AdjustmentRequestItemObserver::class);
     }
 }
