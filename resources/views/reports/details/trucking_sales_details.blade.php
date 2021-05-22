@@ -58,7 +58,7 @@
                                     <th class="text-left">Total Sales</th>
                                     <th class="text-left">Cost of Sales</th>
                                     <th class="text-left">Discounts</th>
-                                    <th class="text-right">Gross Profit</th>
+                                    <th class="text-left">Gross Profit</th>
                                 </tr>
                             </thead>
 
@@ -82,10 +82,10 @@
                                             <a href="{{ route('customers.show', $cart->customer->id) }}">{{ $cart->customer ? $cart->customer->company : "" }}</a>
                                             @endif
                                         </td>
-                                        <td class="text-left">@money($cart->total_sales ?? 0, 'PHP')</td>
+                                        <td class="text-left">@money($cart->gross_amount ?? 0, 'PHP')</td>
                                         <td class="text-left">@money($cart->cost_of_sales ?? 0, 'PHP')</td>
-                                        <td class="text-left">@money($cart->discount ?? 0, 'PHP')</td>
-                                        <td class="text-right">@money($cart->gross_profit ?? 0, 'PHP')</td>
+                                        <td class="text-left">@money($cart->discount + $cart->discount ?? 0, 'PHP')</td>
+                                        <td class="text-left">@money($cart->gross_profit ?? 0, 'PHP')</td>
                                     </tr>
                                 @endforeach
                             </tbody>
