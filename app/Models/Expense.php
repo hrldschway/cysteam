@@ -63,14 +63,14 @@ class Expense extends Model
      *
      * @return void
      */
-    public function getAmountAttribute($value)
-    {
-        if((strpos(request()->route()->getName(), 'index') !== false) || (strpos(request()->route()->getName(), 'show') !== false) || (strpos(request()->route()->getName(), 'details') !== false)) {
-            return Money::PHP($value ?? 0)->format();
-        }
+    // public function getAmountAttribute($value)
+    // {
+    //     if((strpos(request()->route()->getName(), 'index') !== false) || (strpos(request()->route()->getName(), 'show') !== false) || (strpos(request()->route()->getName(), 'details') !== false)) {
+    //         return Money::PHP($value ?? 0)->format();
+    //     }
 
-        return $value;
-    }
+    //     return $value;
+    // }
 
     /**
      * Accessor for date expense attribute.
