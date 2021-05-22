@@ -84,7 +84,7 @@
                                         </td>
                                         <td class="text-left">@money($cart->gross_amount ?? 0, 'PHP')</td>
                                         <td class="text-left">@money($cart->cost_of_sales ?? 0, 'PHP')</td>
-                                        <td class="text-left">@money($cart->discount + $cart->discount ?? 0, 'PHP')</td>
+                                        <td class="text-left">@money($cart->discount + $cart->total_item_discount ?? 0, 'PHP')</td>
                                         <td class="text-left">@money($cart->gross_profit ?? 0, 'PHP')</td>
                                     </tr>
                                 @endforeach
