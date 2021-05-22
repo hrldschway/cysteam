@@ -77,7 +77,7 @@ class AdjustmentRequestItemController extends Controller
         if ($adjustmentRequestItem->adjustment_state == 'Adjustment Price') {
             $adjustmentRequestItem->amount_difference = round($amountDifference, 2);
         } elseif ($adjustmentRequestItem->adjustment_state == 'Bad Order') {
-            $adjustmentRequestItem->amount_difference = $adjustmentRequestItem->amount;
+            $adjustmentRequestItem->amount_difference = round($cartItem->unit_price_with_discount * $request->quantity, 2);
         }
 
         $adjustmentRequestItem->save();
