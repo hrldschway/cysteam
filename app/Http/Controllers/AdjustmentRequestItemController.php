@@ -34,13 +34,22 @@ class AdjustmentRequestItemController extends Controller
     {
         $item = Item::find($request->item_id);
 
+        $cart = Cart::find($adjustment->transaction_id);
+        $cartItem = $cart->cartItems()->where('item_id', $request->item_id)->first();
+
+        if ($cartItem->discount) {
+            $itemPrice = $cartItem->unit_price_with_discount;
+        } else {
+            $itemPrice = $item->vatable_price;
+        }
+
         if ($adjustmentRequest->document_type == DocumentType::CREDIT) {
             Validator::make($request->all(), [
-                'price' => ['bail', 'required', 'numeric', 'min:1', 'lte:' . $item->vatable_price],
+                'price' => ['bail', 'required', 'numeric', 'min:1', 'lte:' . $itemPrice],
             ])->validate();
         } elseif ($adjustmentRequest->document_type == DocumentType::DEBIT) {
             Validator::make($request->all(), [
-                'price' => ['bail', 'required', 'numeric', 'gte:' . $item->vatable_price],
+                'price' => ['bail', 'required', 'numeric', 'gte:' . $itemPrice],
             ])->validate();
         }
 
@@ -53,9 +62,6 @@ class AdjustmentRequestItemController extends Controller
                 $itemQuantity += $adjustmentRequestItem->quantity;
             }
         }
-
-        $cart = Cart::find($adjustment->transaction_id);
-        $cartItem = $cart->cartItems()->where('item_id', $request->item_id)->first();
 
         $quantity = $cartItem->quantity;
         $cartItemQuantity = abs($quantity - $itemQuantity);
@@ -72,12 +78,12 @@ class AdjustmentRequestItemController extends Controller
         
         $adjustmentRequestItem->amount = round($request->price * $request->quantity, 2);
 
-        $amountDifference = abs(($request->quantity * $cartItem->unit_price_with_discount) - $adjustmentRequestItem->amount);
+        $amountDifference = abs(($request->quantity * $itemPrice) - $adjustmentRequestItem->amount);
         
         if ($adjustmentRequestItem->adjustment_state == 'Adjustment Price') {
             $adjustmentRequestItem->amount_difference = round($amountDifference, 2);
         } elseif ($adjustmentRequestItem->adjustment_state == 'Bad Order') {
-            $adjustmentRequestItem->amount_difference = round($cartItem->unit_price_with_discount * $request->quantity, 2);
+            $adjustmentRequestItem->amount_difference = round($itemPrice * $request->quantity, 2);
         }
 
         $adjustmentRequestItem->save();
