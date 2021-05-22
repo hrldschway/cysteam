@@ -18,7 +18,7 @@
     <div class="card-header flex-wrap">
         <div class="card-title">
             <h3 class="card-label">
-                Sub Inventories
+                Subinventories
             </h3>
         </div>
     </div>
@@ -67,13 +67,9 @@
                                                 <a href="{{ route('subInventories.edit', $subInventory->id) }}" class="btn btn-sm btn-clean btn-icon">
                                                     <i class="la la-edit"></i>
                                                 </a>
-                                                <form class="d-inline" action="{{ route('subInventories.destroy', $subInventory->id) }}" method="post">
-                                                    @csrf
-                                                    @method('DELETE')
-                                                    <button class="btn btn-sm btn-clean btn-icon" type="submit">
-                                                        <i class="la la-trash"></i>
-                                                    </button>
-                                                </form>
+                                                <button wire:click="confirm({{ $subInventory->id }})" class="btn btn-sm btn-clean btn-icon" type="submit">
+                                                    <i class="la la-trash"></i>
+                                                </button>
                                             </div>
                                         </td>
                                     </tr>
@@ -93,3 +89,23 @@
         </div>
     </div>
 </div>
+
+@push('scripts')
+    <script>
+        window.addEventListener('swal:confirm', event => {
+            Swal.fire({
+                title: "Are you sure?",
+                text: "You won't be able to revert this!",
+                icon: "warning",
+                showCancelButton: true,
+                confirmButtonText: "Yes, delete subinventory!",
+                cancelButtonText: "No, cancel!",
+                reverseButtons: true
+            }).then(function(result) {
+                if (result.value) {
+                    @this.confirmDelete(event.detail.subinventoryId);
+                }
+            });
+        });
+    </script>
+@endpush

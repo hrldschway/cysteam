@@ -14,6 +14,8 @@ class Index extends Component
 {
     use GeneralInventorable, WithPagination, TruckingItemEndingInventoryTrait;
 
+    protected $paginationTheme = 'bootstrap';
+
     public $truckingId;
 
     public function endTrucking($truckingItemId, $page)

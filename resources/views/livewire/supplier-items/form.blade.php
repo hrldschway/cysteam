@@ -190,8 +190,7 @@
     $(document).ready(function() {
         $('#item').select2({
             placeholder: 'Select an item.',
-            width: 'resolve',
-            dropdownAutoWidth: true,
+            width: '100%',
         });
 
         $('#item').on('change', function (e) {

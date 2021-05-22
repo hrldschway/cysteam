@@ -15,33 +15,45 @@
             <div class="card-body">
                 <form method="POST" wire:submit.prevent="save">
                     @csrf
-                    <div class="form-group row">
-                        <label for="booking_id" class="col-md-4 col-form-label text-md-right">Booking:</label>
-                        <div for="customer" class="col-md-6 col-form-label pr-7">
-                            <a class="col-form-label" href="{{ route('customers.show', $booking->customer->id) }}">
-                                {{ object_get($booking->customer, 'name', null) }}
-                            </a>
-                        </div>
-                    </div>
 
                     @if($bookingItemId)
                         <div class="form-group row">
+                            {{-- Booking Customer --}}
+                            <label for="booking_id" class="col-md-4 col-form-label text-md-right">Booking:</label>
+                            <div for="customer" class="col-md-6 form-control border-0">
+                                <a class="col-form-label" href="{{ route('customers.show', $booking->customer->id) }}">
+                                    {{ object_get($booking->customer, 'name', null) }}
+                                </a>
+                            </div>
+                            {{-- Booking Customer --}}
+
+                            {{-- Booking Item Item --}}
                             <label for="item_id" class="col-md-4 col-form-label text-md-right">Item:</label>
-                            <a href="{{ route('items.show', $bookingItem->item_id) }}" for="item_id" 
-                                class="col-md-6 col-form-label text-right pr-7">
-                                {{ object_get(App\Models\Item::find($bookingItem->item_id), 'name', null) }}
-                            </a>
+                            <div class="col-md-6 form-control border-0">
+                                <a href="{{ route('items.show', $bookingItem->item_id) }}">
+                                    {{ object_get(App\Models\Item::find($bookingItem->item_id), 'name', null) }}
+                                </a>
+                            </div>
+                            {{-- Booking Item Item --}}
                         </div>
                     @else
+                        {{-- Booking Customer --}}
+                        <div class="form-group row">
+                            <label for="booking_id" class="col-md-4 col-form-label text-md-right">Booking:</label>
+                            <div for="customer" class="col-md-6 form-control border-0">
+                                <a href="{{ route('customers.show', $booking->customer->id) }}">
+                                    {{ object_get($booking->customer, 'name', null) }}
+                                </a>
+                            </div>
+                        </div>
+                        {{-- Booking Customer --}}
+
                         {{-- Selected Supplier --}}
                         <div class="form-group row">
                             <label class="col-md-4 col-form-label text-md-right">Supplier:</label>
                             <div class="col-md-6">
                                 <div wire:ignore>
-                                    <select wire:model="selectedSupplier" id="supplier">
-                                        <option value="" @if(empty($selectedSupplier)) selected="selected" @endif>
-                                        </option>
-                                    </select>
+                                    <select wire:model="selectedSupplier" id="supplier"></select>
                                 </div>
 
                                 @error('selectedSupplier')
@@ -58,10 +70,7 @@
                             <label class="col-md-4 col-form-label text-md-right">Category:</label>
                             <div class="col-md-6">
                                 <div wire:ignore>
-                                    <select wire:model="selectedCategory" id="category">
-                                        <option value="" @if(empty($selectedCategory)) selected="selected" @endif>
-                                        </option>
-                                    </select>
+                                    <select wire:model="selectedCategory" id="category"></select>
                                 </div>
 
                                 @error('selectedCategory')
@@ -78,10 +87,7 @@
                             <label class="col-md-4 col-form-label text-md-right">Item:</label>
                             <div class="col-md-6">
                                 <div wire:ignore>
-                                    <select wire:model="selectedItem" id="item">
-                                        <option value="" @if(empty($selectedItem)) selected="selected" @endif>
-                                        </option>
-                                    </select>
+                                    <select wire:model="selectedItem" id="item"></select>
                                 </div>
 
                                 @error('selectedItem')
@@ -94,49 +100,49 @@
                         {{-- Selected Item --}}
                     @endif
 
-                    {{-- Price --}}
                     <div class="form-group row">
+                        {{-- Price --}}
                         <label for="price" class="col-md-4 col-form-label text-md-right">Price:</label>
                         <div class="col-md-6">
                             <span class="form-control border-0 text-right">
                                 @money($price ?? 0, 'PHP')
                             </span>
                         </div>
-                    </div>
-                    {{-- Price --}}
+                        {{-- Price --}}
 
-                    {{-- Price with Tax --}}
-                    <div class="form-group row">
+                        {{-- Price with Tax --}}
                         <label for="priceWithTax" class="col-md-4 col-form-label text-md-right">Price with Tax:</label>
                         <div class="col-md-6">
                             <span class="form-control border-0 text-right">
                                 @money($priceWithTax ?? 0, 'PHP')
                             </span>
                         </div>
-                    </div>
-                    {{-- Price with Tax --}}
-
-                    {{-- Discount Rate --}}
-                    <div class="form-group row">
-                        <label for="discountRate" class="col-md-4 col-form-label text-md-right">Discount Rate:</label>
+                        {{-- Price with Tax --}}
+                        
+                        {{-- Discount --}}
+                        <label for="discount" class="col-md-4 col-form-label text-md-right">
+                            Discount @if($isPercentage) Rate @endif:
+                        </label>
                         <div class="col-md-6">
                             <span class="form-control border-0 text-right">
-                                {{ $discountRate }}%
+                                @if($isPercentage)
+                                    {{ $discount }}%
+                                @else
+                                    @money($discount ?? 0, 'PHP')
+                                @endif
                             </span>
                         </div>
-                    </div>
-                    {{-- Discount Rate --}}
+                        {{-- Discount --}}
 
-                    {{-- Discounted Price --}}
-                    <div class="form-group row">
+                        {{-- Discounted Price --}}
                         <label for="discountedPrice" class="col-md-4 col-form-label text-md-right">Discounted Price:</label>
                         <div class="col-md-6">
                             <span class="form-control border-0 text-right">
                                 @money($discountedPrice ?? 0, 'PHP')
                             </span>
                         </div>
+                        {{-- Discounted Price --}}
                     </div>
-                    {{-- Discounted Price --}}
 
                     {{-- Selected Sizes --}}
                     <div class="offset-md-1 col-md-9">
@@ -144,9 +150,8 @@
                             <table class="table">
                                 <thead>
                                     <tr>
-                                        <th style="width: 30%">Size Name</th>
-                                        <th class="text-center">Total Qty</th>
-                                        <th class="text-right" style="width: 5%"></th>
+                                        <th row="50%">Size Name</th>
+                                        <th class="text-right">Total Quantity</th>
                                     </tr>
                                 </thead>
                                 <tbody>
@@ -159,7 +164,7 @@
                                                     </span>
                                                 </div>
                                             </td>
-                                            <td class="text-center align-middle">
+                                            <td class="text-right align-middle">
                                                 <a wire:click="decreaseSelectedSize({{ $selectedSize['id'] }})" class="btn btn-xs btn-light-success btn-icon mr-2" data-element="button" data-item="1">
                                                     <div wire:loading wire:target="decreaseSelectedSize({{ $selectedSize['id'] }})">
                                                         <i class="spinner-border spinner-border-sm"></i>
@@ -185,7 +190,6 @@
                                                     </div>
                                                 </a>
                                             </td>
-                                            <td></td>
                                         </tr>
                                     @endforeach
                                     
@@ -195,7 +199,7 @@
                                                 <span>Piece</span>
                                             </div>
                                         </td>
-                                        <td class="text-center align-middle">
+                                        <td class="text-right align-middle">
                                             <a wire:click="decreaseSelectedSize('piece')" class="btn btn-xs btn-light-success btn-icon mr-2" data-element="button" data-item="1">
                                                 <div wire:loading wire:target="decreaseSelectedSize('piece')">
                                                     <i class="spinner-border spinner-border-sm"></i>
@@ -221,7 +225,6 @@
                                                 </div>
                                             </a>
                                         </td>
-                                        <td></td>
                                     </tr>
                                 </tbody>
                             </table>
@@ -229,8 +232,8 @@
                     </div>
                     {{-- Selected Sizes --}}
                     
-                    {{-- Total Quantity --}}
                     <div class="form-group row">
+                        {{-- Total Quantity --}}
                         <label for="quantity" class="col-md-4 col-form-label text-md-right">Total Quantity:</label>
 
                         <div class="col-md-6">
@@ -238,11 +241,9 @@
                                 {{ $totalQuantity }}
                             </span>
                         </div>
-                    </div>
-                    {{-- Total Quantity --}}
-                    
-                    {{-- Allowed Total Quantity --}}
-                    <div class="form-group row">
+                        {{-- Total Quantity --}}
+
+                        {{-- Allowed Total Quantity --}}
                         <label for="quantity" class="col-md-4 col-form-label text-md-right">Allowed Total Quantity:</label>
 
                         <div class="col-md-6">
@@ -250,8 +251,8 @@
                                 {{ $allowedTotalQuantity }}
                             </span>
                         </div>
+                        {{-- Allowed Total Quantity --}}
                     </div>
-                    {{-- Allowed Total Quantity --}}
 
                     {{-- Error Message --}}
                     @if($errorMessage)

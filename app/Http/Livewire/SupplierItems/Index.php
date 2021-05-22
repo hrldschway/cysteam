@@ -3,6 +3,7 @@
 namespace App\Http\Livewire\SupplierItems;
 
 use App\Models\Supplier;
+use App\Models\SupplierItem;
 use Livewire\Component;
 use Livewire\WithPagination;
 
@@ -19,6 +20,18 @@ class Index extends Component
     public function updateSearch()
     {
         $this->resetPage();
+    }
+
+    public function confirmDelete($supplierItemId)
+    {
+        session()->flash('status', 'Supplier item was deleted!');
+
+        SupplierItem::find($supplierItemId)->delete();
+    }
+
+    public function confirm($supplierItemId)
+    {
+        $this->dispatchBrowserEvent('swal:confirm', ['supplierItemId' => $supplierItemId]);
     }
 
     public function mount($supplierId)

@@ -13,28 +13,54 @@ class CartItem extends Model
 {
     use HasFactory;
 
-    /**
-     * Attributes to be set by default when creating an instance of the model.
-     *
-     * @var array $attributes
-     */
     protected $attributes = [
         'state' => CartItemState::COMPLETED
     ];
 
     protected $appends = [
+        'price_with_tax',
+        'unit_price_with_discount',
+        'unit_discount',
+        'discount_rate',
+        'gross_amount',
         'total_size_quantity',
         'quantity_by_piece',
     ];
 
-    /**
-     * Cast the specified attributes to their other data types.
-     *
-     * @var array $enumCasts
-     */
     protected $enumCasts = [
         'state' => CartItemState::class
     ];
+
+    public function getPriceWithTaxAttribute()
+    {
+        return round($this->price * 1.12, 2);
+    }
+
+    public function getGrossAmountAttribute()
+    {
+        return (env('VATABLE') == 1 
+            ? $this->price_with_tax : $this->price) 
+            * $this->quantity;
+    }
+    
+    public function getDiscountRateAttribute()
+    {
+        return round(($this->discount 
+            / $this->gross_amount)
+            * 100, 2);
+    }
+
+    public function getUnitDiscountAttribute()
+    {
+        return round($this->discount / $this->quantity, 2);
+    }
+
+    public function getUnitPriceWithDiscountAttribute()
+    {
+        return ((env('VATABLE') == 1 
+            ? $this->price_with_tax : $this->price)
+            - $this->unit_discount);
+    }
 
     public function getTotalSizeQuantityAttribute()
     {
@@ -51,61 +77,21 @@ class CartItem extends Model
         return AttributeAccessor::format_quantity($value);
     }
 
-    public function getDiscountAttribute($value)
-    {
-        if($this->cart->customer && $this->cart->customer->pricing && env('DISTRIBUTOR_POS')) {
-            $pricingItem = $this->cart->customer->pricing->pricingItems()->where('item_id', $this->item_id)->first();
-            $value = 0;
-            if($pricingItem) {
-                $discountRate = $pricingItem->discount_rate;
-                $value = ($this->item->price * $discountRate) / 100;
-            } elseif($this->cart->customer->pricing->discount_rate) {
-                $discountRate = $this->cart->customer->pricing->discount_rate;
-                $value = ($this->item->price * $discountRate) / 100;
-            }
-            $value = $this->quantity * $value;
-        }
-
-        return $value;
-    }
-
-    /**
-     * Get the item that owns the cart item.
-     *
-     * @return void
-     */
     public function item()
     {
         return $this->belongsTo(Item::class);
     }
 
-    /**
-     * Get the user that owns the cart item.
-     *
-     * @return void
-     */
     public function user()
     {
         return $this->belongsTo(User::class);
     }
 
-    /**
-     * Get the cart that owns the cart item.
-     *
-     * @return void
-     */
     public function cart()
     {
         return $this->belongsTo(Cart::class);
     }
 
-    /**
-     * Local scope for searching cart items.
-     *
-     * @param  $query
-     * @param  string $searchQuery
-     * @return void
-     */
     public function scopeCartItems($query, $searchQuery = '')
     {
         return $query->whereHas('item', function($query) use($searchQuery) {
@@ -115,33 +101,18 @@ class CartItem extends Model
                     });
     }
 
-    /**
-     * Get the related inventories of cart item.
-     *
-     * @return void
-     */
     public function inventories()
     {
-        return $this->belongsToMany(Inventory::class)->withPivot('inventory_id', 'quantity')->withTimestamps();
+        return $this->belongsToMany(Inventory::class)
+            ->withPivot('inventory_id', 'quantity')
+            ->withTimestamps();
     }
 
-    /**
-     * Get all of the purchase request's comments.
-     *
-     * @return void
-     */
     public function comments()
     {
         return $this->morphMany(Comment::class, 'commentable');
     }
 
-     /**
-     * Local scope for filtering customer by date.
-     *
-     * @param object $query
-     * @param string $filter
-     * @return void
-     */
     public function scopeFilterByDate($query, $filter = null)
     {
         switch($filter) {

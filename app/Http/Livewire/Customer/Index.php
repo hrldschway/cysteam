@@ -27,10 +27,21 @@ class Index extends Component
 
     public $municipality = 'All';
 
-
     public function updatingSearch(): void
     {
         $this->resetPage();
+    }
+
+    public function confirmDelete($customerId)
+    {
+        session()->flash('status', 'Customer was deleted!');
+
+        Customer::find($customerId)->delete();
+    }
+
+    public function confirm($customerId)
+    {
+        $this->dispatchBrowserEvent('swal:confirm', ['customerId' => $customerId]);
     }
 
     public function render()

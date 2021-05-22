@@ -2,19 +2,14 @@
 
 @section('title', 'Sales By Item')
 
+@section('breadcrumb-items')
+<li class="breadcrumb-item">
+    <a class="">Summary Report</a>
+</li>
+@endsection
+@section('showDateFilter', true)
+
 @section('content')
-<div class="subheader py-2 py-lg-6  subheader-solid " id="kt_subheader">
-    <div class=" container-fluid  d-flex align-items-center justify-content-between flex-wrap flex-sm-nowrap">
-        <!--begin::Info-->
-        <div class="d-flex align-items-center flex-wrap mr-2">
-
-        </div>
-        <!--end::Info-->
-
-        <x-date-filter :filter="$filter"/>
-
-    </div>
-</div>
 <div class="row">
     {{-- Receipts --}}
     <div class="col-xl-6">
@@ -35,7 +30,7 @@
         <div class="card card-custom bgi-no-repeat gutter-b"
             style="background-position: right top; background-size: 30% auto; background-image: url({{ asset('metronic/media/svg/shapes/abstract-1.svg')  }})">
             <div class="card-body">
-                <span class="font-weight-bold text-muted  font-size-h4">Total Sales of Items </span>
+                <span class="font-weight-bold text-muted  font-size-h4">Total Sales by Items </span>
                 <span class="card-title font-weight-bolder text-dark-75 font-size-h2 mb-0 mt-0 d-block">
                     @money($totalGrossProfitItems ?? 0, 'PHP')
                 </span>
@@ -90,7 +85,7 @@
         <div class="card card-custom gutter-b">
             <div class="card-body">
                 <div class="font-weight-bold text-muted  font-size-h4 d-flex justify-content-between mb-4 border-bottom">
-                    <span>Sales of Principals</span>
+                    <span>Total Sales by Principals</span>
                     <span>@money($suppliersTotalSales ?? 0 , 'PHP')</span>
                 </div>
                 <table class="table table-hover table-responsive-md border-bottom-0 table-separate table-head-custom table-checkable dataTable no-footer dtr-inline">
@@ -127,7 +122,7 @@
         <div class="card card-custom gutter-b">
             <div class="card-body">
                 <div class="font-weight-bold text-muted  font-size-h4 d-flex justify-content-between mb-4 border-bottom">
-                    <span>Total Sales of Channels</span>
+                    <span>Total Sales by Channels</span>
                     <span>@money($channelsTotalSales ?? 0 , 'PHP')</span>
                 </div>
                 <table class="table table-hover table-responsive-md border-bottom-0 table-separate table-head-custom table-checkable dataTable no-footer dtr-inline">
@@ -163,7 +158,7 @@
         <div class="card card-custom gutter-b">
             <div class="card-body">
                 <div class="font-weight-bold text-muted  font-size-h4 d-flex justify-content-between mb-4 border-bottom">
-                    <span>Total Sales of Areas</span>
+                    <span>Total Sales by Areas</span>
                     <span>@money($areasTotalSales ?? 0 , 'PHP')</span>
                 </div>
                 <table class="table table-hover table-responsive-md border-bottom-0 table-separate table-head-custom table-checkable dataTable no-footer dtr-inline">
