@@ -90,288 +90,37 @@
             <!--begin::Body-->
             <div class="card-body p-0">
                 @if ($purchaseOrder->purchaseOrderItems->isNotEmpty())
-                <!--begin::Shopping Cart-->
-                <div class="table-responsive">
-                    <table class="table">
-                        <!--begin::Cart Header-->
-                        <thead>
-                            <tr>
-                                <th class="text-center" style="width: 20%">Item</th>
-                                <th class="text-center">Ordered Quantity</th>
-                                <th class="text-center">Unit Of Measurement</th>
-                                <th class="text-center">Received Quantity</th>
-                                <th class="text-center">Balance</th>
-                                <th class="text-center">Cost Per Unit</th>
-                                <th class="text-center">Total Cost</th>
-                                <th class="text-center"></th>
-                            </tr>
-                        </thead>
-                        <!--end::Cart Header-->
-                        <tbody>
-                            @foreach($purchaseOrderItems as $purchaseOrderItem)
-                            <tr wire:key="{{ $purchaseOrder->id }}" class="item-wrapper">
-                                {{-- Item --}}
-                                <td class="align-middle">
-                                    <div class="d-flex align-items-center">
-                                        @if ($purchaseOrderItem->item->thumbnails()->isNotEmpty())
-                                            <img src="{{ Storage::url($purchaseOrderItem->item->thumbnails()->first()->id . '/conversions/thumbnail/' . $purchaseOrderItem->item->thumbnails()->first()->file_name) }}"
-                                                class="img-thumbnail text-center" style="height: 60px"
-                                                alt="{{ $purchaseOrderItem->item->name }} image.">
-                                        @else
-                                            <div class="symbol symbol-60 symbol-light-success">
-                                                <div class="symbol-label font-size-h5">
-                                                    {{ strToUpper(substr($purchaseOrderItem->item->name, 0, 3)) }}
-                                                </div>
-                                            </div>
-                                        @endif
-                                        <div class="ml-3">
-                                            <span class="text-dark-75 line-height-sm d-block pb-1">
-                                                <a href="{{ route('items.show', $purchaseOrderItem->item->id) }}">
-                                                    {{ $purchaseOrderItem->item->name }}
-                                                </a>
-                                            </span>
-                                            @if($purchaseOrderItem->item->brand && $purchaseOrderItem->item->brand->name)
-                                                <span class="label label-sm label-light-gray label-inline text-truncate">
-                                                    {{ $purchaseOrderItem->item->brand->name }}
-                                                </span>
-                                            @endif
-                                        </div>
-                                    </div>
-                                </td>
-                                {{-- Item --}}
-
-                                {{-- Ordered Quantity --}}
-                                <td class="align-middle">
-                                    <div class="text-center">
-                                        @foreach($purchaseOrderItem->sizes as $size)
-                                            <span class="text-dark-75 line-height-sm d-block pt-3 pb-3">
-                                                <span class="form-control border-0 flex-fill">
-                                                    {{ $size->pivot->total }}
-                                                </span>
-                                            </span>
-                                        @endforeach
-                                        
-                                        @if($purchaseOrderItem->piece_quantity)
-                                            <span class="text-dark-75 line-height-sm d-block pt-3 pb-3">
-                                                <span class="form-control border-0 flex-fill">
-                                                    {{ $purchaseOrderItem->piece_quantity }}
-                                                </span>
-                                            </span>
-                                        @endif
-                                    </div>
-                                </td>
-                                {{-- Ordered Quantity --}}
-
-                                {{-- Unit Of Measurement --}}
-                                <td class="align-middle">
-                                    <div class="text-center">
-                                        @foreach($purchaseOrderItem->sizes as $size)
-                                            <span class="text-dark-75 line-height-sm d-block pt-3 pb-3">
-                                                <span class="form-control border-0 flex-fill">
-                                                    {{ $size->unit_of_measurement }}
-                                                </span>
-                                            </span>
-                                        @endforeach
-
-                                        @if($purchaseOrderItem->piece_quantity > 0)
-                                            <span class="text-dark-75 line-height-sm d-block pt-3 pb-3">
-                                                <span class="form-control border-0 flex-fill">
-                                                    PC
-                                                </span>
-                                            </span>
-                                        @endif
-                                    </div>
-                                </td>
-                                {{-- Unit Of Measurement --}}
-
-                                {{-- Received Quantity --}}
-                                <td class="align-middle"  id="scroll">
-                                    @if ($purchaseOrderItem->receiptEntry->is_saved != 1)
-                                        @foreach($purchaseOrderItem->receiptEntry->sizes as $size)
-                                            <span class="text-dark-75 line-height-sm d-block pt-3 pb-3">
-                                                @livewire('purchase-orders.receipt-entry-data',
-                                                ['receiptEntryId' => $purchaseOrderItem->receiptEntry->id,
-                                                'columnName' => 'size',
-                                                'sizeId' => $size->id,
-                                                'value' => $size->pivot->total,
-                                                'page' => request()->page],
-                                                key(time() . $purchaseOrderItem->receiptEntry->id . '-received_quantity'))
-                                            </span>
-                                        @endforeach
-
-                                        @if($purchaseOrderItem->piece_quantity)
-                                            <span class="text-dark-75 line-height-sm d-block pt-3 pb-3">
-                                                @livewire('purchase-orders.receipt-entry-data', 
-                                                    [
-                                                        'receiptEntryId' => $purchaseOrderItem->receiptEntry->id,
-                                                        'columnName' => 'size',
-                                                        'value' => ($purchaseOrderItem->receiptEntry->piece_quantity),
-                                                        'page' => request()->page 
-                                                    ],
-                                                    key(time() . $purchaseOrderItem->receiptEntry->id . '-received_quantity')
-                                                )
-                                            </span>
-                                        @endif
-                                    @else
-                                        <div class="text-center">
-                                            @foreach($purchaseOrderItem->sizes as $size)
-                                                <span class="text-dark-75 line-height-sm d-block pt-3 pb-3">
-                                                    <span class="form-control border-0 flex-fill">
-                                                        {{ object_get($size->pivot, 'total', 0) }}
-                                                    </span>
-                                                </span>
-                                            @endforeach
-
-                                            @if($purchaseOrderItem->piece_quantity)
-                                                <span class="text-dark-75 line-height-sm d-block pt-3 pb-3">
-                                                    <span class="form-control border-0 flex-fill">
-                                                        {{ $purchaseOrderItem->receiptEntry->piece_quantity }}
-                                                    </span>
-                                                </span>
-                                            @endif
-                                        </div>
-                                    @endif
-                                </td>
-                                {{-- Received Quantity --}}
-
-                                {{-- Balance --}}
-                                <td class="align-middle">
-                                    <div class="text-center">
-                                        @foreach($purchaseOrderItem->sizes as $size)
-                                            <span class="text-dark-75 line-height-sm d-block pt-3 pb-3">
-                                                <span class="form-control border-0 flex-fill">
-                                                    {{ 
-                                                        (object_get($purchaseOrderItem->sizes()->where('sizes.id', 
-                                                            $size->id)->first()->pivot, 'total', 1) - 
-                                                            object_get($purchaseOrderItem->receiptEntry->sizes()
-                                                            ->where('sizes.id', $size->id)->first()->pivot, 'total', 0))
-                                                    }}
-                                                </span>
-                                            </span>
-                                        @endforeach
-                                        @if($purchaseOrderItem->piece_quantity > 0)
-                                            <span class="text-dark-75 line-height-sm d-block pt-3 pb-3">
-                                                <span class="form-control border-0 flex-fill">
-                                                    {{ ($purchaseOrderItem->piece_quantity 
-                                                        - $purchaseOrderItem->receiptEntry->piece_quantity) }}
-                                                </span>
-                                            </span>
-                                        @endif
-                                    </div>
-                                </td>
-                                {{-- Balance --}}
-
-                                {{-- Cost Per Unit --}}
-                                <td class="align-middle">
-                                    @if ($purchaseOrderItem->receiptEntry->is_saved != 1)
-                                        @foreach($purchaseOrderItem->sizes as $size)
-                                            <span class="text-dark-75 line-height-sm d-block pt-3 pb-3">
-                                                @livewire('purchase-orders.receipt-entry-data',
-                                                ['receiptEntryId' => $purchaseOrderItem->receiptEntry->id,
-                                                'columnName' => 'cost_per_unit',
-                                                'sizeId' => $size->id,
-                                                'value' => ($purchaseOrderItem->receiptEntry->cost_per_unit *
-                                                object_get($purchaseOrderItem->sizes()->where('sizes.id',
-                                                $size->id)->first(), 'quantity', 1)),
-                                                'page' => request()->page],
-                                                key(time() . $purchaseOrderItem->receiptEntry->id . '-balance'))
-                                            </span>
-                                        @endforeach
-
-                                        @if($purchaseOrderItem->piece_quantity)
-                                            <span class="text-dark-75 line-height-sm d-block pt-3 pb-3">
-                                                @livewire('purchase-orders.receipt-entry-data',
-                                                ['receiptEntryId' => $purchaseOrderItem->receiptEntry->id,
-                                                'columnName' => 'cost_per_unit',
-                                                'value' => $purchaseOrderItem->receiptEntry->cost_per_unit,
-                                                'page' => request()->page],
-                                                key(time() . $purchaseOrderItem->receiptEntry->id . '-balance'))
-                                            </span>
-                                        @endif
-                                    @else
-                                        <div class="text-center">
-                                            @foreach($purchaseOrderItem->sizes as $size)
-                                                <span class="text-dark-75 line-height-sm d-block pt-3 pb-3">
-                                                    <span class="form-control border-0 flex-fill">
-                                                        @money(($purchaseOrderItem->receiptEntry->cost_per_unit *
-                                                        object_get($purchaseOrderItem->sizes()->where('sizes.id',
-                                                        $size->id)->first(), 'quantity', 1)) ?? 0, 'PHP')
-                                                    </span>
-                                                </span>
-                                            @endforeach
-                                            
-                                            @if($purchaseOrderItem->piece_quantity > 0)
-                                                <span class="text-dark-75 line-height-sm d-block pt-3 pb-3">
-                                                    <span class="form-control border-0 flex-fill">
-                                                        @money($purchaseOrderItem->receiptEntry->cost_per_unit ?? 0, 'PHP')
-                                                    </span>
-                                                </span>
-                                            @endif
-                                        </div>
-                                    @endif
-                                </td>
-                                {{-- Cost Per Unit --}}
-
-                                {{-- Total Cost --}}
-                                <td class="align-middle">
-                                    @foreach($purchaseOrderItem->receiptEntry->sizes as $size)
-                                        <span class="text-dark-75 line-height-sm d-block pt-3 pb-3">
-                                            <span class="form-control border-0 flex-fill">
-                                                @money(($purchaseOrderItem->receiptEntry->cost_per_unit *
-                                                ($size->quantity * $size->pivot->total)) ?? 0, 'PHP')
-                                            </span>
-                                        </span>
-                                    @endforeach
-
-                                    @if($purchaseOrderItem->piece_quantity)
-                                        <span class="text-dark-75 line-height-sm d-block pt-3 pb-3">
-                                            <span class="form-control border-0 flex-fill">
-                                                @money($purchaseOrderItem->receiptEntry->cost_per_unit
-                                                * $purchaseOrderItem->receiptEntry->piece_quantity ?? 0, 'PHP')
-                                            </span>
-                                        </span>
-                                    @endif
-                                </td>
-                                {{-- Total Cost --}}
-
-                                {{-- Actions --}}
-                                <td class="align-middle">
-                                    @if($purchaseOrderItem->receiptEntry->received_quantity)
-                                        <div class="d-inline-flex align-items-center">
-                                            @if($purchaseOrderItem->receiptEntry->is_saved != 1)
-                                                <button wire:click="confirm('{{ $purchaseOrderItem->receiptEntry->id }}', '{{ request()->page }}')"
-                                                    type="submit" value="Save" class="flex-fill">
-                                                    <i class="fas fa-lock-open"></i>
-                                                </button>
-                                            @endif
-
-                                            @if($purchaseOrder->is_finalized)
-                                                <i class="fas fa-lock mr-3"></i>
-                                                @if($purchaseOrderItem->receiptEntry->received_quantity !=
-                                                    $purchaseOrderItem->inventories->sum('quantity'))
-                                                    <a href="{{ route('receiptEntries.inventory', 
-                                                        $purchaseOrderItem->receiptEntry->id) }}">
-                                                        <button class="btn btn-success font-weight-bolder text-nowrap">
-                                                            To Inventory
-                                                        </button>
-                                                    </a>
-                                                @endif
-                                            @endif
-                                        </div>
-                                    @endif
-                                </td>
-                                {{-- Actions --}}
-                            </tr>
-                            @endforeach
-                        </tbody>
-                    </table>
-                </div>
-                <!--end::Shopping Cart-->
+                    <!--begin::Shopping Cart-->
+                    <div class="table-responsive">
+                        <table class="table">
+                            <!--begin::Cart Header-->
+                            <thead>
+                                <tr>
+                                    <th class="text-center" style="width: 20%">Item</th>
+                                    <th class="text-center">Ordered Quantity</th>
+                                    <th class="text-center">Unit Of Measurement</th>
+                                    <th class="text-center">Received Quantity</th>
+                                    <th class="text-center">Balance</th>
+                                    <th class="text-center">Cost Per Unit</th>
+                                    <th class="text-center">Total Cost</th>
+                                    <th class="text-center"></th>
+                                </tr>
+                            </thead>
+                            <!--end::Cart Header-->
+                            <tbody>
+                                @foreach($receiptEntries as $receiptEntry)           
+                                    @livewire('receipt-entries.single-receipt-entry', 
+                                        ['receiptEntry' => $receiptEntry->id], key($receiptEntry->id))
+                                @endforeach
+                            </tbody>
+                        </table>
+                    </div>
+                    <!--end::Shopping Cart-->
 
                     @if(method_exists($purchaseOrderItems, 'links'))
-                    <div class="d-flex justify-content-center">
-                        {{ $purchaseOrderItems->links() }}
-                    </div>
+                        <div class="d-flex justify-content-center">
+                            {{ $purchaseOrderItems->links() }}
+                        </div>
                     @endif
                 @endif
             </div>
