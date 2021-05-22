@@ -90,9 +90,15 @@
                                             </div>
                                         </td>
                                         <td class="text-right">
-                                            <button wire:click="confirmDeleteExpense({{ $expense->id }})" class="btn btn-sm btn-clean btn-icon" type="submit">
-                                                <i class="la la-trash"></i>
-                                            </button>
+                                            <div class="d-inline-flex">
+                                                <a href="{{ route('expenses.edit', [$expense->id, 'truckingId' => $trucking->id]) }}"
+                                                    class="btn btn-sm btn-clean btn-icon">
+                                                    <i class="la la-edit"></i>
+                                                </a>
+                                                <button wire:click="confirmDeleteExpense({{ $expense->id }})" class="btn btn-sm btn-clean btn-icon" type="submit">
+                                                    <i class="la la-trash"></i>
+                                                </button>
+                                            </div>
                                         </td>
                                     </tr>
                                 @endforeach
