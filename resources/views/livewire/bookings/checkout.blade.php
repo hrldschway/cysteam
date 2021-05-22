@@ -277,10 +277,12 @@
                                         <div class="form-group row">
                                             <div class="col-4"></div>
                                             <div class="col-7 flex align-items-center">
-                                                <input class="h-7 w-7" type="checkbox">
+                                                <input class="h-7 w-7" type="checkbox" wire:model="selectedWallet">
                                                 <div class="flex-column justify-content-center ml-3">
                                                    <div class="font-weight-bolder">Use Wallet</div>
-                                                   <div class="font-weight-bold text-muted">₱ 1,000.00</div>
+                                                   <div class="font-weight-bold text-muted">
+                                                       @money($booking->customer->wallet->balance - $this->useWalletAmount ?? 0, 'PHP')
+                                                    </div>
                                                 </div>
                                             </div>
                                         </div>
