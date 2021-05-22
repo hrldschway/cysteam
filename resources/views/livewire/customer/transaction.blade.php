@@ -56,8 +56,8 @@
                                             <i class="la la-eye"></i>
                                         </a>
                                     </td>
-                                    @if ($cart->payment_type == 'Credit')
-                                        <td>
+                                    <td>
+                                        @if ($cart->payment_type == 'Credit')
                                             @if ($cart->adjustment)
                                                 <a href="{{ route('adjustments.show', [$cart->adjustment->id]) }}" class="btn btn-sm btn-primary" title="View Cart Adjustment">
                                                     Adjustment
@@ -67,8 +67,8 @@
                                                     Adjustment
                                                 </a>
                                             @endif
-                                        </td>
-                                    @endif
+                                        @endif
+                                    </td>
                                 </tr>
                                 @endforeach
                             </tbody>
