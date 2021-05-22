@@ -14,10 +14,12 @@ use App\Models\Collection;
 use App\Traits\GeneralInventorable;
 use Illuminate\Support\Facades\DB;
 use Carbon\Carbon;
+use App\Traits\WalletTrait;
+use App\Enums\WalletTransactionType;
 
 trait Cartable
 {
-    use GeneralInventorable;
+    use GeneralInventorable, WalletTrait;
     
     protected function generateReferenceNumber(Booking $booking)
     {
@@ -29,7 +31,7 @@ trait Cartable
         return date('Y-m-d') . '-' . $cartId;
     }
 
-    public function convertBookingToCart(Booking $booking, $transactionType = CartPaymentType::CASH, $cash = 0, $bank = null, $cheque = null)
+    public function convertBookingToCart(Booking $booking, $transactionType = CartPaymentType::CASH, $cash = 0, $bank = null, $cheque = null, $selectedWallet = false, $useWalletAmount = 0)
     {
         if($transactionType == CartPaymentType::CASH && $cash < $booking->sales_discount_price) {
             return 'Insufficient cash.';
@@ -98,6 +100,11 @@ trait Cartable
 
         $booking->is_done = true;
         $booking->save();
+
+        if ($selectedWallet) {
+            // There is no amount field but Wallet is expecting it in transaction so we will append amount field to pass
+            $this->transaction($cart, $cart->customer, WalletTransactionType::LESS(), $useWalletAmount);
+        }
 
         return $cart;
     }
