@@ -17,7 +17,7 @@ class CreateWalletsTable extends Migration
             $table->bigIncrements('id');
             $table->unsignedBigInteger('partner_id');
             $table->string('partner_type');
-            $table->decimal('balance', 16, 2);
+            $table->decimal('balance', 16, 2)->default(0);
             $table->timestamps();
         });
     }
