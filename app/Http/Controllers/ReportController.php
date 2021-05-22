@@ -586,7 +586,7 @@ class ReportController extends Controller
                     ->where(function ($query) use ($request) {
                         $query->where('name', 'LIKE', '%' . $request->searchQuery . '%')
                             ->orWhere('id', 'LIKE', '%' . $request->searchQuery . '%');
-                    })->paginate();
+                    })->latest()->paginate();
 
         $truckings->appends(['searchQuery' => $request->searchQuery]);
         return view('reports.trucking_sales', compact('truckings'));
