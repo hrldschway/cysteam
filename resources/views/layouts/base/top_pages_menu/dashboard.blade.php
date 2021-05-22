@@ -30,6 +30,9 @@
                                 <li class="menu-item " aria-haspopup="true"><a href="{{ route('reports.salesByCustomerCategory') }}" class="menu-link "><i
                                             class="menu-bullet menu-bullet-line"><span></span></i><span
                                             class="menu-text">Sales by Customer Category</span></a></li>
+                                <li class="menu-item " aria-haspopup="true"><a href="{{ route('reports.truckingSales') }}" class="menu-link "><i
+                                            class="menu-bullet menu-bullet-line"><span></span></i><span
+                                            class="menu-text">Trucking Sales</span></a></li>
                                  <li class="menu-item " aria-haspopup="true"><a href="{{ route('reports.discounts') }}" class="menu-link "><i
                                             class="menu-bullet menu-bullet-line"><span></span></i><span
                                             class="menu-text">Discounts</span></a></li> 
