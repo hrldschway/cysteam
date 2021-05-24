@@ -316,10 +316,8 @@ Route::group(['middleware' => ['auth']], function () {
      */
     Route::name('collections.')->group(function () {
         Route::get('collections', [CollectionController::class, 'index'])->middleware('can:viewAny,' . Customer::class)->name('index');
-        Route::get('collections/{collection}/transactions', [CollectionController::class, 'transactions'])->middleware('can:viewAny,' . Customer::class)->name('transactions');
+        Route::get('collections/customers/{customer}/transactions', [CollectionController::class, 'transactions'])->middleware('can:viewAny,' . Customer::class)->name('transactions');
         Route::get('collections/{collection}/collection-transactions/{collectionTransaction}/histories', [CollectionController::class, 'histories'])->middleware('can:viewAny,' . Customer::class)->name('histories');
-        Route::get('collections/dues', [CollectionController::class, 'dues'])->name('dues');
-        Route::get('collections/dues/overdue', [CollectionController::class, 'overdue'])->name('overdue');
         Route::get('collections/{collection}/collection-transactions/{collectionTransaction}/payments', [CollectionTransactionController::class, 'payments'])->name('payments');
     });
 
@@ -701,15 +699,14 @@ Route::group(['middleware' => ['auth']], function () {
         Route::get('cart/{cart}/cartItem/{cartItem}/adjustment', [CartController::class, 'adjustment'])->name('adjustment');
         Route::get('cart/{cart}/salesInvoiceNumber/add', [CartController::class, 'addSalesInvoice'])->name('addSalesInvoice');
         Route::get('cart/{cart}/driver/add', [CartController::class, 'addDriver'])->name('addDriver');
-        Route::get('cart/{cart}/due-date/set', [CartController::class, 'setDueDate'])->name('setDueDate');
+        Route::get('cart/{cart}/collection-transactions/{collectionTransaction}/set-due-date', [CartController::class, 'setDueDate'])->name('setDueDate');
+        Route::put('cart/{cart}/collection-transactions/{collectionTransaction}/set-due-date', [CartController::class, 'storeDueDate'])->name('storeDueDate');
         Route::post('cart/{cart}/cartItem/{cartItem}/adjustment', [CartController::class, 'adjustItem'])->name('adjustment');
         Route::get('cart/{cart}/deliveryReceiptNumber/add', [CartController::class, 'addDeliveryReceiptNumber'])->name('addDeliveryReceiptNumber');
         Route::get('cart/{cart}/salesman/attach', [CartController::class, 'attachSalesman'])->name('attachSalesman');
         Route::get('cart/{cart}/receipt-date/set', [CartController::class, 'setReceiptDate'])->name('setReceiptDate');
         Route::get('cart/{cart}/purchaseOrderNumber/add', [CartController::class, 'addPurchaseOrderNumber'])->name('addPurchaseOrderNumber');
         Route::get('cart/{cart}/remarks/add', [CartController::class, 'addRemarks'])->name('addRemarks');
-
-        Route::put('cart/{cart}/due-date/set', [CartController::class, 'storeDueDate'])->name('storeDueDate');
         Route::put('cart/{cart}/salesInvoiceNumber', [CartController::class, 'storeSalesInvoice'])->name('storeSalesInvoice');
         Route::put('cart/{cart}/driver', [CartController::class, 'storeDriver'])->name('storeDriver');
         Route::put('cart/{cart}/deliveryReceiptNumber', [CartController::class, 'storeDeliveryReceiptNumber'])->name('storeDeliveryReceiptNumber');
@@ -717,7 +714,6 @@ Route::group(['middleware' => ['auth']], function () {
         Route::put('cart/{cart}/receipt-date/set', [CartController::class, 'storeReceiptDate'])->name('storeReceiptDate');
         Route::put('cart/{cart}/purchaseOrderNumber', [CartController::class, 'storePurchaseOrderNumber'])->name('storePurchaseOrderNumber');
         Route::put('cart/{cart}/remarks', [CartController::class, 'storeRemarks'])->name('storeRemarks');
-
         Route::delete('cart/{cart}', [CartController::class, 'removeDraftCart'])->name('removeDraftCart');
 
         // Ajax
@@ -872,8 +868,6 @@ Route::group(['middleware' => ['auth']], function () {
     });
 
     Route::name('payments.')->group(function () {
-        // Route::get('payments', [PaymentController::class, 'index'])->middleware('can:viewAny,' . Customer::class)->name('index');
-        // Route::get('payments/details', [PaymentController::class, 'details'])->middleware('can:viewAny,' . Customer::class)->name('details');
         Route::get('payments/collections/{collection}/collection-transactions/{collectionTransaction}/create', [PaymentController::class, 'create'])->name('create');
         Route::get('collections/customers/{customer}/payments/{payment}/receipt', [PaymentController::class, 'receipt'])->name('receipt');
         Route::get('payments/customers/{customer}/transaction', [PaymentController::class, 'transaction'])->name('transaction');
