@@ -127,8 +127,6 @@ class Checkout extends Component
         $cart = $this->convertBookingToCart($booking, $this->transactionType, $this->cash, $this->bank, $this->cheque, $this->selectedWallet, $this->useWalletAmount);
 
         $this->assignCartItemInventories($cart);
-        
-        $this->addToCollection($cart);
 
         session()->flash('message', 'The booking was successfully booked.');
 

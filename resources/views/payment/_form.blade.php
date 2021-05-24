@@ -1,30 +1,4 @@
-{{-- Use Wallet --}}
-<div class="form-group row">
-    <div class="col-4"></div>
-    <div class="col-7 flex align-items-center">
-        <input class="h-7 w-7" type="checkbox">
-        <div class="flex-column justify-content-center ml-3">
-           <div class="font-weight-bolder">Use Wallet</div>
-           <div class="font-weight-bold text-muted">₱ 1,000.00</div>
-        </div>
-    </div>
-</div>
-{{-- Use Wallet --}}
-
-{{-- Amount --}}
-<div class="form-group row">
-    <label for="amount" class="col-md-4 col-form-label text-md-right">Amount:</label>
-    <div class="col-md-6">
-        <input type="text" id="amount" class="form-control @error('amount') is-invalid @enderror" name="amount" value="{{ old('amount') }}" placeholder="Amount" autofocus>
-
-        @error('amount')
-            <span class="invalid-feedback" role="alert">
-                <strong>{{ $message }}</strong>
-            </span>
-         @enderror
-    </div>
-</div>
-{{-- Amount --}}
+@livewire('payment.collection-payment-form', ['collectionId' => $collection->id])
 
 {{-- Amount to words --}}
 <div class="form-group row">

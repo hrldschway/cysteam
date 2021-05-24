@@ -6,11 +6,11 @@
     <li class="breadcrumb-item">
         <a href="{{ route('collections.index') }}" class="text-primary">Collections</a>
     </li>
-    <li class="breadcrumb-item">
+    {{-- <li class="breadcrumb-item">
         <a href="{{ route('collections.payments', $collection->id) }}" class="text-primary">
             Payments
         </a>
-    </li>
+    </li> --}}
     <li class="breadcrumb-item">
         <a class="text-muted">Create Payment</a>
     </li>
@@ -21,7 +21,7 @@
     <div class="col-md-8">
         <div class="card">
             <div class="card-header">
-                <h3>Collect</h3>
+                <h3>Make Payment</h3>
             </div>
             
             <div class="card-body">
@@ -42,19 +42,7 @@
                 <div class="form-group row">
                     <label for="balance" class="col-md-4 col-form-label text-md-right">Outstanding Balance:</label>
                     <span class="col-md-6 col-form-label">
-                        @php
-                            switch($collection->collect_type)
-                            {
-                                case "App\Models\Cart":
-                                    $debt = $collection->collect->total_sales - $collection->payments->sum('amount');
-                                    echo money($debt, 'PHP');
-                                    break;
-                                case "App\Models\Debt":
-                                    $debt = $collection->collect->amount_due - $collection->payments->sum('amount');
-                                    echo money($debt, 'PHP');
-                                    break;
-                            }
-                        @endphp
+                        @money($collection->balance ?? 0, 'PHP')
                     </span>
                 </div>
                 {{-- Outstanding Balance --}}

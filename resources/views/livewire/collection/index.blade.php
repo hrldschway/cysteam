@@ -23,75 +23,67 @@
             <div class="dataTables_wrapper dt-bootstrap4 no-footer">
                 <div class="row">
                     <div class="col-md-12">
-                        @if ($customers->isNotEmpty())
-                            <!--begin: Datatable-->
-                            <table class="table table-responsive-md table-separate table-head-custom table-checkable dataTable no-footer dtr-inline">
-                                <thead>
-                                    <tr>
-                                        <th>Customer</th>
-                                        <th>Outstanding Balance</th>
-                                        <th>Last Payment</th>
-                                        <th>Last Payment At</th>
-                                        <th>Credit Limit</th>
-                                        <th></th>
-                                    </tr>
-                                </thead>
+                        <table class="table table-responsive-md table-separate table-head-custom table-checkable dataTable no-footer dtr-inline">
+                            <thead>
+                                <tr>
+                                    <th>Customer</th>
+                                    <th>Outstanding Balance</th>
+                                    <th>Last Payment</th>
+                                    <th>Last Payment At</th>
+                                    <th>Credit Limit</th>
+                                    <th></th>
+                                </tr>
+                            </thead>
 
-                                <tbody>
-                                    @foreach($customers as $customer)
+                            <tbody>
+                                @foreach($collections as $collection)
                                     <tr>
                                         <td>
                                             <div class="d-flex flex-column">
-                                            <a href="{{ route('customers.show', $customer->id) }}">
-                                                @if (!$customer->company)
-                                                    {{ $customer->personnel_name }}
+                                                <a href="{{ route('customers.show', $collection->customer->id) }}">
+                                                    @if (!$collection->customer->company)
+                                                        {{ $collection->customer->personnel_name }}
+                                                    @else
+                                                        {{ $collection->customer->company }}
+                                                    @endif
+                                                </a>
+                                                @if(env('DISTRIBUTOR_POS'))
+                                                    <span class="text-muted">{{ $collection->customer->extension_name}}</span>
                                                 @else
-                                                    {{ $customer->company }}
+                                                    <span class="text-muted">{{ $collection->customer->personnel_name}}</span>
                                                 @endif
-                                            </a>
-                                            {{-- <span class="text-muted">{{ $customer->extension_name}}</span> --}}
-                                            @if(env('DISTRIBUTOR_POS'))
-                                                <span class="text-muted">{{ $customer->extension_name}}</span>
-                                            @else
-                                                <span class="text-muted">{{ $customer->personnel_name}}</span>
-                                            @endif
                                             </div>
                                         </td>
                                         <td>
-                                            @if ($customer->outstanding_balance > 0)
-                                                @money($customer->outstanding_balance, 'PHP')
-                                            @else
-                                                Paid
-                                            @endif
+                                            @money($collection->balance ?? 0, 'PHP')
                                         </td>
 
                                         <td>
-                                            @money($customer->last_payment_transaction['amount'] ?? 0, 'PHP')
+                                            @money($collection->last_payment ?? 0, 'PHP')
                                         </td>
 
-                                        <td title="{{ $customer->last_payment_transaction['created_at'] ?? "" }}">
-                                            {{ isset($customer->last_payment_transaction['created_at']) ? Carbon\Carbon::parse($customer->last_payment_transaction['created_at'])->diffForHumans() : "" }}
+                                        <td title="{{ $collection->last_payment_at ?? "" }}">
+                                            {{ isset($collection->last_payment_at) ? Carbon\Carbon::parse($collection->last_payment_at)->diffForHumans() : "" }}
                                         </td>
 
                                         <td>
-                                            @money($customer->credit_limit ?? 0, 'PHP')
+                                            @money($collection->customer->credit_limit ?? 0, 'PHP')
                                         </td>
 
                                         <td class="text-right">
-                                            <a href="{{ route('collections.transaction', $customer->id) }}" class="btn btn-sm btn-clean btn-icon"> 
+                                            <a href="{{ route('collections.transactions', $collection->id) }}" class="btn btn-sm btn-clean btn-icon"> 
                                                 <i class="la la-eye"></i>
                                             </a>
                                         </td>
                                     </tr>
-                                    @endforeach
-                                </tbody>
-                            </table>
-                        @endif
+                                @endforeach
+                            </tbody>
+                        </table>
 
 
-                        @if(method_exists($customers, 'links'))
+                        @if(method_exists($collections, 'links'))
                             <div class="d-flex justify-content-center">
-                                {{ $customers->links() }}
+                                {{ $collections->links() }}
                             </div>
                         @endif
                     </div>

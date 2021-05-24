@@ -96,8 +96,7 @@
                                 <td class="text-center">
                                     @foreach($bookingItem->sizes as $size)
                                     <span class="text-dark-75 line-height-sm d-block pt-3 pb-3">
-                                        @money($bookingItem->price_with_tax
-                                        * $size->quantity ?? 0, 'PHP')
+                                        @money($bookingItem->price_with_tax * $size->quantity ?? 0, 'PHP')
                                     </span>
                                     @endforeach
 
@@ -111,15 +110,13 @@
                                 <td class="text-center">
                                     @foreach($bookingItem->sizes as $size)
                                     <span class="text-dark-75 line-height-sm d-block pt-3 pb-3">
-                                        @money($bookingItem->price_with_tax
-                                        * $size->total_quantity ?? 0, 'PHP')
+                                        @money($bookingItem->price_with_tax * $size->total_quantity ?? 0, 'PHP')
                                     </span>
                                     @endforeach
 
                                     @if($bookingItem->quantity > $bookingItem->total_size_quantity)
                                     <span class="text-dark-75 line-height-sm d-block pt-3 pb-3">
-                                        @money($bookingItem->price_with_tax
-                                        * $bookingItem->quantity_by_piece ?? 0, 'PHP')
+                                        @money($bookingItem->price_with_tax * $bookingItem->quantity_by_piece ?? 0, 'PHP')
                                     </span>
                                     @endif
                                 </td>

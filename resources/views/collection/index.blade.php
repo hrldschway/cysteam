@@ -15,7 +15,7 @@
     <div class="col-xl-4">
         <div class="card card-custom bgi-no-repeat gutter-b" style="background-position: right top; background-size: 30% auto; background-image: url({{ asset('metronic/media/svg/shapes/abstract-1.svg')  }})">
             <div class="card-body">
-                <span class="card-title font-weight-bolder text-dark-75 font-size-h3 mb-0 mt-0 d-block">@money($totalReceivables->sum('outstanding_balance') ?? 0, 'PHP')</span>
+                <span class="card-title font-weight-bolder text-dark-75 font-size-h3 mb-0 mt-0 d-block">@money($totalReceivables ?? 0, 'PHP')</span>
                 <span class="font-weight-bold text-muted  font-size-sm">
                         Total Receivables
                 </span>
@@ -36,8 +36,9 @@
         </div>
     </div>
     {{-- Customers --}}
+
     {{-- Collection Due --}}
-    <div class="col-xl-4">
+    {{-- <div class="col-xl-4">
         <div class="card card-custom bgi-no-repeat gutter-b" style="background-position: right top; background-size: 30% auto; background-image: url({{ asset('metronic/media/svg/shapes/abstract-1.svg')  }})">
             <div class="card-body">
                 <span class="card-title font-weight-bolder text-dark-75 font-size-h3 mb-0 mt-0 d-block">{{ $dueCount }}</span>
@@ -48,7 +49,7 @@
                 </span>
             </div>
         </div>
-    </div>
+    </div> --}}
     {{-- Collection Due --}}
 </div>
 

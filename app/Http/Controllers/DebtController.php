@@ -63,12 +63,12 @@ class DebtController extends Controller
         $debt->user_id = auth()->user()->id;
         $debt->save();
 
-        $collection = new Collection;
-        $collection->customer_id = $debt->customer_id;
-        $collection->collect_id = $debt->id;
-        $collection->collect_type = get_class($debt);
-        $collection->due_date_at = $debt->due_date_at;
-        $collection->save();
+        // $collection = new Collection;
+        // $collection->customer_id = $debt->customer_id;
+        // $collection->collect_id = $debt->id;
+        // $collection->collect_type = get_class($debt);
+        // $collection->due_date_at = $debt->due_date_at;
+        // $collection->save();
         
         // Todo: redirect to collection receipt
         return redirect()->route('collections.transaction', $customer->id)->withStatus("Debt was added!");

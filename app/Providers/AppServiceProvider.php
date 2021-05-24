@@ -23,6 +23,7 @@ use Optix\Media\Facades\Conversion;
 use ConsoleTVs\Charts\Registrar as Charts;
 use App\Observers\DeductionObserver;
 use App\Observers\CustomerObserver;
+use App\Observers\CartObserver;
 use App\Models\Deduction;
 use App\Models\Customer;
 
@@ -122,5 +123,6 @@ class AppServiceProvider extends ServiceProvider
 
         Deduction::observe(DeductionObserver::class);
         Customer::observe(CustomerObserver::class);
+        Cart::observe(CartObserver::class);
     }
 }

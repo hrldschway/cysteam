@@ -105,26 +105,28 @@ class Customer extends Model
     public function getOutstandingBalanceAttribute()
     {
         $outstandingBalance = 0;
-        $payment = 0;
-        foreach ($this->collections as $collection) {
-            switch ($collection->collect_type) {
-                case "App\Models\Cart":
-                    $outstandingBalance += $collection->collect->total_sales;
-                    break;
-                case "App\Models\Debt":
-                    $outstandingBalance += $collection->collect->amount_due;
-                    break;
-                case "App\Models\Payment":
-                    $payment += $collection->collect->amount;
-                    break;
-            }
-        }
+        // $payment = 0;
+        // foreach ($this->collections as $collection) {
+        //     switch ($collection->collect_type) {
+        //         case "App\Models\Cart":
+        //             $outstandingBalance += $collection->collect->total_sales;
+        //             break;
+        //         case "App\Models\Debt":
+        //             $outstandingBalance += $collection->collect->amount_due;
+        //             break;
+        //         case "App\Models\Payment":
+        //             $payment += $collection->collect->amount;
+        //             break;
+        //     }
+        // }
 
-        if ($payment > $outstandingBalance) {
-            return $outstandingBalance = 0;
-        } else {
-            return floatval($outstandingBalance - $payment);
-        }
+        // if ($payment > $outstandingBalance) {
+        //     return $outstandingBalance = 0;
+        // } else {
+        //     return floatval($outstandingBalance - $payment);
+        // }
+
+        return $outstandingBalance;
     }
 
     /**
@@ -134,14 +136,14 @@ class Customer extends Model
      */
     public function getTotalCollectionAttribute()
     {
-        // Todo: get only is_paid is 0
-        $collections = $this->collections()->where('collect_type', 'App\Models\Payment')->get();
         $payment = 0;
-        foreach ($collections as $collection) {
-            if ($collection->collect_type == "App\Models\Payment") {
-                $payment += $collection->collect->amount;
-            }
-        }
+        // Todo: get only is_paid is 0
+        // $collections = $this->collections()->where('collect_type', 'App\Models\Payment')->get();
+        // foreach ($collections as $collection) {
+        //     if ($collection->collect_type == "App\Models\Payment") {
+        //         $payment += $collection->collect->amount;
+        //     }
+        // }
         return $payment;
     }
 
@@ -152,8 +154,10 @@ class Customer extends Model
      */
     public function getLastPaymentTransactionAttribute()
     {
-        $collection = $this->collections()->where('collect_type', 'App\Models\Payment')->latest()->first();
-        return $collection ? [ "amount" => $collection->collect->amount, "created_at" => $collection->collect->created_at] : null;
+        // $collection = $this->collections()->where('collect_type', 'App\Models\Payment')->latest()->first();
+        // return $collection ? [ "amount" => $collection->collect->amount, "created_at" => $collection->collect->created_at] : null;
+
+        return 0;
     }
 
      /**
