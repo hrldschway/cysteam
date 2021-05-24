@@ -352,4 +352,9 @@ class Customer extends Model
     {
         return $this->morphOne(Wallet::class, 'partner');
     }
+
+    public function collection()
+    {
+        return $this->hasOne(Collection::class);
+    }
 }

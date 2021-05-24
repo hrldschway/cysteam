@@ -16,12 +16,18 @@ class CollectionPaymentForm extends Component
 
     public $amount = 0;
 
-    // protected function rules()
-    // {
-    //     return [
-    //         'amount' => ['required', 'numeric', 'min:0'],
-    //     ];
-    // }
+    protected function rules()
+    {
+        return [
+            'amount' => ['required', 'numeric', 'min:1'],
+        ];
+    }
+
+
+    public function updatedAmount($value)
+    {
+        $this->validateOnly('amount');
+    }
 
     public function updatedSelectedWallet($value)
     {
@@ -51,9 +57,8 @@ class CollectionPaymentForm extends Component
             }
 
             $this->useWalletAmount = 0;
-            // $this->validateOnly('amount');
+            $this->validateOnly('amount');
         }
-        $this->amount = 1000;
     }
 
     public function mount($collectionId)

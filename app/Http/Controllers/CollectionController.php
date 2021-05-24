@@ -16,13 +16,12 @@ class CollectionController extends Controller
 
         $totalReceivables = Collection::sum('balance');
 
-        $dueCount = 0; // Todo: Setup cronjob that will handle this
-        
-        return view('collection.index', compact('dueCount', 'totalCustomers', 'totalReceivables'));
+        return view('collection.index', compact('totalCustomers', 'totalReceivables'));
     }
 
-    public function transactions(Collection $collection, Request $request)
+    public function transactions(Customer $customer, Request $request)
     {
+        $collection = $customer->collection;
         $collectionTransactions = $collection->collectionTransactions;
         
         return view('collection.transactions', compact('collection', 'collectionTransactions'));

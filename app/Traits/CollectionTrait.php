@@ -51,7 +51,7 @@ trait CollectionTrait
             $collectionTransaction->due_date_at = $due_date_at;
             $collectionTransaction->save();
 
-            if ($type === CollectionTransactionType::PAYMENT) {
+            if ($type == CollectionTransactionType::PAYMENT()) {
                 $collection->last_payment = $amount;
                 $collection->last_payment_at = $collectionTransaction->created_at;
             }
