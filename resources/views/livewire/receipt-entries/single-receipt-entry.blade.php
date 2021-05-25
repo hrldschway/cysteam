@@ -30,6 +30,28 @@
     </td>
     {{-- Item --}}
 
+    {{-- Unit Of Measurement --}}
+    <td class="align-middle">
+        <div class="text-center">
+            @foreach($purchaseOrderItem->sizes as $size)
+                <span class="text-dark-75 line-height-sm d-block pt-3 pb-3">
+                    <span class="form-control border-0 flex-fill">
+                        {{ $size->unit_of_measurement }}
+                    </span>
+                </span>
+            @endforeach
+
+            @if($purchaseOrderItem->piece_quantity)
+                <span class="text-dark-75 line-height-sm d-block pt-3 pb-3">
+                    <span class="form-control border-0 flex-fill">
+                        PC
+                    </span>
+                </span>
+            @endif
+        </div>
+    </td>
+    {{-- Unit Of Measurement --}}
+    
     {{-- Ordered Quantity --}}
     <td class="align-middle">
         <div class="text-center">
@@ -52,42 +74,62 @@
     </td>
     {{-- Ordered Quantity --}}
 
-    {{-- Unit Of Measurement --}}
-    <td class="align-middle">
-        <div class="text-center">
-            @foreach($purchaseOrderItem->sizes as $size)
-                <span class="text-dark-75 line-height-sm d-block pt-3 pb-3">
-                    <span class="form-control border-0 flex-fill">
-                        {{ $size->unit_of_measurement }}
-                    </span>
-                </span>
-            @endforeach
-
-            @if($purchaseOrderItem->piece_quantity)
-                <span class="text-dark-75 line-height-sm d-block pt-3 pb-3">
-                    <span class="form-control border-0 flex-fill">
-                        PC
-                    </span>
-                </span>
-            @endif
-        </div>
-    </td>
-    {{-- Unit Of Measurement --}}
-
     {{-- Received Quantity --}}
     <td class="align-middle"  id="scroll">
         @if ($receiptEntry->is_saved != 1)
             @foreach($purchaseOrderItem->sizes as $size)
-                <span class="text-dark-75 line-height-sm d-block pt-3 pb-3">
-                    <input wire:change="setSizeTotal($event.target.value, $size->id)" 
-                        type="text" class="text-center form-control flex-fill"/>
-                </span>
+                <div class="form-group">
+                    <div class="input-group">
+                        <input wire:model="sizes.{{ $size->id }}.total"
+                            wire:change="setSizeTotal($event.target.value, {{ $size->id }})" 
+                            type="text" class="text-center form-control col-10
+                            @if(array_key_exists($size->id, $sizeErrorMessage) 
+                                && $sizeErrorMessage[$size->id]) is-invalid 
+                            @endif"/>
+
+                        <div class="input-group-append">
+                            <a href="{{ route('supplierItems.edit', [$purchaseOrderItem->supplierItem->supplier->id, 
+                                $purchaseOrderItem->supplierItem->id]) }}" class="input-group-text">
+                                <i class="la la-edit"></i>
+                            </a>
+                        </div>
+                    </div>
+                            
+                    @if(array_key_exists($size->id, $sizeErrorMessage))
+                        <span class="invalid-feedback mr-2 d-block" role="alert">
+                            <strong>
+                                {{ $sizeErrorMessage[$size->id] }}
+                            </strong>
+                        </span>
+                    @endif
+                </div>
             @endforeach
 
             @if($purchaseOrderItem->piece_quantity)
                 <span class="text-dark-75 line-height-sm d-block pt-3 pb-3">
-                    <input wire:change="setSizeTotal($event.target.value, 'piece')" 
-                        type="text" class="text-center form-control flex-fill"/>
+                    <div class="form-inline">
+                        <div class="input-group">
+                            <input wire:model="sizes.piece.total"
+                                wire:change="setSizeTotal($event.target.value, 'piece')" 
+                                type="text" class="text-center form-control flex-fill
+                                @if(array_key_exists('piece', $sizeErrorMessage) 
+                                    && $sizeErrorMessage['piece']) is-invalid 
+                                @endif"/>
+
+                            <div class="input-group-append">
+                                <a href="{{ route('supplierItems.edit', [$purchaseOrderItem->supplierItem->supplier->id, 
+                                    $purchaseOrderItem->supplierItem->id]) }}" class="input-group-text">
+                                    <i class="la la-edit"></i>
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+
+                    @if(array_key_exists('piece', $sizeErrorMessage))
+                        <span class="invalid-feedback mr-2 d-block" role="alert">
+                            <strong>{{ $sizeErrorMessage['piece'] }}</strong>
+                        </span>
+                    @endif
                 </span>
             @endif
         @else
@@ -120,7 +162,8 @@
                     <span class="form-control border-0 flex-fill">
                         @php $currentSize = $purchaseOrderItem->sizes()
                             ->where('sizes.id', $size->id)->first() @endphp
-                        {{ object_get($size->pivot, 'total', 1) - object_get($currentSize->pivot, 'total', 0) }}
+                        {{ object_get($currentSize->pivot, 'total', 0) 
+                            - object_get($size->pivot, 'total', 1) }}
                     </span>
                 </span>
             @endforeach
@@ -141,16 +184,20 @@
     <td class="align-middle">
         @foreach($receiptEntry->sizes as $size)
             <span class="text-dark-75 line-height-sm d-block pt-3 pb-3">
-                @php $currentSize = $purchaseOrderItem->sizes()
-                    ->where('sizes.id', $size->id)->first() @endphp
-                {{ number_format(round($receiptEntry->cost_per_unit 
-                    * $size->quantity, 2), 2) }}
+                <span class="form-control border-0 flex-fill text-right">
+                    @php $currentSize = $purchaseOrderItem->sizes()
+                        ->where('sizes.id', $size->id)->first() @endphp
+                    @money(number_format(round($receiptEntry->cost_per_unit 
+                        * $size->quantity, 2), 2) ?? 0, 'PHP')
+                </span>
             </span>
         @endforeach
 
         @if($purchaseOrderItem->piece_quantity)
             <span class="text-dark-75 line-height-sm d-block pt-3 pb-3">
-                {{ $receiptEntry->cost_per_unit }}
+                <span class="form-control border-0 flex-fill text-right">
+                    @money($receiptEntry->cost_per_unit ?? 0, 'PHP')
+                </span>
             </span>
         @endif
     </td>
@@ -167,11 +214,11 @@
             </span>
         @endforeach
 
-        @if($receiptEntry->piece_quantity)
+        @if($purchaseOrderItem->piece_quantity)
             <span class="text-dark-75 line-height-sm d-block pt-3 pb-3">
                 <span class="form-control border-0 flex-fill">
                     @money($receiptEntry->cost_per_unit
-                    * $receiptEntry->piece_quantity ?? 0, 'PHP')
+                        * $receiptEntry->piece_quantity ?? 0, 'PHP')
                 </span>
             </span>
         @endif
