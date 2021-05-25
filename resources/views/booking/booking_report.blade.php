@@ -88,11 +88,11 @@
                         </td>
                         <td class="text-right text-xl p-0">
                             @foreach($bookingItem->sizes as $size)
-                                {{ round($bookingItem->price * 1.12, 2) * $size->quantity * $size->pivot->total }}
+                                @money(round($bookingItem->price * 1.12, 2) * $size->quantity * $size->pivot->total ?? 0, 'PHP')
                             @endforeach
 
                             @if($bookingItem->quantity > $bookingItem->total_size_quantity)
-                                   {{ round($bookingItem->price * 1.12, 2) * $bookingItem->quantity_by_piece }}
+                                   @money(round($bookingItem->price * 1.12, 2) * $bookingItem->quantity_by_piece ?? 0, 'PHP')
                             @endif
                         </td>
                       </tr>
