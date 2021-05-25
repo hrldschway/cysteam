@@ -10,6 +10,7 @@ use App\Models\Trucking;
 use App\Models\TruckingItem;
 use App\Traits\AttachTrait;
 use App\Enums\GeneralInventoryType;
+use App\Models\Expense;
 use Livewire\Component;
 use Livewire\WithPagination;
 use App\Traits\GeneralInventorable;
@@ -95,6 +96,19 @@ class Show extends Component
         $this->dispatchBrowserEvent('swal:confirmDetachBatchDelivery', ['truckingId' => $truckingId, 'batchDeliveryId' => $batchDeliveryId]);
     }
 
+    public function deleteExpense($expenseId)
+    {
+        session()->flash('status', 'Expense was deleted!');
+
+        $expense = Expense::find($expenseId);
+        $expense->delete();
+    }
+
+    public function confirmDeleteExpense($expenseId)
+    {
+        $this->dispatchBrowserEvent('swal:confirmDeleteExpense', ['expenseId' => $expenseId]);
+    }
+
     public function finalizeTruckingItems()
     {
         $trucking = Trucking::findOrFail($this->truckingId);
@@ -177,6 +191,8 @@ class Show extends Component
 
         $batchDeliveries = $trucking->batchDeliveries()->paginate(15, ['*'], 'batch_deliveries_page');
 
-        return view('livewire.trucking.show', compact('trucking', 'agents', 'truckingItems', 'carts', 'batchDeliveries'));
+        $expenses = $trucking->expenses()->paginate(15, ['*'], 'expenses_page');
+
+        return view('livewire.trucking.show', compact('trucking', 'agents', 'truckingItems', 'carts', 'batchDeliveries', 'expenses'));
     }
 }

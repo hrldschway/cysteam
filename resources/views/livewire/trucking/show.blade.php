@@ -78,6 +78,20 @@
             </div>
         </div>
         {{-- Total Sales of Carts --}}
+
+        <div class="col-xl-3">
+            <div class="card card-custom bgi-no-repeat gutter-b"
+                style="background-position: right top; background-size: 30% auto; background-image: url({{ asset('metronic/media/svg/shapes/abstract-1.svg')  }})">
+                <div class="card-body">
+                    <span class="card-title font-weight-bolder text-dark-75 font-size-h3 mb-0 mt-0 d-block">
+                        @money($trucking->expenses->sum('amount') ?? 0, 'PHP')
+                    </span>
+                    <span class="font-weight-bold text-muted  font-size-sm">
+                        Total Expenses
+                    </span>
+                </div>
+            </div>
+        </div>
     </div>
 
     <div class="d-flex justify-content-end">
@@ -277,6 +291,7 @@
         @include('trucking.cart')
         @include('trucking.agent')
         @include('trucking.batch_delivery')
+        @include('trucking.expense')
     </div>
 </div>
 

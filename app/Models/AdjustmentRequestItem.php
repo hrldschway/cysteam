@@ -16,7 +16,9 @@ class AdjustmentRequestItem extends Model
         'price',
         'quantity',
         'amount',
-        'description'
+        'description',
+        'adjustment_state',
+        'is_returned'
     ];
 
     public function adjustmentRequest()
@@ -37,5 +39,10 @@ class AdjustmentRequestItem extends Model
                     ->orWhereHas('item', function ($query) use ($searchQuery) {
                         $query->where('name', 'LIKE', '%' . $searchQuery . '%');
                     });
+    }
+
+    public function generalInventory()
+    {
+        return $this->morphOne(GeneralInventory::class, 'source');
     }
 }

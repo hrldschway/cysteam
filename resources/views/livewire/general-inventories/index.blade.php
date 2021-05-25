@@ -49,7 +49,7 @@
                                 <option value="All">All</option>
                                 @foreach($generalInventorySources as $source)
                                 <option value="{{ $source->source_type }}">
-                                    {{ preg_replace('/(?<!\ )[A-Z]/', ' $0', class_basename($source->source_type)) }}</option>
+                                    {{ preg_replace('/(?<!\ )[A-Z]/', ' $0', class_basename($source->source_type == App\Models\AdjustmentRequestItem::class ? 'Adjustment' : $source->source_type)) }}</option>
                                 @endforeach
                             </select>
                             <div class="input-group-append">
@@ -179,6 +179,11 @@
                                             <a
                                                 href="{{ route('reports.refunds', ['id' => $generalInventory->source->id]) }}">
                                                 Refunds
+                                            </a>
+                                            @elseif($generalInventory->source_type == App\Models\AdjustmentRequestItem::class)
+                                            <a
+                                                href="{{ route('adjustments.show', $generalInventory->source->adjustmentRequest->adjustment->id) }}">
+                                                Adjustments
                                             </a>
                                             @elseif(Route::has(lcfirst(Str::plural(class_basename($generalInventory->source)))
                                             . '.show'))
