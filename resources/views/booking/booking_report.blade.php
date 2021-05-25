@@ -79,11 +79,12 @@
 
                         <td class="text-center text-xl p-0">
                             @foreach($bookingItem->sizes as $size)
-                                {{ round($bookingItem->price * 1.12, 2) * $size->quantity }}
+                                {{-- {{ round($bookingItem->price * 1.12, 2) * $size->quantity }} --}}
+                                @money(round($bookingItem->price * 1.12, 2) * $size->quantity ?? 0, 'PHP')
                             @endforeach
 
                             @if($bookingItem->quantity > $bookingItem->total_size_quantity)
-                                {{ round($bookingItem->price * 1.12, 2) }}
+                                @money(round($bookingItem->price * 1.12, 2) ?? 0, 'PHP')
                             @endif
                         </td>
                         <td class="text-right text-xl p-0">
