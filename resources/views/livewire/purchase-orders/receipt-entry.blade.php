@@ -1,14 +1,5 @@
 <div class="row">
     <div class="col-md-12">
-        @if($messageStatus)
-            <!-- Status alert -->
-            <div class="alert alert-success alert-styled-left alert-dismissible">
-                <button type="button" class="close" data-dismiss="alert"><span>&times;</span></button>
-                {{ $messageStatus }}
-            </div>
-            <!-- Status alert -->
-        @endif
-
         <div class="card card-custom mb-10">
             <div class="card-header flex-wrap">
                 <div class="card-title">
@@ -70,6 +61,15 @@
             </div>
         </div>
 
+        @if($messageStatus)
+            <div class="alert alert-success alert-styled-left alert-dismissible">
+                <button type="button" class="close" data-dismiss="alert">
+                    <span>&times;</span>
+                </button>
+                {{ $messageStatus }}
+            </div>
+        @endif
+        
         <div class="card card-custom gutter-b">
             <div class="card-header flex-wrap">
                 <div class="card-title">
@@ -79,11 +79,9 @@
                 </div>
                 @if(!$purchaseOrder->is_finalized)
                     <div class="card-toolbar">
-                        <div>
-                            <a wire:click="finalizeReceiptEntries" class="btn btn-primary font-weight-bolder m-2">
-                                Finalize Receipt Entries
-                            </a>
-                        </div>
+                        <a wire:click="finalizeReceiptEntries" class="btn btn-primary font-weight-bolder m-2">
+                            Finalize Receipt Entries
+                        </a>
                     </div>
                 @endif
             </div>
@@ -97,8 +95,8 @@
                             <thead>
                                 <tr>
                                     <th class="text-center" style="width: 20%">Item</th>
-                                    <th class="text-center">Ordered Quantity</th>
                                     <th class="text-center">Unit Of Measurement</th>
+                                    <th class="text-center">Ordered Quantity</th>
                                     <th class="text-center">Received Quantity</th>
                                     <th class="text-center">Balance</th>
                                     <th class="text-center">Cost Per Unit</th>
@@ -110,7 +108,8 @@
                             <tbody>
                                 @foreach($receiptEntries as $receiptEntry)           
                                     @livewire('receipt-entries.single-receipt-entry', 
-                                        ['receiptEntry' => $receiptEntry->id], key($receiptEntry->id))
+                                        ['receiptEntry' => $receiptEntry->id], 
+                                        key(now() . '-receipt-entry-' . $receiptEntry->id))
                                 @endforeach
                             </tbody>
                         </table>
@@ -139,46 +138,50 @@
                     <div class="timeline timeline-6 mt-3">
                         @foreach ($purchaseOrderItems as $purchaseOrderItem)
                             @if ($purchaseOrderItem->receiptEntryInventories)
-                                @foreach ($purchaseOrderItem->receiptEntryInventories()->orderByDesc('created_at')->get() as
-                                $receiptEntryInventory)
-                                <div class="timeline-item align-items-start">
-                                    <div class="timeline-label font-weight-bolder text-muted font-size-lg">
-                                        {{ Carbon\Carbon::createFromFormat('Y-m-d H:i:s', $receiptEntryInventory->history->created_at)->format('d-m-Y') }}
+                                @foreach ($purchaseOrderItem->receiptEntryInventories()
+                                    ->orderByDesc('created_at')->get() as $receiptEntryInventory)
+                                    <div class="timeline-item align-items-start">
+                                        <div class="timeline-label font-weight-bolder text-muted font-size-lg">
+                                            {{ Carbon\Carbon::createFromFormat('Y-m-d H:i:s', 
+                                                $receiptEntryInventory->history->created_at)->format('d-m-Y') }}
+                                        </div>
+                                        <div class="timeline-badge">
+                                            <i class="fa fa-genderless text-success icon-xl"></i>
+                                        </div>
+                                        <div class="timeline-content d-flex">
+                                            <span class="font-weight-bolder text-dark-75 pl-3 font-size-lg">
+                                                {{ $receiptEntryInventory->history->description }}
+                                            </span>
+                                        </div>
+                                        <div
+                                            class="font-weight-mormal font-size-sm timeline-content text-muted pl-3 text-right mr-5">
+                                            {{ \Carbon\Carbon::createFromTimeStamp(strtotime($receiptEntryInventory->history->created_at))->diffForHumans() }}
+                                        </div>
                                     </div>
-                                    <div class="timeline-badge">
-                                        <i class="fa fa-genderless text-success icon-xl"></i>
-                                    </div>
-                                    <div class="timeline-content d-flex">
-                                        <span class="font-weight-bolder text-dark-75 pl-3 font-size-lg">
-                                            {{ $receiptEntryInventory->history->description }}
-                                        </span>
-                                    </div>
-                                    <div
-                                        class="font-weight-mormal font-size-sm timeline-content text-muted pl-3 text-right mr-5">
-                                        {{ \Carbon\Carbon::createFromTimeStamp(strtotime($receiptEntryInventory->history->created_at))->diffForHumans() }}
-                                    </div>
-                                </div>
                                 @endforeach
                             @endif
                             @if ($purchaseOrderItem->inventories)
                                 @foreach ($purchaseOrderItem->inventories()->orderByDesc('created_at')->get() as $inventory)
-                                <div class="timeline-item align-items-start">
-                                    <div class="timeline-label font-weight-bolder text-muted font-size-lg">
-                                        {{ Carbon\Carbon::createFromFormat('Y-m-d H:i:s', $inventory->history->created_at)->format('d-m-Y') }}
+                                    <div class="timeline-item align-items-start">
+                                        <div class="timeline-label font-weight-bolder text-muted font-size-lg">
+                                            {{ Carbon\Carbon::createFromFormat('Y-m-d H:i:s', 
+                                                $inventory->history->created_at)->format('d-m-Y') }}
+                                        </div>
+                                        <div class="timeline-badge">
+                                            <i class="fa fa-genderless text-success icon-xl"></i>
+                                        </div>
+                                        <div class="timeline-content d-flex">
+                                            <span class="font-weight-bolder text-dark-75 pl-3 font-size-lg">
+                                                {{ $inventory->history->description }}
+                                            </span>
+                                        </div>
+                                        <div
+                                            class="font-weight-mormal font-size-sm timeline-content text-muted pl-3 text-right mr-5">
+                                            {{ \Carbon\Carbon::createFromTimeStamp(strtotime(
+                                                $inventory->history->created_at))
+                                                ->diffForHumans() }}
+                                        </div>
                                     </div>
-                                    <div class="timeline-badge">
-                                        <i class="fa fa-genderless text-success icon-xl"></i>
-                                    </div>
-                                    <div class="timeline-content d-flex">
-                                        <span class="font-weight-bolder text-dark-75 pl-3 font-size-lg">
-                                            {{ $inventory->history->description }}
-                                        </span>
-                                    </div>
-                                    <div
-                                        class="font-weight-mormal font-size-sm timeline-content text-muted pl-3 text-right mr-5">
-                                        {{ \Carbon\Carbon::createFromTimeStamp(strtotime($inventory->history->created_at))->diffForHumans() }}
-                                    </div>
-                                </div>
                                 @endforeach
                             @endif
                         @endforeach
@@ -203,7 +206,7 @@
             reverseButtons: true
         }).then(function (result) {
             if (result.value) {
-                @this.saveReceiptEntry(event.detail.receiptEntryId, event.detail.page);
+                @this.saveReceiptEntry(event.detail.receiptEntryId);
             }
         });
     });
