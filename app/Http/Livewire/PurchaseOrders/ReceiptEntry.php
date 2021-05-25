@@ -88,20 +88,13 @@ class ReceiptEntry extends Component
 
         $refresh;
     }
-
-    public function saveReceiptEntry($receiptEntryId, $page)
+    
+    public function saveReceiptEntry(ReceiptEntryModel $receiptEntry)
     {
-        $receiptEntry = ReceiptEntryModel::find($receiptEntryId);
-        $receiptEntry->is_saved = 1;
+        $receiptEntry->is_saved = true;
         $receiptEntry->save();
-        $this->messageStatus = 'The receipt entry was saved.';
-        
-        return redirect()->route('receiptEntries.receiptEntry', ['purchaseOrder' => $receiptEntry->purchaseOrderItem->purchaseOrder->id, 'page' => $page]);
-    }
 
-    public function confirm($receiptEntryId, $page)
-    {
-        $this->dispatchBrowserEvent('swal:confirm', ['receiptEntryId' => $receiptEntryId, 'page' => $page]);
+        $this->messageStatus = 'The receipt entry was saved.';
     }
 
     public function mount($purchaseOrderId)
@@ -117,7 +110,7 @@ class ReceiptEntry extends Component
 
         $isReadyForInventory = $this->isReadyForInventory($purchaseOrder);
 
-        $purchaseOrderItems = $purchaseOrder->purchaseOrderItems()->paginate(1);
+        $purchaseOrderItems = $purchaseOrder->purchaseOrderItems()->paginate(2);
         
         $receiptEntries = $this->getReceiptEntries($purchaseOrderItems);
 
