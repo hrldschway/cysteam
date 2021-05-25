@@ -7,11 +7,7 @@
     <div class="card-body">
         <!-- begin: Invoice-->
         <div class="printme">
-            <h1 class="text-center" style="font-weight: 600; letter-spacing: 2px">BOOKING REPORT</h1>
-        </div>
-
-        <div class="text-left">
-            <span class="text-xl font-medium">Booking Details</span>
+            <h1 class="text-center mb-10" style="font-weight: 600; letter-spacing: 2px">BOOKING REPORT</h1>
         </div>
         <div class="d-flex justify-content-between mt-2" style="height: 4rem; width: 100%">
             <div class=" d-flex justify-content-between border border-dark rounded-md p-3 mr-2" style="width: 50% !important">
@@ -31,7 +27,7 @@
          
             <div class=" d-flex justify-content-between border border-dark rounded-md p-3 ml-2" style="width: 50% !important">
                 <div class="d-flex flex-col justify-content-center">
-                    <span class="text-left font-weight-bold text-xl">Total Payment:</span>
+                    <span class="text-left font-weight-bold text-xl">Estimate Total Payment:</span>
                 </div>
     
                 <div class="d-flex flex-col justify-content-center">
@@ -41,7 +37,7 @@
         </div>    
 
         <div class="mt-4">
-            <span class="text-xl font-medium">Booking Item</span>
+            <span class="text-xl font-medium">Booking Items</span>
         </div>
         <div class="col-12 border border-dark mt-2 rounded">
             <table class="table">
@@ -83,20 +79,20 @@
 
                         <td class="text-center text-xl p-0">
                             @foreach($bookingItem->sizes as $size)
-                                {{ $bookingItem->price * $size->quantity }}
+                                {{ round($bookingItem->price * 1.12, 2) * $size->quantity }}
                             @endforeach
 
                             @if($bookingItem->quantity > $bookingItem->total_size_quantity)
-                                {{ $bookingItem->price }}
+                                {{ round($bookingItem->price * 1.12, 2) }}
                             @endif
                         </td>
                         <td class="text-right text-xl p-0">
                             @foreach($bookingItem->sizes as $size)
-                                {{ $bookingItem->price * $size->quantity * $size->pivot->total }}
+                                {{ round($bookingItem->price * 1.12, 2) * $size->quantity * $size->pivot->total }}
                             @endforeach
 
                             @if($bookingItem->quantity > $bookingItem->total_size_quantity)
-                                   {{ $bookingItem->price * $bookingItem->quantity_by_piece }}
+                                   {{ round($bookingItem->price * 1.12, 2) * $bookingItem->quantity_by_piece }}
                             @endif
                         </td>
                       </tr>
@@ -105,6 +101,9 @@
             </table>
         </div>
         <!-- end: Invoice-->
+        <div class="text-center mt-4 text-muted">
+            Note: Discount is not applied
+        </div>
     </div>
 </div>
 <!--end::Card-->
