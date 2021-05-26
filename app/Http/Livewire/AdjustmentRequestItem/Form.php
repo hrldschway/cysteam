@@ -31,9 +31,9 @@ class Form extends Component
                     $cartItem = $cart->cartItems()->where('item_id', $this->itemId)->first();
                     
                     if ($cartItem->discount) {
-                        $this->price = round($cartItem->unit_price_with_discount, 2);
+                        $this->price = $cartItem->unit_price_with_discount;
                     } else {
-                        $this->price = round($this->vatablePrice, 2);
+                        $this->price = $this->vatablePrice;
                     }
                 }
 
@@ -77,9 +77,9 @@ class Form extends Component
             $cartItem = $cart->cartItems()->where('item_id', $this->itemId)->first();
 
             if ($cartItem->discount) {
-                $this->price = round($cartItem->unit_price_with_discount, 2);
+                $this->price = $cartItem->unit_price_with_discount;
             } else {
-                $this->price = round($this->vatablePrice, 2);
+                $this->price = $this->vatablePrice;
             }
 
             $this->cartId = $cart->id;
