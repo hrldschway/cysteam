@@ -26,6 +26,7 @@ trait CollectionTrait
             if (!$collection) {
                 $collection = new Collection;
                 $collection->customer_id = $customer->id;
+                $collection->balance = 0;
                 $collection->save();
             }
 
@@ -37,25 +38,35 @@ trait CollectionTrait
             $collectionTransaction->source_type = get_class($model);
             $collectionTransaction->amount = $amount;
             $collectionTransaction->type = $type;
-            $collectionTransaction->customer_id = $customer->id; // Todo: remove after data is normalize from Princemark, A26 and ANH client.
 
-            switch ($model) {
-                case Cart::class:
-                    if ($model->payment_type == CartPaymentType::CREDIT() && $model->customer->payment_terms) {
+            switch ($collectionTransaction->source_type) {
+                case 'App\Models\Cart':
+                    if ($model->payment_type == CartPaymentType::CREDIT()) {
+                        $collectionTransaction->balance = $amount;
+                    }
+
+                    if ($model->customer->payment_terms) {
                         $due_date_at = $this->setCartDueDate($model);
                         $collectionTransaction->due_date_at = $due_date_at;
+                    }
+                    break;
+                case 'App\Models\Payment':
+                    $collectionTransaction->reference_id = $model->collection_transaction_id;
+                    if ($type == CollectionTransactionType::PAYMENT()) {
+                        $collection->last_payment = $amount;
+                        $collection->last_payment_at = now();
+
+                        $updateCollectionTransaction = CollectionTransaction::find($model->collection_transaction_id);
+                        $updateCollectionTransaction->balance = $updateCollectionTransaction->balance - $amount;
+                        $updateCollectionTransaction->save();
                     }
                     break;
             }
 
             $collectionTransaction->due_date_at = $due_date_at;
             $collectionTransaction->save();
-
-            if ($type == CollectionTransactionType::PAYMENT()) {
-                $collection->last_payment = $amount;
-                $collection->last_payment_at = $collectionTransaction->created_at;
-            }
             
+            // Get total count
             $add = CollectionTransaction::where('collection_id', $collection->id)->where('type', CollectionTransactionType::ADD)->get();
             $payment = CollectionTransaction::where('collection_id', $collection->id)->where('type', CollectionTransactionType::PAYMENT)->get();
             $collection->balance = $add->sum('amount') - $payment->sum('amount');
