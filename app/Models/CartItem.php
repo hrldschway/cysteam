@@ -45,17 +45,26 @@ class CartItem extends Model
     
     public function getDiscountRateAttribute()
     {
-        $discount = $this->discount ? $this->discount : 0;
-        $grossAmount = $this->gross_amount ? $this->gross_amount : 0;
-        
-        return round(($discount 
-            / $grossAmount)
-            * 100, 2);
+        $discountRate = 0;
+
+        if($this->discount && $this->gross_amount) {
+            $discountRate = round(($this->discount 
+                / $this->gross_amount) * 100, 2);
+        }
+
+        return $discountRate;
     }
 
     public function getUnitDiscountAttribute()
     {
-        return round($this->discount / $this->quantity, 2);
+        $unitDiscount = 0;
+
+        if($this->discount && $this->quantity) {
+            $unitDiscount = round(($this->discount 
+                / $this->quantity) * 100, 2);
+        }
+
+        return $unitDiscount;
     }
 
     public function getUnitPriceWithDiscountAttribute()
