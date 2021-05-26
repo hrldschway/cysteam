@@ -48,8 +48,16 @@
                                                 <span class="text-muted"> Invoice No</span>
                                             </td>
                                             <td>
-                                                <input wire:model.debounce.1000ms="purchaseOrder.invoice_number" type="text"
-                                                    class="form-control">
+                                                <input wire:change="setInvoiceNumber($event.target.value)" 
+                                                    name="invoiceNumber" value="{{ $purchaseOrder->invoice_number }}" 
+                                                    type="text" class="form-control 
+                                                    @if($invoiceNumberStatusMessage) border-success @endif">
+
+                                                @if($invoiceNumberStatusMessage)
+                                                    <span class="valid-feedback mr-2 d-block" role="alert">
+                                                        <strong>{{ $invoiceNumberStatusMessage }}</strong>
+                                                    </span>
+                                                @endif
                                             </td>
                                         </tr>
                                     @endif
@@ -77,7 +85,7 @@
                         Purchase Order Items
                     </h3>
                 </div>
-                @if(!$purchaseOrder->is_finalized)
+                @if($isFinalizable)
                     <div class="card-toolbar">
                         <a wire:click="finalizeReceiptEntries" class="btn btn-primary font-weight-bolder m-2">
                             Finalize Receipt Entries
@@ -98,8 +106,7 @@
                                     <th class="text-center">Unit Of Measurement</th>
                                     <th class="text-center">Ordered Quantity</th>
                                     <th class="text-center">Received Quantity</th>
-                                    <th class="text-center">Balance</th>
-                                    <th class="text-center">Cost Per Unit</th>
+                                    <th class="text-center" style="width: 16%;">Cost Per Unit</th>
                                     <th class="text-center">Total Cost</th>
                                     <th class="text-center"></th>
                                 </tr>
