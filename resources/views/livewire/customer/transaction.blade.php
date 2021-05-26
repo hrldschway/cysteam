@@ -57,14 +57,16 @@
                                         </a>
                                     </td>
                                     <td>
-                                        @if ($cart->adjustment)
-                                            <a href="{{ route('adjustments.show', [$cart->adjustment->id]) }}" class="btn btn-sm btn-primary" title="View Cart Adjustment">
-                                                Adjustment
-                                            </a>
-                                        @else
-                                            <a href="{{ route('adjustments.create', [$customer->id, $cart->id]) }}" class="btn btn-sm btn-primary" title="Adjust Cart">
-                                                Adjustment
-                                            </a>
+                                        @if ($cart->payment_type == 'Credit')
+                                            @if ($cart->adjustment)
+                                                <a href="{{ route('adjustments.show', [$cart->adjustment->id]) }}" class="btn btn-sm btn-primary" title="View Cart Adjustment">
+                                                    Adjustment
+                                                </a>
+                                            @else
+                                                <a href="{{ route('adjustments.create', [$customer->id, $cart->id]) }}" class="btn btn-sm btn-primary" title="Adjust Cart">
+                                                    Adjustment
+                                                </a>
+                                            @endif
                                         @endif
                                     </td>
                                 </tr>

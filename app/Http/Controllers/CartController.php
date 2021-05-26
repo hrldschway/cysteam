@@ -358,17 +358,6 @@ class CartController extends Controller
         return ['action' => 'detach', 'message' => 'Customer is detached to this basket.'];
     }
 
-    public function searchReference(Request $request)
-    {
-        $cart = Cart::where('reference_number', $request->reference_number)->first();
-
-        if (!$cart) {
-            return back()->with('error','Reference number "'.$request->reference_number.'" dos not exist.');
-        }
-
-        return redirect()->route('reports.receiptDetail', $cart->id);
-    }
-
     public function details(Cart $cart)
     {
         return view('cart.details', compact('cart'));
@@ -381,6 +370,7 @@ class CartController extends Controller
 
     public function adjustItem(Request $request, Cart $cart, CartItem $cartItem)
     {
+        // Todo: refactor refund
         $this->adjust($request, $cartItem->inventories, $cartItem);
 
         $this->computeSales($request, $cart);

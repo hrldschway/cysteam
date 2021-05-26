@@ -18,23 +18,21 @@
         </div>
     </div>
     <div class="card-body">
-        @if ($adjustments->isNotEmpty())
-            <div class="row justify-content-end">
-                <div class="w-100">
-                    <form action="" method="GET">
-                        <div class="form-group">
-                            <div class="input-group">
-                                <input type="text" class="form-control" name="search" value="{{ request()->get('search') }}" placeholder="Search for..." />
+        <div class="row justify-content-end">
+            <div class="w-100">
+                <form action="" method="GET">
+                    <div class="form-group">
+                        <div class="input-group">
+                            <input type="text" class="form-control" name="search" value="{{ request()->get('search') }}" placeholder="Search for..." />
 
-                                <div class="input-group-append">
-                                    <button class="btn btn-secondary" type="submit">Search</button>
-                                </div>
+                            <div class="input-group-append">
+                                <button class="btn btn-secondary" type="submit">Search</button>
                             </div>
                         </div>
-                    </form>
-                </div>
+                    </div>
+                </form>
             </div>
-        @endif
+        </div>
         <div class="dataTables_wrapper dt-bootstrap4 no-footer">
             <div class="row">
                 <div class="col-md-12">
@@ -106,14 +104,14 @@
                                             <i class="la la-eye"></i>
                                         </a>
 
-                                        <form class="d-inline" action="{{ route('adjustments.destroy', $adjustment->id) }}"
+                                        {{-- <form class="d-inline" action="{{ route('adjustments.destroy', $adjustment->id) }}"
                                             method="post">
                                             @csrf
                                             @method('DELETE')
                                             <button class="btn btn-sm btn-clean btn-icon" type="submit">
                                                 <i class="la la-trash"></i>
                                             </button>
-                                        </form>
+                                        </form> --}}
                                     </div>
                                 </td>
                             </tr>

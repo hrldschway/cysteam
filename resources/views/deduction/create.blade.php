@@ -7,7 +7,7 @@
         <a href="{{ route('deductions.index') }}" class="text-primary">Deductions</a>
     </li>
     <li class="breadcrumb-item">
-        <a class="text-muted">Add Deduction</a>
+        <a class="text-muted">Create Deduction</a>
     </li>
 @endsection
 

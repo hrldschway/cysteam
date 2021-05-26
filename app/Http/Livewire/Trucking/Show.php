@@ -10,6 +10,7 @@ use App\Models\Trucking;
 use App\Models\TruckingItem;
 use App\Traits\AttachTrait;
 use App\Enums\GeneralInventoryType;
+use App\Models\Expense;
 use Livewire\Component;
 use Livewire\WithPagination;
 use App\Traits\GeneralInventorable;
@@ -31,6 +32,8 @@ class Show extends Component
     public $statusMessage = '';
 
     public $closed = 0;
+
+    public $truckingCartSales = 0;
 
     public function updateSearch()
     {
@@ -93,6 +96,19 @@ class Show extends Component
     public function confirmDetachBatchDelivery($truckingId, $batchDeliveryId)
     {
         $this->dispatchBrowserEvent('swal:confirmDetachBatchDelivery', ['truckingId' => $truckingId, 'batchDeliveryId' => $batchDeliveryId]);
+    }
+
+    public function deleteExpense($expenseId)
+    {
+        session()->flash('status', 'Expense was deleted!');
+
+        $expense = Expense::find($expenseId);
+        $expense->delete();
+    }
+
+    public function confirmDeleteExpense($expenseId)
+    {
+        $this->dispatchBrowserEvent('swal:confirmDeleteExpense', ['expenseId' => $expenseId]);
     }
 
     public function finalizeTruckingItems()
@@ -168,15 +184,31 @@ class Show extends Component
                 }
             }
         }
-        
+
+        foreach ($trucking->truckingItems as $truckingItem) {
+            $item = Item::find($truckingItem->item_id);
+
+            $this->truckingCartSales += ($truckingItem->actual_quantity * $item->vatable_price);
+        }
+
         $agents = $trucking->users()->paginate(15, ['*'], 'agents_page');
 
         $truckingItems = $trucking->truckingItems($this->search)->paginate(15, ['*'], 'trucking_items_page');
 
         $carts = $trucking->carts()->paginate(15, ['*'], 'trucking_carts_page');
 
+        $grossAmount = $carts->sum('gross_amount');
+        $totalSales = $carts->sum('total_sales');
+        $costOfSales = $carts->sum('cost_of_sales');
+        $grossProfit = $totalSales - $costOfSales; //$cart->sum('gross_profit');
+        $vatableSales = $carts->sum('vatable_sales');
+        $discount = $carts->sum('discount') + $carts->sum('total_item_discount');
+        $vatAmount = $carts->sum('vat_amount');
+
         $batchDeliveries = $trucking->batchDeliveries()->paginate(15, ['*'], 'batch_deliveries_page');
 
-        return view('livewire.trucking.show', compact('trucking', 'agents', 'truckingItems', 'carts', 'batchDeliveries'));
+        $expenses = $trucking->expenses()->paginate(15, ['*'], 'expenses_page');
+
+        return view('livewire.trucking.show', compact('trucking', 'agents', 'truckingItems', 'carts', 'batchDeliveries', 'expenses', 'grossAmount', 'totalSales', 'costOfSales', 'grossProfit', 'vatableSales', 'discount', 'vatAmount'));
     }
 }

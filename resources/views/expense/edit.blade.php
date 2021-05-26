@@ -24,7 +24,7 @@
                 </div>
 
                 <div class="card-body">
-                    <form method="POST" action="{{ route('expenses.update', $expense->id) }}">
+                    <form method="POST" action="{{ route('expenses.update', [$expense->id, 'truckingId' => request()->truckingId]) }}">
                         @csrf
                         @method('PUT')
                         @include('expense._form')

@@ -20,7 +20,7 @@
             </div>
 
             <div class="card-body">
-                <form method="POST" action="{{ route('expenses.store') }}">
+                <form method="POST" action="{{ route('expenses.store', ['truckingId' => request()->truckingId]) }}">
                     @csrf
                     @include('expense._form')
 

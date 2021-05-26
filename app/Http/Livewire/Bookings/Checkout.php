@@ -2,19 +2,10 @@
 
 namespace App\Http\Livewire\Bookings;
 
-use App\Enums\CartState;
 use App\Enums\CartPaymentType;
-use App\Enums\CostingMethod;
-use App\Enums\GeneralInventoryType;
-use App\Enums\PaymentTerms;
 use App\Models\Booking;
-use App\Models\BookingItem;
-use App\Models\Cart;
-use App\Models\CartItem;
-use App\Models\Collection;
 use App\Traits\GeneralInventorable;
 use App\Traits\Cartable;
-use Illuminate\Support\Facades\DB;
 use Livewire\Component;
 
 class Checkout extends Component
@@ -48,6 +39,41 @@ class Checkout extends Component
     public $transactionType = CartPaymentType::CASH;
 
     public $sessionMessage = null;
+
+    public $selectedWallet = false;
+
+    public $useWalletAmount = 0;
+
+    public function updatedSelectedWallet($value)
+    {
+        $booking = Booking::find($this->bookingId);
+
+        if (empty($this->cash) || $this->cash === null) {
+            $this->cash = 0;
+        }
+        if ($value) {
+            $walletBalance = $booking->customer->wallet->balance;
+
+            $toPay = $this->totalPriceWithSalesDiscount - $this->cash;
+
+            if ($toPay > $walletBalance) {
+                $this->useWalletAmount = $walletBalance;
+                $this->cash = $this->cash + $this->useWalletAmount;
+            }else if ($toPay <= $walletBalance){
+                $this->useWalletAmount = $toPay;
+                $this->cash = round($this->useWalletAmount + $this->cash, 2);
+            }
+        }else{
+            if ($this->cash > $this->useWalletAmount) {
+                $this->cash = round($this->cash - $this->useWalletAmount, 2);
+            }else{
+                $this->cash = round($this->useWalletAmount - $this->cash, 2);
+            }
+
+            $this->useWalletAmount = 0;
+            $this->validateOnly('cash');
+        }
+    }
 
     protected function rules()
     {
@@ -98,7 +124,7 @@ class Checkout extends Component
 
         $booking = Booking::find($this->bookingId);
 
-        $cart = $this->convertBookingToCart($booking, $this->transactionType, $this->cash, $this->bank, $this->cheque);
+        $cart = $this->convertBookingToCart($booking, $this->transactionType, $this->cash, $this->bank, $this->cheque, $this->selectedWallet, $this->useWalletAmount);
 
         $this->assignCartItemInventories($cart);
         

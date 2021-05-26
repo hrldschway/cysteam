@@ -86,4 +86,9 @@ class Trucking extends Model
     {
         return $this->hasOne(Booking::class);
     }
+
+    public function expenses()
+    {
+        return $this->hasMany(Expense::class);
+    }
 }

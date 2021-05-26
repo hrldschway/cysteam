@@ -13,6 +13,8 @@ use App\Models\User;
 use App\Models\Label;
 use App\Models\Refund;
 use App\Models\Supplier;
+use App\Models\Trucking;
+use App\Models\TruckingItem;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
 use PDF;
@@ -576,5 +578,35 @@ class ReportController extends Controller
     public function salesByCustomerCategory()
     {
         return view('reports.sales_by.customer_category');
+    }
+
+    public function truckingSales(Request $request)
+    {   
+        $truckings = Trucking::whereHas('carts')
+                    ->where(function ($query) use ($request) {
+                        $query->where('name', 'LIKE', '%' . $request->searchQuery . '%')
+                            ->orWhere('id', 'LIKE', '%' . $request->searchQuery . '%');
+                    })->latest()->paginate();
+
+        $truckings->appends(['searchQuery' => $request->searchQuery]);
+        return view('reports.trucking_sales', compact('truckings'));
+    }
+
+    public function truckingSalesDetails(Request $request, Trucking $trucking)
+    {
+        $carts = Cart::where(function ($query) use ($request) {
+                $query->where('reference_number', 'LIKE', '%' . $request->searchQuery . '%')
+                    ->orWhere('si_number', 'LIKE', '%' . $request->searchQuery . '%')
+                    ->orWhere('dr_number', 'LIKE', '%' . $request->searchQuery . '%')
+                    ->orWhereHas('customer', function ($query) use ($request) {
+                        $query->where('company', 'LIKE', '%' . $request->searchQuery . '%');
+                    });
+                })->whereHas('trucking', function ($query) use ($trucking) {
+                    $query->where('trucking_id', $trucking->id);
+                    })->latest()->paginate(15);
+
+        $carts->appends(['searchQuery' => $request->searchQuery]);
+
+        return view('reports.details.trucking_sales_details', compact('carts', 'trucking'));
     }
 }
