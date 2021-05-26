@@ -38,9 +38,9 @@ class AdjustmentRequestItemController extends Controller
         $cartItem = $cart->cartItems()->where('item_id', $request->item_id)->first();
 
         if ($cartItem->discount) {
-            $itemPrice = $cartItem->unit_price_with_discount;
+            $itemPrice = ($cartItem->price * 1.12) - ($cartItem->discount / $cartItem->quantity);
         } else {
-            $itemPrice = $item->vatable_price;
+            $itemPrice = $item->price * 1.12;
         }
 
         if ($adjustmentRequest->document_type == DocumentType::CREDIT) {
@@ -76,16 +76,15 @@ class AdjustmentRequestItemController extends Controller
             $adjustmentRequestItem->item_type = 'App\Models\CartItem';
         }
         
-        $adjustmentRequestItem->amount = round($request->price * $request->quantity, 2);
-
-        $amountDifference = abs(($request->quantity * $itemPrice) - $adjustmentRequestItem->amount);
-        
         if ($adjustmentRequestItem->adjustment_state == 'Adjustment Price') {
-            $adjustmentRequestItem->amount_difference = round($amountDifference, 2);
+            $adjustmentRequestItem->amount = $request->price * $request->quantity;
+            $adjustmentRequestItem->amount_difference = abs(($request->quantity * $itemPrice) - $adjustmentRequestItem->amount);
         } elseif ($adjustmentRequestItem->adjustment_state == 'Bad Order') {
-            $adjustmentRequestItem->amount_difference = round($itemPrice * $request->quantity, 2);
+            $adjustmentRequestItem->price = $itemPrice;
+            $adjustmentRequestItem->amount = $adjustmentRequestItem->price * $request->quantity;
+            $adjustmentRequestItem->amount_difference = $adjustmentRequestItem->amount;
         }
-
+        
         $adjustmentRequestItem->save();
 
         $adjustmentRequest->amount = $adjustmentRequest->adjustmentRequestItems->sum('amount_difference');
