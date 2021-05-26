@@ -38,7 +38,8 @@ class PaymentRequest extends FormRequest
             'payment_type' => ['bail', 'required'],
             'bank' => ['bail', 'nullable'],
             'check_number' => ['bail', 'nullable'],
-            'date' => ['bail', 'required', 'date']
+            'date' => ['bail', 'required', 'date'],
+            'collection_transaction_id' => ['nullable'],
         ];
     }
 }

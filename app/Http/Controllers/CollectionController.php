@@ -29,6 +29,7 @@ class CollectionController extends Controller
 
     public function histories(Collection $collection, CollectionTransaction $collectionTransaction, Request $request)
     {
-        return view('collection.histories', compact('collection', 'collectionTransaction'));
+        $histories = CollectionTransaction::where('reference_id', $collectionTransaction->id)->where('source_type', 'App\Models\Payment')->get();
+        return view('collection.histories', compact('collection', 'collectionTransaction', 'histories'));
     }
 }
