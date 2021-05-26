@@ -96,6 +96,111 @@
                             </div>
                         </div>
                     </div>
+
+                    <div class="col-xl-8" style="height: 29rem">
+                        <div class="card card-custom card-stretch gutter-b">
+                            <div class="card-header border-0 d-flex justify-content-center">
+                                <h3 class="card-title text-dark">
+                                    Trucking Steps
+                                </h3>
+                            </div>
+                            <div class="card-body pt-0 mx-auto">
+                                <div class="d-flex align-items-center gutter-b">
+                                    <div class="mr-3">
+                                        @if (!$truckingItems->isNotEmpty())
+                                            <span class="label label-rounded">1</span>
+                                        @else
+                                            <span class="label label-rounded label-success h-5 mb-0"><i class="fas fa-check text-white"></i></span>
+                                        @endif
+                                    </div>
+                                    <div class="d-flex flex-column flex-grow-1 mr-2">
+                                        <span class="font-weight-bold text-dark-75 font-size-md">Add Item</span>
+                                    </div>
+                                </div>
+            
+                                <div class="d-flex align-items-center gutter-b">
+                                    <div class="mr-3">
+                                        @if (!$truckingItems->isNotEmpty())
+                                            <span class="label label-rounded">2</span>
+                                        @else
+                                            <span class="label label-rounded label-success h-5 mb-0"><i class="fas fa-check text-white"></i></span>
+                                        @endif
+                                    </div>
+                                    <div class="d-flex flex-grow-1 mr-2">
+                                        <span class="font-weight-bold text-dark-75 font-size-md">
+                                            @if ($truckingItems->isNotEmpty() && $trucking->is_closed == 0)
+                                                <button wire:click="finalizeTruckingItems" type="submit" class="btn btn-primary font-weight-bolder">
+                                                    <i class="flaticon-lock"></i>Finalize Trucking Items
+                                                </button>
+                                            @else
+                                                <button type="submit" class="btn btn-secondary font-weight-bolder" style="cursor: not-allowed;" disabled>
+                                                    <i class="flaticon-lock"></i>Finalize Trucking Items
+                                                </button>
+                                            @endif
+                                        </span>
+                                    </div>
+                                </div>
+                                
+                                <div class="d-flex align-items-center gutter-b">
+                                    <div class="mr-3">
+                                        @if ($trucking->is_closed == 0)
+                                            <span class="label label-rounded">3</span>
+                                        @else
+                                            <span class="label label-rounded label-success h-5 mb-0"><i class="fas fa-check text-white"></i></span>
+                                        @endif
+                                    </div>
+                                    <div class="d-flex flex-column flex-grow-1 mr-2">
+                                        <span class="font-weight-bold text-dark-75 font-size-md">
+                                            @if ($trucking->is_closed == 0 || $trucking->generated_ending == 1)
+                                                <button type="submit" class="btn btn-secondary font-weight-bolder flex-fill" style="cursor: not-allowed;" disabled>
+                                                    Generate Ending Inventory
+                                                </button>
+                                            @else
+                                                <button wire:click="confirm({{ $trucking->id }})" type="submit" class="btn btn-primary font-weight-bolder flex-fill">
+                                                    Generate Ending Inventory
+                                                </button>
+                                            @endif
+                                        </span>
+                                    </div>
+                                </div>
+            
+                                <div class="d-flex align-items-center gutter-b">
+                                    <div class="mr-3">
+                                        @if ($trucking->generated_ending != 1)
+                                            <span class="label label-rounded">4</span>
+                                        @else
+                                            <span class="label label-rounded label-success h-5 mb-0"><i class="fas fa-check text-white"></i></span>
+                                        @endif
+                                    </div>
+                                    <div class="d-flex flex-column flex-grow-1 mr-2">
+                                        <span class="font-weight-bold text-dark-75 font-size-md">
+                                            @if ($trucking->generated_ending)
+                                                <a href="{{ route('truckings.endingInventory', $trucking->id) }}" class="btn btn-primary font-weight-bolder">
+                                                    View Ending Inventory
+                                                </a>
+                                            @elseif ($trucking->generated_ending != 1)
+                                                <button class="btn btn-secondary font-weight-bolder flex-fill" style="cursor: not-allowed;" disabled>
+                                                    View Ending Inventory
+                                                </button>
+                                            @endif
+                                        </span>
+                                    </div>
+                                </div>
+                                <div class="d-flex align-items-center gutter-b">
+                                    <div class="mr-3">
+                                        @if ($closed == 0 || $closed != $trucking->truckingItems->count())
+                                            <span class="label label-rounded">5</span>
+                                        @else
+                                            <span class="label label-rounded label-success h-5 mb-0"><i class="fas fa-check text-white"></i></span>
+                                        @endif
+                                    </div>
+                                    <div class="d-flex flex-column flex-grow-1 mr-2">
+                                        <span class="font-weight-bold text-dark-75 font-size-md">Trucking has been competed</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
                 </div>
             </div>
         </div>
@@ -108,7 +213,7 @@
     </div>
 
     <div class="d-flex row">
-        <div class="col-md-8">
+        <div class="col-md-12">
             <div class="card card-custom mb-10">
                 <div class="card-header flex-wrap">
                     <div class="card-title">
@@ -159,6 +264,15 @@
                                                 {{ $trucking->details }}
                                             </td>
                                         </tr>
+
+                                        <tr>
+                                            <td style="width: 25%;">
+                                                <span class="text-muted">No. of Items</span>
+                                            </td>
+                                            <td>
+                                                {{ $trucking->truckingItems()->count() }}
+                                            </td>
+                                        </tr>
         
                                         <tr>
                                             <td style="width: 25%;">
@@ -181,111 +295,6 @@
                                     </tbody>
                                 </table>
                             </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-        
-        <div class="col-md-4" style="height: 31rem">
-            <div class="card card-custom card-stretch gutter-b">
-                <div class="card-header border-0">
-                    <h3 class="card-title text-dark">
-                        Trucking Steps
-                    </h3>
-                </div>
-                <div class="card-body pt-0">
-                    <div class="d-flex align-items-center gutter-b">
-                        <div class="mr-3">
-                            @if (!$truckingItems->isNotEmpty())
-                                <span class="label label-rounded">1</span>
-                            @else
-                                <span class="label label-rounded label-success h-5 mb-0"><i class="fas fa-check text-white"></i></span>
-                            @endif
-                        </div>
-                        <div class="d-flex flex-column flex-grow-1 mr-2">
-                            <span class="font-weight-bold text-dark-75 font-size-md">Add Item</span>
-                        </div>
-                    </div>
-
-                    <div class="d-flex align-items-center gutter-b">
-                        <div class="mr-3">
-                            @if (!$truckingItems->isNotEmpty())
-                                <span class="label label-rounded">2</span>
-                            @else
-                                <span class="label label-rounded label-success h-5 mb-0"><i class="fas fa-check text-white"></i></span>
-                            @endif
-                        </div>
-                        <div class="d-flex flex-grow-1 mr-2">
-                            <span class="font-weight-bold text-dark-75 font-size-md">
-                                @if ($truckingItems->isNotEmpty() && $trucking->is_closed == 0)
-                                    <button wire:click="finalizeTruckingItems" type="submit" class="btn btn-primary font-weight-bolder">
-                                        <i class="flaticon-lock"></i>Finalize Trucking Items
-                                    </button>
-                                @else
-                                    <button type="submit" class="btn btn-secondary font-weight-bolder" style="cursor: not-allowed;" disabled>
-                                        <i class="flaticon-lock"></i>Finalize Trucking Items
-                                    </button>
-                                @endif
-                            </span>
-                        </div>
-                    </div>
-                    
-                    <div class="d-flex align-items-center gutter-b">
-                        <div class="mr-3">
-                            @if ($trucking->is_closed == 0)
-                                <span class="label label-rounded">3</span>
-                            @else
-                                <span class="label label-rounded label-success h-5 mb-0"><i class="fas fa-check text-white"></i></span>
-                            @endif
-                        </div>
-                        <div class="d-flex flex-column flex-grow-1 mr-2">
-                            <span class="font-weight-bold text-dark-75 font-size-md">
-                                @if ($trucking->is_closed == 0 || $trucking->generated_ending == 1)
-                                    <button type="submit" class="btn btn-secondary font-weight-bolder flex-fill" style="cursor: not-allowed;" disabled>
-                                        Generate Ending Inventory
-                                    </button>
-                                @else
-                                    <button wire:click="confirm({{ $trucking->id }})" type="submit" class="btn btn-primary font-weight-bolder flex-fill">
-                                        Generate Ending Inventory
-                                    </button>
-                                @endif
-                            </span>
-                        </div>
-                    </div>
-
-                    <div class="d-flex align-items-center gutter-b">
-                        <div class="mr-3">
-                            @if ($trucking->generated_ending != 1)
-                                <span class="label label-rounded">4</span>
-                            @else
-                                <span class="label label-rounded label-success h-5 mb-0"><i class="fas fa-check text-white"></i></span>
-                            @endif
-                        </div>
-                        <div class="d-flex flex-column flex-grow-1 mr-2">
-                            <span class="font-weight-bold text-dark-75 font-size-md">
-                                @if ($trucking->generated_ending)
-                                    <a href="{{ route('truckings.endingInventory', $trucking->id) }}" class="btn btn-primary font-weight-bolder">
-                                        View Ending Inventory
-                                    </a>
-                                @elseif ($trucking->generated_ending != 1)
-                                    <button class="btn btn-secondary font-weight-bolder flex-fill" style="cursor: not-allowed;" disabled>
-                                        View Ending Inventory
-                                    </button>
-                                @endif
-                            </span>
-                        </div>
-                    </div>
-                    <div class="d-flex align-items-center gutter-b">
-                        <div class="mr-3">
-                            @if ($closed == 0 || $closed != $trucking->truckingItems->count())
-                                <span class="label label-rounded">5</span>
-                            @else
-                                <span class="label label-rounded label-success h-5 mb-0"><i class="fas fa-check text-white"></i></span>
-                            @endif
-                        </div>
-                        <div class="d-flex flex-column flex-grow-1 mr-2">
-                            <span class="font-weight-bold text-dark-75 font-size-md">Trucking has been competed</span>
                         </div>
                     </div>
                 </div>
