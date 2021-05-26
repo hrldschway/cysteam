@@ -16,6 +16,8 @@ class SingleReceiptEntry extends Component
 
     public $sizeErrorMessage;
 
+    public $sizeStatusMessage;
+
     protected function assignSize($sizeId, $total)
     {
         $this->sizes[$sizeId] = [
@@ -24,17 +26,37 @@ class SingleReceiptEntry extends Component
         ];
     }
 
-    protected function getReceiptEntrySizes(ReceiptEntry $receiptEntry)
+    protected function assignSizeStatusMessage(ReceiptEntry $receiptEntry, 
+        $sizeId, $receiptEntrySize = null, $purchaseOrderItemSize = null)
     {
-        foreach($receiptEntry->sizes as $size) {
-            $this->assignSize($size->id, object_get($size->pivot, 'total', null));
+        if($receiptEntry->piece_quantity > $receiptEntry->purchaseOrderItem->piece_quantity) {
+            $this->sizeStatusMessage[$sizeId] = 'The received quantity is greater than the ordered quantity.';
         }
 
+        if($receiptEntrySize && $purchaseOrderItemSize) {
+            if($receiptEntrySize->pivot->total > $purchaseOrderItemSize->pivot->total) {
+                $this->sizeStatusMessage[$sizeId] = 'The received quantity is greater than the ordered quantity.';
+            }
+        }
+    }
+
+    protected function getReceiptEntrySizes(ReceiptEntry $receiptEntry, PurchaseOrderItem $purchaseOrderItem)
+    {
+        foreach($receiptEntry->sizes as $size) {
+            $currentSize = $purchaseOrderItem->sizes()->where('sizes.id', $size->id)->first();
+
+            $this->assignSizeStatusMessage($receiptEntry, $size->id, $size, $currentSize);
+            $this->assignSize($size->id, object_get($size->pivot, 'total', null));
+        }
+        
+        $this->assignSizeStatusMessage($receiptEntry, 'piece');
         $this->assignSize('piece', $receiptEntry->piece_quantity);
     }
 
     protected function validateSizeQuantity($sizeId, $total)
     {
+        empty($total) && $total = 0;
+
         $receiptEntry = ReceiptEntry::find($this->receiptEntryId);
 
         $purchaseOrderItem = $receiptEntry->purchaseOrderItem ?? new PurchaseOrderItem();
@@ -50,19 +72,19 @@ class SingleReceiptEntry extends Component
             : strtolower($size->name);
         }
 
-        $sizeErrorMessage = null;
+        $this->sizeErrorMessage[$sizeId] = null;
+        $this->sizeStatusMessage[$sizeId] = null;
 
         if($total < 0) {
-            $sizeErrorMessage = 'The quantity must be greater or equal to zero.';
+            $this->sizeErrorMessage[$sizeId] = 'The received quantity must be greater or equal to zero.';
         } elseif(!preg_match('/^[0-9]+(\.[0-9]{1,2})?$/', $total) && !is_numeric($total)) {
-            $sizeErrorMessage = 'The quantity must be a number.';
-        } elseif(($size && $total > $size->pivot->total) 
-            || ($sizeId == 'piece' && $total > $purchaseOrderItem->piece_quantity)) {
-            $sizeErrorMessage = 'The quantity must not be greater than ' 
-                . $maximumQuantity . ' ' . $sizeName . '.';
+            $this->sizeErrorMessage[$sizeId] = 'The received quantity must be a number.';
         }
 
-        return $sizeErrorMessage;
+        if(($size && $total > $size->pivot->total) 
+            || ($sizeId == 'piece' && $total > $purchaseOrderItem->piece_quantity)) {
+            $this->sizeStatusMessage[$sizeId] = 'The received quantity is greater than the ordered quantity.';
+        }
     }
 
     public function confirm($receiptEntryId)
@@ -72,11 +94,13 @@ class SingleReceiptEntry extends Component
 
     public function setSizeTotal($total, $sizeId = 'piece')
     {
+        empty($total) && $total = 0;
+
         $receiptEntry = ReceiptEntry::find($this->receiptEntryId);
 
         $selectedSize = $receiptEntry->sizes()->where('sizes.id', $sizeId)->first();
         
-        $this->sizeErrorMessage[$sizeId] = $this->validateSizeQuantity($sizeId, $total);
+        $this->validateSizeQuantity($sizeId, $total);
 
         if(empty($this->sizeErrorMessage[$sizeId])) {
             if($selectedSize) {
@@ -108,13 +132,14 @@ class SingleReceiptEntry extends Component
     public function mount($receiptEntry)
     {
         $this->receiptEntryId = $receiptEntry;
-        $this->size = [];
+        $this->sizes = [];
         $this->sizeErrorMessage = [];
+        $this->sizeStatusMessage = [];
 
         $receiptEntry = ReceiptEntry::find($this->receiptEntryId);
 
         if($receiptEntry) {
-            $this->getReceiptEntrySizes($receiptEntry);
+            $this->getReceiptEntrySizes($receiptEntry, $receiptEntry->purchaseOrderItem);
         }
     }
 
