@@ -21,7 +21,8 @@ class CollectionTransaction extends Model
         'source_type',
         'amount',
         'due_date_at',
-        'type'
+        'type',
+        'reference_id'
     ];
 
     protected $dates = [
@@ -36,5 +37,10 @@ class CollectionTransaction extends Model
     public function payments()
     {
         return $this->hasMany(Payment::class);
+    }
+
+    public function reference()
+    {
+        return $this->belongsTo(CollectionTransaction::class, 'reference_id');
     }
 }
