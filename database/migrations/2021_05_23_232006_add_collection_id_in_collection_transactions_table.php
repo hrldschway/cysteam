@@ -15,7 +15,6 @@ class AddCollectionIdInCollectionTransactionsTable extends Migration
     {
         Schema::table('collection_transactions', function (Blueprint $table) {
             $table->unsignedBigInteger('collection_id')->nullable()->after('id');
-            $table->decimal('amount', 16, 2)->after('source_type');
 
             $table->foreign('collection_id')->references('id')->on('collections');
         });
@@ -31,7 +30,6 @@ class AddCollectionIdInCollectionTransactionsTable extends Migration
         Schema::table('collection_transactions', function (Blueprint $table) {
             $table->dropForeign(['collection_id']);
             $table->dropColumn('collection_id');
-            $table->dropColumn('amount');
         });
     }
 }

@@ -32,6 +32,5 @@ class CreateNewCollectionsTable extends Migration
      */
     public function down()
     {
-        Schema::dropIfExists('collections');
     }
 }
