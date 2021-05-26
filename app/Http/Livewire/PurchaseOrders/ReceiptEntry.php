@@ -136,7 +136,7 @@ class ReceiptEntry extends Component
 
         $isReadyForInventory = $this->isReadyForInventory($purchaseOrder);
 
-        $purchaseOrderItems = $purchaseOrder->purchaseOrderItems()->paginate(2);
+        $purchaseOrderItems = $purchaseOrder->purchaseOrderItems()->paginate();
         
         $receiptEntries = $this->getReceiptEntries($purchaseOrderItems);
 
