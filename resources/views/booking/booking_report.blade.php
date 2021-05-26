@@ -36,8 +36,9 @@
             </div>
         </div>    
 
-        <div class="mt-4">
+        <div class="d-flex justify-content-between mt-4">
             <span class="text-xl font-medium">Booking Items</span>
+            <span class="text-xl font-medium">No. of Items: {{ $totalBookingItems }}</span>
         </div>
         <div class="col-12 border border-dark mt-2 rounded">
             <table class="table">
@@ -52,50 +53,60 @@
                 </thead>
                 <tbody>
                     @foreach ($booking->bookingItems as $bookingItem)
-                    <tr>
-                        <td class="text-left text-xl p-0">
-                            {{ $bookingItem->item->name }}
-                        </td>
-
-                        <td class="text-center text-xl p-0">
-                            @foreach($bookingItem->sizes as $size)
-                                {{ $size->pivot->total }}
-                            @endforeach
-
-                            @if($bookingItem->quantity > $bookingItem->total_size_quantity)
-                                {{ $bookingItem->quantity_by_piece }}
-                            @endif
-                        </td>
-
-                        <td class="text-center text-xl p-0">
-                            @foreach($bookingItem->sizes as $size)
-                                {{ $size->unit_of_measurement }}
-                            @endforeach
-
-                            @if($bookingItem->quantity > $bookingItem->total_size_quantity)
-                                {{ App\Enums\UnitOfMeasurement::PIECE() }}
-                            @endif  
-                        </td>
-
-                        <td class="text-center text-xl p-0">
-                            @foreach($bookingItem->sizes as $size)
-                                @money(round($bookingItem->price * 1.12, 2) * $size->quantity ?? 0, 'PHP')
-                            @endforeach
-
-                            @if($bookingItem->quantity > $bookingItem->total_size_quantity)
-                                @money(round($bookingItem->price * 1.12, 2) ?? 0, 'PHP')
-                            @endif
-                        </td>
-                        <td class="text-right text-xl p-0">
-                            @foreach($bookingItem->sizes as $size)
-                                @money(round($bookingItem->price * 1.12, 2) * $size->quantity * $size->pivot->total ?? 0, 'PHP')
-                            @endforeach
-
-                            @if($bookingItem->quantity > $bookingItem->total_size_quantity)
-                                   @money(round($bookingItem->price * 1.12, 2) * $bookingItem->quantity_by_piece ?? 0, 'PHP')
-                            @endif
-                        </td>
-                      </tr>
+                         @foreach ($bookingItem->sizes as $size )
+                            <tr>
+                                <td class="text-left text-xl p-0">
+                                    {{ $bookingItem->item->name }}
+                                </td>
+                                <td class="text-center text-xl p-0">
+                                    @foreach($bookingItem->sizes as $size)
+                                        {{ $size->pivot->total }}
+                                    @endforeach
+                                </td>
+                                <td class="text-center text-xl p-0">
+                                    @foreach($bookingItem->sizes as $size)
+                                        {{ $size->unit_of_measurement }}
+                                    @endforeach
+                                </td>
+                                <td class="text-center text-xl p-0">
+                                    @foreach($bookingItem->sizes as $size)
+                                        @money(round($bookingItem->price * 1.12, 2) * $size->quantity ?? 0, 'PHP')
+                                    @endforeach
+                                </td>
+                                <td class="text-right text-xl p-0">
+                                    @foreach($bookingItem->sizes as $size)
+                                        @money(round($bookingItem->price * 1.12, 2) * $size->quantity * $size->pivot->total ?? 0, 'PHP')
+                                    @endforeach
+                                </td>
+                            </tr>
+                    @endforeach
+                    @if($bookingItem->quantity_by_piece)
+                        <tr>
+                            <td class="text-left text-xl p-0">
+                                {{ $bookingItem->item->name }}
+                            </td>
+                            <td class="text-center text-xl p-0">
+                                @if($bookingItem->quantity > $bookingItem->total_size_quantity)
+                                    {{ $bookingItem->quantity_by_piece }}
+                                @endif
+                            </td>
+                            <td class="text-center text-xl p-0">
+                                @if($bookingItem->quantity > $bookingItem->total_size_quantity)
+                                    {{ App\Enums\UnitOfMeasurement::PIECE() }}
+                                @endif  
+                            </td>
+                            <td class="text-center text-xl p-0">
+                                @if($bookingItem->quantity > $bookingItem->total_size_quantity)
+                                    @money(round($bookingItem->price * 1.12, 2) ?? 0, 'PHP')
+                                @endif
+                            </td>
+                            <td class="text-right text-xl p-0">
+                                @if($bookingItem->quantity > $bookingItem->total_size_quantity)
+                                       @money(round($bookingItem->price * 1.12, 2) * $bookingItem->quantity_by_piece ?? 0, 'PHP')
+                                @endif
+                            </td>
+                        </tr>
+                        @endif
                     @endforeach
                 </tbody>
             </table>
