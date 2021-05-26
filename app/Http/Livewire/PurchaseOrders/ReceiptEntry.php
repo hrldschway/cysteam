@@ -23,6 +23,10 @@ class ReceiptEntry extends Component
 
     public $messageStatus;
 
+    public $invoiceNumberStatusMessage;
+
+    public $isFinalizable;
+
     protected function rules()
     {
         return [
@@ -68,23 +72,45 @@ class ReceiptEntry extends Component
                 $query->where('is_saved', false); })->exists();
     }
 
-    public function updatedPurchaseOrderInvoiceNumber($value)
+    protected function validateInvoiceNumber(PurchaseOrder $purchaseOrder, $value)
     {
-        $this->purchaseOrder->invoice_number = $value;
-        $this->purchaseOrder->save();
-        $this->messageStatus = 'The invoice number was added to purchase order.';
+        $this->invoiceNumberStatusMessage = 'The invoice number was added to purchase order.';
+
+        if($purchaseOrder->invoice_number && ($purchaseOrder->invoice_number != $value)) {
+            $this->invoiceNumberStatusMessage = 'The purchase order invoice number was updated.';
+        }        
+
         if(empty($value)) {
-            $this->messageStatus = 'The invoice number was removed to purchase order.';
+            $this->invoiceNumberStatusMessage = 'The invoice number was removed to purchase order.';
         }
+    }
+
+    public function setInvoiceNumber($value)
+    {
+        $purchaseOrder = $this->getPurchaseOrder();
+        $this->validateInvoiceNumber($purchaseOrder, $value);
+        $purchaseOrder->invoice_number = $value;
+        $purchaseOrder->save();
+
         $refresh;
+    }
+
+    protected function checkIsFinalizable()
+    {
+        $purchaseOrder = $this->getPurchaseOrder();
+
+        $this->isFinalizable = $purchaseOrder->purchaseOrderItems()
+            ->whereHas('receiptEntry', function($query) { 
+                $query->where('is_saved', '!=', true); }
+            )->doesntExist() && !$purchaseOrder->is_finalized;
     }
 
     public function finalizeReceiptEntries()
     {
-        $this->calculatePurchaseDiscounts($this->purchaseOrder);
-
-        $this->purchaseOrder->is_finalized = true;
-        $this->purchaseOrder->save();
+        $purchaseOrder = $this->getPurchaseOrder();
+        $this->calculatePurchaseDiscounts($purchaseOrder);
+        $purchaseOrder->is_finalized = true;
+        $purchaseOrder->save();
 
         $refresh;
     }
@@ -99,7 +125,7 @@ class ReceiptEntry extends Component
 
     public function mount($purchaseOrderId)
     {
-        $this->purchaseOrder = PurchaseOrder::find($purchaseOrderId);
+        $this->purchaseOrderId = $purchaseOrderId;
     }
 
     public function render()
@@ -114,7 +140,7 @@ class ReceiptEntry extends Component
         
         $receiptEntries = $this->getReceiptEntries($purchaseOrderItems);
 
-        $this->emit('rerenderSidebar');
+        $this->checkIsFinalizable();
 
         return view('livewire.purchase-orders.receipt-entry', compact(
                 'purchaseOrder', 'purchaseOrderItems',
