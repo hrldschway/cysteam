@@ -37,10 +37,20 @@ class AdjustmentRequestItemController extends Controller
         $cart = Cart::find($adjustment->transaction_id);
         $cartItem = $cart->cartItems()->where('item_id', $request->item_id)->first();
 
-        if ($cartItem->discount) {
-            $itemPrice = ($cartItem->price * 1.12) - ($cartItem->discount / $cartItem->quantity);
+        $completedAdjustmentRequests = $adjustment->adjustmentRequests()->where('is_done', 1)
+                                        ->whereHas('adjustmentRequestItems', function ($query) use ($item) {
+                                            $query->where('item_id', $item->id);
+                                        })->get();
+
+        $latestItem = null;
+        foreach ($completedAdjustmentRequests as $completedAdjustmentRequest) {
+            $latestItem = $completedAdjustmentRequest->adjustmentRequestItems()->where('item_id', $item->id)->where('adjustment_state', 'Adjustment Price')->latest()->first();
+        }
+        
+        if (!is_null($latestItem)) {
+            $itemPrice = $latestItem->price;
         } else {
-            $itemPrice = $item->price * 1.12;
+            $itemPrice = ($cartItem->price * 1.12) - ($cartItem->discount / $cartItem->quantity);
         }
 
         if ($adjustmentRequest->document_type == DocumentType::CREDIT) {
@@ -52,12 +62,13 @@ class AdjustmentRequestItemController extends Controller
                 'price' => ['bail', 'required', 'numeric', 'gte:' . $itemPrice],
             ])->validate();
         }
-
+        
         $adjustmentRequests = $adjustment->adjustmentRequests()->where('document_type', DocumentType::CREDIT)->get();
 
         $itemQuantity = 0;
         foreach ($adjustmentRequests as $adjustmentPlea) {
             $adjustmentRequestItems = $adjustmentPlea->adjustmentRequestItems()->where('item_id', $request->item_id)->where('adjustment_state', 'Bad Order')->get();
+
             foreach ($adjustmentRequestItems as $adjustmentRequestItem) {
                 $itemQuantity += $adjustmentRequestItem->quantity;
             }
