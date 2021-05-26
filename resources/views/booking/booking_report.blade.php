@@ -38,7 +38,7 @@
 
         <div class="d-flex justify-content-between mt-4">
             <span class="text-xl font-medium">Booking Items</span>
-            <span class="text-xl font-medium">No. of Items: {{ $totalBookingItems }}</span>
+            <span class="text-xl font-medium">No. of Items: <span class="text-muted mx-2">{{ $totalBookingItems }}</span></span>
         </div>
         <div class="col-12 border border-dark mt-2 rounded">
             <table class="table">
