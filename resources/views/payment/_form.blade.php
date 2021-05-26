@@ -1,5 +1,7 @@
 @livewire('payment.collection-payment-form', ['collectionId' => $collection->id])
 
+<input type="hidden" value="{{ $collectionTransaction->id }}" name="collection_transaction_id" />
+
 {{-- Amount to words --}}
 <div class="form-group row">
     <label for="amount_to_words" class="col-md-4 col-form-label text-md-right">Amount to words:</label>

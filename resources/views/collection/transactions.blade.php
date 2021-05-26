@@ -45,7 +45,7 @@
 
                             <tr>
                                 <td style="width: 25%;">
-                                    <span class="text-muted"> Outstanding Balance</span>
+                                    <span class="text-muted"> Balance</span>
                                 </td>
                                 <td>
                                     @money($collection->balance ?? 0, 'PHP')
@@ -86,6 +86,7 @@
                             <tr>
                                 <th>Transaction</th>
                                 <th>Amount</th>
+                                <th>Balance</th>
                                 <th>Due Date At</th>
                                 <th>Created At</th>
                                 <th></th>
@@ -111,12 +112,39 @@
                                                 <span>Debt</span>
                                                 @break
                                             @case("App\Models\Payment")
-                                                <span>Payment</span>
+                                                <span>Payment</span><br>
+                                                <span class="text-muted"> Payment to: 
+                                                    <a href="{{ route('collections.histories', [$collection->id, $collectionTransaction->reference->id]) }}">{{ $collectionTransaction->reference->id }}</a>
+                                                </span>
                                                 @break
                                             @default
                                         @endswitch
                                     </td>
-                                    <td> @money($collectionTransaction->amount ?? 0, 'PHP') </td>
+                                    <td> 
+                                        @switch($collectionTransaction->source_type)
+                                            @case("App\Models\Cart")
+                                                @money($collectionTransaction->amount ?? 0, 'PHP')
+                                                @break
+                                            @case("App\Models\Debt")
+                                                @money($collectionTransaction->amount ?? 0, 'PHP')
+                                                @break
+                                            @case("App\Models\Payment")
+                                                -@money($collectionTransaction->amount ?? 0, 'PHP')
+                                                @break
+                                            @default
+                                        @endswitch
+                                    </td>
+                                    <td>
+                                        @switch($collectionTransaction->source_type)
+                                            @case("App\Models\Cart")
+                                                @money($collectionTransaction->balance ?? 0, 'PHP')
+                                                @break
+                                            @case("App\Models\Debt")
+                                                @money($collectionTransaction->balance ?? 0, 'PHP')
+                                                @break
+                                            @default
+                                        @endswitch
+                                    </td>
                                     <td> {{ $collectionTransaction->due_date_at }} </td>
                                     <td> {{ $collectionTransaction->created_at }} </td>
                                     <td class="text-right">

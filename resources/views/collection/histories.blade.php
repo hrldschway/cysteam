@@ -70,7 +70,7 @@
                                     <span class="text-muted"> Latest Balance</span>
                                 </td>
                                 <td>
-                                    @money(0, 'PHP')
+                                    @money($collectionTransaction->balance ?? 0, 'PHP')
                                 </td>
                             </tr>
                         </tbody>
@@ -115,7 +115,12 @@
                         </thead>
 
                         <tbody>
-                            
+                            @foreach ($histories as $history)
+                                <tr>
+                                    <td>-@money($history->amount ?? 0, 'PHP')</td>
+                                    <td>{{ $history->created_at }}</td>
+                                </tr>
+                            @endforeach
                         </tbody>
                     </table>
                 </div>

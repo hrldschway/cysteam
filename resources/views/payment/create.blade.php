@@ -40,7 +40,7 @@
 
                 {{-- Outstanding Balance --}}
                 <div class="form-group row">
-                    <label for="balance" class="col-md-4 col-form-label text-md-right">Outstanding Balance:</label>
+                    <label for="balance" class="col-md-4 col-form-label text-md-right">Balance:</label>
                     <span class="col-md-6 col-form-label">
                         @money($collection->balance ?? 0, 'PHP')
                     </span>

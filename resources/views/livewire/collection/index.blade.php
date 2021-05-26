@@ -14,7 +14,7 @@
                 <thead>
                     <tr>
                         <th>Customer</th>
-                        <th>Outstanding Balance</th>
+                        <th>Balance</th>
                         <th>Last Payment</th>
                         <th>Last Payment At</th>
                         <th>Credit Limit</th>
