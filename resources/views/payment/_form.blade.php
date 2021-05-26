@@ -1,3 +1,4 @@
+resources/views/payment/transaction.blade.php
 @livewire('payment.collection-payment-form', ['collectionId' => $collection->id])
 
 <input type="hidden" value="{{ $collectionTransaction->id }}" name="collection_transaction_id" />
