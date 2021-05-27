@@ -158,7 +158,7 @@
                     <div class="d-inline-flex">
                         @php $currentSize = $purchaseOrderItem->sizes()
                             ->where('sizes.id', $size->id)->first() @endphp
-                        ₱{{ $receiptEntry->discounted_unit_price * $size->quantity }}
+                        ₱{{ number_format($receiptEntry->discounted_unit_price * $size->quantity, 4) }}
                             
                         <a href="{{ route('supplierItemDiscounts.index', [
                             $purchaseOrderItem->supplierItem->supplier->id, 
@@ -175,7 +175,7 @@
             <span class="text-dark-75 line-height-sm d-block pt-3 pb-3">
                 <span class="form-control border-0 flex-fill text-right">
                     <div class="d-inline-flex">
-                        ₱{{ $receiptEntry->discounted_unit_price }}
+                        ₱{{ number_format($receiptEntry->discounted_unit_price, 4) }}
 
                         <a href="{{ route('supplierItemDiscounts.index', [
                             $purchaseOrderItem->supplierItem->supplier->id, 
