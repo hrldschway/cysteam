@@ -17,6 +17,12 @@ trait WalletTrait
             DB::beginTransaction();
                 $wallet = Wallet::where('partner_id', $partner->id)->where('partner_type', get_class($partner))->first();
 
+                if ($wallet) {
+                    $wallet = new Wallet;
+                    $wallet->partner_id = $partner->id;
+                    $wallet->partner_type = get_class($partner);
+                }
+
                 $walletTransaction = new WalletTransaction;
 
                 $walletTransaction->wallet_id = $wallet->id;
