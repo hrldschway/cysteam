@@ -55,7 +55,7 @@ class DebtController extends Controller
 
         // Todo: move to rule?
         $customer = Customer::find($debt->customer_id);
-        $outstandingBalance = $customer->collection->balance + floatval($request->amount_due);
+        $outstandingBalance = $customer->collection ? $customer->collection->balance + floatval($request->amount_due) + floatval($request->amount_due) : floatval($request->amount_due);
 
         if ( $outstandingBalance > floatval($customer->credit_limit)) {
             return redirect()->back()->withInput($request->input())->withError("Customer exceeds credit limit of " . number_format($customer->credit_limit));

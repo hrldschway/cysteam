@@ -61,11 +61,13 @@ trait CollectionTrait
                         $updateCollectionTransaction->save();
                     }
                     break;
+                case 'App\Models\Debt':
+                    $collectionTransaction->balance = $amount;
+                    break;
             }
 
-            $collectionTransaction->due_date_at = $due_date_at;
             $collectionTransaction->save();
-            
+
             // Get total count
             $add = CollectionTransaction::where('collection_id', $collection->id)->where('type', CollectionTransactionType::ADD)->get();
             $payment = CollectionTransaction::where('collection_id', $collection->id)->where('type', CollectionTransactionType::PAYMENT)->get();
