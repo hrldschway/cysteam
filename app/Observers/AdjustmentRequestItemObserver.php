@@ -7,12 +7,15 @@ use App\Models\AdjustmentRequestItem;
 use App\Models\Wallet;
 use App\Traits\WalletTrait;
 use App\Enums\WalletTransactionType;
+use App\Enums\DocumentType;
 
 class AdjustmentRequestItemObserver
 {
     use WalletTrait;
     public function created(AdjustmentRequestItem $adjustmentRequestItem)
     {
-        $this->transaction($adjustmentRequestItem, $adjustmentRequestItem->adjustmentRequest->adjustment->partner, WalletTransactionType::FUND(), $adjustmentRequestItem->amount_difference);
+        if ($adjustmentRequestItem->adjustmentRequest->document_type ==  DocumentType::CREDIT()) {
+            $this->transaction($adjustmentRequestItem, $adjustmentRequestItem->adjustmentRequest->adjustment->partner, WalletTransactionType::FUND(), $adjustmentRequestItem->amount_difference);
+        }
     }
 }
