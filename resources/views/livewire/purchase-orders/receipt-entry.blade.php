@@ -20,7 +20,9 @@
                                             <span class="text-muted"> Purchase Order No.</span>
                                         </td>
                                         <td>
-                                            {{ $purchaseOrder->purchase_order_no }}
+                                            <a href="{{ route('purchaseOrders.show', $purchaseOrder->id) }}">
+                                                {{ $purchaseOrder->purchase_order_no }}
+                                            </a>
                                         </td>
                                     </tr>
 
