@@ -45,7 +45,7 @@ class Form extends Component
                     if (!is_null($latestItem)) {
                         $this->price = $latestItem->price;
                     } else {
-                        $this->price = $cartItem->unit_price_with_discount;
+                        $this->price = round($cartItem->unit_price_with_discount, 2);
                     }
                 }
             }
@@ -91,7 +91,7 @@ class Form extends Component
             if (!is_null($latestItem)) {
                 $this->price = $latestItem->price;
             } else {
-                $this->price = $cartItem->unit_price_with_discount;
+                $this->price = round($cartItem->unit_price_with_discount, 2);
             }
 
             $this->cartId = $cart->id;
