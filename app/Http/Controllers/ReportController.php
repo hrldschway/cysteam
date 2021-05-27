@@ -37,6 +37,11 @@ class ReportController extends Controller
                     ->orWhere('si_number', 'LIKE', '%' . $request->searchQuery . '%')
                     ->orWhereHas('user', function ($query) use ($request) {
                         $query->where('name', 'LIKE', '%' . $request->searchQuery . "%");
+                    })
+                    ->orWhereHas('customer', function ($query) use ($request) {
+                        $query->where('company', 'LIKE', '%' . $request->searchQuery . "%")
+                            ->orWhere('extension_name', 'LIKE', '%' . $request->searchQuery . "%")
+                            ->orWhere('personnel_name', 'LIKE', '%' . $request->searchQuery . "%");
                     });
             })->whereNotNull('si_number')
             ->filterByDate($filter)->orderByDesc('id')->paginate();
@@ -46,6 +51,11 @@ class ReportController extends Controller
                     ->orWhere('dr_number', 'LIKE', '%' . $request->searchQuery . '%')
                     ->orWhereHas('user', function ($query) use ($request) {
                         $query->where('name', 'LIKE', '%' . $request->searchQuery . "%");
+                    })
+                    ->orWhereHas('customer', function ($query) use ($request) {
+                        $query->where('company', 'LIKE', '%' . $request->searchQuery . "%")
+                            ->orWhere('extension_name', 'LIKE', '%' . $request->searchQuery . "%")
+                            ->orWhere('personnel_name', 'LIKE', '%' . $request->searchQuery . "%");
                     });
             })->whereNotNull('dr_number')
             ->filterByDate($filter)->orderByDesc('id')->paginate();
@@ -56,6 +66,11 @@ class ReportController extends Controller
                     ->orWhere('dr_number', 'LIKE', '%' . $request->searchQuery . '%')
                     ->orWhereHas('user', function ($query) use ($request) {
                         $query->where('name', 'LIKE', '%' . $request->searchQuery . "%");
+                    })
+                    ->orWhereHas('customer', function ($query) use ($request) {
+                        $query->where('company', 'LIKE', '%' . $request->searchQuery . "%")
+                            ->orWhere('extension_name', 'LIKE', '%' . $request->searchQuery . "%")
+                            ->orWhere('personnel_name', 'LIKE', '%' . $request->searchQuery . "%");
                     });
             })->filterByDate($filter)->orderByDesc('id')->paginate();
         }
