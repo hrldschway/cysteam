@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Enums\GeneralInventoryType;
 use App\Enums\PurchaseOrderState;
+use App\Enums\PurchaseOrderItemState;
 use App\Http\Requests\ReceiptEntryInventoryRequest;
 use App\Models\Inventory;
 use App\Models\Lot;
@@ -112,7 +113,7 @@ class ReceiptEntryController extends Controller
 
     public function receiptEntryInventoryStore(ReceiptEntry $receiptEntry)
     {
-        foreach ($receiptEntry->receiptEntryInventories as $receiptEntryInventory) {
+        foreach($receiptEntry->receiptEntryInventories as $receiptEntryInventory) {
             $inventory = new Inventory($receiptEntryInventory->getOriginal());
             $inventory->save();
 
@@ -131,17 +132,26 @@ class ReceiptEntryController extends Controller
         if ($receiptEntry->received_quantity == $receiptEntry->receiptEntryInventories->sum('quantity')) {
             $this->generateGeneralInventory($receiptEntry, GeneralInventoryType::getValue('DEBIT'), $receiptEntry->received_quantity);
 
+            $purchaseOrderItem = $receiptEntry->purchaseOrderItem;
+            $purchaseOrderItem->state = PurchaseOrderItemState::COMPLETED;
+            $purchaseOrderItem->save();
+
             $purchaseOrder = $receiptEntry->purchaseOrderItem->purchaseOrder;
             
-            $withGeneralInventoryCount = $purchaseOrder->purchaseOrderItems()->whereHas('receiptEntry', function($query) { $query->whereHas('generalInventory'); })->count();
+            $withGeneralInventoryCount = $purchaseOrder->purchaseOrderItems()
+                ->whereHas('receiptEntry', function($query) { 
+                    $query->whereHas('generalInventory'); 
+                })->count();
+
             $purchaseOrderItemsCount = $purchaseOrder->purchaseOrderItems->count();
     
             if(($purchaseOrderItemsCount - $withGeneralInventoryCount) === 0) {
-                $purchaseOrder->state = PurchaseOrderState::getValue('COMPLETED');
+                $purchaseOrder->state = PurchaseOrderState::COMPLETED;
                 $purchaseOrder->save();
             }
         }
 
-        return redirect()->route('receiptEntries.receiptEntry', $receiptEntry->purchaseOrderItem->purchaseOrder->id)->withStatus('Receipt entry was saved to inventory!');
+        return redirect()->route('receiptEntries.receiptEntry', $receiptEntry->purchaseOrderItem->purchaseOrder->id)
+            ->withStatus('Receipt entry was saved to inventory!');
     }
 }
