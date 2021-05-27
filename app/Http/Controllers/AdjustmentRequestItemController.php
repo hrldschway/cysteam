@@ -52,14 +52,14 @@ class AdjustmentRequestItemController extends Controller
         } else {
             $itemPrice = (round($item->price * 1.12, 2)) - ($cartItem->discount / $cartItem->quantity);
         }
-
+        
         if ($adjustmentRequest->document_type == DocumentType::CREDIT) {
             Validator::make($request->all(), [
-                'price' => ['bail', 'required', 'numeric', 'min:1', 'lte:' . $itemPrice],
+                'price' => ['bail', 'required', 'numeric', 'min:1', 'lte:' . round($itemPrice, 2)],
             ])->validate();
         } elseif ($adjustmentRequest->document_type == DocumentType::DEBIT) {
             Validator::make($request->all(), [
-                'price' => ['bail', 'required', 'numeric', 'gte:' . $itemPrice],
+                'price' => ['bail', 'required', 'numeric', 'gte:' . round($itemPrice, 2)],
             ])->validate();
         }
         
