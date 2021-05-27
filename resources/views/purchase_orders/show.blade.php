@@ -368,8 +368,8 @@
                                             @endif
                                         </td>
 
-                                        <td class="text-right">
-                                            {{ $purchaseOrderItem->price }}
+                                        <td class="text-center">
+                                            @money($purchaseOrderItem->price ?? 0, 'PHP')
                                         </td>
 
                                         <td class="text-left">
