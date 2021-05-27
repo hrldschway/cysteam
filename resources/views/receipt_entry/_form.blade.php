@@ -1,28 +1,31 @@
-
 <input type="hidden" name="receipt_entry_id" value="{{ $receiptEntry->id }}">
 
 {{-- Item --}}
 <div class="form-group row">
     <label for="item" class="col-md-4 col-form-label text-md-right">Item:</label>
 
-        <div class="col-md-6">
-            <div class="input-group">
-                <div class="input-group-text form-control rounded text-truncate">{{ $item->name }}</div>
-                <input type="hidden" name="item_id" value="{{ $item->id }}">
-            </div>
+    <div class="col-md-6">
+        <div class="form-control border-0">
+            <a href="{{ route('items.show', $item->id) }}">
+                {{ $item->name }}
+            </a>
+            <input type="hidden" name="item_id" value="{{ $item->id }}">
         </div>
+    </div>
 </div>
 {{-- Item --}}
 
 <div class="form-group row">
     <label for="purchase_order_item_id" class="col-md-4 col-form-label text-md-right">Purchase Order:</label>
 
-        <div class="col-md-6">
-            <div class="input-group">
-                <div class="input-group-text form-control rounded">{{ $receiptEntry->purchaseOrderItem->purchaseOrder->name }}</div>
-                <input type="hidden" name="purchase_order_item_id" value="{{ $receiptEntry->purchaseOrderItem->id }}">
-            </div>
+    <div class="col-md-6">
+        <div class="form-control border-0">
+            <a href="{{ route('purchaseOrders.show', $receiptEntry->purchaseOrderItem->purchaseOrder->id) }}">
+                {{ $receiptEntry->purchaseOrderItem->purchaseOrder->name }}
+            </a>
+            <input type="hidden" name="purchase_order_item_id" value="{{ $receiptEntry->purchaseOrderItem->id }}">
         </div>
+    </div>
 </div>
 
 {{-- Purchase Price --}}
@@ -30,9 +33,11 @@
     <label for="purchase_price" class="col-md-4 col-form-label text-md-right">Purchase Price:</label>
 
     <div class="col-md-6">
-        <div class="input-group">
-            <div class="input-group-text form-control rounded">{{ $receiptEntry->cost_per_unit }}</div>
-            <input type="hidden" name="purchase_price" value="{{ $receiptEntry->cost_per_unit }}">
+        <div class="form-control text-right border-0">
+            <span class="text-right">
+                ₱{{ $receiptEntry->discounted_unit_price }}
+            </span>
+            <input type="hidden" name="purchase_price" value="{{ $receiptEntry->discounted_unit_price }}">
         </div>
     </div>
 </div>
