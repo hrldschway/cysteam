@@ -9,10 +9,6 @@
         <div class="printme">
             <h1 class="text-center" style="font-weight: 600; letter-spacing: 2px">TRUCKING REPORT</h1>
         </div>
-
-        <div class="">
-            <span class="text-xl font-medium">Trucking Details</span>
-        </div>
         <div class="d-flex justify-content-between" style="height: 7rem; width: 100%">
             <div class=" d-flex justify-content-between border border-dark rounded-md p-3 mr-2" style="width: 50% !important">
                 <div class="d-flex flex-col justify-content-between">
@@ -39,8 +35,9 @@
             </div>
         </div>    
 
-        <div class="mt-4">
+        <div class="d-flex justify-content-between mt-4">
             <span class="text-xl font-medium">Trucking Item</span>
+            <span class="text-xl font-medium">No of Items: <span class="text-muted mx-2">{{ $trucking->truckingItems()->count() }}</span></span>
         </div>
         <div class="col-12 border border-dark mt-2 rounded">
             <table class="table">
