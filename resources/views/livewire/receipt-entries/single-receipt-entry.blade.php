@@ -158,10 +158,9 @@
                     <div class="d-inline-flex">
                         @php $currentSize = $purchaseOrderItem->sizes()
                             ->where('sizes.id', $size->id)->first() @endphp
-                        @money(number_format(round($receiptEntry->cost_per_unit 
-                            * $size->quantity, 2), 2) ?? 0, 'PHP')
+                        ₱{{ $receiptEntry->discounted_unit_price * $size->quantity }}
                             
-                        <a href="{{ route('supplierItems.edit', [
+                        <a href="{{ route('supplierItemDiscounts.index', [
                             $purchaseOrderItem->supplierItem->supplier->id, 
                             $purchaseOrderItem->supplierItem->id]) }}"
                             class="ml-2" target="_blank">
@@ -176,9 +175,9 @@
             <span class="text-dark-75 line-height-sm d-block pt-3 pb-3">
                 <span class="form-control border-0 flex-fill text-right">
                     <div class="d-inline-flex">
-                        @money($receiptEntry->cost_per_unit ?? 0, 'PHP')
+                        ₱{{ $receiptEntry->discounted_unit_price }}
 
-                        <a href="{{ route('supplierItems.edit', [
+                        <a href="{{ route('supplierItemDiscounts.index', [
                             $purchaseOrderItem->supplierItem->supplier->id, 
                             $purchaseOrderItem->supplierItem->id]) }}"
                             class="ml-2" target="_blank">
@@ -196,7 +195,7 @@
         @foreach($receiptEntry->sizes as $size)
             <span class="text-dark-75 line-height-sm d-block pt-3 pb-3">
                 <span class="form-control border-0 flex-fill">
-                    @money(($receiptEntry->cost_per_unit 
+                    @money(($receiptEntry->discounted_unit_price 
                         * $size->total_quantity) ?? 0, 'PHP')
                 </span>
             </span>
@@ -205,7 +204,7 @@
         @if($purchaseOrderItem->piece_quantity)
             <span class="text-dark-75 line-height-sm d-block pt-3 pb-3">
                 <span class="form-control border-0 flex-fill">
-                    @money($receiptEntry->cost_per_unit
+                    @money($receiptEntry->discounted_unit_price
                         * $receiptEntry->piece_quantity ?? 0, 'PHP')
                 </span>
             </span>
@@ -226,7 +225,7 @@
             @if($purchaseOrder->is_finalized)
                 <i class="fas fa-lock mr-3"></i>
                 @if($receiptEntry->received_quantity 
-                    != $purchaseOrderItem->inventories->sum('quantity'))
+                    > $purchaseOrderItem->inventories->sum('quantity'))
                     <a href="{{ route('receiptEntries.inventory', 
                         $receiptEntry->id) }}">
                         <button class="btn btn-success font-weight-bolder text-nowrap">
