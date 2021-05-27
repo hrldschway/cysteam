@@ -31,7 +31,8 @@ class Form extends Component
 
                     $completedAdjustmentRequests = $adjustment->adjustmentRequests()->where('is_done', 1)
                                             ->whereHas('adjustmentRequestItems', function ($query) {
-                                                $query->where('item_id', $this->itemId);
+                                                $query->where('item_id', $this->itemId)->where('adjustment_state', 'Adjustment Price');
+
                                             })->get();
 
                     $latestItem = null;
@@ -68,7 +69,7 @@ class Form extends Component
 
             $completedAdjustmentRequests = $adjustment->adjustmentRequests()->where('is_done', 1)
                                             ->whereHas('adjustmentRequestItems', function ($query) use ($item) {
-                                                $query->where('item_id', $item->id);
+                                                $query->where('item_id', $item->id)->where('adjustment_state', 'Adjustment Price');
                                             })->get();
 
             $latestItem = null;
