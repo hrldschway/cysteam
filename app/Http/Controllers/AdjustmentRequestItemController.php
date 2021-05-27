@@ -37,27 +37,38 @@ class AdjustmentRequestItemController extends Controller
         $cart = Cart::find($adjustment->transaction_id);
         $cartItem = $cart->cartItems()->where('item_id', $request->item_id)->first();
 
-        if ($cartItem->discount) {
-            $itemPrice = $cartItem->unit_price_with_discount;
-        } else {
-            $itemPrice = $item->vatable_price;
-        }
+        $completedAdjustmentRequests = $adjustment->adjustmentRequests()->where('is_done', 1)
+                                        ->whereHas('adjustmentRequestItems', function ($query) use ($item) {
+                                            $query->where('item_id', $item->id)->where('adjustment_state', 'Adjustment Price');
+                                        })->get();
 
+        $latestItem = null;
+        foreach ($completedAdjustmentRequests as $completedAdjustmentRequest) {
+            $latestItem = $completedAdjustmentRequest->adjustmentRequestItems()->where('item_id', $item->id)->where('adjustment_state', 'Adjustment Price')->latest()->first();
+        }
+        
+        if (!is_null($latestItem)) {
+            $itemPrice = $latestItem->price;
+        } else {
+            $itemPrice = (round($item->price * 1.12, 2)) - ($cartItem->discount / $cartItem->quantity);
+        }
+        
         if ($adjustmentRequest->document_type == DocumentType::CREDIT) {
             Validator::make($request->all(), [
-                'price' => ['bail', 'required', 'numeric', 'min:1', 'lte:' . $itemPrice],
+                'price' => ['bail', 'required', 'numeric', 'min:1', 'lte:' . round($itemPrice, 2)],
             ])->validate();
         } elseif ($adjustmentRequest->document_type == DocumentType::DEBIT) {
             Validator::make($request->all(), [
-                'price' => ['bail', 'required', 'numeric', 'gte:' . $itemPrice],
+                'price' => ['bail', 'required', 'numeric', 'gte:' . round($itemPrice, 2)],
             ])->validate();
         }
-
+        
         $adjustmentRequests = $adjustment->adjustmentRequests()->where('document_type', DocumentType::CREDIT)->get();
 
         $itemQuantity = 0;
         foreach ($adjustmentRequests as $adjustmentPlea) {
             $adjustmentRequestItems = $adjustmentPlea->adjustmentRequestItems()->where('item_id', $request->item_id)->where('adjustment_state', 'Bad Order')->get();
+
             foreach ($adjustmentRequestItems as $adjustmentRequestItem) {
                 $itemQuantity += $adjustmentRequestItem->quantity;
             }
@@ -76,16 +87,15 @@ class AdjustmentRequestItemController extends Controller
             $adjustmentRequestItem->item_type = 'App\Models\CartItem';
         }
         
-        $adjustmentRequestItem->amount = round($request->price * $request->quantity, 2);
-
-        $amountDifference = abs(($request->quantity * $itemPrice) - $adjustmentRequestItem->amount);
-        
         if ($adjustmentRequestItem->adjustment_state == 'Adjustment Price') {
-            $adjustmentRequestItem->amount_difference = round($amountDifference, 2);
+            $adjustmentRequestItem->amount = $request->price * $request->quantity;
+            $adjustmentRequestItem->amount_difference = abs(($request->quantity * $itemPrice) - $adjustmentRequestItem->amount);
         } elseif ($adjustmentRequestItem->adjustment_state == 'Bad Order') {
-            $adjustmentRequestItem->amount_difference = round($itemPrice * $request->quantity, 2);
+            $adjustmentRequestItem->price = $itemPrice;
+            $adjustmentRequestItem->amount = $adjustmentRequestItem->price * $request->quantity;
+            $adjustmentRequestItem->amount_difference = $adjustmentRequestItem->amount;
         }
-
+        
         $adjustmentRequestItem->save();
 
         $adjustmentRequest->amount = $adjustmentRequest->adjustmentRequestItems->sum('amount_difference');
