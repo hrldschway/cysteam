@@ -52,7 +52,7 @@ class CartItem extends Model
 
     public function getUnitDiscountAttribute()
     {
-        return round($this->discount / $this->quantity, 2);
+        return $this->discount / $this->quantity;
     }
 
     public function getUnitPriceWithDiscountAttribute()

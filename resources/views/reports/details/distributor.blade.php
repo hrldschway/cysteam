@@ -141,6 +141,7 @@
                                     {{ $cartItem->discount_rate }}%
                                 </td>
                                 <td class="text-right text-xl py-0">
+                                        {{-- {{ $cartItem->unit_price_with_discount }} --}}
                                     @money($size->total_quantity 
                                         * $cartItem->unit_price_with_discount 
                                         ?? 0, 'PHP')
