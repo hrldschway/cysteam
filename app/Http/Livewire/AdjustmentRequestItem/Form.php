@@ -25,31 +25,37 @@ class Form extends Component
     public function updatedSelectedAdjustmentState($value)
     {
         if ($value != null) {
-            if ($this->itemId != null) {
-                if ($this->cartId) {
-                    $adjustment = Adjustment::find($this->adjustmentId);
+            return;
+        }
 
-                    $completedAdjustmentRequests = $adjustment->adjustmentRequests()->where('is_done', 1)
-                                            ->whereHas('adjustmentRequestItems', function ($query) {
-                                                $query->where('item_id', $this->itemId)->where('adjustment_state', 'Adjustment Price');
+        if ($this->itemId != null) {
+            return;
+        }
 
-                                            })->get();
+        if (!$this->cartId) {
+            return;
+        }
 
-                    $latestItem = null;
-                    foreach ($completedAdjustmentRequests as $completedAdjustmentRequest) {
-                        $latestItem = $completedAdjustmentRequest->adjustmentRequestItems()->where('item_id', $this->itemId)->where('adjustment_state', 'Adjustment Price')->latest()->first();
-                    }
+        $adjustment = Adjustment::find($this->adjustmentId);
 
-                    $cart = Cart::find($this->cartId);
-                    $cartItem = $cart->cartItems()->where('item_id', $this->itemId)->first();
+        $completedAdjustmentRequests = $adjustment->adjustmentRequests()->where('is_done', 1)
+                                ->whereHas('adjustmentRequestItems', function ($query) {
+                                    $query->where('item_id', $this->itemId)->where('adjustment_state', 'Adjustment Price');
 
-                    if (!is_null($latestItem)) {
-                        $this->price = $latestItem->price;
-                    } else {
-                        $this->price = round($cartItem->unit_price_with_discount, 2);
-                    }
-                }
-            }
+                                })->get();
+
+        $latestItem = null;
+        foreach ($completedAdjustmentRequests as $completedAdjustmentRequest) {
+            $latestItem = $completedAdjustmentRequest->adjustmentRequestItems()->where('item_id', $this->itemId)->where('adjustment_state', 'Adjustment Price')->latest()->first();
+        }
+
+        $cart = Cart::find($this->cartId);
+        $cartItem = $cart->cartItems()->where('item_id', $this->itemId)->first();
+
+        if (!is_null($latestItem)) {
+            $this->price = $latestItem->price;
+        } else {
+            $this->price = round($cartItem->unit_price_with_discount, 2);
         }
     }
 
