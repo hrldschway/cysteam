@@ -11,22 +11,24 @@ class ReceiptEntry extends Model
     use HasFactory;
 
     protected $appends = [
+        'discounted_unit_price',
         'piece_quantity',
+        'total_size_quantity',
     ];
+
+    public function getDiscountedUnitPriceAttribute()
+    {
+        return $this->purchaseOrderItem->discounted_unit_price;
+    }
 
     public function getPieceQuantityAttribute()
     {
-        $totalSizeQuantity = 0;
-
-        foreach($this->sizes as $size) {
-            $totalSizeQuantity += $size->quantity * $size->pivot->total;
-        }
-
-        if($this->received_quantity > $totalSizeQuantity) {
-            return $this->received_quantity - $totalSizeQuantity;
-        }
-
-        return 0;
+        return AttributeAccessor::getPieceQuantity($this->sizes, $this, 'received_quantity');
+    }
+        
+    public function getTotalSizeQuantityAttribute()
+    {
+        return AttributeAccessor::getTotalSizeQuantity($this->sizes);
     }
 
     public function getReceivedQuantityAttribute($value)

@@ -57,9 +57,15 @@
                     @else
                         <div class="form-group row">
                             <label for="item_id" class="col-md-4 col-form-label text-md-right">Item:</label>
-                            <label for="item_id" class="col-md-6 col-form-label text-right pr-7">
-                                {{ object_get($supplierItem->item, 'name', null) }}
-                            </label>
+                            <div class="col-md-6">
+                                @if($supplierItem->item)
+                                    <a href="{{ route('items.show', $supplierItem->item->id) }}">
+                                        {{ object_get($supplierItem->item, 'name', null) }}
+                                    </a>
+                                @else
+                                    <span>{{ object_get($supplierItem->item, 'name', null) }}</span>
+                                @endif
+                            </div>
                             <input type="hidden" id="item_id" value="{{ $supplierItem->item_id }}"/>
                         </div>
                     @endif
