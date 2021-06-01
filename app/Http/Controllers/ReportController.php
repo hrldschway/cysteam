@@ -567,12 +567,44 @@ class ReportController extends Controller
                 $cartItems = CartItem::whereIn('item_id', $itemIds)->whereDate('created_at', now())->get();
             }
             
-            $totalSales = $cartItems->sum('gross_profit');
+            // $totalSales = $cartItems->sum('gross_profit');
+
+            $totalSales = 0;
+            $totalVatableSales = 0;
+            foreach ($cartItems as $cartItem) {
+                $itemPrice = $cartItem->item->price;
+                $quantity = $cartItem->quantity;
+
+                $totalSales += ($itemPrice * 1.12) * $quantity;
+                $totalVatableSales += ($itemPrice * $quantity);
+            }
+
+            $totalCostOfSales = $cartItems->sum('cost_of_sales');
+            $totalGrossProfit = $cartItems->sum('gross_profit');
+            $totalVatAmount = $totalSales - $totalVatableSales;
 
             $supplier['total_sales'] = $totalSales;
+            $supplier['cost_of_sales'] = $totalCostOfSales;
+            $supplier['gross_profit'] = $totalGrossProfit;
+            $supplier['total_vatable_sales'] = $totalVatableSales;
+            $supplier['total_vat_amount'] = $totalVatAmount;
         }
 
-        return view('reports.sales_by_supplier', compact('suppliers', 'filter'));
+        // $totalSales = 0;
+        // $totalVatableSales = 0;
+        // foreach ($cartItems as $cartItem) {
+        //     $itemPrice = $cartItem->item->price;
+        //     $quantity = $cartItem->quantity;
+
+        //     $totalSales += ($itemPrice * 1.12) * $quantity;
+        //     $totalVatableSales += ($itemPrice * $quantity);
+        // }
+
+        // $totalCostOfSales = $cartItems->sum('cost_of_sales');
+        // $totalGrossProfit = $cartItems->sum('gross_profit');
+        // $totalVatAmount = $totalSales - $totalVatableSales;
+
+        return view('reports.sales_by_supplier', compact('suppliers', 'filter', 'totalSales', 'totalVatableSales', 'totalCostOfSales', 'totalGrossProfit', 'totalVatAmount'));
     }
 
     public function salesByCustomerCategory()

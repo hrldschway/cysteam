@@ -11,6 +11,69 @@
 
 @section('content')
 
+<div class="row">
+    {{-- Total Sales --}}
+    <div class="col-xl-3">
+        <div class="card card-custom bgi-no-repeat gutter-b" style="background-position: right top; background-size: 30% auto; background-image: url({{ asset('metronic/media/svg/shapes/abstract-1.svg')  }})">
+            <div class="card-body">
+                <span class="card-title font-weight-bolder text-dark-75 font-size-h3 mb-0 mt-0 d-block">@money(round($totalSales, 2) ?? 0, 'PHP')</span>
+                <span class="font-weight-bold text-muted  font-size-sm">
+                    Total Sales
+                </span>
+            </div>
+        </div>
+    </div>
+    {{-- Total Sales --}}   
+    {{-- Cost of Sales --}}
+    <div class="col-xl-3">
+        <div class="card card-custom bgi-no-repeat gutter-b" style="background-position: right top; background-size: 30% auto; background-image: url({{ asset('metronic/media/svg/shapes/abstract-1.svg')  }})">
+            <div class="card-body">
+                <span class="card-title font-weight-bolder text-dark-75 font-size-h3 mb-0 mt-0 d-block">@money(round($totalCostOfSales, 2) ?? 0, 'PHP')</span>
+                <span class="font-weight-bold text-muted  font-size-sm">
+                    Cost of Sales
+                </span>
+            </div>
+        </div>
+    </div>
+    {{-- Cost of Sales --}} 
+    {{-- Gross Profit --}}
+    <div class="col-xl-3">
+        <div class="card card-custom bgi-no-repeat gutter-b" style="background-position: right top; background-size: 30% auto; background-image: url({{ asset('metronic/media/svg/shapes/abstract-1.svg')  }})">
+            <div class="card-body">
+                <span class="card-title font-weight-bolder text-dark-75 font-size-h3 mb-0 mt-0 d-block">@money(round($totalGrossProfit, 2) ?? 0, 'PHP')</span>
+                <span class="font-weight-bold text-muted  font-size-sm">
+                    Gross Profit
+                </span>
+            </div>
+        </div>
+    </div>
+    {{-- Gross Profit --}}
+    {{-- Vatable Sales --}}
+    <div class="col-xl-3">
+        <div class="card card-custom bgi-no-repeat gutter-b" style="background-position: right top; background-size: 30% auto; background-image: url({{ asset('metronic/media/svg/shapes/abstract-1.svg')  }})">
+            <div class="card-body">
+                <span class="card-title font-weight-bolder text-dark-75 font-size-h3 mb-0 mt-0 d-block">@money(round($totalVatableSales, 2) ?? 0, 'PHP')</span>
+                <span class="font-weight-bold text-muted  font-size-sm">
+                    Vatable Sales
+                </span>
+            </div>
+        </div>
+    </div>
+    {{-- Vatable Sales --}}
+    {{-- Vat Amount --}}
+    <div class="col-xl-3">
+        <div class="card card-custom bgi-no-repeat gutter-b" style="background-position: right top; background-size: 30% auto; background-image: url({{ asset('metronic/media/svg/shapes/abstract-1.svg')  }})">
+            <div class="card-body">
+                <span class="card-title font-weight-bolder text-dark-75 font-size-h3 mb-0 mt-0 d-block">@money(round($totalVatAmount, 2) ?? 0, 'PHP')</span>
+                <span class="font-weight-bold text-muted  font-size-sm">
+                    Vat Amount
+                </span>
+            </div>
+        </div>
+    </div>
+    {{-- Vat Amount --}}
+</div>
+
 <!--begin::Card-->
 <div class="card table-responsive card-custom mb-10">
     <div class="card-header flex-wrap">
@@ -30,6 +93,10 @@
                             <tr>
                                 <th>Principal</th>
                                 <th>Total Sales</th>
+                                <th>Cost of Sales</th>
+                                <th>Gross Profit</th>
+                                <th>Vatable Sales</th>
+                                <th>Vat Amount</th>
                             </tr>
                         </thead>
 
@@ -39,7 +106,11 @@
                                 <td>
                                     <a href="{{ route('suppliers.show', $supplier->id) }}">{{ $supplier->name }}</a>
                                 </td>
-                                <td>@money($supplier->total_sales ?? 0, 'PHP')</td>
+                                <td>@money(round($supplier->total_sales, 2) ?? 0, 'PHP')</td>
+                                <td>@money(round($supplier->cost_of_sales, 2) ?? 0, 'PHP')</td>
+                                <td>@money(round($supplier->gross_profit, 2) ?? 0, 'PHP')</td>
+                                <td>@money(round($supplier->vatable_sales, 2) ?? 0, 'PHP')</td>
+                                <td>@money(round($supplier->vat_amount, 2) ?? 0, 'PHP')</td>
                             </tr>
                             @endforeach
                         </tbody>
