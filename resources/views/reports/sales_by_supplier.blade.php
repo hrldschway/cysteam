@@ -94,6 +94,7 @@
                                 <th>Principal</th>
                                 <th>Total Sales</th>
                                 <th>Cost of Sales</th>
+                                <th>Discount</th>
                                 <th>Gross Profit</th>
                                 <th>Vatable Sales</th>
                                 <th>Vat Amount</th>
@@ -108,6 +109,7 @@
                                 </td>
                                 <td>@money(round($supplier->total_sales, 2) ?? 0, 'PHP')</td>
                                 <td>@money(round($supplier->cost_of_sales, 2) ?? 0, 'PHP')</td>
+                                <td>@money(round($supplier->discount, 2) ?? 0, 'PHP')</td>
                                 <td>@money(round($supplier->gross_profit, 2) ?? 0, 'PHP')</td>
                                 <td>@money(round($supplier->vatable_sales, 2) ?? 0, 'PHP')</td>
                                 <td>@money(round($supplier->vat_amount, 2) ?? 0, 'PHP')</td>

@@ -578,11 +578,13 @@ class ReportController extends Controller
             }
 
             $totalCostOfSales = $cartItems->sum('cost_of_sales');
+            $totalDiscount = $cartItems->sum('discount');
             $totalGrossProfit = $cartItems->sum('gross_profit');
             $totalVatAmount = $totalSales - $totalVatableSales;
 
             $supplier['total_sales'] = $totalSales;
             $supplier['cost_of_sales'] = $totalCostOfSales;
+            $supplier['discount'] = $totalDiscount;
             $supplier['gross_profit'] = $totalGrossProfit;
             $supplier['vatable_sales'] = $totalVatableSales;
             $supplier['vat_amount'] = $totalVatAmount;
