@@ -568,18 +568,17 @@ class ReportController extends Controller
             }
 
             $totalSales = 0;
-            $totalVatableSales = 0;
             foreach ($cartItems as $cartItem) {
                 $itemPrice = $cartItem->item->price;
                 $quantity = $cartItem->quantity;
 
-                $totalSales += ($itemPrice * 1.12) * $quantity;
-                $totalVatableSales += ($itemPrice * $quantity);
+                $totalSales += (round($itemPrice * 1.12, 2)) * $quantity;
             }
 
             $totalCostOfSales = $cartItems->sum('cost_of_sales');
             $totalDiscount = $cartItems->sum('discount');
             $totalGrossProfit = $cartItems->sum('gross_profit');
+            $totalVatableSales = round($totalSales / 1.12, 2);
             $totalVatAmount = $totalSales - $totalVatableSales;
 
             $supplier['total_sales'] = $totalSales;
@@ -595,18 +594,17 @@ class ReportController extends Controller
         })->filterByDate($filter)->get();
 
         $totalSales = 0;
-        $totalVatableSales = 0;
         foreach ($cartItems as $cartItem) {
             $itemPrice = $cartItem->item->price;
             $quantity = $cartItem->quantity;
 
-            $totalSales += ($itemPrice * 1.12) * $quantity;
-            $totalVatableSales += ($itemPrice * $quantity);
+            $totalSales += (round($itemPrice * 1.12, 2)) * $quantity;
         }
 
         $totalCostOfSales = $cartItems->sum('cost_of_sales');
         $totalDiscount = $cartItems->sum('discount');
         $totalGrossProfit = $cartItems->sum('gross_profit');
+        $totalVatableSales = round($totalSales / 1.12, 2);
         $totalVatAmount = $totalSales - $totalVatableSales;
 
         return view('reports.sales_by_supplier', compact('suppliers', 'filter', 'totalSales', 'totalVatableSales', 'totalCostOfSales', 'totalDiscount', 'totalGrossProfit', 'totalVatAmount'));
