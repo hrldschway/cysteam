@@ -578,8 +578,8 @@ class ReportController extends Controller
             $totalCostOfSales = $cartItems->sum('cost_of_sales');
             $totalDiscount = $cartItems->sum('discount');
             $totalGrossProfit = $cartItems->sum('gross_profit');
-            $totalVatableSales = round($totalSales / 1.12, 2);
-            $totalVatAmount = $totalSales - $totalVatableSales;
+            $totalVatableSales = round(($totalSales - $totalDiscount) / 1.12, 2);
+            $totalVatAmount = ($totalSales - $totalVatableSales) - $totalDiscount;
 
             $supplier['total_sales'] = $totalSales;
             $supplier['cost_of_sales'] = $totalCostOfSales;
@@ -604,8 +604,8 @@ class ReportController extends Controller
         $totalCostOfSales = $cartItems->sum('cost_of_sales');
         $totalDiscount = $cartItems->sum('discount');
         $totalGrossProfit = $cartItems->sum('gross_profit');
-        $totalVatableSales = round($totalSales / 1.12, 2);
-        $totalVatAmount = $totalSales - $totalVatableSales;
+        $totalVatableSales = round(($totalSales - $totalDiscount) / 1.12, 2);
+        $totalVatAmount = ($totalSales - $totalVatableSales) - $totalDiscount;
 
         return view('reports.sales_by_supplier', compact('suppliers', 'filter', 'totalSales', 'totalVatableSales', 'totalCostOfSales', 'totalDiscount', 'totalGrossProfit', 'totalVatAmount'));
     }
