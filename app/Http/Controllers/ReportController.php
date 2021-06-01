@@ -605,10 +605,11 @@ class ReportController extends Controller
         }
 
         $totalCostOfSales = $cartItems->sum('cost_of_sales');
+        $totalDiscount = $cartItems->sum('discount');
         $totalGrossProfit = $cartItems->sum('gross_profit');
         $totalVatAmount = $totalSales - $totalVatableSales;
 
-        return view('reports.sales_by_supplier', compact('suppliers', 'filter', 'totalSales', 'totalVatableSales', 'totalCostOfSales', 'totalGrossProfit', 'totalVatAmount'));
+        return view('reports.sales_by_supplier', compact('suppliers', 'filter', 'totalSales', 'totalVatableSales', 'totalCostOfSales', 'totalDiscount', 'totalGrossProfit', 'totalVatAmount'));
     }
 
     public function salesByCustomerCategory()
