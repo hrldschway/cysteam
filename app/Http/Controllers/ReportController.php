@@ -581,13 +581,48 @@ class ReportController extends Controller
             }else{
                 $cartItems = CartItem::whereIn('item_id', $itemIds)->whereDate('created_at', now())->get();
             }
-            
-            $totalSales = $cartItems->sum('gross_profit');
+
+            $totalSales = 0;
+            foreach ($cartItems as $cartItem) {
+                $itemPrice = $cartItem->item->price;
+                $quantity = $cartItem->quantity;
+
+                $totalSales += (round($itemPrice * 1.12, 2)) * $quantity;
+            }
+
+            $totalCostOfSales = $cartItems->sum('cost_of_sales');
+            $totalDiscount = $cartItems->sum('discount');
+            $totalGrossProfit = $cartItems->sum('gross_profit');
+            $totalVatableSales = round(($totalSales - $totalDiscount) / 1.12, 2);
+            $totalVatAmount = ($totalSales - $totalVatableSales) - $totalDiscount;
 
             $supplier['total_sales'] = $totalSales;
+            $supplier['cost_of_sales'] = $totalCostOfSales;
+            $supplier['discount'] = $totalDiscount;
+            $supplier['gross_profit'] = $totalGrossProfit;
+            $supplier['vatable_sales'] = $totalVatableSales;
+            $supplier['vat_amount'] = $totalVatAmount;
         }
 
-        return view('reports.sales_by_supplier', compact('suppliers', 'filter'));
+        $cartItems = CartItem::whereHas('item', function ($query) {
+            $query->whereHas('supplierItems');
+        })->filterByDate($filter)->get();
+
+        $totalSales = 0;
+        foreach ($cartItems as $cartItem) {
+            $itemPrice = $cartItem->item->price;
+            $quantity = $cartItem->quantity;
+
+            $totalSales += (round($itemPrice * 1.12, 2)) * $quantity;
+        }
+
+        $totalCostOfSales = $cartItems->sum('cost_of_sales');
+        $totalDiscount = $cartItems->sum('discount');
+        $totalGrossProfit = $cartItems->sum('gross_profit');
+        $totalVatableSales = round(($totalSales - $totalDiscount) / 1.12, 2);
+        $totalVatAmount = ($totalSales - $totalVatableSales) - $totalDiscount;
+
+        return view('reports.sales_by_supplier', compact('suppliers', 'filter', 'totalSales', 'totalVatableSales', 'totalCostOfSales', 'totalDiscount', 'totalGrossProfit', 'totalVatAmount'));
     }
 
     public function salesByCustomerCategory()
