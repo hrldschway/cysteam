@@ -74,7 +74,9 @@
 
     <div class="col-md-6">
         <div class="input-group">
-            <input id="price" type="text" class="form-control @error('price') is-invalid @enderror" name="price" value="{{ old('price', $item->price ?? null) }}" placeholder="Item Price" required>
+            <input id="price" type="text" class="form-control @error('price') is-invalid @enderror" 
+                name="price" value="{{ old('price', $item->price ?? null) }}" placeholder="Item Price" 
+                oninput="validatePrice(this);" required>
             <div class="input-group-append">
                 <span class="input-group-text" data-toggle="tooltip" title="Input Price without Tax">
                     <i class="fa fa-question-circle text-primary"></i>
@@ -296,17 +298,21 @@
             });
 
         });
+    </script>
+    <script>
+        let validPrice = new RegExp(/^\d*\.?\d*$/);
+        let lastValidPriceValue = $('#price').val();
 
-        $("#price").on("change keyup paste", function(){
-            calculatePriceWithTax();
-        })
+        function validatePrice(element) {
+            if(validPrice.test(element.value)) {
+                lastValidPriceValue = element.value;
+            } else {
+                element.value = lastValidPriceValue;
+            }
 
-        function calculatePriceWithTax()
-        {
-            let price = parseFloat($('#price').val()) ? parseFloat($('#price').val()) : 0;
+            let price = $('#price').val();
             let priceWithTax = price * 1.12;
             $('#price-with-tax').text('Price with tax: ₱' + priceWithTax.toFixed(2));
-            $('#price').val(price);
         }
     </script>
 @endpush
