@@ -4,7 +4,6 @@ declare(strict_types = 1);
 
 namespace App\Charts;
 
-use App\Models\Supplier;
 use Carbon\Carbon;
 use Chartisan\PHP\Chartisan;
 use ConsoleTVs\Charts\BaseChart;
@@ -33,16 +32,6 @@ class SalesByPrincipalChart extends BaseChart
             $startDate = Carbon::createFromFormat('Y-m-d', $request->start);
             $endDate = Carbon::createFromFormat('Y-m-d', $request->end);
         }
-
-        // return Chartisan::build()
-        //     ->labels(['First', 'Second', 'Third'])
-        //     ->dataset('Sample', [1, 2, 3])
-        //     ->dataset('Sample 2', [3, 2, 1]);
-
-        // $suppliers = Supplier::all();
-
-        // $suppliers = Supplier::whereDate('carts.created_at', '>=', $startDate)
-        //                 ->whereDate('carts.created_at', '<=', $endDate)->get();
 
         $suppliers = DB::table('suppliers')
                         ->selectRaw('suppliers.id, suppliers.name, SUM(cart_items.gross_profit) as total_sales')
