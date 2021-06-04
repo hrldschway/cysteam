@@ -116,6 +116,7 @@
         </div>
     </div>
     {{-- Principals --}}
+    @include('reports.summary_report.sales_by_principal_chart')
 
     {{-- Channels --}}
     <div class="col-xl-6">
