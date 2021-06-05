@@ -871,7 +871,7 @@ Route::group(['middleware' => ['auth']], function () {
         Route::get('payments/collections/{collection}/collection-transactions/{collectionTransaction}/create', [PaymentController::class, 'create'])->name('create');
         Route::get('collections/customers/{customer}/payments/{payment}/receipt', [PaymentController::class, 'receipt'])->name('receipt');
         Route::get('payments/customers/{customer}/transaction', [PaymentController::class, 'transaction'])->name('transaction');
-        Route::post('collections/{collection}/payment', [PaymentController::class, 'store'])->name('store');
+        Route::post('collections/{collection}/collection-transactions/{collectionTransaction}/payment', [PaymentController::class, 'store'])->name('store');
     });
 
     Route::name('expiredInventories.')->group(function () {

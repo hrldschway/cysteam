@@ -35,11 +35,16 @@ class PaymentController extends Controller
      * @param  \Illuminate\Http\Request  $request
      * @return \Illuminate\Http\Response
      */
-    public function store(PaymentRequest $request, Collection $collection)
+    public function store(PaymentRequest $request, Collection $collection, CollectionTransaction $collectionTransaction)
     {
         $customer = $collection->customer;
         
         $payment = new Payment($request->validated());
+
+        if ($request->amount > $collectionTransaction->balance) {
+            $payment->amount = $collectionTransaction->balance;
+        }
+
         $payment->date = Carbon::createFromFormat('m/d/Y', $request->date);
         $payment->customer_id = $customer->id;
         $payment->user_id = auth()->user()->id;

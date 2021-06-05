@@ -13,7 +13,7 @@ class CartObserver
 
     public function created(Cart $cart)
     {
-        if ($cart->customer) {
+        if ($cart->customer && $cart->payment_type == "Credit") {
             $this->collectionTransaction($cart, $cart->customer, CollectionTransactionType::ADD(), $cart->total_sales);
         }
     }

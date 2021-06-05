@@ -42,12 +42,12 @@
                 <div class="form-group row">
                     <label for="balance" class="col-md-4 col-form-label text-md-right">Balance:</label>
                     <span class="col-md-6 col-form-label">
-                        @money($collection->balance ?? 0, 'PHP')
+                        @money($collectionTransaction->balance ?? 0, 'PHP')
                     </span>
                 </div>
                 {{-- Outstanding Balance --}}
                 
-                <form method="POST" action="{{ route('payments.store', $collection) }}">
+                <form method="POST" action="{{ route('payments.store', [$collection, $collectionTransaction]) }}">
                     @csrf
                     @include('payment._form')
 
