@@ -40,7 +40,7 @@ class CustomerController extends Controller
         $totalCustomerCounts = Customer::all()->count();
 
         $totalCustomerIndebted = Customer::whereHas('collections', function ($query) {
-            $query->where('is_paid', 0);
+            $query->where('balance', '<>' ,0);
         })->count();
 
         $totalCustomerTransactions = Customer::wherehas('carts', function ($query){

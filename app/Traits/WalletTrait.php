@@ -8,6 +8,7 @@ use Illuminate\Support\Facades\DB;
 use App\Enums\WalletTransactionType;
 use Illuminate\Database\Eloquent\Model;
 use Throwable;
+use Illuminate\Support\Facades\Log;
 
 trait WalletTrait
 {
@@ -34,7 +35,7 @@ trait WalletTrait
             DB::commit();
         } catch (Throwable $e) {
             DB::rollback();
-            // Todo: Log failed transaction
+            Log::info($e);
         }
     }
 }

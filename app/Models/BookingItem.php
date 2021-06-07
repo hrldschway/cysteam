@@ -99,8 +99,7 @@ class BookingItem extends Model
         $pricing = object_get($this->booking->customer, 'pricing', false);
 
         if($pricing) {
-            $pricingItem = $pricing->pricingItems()
-                ->where('item_id', $this->item_id)->first();
+            $pricingItem = $pricing->pricingItems()->where('item_id', $this->item_id)->first();
 
             $discountRate = $pricing->discount_rate;
 
@@ -108,11 +107,7 @@ class BookingItem extends Model
                 if($pricingItem->is_percentage) {
                     $discountRate = $pricingItem->discount;
                 } else {
-                    $discountRate = round(($pricingItem->discount 
-                        / (env('VATABLE') == 1 
-                        ? $this->price_with_tax 
-                        : $this->price)) 
-                        * 100, 2);
+                    $discountRate = round(($pricingItem->discount / (env('VATABLE') == 1 ? $this->price_with_tax : $this->price)) * 100, 2);
                 }
             }
         }

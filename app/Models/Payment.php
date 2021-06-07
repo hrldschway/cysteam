@@ -12,7 +12,7 @@ class Payment extends Model
     protected $fillable = [
         'customer_id',
         'user_id',
-        'collection_id',
+        'collection_transaction_id',
         'amount',
         'amount_to_words',
         'business_style',

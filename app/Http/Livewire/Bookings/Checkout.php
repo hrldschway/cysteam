@@ -127,13 +127,11 @@ class Checkout extends Component
         $cart = $this->convertBookingToCart($booking, $this->transactionType, $this->cash, $this->bank, $this->cheque, $this->selectedWallet, $this->useWalletAmount);
 
         $this->assignCartItemInventories($cart);
-        
-        $this->addToCollection($cart);
 
         session()->flash('message', 'The booking was successfully booked.');
 
         if ($cart->payment_type == CartPaymentType::CREDIT()) {
-            return redirect()->route('collections.transaction', $cart->customer->id);
+            return redirect()->route('collections.transactions', $cart->customer->id);
         } else {
             return redirect()->route('reports.receiptDetail', $cart->id);
         }
