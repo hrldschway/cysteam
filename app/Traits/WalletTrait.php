@@ -8,10 +8,11 @@ use Illuminate\Support\Facades\DB;
 use App\Enums\WalletTransactionType;
 use Illuminate\Database\Eloquent\Model;
 use Throwable;
+use Illuminate\Support\Facades\Log;
 
 trait WalletTrait
 {
-    public function transaction(Model $model, Model $partner, WalletTransactionType $type)
+    public function transaction(Model $model, Model $partner, WalletTransactionType $type, $amount = 0)
     {
         try {
             DB::beginTransaction();
@@ -22,7 +23,7 @@ trait WalletTrait
                 $walletTransaction->wallet_id = $wallet->id;
                 $walletTransaction->source_id = $model->id;
                 $walletTransaction->source_type = get_class($model);
-                $walletTransaction->amount = $model->amount;
+                $walletTransaction->amount = $amount <> 0 ? $amount : $model->amount;
                 $walletTransaction->type = $type;
                 $walletTransaction->save();
 
@@ -34,7 +35,7 @@ trait WalletTrait
             DB::commit();
         } catch (Throwable $e) {
             DB::rollback();
-            // Todo: Log failed transaction
+            Log::info($e);
         }
     }
 }

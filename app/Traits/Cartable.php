@@ -14,10 +14,12 @@ use App\Models\Collection;
 use App\Traits\GeneralInventorable;
 use Illuminate\Support\Facades\DB;
 use Carbon\Carbon;
+use App\Traits\WalletTrait;
+use App\Enums\WalletTransactionType;
 
 trait Cartable
 {
-    use GeneralInventorable;
+    use GeneralInventorable, WalletTrait;
     
     protected function generateReferenceNumber(Booking $booking)
     {
@@ -29,9 +31,14 @@ trait Cartable
         return date('Y-m-d') . '-' . $cartId;
     }
 
-    public function convertBookingToCart(Booking $booking, $transactionType = CartPaymentType::CASH, $cash = 0, $bank = null, $cheque = null)
+    public function convertBookingToCart(Booking $booking, $transactionType = CartPaymentType::CASH, $cash = 0, $bank = null, $cheque = null, $selectedWallet = false, $useWalletAmount = 0)
     {
-        if($transactionType == CartPaymentType::CASH && $cash < $booking->sales_discount_price) {
+        $cash = round($cash, 2);
+
+        $isInsufficient = (round($cash, 2) - round($booking->sales_discount_price, 2) < 0) 
+            ? true : false;
+
+        if($transactionType == CartPaymentType::CASH && $isInsufficient) {
             return 'Insufficient cash.';
         }
 
@@ -54,7 +61,7 @@ trait Cartable
         $cart->gross_amount = $booking->gross_amount;
         $cart->vatable_sales = $booking->vatable_sales;
         $cart->vat_amount = $booking->vat_amount;
-        $cart->total_sales = $booking->sales_discount_price;
+        $cart->total_sales = round($booking->sales_discount_price, 2);
         $cart->state = CartState::COMPLETED();
         $cart->reference_number = $this->generateReferenceNumber($booking);
         $cart->is_paid = ($transactionType == CartPaymentType::CASH) ? true : false;
@@ -98,6 +105,11 @@ trait Cartable
 
         $booking->is_done = true;
         $booking->save();
+
+        if ($selectedWallet) {
+            // There is no amount field but Wallet is expecting it in transaction so we will append amount field to pass
+            $this->transaction($cart, $cart->customer, WalletTransactionType::LESS(), $useWalletAmount);
+        }
 
         return $cart;
     }
@@ -171,62 +183,6 @@ trait Cartable
                 $cart->cost_of_sales = $totalCartCostOfSales;
                 $cart->save();
             });
-        } else {
-            return 'Select a valid cart.';
-        }
-    }
-
-    public function addToCollection($cart)
-    {
-        if(get_class($cart) === Cart::class) {
-            if ($cart->payment_type == CartPaymentType::CREDIT()) {
-                $collection = new Collection();
-                $cart->collection && $collection = $cart->collection;
-                $collection->customer_id = $cart->customer_id;
-                $collection->collect_id = $cart->id;
-                $collection->collect_type = get_class($cart);
-    
-                switch (object_get($cart->customer, 'payment_terms', null)) {
-                    case PaymentTerms::EOM:
-                        $cart->due_date_at = Carbon::now()->endOfMonth()->toDateString();
-                        $collection->due_date_at = Carbon::now()->endOfMonth()->toDateString();
-                        break;
-                    case PaymentTerms::NET_7:
-                        $cart->due_date_at = Carbon::parse($cart->created_at)->addDays(7)->toDateString();
-                        $collection->due_date_at = Carbon::parse($cart->created_at)->addDays(7)->toDateString();
-                        break;
-                    case PaymentTerms::NET_10:
-                        $cart->due_date_at = Carbon::parse($cart->created_at)->addDays(10)->toDateString();
-                        $collection->due_date_at = Carbon::parse($cart->created_at)->addDays(10)->toDateString();
-                        break;
-                    case PaymentTerms::NET_14:
-                        $cart->due_date_at = Carbon::parse($cart->created_at)->addDays(14)->toDateString();
-                        $collection->due_date_at = Carbon::parse($cart->created_at)->addDays(14)->toDateString();
-                        break;
-                    case PaymentTerms::NET_15:
-                        $cart->due_date_at = Carbon::parse($cart->created_at)->addDays(15)->toDateString();
-                        $collection->due_date_at = Carbon::parse($cart->created_at)->addDays(15)->toDateString();
-                        break;
-                    case PaymentTerms::NET_20:
-                        $cart->due_date_at = Carbon::parse($cart->created_at)->addDays(20)->toDateString();
-                        $collection->due_date_at = Carbon::parse($cart->created_at)->addDays(20)->toDateString();
-                        break;
-                    case PaymentTerms::NET_30:
-                        $cart->due_date_at = Carbon::parse($cart->created_at)->addDays(30)->toDateString();
-                        $collection->due_date_at = Carbon::parse($cart->created_at)->addDays(30)->toDateString();
-                        break;
-                    case PaymentTerms::NET_60:
-                        $cart->due_date_at = Carbon::parse($cart->created_at)->addDays(60)->toDateString();
-                        $collection->due_date_at = Carbon::parse($cart->created_at)->addDays(60)->toDateString();
-                        break;
-                    case PaymentTerms::NET_90:
-                        $cart->due_date_at = Carbon::parse($cart->created_at)->addDays(90)->toDateString();
-                        $collection->due_date_at = Carbon::parse($cart->created_at)->addDays(90)->toDateString();
-                        break;
-                }
-                $cart->save();
-                $collection->save();
-            }
         } else {
             return 'Select a valid cart.';
         }

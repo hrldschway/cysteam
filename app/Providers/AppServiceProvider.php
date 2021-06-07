@@ -23,8 +23,13 @@ use Optix\Media\Facades\Conversion;
 use ConsoleTVs\Charts\Registrar as Charts;
 use App\Observers\DeductionObserver;
 use App\Observers\CustomerObserver;
+use App\Observers\CartObserver;
+use App\Observers\PaymentObserver;
+use App\Observers\DebtObserver;
 use App\Models\Deduction;
 use App\Models\Customer;
+use App\Models\Payment;
+use App\Models\Debt;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -105,7 +110,11 @@ class AppServiceProvider extends ServiceProvider
             \App\Charts\TermsChart::class,
             \App\Charts\CustomerCategoryChart::class,
             \App\Charts\CustomerAddressChart::class,
-            \App\Charts\SalesByMunicipality::class
+            \App\Charts\SalesByMunicipality::class,
+            \App\Charts\SalesBySalespersonChart::class,
+            \App\Charts\SalesByPrincipalChart::class,
+            \App\Charts\SalesByChannelChart::class,
+            \App\Charts\SalesByAreaChart::class,
         ]);
 
         view()->share('stockAdjustmentTransactions', array_merge(['ALL' => 'All'], collect(StockAdjustmentTransaction::getKeys())->combine(StockAdjustmentTransaction::getValues())->toArray()));
@@ -122,5 +131,8 @@ class AppServiceProvider extends ServiceProvider
 
         Deduction::observe(DeductionObserver::class);
         Customer::observe(CustomerObserver::class);
+        Cart::observe(CartObserver::class);
+        Payment::observe(PaymentObserver::class);
+        Debt::observe(DebtObserver::class);
     }
 }

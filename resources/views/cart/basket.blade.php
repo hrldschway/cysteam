@@ -29,7 +29,7 @@
     </div>
     <!--end::Header-->
     <!--begin::Body-->
-    <div class="card-body p-0">
+    <div class="card-body p-0 overflow-y-scroll" style="height: 48vh">
         @if (isset($cart))
             <input type="hidden" value="{{ $cart->id }}" class="jquery-cart-id">
             <!--begin::Shopping Cart-->

@@ -2,25 +2,18 @@
 
 namespace App\Http\Controllers;
 
+use App\Enums\DocumentType;
 use App\Http\Requests\AdjustmentRequestItemRequest;
 use App\Models\Adjustment;
 use App\Models\AdjustmentRequest;
 use App\Models\AdjustmentRequestItem;
 use App\Models\Cart;
+use App\Models\Item;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Validator;
 
 class AdjustmentRequestItemController extends Controller
 {
-    /**
-     * Display a listing of the resource.
-     *
-     * @return \Illuminate\Http\Response
-     */
-    public function index()
-    {
-        //
-    }
-
     /**
      * Show the form for creating a new resource.
      *
@@ -39,16 +32,73 @@ class AdjustmentRequestItemController extends Controller
      */
     public function store(AdjustmentRequestItemRequest $request, Adjustment $adjustment, AdjustmentRequest $adjustmentRequest)
     {
+        $item = Item::find($request->item_id);
+
+        $cart = Cart::find($adjustment->transaction_id);
+        $cartItem = $cart->cartItems()->where('item_id', $request->item_id)->first();
+
+        $completedAdjustmentRequests = $adjustment->adjustmentRequests()->where('is_done', 1)
+                                        ->whereHas('adjustmentRequestItems', function ($query) use ($item) {
+                                            $query->where('item_id', $item->id)->where('adjustment_state', 'Adjustment Price');
+                                        })->get();
+
+        $latestItem = null;
+        foreach ($completedAdjustmentRequests as $completedAdjustmentRequest) {
+            $latestItem = $completedAdjustmentRequest->adjustmentRequestItems()->where('item_id', $item->id)->where('adjustment_state', 'Adjustment Price')->latest()->first();
+        }
+        
+        if (!is_null($latestItem)) {
+            $itemPrice = $latestItem->price;
+        } else {
+            $itemPrice = (round($item->price * 1.12, 2)) - ($cartItem->discount / $cartItem->quantity);
+        }
+        
+        if ($adjustmentRequest->document_type == DocumentType::CREDIT) {
+            Validator::make($request->all(), [
+                'price' => ['bail', 'required', 'numeric', 'min:1', 'lte:' . round($itemPrice, 2)],
+            ])->validate();
+        } elseif ($adjustmentRequest->document_type == DocumentType::DEBIT) {
+            Validator::make($request->all(), [
+                'price' => ['bail', 'required', 'numeric', 'gte:' . round($itemPrice, 2)],
+            ])->validate();
+        }
+        
+        $adjustmentRequests = $adjustment->adjustmentRequests()->where('document_type', DocumentType::CREDIT)->get();
+
+        $itemQuantity = 0;
+        foreach ($adjustmentRequests as $adjustmentPlea) {
+            $adjustmentRequestItems = $adjustmentPlea->adjustmentRequestItems()->where('item_id', $request->item_id)->where('adjustment_state', 'Bad Order')->get();
+
+            foreach ($adjustmentRequestItems as $adjustmentRequestItem) {
+                $itemQuantity += $adjustmentRequestItem->quantity;
+            }
+        }
+
+        $quantity = $cartItem->quantity;
+        $cartItemQuantity = abs($quantity - $itemQuantity);
+
         $adjustmentRequestItem = new AdjustmentRequestItem($request->validated());
+
+        Validator::make($request->all(), [
+            'quantity' => ['bail', 'required', 'numeric', 'min:1', 'lte:' . $cartItemQuantity],
+        ])->validate();
 
         if ($request->item_type == 'CartItem') {
             $adjustmentRequestItem->item_type = 'App\Models\CartItem';
         }
         
-        $adjustmentRequestItem->amount = round($request->price * $request->quantity, 2);
+        if ($adjustmentRequestItem->adjustment_state == 'Adjustment Price') {
+            $adjustmentRequestItem->amount = $request->price * $request->quantity;
+            $adjustmentRequestItem->amount_difference = abs(($request->quantity * $itemPrice) - $adjustmentRequestItem->amount);
+        } elseif ($adjustmentRequestItem->adjustment_state == 'Bad Order') {
+            $adjustmentRequestItem->price = $itemPrice;
+            $adjustmentRequestItem->amount = $adjustmentRequestItem->price * $request->quantity;
+            $adjustmentRequestItem->amount_difference = $adjustmentRequestItem->amount;
+        }
+        
         $adjustmentRequestItem->save();
 
-        $adjustmentRequest->amount = $adjustmentRequest->adjustmentRequestItems->sum('amount');
+        $adjustmentRequest->amount = $adjustmentRequest->adjustmentRequestItems->sum('amount_difference');
         $adjustmentRequest->update();
         
         return redirect()->route('adjustmentRequests.show', [$adjustment->id, $adjustmentRequest->id])->withStatus('Adjustment request item was added!');
@@ -64,30 +114,7 @@ class AdjustmentRequestItemController extends Controller
     {
         return view('adjustment_request_item.show', compact('adjustment', 'adjustmentRequest', 'adjustmentRequestItem'));
     }
-
-    /**
-     * Show the form for editing the specified resource.
-     *
-     * @param  \App\Models\AdjustmentRequestItem  $adjustmentRequestItem
-     * @return \Illuminate\Http\Response
-     */
-    public function edit(AdjustmentRequestItem $adjustmentRequestItem)
-    {
-        //
-    }
-
-    /**
-     * Update the specified resource in storage.
-     *
-     * @param  \Illuminate\Http\Request  $request
-     * @param  \App\Models\AdjustmentRequestItem  $adjustmentRequestItem
-     * @return \Illuminate\Http\Response
-     */
-    public function update(Request $request, AdjustmentRequestItem $adjustmentRequestItem)
-    {
-        //
-    }
-
+    
     /**
      * Remove the specified resource from storage.
      *

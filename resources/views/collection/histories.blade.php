@@ -1,0 +1,130 @@
+@extends('layouts.admin')
+
+@section('title', 'Collection')
+
+@section('breadcrumb-items')
+    <li class="breadcrumb-item">
+        <a href="{{ route('collections.index') }}" class="text-primary">Collections</a>
+    </li>
+    <li class="breadcrumb-item">
+        <a class="text-muted">Transactions</a>
+    </li>
+@endsection
+
+@section('content')
+<h1>Transaction Histories</h1>
+<div class="card-toolbar text-right font-weight-bolder m-2 offset-md-4 d-flex justify-content-end">
+    <a href="{{ route('medias.show', ['customers', $collection->customer->id]) }}" class="btn btn-white font-weight-bolder no-printme m-1">
+        View Documents
+    </a>
+</div>
+
+<div class="card card-custom mb-10">
+    
+    <div class="card-body">
+        <div class="dataTables_wrapper dt-bootstrap4 no-footer">
+            <div class="row">
+                <div class="col-sm-12">
+                    <!--begin: Datatable-->
+                    <table
+                        class="table table-separate table-head-custom table-checkable dataTable no-footer dtr-inline text-left border-bottom">
+                        <tbody>
+                            <tr>
+                                <td style="width: 25%;">
+                                    <span class="text-muted"> Transaction</span>
+                                </td>
+                                <td>
+                                    @switch($collectionTransaction->source_type)
+                                            @case("App\Models\Cart")
+                                                <a href="{{ route('reports.receiptDetail', $collectionTransaction->source_id) }}" title="View Receipts">
+                                                    <span> Cart </span>
+                                                    <br>
+                                                    @if ($collectionTransaction->source->si_number)
+                                                        <span class="text-muted"> SI No.: {{ $collection->collect->si_number }} </span>
+                                                    @elseif ($collectionTransaction->source->dr_number)
+                                                        <span class="text-muted"> DR No.: {{ $collection->collect->dr_number }} </span>
+                                                    @else
+                                                        <span class="text-muted"> Ref No.: {{ $collectionTransaction->source->reference_number }} </span>
+                                                    @endif
+                                                </a>
+                                                @break
+                                            @case("App\Models\Debt")
+                                                <span>Debt</span>
+                                                @break
+                                            @default
+                                        @endswitch
+                                </td>
+                            </tr>
+
+                            <tr>
+                                <td style="width: 25%;">
+                                    <span class="text-muted"> Original Amount</span>
+                                </td>
+                                <td>
+                                    @money($collectionTransaction->amount ?? 0, 'PHP')
+                                </td>
+                            </tr>
+
+                            <tr>
+                                <td style="width: 25%;">
+                                    <span class="text-muted"> Latest Balance</span>
+                                </td>
+                                <td>
+                                    @money($collectionTransaction->balance ?? 0, 'PHP')
+                                </td>
+                            </tr>
+                        </tbody>
+
+                    </table>
+                    <!--end: Datatable-->
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card card-custom mb-10">
+    <div class="card-header flex-wrap">
+        <div class="card-title d-flex justify-content-between">
+            <h3 class="card-label">
+                Histories
+            </h3>
+        </div>
+        <div class="card-toolbar">
+            <!--begin::Button-->
+            <a href="{{ route('payments.create', [$collection->id, $collectionTransaction->id]) }}"  class="btn btn-sm btn-primary" title="Make payment">
+                <i class="la la-money-bill"></i> Make payment
+            </a>
+        </div> 
+    </div>
+
+    <div class="card-body">
+
+        <div class="dataTables_wrapper dt-bootstrap4 no-footer">
+            <div class="row">
+                <div class="col-md-12">
+                    <table class="table table-responsive-md table-separate table-head-custom table-checkable dataTable no-footer dtr-inline">
+                        <thead>
+                            <tr>
+                                <th>Amount</th>
+                                <th>Payment At</th>
+                                <th></th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            @foreach ($histories as $history)
+                                <tr>
+                                    <td>-@money($history->amount ?? 0, 'PHP')</td>
+                                    <td>{{ $history->created_at }}</td>
+                                </tr>
+                            @endforeach
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@endsection

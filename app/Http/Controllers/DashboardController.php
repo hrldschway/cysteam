@@ -92,7 +92,7 @@ class DashboardController extends Controller
         $grossAmount = $cart->sum('gross_amount');
         $totalSales = $cart->sum('total_sales');
         $costOfSales = $cart->sum('cost_of_sales');
-        $grossProfit = $totalSales - $costOfSales; //$cart->sum('gross_profit');
+        $grossProfit = $totalSales - $costOfSales;
         $vatableSales = $cart->sum('vatable_sales');
         $discount = $cart->sum('discount') + $cart->sum('total_item_discount');
         $netSales = $vatableSales - $discount ?? 0;
@@ -102,7 +102,7 @@ class DashboardController extends Controller
 
         $collections = Collection::all();
 
-        $receivables = $collections->sum('receivable');
+        $receivables = $collections->sum('balance');
         
         $newCustomers = Customer::whereDate('created_at', Carbon::today())->count();
         $availableProducts = Item::whereHas('inventories', function ($query) {

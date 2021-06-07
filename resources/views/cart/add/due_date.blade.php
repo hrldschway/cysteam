@@ -11,7 +11,7 @@
             </div>
             
             <div class="card-body">
-                <form method="POST" action="{{ route('cart.storeDueDate', $cart->id) }}">
+                <form method="POST" action="{{ route('cart.storeDueDate', [$cart->id, $collectionTransaction->id]) }}">
                     @csrf
                     @method('PUT')
                     

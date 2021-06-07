@@ -21,6 +21,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
 use AttributeAccessor;
+use App\Models\CollectionTransaction;
 
 class CartController extends Controller
 {
@@ -358,17 +359,6 @@ class CartController extends Controller
         return ['action' => 'detach', 'message' => 'Customer is detached to this basket.'];
     }
 
-    public function searchReference(Request $request)
-    {
-        $cart = Cart::where('reference_number', $request->reference_number)->first();
-
-        if (!$cart) {
-            return back()->with('error','Reference number "'.$request->reference_number.'" dos not exist.');
-        }
-
-        return redirect()->route('reports.receiptDetail', $cart->id);
-    }
-
     public function details(Cart $cart)
     {
         return view('cart.details', compact('cart'));
@@ -452,27 +442,23 @@ class CartController extends Controller
         return redirect()->route('reports.receiptDetail', $cart->id)->withStatus('Driver was added!');
     }
 
-    public function setDueDate(Cart $cart)
+    public function setDueDate(Cart $cart, CollectionTransaction $collectionTransaction)
     {
-        return view('cart.add.due_date', compact('cart'));
+        return view('cart.add.due_date', compact('cart', 'collectionTransaction'));
     }
 
-    public function storeDueDate(CartRequest $request, Cart $cart)
+    public function storeDueDate(CartRequest $request, Cart $cart, CollectionTransaction $collectionTransaction)
     {
         $cart->fill($request->validated());
 
         $cart->due_date_at = Carbon::createFromFormat('m/d/Y', $request->due_date_at);
 
         $cart->user()->associate($request->user())->save();
-        
-        foreach($cart->customer->collections as $collection) {
-            if ($collection->collect_type == 'App\Models\Cart' && $collection->collect_id == $cart->id) {
-                $collection->due_date_at = $cart->due_date_at;
-                $collection->save();
-            }
-        }
 
-        return redirect()->route('collections.transaction', $cart->customer->id)->withStatus('Due date was set!');
+        $collectionTransaction->due_date_at = $cart->due_date_at;
+        $collectionTransaction->update();
+        
+        return redirect()->route('collections.transactions', $cart->customer->id)->withStatus('Due date was set!');
     }
 
     public function addDeliveryReceiptNumber(Cart $cart)

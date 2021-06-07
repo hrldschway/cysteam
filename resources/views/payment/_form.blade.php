@@ -1,17 +1,6 @@
-{{-- Amount --}}
-<div class="form-group row">
-    <label for="amount" class="col-md-4 col-form-label text-md-right">Amount:</label>
-    <div class="col-md-6">
-        <input type="text" id="amount" class="form-control @error('amount') is-invalid @enderror" name="amount" value="{{ old('amount') }}" placeholder="Amount" autofocus>
+@livewire('payment.collection-payment-form', ['collectionId' => $collection->id])
 
-        @error('amount')
-            <span class="invalid-feedback" role="alert">
-                <strong>{{ $message }}</strong>
-            </span>
-         @enderror
-    </div>
-</div>
-{{-- Amount --}}
+<input type="hidden" value="{{ $collectionTransaction->id }}" name="collection_transaction_id" />
 
 {{-- Amount to words --}}
 <div class="form-group row">
@@ -83,7 +72,7 @@
             <span class="invalid-feedback" role="alert">
                 <strong>{{ $message }}</strong>
             </span>
-         @enderror
+        @enderror
     </div>
 </div>
 {{-- Bank --}}
