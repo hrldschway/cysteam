@@ -101,9 +101,9 @@
                                                 <span> Cart </span>
                                                 <br>
                                                 @if ($collectionTransaction->source->si_number)
-                                                    <span class="text-muted"> SI No.: {{ $collection->collect->si_number }} </span>
+                                                    <span class="text-muted"> SI No.: {{ $collectionTransaction->source->si_number }} </span>
                                                 @elseif ($collectionTransaction->source->dr_number)
-                                                    <span class="text-muted"> DR No.: {{ $collection->collect->dr_number }} </span>
+                                                    <span class="text-muted"> DR No.: {{ $collectionTransaction->source->dr_number }} </span>
                                                 @else
                                                     <span class="text-muted"> Ref No.: {{ $collectionTransaction->source->reference_number }} </span>
                                                 @endif
@@ -114,7 +114,9 @@
                                             @case("App\Models\Payment")
                                                 <span>Payment</span><br>
                                                 <span class="text-muted"> Payment to: 
-                                                    <a href="{{ route('collections.histories', [$collection->id, $collectionTransaction->reference->id]) }}">{{ $collectionTransaction->reference->id }}</a>
+                                                    @if ($collectionTransaction->reference)
+                                                        <a href="{{ route('collections.histories', [$collection->id, $collectionTransaction->reference->id]) }}">{{ $collectionTransaction->reference->id }}</a>
+                                                    @endif
                                                 </span>
                                                 @break
                                             @default

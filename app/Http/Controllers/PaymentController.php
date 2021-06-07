@@ -45,6 +45,10 @@ class PaymentController extends Controller
             $payment->amount = $collectionTransaction->balance;
         }
 
+        if ($request->amount >= $collectionTransaction->balance) {
+            $payment->is_full = 1;
+        }
+
         $payment->date = Carbon::createFromFormat('m/d/Y', $request->date);
         $payment->customer_id = $customer->id;
         $payment->user_id = auth()->user()->id;
