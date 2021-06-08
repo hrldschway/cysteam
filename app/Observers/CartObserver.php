@@ -15,6 +15,7 @@ class CartObserver
     {
         if ($cart->customer && $cart->payment_type == "Credit") {
             $this->collectionTransaction($cart, $cart->customer, CollectionTransactionType::ADD(), $cart->total_sales);
+            $this->setCartDueDate($cart);
         }
     }
 }

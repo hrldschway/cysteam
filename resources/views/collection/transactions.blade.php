@@ -147,7 +147,15 @@
                                             @default
                                         @endswitch
                                     </td>
-                                    <td> {{ $collectionTransaction->due_date_at }} </td>
+                                    <td>
+                                        @if ($collectionTransaction->source_type != "App\Models\Payment")
+                                            @if ($collectionTransaction->due_date_at)
+                                                {{ $collectionTransaction->due_date_at }}
+                                            @else
+                                                {{ $collection->customer->payment_terms }}
+                                            @endif
+                                        @endif 
+                                    </td>
                                     <td> {{ $collectionTransaction->created_at }} </td>
                                     <td class="text-right">
                                         @switch($collectionTransaction->source_type)
