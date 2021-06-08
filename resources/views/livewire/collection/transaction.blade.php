@@ -6,13 +6,13 @@
                     Transactions
                 </h3>
             </div>
-            <div class="card-toolbar d-flex align-items-center">
-                <div class="col-md-6">
+            <div class="card-toolbar d-flex justify-content-between align-items-center col-md-6">
+                <div class="col-md-8">
                     <div wire:ignore>
-                        <div class="input-group w-100">
+                        <div class="input-group">
                             <select 
                             wire:model="selectedFilter" name="filter" id="filter"
-                                class="form-control searchable-select" style="width: 100%">
+                                class="form-control searchable-select" style="width: 70%">
                                 <option value="All">All</option>
                                 <option value="payment">Payment</option>
                                 <option value="unpaid">Unpaid</option>
