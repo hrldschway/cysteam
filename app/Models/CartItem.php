@@ -57,7 +57,14 @@ class CartItem extends Model
 
     public function getUnitDiscountAttribute()
     {
-        return $this->discount / $this->quantity;
+        $unitDiscount = 0;
+
+        if($this->discount && $this->quantity) {
+            $unitDiscount = round(($this->discount 
+                / $this->quantity), 2);
+        }
+
+        return $unitDiscount;
     }
 
     public function getUnitPriceWithDiscountAttribute()
