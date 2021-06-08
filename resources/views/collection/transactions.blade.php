@@ -149,7 +149,11 @@
                                     </td>
                                     <td>
                                         @if ($collectionTransaction->source_type != "App\Models\Payment")
-                                                {{ $collectionTransaction->due_date_at }}
+                                                @if ($collectionTransaction->due_date_at)
+                                                    {{ $collectionTransaction->due_date_at }}
+                                                @else
+                                                    {{ $collectionTransaction->source->due_date_at }}
+                                                @endif
                                         @endif 
                                     </td>
                                     <td> {{ $collectionTransaction->created_at }} </td>
