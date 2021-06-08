@@ -43,12 +43,14 @@ trait CollectionTrait
                 case 'App\Models\Cart':
                     if ($model->payment_type == CartPaymentType::CREDIT()) {
                         $collectionTransaction->balance = $amount;
+                        if ($model->due_date_at) {
+                            $collectionTransaction->due_date_at = $model->due_date_at;
+                        } else if ($model->customer->payment_terms) {
+                            $due_date_at = $this->setCartDueDate($model);
+                            $collectionTransaction->due_date_at = $due_date_at;
+                        }
                     }
 
-                    if ($model->customer->payment_terms) {
-                        $due_date_at = $this->setCartDueDate($model);
-                        $collectionTransaction->due_date_at = $due_date_at;
-                    }
                     break;
                 case 'App\Models\Payment':
                     $collectionTransaction->reference_id = $model->collection_transaction_id;
@@ -63,6 +65,7 @@ trait CollectionTrait
                     break;
                 case 'App\Models\Debt':
                     $collectionTransaction->balance = $amount;
+                    $collectionTransaction->due_date_at = $due_date_at;
                     break;
             }
 
