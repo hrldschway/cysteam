@@ -22,9 +22,8 @@ class CollectionController extends Controller
     public function transactions(Customer $customer, Request $request)
     {
         $collection = $customer->collection;
-        $collectionTransactions = $collection->collectionTransactions;
         
-        return view('collection.transactions', compact('collection', 'collectionTransactions'));
+        return view('collection.transactions', compact('collection'));
     }
 
     public function histories(Collection $collection, CollectionTransaction $collectionTransaction, Request $request)
