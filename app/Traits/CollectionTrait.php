@@ -45,6 +45,9 @@ trait CollectionTrait
                         $collectionTransaction->balance = $amount;
                         if ($model->due_date_at) {
                             $collectionTransaction->due_date_at = $model->due_date_at;
+                        } else if ($model->customer->payment_terms) {
+                            $due_date_at = $this->setCartDueDate($model);
+                            $collectionTransaction->due_date_at = $due_date_at;
                         }
                     }
 
