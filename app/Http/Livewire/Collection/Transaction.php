@@ -30,7 +30,7 @@ class Transaction extends Component
                                         $query->where('source_type', '=', 'App\Models\Payment');
                                     })
                                     ->when($this->selectedFilter == 'unpaid', function ($query) {
-                                        $query->where('balance', '!=', 0)->where('source_type', '=', 'App\Models\Cart');
+                                        $query->where('balance', '!=', 0)->where('source_type', '!=', 'App\Models\Payment');
                                     })
                                     ->get();
 
