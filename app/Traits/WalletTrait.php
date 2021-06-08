@@ -18,10 +18,11 @@ trait WalletTrait
             DB::beginTransaction();
                 $wallet = Wallet::where('partner_id', $partner->id)->where('partner_type', get_class($partner))->first();
 
-                if ($wallet) {
+                if (!$wallet) {
                     $wallet = new Wallet;
                     $wallet->partner_id = $partner->id;
                     $wallet->partner_type = get_class($partner);
+                    $wallet->save();
                 }
 
                 $walletTransaction = new WalletTransaction;
@@ -41,13 +42,7 @@ trait WalletTrait
             DB::commit();
         } catch (Throwable $e) {
             DB::rollback();
-<<<<<<< HEAD
-            // Todo: Log failed transaction
-            Log::critical("Wallet Transaction");
-            Log::critical($e);
-=======
             Log::info($e);
->>>>>>> develop
         }
     }
 }
