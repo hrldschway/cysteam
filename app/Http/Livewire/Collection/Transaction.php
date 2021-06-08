@@ -1,0 +1,39 @@
+<?php
+
+namespace App\Http\Livewire\Collection;
+
+use App\Models\Collection;
+use App\Models\CollectionTransaction;
+use Livewire\Component;
+use Livewire\WithPagination;
+
+class Transaction extends Component
+{
+    use WithPagination;
+
+    protected $paginationTheme  = 'bootstrap';
+
+    public $collectionId;
+    public $selectedFilter;
+
+    public function mount($collectionId)
+    {
+        $this->collectionId = $collectionId;
+    }
+
+    public function render()
+    {   
+        $collection = Collection::find($this->collectionId);
+
+        $collectionTransactions = CollectionTransaction::where('collection_id', $collection->id)
+                                    ->when($this->selectedFilter == 'payment', function ($query) {
+                                        $query->where('source_type', '=', 'App\Models\Payment');
+                                    })
+                                    ->when($this->selectedFilter == 'unpaid', function ($query) {
+                                        $query->where('balance', '!=', 0)->where('source_type', '=', 'App\Models\Cart');
+                                    })
+                                    ->get();
+
+        return view('livewire.collection.transaction', compact('collection', 'collectionTransactions'));
+    }
+}
