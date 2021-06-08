@@ -9,6 +9,14 @@
     </div>
 
     <div class="card-body">
+        <div class="form-group w-100">
+            <div class="input-group">
+                <input wire:model="search" type="text" class="form-control" placeholder="Search for..." />
+                <div class="input-group-append">
+                    <button class="btn btn-secondary" type="submit">Search</button>
+                </div>
+            </div>
+        </div>
         <div class="card-body">
             <table class="table table-responsive-md table-separate table-head-custom table-checkable dataTable no-footer dtr-inline">
                 <thead>
