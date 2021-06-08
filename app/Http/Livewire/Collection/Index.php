@@ -14,16 +14,23 @@ class Index extends Component
 
     protected $paginationTheme  = 'bootstrap';
 
+    protected $queryString = [
+        'page' => ['except' => 1],
+        'search' => ['except' => ''],
+    ];
+
     public $search;
 
-    public function updateSearch()
+    public function updatingSearch(): void
     {
         $this->resetPage();
     }
 
     public function render()
     {
-        $collections = Collection::paginate(15);
+        $collections = Collection::whereHas('customer', function ($query) {
+            $query->searchCustomers($this->search);
+        })->paginate();
 
         return view('livewire.collection.index', compact('collections'));
     }
