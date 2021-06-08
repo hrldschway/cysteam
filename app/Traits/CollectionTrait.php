@@ -48,10 +48,6 @@ trait CollectionTrait
                         }
                     }
 
-                    if ($model->customer->payment_terms) {
-                        $due_date_at = $this->setCartDueDate($model);
-                        $collectionTransaction->due_date_at = $due_date_at;
-                    }
                     break;
                 case 'App\Models\Payment':
                     $collectionTransaction->reference_id = $model->collection_transaction_id;
