@@ -66,6 +66,7 @@ trait CollectionTrait
                     break;
                 case 'App\Models\Debt':
                     $collectionTransaction->balance = $amount;
+                    $collectionTransaction->due_date_at = $due_date_at;
                     break;
             }
 
