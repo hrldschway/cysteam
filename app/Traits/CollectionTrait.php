@@ -43,6 +43,9 @@ trait CollectionTrait
                 case 'App\Models\Cart':
                     if ($model->payment_type == CartPaymentType::CREDIT()) {
                         $collectionTransaction->balance = $amount;
+                        if ($model->due_date_at) {
+                            $collectionTransaction->due_date_at = $model->due_date_at;
+                        }
                     }
 
                     if ($model->customer->payment_terms) {
