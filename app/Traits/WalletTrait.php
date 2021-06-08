@@ -41,9 +41,13 @@ trait WalletTrait
             DB::commit();
         } catch (Throwable $e) {
             DB::rollback();
+<<<<<<< HEAD
             // Todo: Log failed transaction
             Log::critical("Wallet Transaction");
             Log::critical($e);
+=======
+            Log::info($e);
+>>>>>>> develop
         }
     }
 }

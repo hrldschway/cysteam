@@ -7,16 +7,25 @@ use App\Models\ReceiptEntry as ReceiptEntryModel;
 use App\Traits\GeneralInventorable;
 use App\Traits\DiscountTrait;
 use Livewire\Component;
+use Livewire\WithPagination;
 
 class ReceiptEntry extends Component
 {
-    use GeneralInventorable, DiscountTrait;
+    use DiscountTrait, GeneralInventorable, WithPagination;
 
-    public PurchaseOrder $purchaseOrder;
-    
-    public $receiptEntries;
+    protected $paginationTheme = 'bootstrap';
+
+    protected $queryString = [
+        'page' => ['except' => 1],
+    ];
+
+    public $purchaseOrderId;
 
     public $messageStatus;
+
+    public $invoiceNumberStatusMessage;
+
+    public $isFinalizable;
 
     protected function rules()
     {
@@ -25,59 +34,118 @@ class ReceiptEntry extends Component
         ];
     }
 
-    public function updatedPurchaseOrderInvoiceNumber($value)
+    protected function getPurchaseOrder()
     {
-        $this->purchaseOrder->invoice_number = $value;
-        $this->purchaseOrder->save();
-        $this->messageStatus = 'The invoice number was added to purchase order.';
-        if(empty($value)) {
-            $this->messageStatus = 'The invoice number was removed to purchase order.';
+        $purchaseOrder = PurchaseOrder::find($this->purchaseOrderId);
+
+        !$purchaseOrder && $purchaseOrder = new PurchaseOrder();
+
+        return $purchaseOrder;
+    }
+
+    protected function checkPurchaseOrderItems(PurchaseOrder $purchaseOrder)
+    {
+        $purchaseOrderItems = $purchaseOrder->purchaseOrderItems()
+            ->whereNull('original_quantity')->get();
+
+        foreach($purchaseOrderItems as $purchaseOrderItem) {
+            $purchaseOrderItem->original_quantity = $purchaseOrderItem->quantity;
+            $purchaseOrderItem->save();
         }
-        $refresh;
     }
 
-    public function finalizeReceiptEntries()
+    protected function getReceiptEntries($purchaseOrderItems)
     {
-        $this->calculatePurchaseDiscounts($this->purchaseOrder);
+        $receiptEntries = [];
 
-        $this->purchaseOrder->is_finalized = true;
-        $this->purchaseOrder->save();
-
-        $refresh;
-    }
-
-    public function saveReceiptEntry($receiptEntryId, $page)
-    {
-        $receiptEntry = ReceiptEntryModel::find($receiptEntryId);
-        $receiptEntry->is_saved = 1;
-        $receiptEntry->save();
-        $this->messageStatus = 'The receipt entry was saved.';
-        
-        return redirect()->route('receiptEntries.receiptEntry', ['purchaseOrder' => $receiptEntry->purchaseOrderItem->purchaseOrder->id, 'page' => $page]);
-    }
-
-    public function confirm($receiptEntryId, $page)
-    {
-        $this->dispatchBrowserEvent('swal:confirm', ['receiptEntryId' => $receiptEntryId, 'page' => $page]);
-    }
-
-    public function mount($purchaseOrderId)
-    {
-        $this->purchaseOrder = PurchaseOrder::find($purchaseOrderId);
-    }
-
-    public function render()
-    {
-        $isReadyForInventory = !$this->purchaseOrder->purchaseOrderItems()
-            ->whereHas('receiptEntry', function($query) {
-                $query->where('is_saved', false); })->exists();
-
-        $purchaseOrderItems = $this->purchaseOrder->purchaseOrderItems()->paginate();
-        
         foreach($purchaseOrderItems as $purchaseOrderItem) {
             $receiptEntries[$purchaseOrderItem->id] = $purchaseOrderItem->receiptEntry;
         }
 
-        return view('livewire.purchase-orders.receipt-entry', compact('purchaseOrderItems', 'isReadyForInventory'));
+        return $receiptEntries;
+    }
+
+    protected function isReadyForInventory(PurchaseOrder $purchaseOrder)
+    {
+        return !$purchaseOrder->purchaseOrderItems()
+            ->whereHas('receiptEntry', function($query) {
+                $query->where('is_saved', false); })->exists();
+    }
+
+    protected function validateInvoiceNumber(PurchaseOrder $purchaseOrder, $value)
+    {
+        $this->invoiceNumberStatusMessage = 'The invoice number was added to purchase order.';
+
+        if($purchaseOrder->invoice_number && ($purchaseOrder->invoice_number != $value)) {
+            $this->invoiceNumberStatusMessage = 'The purchase order invoice number was updated.';
+        }        
+
+        if(empty($value)) {
+            $this->invoiceNumberStatusMessage = 'The invoice number was removed to purchase order.';
+        }
+    }
+
+    public function setInvoiceNumber($value)
+    {
+        $purchaseOrder = $this->getPurchaseOrder();
+        $this->validateInvoiceNumber($purchaseOrder, $value);
+        $purchaseOrder->invoice_number = $value;
+        $purchaseOrder->save();
+
+        $refresh;
+    }
+
+    protected function checkIsFinalizable()
+    {
+        $purchaseOrder = $this->getPurchaseOrder();
+
+        $this->isFinalizable = $purchaseOrder->purchaseOrderItems()
+            ->whereHas('receiptEntry', function($query) { 
+                $query->where('is_saved', '!=', true); }
+            )->doesntExist() && !$purchaseOrder->is_finalized;
+    }
+
+    public function finalizeReceiptEntries()
+    {
+        $purchaseOrder = $this->getPurchaseOrder();
+        $this->calculatePurchaseDiscounts($purchaseOrder);
+        $purchaseOrder->is_finalized = true;
+        $purchaseOrder->save();
+
+        $refresh;
+    }
+    
+    public function saveReceiptEntry(ReceiptEntryModel $receiptEntry)
+    {
+        $receiptEntry->is_saved = true;
+        $receiptEntry->save();
+
+        $this->messageStatus = 'The receipt entry was saved.';
+    }
+
+    public function mount($purchaseOrderId)
+    {
+        $this->purchaseOrderId = $purchaseOrderId;
+    }
+
+    public function render()
+    {
+        $purchaseOrder = $this->getPurchaseOrder();
+
+        $this->checkPurchaseOrderItems($purchaseOrder);
+
+        $isReadyForInventory = $this->isReadyForInventory($purchaseOrder);
+
+        $purchaseOrderItems = $purchaseOrder->purchaseOrderItems()->paginate();
+        
+        $receiptEntries = $this->getReceiptEntries($purchaseOrderItems);
+
+        $this->checkIsFinalizable();
+
+        return view('livewire.purchase-orders.receipt-entry', compact(
+                'purchaseOrder', 'purchaseOrderItems',
+                'receiptEntries', 'isReadyForInventory',
+            )
+        );
     }
 }

@@ -28,16 +28,18 @@ class PaymentRequest extends FormRequest
                 'bail',
                 'required',
                 'numeric',
-                'between:0,9999999999.99'
+                'between:0,9999999999.99',
+                'min:1'
             ],
             'amount_to_words' => ['required'],
             'business_style' => ['nullable'],
             'payment_for' => ['nullable'],
             'is_full' => ['bail', 'nullable'],
-            'payment_type' => ['bail', 'nullable'],
+            'payment_type' => ['bail', 'required'],
             'bank' => ['bail', 'nullable'],
             'check_number' => ['bail', 'nullable'],
-            'date' => ['bail', 'required', 'date']
+            'date' => ['bail', 'required', 'date'],
+            'collection_transaction_id' => ['nullable'],
         ];
     }
 }

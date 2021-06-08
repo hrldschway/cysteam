@@ -128,9 +128,11 @@
 
                                 <td class="text-center">
                                     <div class="d-inline-flex">
+                                        @if($inventory->item)
                                         <a href="{{ route('inventories.item', $inventory->item->id) }}" class="btn btn-sm btn-clean btn-icon">
                                             <i class="la la-eye"></i>
                                         </a>
+                                        @endif
                                     </div>
                                 </td>
                             </tr>

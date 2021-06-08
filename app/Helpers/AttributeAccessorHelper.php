@@ -2,6 +2,7 @@
 
 namespace App\Helpers;
 
+use Illuminate\Database\Eloquent\Model;
 use AttributeAccessor;
 
 class AttributeAccessorHelper
@@ -30,7 +31,7 @@ class AttributeAccessorHelper
         return AttributeAccessor::format_quantity($totalSizeQuantity);
     }
 
-    public static function getPieceQuantity($sizes, $model, $totalQuantityName = 'quantity')
+    public static function getPieceQuantity($sizes, Model $model, $totalQuantityName = 'quantity')
     {
         $totalSizeQuantity = AttributeAccessor::getTotalSizeQuantity($sizes);
         if($model->{$totalQuantityName} > $totalSizeQuantity) {

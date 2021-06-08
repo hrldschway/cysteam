@@ -83,7 +83,10 @@
                                             </div>
                                         </td>
                                         <td class="text-left">
-                                            <span class="font-weight-bolder label label-sm label-light-danger label-inline p-2 min-w-45px"><i class="fas fa-exclamation text-danger text-sm"> In-progress</span></i>
+                                            <span class="font-weight-bolder label label-sm label-light-danger 
+                                                label-inline p-2 min-w-45px">
+                                                In-progress
+                                            </span>
                                         </td>
                                         <td class="text-right">
                                             <a href="{{ route('receiptEntries.receiptEntry', [$purchaseOrder->id]) }}" class="btn btn-sm btn-clean btn-icon" data-toggle="tooltip" title="Add Receipt Entry"> 

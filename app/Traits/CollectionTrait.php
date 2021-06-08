@@ -1,0 +1,124 @@
+<?php
+
+namespace App\Traits;
+
+use App\Models\Cart;
+use App\Models\Collection;
+use App\Models\CollectionTransaction;
+use App\Models\Customer;
+use Illuminate\Support\Facades\DB;
+use App\Enums\CollectionTransactionType;
+use Illuminate\Database\Eloquent\Model;
+use App\Enums\CartPaymentType;
+use Illuminate\Support\Carbon;
+use App\Enums\PaymentTerms;
+use Throwable;
+use Illuminate\Support\Facades\Log;
+
+trait CollectionTrait
+{
+    public function collectionTransaction(Model $model, Customer $customer, CollectionTransactionType $type, $amount = 0, $due_date_at = null)
+    {
+        try {
+            DB::beginTransaction();
+            $collection = Collection::where('customer_id', $customer->id)->first();
+
+            if (!$collection) {
+                $collection = new Collection;
+                $collection->customer_id = $customer->id;
+                $collection->balance = 0;
+                $collection->save();
+            }
+
+            $amount = $amount <> 0 ? $amount : $model->amount;
+
+            $collectionTransaction = new CollectionTransaction;
+            $collectionTransaction->collection_id = $collection->id;
+            $collectionTransaction->source_id = $model->id;
+            $collectionTransaction->source_type = get_class($model);
+            $collectionTransaction->amount = $amount;
+            $collectionTransaction->type = $type;
+
+            switch ($collectionTransaction->source_type) {
+                case 'App\Models\Cart':
+                    if ($model->payment_type == CartPaymentType::CREDIT()) {
+                        $collectionTransaction->balance = $amount;
+                    }
+
+                    if ($model->customer->payment_terms) {
+                        $due_date_at = $this->setCartDueDate($model);
+                        $collectionTransaction->due_date_at = $due_date_at;
+                    }
+                    break;
+                case 'App\Models\Payment':
+                    $collectionTransaction->reference_id = $model->collection_transaction_id;
+                    if ($type == CollectionTransactionType::PAYMENT()) {
+                        $collection->last_payment = $amount;
+                        $collection->last_payment_at = now();
+
+                        $updateCollectionTransaction = CollectionTransaction::find($model->collection_transaction_id);
+                        $updateCollectionTransaction->balance = $updateCollectionTransaction->balance - $amount;
+                        $updateCollectionTransaction->save();
+                    }
+                    break;
+                case 'App\Models\Debt':
+                    $collectionTransaction->balance = $amount;
+                    break;
+            }
+
+            $collectionTransaction->save();
+
+            // Get total count
+            $add = CollectionTransaction::where('collection_id', $collection->id)->where('type', CollectionTransactionType::ADD)->get();
+            $payment = CollectionTransaction::where('collection_id', $collection->id)->where('type', CollectionTransactionType::PAYMENT)->get();
+            $collection->balance = $add->sum('amount') - $payment->sum('amount');
+
+            $collection->update();
+
+            DB::commit();
+        } catch (Throwable $e) {
+            DB::rollback();
+            // Todo: Log failed transaction
+            Log::info($e);
+        }
+    }
+
+    public function setCartDueDate(Cart $cart)
+    {
+        $due_date_at = null;
+        if ($cart->customer->payment_terms == PaymentTerms::EOM) {
+            $cart->due_date_at = Carbon::now()->endOfMonth()->toDateString();
+            $due_date_at = Carbon::now()->endOfMonth()->toDateString();
+        } elseif ($cart->customer->payment_terms == PaymentTerms::NET_7) {
+            $cart->due_date_at = Carbon::parse($cart->created_at)->addDays(7)->toDateString();
+            $due_date_at = Carbon::parse($cart->created_at)->addDays(7)->toDateString();
+        } elseif ($cart->customer->payment_terms == PaymentTerms::NET_10) {
+            $cart->due_date_at = Carbon::parse($cart->created_at)->addDays(10)->toDateString();
+            $due_date_at = Carbon::parse($cart->created_at)->addDays(10)->toDateString();
+        } elseif ($cart->customer->payment_terms == PaymentTerms::NET_14) {
+            $cart->due_date_at = Carbon::parse($cart->created_at)->addDays(14)->toDateString();
+            $due_date_at = Carbon::parse($cart->created_at)->addDays(14)->toDateString();
+        } elseif ($cart->customer->payment_terms == PaymentTerms::NET_15) {
+            $cart->due_date_at = Carbon::parse($cart->created_at)->addDays(15)->toDateString();
+            $due_date_at = Carbon::parse($cart->created_at)->addDays(15)->toDateString();
+        } elseif ($cart->customer->payment_terms == PaymentTerms::NET_20) {
+            $cart->due_date_at = Carbon::parse($cart->created_at)->addDays(20)->toDateString();
+            $due_date_at = Carbon::parse($cart->created_at)->addDays(20)->toDateString();
+        } elseif ($cart->customer->payment_terms == PaymentTerms::NET_30) {
+            $cart->due_date_at = Carbon::parse($cart->created_at)->addDays(30)->toDateString();
+            $due_date_at = Carbon::parse($cart->created_at)->addDays(30)->toDateString();
+        } elseif ($cart->customer->payment_terms == PaymentTerms::NET_60) {
+            $cart->due_date_at = Carbon::parse($cart->created_at)->addDays(60)->toDateString();
+            $due_date_at = Carbon::parse($cart->created_at)->addDays(60)->toDateString();
+        } elseif ($cart->customer->payment_terms == PaymentTerms::NET_90) {
+            $cart->due_date_at = Carbon::parse($cart->created_at)->addDays(90)->toDateString();
+            $due_date_at = Carbon::parse($cart->created_at)->addDays(90)->toDateString();
+        }
+
+        if ($due_date_at !== null) {
+            $cart->save();
+        }
+        
+        return $due_date_at;
+    }
+}

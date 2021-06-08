@@ -15,7 +15,7 @@
     <!--begin::Card-->
     <div class="d-flex justify-content-end">
         <a href="{{ route('bookings.bookingReport', $booking->id) }}" class="btn btn-primary font-weight-bolder m-2">
-            <i class="icon-xl la la-receipt"></i> Print
+            <i class="icon-xl la la-eye"></i> View Booking Report
         </a>
     </div>
     <div class="card card-custom mb-10">
@@ -115,6 +115,15 @@
                                         </td>
                                     </tr>
                                 @endif
+
+                                <tr>
+                                    <td style="width: 25%;">
+                                        <span class="text-muted">No. of Item</span>
+                                    </td>
+                                    <td>
+                                        {{ $totalBookingItems }}
+                                    </td>
+                                </tr>
 
                                 <tr>
                                     <td style="width: 25%;">

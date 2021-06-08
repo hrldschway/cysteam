@@ -23,9 +23,8 @@ class Index extends Component
 
     public function render()
     {
-        $customers = Customer::searchCustomers($this->search)
-                ->whereHas('collections')->paginate(15);
+        $collections = Collection::paginate(15);
 
-        return view('livewire.collection.index', compact('customers'));
+        return view('livewire.collection.index', compact('collections'));
     }
 }

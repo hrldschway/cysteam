@@ -40,7 +40,7 @@ class CustomerController extends Controller
         $totalCustomerCounts = Customer::all()->count();
 
         $totalCustomerIndebted = Customer::whereHas('collections', function ($query) {
-            $query->where('is_paid', 0);
+            $query->where('balance', '<>' ,0);
         })->count();
 
         $totalCustomerTransactions = Customer::wherehas('carts', function ($query){
@@ -111,11 +111,9 @@ class CustomerController extends Controller
      */
     public function show(Request $request, Customer $customer)
     {
-        $carts = $customer->carts($request->get('searchCart'))->orderBy('created_at', 'desc')->paginate(15);
+        $carts = Cart::where('customer_id', $customer->id)->searchCarts($request->get('searchCart'))->orderBy('created_at', 'desc')->paginate(15);
         
         $carts->appends(['searchCart' => $request->get('searchCart')]);
-
-        // $municipalities = Municipality::all('id', 'name');
         
         $creditMemos = CreditMemo::where('customer_id', $customer->id)->get();
 
