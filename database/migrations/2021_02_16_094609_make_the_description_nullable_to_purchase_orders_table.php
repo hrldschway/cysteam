@@ -26,7 +26,7 @@ class MakeTheDescriptionNullableToPurchaseOrdersTable extends Migration
     public function down()
     {
         Schema::table('purchase_orders', function (Blueprint $table) {
-            $table->text('description')->nullable(false)->change();
+            $table->text('description')->nullable()->change();
         });
     }
 }
