@@ -285,21 +285,91 @@
                 <tbody>
                     @foreach($purchaseOrder->purchaseOrderItems as $purchaseOrderItem)
                         <tr>
-                            <td>{{ $purchaseOrderItem->quantity }}</td>
-                            <td>{{ $purchaseOrderItem->item->unit_of_measurement }}</td>
+                            <td class="text-center">
+                                {{-- {{ $purchaseOrderItem->quantity }} --}}
+                                @foreach($purchaseOrderItem->sizes as $size)
+                                    <span class="text-dark-75 line-height-sm d-block pt-3 pb-3">
+                                        {{ $size->pivot->total }}
+                                    </span>
+                                @endforeach
+
+                                @if($purchaseOrderItem->piece_quantity)
+                                    <span class="text-dark-75 line-height-sm d-block pt-3 pb-3">
+                                        {{ $purchaseOrderItem->piece_quantity }}
+                                    </span>
+                                @endif
+                            </td>
+                            <td>
+                                {{-- {{ $purchaseOrderItem->item->unit_of_measurement }} --}}
+                                {{-- @foreach($purchaseOrderItem->sizes as $size)
+                                    {{ $size->unit_of_measurement }}
+                                @endforeach
+
+                                @if($purchaseOrderItem->piece_quantity)
+                                    {{ App\Enums\UnitOfMeasurement::PIECE() }}
+                                @endif --}}
+                                @foreach($purchaseOrderItem->sizes as $size)
+                                    <span class="text-dark-75 line-height-sm d-block pt-3 pb-3">
+                                        {{ $size->unit_of_measurement }}
+                                    </span>
+                                @endforeach
+
+                                @if($purchaseOrderItem->piece_quantity)
+                                    <span class="text-dark-75 line-height-sm d-block pt-3 pb-3">
+                                        {{ App\Enums\UnitOfMeasurement::PIECE() }}
+                                    </span>
+                                @endif
+                            </td>
                             <td>{{ $purchaseOrderItem->item->name }}</td>
-                            <td>&#8369;{{ number_format($purchaseOrderItem->price / $purchaseOrderItem->quantity, 2) }}</td>
-                            <td>{{ $purchaseOrderItem->discount_rate }}%</td>
+                            <td class="text-center">
+                                {{-- &#8369;{{ number_format($purchaseOrderItem->price / $purchaseOrderItem->quantity, 2) }} 
+                                --}}
+                                @money($purchaseOrderItem->price ?? 0, 'PHP')
+                            </td>
+                            <td class="text-left">
+                                {{-- {{ $purchaseOrderItem->discount_rate }}% --}}
+                                @php
+                                    $discountedPrice = $purchaseOrderItem->price;
+                                    if (isset($purchaseOrderItem->supplierItem->supplierItemDiscounts)) {
+                                        foreach ($purchaseOrderItem->supplierItem->supplierItemDiscounts as $supplierItemDiscount) {
+                                            if ($supplierItemDiscount->is_percentage) {
+                                                $discountedPrice = $discountedPrice - ($discountedPrice * ($supplierItemDiscount->discount / 100));
+                                                echo "Less $supplierItemDiscount->discount%: &nbsp; &nbsp; &nbsp; ₱" . number_format($discountedPrice, 4) ." <br>";
+                                            }else{
+                                                $discountedPrice = $discountedPrice - $supplierItemDiscount->discount;
+                                                echo "Less $supplierItemDiscount->discount: &nbsp; &nbsp; &nbsp; ₱"
+                                                . number_format($discountedPrice, 4);
+                                            }
+                                        }
+                                    }
+                                @endphp
+                            </td>
                             <td>&#8369;{{ $purchaseOrderItem->discount }}</td>
                             <td>&#8369;{{ number_format($purchaseOrderItem->discounted_price, 2) }}</td>
-                            <td class="text-align: right">&#8369;{{ number_format($purchaseOrderItem->price, 2) }}</td>
+                            <td class="text-align: right">
+                                {{-- &#8369;{{ number_format($purchaseOrderItem->price, 2) }} --}}
+                                @foreach($purchaseOrderItem->sizes as $size)
+                                    @money($purchaseOrderItem->discounted_price * $size->quantity ?? 0, 'PHP')
+                                @endforeach
+
+                                @if($purchaseOrderItem->piece_quantity)
+                                    @money($purchaseOrderItem->discounted_price * $purchaseOrderItem->piece_quantity , 'PHP')
+                                @endif
+                            </td>
                         </tr>
                     @endforeach
                     <tr>
                         <td colspan="8" class="total-price">
                             <span>
                                 <strong>Total: </strong>
-                                &#8369;{{ number_format($purchaseOrder->purchaseOrderItems->sum('price'), 2) }}
+                                {{-- &#8369;{{ number_format($purchaseOrder->purchaseOrderItems->sum('price'), 2) }} --}}
+                                @php
+                                    $total = 0;
+                                    foreach ($purchaseOrder->purchaseOrderItems as $purchaseOrderItem) {
+                                        $total += ($purchaseOrderItem->discounted_price * $purchaseOrderItem->quantity);
+                                    }
+                                @endphp
+                                @money($total ?? 0, 'PHP')
                             </span>
                         </td>
                     </tr>
