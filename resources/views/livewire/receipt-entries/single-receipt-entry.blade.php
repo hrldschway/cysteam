@@ -156,16 +156,18 @@
             <span class="text-dark-75 line-height-sm d-block pt-3 pb-3">
                 <span class="form-control border-0 text-right">
                     <div class="d-inline-flex">
-                        @php $currentSize = $purchaseOrderItem->sizes()
-                            ->where('sizes.id', $size->id)->first() @endphp
-                        ₱{{ number_format($receiptEntry->discounted_unit_price * $size->quantity, 4) }}
+                        @php 
+                            $currentSize = $purchaseOrderItem->sizes()->where('sizes.id', $size->id)->first() 
+                        @endphp
+                        
+                        ₱{{ number_format($receiptEntry->cost_per_unit * $size->quantity, 4) }}
                             
-                        <a href="{{ route('supplierItemDiscounts.index', [
+                        {{-- <a href="{{ route('supplierItemDiscounts.index', [
                             $purchaseOrderItem->supplierItem->supplier->id, 
                             $purchaseOrderItem->supplierItem->id]) }}"
                             class="ml-2" target="_blank">
                             <i class="la la-edit"></i>
-                        </a>
+                        </a> --}}
                     </div>
                 </span>
             </span>
@@ -175,14 +177,14 @@
             <span class="text-dark-75 line-height-sm d-block pt-3 pb-3">
                 <span class="form-control border-0 flex-fill text-right">
                     <div class="d-inline-flex">
-                        ₱{{ number_format($receiptEntry->discounted_unit_price, 4) }}
+                        ₱{{ number_format($receiptEntry->cost_per_unit, 4) }}
 
-                        <a href="{{ route('supplierItemDiscounts.index', [
+                        {{-- <a href="{{ route('supplierItemDiscounts.index', [
                             $purchaseOrderItem->supplierItem->supplier->id, 
                             $purchaseOrderItem->supplierItem->id]) }}"
                             class="ml-2" target="_blank">
                             <i class="la la-edit"></i>
-                        </a>
+                        </a> --}}
                     </div>
                 </span>
             </span>

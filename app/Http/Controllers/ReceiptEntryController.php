@@ -54,8 +54,7 @@ class ReceiptEntryController extends Controller
     {
         foreach($purchaseOrder->purchaseOrderItems as $purchaseOrderItem) {
             if($purchaseOrderItem->receiptEntry) {
-                $purchaseOrderItem->receiptEntry->balance = 
-                    ($purchaseOrderItem->original_quantity - $purchaseOrderItem->receiptEntry->received_quantity);
+                $purchaseOrderItem->receiptEntry->balance = ($purchaseOrderItem->original_quantity - $purchaseOrderItem->receiptEntry->received_quantity);
                 $purchaseOrderItem->receiptEntry->cost_per_unit = $purchaseOrderItem->discounted_price;
                 $purchaseOrderItem->receiptEntry->total_cost = ($purchaseOrderItem->receiptEntry->received_quantity * $purchaseOrderItem->receiptEntry->cost_per_unit);
                 $purchaseOrderItem->receiptEntry->save();
@@ -115,6 +114,7 @@ class ReceiptEntryController extends Controller
     {
         foreach($receiptEntry->receiptEntryInventories as $receiptEntryInventory) {
             $inventory = new Inventory($receiptEntryInventory->getOriginal());
+            $inventory->purchase_price = $receiptEntry->cost_per_unit;
             $inventory->save();
 
             if ($receiptEntryInventory->lot_number && $receiptEntryInventory->lot_expiration_date ) {
