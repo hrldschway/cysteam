@@ -243,7 +243,7 @@
                                 <td>{{ $cartItem->item->vatable_price }}</td>
                                 <td>{{ $cartItem->gross_profit }}</td>
                                 <td>{{ date('F j, Y H:i:s A', strtotime($cartItem->created_at)) }}</td>
-                                @if ($cartItem->quantity != 0 && $cart->payment_type == 'Cash')
+                                @if ($cartItem->quantity != 0)
                                     <td class="text-right">
                                         <a class="btn btn-primary" href="{{ route('cart.adjustment', [$cart->id, $cartItem->id]) }}">Refund</a>
                                     </td>
