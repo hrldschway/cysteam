@@ -35,9 +35,9 @@
     <div class="col-md-6">
         <div class="form-control text-right border-0">
             <span class="text-right">
-                ₱{{ $receiptEntry->discounted_unit_price }}
+                ₱{{ $receiptEntry->cost_per_unit }}
             </span>
-            <input type="hidden" name="purchase_price" value="{{ $receiptEntry->discounted_unit_price }}">
+            <input type="hidden" name="purchase_price" value="{{ $receiptEntry->cost_per_unit }}">
         </div>
     </div>
 </div>
