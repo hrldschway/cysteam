@@ -56,9 +56,9 @@ class AddCollectInCollectionsTable extends Migration
             $table->boolean('is_payment')->default(0);
             $table->string('bank');
             $table->string('check_number');
-            $table->date('date');
+            $table->date('date')->nullable();
             $table->unsignedBigInteger('cart_id')->nullable();
-            $table->unsignedBigInteger('user_id');
+            $table->unsignedBigInteger('user_id')->nullable();
 
             $table->foreign('user_id')->references('id')->on('users')->onDelete('cascade');
             $table->foreign('cart_id')->references('id')->on('carts')->onDelete('cascade');
