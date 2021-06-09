@@ -26,7 +26,7 @@ class AddNullableFlagOnTradeTypeToInventoriesTable extends Migration
     public function down()
     {
         Schema::table('inventories', function (Blueprint $table) {
-            $table->string('trade_type')->nullable(false)->after('quantity')->change();
+            $table->string('trade_type')->nullable()->after('quantity')->change();
         });
     }
 }
