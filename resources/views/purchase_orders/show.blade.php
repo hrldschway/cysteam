@@ -33,19 +33,26 @@
     </div>
 
     <div class="row">
-        <div class="col-md-7">
+        <div class="col-md-12">
             <div class="card card-custom mb-10">
                 <div class="card-header flex-wrap">
                     <div class="card-title">
                         <h3 class="card-label">
-                            Purchase Order Info
+                            Purchase Order Details
                         </h3>
                     </div>
                     <div class="card-toolbar">
                         <a href="{{ route('purchaseOrders.edit', $purchaseOrder->id) }}"
-                            class="btn btn-primary font-weight-bolder m-2">
+                            class="btn btn-primary font-weight-bolder btn-sm m-2">
                             <i class="icon-xl la la-pencil"></i>
                         </a>
+
+                        @if ($purchaseOrder->state != "Completed")
+                            <a class="btn btn-primary font-weight-bolder btn-sm m-2" title="Recalculate" href = "{{ route('purchaseOrders.refreshDiscounts', $purchaseOrder->id) }}">
+                                <i class="icon-xl la la-refresh"></i>
+                            </a>
+                        @endif
+                        
                     </div>
                 </div>
                 <div class="card-body">
@@ -232,39 +239,6 @@
                             </div>
                         </div>
                     </div>
-                </div>
-            </div>
-        </div>
-        <div class="col-md-5">
-            <div class="card card-custom mb-10">
-                <div class="card-header flex-wrap">
-                    <div class="card-title">
-                        {{-- <h3 class="card-label"> Discounts </h3> --}}
-                    </div>
-                    <div class="card-toolbar">
-                        <a class="btn btn-primary font-weight-bolder btn-sm" href = "{{ route('purchaseOrders.refreshDiscounts', $purchaseOrder->id) }}">
-                            <i class="icon-xl la la-refresh"></i>
-                        </a>
-                    </div>
-                </div>
-                <div class="card-body">
-                    <h3 class="card-label font-size-h4 text-dark-75 mb-10">Total Amount: @money($purchaseOrder->total_item_amount, 'PHP')</h3>
-
-                    {{-- <span class="card-label font-weight-bold font-size-h4 text-dark-75">Purchase Discount</span>
-
-                    <table class="table table-separate table-head-custom table-checkable dataTable no-footer dtr-inline text-left border-bottom">
-                        <tbody>
-                            @foreach ($purchaseOrder->purchaseDiscountSummaries->where('is_item_discount', 0) as $purchaseDiscountSummary)
-                                <tr>
-                                    <td>{{ $purchaseDiscountSummary->supplierDiscount->description }}</td>
-                                    <td>{{ $purchaseDiscountSummary->supplierDiscount->discount }} {{ $purchaseDiscountSummary->supplierDiscount->is_percentage ? "%" : "" }}</td>
-                                    <td>{{ $purchaseDiscountSummary->total_discount }}</td>
-                                </tr>
-                            @endforeach
-                        </tbody>
-                    </table> --}}
-
-                    <h3 class="card-label font-weight-bold font-size-h3 text-dark-75 mb-10">Amount Due: @money($purchaseOrder->total_amount, 'PHP')</h3>
                 </div>
             </div>
         </div>

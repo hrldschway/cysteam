@@ -51,6 +51,7 @@ class PurchaseOrderItem extends Model
         return $value;
     }
 
+    // To do: remove this. di na ata kelangan ito.
     public function getDiscountedUnitPriceAttribute()
     {
         $supplierItemDiscounts = $this->supplierItem->supplierItemDiscounts;

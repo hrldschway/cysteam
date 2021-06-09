@@ -20,9 +20,8 @@
                 </div>
             </div>
         </div>
-
-    @if ($adjustmentRequest->document_type == 'Credit')
-        <div class="form-group row">
+    @if ($adjustmentRequest->document_type == 'Credit' && $selectedAdjustmentState !== "Adjustment Price")
+        <div class="form-group row return-to-inventory-wrapper">
             <label for="isReturned" class="col-md-4 col-form-label text-md-right">Return to Inventory:</label>
 
             <div class="col-md-6 checkbox-inline">

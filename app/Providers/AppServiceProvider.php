@@ -23,11 +23,11 @@ use Optix\Media\Facades\Conversion;
 use ConsoleTVs\Charts\Registrar as Charts;
 use App\Observers\DeductionObserver;
 use App\Observers\CustomerObserver;
+use App\Models\Deduction;
+use App\Models\Customer;
 use App\Observers\CartObserver;
 use App\Observers\PaymentObserver;
 use App\Observers\DebtObserver;
-use App\Models\Deduction;
-use App\Models\Customer;
 use App\Models\Payment;
 use App\Models\Debt;
 

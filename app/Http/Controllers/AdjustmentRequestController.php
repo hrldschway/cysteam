@@ -10,10 +10,12 @@ use App\Models\AdjustmentRequest;
 use App\Models\Inventory;
 use Illuminate\Http\Request;
 use App\Traits\GeneralInventorable;
+use App\Traits\WalletTrait;
+use App\Enums\WalletTransactionType;
 
 class AdjustmentRequestController extends Controller
 {
-    use GeneralInventorable;
+    use GeneralInventorable, WalletTrait;
 
     /**
      * Show the form for creating a new resource.
@@ -70,7 +72,7 @@ class AdjustmentRequestController extends Controller
         return redirect()->route('adjustments.show', $adjustment->id)->withStatus('Adjustment request was deleted!');
     }
 
-    public function finalizeAdjustmentRequest(Adjustment $adjustment, AdjustmentRequest $adjustmentRequest)
+    public function completeAdjustmentRequest(Adjustment $adjustment, AdjustmentRequest $adjustmentRequest)
     {
         $adjustmentRequest->is_done = 1;
         $adjustmentRequest->save();
@@ -85,9 +87,20 @@ class AdjustmentRequestController extends Controller
         
                     $this->generateGeneralInventory($adjustmentRequestItem, GeneralInventoryType::DEBIT, $adjustmentRequestItem->quantity);
                 }
+
+                /**
+                 * Wallet
+                 * Add the difference to customer Wallet
+                 */
+                if ($adjustmentRequestItem->adjustmentRequest->document_type ==  DocumentType::CREDIT()) {
+                    $this->transaction($adjustmentRequestItem, 
+                        $adjustmentRequestItem->adjustmentRequest->adjustment->partner, 
+                        WalletTransactionType::FUND(), 
+                        $adjustmentRequestItem->amount_difference);
+                }
             }
         }
 
-        return redirect()->route('adjustments.show', $adjustment->id)->withStatus('Adjustment request was finalized!');
+        return redirect()->route('adjustments.show', $adjustment->id)->withStatus('Adjustment request completed.');
     }
 }
