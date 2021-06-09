@@ -162,12 +162,12 @@
                         
                         ₱{{ number_format($receiptEntry->cost_per_unit * $size->quantity, 4) }}
                             
-                        <a href="{{ route('supplierItemDiscounts.index', [
+                        {{-- <a href="{{ route('supplierItemDiscounts.index', [
                             $purchaseOrderItem->supplierItem->supplier->id, 
                             $purchaseOrderItem->supplierItem->id]) }}"
                             class="ml-2" target="_blank">
                             <i class="la la-edit"></i>
-                        </a>
+                        </a> --}}
                     </div>
                 </span>
             </span>
@@ -179,12 +179,12 @@
                     <div class="d-inline-flex">
                         ₱{{ number_format($receiptEntry->cost_per_unit, 4) }}
 
-                        <a href="{{ route('supplierItemDiscounts.index', [
+                        {{-- <a href="{{ route('supplierItemDiscounts.index', [
                             $purchaseOrderItem->supplierItem->supplier->id, 
                             $purchaseOrderItem->supplierItem->id]) }}"
                             class="ml-2" target="_blank">
                             <i class="la la-edit"></i>
-                        </a>
+                        </a> --}}
                     </div>
                 </span>
             </span>

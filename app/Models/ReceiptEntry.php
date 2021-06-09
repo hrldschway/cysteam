@@ -16,6 +16,7 @@ class ReceiptEntry extends Model
         'total_size_quantity',
     ];
 
+    // To do: remove this. di na ata kelangan ito.
     public function getDiscountedUnitPriceAttribute()
     {
         return $this->purchaseOrderItem->discounted_unit_price;
