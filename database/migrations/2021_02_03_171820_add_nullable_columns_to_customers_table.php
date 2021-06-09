@@ -28,9 +28,9 @@ class AddNullableColumnsToCustomersTable extends Migration
     public function down()
     {
         Schema::table('customers', function (Blueprint $table) {
-            $table->string('company')->nullable(false)->after('personnel_name')->change();
-            $table->string('contact_number')->nullable(false)->after('address')->change();
-            $table->string('tin')->nullable(false)->after('email')->change();
+            $table->string('company')->nullable()->after('personnel_name')->change();
+            $table->string('contact_number')->nullable()->after('address')->change();
+            $table->string('tin')->nullable()->after('email')->change();
             
         });
     }
