@@ -6,7 +6,7 @@
                     Transactions
                 </h3>
             </div>
-            <div class="card-toolbar d-flex justify-content-between align-items-center col-md-6">
+            <div class="card-toolbar d-flex justify-content-end align-items-center col-md-6">
                 <div class="col-md-8">
                     <div wire:ignore>
                         <div class="input-group">
@@ -25,9 +25,6 @@
                         </div>
                     </div>
                 </div>
-                <a href="{{ route('debts.create', ['from' => url()->current(), 'customerId' => $collection->customer->id]) }}" class="btn btn-sm btn-primary mr-3">
-                    <i class="icon-xl la la-plus"></i>Create Debt
-                </a>
             </div> 
         </div>
     
