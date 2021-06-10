@@ -49,7 +49,8 @@ class CollectionExport implements FromQuery, Responsable, WithHeadings, WithMapp
     public function headings(): array
     {
         return [
-            'Id',
+            'Customer',
+            'Extension Name',
             'Transaction',
             'Reference Number',
             'Amount',
@@ -96,22 +97,12 @@ class CollectionExport implements FromQuery, Responsable, WithHeadings, WithMapp
                     $amount = -$collectionTransaction->amount;
                     $balance = '';
                     $referenceNumber = 'Payment to '  . $collectionTransaction->reference_id;
-
-                    // if ($collectionTransaction->source->si_number) {
-                    //     $referenceNumber = $collectionTransaction->source->si_number;
-                    // } elseif ($collectionTransaction->source->dr_number) {
-                    //     $referenceNumber = $collectionTransaction->source->dr_number;
-                    // } else {
-                    //     $referenceNumber = $collectionTransaction->source->reference_number;
-                    // }
                     break;
             }
 
-            // $dueDate = $collectionTransaction->due_date_at;
-            // $createdAt = $collectionTransaction->created_at;
-
             $export[] = [
-                $collectionTransaction->id,
+                $collection->customer->company,
+                $collection->customer->extension_name ? $collection->customer->extension_name : ' ',
                 $transaction,
                 $referenceNumber,
                 $amount,
@@ -122,14 +113,5 @@ class CollectionExport implements FromQuery, Responsable, WithHeadings, WithMapp
         }
 
         return $export;
-
-        // return [
-        //    $collectionTransaction->source_type,
-        //    $collectionTransaction->$collectionTransaction->source->si_number ?              $collectionTransaction->$collectionTransaction->source->dr_number: '',  ($collectionTransaction->source->reference_number) ? $collectionTransaction->source : null,
-        //    $collectionTransaction->amount,
-        //    $collectionTransaction->balance,
-        //    $collectionTransaction->due_date_at,
-        //    $collectionTransaction->created_at,
-        // ];
     }
 }
