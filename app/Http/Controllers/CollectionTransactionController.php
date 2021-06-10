@@ -22,8 +22,8 @@ class CollectionTransactionController extends Controller
      *
      * @return void
      */
-    public function export() {
-        return new CollectionExport();
+    public function export(Customer $customer) {
+        return new CollectionExport($customer);
     }
 }
 
