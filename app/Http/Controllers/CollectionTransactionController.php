@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Exports\CollectionExport;
 use App\Models\CollectionTransaction;
 use App\Models\Collection;
 use App\Models\Customer;
@@ -14,4 +15,15 @@ class CollectionTransactionController extends Controller
     {
         return view('collection.payment', compact('collection', 'collectionTransaction'));
     }
+
+    
+    /** 
+     * Export to excel file the list of customers from the database.
+     *
+     * @return void
+     */
+    public function export() {
+        return new CollectionExport();
+    }
 }
+
