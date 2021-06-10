@@ -45,6 +45,14 @@
                             <span class="navi-text">View Documents</span>
                         </a>
                     </li>
+                    <li class="navi-item">
+                        <a href="{{ route('debts.create', ['from' => url()->current(), 'customerId' => $collection->customer->id]) }}" class="navi-link">
+                            <span class="navi-icon">
+                                <i class="la la-plus"></i>
+                            </span>
+                            <span class="navi-text">Create Debt</span>
+                        </a>
+                    </li>
                 </ul>
                 <!--end::Navigation-->
             </div>
