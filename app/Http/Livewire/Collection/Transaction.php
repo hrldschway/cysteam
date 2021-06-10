@@ -32,7 +32,7 @@ class Transaction extends Component
                                     ->when($this->selectedFilter == 'unpaid', function ($query) {
                                         $query->where('balance', '!=', 0)->where('source_type', '!=', 'App\Models\Payment');
                                     })
-                                    ->get();
+                                    ->orderByDesc('created_at')->get();
 
         return view('livewire.collection.transaction', compact('collection', 'collectionTransactions'));
     }
