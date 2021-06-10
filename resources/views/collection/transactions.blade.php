@@ -14,6 +14,9 @@
 @section('content')
 <h1>Statement of Account</h1>
 <div class="card-toolbar text-right font-weight-bolder m-2 offset-md-4 d-flex justify-content-end">
+    <a class="btn btn-primary font-weight-bolder m-2 float-right" href="{{ route('collections.export') }}">
+        <i class="icon-xl la la-download"></i> Export
+    </a>
     <a href="{{ route('medias.show', ['customers', $collection->customer->id]) }}" class="btn btn-white font-weight-bolder no-printme m-1">
         View Documents
     </a>
