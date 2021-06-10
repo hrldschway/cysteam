@@ -38,12 +38,6 @@ class ApplyItemAdjustment
                     $refund->amount = $event->amount;
                     $refund->remarks = $event->notes;
                     $refund->save();
-        
-                    $creditMemo = new CreditMemo();
-                    $creditMemo->source_type = Refund::class;
-                    $creditMemo->source_id = $refund->id;
-                    $creditMemo->customer_id = $event->cartItem->cart->customer_id;
-                    $creditMemo->save();
                 break;
 
             case CartItemState::BAD_ORDER:
@@ -53,12 +47,6 @@ class ApplyItemAdjustment
                     $badOrder->amount = $event->amount;
                     $badOrder->remarks = $event->notes;
                     $badOrder->save();
-        
-                    $creditMemo = new CreditMemo();
-                    $creditMemo->source_type = BadOrder::class;
-                    $creditMemo->source_id = $badOrder->id;
-                    $creditMemo->customer_id = $event->cartItem->cart->customer_id;
-                    $creditMemo->save();
                 break;
         }
     }
