@@ -69,7 +69,7 @@ class CollectionExport implements FromQuery, Responsable, WithHeadings, WithMapp
     // public function map($collectionTransaction): array
     public function map($collection): array
     {
-        $collectionTransactions = CollectionTransaction::where('collection_id', $collection->id)->get();
+        $collectionTransactions = CollectionTransaction::where('collection_id', $collection->id)->orderByDesc('created_at')->get();
 
         $export = [];
         foreach ($collectionTransactions as $collectionTransaction) {
@@ -79,11 +79,11 @@ class CollectionExport implements FromQuery, Responsable, WithHeadings, WithMapp
                     $amount = $collectionTransaction->amount;
                     $balance = $collectionTransaction->balance;
                     if ($collectionTransaction->source->si_number) {
-                        $referenceNumber = $collectionTransaction->source->si_number;
+                        $referenceNumber = 'SI No.  ' . $collectionTransaction->source->si_number;
                     } elseif ($collectionTransaction->source->dr_number) {
-                        $referenceNumber = $collectionTransaction->source->dr_number;
+                        $referenceNumber = 'DR No.  ' . $collectionTransaction->source->dr_number;
                     } else {
-                        $referenceNumber = $collectionTransaction->source->reference_number;
+                        $referenceNumber = 'Ref No.  ' . $collectionTransaction->source->reference_number;
                     }
                     break;
                 case "App\Models\Debt":
