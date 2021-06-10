@@ -348,45 +348,13 @@
                             <td>&#8369;{{ number_format($purchaseOrderItem->discounted_price, 2) }}</td>
                             <td class="text-align: right">
                                 {{-- &#8369;{{ number_format($purchaseOrderItem->price, 2) }} --}}
-
-                                @php
-                                    $discountedPrice = $purchaseOrderItem->price;
-                                    foreach ($purchaseOrderItem->supplierItem->supplierItemDiscounts as $supplierItemDiscount) {
-                                        if ($supplierItemDiscount->is_percentage) {
-                                            $discountedPrice = $discountedPrice - ($discountedPrice * ($supplierItemDiscount->discount / 100));
-                                        }else{
-                                            $discountedPrice = $discountedPrice - $supplierItemDiscount->discount;
-                                        }
-
-                                        foreach ($purchaseOrderItem->supplier->supplierDiscounts as $supplierDiscount) {
-                                            // $discountedPrice = $discountedPrice - ($discountedPrice * $supplierDiscount->discount);
-                                            if ($supplierDiscount->is_percentage) {
-                                                $discountedPrice = $discountedPrice - ($discountedPrice * ($supplierDiscount->discount / 100));
-                                            }else{
-                                                $discountedPrice = $discountedPrice - $supplierDiscount->discount;
-                                            }
-                                        }
-
-
-                                        foreach ($purchaseOrderItem->sizes as $size) {
-                                            $price = $discountedPrice * $size->quantity;
-                                            echo "₱" . number_format($price, 2);
-                                        }
-
-                                        if ($purchaseOrderItem->piece_quantity) {
-                                            $price = $discountedPrice * $purchaseOrderItem->piece_quantity;
-                                            echo "₱" . number_format($price, 2);
-                                        }
-                                    }
-                                @endphp
-
-                                {{-- @foreach($purchaseOrderItem->sizes as $size)
+                                @foreach($purchaseOrderItem->sizes as $size)
                                     @money($purchaseOrderItem->discounted_price * $size->quantity ?? 0, 'PHP')
                                 @endforeach
 
                                 @if($purchaseOrderItem->piece_quantity)
                                     @money($purchaseOrderItem->discounted_price * $purchaseOrderItem->piece_quantity , 'PHP')
-                                @endif --}}
+                                @endif
                             </td>
                         </tr>
                     @endforeach
