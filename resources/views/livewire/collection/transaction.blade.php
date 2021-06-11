@@ -100,8 +100,8 @@
                                                 @default
                                             @endswitch
                                         </td>
-                                        <td> {{ $collectionTransaction->due_date_at }} </td>
-                                        <td> {{ $collectionTransaction->created_at }} </td>
+                                        <td> {{ Carbon\Carbon::parse($collectionTransaction->due_date_at)->format('F j, Y') }} </td>
+                                        <td> {{ Carbon\Carbon::parse($collectionTransaction->created_at)->format('F j, Y') }} </td>
                                         <td class="text-right">
                                             @switch($collectionTransaction->source_type)
                                                 @case("App\Models\Cart")
