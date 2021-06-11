@@ -100,7 +100,11 @@
                                                 @default
                                             @endswitch
                                         </td>
-                                        <td> {{ Carbon\Carbon::parse($collectionTransaction->due_date_at)->format('F j, Y') }} </td>
+                                        <td> 
+                                            @if ($collectionTransaction->due_date_at)
+                                                {{ Carbon\Carbon::parse($collectionTransaction->due_date_at)->format('F j, Y') }}
+                                            @endif
+                                        </td>
                                         <td> {{ Carbon\Carbon::parse($collectionTransaction->created_at)->format('F j, Y') }} </td>
                                         <td class="text-right">
                                             @switch($collectionTransaction->source_type)
