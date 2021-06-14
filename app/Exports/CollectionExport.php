@@ -67,11 +67,11 @@ class CollectionExport implements FromQuery, Responsable, WithHeadings, WithMapp
                 $amount = $collectionTransaction->amount;
                 $balance = $collectionTransaction->balance;
                 if ($collectionTransaction->source->si_number) {
-                    $referenceNumber = 'SI No.  ' . $collectionTransaction->source->si_number;
+                    $referenceNumber = 'SI No.:  ' . $collectionTransaction->source->si_number;
                 } elseif ($collectionTransaction->source->dr_number) {
-                    $referenceNumber = 'DR No.  ' . $collectionTransaction->source->dr_number;
+                    $referenceNumber = 'DR No.:  ' . $collectionTransaction->source->dr_number;
                 } else {
-                    $referenceNumber = 'Ref No.  ' . $collectionTransaction->source->reference_number;
+                    $referenceNumber = 'Ref No.:  ' . $collectionTransaction->source->reference_number;
                 }
                 break;
             case Debt::class:
