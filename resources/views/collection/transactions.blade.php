@@ -14,12 +14,6 @@
 @section('content')
 <h1>Statement of Account</h1>
 <div class="card-toolbar text-right font-weight-bolder m-2 offset-md-4 d-flex justify-content-end">
-    {{-- <a class="btn btn-primary font-weight-bolder m-2 float-right" href="{{ route('collections.export', $collection->customer->id) }}">
-        <i class="icon-xl la la-download"></i> Export
-    </a>
-    <a href="{{ route('medias.show', ['customers', $collection->customer->id]) }}" class="btn btn-white font-weight-bolder no-printme m-1">
-        View Documents
-    </a> --}}
     <div class="card-toolbar">
         <div class="dropdown dropdown-inline">
             <a href="#" class="btn btn-white font-weight-bolder no-printme m-1 dropdown-toggle" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">Quick Actions</a>
@@ -43,6 +37,14 @@
                                 <i class="la la-eye"></i>
                             </span>
                             <span class="navi-text">View Documents</span>
+                        </a>
+                    </li>
+                    <li class="navi-item">
+                        <a href="{{ route('debts.create', ['from' => url()->current(), 'customerId' => $collection->customer->id]) }}" class="navi-link">
+                            <span class="navi-icon">
+                                <i class="la la-plus"></i>
+                            </span>
+                            <span class="navi-text">Create Debt</span>
                         </a>
                     </li>
                 </ul>
