@@ -37,7 +37,6 @@ class CollectionExport implements FromQuery, Responsable, WithHeadings, WithMapp
      */
     public function query()
     {
-        // return CollectionTransaction::query();
         return Collection::query()->where('customer_id', $this->customer->id);
     }
 
@@ -61,7 +60,6 @@ class CollectionExport implements FromQuery, Responsable, WithHeadings, WithMapp
     }
 
     /**
-    //  * @var \App\Models\CollectionTransaction $collectionTransaction
     * @var \App\Models\Collection $collection
      *
      * @return array
@@ -69,25 +67,25 @@ class CollectionExport implements FromQuery, Responsable, WithHeadings, WithMapp
     // public function map($collectionTransaction): array
     public function map($collection): array
     {
-        $collectionTransactions = CollectionTransaction::where('collection_id', $collection->id)->get();
+        $collectionTransactions = CollectionTransaction::where('collection_id', $collection->id)->orderByDesc('created_at')->get();
 
         $export = [];
         foreach ($collectionTransactions as $collectionTransaction) {
             switch ($collectionTransaction->source_type) {
                 case "App\Models\Cart":
-                    $transaction = 'Cart';
+                    $transaction = 'Cart(' . $collectionTransaction->id . ')';
                     $amount = $collectionTransaction->amount;
                     $balance = $collectionTransaction->balance;
                     if ($collectionTransaction->source->si_number) {
-                        $referenceNumber = $collectionTransaction->source->si_number;
+                        $referenceNumber = 'SI No.  ' . $collectionTransaction->source->si_number;
                     } elseif ($collectionTransaction->source->dr_number) {
-                        $referenceNumber = $collectionTransaction->source->dr_number;
+                        $referenceNumber = 'DR No.  ' . $collectionTransaction->source->dr_number;
                     } else {
-                        $referenceNumber = $collectionTransaction->source->reference_number;
+                        $referenceNumber = 'Ref No.  ' . $collectionTransaction->source->reference_number;
                     }
                     break;
                 case "App\Models\Debt":
-                    $transaction = 'Debt';
+                    $transaction = 'Debt(' . $collectionTransaction->id . ')';
                     $amount = $collectionTransaction->amount;
                     $balance = $collectionTransaction->balance;
                     $referenceNumber = '';
@@ -96,7 +94,15 @@ class CollectionExport implements FromQuery, Responsable, WithHeadings, WithMapp
                     $transaction = 'Payment';
                     $amount = -$collectionTransaction->amount;
                     $balance = '';
-                    $referenceNumber = 'Payment to '  . $collectionTransaction->reference_id;
+
+                    $reference = CollectionTransaction::find($collectionTransaction->reference_id);
+                    if ($reference->source_type == "App\Models\Cart") {
+                        $source = 'Cart';
+                    } else {
+                        $source = 'Debt';
+                    }
+
+                    $referenceNumber = 'Payment to ' . $source . "(" . $collectionTransaction->reference_id . ")";
                     break;
             }
 
