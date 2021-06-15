@@ -698,12 +698,15 @@ Route::group(['middleware' => ['auth']], function () {
         Route::get('cart/{cart}/checkout', [CartController::class, 'checkout'])->name('checkout');
         Route::post('cart/{cart}/charge', [CartController::class, 'charge'])->name('charge');
         Route::get('cart/{cart}/details', [CartController::class, 'details'])->name('details');
-        Route::get('cart/{cart}/cartItem/{cartItem}/adjustment', [CartController::class, 'adjustment'])->name('adjustment');
-        Route::get('cart/{cart}/salesInvoiceNumber/add', [CartController::class, 'addSalesInvoice'])->name('addSalesInvoice');
+        Route::get('cart/{cart}/cartItem/{cartItem}/adjustment', 
+            [CartController::class, 'adjustment'])->name('adjustment');
+        Route::get('cart/{cart}/salesInvoiceNumber/add', [CartController::class, 'addSalesInvoice'])
+            ->name('addSalesInvoice');
         Route::get('cart/{cart}/driver/add', [CartController::class, 'addDriver'])->name('addDriver');
         Route::get('cart/{cart}/collection-transactions/{collectionTransaction}/set-due-date', [CartController::class, 'setDueDate'])->name('setDueDate');
         Route::put('cart/{cart}/collection-transactions/{collectionTransaction}/set-due-date', [CartController::class, 'storeDueDate'])->name('storeDueDate');
-        Route::post('cart/{cart}/cartItem/{cartItem}/adjustment', [CartController::class, 'adjustItem'])->name('adjustment');
+        Route::post('cart/{cart}/cartItem/{cartItem}/adjustment', 
+            [CartController::class, 'adjustItem'])->name('adjustment');
         Route::get('cart/{cart}/deliveryReceiptNumber/add', [CartController::class, 'addDeliveryReceiptNumber'])->name('addDeliveryReceiptNumber');
         Route::get('cart/{cart}/salesman/attach', [CartController::class, 'attachSalesman'])->name('attachSalesman');
         Route::get('cart/{cart}/receipt-date/set', [CartController::class, 'setReceiptDate'])->name('setReceiptDate');
