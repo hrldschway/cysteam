@@ -27,6 +27,8 @@ class AdjustmentForm extends Component
 
     public $quantityByPiece = 0;
 
+    public $totalAdjustItemQuantity = 0;
+
     protected function getCartItemSizes(CartItem $cartItem)
     {
         $cartItemSizes = [];
@@ -42,6 +44,40 @@ class AdjustmentForm extends Component
         return $cartItemSizes;
     }
 
+    protected function getTotalAdjustItemQuantity()
+    {
+        $cartItem = CartItem::find($this->cartItemId);
+
+        $this->totalAdjustItemQuantity = 0;
+        foreach($this->cartItemSizes as $cartItemSize) {
+            $selectedSize = $cartItem->sizes()->where('sizes.id', $cartItemSize['id'])->first();
+            if($selectedSize->pivot->total > $cartItemSize['total']) {
+                $this->totalAdjustItemQuantity += $selectedSize->quantity * $cartItemSize['total'];
+            } else {
+                $this->totalAdjustItemQuantity += $selectedSize->total_quantity;
+            }
+        }
+    
+        if($cartItem->quantity_by_piece) {
+            $this->totalAdjustItemQuantity += $this->quantityByPiece;
+        }
+    }
+
+    protected function adjustCartItemSizes()
+    {
+        $cartItem = CartItem::find($this->cartItemId);
+
+        foreach($this->cartItemSizes as $cartItemSize) {
+            $selectedSize = $cartItem->sizes()->where('sizes.id', $cartItemSize['id'])->first();
+            if($selectedSize->pivot->total > $cartItemSize['total']) {
+                $selectedSize->pivot->total -= $cartItemSize['total'];
+                $selectedSize->pivot->save();
+            } else {
+                $cartItem->sizes()->detach($selectedSize);
+            }
+        }
+    }
+
     public function decreaseSelectedSize($size)
     {
         if($size == 'piece') {
@@ -53,6 +89,8 @@ class AdjustmentForm extends Component
                 $this->cartItemSizes[$size]['total']--;
             }
         }
+
+        $this->getTotalAdjustItemQuantity();
     }
 
     public function increaseSelectedSize($size)
@@ -69,25 +107,34 @@ class AdjustmentForm extends Component
                 $this->cartItemSizes[$size]['total'] += 1;
             }
         }
+
+        $this->getTotalAdjustItemQuantity();
     }
 
-    public function manualSelectedSize($totalValue, $size)
+    public function manualSelectedSize($value, $size)
     {
+        $cartItem = CartItem::find($this->cartItemId);
+
         if($size == 'piece') {
-            if($totalValue > 1 && $this->totalQuantity > 1) {
-                $this->quantityByPiece = $totalValue;
+            if($value < 0) {
+                $this->quantityByPiece = 0;
+            } elseif($cartItem->quantity_by_piece > $value && $value >= 0) {
+                $this->quantityByPiece = $value;
             } else {
-                $this->quantityByPiece = 1;
+                $this->quantityByPiece = $cartItem->quantity_by_piece;
             }
         } else {
-            $totalValue = floatval($totalValue);
-
-            $this->cartItemSizes[$size]['total'] = $totalValue;
-    
-            if($totalValue <= 0) {
+            $selectedSize = $cartItem->sizes()->where('sizes.id', $size)->first();
+            if($value < 0) {
                 $this->cartItemSizes[$size]['total'] = 0;
+            } elseif($selectedSize->pivot->total > $value && $value >= 0) {
+                $this->cartItemSizes[$size]['total'] = $value;
+            } else {
+                $this->cartItemSizes[$size]['total'] = $selectedSize->pivot->total;
             }
         }
+
+        $this->getTotalAdjustItemQuantity();
     }
 
     public function adjustItem()
@@ -96,26 +143,13 @@ class AdjustmentForm extends Component
         
         $cartItem = CartItem::find($this->cartItemId);
 
-        $totalAdjustItemQuantity = 0;
-        foreach($this->cartItemSizes as $cartItemSize) {
-            $selectedSize = $cartItem->sizes()->where('sizes.id', $cartItemSize['id'])->first();
-            if($selectedSize->pivot->total > $cartItemSize['total']) {
-                $selectedSize->pivot->total -= $cartItemSize['total'];
-                $selectedSize->pivot->save();
-                $totalAdjustItemQuantity += $selectedSize->quantity * $cartItemSize['total'];
-            } else {
-                $totalAdjustItemQuantity += $selectedSize->total_quantity;
-                $cartItem->sizes()->detach($selectedSize);
-            }
-        }
-    
-        if($cartItem->quantity_by_piece) {
-            $totalAdjustItemQuantity += $this->quantityByPiece;
-        }
-
+        $this->adjustCartItemSizes();
+        
+        $this->getTotalAdjustItemQuantity();
+        
         request()->merge([
             'state' => $this->state,
-            'adjust_quantity' => $totalAdjustItemQuantity,
+            'adjust_quantity' => $this->totalAdjustItemQuantity,
             'notes' => $this->notes,
         ]);
 
