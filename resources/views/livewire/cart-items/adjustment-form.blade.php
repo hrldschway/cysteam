@@ -161,7 +161,8 @@
 
                     <div class="form-group row mb-0">
                         <div class="col-md-7 offset-md-4 d-flex justify-content-end">
-                            <button type="submit" class="btn btn-primary">
+                            <button type="submit" class="btn btn-primary"
+                                @if($totalAdjustItemQuantity == 0) disabled @endif>
                                 <div wire:loading wire:target="adjustItem">
                                     <i class="spinner-border spinner-border-sm"></i> Saving Changes...
                                 </div>
