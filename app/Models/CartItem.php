@@ -19,8 +19,9 @@ class CartItem extends Model
 
     protected $appends = [
         'price_with_tax',
-        'unit_price_with_discount',
         'unit_discount',
+        'unit_gross_profit',
+        'unit_price_with_discount',
         'discount_rate',
         'gross_amount',
         'total_size_quantity',
@@ -65,6 +66,11 @@ class CartItem extends Model
         }
 
         return $unitDiscount;
+    }
+
+    public function getUnitGrossProfitAttribute()
+    {
+        return $this->gross_profit / $this->quantity;
     }
 
     public function getUnitPriceWithDiscountAttribute()
