@@ -14,7 +14,12 @@ class Transaction extends Component
     protected $paginationTheme  = 'bootstrap';
 
     public $collectionId;
-    public $selectedFilter;
+
+    public $selectedFilter = 'All';
+
+    protected $queryString = [
+        'selectedFilter' => ['except' => ''],
+    ];
 
     public function mount($collectionId)
     {
