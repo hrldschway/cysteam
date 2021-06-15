@@ -2,49 +2,45 @@
 
 namespace App\Exports;
 
+use App\Models\Cart;
 use App\Models\Collection;
 use App\Models\CollectionTransaction;
-use App\Models\Customer;
+use App\Models\Debt;
+use App\Models\Payment;
 use Illuminate\Contracts\Support\Responsable;
+use Illuminate\Support\Str;
 use Maatwebsite\Excel\Concerns\Exportable;
 use Maatwebsite\Excel\Concerns\FromQuery;
 use Maatwebsite\Excel\Concerns\WithHeadings;
 use Maatwebsite\Excel\Concerns\WithMapping;
-use PHPUnit\TextUI\XmlConfiguration\CodeCoverage\Report\Php;
 
 class CollectionExport implements FromQuery, Responsable, WithHeadings, WithMapping
 {
     use Exportable;
 
-    private $customer;
+    private Collection $collection;
 
-    public function __construct($customer)
+    private $selectedFilter;
+
+    public function __construct($collection, $selectedFilter = 'All')
     {
-        $this->customer = $customer;
+        $this->collection = $collection;
+        $this->selectedFilter = Str::lower($selectedFilter);
     }
 
-    /**
-     * The name of file to be exported.
-     *
-     * @return string
-     */
     private $fileName = 'collection.xlsx';
 
-    /**
-     * Prepare the CollectionTransaction model for querying.
-     *
-     * @return void
-     */
     public function query()
     {
-        return Collection::query()->where('customer_id', $this->customer->id);
+        return $this->collection->collectionTransactions()
+            ->when($this->selectedFilter == 'payment', function ($query) {
+                $query->where('source_type', Payment::class);
+            })->when($this->selectedFilter == 'unpaid', function ($query) {
+                $query->where('balance', '!=', 0)
+                    ->where('source_type', '!=', Payment::class);
+            })->orderByDesc('created_at');
     }
 
-    /**
-     * Set the headings of excel file.
-     *
-     * @return array
-     */
     public function headings(): array
     {
         return [
@@ -55,69 +51,55 @@ class CollectionExport implements FromQuery, Responsable, WithHeadings, WithMapp
             'Amount',
             'Balance',
             'Due Date',
-            'created at',
+            'Created At',
         ];
     }
 
-    /**
-    * @var \App\Models\Collection $collection
-     *
-     * @return array
-     */
-    // public function map($collectionTransaction): array
-    public function map($collection): array
+    protected function getSource($sourceClass) {
+        return class_basename($sourceClass);
+    }
+
+    public function map($collectionTransaction): array
     {
-        $collectionTransactions = CollectionTransaction::where('collection_id', $collection->id)->orderByDesc('created_at')->get();
+        switch ($collectionTransaction->source_type) {
+            case Cart::class:
+                $transaction = 'Cart(' . $collectionTransaction->id . ')';
+                $amount = $collectionTransaction->amount;
+                $balance = $collectionTransaction->balance;
+                if ($collectionTransaction->source->si_number) {
+                    $referenceNumber = 'SI No.:  ' . $collectionTransaction->source->si_number;
+                } elseif ($collectionTransaction->source->dr_number) {
+                    $referenceNumber = 'DR No.:  ' . $collectionTransaction->source->dr_number;
+                } else {
+                    $referenceNumber = 'Ref No.:  ' . $collectionTransaction->source->reference_number;
+                }
+                break;
+            case Debt::class:
+                $transaction = 'Debt(' . $collectionTransaction->id . ')';
+                $amount = $collectionTransaction->amount;
+                $balance = $collectionTransaction->balance;
+                $referenceNumber = '';
+                break;
+            case Payment::class:
+                $transaction = 'Payment';
+                $amount = -$collectionTransaction->amount;
+                $balance = '';
 
-        $export = [];
-        foreach ($collectionTransactions as $collectionTransaction) {
-            switch ($collectionTransaction->source_type) {
-                case "App\Models\Cart":
-                    $transaction = 'Cart(' . $collectionTransaction->id . ')';
-                    $amount = $collectionTransaction->amount;
-                    $balance = $collectionTransaction->balance;
-                    if ($collectionTransaction->source->si_number) {
-                        $referenceNumber = 'SI No.  ' . $collectionTransaction->source->si_number;
-                    } elseif ($collectionTransaction->source->dr_number) {
-                        $referenceNumber = 'DR No.  ' . $collectionTransaction->source->dr_number;
-                    } else {
-                        $referenceNumber = 'Ref No.  ' . $collectionTransaction->source->reference_number;
-                    }
-                    break;
-                case "App\Models\Debt":
-                    $transaction = 'Debt(' . $collectionTransaction->id . ')';
-                    $amount = $collectionTransaction->amount;
-                    $balance = $collectionTransaction->balance;
-                    $referenceNumber = '';
-                    break;
-                case "App\Models\Payment":
-                    $transaction = 'Payment';
-                    $amount = -$collectionTransaction->amount;
-                    $balance = '';
-
-                    $reference = CollectionTransaction::find($collectionTransaction->reference_id);
-                    if ($reference->source_type == "App\Models\Cart") {
-                        $source = 'Cart';
-                    } else {
-                        $source = 'Debt';
-                    }
-
-                    $referenceNumber = 'Payment to ' . $source . "(" . $collectionTransaction->reference_id . ")";
-                    break;
-            }
-
-            $export[] = [
-                $collection->customer->company,
-                $collection->customer->extension_name ? $collection->customer->extension_name : ' ',
-                $transaction,
-                $referenceNumber,
-                $amount,
-                $balance,
-                $collectionTransaction->due_date_at,
-                $collectionTransaction->created_at,
-            ];
+                $reference = CollectionTransaction::find($collectionTransaction->reference_id);
+                $source = $this->getSource($reference->source_type);
+                $referenceNumber = 'Payment to ' . $source . "(" . $collectionTransaction->reference_id . ")";
+                break;
         }
 
-        return $export;
+        return [
+            $this->collection->customer->company,
+            $this->collection->customer->extension_name ? $this->collection->customer->extension_name : ' ',
+            $transaction,
+            $referenceNumber,
+            $amount,
+            $balance,
+            $collectionTransaction->due_date_at,
+            $collectionTransaction->created_at,
+        ];
     }
 }
