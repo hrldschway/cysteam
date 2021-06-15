@@ -369,16 +369,6 @@ class CartController extends Controller
         return view('cart.adjustment', compact('cart', 'cartItem'));
     }
 
-    public function adjustItem(Request $request, Cart $cart, CartItem $cartItem)
-    {
-        // Todo: refactor refund
-        $this->adjust($request, $cartItem->inventories, $cartItem);
-
-        $this->computeSales($request, $cart);
-
-        return redirect()->route('cart.details', $cart->id)->withStatus('The items was adjusted successfully!');
-    }
-
     private function basket($request)
     {
         if ($request->cart_id) {
