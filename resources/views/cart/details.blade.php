@@ -232,7 +232,28 @@
                         <tbody>
                             @foreach($cart->cartItems as $cartItem)
                                 <tr>
-                                    <td>{{ object_get($cartItem->item, 'name', null) }}</td>
+                                    <td>
+                                        <div class="d-flex align-items-center">
+                                            @if((method_exists($cartItem->item, 'thumbnails') &&
+                                                $cartItem->item->thumbnails()->isNotEmpty()))
+                                                <img src="{{ $cartItem->item->thumbnails()->first()->thumbnail_url }}"
+                                                    class="img-thumbnail text-center" style="height: 50px">
+                                            @else
+                                                <div class="symbol symbol-50 symbol-light-success">
+                                                    <div class="symbol-label font-size-h5">
+                                                        {{ strToUpper(substr($cartItem->item->name, 0, 3)) }}
+                                                    </div>
+                                                </div>
+                                            @endif
+                                            <div class="ml-3">
+                                                <a href="{{ route('items.show', $cartItem->item->id) }}"
+                                                    class="line-height-sm d-block pb-2">
+                                                    {{ $cartItem->item->name }}
+                                                </a>
+                                            </div>
+                                        </div>
+                                    </td>
+
                                     @if ($cartItem->item->brand)
                                         <td>
                                             <a href="{{ route('brands.show', $cartItem->item->brand->id) }}">
