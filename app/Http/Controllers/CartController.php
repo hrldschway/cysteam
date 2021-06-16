@@ -6,14 +6,14 @@ use App\Enums\CartPaymentType;
 use App\Enums\CartState;
 use App\Enums\CostingMethod;
 use App\Enums\GeneralInventoryType;
-use App\Http\Requests\CartRequest;
 use App\Models\Cart;
 use App\Models\CartItem;
 use App\Models\CollectionTransaction;
 use App\Models\Customer;
 use App\Models\Item;
-use App\Models\Size;
 use App\Models\User;
+use App\Models\Size;
+use App\Http\Requests\CartRequest;
 use App\Traits\ItemAdjustmentTrait;
 use App\Traits\ComputeSaleTrait;
 use App\Traits\GeneralInventorable;
@@ -367,6 +367,16 @@ class CartController extends Controller
     public function adjustment(Cart $cart, CartItem $cartItem)
     {
         return view('cart.adjustment', compact('cart', 'cartItem'));
+    }
+
+    public function adjustItem(Request $request, Cart $cart, CartItem $cartItem)
+    {
+        // Todo: refactor refund
+        $this->adjust($request, $cartItem->inventories, $cartItem);
+
+        $this->computeSales($request, $cart);
+
+        return redirect()->route('cart.details', $cart->id)->withStatus('The items was adjusted successfully!');
     }
 
     private function basket($request)
