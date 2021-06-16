@@ -8,6 +8,7 @@ use App\Enums\CostingMethod;
 use App\Enums\GeneralInventoryType;
 use App\Models\Cart;
 use App\Models\CartItem;
+use App\Models\CollectionTransaction;
 use App\Models\Customer;
 use App\Models\Item;
 use App\Models\User;
@@ -21,7 +22,6 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
 use AttributeAccessor;
-use App\Models\CollectionTransaction;
 
 class CartController extends Controller
 {

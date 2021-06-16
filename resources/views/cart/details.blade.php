@@ -221,34 +221,106 @@
                             <tr>
                                 <th>Item</th>
                                 <th>Brand</th>
-                                <th>Quantity</th>
-                                <th>Price</th>
-                                <th>Gross Profit</th>
-                                <th>Created At</th>
+                                <th class="text-center">Quantity</th>
+                                <th>UOM</th>
+                                <th class="text-center">Price</th>
+                                <th class="text-center">Gross Profit</th>
+                                <th></th>
                             </tr>
                         </thead>
 
                         <tbody>
                             @foreach($cart->cartItems as $cartItem)
-                            <tr>
-                                <td>{{ $cartItem->item->name }}</td>
-                                @if ($cartItem->item->brand)
+                                <tr>
                                     <td>
-                                        <a href="{{ route('brands.show', $cartItem->item->brand->id) }}">{{ $cartItem->item->brand->name }}</a>
+                                        <div class="d-flex align-items-center">
+                                            @if((method_exists($cartItem->item, 'thumbnails') &&
+                                                $cartItem->item->thumbnails()->isNotEmpty()))
+                                                <img src="{{ $cartItem->item->thumbnails()->first()->thumbnail_url }}"
+                                                    class="img-thumbnail text-center" style="height: 50px">
+                                            @else
+                                                <div class="symbol symbol-50 symbol-light-success">
+                                                    <div class="symbol-label font-size-h5">
+                                                        {{ strToUpper(substr($cartItem->item->name, 0, 3)) }}
+                                                    </div>
+                                                </div>
+                                            @endif
+                                            <div class="ml-3">
+                                                <a href="{{ route('items.show', $cartItem->item->id) }}"
+                                                    class="line-height-sm d-block pb-2">
+                                                    {{ $cartItem->item->name }}
+                                                </a>
+                                            </div>
+                                        </div>
                                     </td>
-                                @else
-                                    <td>No Brand</td>
-                                @endif
-                                <td>{{ $cartItem->quantity }}</td>
-                                <td>{{ $cartItem->item->vatable_price }}</td>
-                                <td>{{ $cartItem->gross_profit }}</td>
-                                <td>{{ date('F j, Y H:i:s A', strtotime($cartItem->created_at)) }}</td>
-                                @if ($cartItem->quantity != 0)
-                                    <td class="text-right">
-                                        <a class="btn btn-primary" href="{{ route('cart.adjustment', [$cart->id, $cartItem->id]) }}">Refund</a>
+
+                                    @if ($cartItem->item->brand)
+                                        <td>
+                                            <a href="{{ route('brands.show', $cartItem->item->brand->id) }}">
+                                                {{ $cartItem->item->brand->name }}
+                                            </a>
+                                        </td>
+                                    @else
+                                        <td>No Brand</td>
+                                    @endif
+                                    <td class="text-center">
+                                        @foreach($cartItem->sizes as $size)
+                                            <span class="line-height-sm d-block pt-3 pb-3">
+                                                {{ $size->pivot->total }}
+                                            </span>
+                                        @endforeach
+                                        @if($cartItem->quantity_by_piece)
+                                            <span class="line-height-sm d-block pt-3 pb-3">
+                                                {{ $cartItem->quantity_by_piece }}
+                                            </span>
+                                        @endif
                                     </td>
-                                @endif
-                            </tr>
+                                    <td>
+                                        @foreach($cartItem->sizes as $size)
+                                            <a href="{{ route('sizes.show', $size->id) }}"
+                                                class="line-height-sm d-block pt-3 pb-3">
+                                                {{ $size->unit_of_measurement }}
+                                            </a>
+                                        @endforeach
+                                        @if($cartItem->quantity_by_piece)
+                                            <span class="line-height-sm d-block pt-3 pb-3">
+                                                PC
+                                            </span>
+                                        @endif
+                                    </td>
+                                    <td class="text-center">
+                                        @foreach($cartItem->sizes as $size)
+                                            <span class="line-height-sm d-block pt-3 pb-3">
+                                                @money(($cartItem->price_with_tax * $size->quantity)
+                                                    ?? 0 , 'PHP')
+                                            </span>
+                                        @endforeach
+                                        @if($cartItem->quantity_by_piece)
+                                            <span class="line-height-sm d-block pt-3 pb-3">
+                                                @money($cartItem->price_with_tax ?? 0 , 'PHP')
+                                            </span>
+                                        @endif
+                                    </td>
+                                    <td class="text-center">
+                                        @foreach($cartItem->sizes as $size)
+                                            <span class="line-height-sm d-block pt-3 pb-3">
+                                                @money($cartItem->unit_gross_profit * $size->total_quantity 
+                                                    ?? 0, 'PHP')
+                                            </span>
+                                        @endforeach
+                                        @if($cartItem->quantity_by_piece)
+                                            <span class="line-height-sm d-block pt-3 pb-3">
+                                                @money($cartItem->unit_gross_profit * $cartItem->quantity_by_piece 
+                                                    ?? 0, 'PHP')
+                                            </span>
+                                        @endif
+                                    </td>
+                                    @if ($size->total_quantity > 0)
+                                        <td class="text-right">
+                                            <a class="btn btn-primary" href="{{ route('cart.adjustment', [$cart->id, $cartItem->id]) }}">Refund</a>
+                                        </td>
+                                    @endif
+                                </tr>
                             @endforeach
                         </tbody>
 
