@@ -4,6 +4,7 @@ namespace App\Http\Livewire\Bookings;
 
 use App\Enums\CartPaymentType;
 use App\Models\Booking;
+use App\Models\Cart;
 use App\Traits\GeneralInventorable;
 use App\Traits\Cartable;
 use Livewire\Component;
@@ -44,6 +45,8 @@ class Checkout extends Component
 
     public $useWalletAmount = 0;
 
+    public $isCreditLimitReached = false;
+
     public function updatedSelectedWallet($value)
     {
         $booking = Booking::find($this->bookingId);
@@ -51,6 +54,7 @@ class Checkout extends Component
         if (empty($this->cash) || $this->cash === null) {
             $this->cash = 0;
         }
+
         if ($value) {
             $walletBalance = $booking->customer->wallet->balance;
 
@@ -111,6 +115,25 @@ class Checkout extends Component
         $this->change = $value - $this->totalPriceWithSalesDiscount;
     }
 
+    public function updatedTransactionType($value)
+    {
+        $this->isCreditLimitReached = false;
+
+        if($value == CartPaymentType::CREDIT)
+        {
+            $booking = Booking::find($this->bookingId);
+    
+            $customerCreditLimit = $booking->customer->credit_limit;
+
+            $creditLimit = (float) Cart::where('customer_id', $booking->customer->id)
+                ->where(function($query) {
+                    $query->where('payment_type', CartPaymentType::CREDIT);
+                })->sum('total_sales') + (float) $this->totalPriceWithSalesDiscount;
+
+            $this->isCreditLimitReached = $creditLimit >= $customerCreditLimit;
+        }
+    }
+
     public function updated($propertyName)
     {
         $this->validateOnly($propertyName);
@@ -122,18 +145,20 @@ class Checkout extends Component
             || $this->transactionType == CartPaymentType::CHEQUE())
             && $this->validate();
 
-        $booking = Booking::find($this->bookingId);
+        if($this->isCreditLimitReached === false) {
+            $booking = Booking::find($this->bookingId);
 
-        $cart = $this->convertBookingToCart($booking, $this->transactionType, $this->cash, $this->bank, $this->cheque, $this->selectedWallet, $this->useWalletAmount);
-
-        $this->assignCartItemInventories($cart);
-
-        session()->flash('message', 'The booking was successfully booked.');
-
-        if ($cart->payment_type == CartPaymentType::CREDIT()) {
-            return redirect()->route('collections.transactions', $cart->customer->id);
-        } else {
-            return redirect()->route('reports.receiptDetail', $cart->id);
+            $cart = $this->convertBookingToCart($booking, $this->transactionType, $this->cash, $this->bank, $this->cheque, $this->selectedWallet, $this->useWalletAmount);
+    
+            $this->assignCartItemInventories($cart);
+    
+            session()->flash('message', 'The booking was successfully booked.');
+    
+            if ($cart->payment_type == CartPaymentType::CREDIT()) {
+                return redirect()->route('collections.transactions', $cart->customer->id);
+            } else {
+                return redirect()->route('reports.receiptDetail', $cart->id);
+            }
         }
 
     }
