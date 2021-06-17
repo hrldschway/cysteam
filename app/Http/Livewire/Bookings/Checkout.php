@@ -117,7 +117,9 @@ class Checkout extends Component
 
     public function updatedTransactionType($value)
     {
-        if($value == CartPaymentType::CREDIT || $value == CartPaymentType::CHEQUE)
+        $this->isCreditLimitReached = false;
+
+        if($value == CartPaymentType::CREDIT)
         {
             $booking = Booking::find($this->bookingId);
     
@@ -125,8 +127,7 @@ class Checkout extends Component
 
             $creditLimit = (float) Cart::where('customer_id', $booking->customer->id)
                 ->where(function($query) {
-                    $query->where('payment_type', CartPaymentType::CHEQUE)
-                        ->orWhere('payment_type', CartPaymentType::CREDIT);
+                    $query->where('payment_type', CartPaymentType::CREDIT);
                 })->sum('total_sales') + (float) $this->totalPriceWithSalesDiscount;
 
             $this->isCreditLimitReached = $creditLimit >= $customerCreditLimit;
