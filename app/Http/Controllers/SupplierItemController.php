@@ -35,9 +35,12 @@ class SupplierItemController extends Controller
      * @param  \App\Models\SupplierItem  $supplierItem
      * @return \Illuminate\Http\Response
      */
-    public function edit(Supplier $supplier, SupplierItem $supplierItem)
+    public function edit(Request $request, Supplier $supplier, SupplierItem $supplierItem)
     {
-        return view('supplierItem.edit', compact('supplier', 'supplierItem'));
+        $from = $request->from;
+        $purchaseOrderId = $request->purchaseOrderId;
+        
+        return view('supplierItem.edit', compact('supplier', 'supplierItem', 'from', 'purchaseOrderId'));
     }
 
     /**
