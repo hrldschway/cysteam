@@ -56,12 +56,12 @@
                                                 @case("App\Models\Cart")
                                                     <span> Cart </span>
                                                     <br>
-                                                    @if ($collectionTransaction->source->si_number)
+                                                    @if (!empty($collectionTransaction->source->si_number))
                                                         <span class="text-muted"> SI No.: {{ $collectionTransaction->source->si_number }} </span>
-                                                    @elseif ($collectionTransaction->source->dr_number)
+                                                    @elseif (!empty($collectionTransaction->source->dr_number))
                                                         <span class="text-muted"> DR No.: {{ $collectionTransaction->source->dr_number }} </span>
                                                     @else
-                                                        <span class="text-muted"> Ref No.: {{ $collectionTransaction->source->reference_number }} </span>
+                                                        {{-- <span class="text-muted"> Ref No.: {{ $collectionTransaction->source->reference_number }} </span> --}}
                                                     @endif
                                                     @break
                                                 @case("App\Models\Debt")

@@ -5,28 +5,25 @@
         <div class="d-flex align-items-center justify-content-between">
             <div>
                 <h1 class="text-center" style="font-weight: 600; letter-spacing: 2px">{{ env('COMPANY') }}</h1>
-                {{-- <img src="{{ env("COMPANY_RECEIPT_LOGO") }}" alt="" style="height: 100px"> --}}
             </div>
 
-            {{-- <div class="d-flex flex-col align-items-end"> --}}
-                <div class="">
-                    @if ($cart->si_number)
-                        <span class="text-left font-weight-bold" style="font-size: 1.6rem">SI No.: <span class="text-danger">{{ $cart->si_number }}</span></span><br/>
-                        <span class="text-left" style="font-size: 1.6rem"> SI Date: 
-                    @elseif ($cart->dr_number)
-                        <span class="text-left font-weight-bold" style="font-size: 1.6rem">DR No.: <span class="text-danger">{{ $cart->dr_number }}</span></span><br/>
-                        <span class="text-left" style="font-size: 1.6rem"> DR Date: 
-                    @else
-                        <span class="text-left" style="font-size: 1.6rem"> Receipt Date: 
-                    @endif
+            <div class="">
+                @if ($cart->si_number)
+                    <span class="text-left font-weight-bold" style="font-size: 1.6rem">SI No.: <span class="text-danger">{{ $cart->si_number }}</span></span><br/>
+                    <span class="text-left" style="font-size: 1.6rem"> SI Date: 
+                @elseif ($cart->dr_number)
+                    <span class="text-left font-weight-bold" style="font-size: 1.6rem">DR No.: <span class="text-danger">{{ $cart->dr_number }}</span></span><br/>
+                    <span class="text-left" style="font-size: 1.6rem"> DR Date: 
+                @else
+                    <span class="text-left" style="font-size: 1.6rem"> Receipt Date: 
+                @endif
 
-                    @if ($cart->receipt_date)
-                        {{ Carbon\Carbon::parse($cart->receipt_date)->format('F j, Y') }} </span>
-                    @else
-                        {{ Carbon\Carbon::parse($cart->created_at)->format('F j, Y') }} </span>
-                    @endif
-                </div>
-            {{-- </div> --}}
+                @if ($cart->receipt_date)
+                    {{ Carbon\Carbon::parse($cart->receipt_date)->format('F j, Y') }} </span>
+                @else
+                    {{ Carbon\Carbon::parse($cart->created_at)->format('F j, Y') }} </span>
+                @endif
+            </div>
         </div>
 
         <div class="d-flex justify-content-around mt-5">
@@ -141,10 +138,7 @@
                                     {{ $cartItem->discount_rate }}%
                                 </td>
                                 <td class="text-right text-xl py-0">
-                                        {{-- {{ $cartItem->unit_price_with_discount }} --}}
-                                    @money($size->total_quantity 
-                                        * $cartItem->unit_price_with_discount 
-                                        ?? 0, 'PHP')
+                                    @money($size->total_quantity * $cartItem->unit_price_with_discount ?? 0, 'PHP')
                                 </td>
                             </tr>
                         @endforeach

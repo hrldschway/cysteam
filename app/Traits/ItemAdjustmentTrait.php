@@ -5,12 +5,17 @@ namespace App\Traits;
 use App\Enums\CartItemState;
 use App\Enums\GeneralInventoryType;
 use App\Events\CartItems\ItemAdjustment;
-use App\Models\BadOrder;
-use App\Models\CreditMemo;
-use App\Models\Refund;
+use App\Models\CartItem;
+use App\Models\CartItemInventory;
+use App\Models\CartItemSize;
+use App\Models\Size;
+use App\Models\Inventory;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\Rule;
+use Illuminate\Support\Facades\DB;
+use phpDocumentor\Reflection\Types\Float_;
+use Illuminate\Support\Facades\Log;
 
 trait ItemAdjustmentTrait {
 
@@ -95,13 +100,82 @@ trait ItemAdjustmentTrait {
                 $this->generateGeneralInventory($cartItem, GeneralInventoryType::DEBIT(), $request->adjust_quantity);
             }
         }
+    }
 
-        if($request->notes) {
-            $cartItem->comments()->create([
-                'comment' => $request->notes,
-                'user_id' => $request->user()->id,
-            ]);
+    public function adjustCartItem(Request $request, $cartItem, Float $quantity = 0, Int $sizeId = null)
+    {
+        if ($quantity == 0 ) {
+            return;
+        }
+
+		$totalReturnItemQuantity = $quantity;
+
+        if ($sizeId) {
+            $totalReturnItemQuantity = $this->updateSizeAndGetQuantity($sizeId, $quantity, $cartItem);
+        }
+
+        $inventories = $cartItem->inventories;
+		$removeInCartItemQuantity = $totalReturnItemQuantity;
+        foreach($inventories as $inventory) {
+			$inventoryQuantity = floatval($inventory->pivot->quantity);
+            if ($inventoryQuantity >= $totalReturnItemQuantity) {
+				$remainingQuantity = $inventoryQuantity - $totalReturnItemQuantity;
+
+				if($remainingQuantity > 0) {
+					$cartItem->inventories()->updateExistingPivot($inventory->id, ['quantity' => $remainingQuantity]);
+                } else {
+					$cartItem->inventories()->detach($inventory->id);
+                }
+				$this->returnStocksToInventory($inventory, $totalReturnItemQuantity);
+
+				$totalReturnItemQuantity = 0;
+            }
+
+			if ($totalReturnItemQuantity > $inventoryQuantity) {
+                $totalReturnItemQuantity -= $inventoryQuantity;
+				$cartItem->inventories()->detach($inventory->id);
+				$this->returnStocksToInventory($inventory, $inventoryQuantity);
+			}
+			
+			if (!$totalReturnItemQuantity) {
+				$cartItem->quantity = $cartItem->quantity - $removeInCartItemQuantity;
+				$cartItem->save();
+
+				// Todo: get refund amount
+				$refundAmount = $this->getRefundAmount();
+				event(new ItemAdjustment($cartItem, $request->state, $removeInCartItemQuantity, $refundAmount, $request->notes));
+				break;
+			}
         }
     }
 
+	private function updateSizeAndGetQuantity($sizeId, $quantity, $cartItem)
+	{
+		$cartItemSize = cartItemSize::find($sizeId);
+		$size = Size::find($cartItemSize->size_id);
+		$cartItemSizeTotal = $cartItemSize->total - $quantity;
+
+		if ($cartItemSizeTotal <= 0) {
+			$cartItem->sizes()->detach($size);
+		}else{
+			$cartItem->sizes()->updateExistingPivot($size->id, ['total' => $cartItemSizeTotal]);
+		}
+
+		return $quantity * $size->quantity;
+	}
+
+	private function returnStocksToInventory(Inventory $inventory, $returnQuantity)
+	{
+		// Todo: add to general inventory
+		$inventory->quantity = $inventory->quantity + $returnQuantity;
+		$inventory->save();
+	}
+
+	private function getRefundAmount()
+	{
+		// Get total refund price/amount with item discount
+		// get price/amount with less sales discount. devide carts discount to total item quantity
+		// update carts and cart_items discount field
+		return 0;
+	}
 }

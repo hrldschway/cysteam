@@ -13,8 +13,14 @@ class CartItem extends Model
 {
     use HasFactory;
 
+    protected $table = "cart_items";
+
     protected $attributes = [
         'state' => CartItemState::COMPLETED
+    ];
+
+    protected $fillable = [
+        'quantity'
     ];
 
     protected $appends = [
@@ -116,7 +122,7 @@ class CartItem extends Model
     public function inventories()
     {
         return $this->belongsToMany(Inventory::class)
-            ->withPivot('inventory_id', 'quantity')
+            ->withPivot('id', 'inventory_id', 'quantity')
             ->withTimestamps();
     }
 
@@ -125,6 +131,7 @@ class CartItem extends Model
         return $this->morphMany(Comment::class, 'commentable');
     }
 
+    // To do: remove other filter
     public function scopeFilterByDate($query, $filter = null)
     {
         switch($filter) {
@@ -172,7 +179,9 @@ class CartItem extends Model
 
     public function sizes()
     {
-        return $this->belongsToMany(Size::class)->withPivot('total')->withTimestamps();
+        return $this->belongsToMany(Size::class)
+            ->withPivot('id', 'total')
+            ->withTimestamps();
     }
 
     public function bookingItem()
