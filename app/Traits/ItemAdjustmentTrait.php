@@ -102,14 +102,14 @@ trait ItemAdjustmentTrait {
         }
     }
 
-    public function adjustCartItem(Request $request, $cartItem, Float $quantity = 0, Int $sizeId = null)
+    public function adjustCartItem(Request $request, CartItem $cartItem, Float $quantity = 0, Int $sizeId = null)
     {
         if ($quantity == 0 ) {
             return;
         }
 
 		$totalReturnItemQuantity = $quantity;
-
+        
         if ($sizeId) {
             $totalReturnItemQuantity = $this->updateSizeAndGetQuantity($sizeId, $quantity, $cartItem);
         }
@@ -141,8 +141,10 @@ trait ItemAdjustmentTrait {
 				$cartItem->quantity = $cartItem->quantity - $removeInCartItemQuantity;
 				$cartItem->save();
 
+                $cartItem->refresh();
+
 				// Todo: get refund amount
-				$refundAmount = $this->getRefundAmount();
+				$refundAmount = $this->getRefundAmount($cartItem);
 				event(new ItemAdjustment($cartItem, $request->state, $removeInCartItemQuantity, $refundAmount, $request->notes));
 				break;
 			}
@@ -157,7 +159,7 @@ trait ItemAdjustmentTrait {
 
 		if ($cartItemSizeTotal <= 0) {
 			$cartItem->sizes()->detach($size);
-		}else{
+		} else {
 			$cartItem->sizes()->updateExistingPivot($size->id, ['total' => $cartItemSizeTotal]);
 		}
 
@@ -171,11 +173,19 @@ trait ItemAdjustmentTrait {
 		$inventory->save();
 	}
 
-	private function getRefundAmount()
+	private function getRefundAmount(CartItem $cartItem, $totalReturnItemQuantity)
 	{
 		// Get total refund price/amount with item discount
+        $unitPriceWithDiscount = $cartItem->unit_price_with_discount;
 		// get price/amount with less sales discount. devide carts discount to total item quantity
+        if($cartItem->is_percentage) {
+            $discountedPriceWithSalesDiscount = $cartItem->unit_price_with_discount 
+                * ((100 - $cartItem->sales_discount) / 100);
+        } else {
+            $discountedPriceWithSalesDiscount = $cartItem->unit_price_with_discount 
+                - $cartItem->sales_discount;
+        }
 		// update carts and cart_items discount field
-		return 0;
+        return $discountedPriceWithSalesDiscount * $cartItem->quantity;
 	}
 }
