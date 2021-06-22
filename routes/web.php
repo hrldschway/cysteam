@@ -825,6 +825,7 @@ Route::group(['middleware' => ['auth']], function () {
         Route::get('reports/sales-by-salesperson/{user}', [ReportController::class, 'salesBySalespersonDetails'])->name('salesBySalespersonDetails');
         Route::get('reports/sales-by-item/{item}/salesByItemDetails', [ReportController::class, 'salesByItemDetails'])->middleware('can:viewReports,' . Cart::class)->name('salesByItemDetails');
         Route::post('reports/receivables/{cart}/collect', [ReportController::class, 'collectReceivableStore'])->middleware('can:viewReports,' . Cart::class)->name('collectReceivableStore');
+        Route::get('reports/receipts/export', [ReportController::class, 'export'])->middleware('can:viewAny,' . Cart::class)->name('export');
     });
 
     /**
