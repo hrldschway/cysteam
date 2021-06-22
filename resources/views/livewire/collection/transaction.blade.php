@@ -138,11 +138,11 @@
                                                     <span> Cart </span>
                                                     <br>
                                                     @if ($collectionTransaction->source->si_number)
-                                                        <span class="text-muted"> SI No.: {{ $collectionTransaction->source->si_number }} </span>
+                                                        <span class="text-info"> SI No.: {{ $collectionTransaction->source->si_number }} </span>
                                                     @elseif ($collectionTransaction->source->dr_number)
-                                                        <span class="text-muted"> DR No.: {{ $collectionTransaction->source->dr_number }} </span>
+                                                        <span class="text-info"> DR No.: {{ $collectionTransaction->source->dr_number }} </span>
                                                     @else
-                                                        <span class="text-muted"> Ref No.: {{ $collectionTransaction->source->reference_number }} </span>
+                                                        <span class="text-info"> Ref No.: {{ $collectionTransaction->source->reference_number }} </span>
                                                     @endif
                                                     @break
                                                 @case("App\Models\Debt")
