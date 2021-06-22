@@ -32,6 +32,28 @@
 </div>
 {{-- Business Style --}}
 
+{{-- Date --}}
+<div class="form-group row">
+    <label class="col-md-4 col-form-label text-md-right">Date:</label>
+    <div class="col-md-6">
+        <div class="input-group date">
+            <input type="text" class="form-control datepicker" name="date" value="{{ old('date', date('m/d/Y')) }}" readonly placeholder="Select date"/>
+            <div class="input-group-append">
+                <span class="input-group-text">
+                    <i class="la la-calendar-check-o"></i>
+                </span>
+            </div>
+            
+            @error('date')
+                <span class="invalid-feedback" role="alert">
+                    <strong>{{ $message }}</strong>
+                </span>
+            @enderror
+        </div>
+    </div>
+</div>
+{{-- Date --}}
+
 {{-- Payment For --}}
 <div class="form-group row">
     <label for="payment_for" class="col-md-4 col-form-label text-md-right">Payment For:</label>
@@ -91,25 +113,3 @@
     </div>
 </div>
 {{-- Check Number --}}
-
-{{-- Date --}}
-<div class="form-group row">
-    <label class="col-md-4 col-form-label text-md-right">Date:</label>
-    <div class="col-md-6">
-        <div class="input-group date">
-            <input type="text" class="form-control datepicker" name="date" value="{{ old('date', date('m/d/Y')) }}" readonly placeholder="Select date"/>
-            <div class="input-group-append">
-                <span class="input-group-text">
-                    <i class="la la-calendar-check-o"></i>
-                </span>
-            </div>
-            
-            @error('date')
-                <span class="invalid-feedback" role="alert">
-                    <strong>{{ $message }}</strong>
-                </span>
-            @enderror
-        </div>
-    </div>
-</div>
-{{-- Date --}}
