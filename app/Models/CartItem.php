@@ -24,11 +24,11 @@ class CartItem extends Model
     ];
 
     protected $appends = [
+        'discount_rate',
+        'gross_amount',
         'price_with_tax',
         'unit_price_with_discount',
         'unit_discount',
-        'discount_rate',
-        'gross_amount',
         'total_size_quantity',
         'quantity_by_piece',
     ];
