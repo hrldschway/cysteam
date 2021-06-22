@@ -218,6 +218,10 @@
     <td class="align-middle">
         <div class="d-inline-flex align-items-center">
             @if($receiptEntry->is_saved != 1)
+                <a href="{{ route('supplierItems.edit', ['from' => url()->current(), 'purchaseOrderId' => $purchaseOrder->id, $purchaseOrderItem->supplierItem->supplier->id, $purchaseOrderItem->supplierItem->id]) }}"
+                    class="btn btn-sm btn-clean btn-icon" title="Edit Item Price">
+                    <i class="la la-edit"></i>
+                </a>
                 <button wire:click="confirm('{{ $receiptEntry->id }}')"
                     type="submit" value="Save" class="flex-fill">
                     <i class="fas fa-lock-open"></i>
