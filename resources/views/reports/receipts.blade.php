@@ -16,7 +16,12 @@
 
     </div>
 </div>
-
+<div class="d-flex justify-content-end">
+    <a class="btn btn-primary font-weight-bolder m-2 float-right" href="{{ route('reports.export', 
+        ['receipt_type' => request()->receipt_type, 'filter' => $filter, 'start' => request()->start, 'end' => request()->end]) }}">
+        <i class="icon-xl la la-download"></i> Export
+    </a>
+</div>
 <div class="row">
     <div class="col-xl-3">
         <div class="card card-custom bgi-no-repeat gutter-b" style="background-position: right top; background-size: 30% auto; background-image: url({{ asset('metronic/media/svg/shapes/abstract-1.svg')  }})">
