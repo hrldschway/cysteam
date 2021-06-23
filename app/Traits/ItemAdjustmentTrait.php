@@ -5,6 +5,7 @@ namespace App\Traits;
 use App\Enums\CartItemState;
 use App\Enums\GeneralInventoryType;
 use App\Events\CartItems\ItemAdjustment;
+use App\Models\Cart;
 use App\Models\CartItem;
 use App\Models\CartItemInventory;
 use App\Models\CartItemSize;
@@ -120,6 +121,7 @@ trait ItemAdjustmentTrait {
                 } else {
 					$cartItem->inventories()->detach($inventory->id);
                 }
+                
 				$this->returnStocksToInventory($inventory, $totalReturnItemQuantity);
 
 				$totalReturnItemQuantity = 0;
@@ -137,7 +139,6 @@ trait ItemAdjustmentTrait {
 
                 $cartItem->refresh();
 
-				// Todo: get refund amount
 				$refundAmount = $this->getRefundAmount($cartItem, $removeInCartItemQuantity);
 				event(new ItemAdjustment($cartItem, $request->state, $removeInCartItemQuantity, $refundAmount, $request->notes));
 				break;
@@ -162,7 +163,6 @@ trait ItemAdjustmentTrait {
 
 	private function returnStocksToInventory(Inventory $inventory, $returnQuantity)
 	{
-        // Todo: add to general inventory
         $this->generateGeneralInventory($inventory, GeneralInventoryType::DEBIT, $returnQuantity);
         $inventory->quantity = $inventory->quantity + $returnQuantity;
 		$inventory->save();
@@ -170,22 +170,55 @@ trait ItemAdjustmentTrait {
 
 	private function getRefundAmount(CartItem $cartItem, $returnQuantity)
 	{
-		// Get total refund price/amount with item discount
-        $unitPriceWithDiscount = $cartItem->unit_price_with_discount;
-		// get price/amount with less sales discount. devide carts discount to total item quantity
-        if($cartItem->is_percentage) {
-            $discountedPriceWithSalesDiscount = $cartItem->unit_price_with_discount 
-                * ((100 - $cartItem->sales_discount) / 100);
+        $cart = $cartItem->cart;
+
+        $totalQuantity = $cartItem->quantity + $returnQuantity + $cartItem->inventories->sum('pivot.quantity');
+
+        if($cartItem->is_item_discount_percentage) {
+            $unitPrice = $cartItem->price_with_tax * ($cartItem->item_discount / 100);
         } else {
-            $discountedPriceWithSalesDiscount = $cartItem->unit_price_with_discount 
-                - $cartItem->sales_discount;
+            $unitPrice = $cartItem->price_with_tax - $cartItem->item_discount;
         }
-		// update carts and cart_items discount field
-        return $cartItem->unit_discount * $returnQuantity;
+
+        $unitDiscount = $unitPrice * $totalQuantity;
+
+        $refundAmount = $unitDiscount * $returnQuantity;
+
+        $totalCartQuantity = $this->getTotalCartQuantity($cart) + $returnQuantity;
+
+        $totalCartGrossAmount = $this->getTotalCartGrossAmount($cart);
+
+        if($cart->is_sales_discount_percentage) {
+            $salesDiscount = $totalCartGrossAmount * ($cart->sales_discount / 100);
+        } else {
+            $salesDiscount = $totalCartGrossAmount - $cart->sales_discount;
+        }
+
+        $unitSalesDiscount = $salesDiscount / $totalCartQuantity;
+
+        return round(($refundAmount + $unitSalesDiscount), 2);
 	}
 
-    private function calculateTotalItemDiscount(CartItem $cartItem)
+    private function getTotalCartQuantity(Cart $cart)
     {
-        $cartItem->unit_discount * $cartItem->quantity;
+        $totalCartQuantity = 0;
+
+        foreach($cart->cartItems as $cartItem) {
+            $totalCartQuantity += $cartItem->quantity + $cartItem->inventories->sum('pivot.quantity');
+        }
+
+        return (float) $totalCartQuantity;
+    }
+
+    private function getTotalCartGrossAmount(Cart $cart)
+    {
+        $totalCartGrossAmount = 0;
+
+        foreach($cart->cartItems as $cartItem) {
+            $totalCartGrossAmount += $cartItem->price_with_tax * ($cartItem->quantity 
+                + $cartItem->inventories->sum('pivot.quantity'));
+        }
+
+        return (float) $totalCartGrossAmount;
     }
 }
