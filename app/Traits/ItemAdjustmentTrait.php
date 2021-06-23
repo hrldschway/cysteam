@@ -10,24 +10,18 @@ use App\Models\CartItemInventory;
 use App\Models\CartItemSize;
 use App\Models\Size;
 use App\Models\Inventory;
+use App\Traits\GeneralInventorable;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\Rule;
 use Illuminate\Support\Facades\DB;
-use phpDocumentor\Reflection\Types\Float_;
 use Illuminate\Support\Facades\Log;
+use phpDocumentor\Reflection\Types\Float_;
 
 trait ItemAdjustmentTrait {
 
-    /**
-     * Adjust the quantity of related cart item and inventories.
-     *
-     * @param  Illuminate\Http\Request $request
-     * @param  App\Models\Inventory $inventories
-     * @param  integer $totalReturnItemQuantity
-     * @param  App\Models\CartItem $cartItem
-     * @return void
-     */
+    use GeneralInventorable;
+
     public function adjust(Request $request, $inventories, $cartItem)
     {
         Validator::make($request->all(), [
@@ -144,7 +138,7 @@ trait ItemAdjustmentTrait {
                 $cartItem->refresh();
 
 				// Todo: get refund amount
-				$refundAmount = $this->getRefundAmount($cartItem);
+				$refundAmount = $this->getRefundAmount($cartItem, $removeInCartItemQuantity);
 				event(new ItemAdjustment($cartItem, $request->state, $removeInCartItemQuantity, $refundAmount, $request->notes));
 				break;
 			}
@@ -168,12 +162,13 @@ trait ItemAdjustmentTrait {
 
 	private function returnStocksToInventory(Inventory $inventory, $returnQuantity)
 	{
-		// Todo: add to general inventory
-		$inventory->quantity = $inventory->quantity + $returnQuantity;
+        // Todo: add to general inventory
+        $this->generateGeneralInventory($inventory, GeneralInventoryType::DEBIT, $returnQuantity);
+        $inventory->quantity = $inventory->quantity + $returnQuantity;
 		$inventory->save();
 	}
 
-	private function getRefundAmount(CartItem $cartItem, $totalReturnItemQuantity)
+	private function getRefundAmount(CartItem $cartItem, $returnQuantity)
 	{
 		// Get total refund price/amount with item discount
         $unitPriceWithDiscount = $cartItem->unit_price_with_discount;
@@ -186,6 +181,11 @@ trait ItemAdjustmentTrait {
                 - $cartItem->sales_discount;
         }
 		// update carts and cart_items discount field
-        return $discountedPriceWithSalesDiscount * $cartItem->quantity;
+        return $cartItem->unit_discount * $returnQuantity;
 	}
+
+    private function calculateTotalItemDiscount(CartItem $cartItem)
+    {
+        $cartItem->unit_discount * $cartItem->quantity;
+    }
 }

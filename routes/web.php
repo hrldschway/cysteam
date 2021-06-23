@@ -84,6 +84,7 @@ use App\Http\Controllers\CollectionTransactionController;
 use App\Models\BatchDelivery;
 use App\Models\Booking;
 use App\Models\ChartOfAccount;
+use App\Models\CollectionTransaction;
 use App\Models\Debt;
 use App\Models\Delivery;
 use App\Models\ExpiredInventory;
@@ -319,6 +320,7 @@ Route::group(['middleware' => ['auth']], function () {
         Route::get('collections/customers/{customer}/transactions', [CollectionController::class, 'transactions'])->middleware('can:viewAny,' . Customer::class)->name('transactions');
         Route::get('collections/{collection}/collection-transactions/{collectionTransaction}/histories', [CollectionController::class, 'histories'])->middleware('can:viewAny,' . Customer::class)->name('histories');
         Route::get('collections/{collection}/collection-transactions/{collectionTransaction}/payments', [CollectionTransactionController::class, 'payments'])->name('payments');
+        Route::get('collections/{collection}/type/{type}/export', [CollectionTransactionController::class, 'export'])->name('export');
     });
 
     /**
@@ -696,8 +698,10 @@ Route::group(['middleware' => ['auth']], function () {
         Route::get('cart/{cart}/checkout', [CartController::class, 'checkout'])->name('checkout');
         Route::post('cart/{cart}/charge', [CartController::class, 'charge'])->name('charge');
         Route::get('cart/{cart}/details', [CartController::class, 'details'])->name('details');
-        Route::get('cart/{cart}/cartItem/{cartItem}/adjustment', [CartController::class, 'adjustment'])->name('adjustment');
-        Route::get('cart/{cart}/salesInvoiceNumber/add', [CartController::class, 'addSalesInvoice'])->name('addSalesInvoice');
+        Route::get('cart/{cart}/cartItem/{cartItem}/adjustment', 
+            [CartController::class, 'adjustment'])->name('adjustment');
+        Route::get('cart/{cart}/salesInvoiceNumber/add', [CartController::class, 'addSalesInvoice'])
+            ->name('addSalesInvoice');
         Route::get('cart/{cart}/driver/add', [CartController::class, 'addDriver'])->name('addDriver');
         Route::get('cart/{cart}/collection-transactions/{collectionTransaction}/set-due-date', [CartController::class, 'setDueDate'])->name('setDueDate');
         Route::put('cart/{cart}/collection-transactions/{collectionTransaction}/set-due-date', [CartController::class, 'storeDueDate'])->name('storeDueDate');

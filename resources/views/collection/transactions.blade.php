@@ -12,55 +12,7 @@
 @endsection
 
 @section('content')
-<h1>Statement of Account</h1>
-<div class="card-toolbar text-right font-weight-bolder m-2 offset-md-4 d-flex justify-content-end">
-    <a href="{{ route('medias.show', ['customers', $collection->customer->id]) }}" class="btn btn-white font-weight-bolder no-printme m-1">
-        View Documents
-    </a>
-</div>
 
-<div class="card card-custom mb-10">
-    
-    <div class="card-body">
-        <div class="dataTables_wrapper dt-bootstrap4 no-footer">
-            <div class="row">
-                <div class="col-sm-12">
-                    <!--begin: Datatable-->
-                    <table class="table table-separate table-head-custom table-checkable dataTable no-footer dtr-inline text-left border-bottom">
-                        <tbody>
-                            <tr>
-                                <td style="width: 25%;">
-                                    <span class="text-muted"> Customer</span>
-                                </td>
-                                <td>
-                                    <a href="{{ route('customers.show', $collection->customer->id) }}">
-                                        @if (!$collection->customer->company)
-                                            {{ $collection->customer->personnel_name }}
-                                        @else
-                                            {{ $collection->customer->company }}
-                                        @endif
-                                    </a>
-                                </td>
-                            </tr>
-
-                            <tr>
-                                <td style="width: 25%;">
-                                    <span class="text-muted"> Balance</span>
-                                </td>
-                                <td>
-                                    @money($collection->balance ?? 0, 'PHP')
-                                </td>
-                            </tr>
-                        </tbody>
-
-                    </table>
-                    <!--end: Datatable-->
-                </div>
-            </div>
-        </div>
-    </div>
-</div>
-
-@livewire('collection.transaction', ['collectionId' => $collection->id])
+    @livewire('collection.transaction', ['collectionId' => $collection->id])
 
 @endsection

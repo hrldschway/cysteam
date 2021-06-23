@@ -8,13 +8,11 @@ use App\Models\TruckingItem;
 use Livewire\Component;
 use App\Traits\GeneralInventorable;
 use App\Traits\TruckingItemEndingInventoryTrait;
-use Livewire\WithPagination;
 
 class Index extends Component
 {
-    use GeneralInventorable, WithPagination, TruckingItemEndingInventoryTrait;
+    use GeneralInventorable, TruckingItemEndingInventoryTrait;
 
-    protected $paginationTheme = 'bootstrap';
 
     public $truckingId;
 
