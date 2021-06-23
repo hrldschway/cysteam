@@ -28,8 +28,6 @@ class SupplierItemController extends Controller
         
         $supplierItemHistories = $supplierItem->supplierItemHistories()->latest()->paginate();
 
-        // dd($supplierItemHistories);
-
         return view('supplierItem.show', compact('supplier', 'supplierItem', 'supplierItemDiscounts', 'supplierItemHistories'));
     }
 
