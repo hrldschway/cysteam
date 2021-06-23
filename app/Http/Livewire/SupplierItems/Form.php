@@ -95,7 +95,7 @@ class Form extends Component
             $purchaseOrder = PurchaseOrder::find($this->purchaseOrderId);
             $this->calculatePurchaseDiscounts($purchaseOrder, $this->from);
 
-            return redirect()->to($this->from);
+            return redirect()->route('receiptEntries.receiptEntry', $purchaseOrder->id);
         } else {
             return redirect()->route('suppliers.show', $this->supplierId);
         }
