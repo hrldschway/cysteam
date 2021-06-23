@@ -3,13 +3,17 @@
 namespace App\Http\Livewire\SupplierItems;
 
 use App\Models\Item;
+use App\Models\PurchaseOrder;
 use App\Models\Supplier;
 use App\Models\SupplierItem;
+use App\Traits\DiscountTrait;
 use Livewire\Component;
 use AttributeAccessor;
 
 class Form extends Component
 {
+    use DiscountTrait;
+
     public $supplierId;
 
     public $supplierItemId;
@@ -27,6 +31,10 @@ class Form extends Component
     public $isDiscountRate = true;
 
     public $remarks;
+
+    public $from;
+
+    public $purchaseOrderId;
 
     public function rules()
     {
@@ -83,11 +91,22 @@ class Form extends Component
         session()->flash('status', 'The supplier item was ' 
             . ($this->supplierItemId ? 'updated' : 'create'));
 
-        return redirect()->route('suppliers.show', $this->supplierId);
+        if ($this->from) {
+            $purchaseOrder = PurchaseOrder::find($this->purchaseOrderId);
+            $this->calculatePurchaseDiscounts($purchaseOrder, $this->from);
+
+            return redirect()->route('receiptEntries.receiptEntry', $purchaseOrder->id);
+        } else {
+            return redirect()->route('suppliers.show', $this->supplierId);
+        }
     }
 
-    public function mount($supplier, $supplierItem = null)
+    public function mount($from = null, $purchaseOrderId = null, $supplier, $supplierItem = null)
     {
+        $this->from = $from;
+
+        $this->purchaseOrderId = $purchaseOrderId;
+
         $this->supplierId = $supplier;
 
         $this->supplierItemId = $supplierItem;

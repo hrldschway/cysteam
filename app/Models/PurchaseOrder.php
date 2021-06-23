@@ -36,21 +36,21 @@ class PurchaseOrder extends Model
         'expected_delivery_at',
     ];
 
-    protected $appends = [
-        'total_amount',
-    ];
+    // protected $appends = [
+    //     'total_amount',
+    // ];
 
-    public function getTotalAmountAttribute()
-    {
-        $totalAmount = 0;
+    // public function getTotalAmountAttribute()
+    // {
+    //     $totalAmount = 0;
 
-        foreach($this->purchaseOrderItems as $purchaseOrderItem) {
-            $totalAmount += object_get($purchaseOrderItem, 'quantity', 0) 
-                * object_get($purchaseOrderItem, 'discounted_price', 0);
-        }
+    //     foreach($this->purchaseOrderItems as $purchaseOrderItem) {
+    //         $totalAmount += object_get($purchaseOrderItem, 'quantity', 0) 
+    //             * object_get($purchaseOrderItem, 'discounted_price', 0);
+    //     }
 
-        return $totalAmount;
-    }
+    //     return $totalAmount;
+    // }
 
     /**
      * Get all purchase orders.
