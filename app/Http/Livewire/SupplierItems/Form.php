@@ -7,12 +7,13 @@ use App\Models\PurchaseOrder;
 use App\Models\Supplier;
 use App\Models\SupplierItem;
 use App\Traits\DiscountTrait;
+use App\Traits\HistoryTrait;
 use Livewire\Component;
 use AttributeAccessor;
 
 class Form extends Component
 {
-    use DiscountTrait;
+    use DiscountTrait, HistoryTrait;
 
     public $supplierId;
 
@@ -87,6 +88,8 @@ class Form extends Component
         $supplierItem->remarks          = $this->remarks;
         $supplierItem->is_discount_rate = $this->isDiscountRate;
         $supplierItem->save();
+
+        $this->generateSupplierItemHistory($supplierItem);
 
         session()->flash('status', 'The supplier item was ' 
             . ($this->supplierItemId ? 'updated' : 'create'));
