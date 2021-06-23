@@ -389,9 +389,11 @@ class CartController extends Controller
             ]);
         }
 
+        $cart->refresh();
+
         // $this->computeSales($request, $cart);
 
-        // return redirect()->route('cart.details', $cart->id)->withStatus('The items was adjusted successfully!');
+        return redirect()->route('cart.details', $cart->id)->withStatus('The items was adjusted successfully!');
     }
 
     private function basket($request)
