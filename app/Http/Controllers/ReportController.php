@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Enums\CartState;
 use App\Enums\CartPaymentType;
+use App\Exports\ReceiptExport;
 use App\Models\BadOrder;
 use App\Models\Cart;
 use App\Models\CartItem;
@@ -658,5 +659,14 @@ class ReportController extends Controller
         $carts->appends(['searchQuery' => $request->searchQuery]);
 
         return view('reports.details.trucking_sales_details', compact('carts', 'trucking'));
+    }
+
+     /** 
+     * Export to excel file the list of customers from the database.
+     *
+     * @return void
+     */
+    public function export(Request $request) {
+        return new ReceiptExport($request);
     }
 }

@@ -139,4 +139,9 @@ class CartPolicy
             || $user->isAdmin() && $cart->payment_type == CartPaymentType::NA()
             || $user->isCashier() && $cart->payment_type == CartPaymentType::NA();
     }
+
+    public function export( User $user )
+    {
+        return $user->isSuperAdmin() || $user->isManager() || $user->isAccountant();
+    }
 }
