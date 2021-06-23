@@ -16,6 +16,6 @@
 
 @section('content')
     @livewire('supplier-items.form', 
-        ['supplier' => $supplier->id, 'supplierItem' => $supplierItem->id], 
+        ['from' => $from, 'purchaseOrderId' => $purchaseOrderId, 'supplier' => $supplier->id, 'supplierItem' => $supplierItem->id], 
         key(time() . '-supplier-item-' . $supplier->id))
 @endsection
