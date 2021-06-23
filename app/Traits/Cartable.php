@@ -88,6 +88,20 @@ trait Cartable
 
         $cart->save();
         
+        $this->convertBookingItemToCartItem($booking, $cart);
+        $booking->is_done = true;
+        $booking->save();
+
+        if ($selectedWallet) {
+            // There is no amount field but Wallet is expecting it in transaction so we will append amount field to pass
+            $this->transaction($cart, $cart->customer, WalletTransactionType::LESS(), $useWalletAmount);
+        }
+
+        return $cart;
+    }
+
+    private function convertBookingItemToCartItem(Booking $booking, Cart $cart)
+    {
         foreach($booking->bookingItems as $bookingItem)
         {
             $itemDiscount = $booking->customer->pricing->pricingItems()
@@ -109,16 +123,6 @@ trait Cartable
                 $cartItem->sizes()->attach($size, ['total' => $size->pivot_total]);
             }
         }
-
-        $booking->is_done = true;
-        $booking->save();
-
-        if ($selectedWallet) {
-            // There is no amount field but Wallet is expecting it in transaction so we will append amount field to pass
-            $this->transaction($cart, $cart->customer, WalletTransactionType::LESS(), $useWalletAmount);
-        }
-
-        return $cart;
     }
 
     public function assignCartItemInventories($cart)
