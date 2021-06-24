@@ -22,25 +22,25 @@ class CustomerCategory extends Component
 
     public $endDate;
 
+    public $filter;
+
     protected function getCustomerCategories()
     {
         $customerCategories = Customer::select('id', 'customer_category_id')
-            ->with('carts', function($query) {
-                $query->select('id', 'customer_id', 'gross_profit')
-                    ->where('state', CartState::COMPLETED)
-                    ->whereDate('created_at', '>=' , $this->startDate)
-                    ->whereDate('created_at', '<=' , $this->endDate);
-            })->get()->groupBy('customer_category_id');
-
+            ->get()->groupBy('customer_category_id');
+        
         $categories = collect();
-
         foreach($customerCategories as $customerCategoryId => $customerCategory) {
             $selectedCustomerCategory = CustomerCategoryModel::where('id', $customerCategoryId)->first();
 
             $totalSales = 0;
 
             foreach($customerCategory as $customer) {
-                $totalSales += $customer->carts->sum('gross_profit');
+                $totalSales += $customer->customerCarts()
+                    ->where('state', CartState::COMPLETED)
+                    ->whereDate('created_at', '>=', $this->startDate)
+                    ->whereDate('created_at', '<=', $this->endDate)
+                    ->sum('gross_profit');
             }
 
             $categories->push([
@@ -49,7 +49,7 @@ class CustomerCategory extends Component
                 'sales' => $totalSales,
             ]);
         }
-
+        
         $filtered = $categories;
 
         if($this->search) {
@@ -85,6 +85,7 @@ class CustomerCategory extends Component
 
     public function mount()
     {
+        $this->filter = request()->filter;
         $this->startDate = request()->start ? request()->start : date('Y-m-d');
         $this->endDate = request()->end ? request()->end : date('Y-m-d');
     }

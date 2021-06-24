@@ -1,4 +1,4 @@
-<div class="row">
+<div class="row d-flex justify-content-between w-100">
     <div class="col-12 d-flex justify-content-between">
         <div class="col-5">
             <div class="form-group">
@@ -11,7 +11,7 @@
                 </div>
             </div>
         </div>
-        
+
         <div class="col-4">
             <div class="input-group mb-3">
                 <div class="input-group-prepend">

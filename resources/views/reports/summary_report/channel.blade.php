@@ -8,17 +8,17 @@
             <div>
                 <ul class="nav nav-tabs d-flex justify-content-end" id="myTab" role="tablist">
                     <li class="nav-item">
-                        <a class="nav-link active" id="list-3-tab" data-toggle="tab" href="#list-3" role="tab"
-                            aria-controls="list-3" aria-selected="true">List</a>
+                        <a class="nav-link" id="list-3-tab" data-toggle="tab" href="#list-3" role="tab"
+                            aria-controls="list-3" aria-selected="false">List</a>
                     </li>
                     <li class="nav-item">
-                        <a class="nav-link" id="chart-3-tab" data-toggle="tab" href="#chart-3" role="tab"
-                            aria-controls="chart-3" aria-selected="false">Graph</a>
+                        <a class="nav-link active" id="chart-3-tab" data-toggle="tab" href="#chart-3" role="tab"
+                            aria-controls="chart-3" aria-selected="true">Graph</a>
                     </li>
                 </ul>
             </div>
             <div class="tab-content" id="myTabContent">
-                <div class="tab-pane fade show active" role="tabpanel" aria-labelledby="home-tab" id="list-3">
+                <div class="tab-pane fade" role="tabpanel" aria-labelledby="home-tab" id="list-3">
                     <table
                         class="table table-hover table-responsive-md border-bottom-0 table-separate table-head-custom table-checkable dataTable no-footer dtr-inline mt-4">
                         <tbody>
@@ -45,7 +45,7 @@
                         </tbody>
                     </table>
                 </div>
-                <div class="tab-pane fade" role="tabpanel" aria-labelledby="profile-tab" id="chart-3">
+                <div class="tab-pane fade show active" role="tabpanel" aria-labelledby="profile-tab" id="chart-3">
                     <div class="mt-4" id="sales_by_channel_chart" style="height: 280px;"></div>
                 </div>
             </div>
