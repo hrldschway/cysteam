@@ -181,8 +181,6 @@ trait ItemAdjustmentTrait {
 	{
         $cart = $cartItem->cart;
 
-        $totalQuantity = $cartItem->quantity + $cartItem->refunds->sum('quantity');
-
         $unitDiscount = $this->getCartItemUnitDiscount($cartItem);
 
         $unitPrice = $cartItem->price_with_tax - $unitDiscount;
