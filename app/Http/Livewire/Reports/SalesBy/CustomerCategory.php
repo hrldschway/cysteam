@@ -14,13 +14,6 @@ class CustomerCategory extends Component
 
     protected $paginationTheme = 'bootstrap';
 
-    protected $queryString = [
-        // 'filter' => ['except' => 'today'],
-        // 'startDate',
-        // 'endDate',
-        // 'sortBy',
-    ];
-
     public $search;
 
     public $sortBy = 'name';
