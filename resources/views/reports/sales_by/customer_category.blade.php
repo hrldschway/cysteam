@@ -7,7 +7,7 @@
     <a class="">Sales by Customer Category</a>
 </li>
 @endsection
-{{-- @section('showDateFilter', true) --}}
+@section('showDateFilter', true)
 
 @section('content')
     @livewire('reports.sales-by.customer-category', key('customer-categories-report' . auth()->user()->id))
