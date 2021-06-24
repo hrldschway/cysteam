@@ -114,9 +114,6 @@
 
     </div>
 
-    @if(env('DISTRIBUTOR_POS'))
-        @include('reports.details.distributor')
-    @else
-        @include('reports.details.retailer')
-    @endif
+    @include('reports.details.distributor')
+    
 @endsection

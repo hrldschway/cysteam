@@ -315,7 +315,7 @@
                                             </span>
                                         @endif
                                     </td>
-                                    @if ($size->total_quantity > 0)
+                                    @if ($cartItem->quantity > 0)
                                         <td class="text-right">
                                             <a class="btn btn-primary" href="{{ route('cart.adjustment', [$cart->id, $cartItem->id]) }}">Refund</a>
                                         </td>

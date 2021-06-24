@@ -13,17 +13,22 @@ class CartItem extends Model
 {
     use HasFactory;
 
+    protected $table = "cart_items";
+
     protected $attributes = [
         'state' => CartItemState::COMPLETED
     ];
 
+    protected $fillable = [
+        'quantity'
+    ];
+
     protected $appends = [
-        'price_with_tax',
-        'unit_discount',
-        'unit_gross_profit',
-        'unit_price_with_discount',
         'discount_rate',
         'gross_amount',
+        'price_with_tax',
+        'unit_price_with_discount',
+        'unit_discount',
         'total_size_quantity',
         'quantity_by_piece',
     ];
@@ -41,7 +46,7 @@ class CartItem extends Model
     {
         return (env('VATABLE') == 1 
             ? $this->price_with_tax : $this->price) 
-            * $this->quantity;
+            * ($this->quantity + $this->refunds->sum('quantity'));
     }
     
     public function getDiscountRateAttribute()
@@ -61,16 +66,10 @@ class CartItem extends Model
         $unitDiscount = 0;
 
         if($this->discount && $this->quantity) {
-            $unitDiscount = round(($this->discount 
-                / $this->quantity), 2);
+            $unitDiscount = $this->discount / $this->quantity;
         }
 
-        return $unitDiscount;
-    }
-
-    public function getUnitGrossProfitAttribute()
-    {
-        return $this->gross_profit / $this->quantity;
+        return round($unitDiscount, 3);
     }
 
     public function getUnitPriceWithDiscountAttribute()
@@ -122,7 +121,7 @@ class CartItem extends Model
     public function inventories()
     {
         return $this->belongsToMany(Inventory::class)
-            ->withPivot('inventory_id', 'quantity')
+            ->withPivot('id', 'inventory_id', 'quantity')
             ->withTimestamps();
     }
 
@@ -131,6 +130,7 @@ class CartItem extends Model
         return $this->morphMany(Comment::class, 'commentable');
     }
 
+    // To do: remove other filter
     public function scopeFilterByDate($query, $filter = null)
     {
         switch($filter) {
@@ -178,7 +178,9 @@ class CartItem extends Model
 
     public function sizes()
     {
-        return $this->belongsToMany(Size::class)->withPivot('total')->withTimestamps();
+        return $this->belongsToMany(Size::class)
+            ->withPivot('id', 'total')
+            ->withTimestamps();
     }
 
     public function bookingItem()

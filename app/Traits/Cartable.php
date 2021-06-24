@@ -67,6 +67,8 @@ trait Cartable
         $cart->is_paid = ($transactionType == CartPaymentType::CASH) ? true : false;
         $cart->bank = ($transactionType == CartPaymentType::CHEQUE) ? $bank : null;
         $cart->cheque = ($transactionType == CartPaymentType::CHEQUE) ? $cheque : null;
+        $cart->sales_discount = object_get($booking->customer->pricing, 'sales_discount', 0);
+        $cart->is_sales_discount_percentage = object_get($booking->customer->pricing, 'is_percentage', 0);
 
         if ($booking->description) {
             $cart->description = $booking->description;
@@ -86,23 +88,7 @@ trait Cartable
 
         $cart->save();
         
-        foreach($booking->bookingItems as $bookingItem)
-        {
-            $cartItem = $bookingItem->cartItem;
-            !$cartItem && $cartItem = new CartItem();
-            $cartItem->cart_id = $cart->id;
-            $cartItem->item_id = $bookingItem->item_id;
-            $cartItem->booking_item_id = $bookingItem->id;
-            $cartItem->quantity = $bookingItem->served_quantity;
-            $cartItem->price = $bookingItem->price;
-            $cartItem->discount = $bookingItem->total_discount;
-            $cartItem->save();
-
-            foreach($bookingItem->served_quantity_sizes as $size) {
-                $cartItem->sizes()->attach($size, ['total' => $size->pivot_total]);
-            }
-        }
-
+        $this->convertBookingItemToCartItem($booking, $cart);
         $booking->is_done = true;
         $booking->save();
 
@@ -112,6 +98,31 @@ trait Cartable
         }
 
         return $cart;
+    }
+
+    private function convertBookingItemToCartItem(Booking $booking, Cart $cart)
+    {
+        foreach($booking->bookingItems as $bookingItem)
+        {
+            $itemDiscount = $booking->customer->pricing->pricingItems()
+                ->where('item_id', $bookingItem->item_id)->first();
+
+            $cartItem = $bookingItem->cartItem;
+            !$cartItem && $cartItem = new CartItem();
+            $cartItem->cart_id = $cart->id;
+            $cartItem->item_id = $bookingItem->item_id;
+            $cartItem->booking_item_id = $bookingItem->id;
+            $cartItem->quantity = $bookingItem->served_quantity;
+            $cartItem->price = $bookingItem->price;
+            $cartItem->discount = $bookingItem->total_discount;
+            $cartItem->item_discount = object_get($itemDiscount, 'discount', 0);
+            $cartItem->is_item_discount_percentage = object_get($itemDiscount, 'is_percentage', 0);
+            $cartItem->save();
+
+            foreach($bookingItem->served_quantity_sizes as $size) {
+                $cartItem->sizes()->attach($size, ['total' => $size->pivot_total]);
+            }
+        }
     }
 
     public function assignCartItemInventories($cart)

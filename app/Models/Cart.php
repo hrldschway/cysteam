@@ -29,7 +29,9 @@ class Cart extends Model
         'salesman_id',
         'receipt_date',
         'po_number',
-        'description'
+        'description',
+        'sales_discount',
+        'is_sales_discount_percentage',
     ];
 
     protected $appends = [
