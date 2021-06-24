@@ -46,7 +46,7 @@ class CartItem extends Model
     {
         return (env('VATABLE') == 1 
             ? $this->price_with_tax : $this->price) 
-            * $this->quantity;
+            * ($this->quantity + $this->refunds->sum('quantity'));
     }
     
     public function getDiscountRateAttribute()
