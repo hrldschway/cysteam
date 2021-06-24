@@ -3,6 +3,7 @@
 namespace App\Traits;
 
 use App\Models\History;
+use App\Models\SupplierItemHistory;
 
 trait HistoryTrait
 {
@@ -20,5 +21,13 @@ trait HistoryTrait
         }
 
         $history->save();
+    }
+
+    public function generateSupplierItemHistory($supplierItem)
+    {
+        $supplierItemHistory = new SupplierItemHistory();
+        $supplierItemHistory->supplier_item_id = $supplierItem->id;
+        $supplierItemHistory->price = $supplierItem->price;
+        $supplierItemHistory->save();
     }
 }

@@ -8,7 +8,7 @@ use App\Models\SupplierItemDiscount;
 
 trait DiscountTrait
 {
-    public function calculatePurchaseDiscounts(PurchaseOrder $purchaseOrder) {
+    public function calculatePurchaseDiscounts(PurchaseOrder $purchaseOrder, $from = null) {
         $purchaseOrderItems = $purchaseOrder->purchaseOrderItems;
         
         $totalItemQuantity = $purchaseOrderItems->sum('quantity');
@@ -19,6 +19,11 @@ trait DiscountTrait
         $purchaseOrder->purchaseDiscountSummaries()->delete(); // reset purchase order discount summarries
 
         foreach ($purchaseOrderItems as $purchaseOrderItem) {
+            if ($from) {
+                $purchaseOrderItem->price = $purchaseOrderItem->supplierItem->price;
+                $purchaseOrderItem->update;
+            }
+
             $discountedPrice = $purchaseOrderItem->price;
 
             if (isset($purchaseOrderItem->supplierItem->supplierItemDiscounts)) {
