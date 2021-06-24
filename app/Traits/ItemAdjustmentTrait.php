@@ -97,16 +97,14 @@ trait ItemAdjustmentTrait {
         }
     }
 
-    public function adjustCartItem(Request $request, CartItem $cartItem, Float $quantity = 0, Int $sizeId = null)
+    public function adjustCartItem(Request $request, CartItem $cartItem, Float $totalReturnItemQuantity = 0, Int $sizeId = null)
     {
-        if ($quantity == 0 ) {
+        if ($totalReturnItemQuantity == 0 ) {
             return;
         }
-
-		$totalReturnItemQuantity = $quantity;
         
         if ($sizeId) {
-            $totalReturnItemQuantity = $this->updateSizeAndGetQuantity($sizeId, $quantity, $cartItem);
+            $this->updateSizeAndGetQuantity($sizeId, $totalReturnItemQuantity, $cartItem);
         }
 
         $inventories = $cartItem->inventories;
@@ -150,15 +148,26 @@ trait ItemAdjustmentTrait {
 	{
 		$cartItemSize = cartItemSize::find($sizeId);
 		$size = Size::find($cartItemSize->size_id);
-		$cartItemSizeTotal = $cartItemSize->total - $quantity;
 
-		if ($cartItemSizeTotal <= 0) {
-			$cartItem->sizes()->detach($size);
-		} else {
-			$cartItem->sizes()->updateExistingPivot($size->id, ['total' => $cartItemSizeTotal]);
+		for ($x = 1; $x <= $cartItemSize->total; $x++) {
+			if ($quantity == 0) {
+				break;
+			}
+
+			if ($size->quantity >= $quantity) {
+				$pivotTotal = $cartItemSize->total - 1;
+				if ($pivotTotal) {
+					$cartItem->sizes()->updateExistingPivot($size->id, ['total' => $pivotTotal]);
+				}else{
+					$cartItem->sizes()->detach($size);
+				}
+				
+				$quantity = 0;
+			} else {
+				$quantity = $quantity - $size->quantity;
+				$cartItem->sizes()->detach($size);
+			}
 		}
-
-		return $quantity * $size->quantity;
 	}
 
 	private function returnStocksToInventory(Inventory $inventory, $returnQuantity)
