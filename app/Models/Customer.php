@@ -275,6 +275,11 @@ class Customer extends Model
                 ->orWhere('si_number', 'LIKE', '%' . $search . '%')
                 ->orWhere('dr_number', 'LIKE', '%' . $search . '%');
     }
+
+    public function customerCarts()
+    {
+        return $this->hasMany(Cart::class);
+    }
     
     /**
      * Get the collections of the customer.
