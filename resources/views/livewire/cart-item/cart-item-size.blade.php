@@ -3,10 +3,10 @@
         <div class="form-group row size-wrapper">
             <label for="adjust_quantity" class="col-md-4 col-form-label text-md-right">{{ $size->name }}:</label>
             <div class="col-md-7">
-                <input type="hidden" class="availableQty" value="{{ $size->pivot->total }}" />
+                <input type="hidden" class="availableQty" value="{{ $size->pivot->total * $size->quantity }}" />
                 <input type="hidden" name="sizes[]" class="size_id" value="{{ $size->pivot->id}}" />
                 <input name="adjust_size_quantity[]" type="number" class="form-control adjust_quantity" value="" placeholder="Type number of quantity you want to return" />
-                <i class="text-muted text-sm">Available Quantity is {{ $size->pivot->total }}</i>
+                <i class="text-muted text-sm">Available Quantity is {{ $size->pivot->total * $size->quantity }}</i>
 
                 <span class="invalid-feedback" role="alert" style="display:none">
                     <strong class="invalid-message"></strong>
@@ -31,29 +31,3 @@
         </div>
     @endif
 </div>
-
-
-@push('scripts')
-    <script>
-        $(function(){
-           $('.adjust_quantity').on('input', function(){
-                let _this = $(this);
-                let refundQty = parseFloat(_this.val());
-                let availableQty = parseFloat(_this.parents('.size-wrapper').find('.availableQty').val());
-                if (refundQty > availableQty) {
-                    _this.attr('disabled', 'disabled');
-                    _this.parents('.size-wrapper').find('.invalid-feedback').show();
-                    _this.parents('.size-wrapper').find('.invalid-message').html("invalid value");
-                    _this.addClass('is-invalid');
-
-                    setTimeout(function(){
-                        _this.val("").removeAttr('disabled');
-                    }, 500);
-                }else{
-                    _this.removeClass('is-invalid');
-                    _this.parents('.size-wrapper').find('.invalid-feedback').hide();
-                }
-           })
-        });
-    </script>
-@endpush
