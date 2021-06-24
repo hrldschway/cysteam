@@ -134,13 +134,13 @@ trait ItemAdjustmentTrait {
 			}
 			
 			if (!$totalReturnItemQuantity) {
+                $refundAmount = $this->getRefundAmount($cartItem, $removeInCartItemQuantity);
+                event(new ItemAdjustment($cartItem, $request->state, $removeInCartItemQuantity, $refundAmount, $request->notes));
+
 				$cartItem->quantity = $cartItem->quantity - $removeInCartItemQuantity;
 				$cartItem->save();
 
                 $cartItem->refresh();
-
-				$refundAmount = $this->getRefundAmount($cartItem, $removeInCartItemQuantity);
-				event(new ItemAdjustment($cartItem, $request->state, $removeInCartItemQuantity, $refundAmount, $request->notes));
 				break;
 			}
         }
@@ -172,31 +172,27 @@ trait ItemAdjustmentTrait {
 	{
         $cart = $cartItem->cart;
 
-        $totalQuantity = $cartItem->quantity + $returnQuantity + $cartItem->inventories->sum('pivot.quantity');
+        $totalQuantity = $cartItem->quantity + $cartItem->refunds->sum('quantity');
 
         if($cartItem->is_item_discount_percentage) {
-            $unitPrice = $cartItem->price_with_tax * ($cartItem->item_discount / 100);
+            $unitDiscount = $cartItem->price_with_tax * ($cartItem->item_discount / 100);
         } else {
-            $unitPrice = $cartItem->price_with_tax - $cartItem->item_discount;
+            $unitDiscount = $cartItem->item_discount;
         }
 
-        $unitDiscount = $unitPrice * $totalQuantity;
+        $unitPrice = $cartItem->price_with_tax - $unitDiscount;
 
-        $refundAmount = $unitDiscount * $returnQuantity;
+        $itemRefundAmount = round($unitPrice * $returnQuantity, 2);
 
         $totalCartQuantity = $this->getTotalCartQuantity($cart) + $returnQuantity;
 
-        $totalCartGrossAmount = $this->getTotalCartGrossAmount($cart);
-
-        if($cart->is_sales_discount_percentage) {
-            $salesDiscount = $totalCartGrossAmount * ($cart->sales_discount / 100);
-        } else {
-            $salesDiscount = $totalCartGrossAmount - $cart->sales_discount;
-        }
-
+        $salesDiscount = $this->getCartSalesDiscount($cart);
+        
         $unitSalesDiscount = $salesDiscount / $totalCartQuantity;
 
-        return round(($refundAmount + $unitSalesDiscount), 2);
+        $salesRefundAmount = round($unitSalesDiscount * $returnQuantity, 2);
+
+        return $itemRefundAmount - $salesRefundAmount;
 	}
 
     private function getTotalCartQuantity(Cart $cart)
@@ -204,7 +200,7 @@ trait ItemAdjustmentTrait {
         $totalCartQuantity = 0;
 
         foreach($cart->cartItems as $cartItem) {
-            $totalCartQuantity += $cartItem->quantity + $cartItem->inventories->sum('pivot.quantity');
+            $totalCartQuantity += $cartItem->quantity + $cartItem->refunds->sum('quantity');
         }
 
         return (float) $totalCartQuantity;
@@ -215,10 +211,29 @@ trait ItemAdjustmentTrait {
         $totalCartGrossAmount = 0;
 
         foreach($cart->cartItems as $cartItem) {
-            $totalCartGrossAmount += $cartItem->price_with_tax * ($cartItem->quantity 
-                + $cartItem->inventories->sum('pivot.quantity'));
+            if($cartItem->is_item_discount_percentage) {
+                $unitDiscount = $cartItem->price_with_tax * ($cartItem->item_discount / 100);
+            } else {
+                $unitDiscount = $cartItem->item_discount;
+            }
+
+            $totalCartGrossAmount += ($cartItem->price_with_tax - $unitDiscount) 
+                * ($cartItem->quantity + $cartItem->refunds->sum('quantity'));
         }
 
         return (float) $totalCartGrossAmount;
+    }
+
+    private function getCartSalesDiscount(Cart $cart)
+    {
+        $totalCartGrossAmount = $this->getTotalCartGrossAmount($cart);
+
+        if($cart->is_sales_discount_percentage) {
+            $salesDiscount = $totalCartGrossAmount * ($cart->sales_discount / 100);
+        } else {
+            $salesDiscount = $cart->sales_discount;
+        }
+
+        return $salesDiscount;
     }
 }
