@@ -183,11 +183,7 @@ trait ItemAdjustmentTrait {
 
         $totalQuantity = $cartItem->quantity + $cartItem->refunds->sum('quantity');
 
-        if($cartItem->is_item_discount_percentage) {
-            $unitDiscount = $cartItem->price_with_tax * ($cartItem->item_discount / 100);
-        } else {
-            $unitDiscount = $cartItem->item_discount;
-        }
+        $unitDiscount = $this->getCartItemUnitDiscount($cartItem);
 
         $unitPrice = $cartItem->price_with_tax - $unitDiscount;
 
@@ -233,6 +229,17 @@ trait ItemAdjustmentTrait {
         return (float) $totalCartGrossAmount;
     }
 
+    private function getCartItemUnitDiscount(CartItem $cartItem)
+    {
+        if($cartItem->is_item_discount_percentage) {
+            $unitDiscount = $cartItem->price_with_tax * ($cartItem->item_discount / 100);
+        } else {
+            $unitDiscount = $cartItem->item_discount;
+        }
+
+        return (float) $unitDiscount;
+    }
+
     private function getCartSalesDiscount(Cart $cart)
     {
         $totalCartGrossAmount = $this->getTotalCartGrossAmount($cart);
@@ -243,6 +250,6 @@ trait ItemAdjustmentTrait {
             $salesDiscount = $cart->sales_discount;
         }
 
-        return $salesDiscount;
+        return (float) $salesDiscount;
     }
 }
