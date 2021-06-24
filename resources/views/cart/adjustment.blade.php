@@ -69,3 +69,28 @@
     </div>
 </div>
 @endsection
+
+@push('scripts')
+    <script>
+        $(function(){
+           $('.adjust_quantity').on('input', function(){
+                let _this = $(this);
+                let refundQty = parseFloat(_this.val());
+                let availableQty = parseFloat(_this.parents('.size-wrapper').find('.availableQty').val());
+                if (refundQty > availableQty) {
+                    _this.attr('disabled', 'disabled');
+                    _this.parents('.size-wrapper').find('.invalid-feedback').show();
+                    _this.parents('.size-wrapper').find('.invalid-message').html("invalid value");
+                    _this.addClass('is-invalid');
+
+                    setTimeout(function(){
+                        _this.val("").removeAttr('disabled');
+                    }, 500);
+                }else{
+                    _this.removeClass('is-invalid');
+                    _this.parents('.size-wrapper').find('.invalid-feedback').hide();
+                }
+           })
+        });
+    </script>
+@endpush

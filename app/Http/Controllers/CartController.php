@@ -374,12 +374,10 @@ class CartController extends Controller
 		if ($request->sizes) {
 			foreach ($request->sizes as $i => $size) {
 				$quantity = $request->adjust_size_quantity[$i];
-				$cartItem->refresh();
 				$this->adjustCartItem($request, $cartItem, $quantity ?? 0, $size);
 			}
 		}
 
-		$cartItem->refresh();
 		$this->adjustCartItem($request, $cartItem, $request->adjust_pcs_quantity ?? 0);
 
 		if($request->notes) {
@@ -393,7 +391,7 @@ class CartController extends Controller
 
         // $this->computeSales($request, $cart);
 
-        return redirect()->route('cart.details', $cart->id)->withStatus('The items was adjusted successfully!');
+        // return redirect()->route('cart.details', $cart->id)->withStatus('The items was adjusted successfully!');
     }
 
     private function basket($request)
