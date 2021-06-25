@@ -54,6 +54,15 @@
 
                             <tr>
                                 <td style="width: 25%;">
+                                    <span class="text-muted">Type of Expense</span>
+                                </td>
+                                <td>
+                                    {{ $expense->type_of_expense }} 
+                                </td>
+                            </tr>
+
+                            <tr>
+                                <td style="width: 25%;">
                                     <span class="text-muted">Expense Category</span>
                                 </td>
                                 <td>
@@ -85,6 +94,33 @@
                                 </td>
                                 <td>
                                     {{ $expense->amount }} 
+                                </td>
+                            </tr>
+
+                            <tr>
+                                <td style="width: 25%;">
+                                    <span class="text-muted">Tax Amount</span>
+                                </td>
+                                <td>
+                                    {{ $expense->tax_amount }} 
+                                </td>
+                            </tr>
+
+                            <tr>
+                                <td style="width: 25%;">
+                                    <span class="text-muted">Withholding Tax</span>
+                                </td>
+                                <td>
+                                    {{ $expense->withholding_tax }} 
+                                </td>
+                            </tr>
+
+                            <tr>
+                                <td style="width: 25%;">
+                                    <span class="text-muted">Tin Number</span>
+                                </td>
+                                <td>
+                                    {{ $expense->tin_number }} 
                                 </td>
                             </tr>
 
