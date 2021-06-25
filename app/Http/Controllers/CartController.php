@@ -389,7 +389,7 @@ class CartController extends Controller
 
         $cart->refresh();
 
-        // $this->computeSales($request, $cart);
+        $this->recalculateSales($cart);
 
         return redirect()->route('cart.details', $cart->id)->withStatus('The items was adjusted successfully!');
     }
