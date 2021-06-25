@@ -1,30 +1,29 @@
 <?php
 
-if(!function_exists('getTaxInDecimal')) {
-    function getTaxInDecimal()
+if(!function_exists('getTax')) {
+    function getTax()
     {
-        $vat = floatval(env('TAX')) ? floatval(env('TAX')) : 0;
-        return $vat / 100;
+        return floatval(env('TAX')) ? floatval(env('TAX')) : 0;
     }
 }
 
 if(!function_exists('getBaseValueWithTax')) {
     function getBaseValueWithTax()
     {
-        return 1 + getTaxInDecimal();
+        return 1 + getTax();
     }
 }
 
 if(!function_exists('applyTax')) {
     function applyTax($value = 0)
     {
-        return round($value * getBaseValueWithTax(), 2);
+        return $value * getBaseValueWithTax();
     }
 }
 
 if(!function_exists('getVatAmount')) {
     function getVatAmount($value = 0)
     {
-        return ($value / getBaseValueWithTax()) * getTaxInDecimal();
+        return ($value / getBaseValueWithTax()) * getTax();
     }
 }
