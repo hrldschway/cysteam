@@ -291,12 +291,6 @@ class Customer extends Model
         return $this->hasMany(Collection::class);
     }
 
-    // Todo: remove
-    public function subInventory()
-    {
-        return $this->belongsTo(SubInventory::class);
-    }
-
     public function debts()
     {
         return $this->hasMany(Debt::class);
