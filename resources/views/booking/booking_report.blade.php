@@ -1,13 +1,24 @@
-@extends('layouts.admin_nobread')
+@extends('layouts.admin')
 
 @section('title', 'Booking Report')
+
+@section('breadcrumb-items')
+<div class="flex no-printme">
+    <li class="breadcrumb-item">
+        <a href="{{ route('bookings.show', $booking->id) }}" class="text-primary">Booking Details</a>
+    </li>
+    <li class="breadcrumb-item">
+        <a class="text-muted">Booking Report</a>
+    </li>
+</div>
+@endsection
 
 @section('content')
 <div class="card card-custom">
     <div class="card-body">
         <!-- begin: Invoice-->
         <div class="printme">
-            <h1 class="text-center mb-10" style="font-weight: 600; letter-spacing: 2px">BOOKING REPORT</h1>
+            <h1 class="text-center mb-10" style="font-weight: 600; letter-spacing: 2px">BOOKING OVERVIEW</h1>
         </div>
         <div class="d-flex justify-content-between mt-2" style="height: 4rem; width: 100%">
             <div class=" d-flex justify-content-between border border-dark rounded-md p-3 mr-2" style="width: 50% !important">
@@ -37,8 +48,11 @@
         </div>    
 
         <div class="d-flex justify-content-between mt-4">
-            <span class="text-xl font-medium">Booking Items</span>
-            <span class="text-xl font-medium">No. of Items: <span class="text-muted mx-2">{{ $totalBookingItems }}</span></span>
+            <span class="text-xl font-medium mx-2">Booking Items</span>
+            <div>
+                <span class="text-xl font-medium text-muted ">No. of Items: </span>
+                <span class="font-bold text-xl mx-2">{{ $totalBookingItems }}</span>
+            </div>
         </div>
         <div class="col-12 border border-dark mt-2 rounded">
             <table class="table">
@@ -118,15 +132,13 @@
     </div>
 </div>
 <!--end::Card-->
-
-        <!-- begin: Invoice action-->
-        <div class="row justify-content-center py-8 px-8 py-md-10 px-md-0 no-printme">
-            <div class="col-md-10">
-                <div class="">
-                    <button type="button" class="btn btn-primary font-weight-bold float-right" onclick="window.print();">
-                        <i class="icon-xl la la-receipt"></i> Print</button>
-                </div>
-            </div>
+<!-- begin: Invoice action-->
+    <div class="row justify-content-center py-8 py-md-10 px-md-0 no-printme">
+        <div class="col-md-12">
+                <button type="button" class="btn btn-primary font-weight-bold float-right mr-2" onclick="window.print();">
+                    <i class="icon-xl la la-receipt"></i> Print</button>
+            {{-- </div> --}}
         </div>
-        <!-- end: Invoice action-->
+    </div>
+<!-- end: Invoice action-->
 @endsection
