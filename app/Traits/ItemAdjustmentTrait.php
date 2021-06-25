@@ -192,17 +192,27 @@ trait ItemAdjustmentTrait
             $cartItemsDiscount += $cartItemDiscount;
             $cartItemSales = $cartItemGrossAmount - $cartItemDiscount;
             $cartSales += $cartItemSales;
-            $this->calculateCartItemCost($cartItem);
+            $cartItemCosts = $this->calculateCartItemCost($cartItem);
+            $cartGrossProfit += $cartItemCosts['cartItemGrossProfit'];
+            $cartCostOfSales += $cartItemCosts['cartItemCostOfSales'];
             $cartItem->discount = $cartItemDiscount;
             $cartItem->cost     = $cartItemCost;
             $cartItem->save();
         }
 
+        $cartVatAmount = getVatAmount($cartGrossAmount - $cartItemsDiscount);
+        $cartGrossAmount = $this->getTotalCartGrossAmount($cart);
+        $cartDiscount = $this->getCartSalesDiscount($cart);
+
         $cart->total_item_discount = $cartItemsDiscount;
-        $cart->gross_amount = $this->getTotalCartGrossAmount($cart);
-        $cart->discount = $this->getCartSalesDiscount($cart);
-        $cart->vat_amount = getVatAmount($cartGrossAmount - $cartItemsDiscount);
+        $cart->discount = $cartDiscount;
+        $cart->gross_amount = $cartGrossAmount;
         $cart->vatable_sales = ($cartGrossAmount - $cartItemsDiscount) - $cartVatAmount;
+        $cart->vat_amount = $cartVatAmount;
+        $cart->total_sales = ($cartGrossAmount - $cartItemsDiscount) - $cartDiscount;
+        $cart->gross_profit = $cartGrossProfit;
+        $cart->cost_of_sales = $cartCostOfSales;
+        $cart->save();
     }
 
     private function calculateCartItemCost(CartItem $cartItem)
@@ -221,5 +231,10 @@ trait ItemAdjustmentTrait
         $cartItem->gross_profit  = $cartItemGrossProfit;
         $cartItem->cost_of_sales = $cartItemCostOfSales;
         $cartItem->save();
+
+        return [
+            'cartItemGrossProfit' => $cartItemGrossProfit,
+            'cartItemCostOfSales' => $cartItemCostOfSales,
+        ];
     }
 }
