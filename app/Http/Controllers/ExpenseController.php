@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Enums\ExpenseCategory;
+use App\Enums\TypeOfExpense;
 use App\Http\Requests\ExpenseRequest;
 use App\Models\Expense;
 use App\Models\User;
@@ -34,8 +35,9 @@ class ExpenseController extends Controller
         ->get();
 
         $expenseCategories = ExpenseCategory::getValues();
+        $expenseTypes = TypeOfExpense::getValues();
 
-        return view('expense.create', compact('users', 'expenseCategories'));
+        return view('expense.create', compact('users', 'expenseCategories', 'expenseTypes'));
     }
 
     /**
@@ -49,6 +51,10 @@ class ExpenseController extends Controller
         $expense = new Expense($request->validated());
 
         $expense->date_expense = Carbon::createFromFormat('m/d/Y', $request->date_expense);
+
+        if ($request->is_taxable == 1) {
+            $expense->tax_amount = $request->amount * 0.12;
+        }
 
         $expense->save();
 
@@ -89,7 +95,9 @@ class ExpenseController extends Controller
 
         $expenseCategories = ExpenseCategory::getValues();
 
-        return view('expense.edit', compact('expense', 'users', 'expenseCategories'));
+        $expenseTypes = TypeOfExpense::getValues();
+
+        return view('expense.edit', compact('expense', 'users', 'expenseCategories', 'expenseTypes'));
     }
 
     /**
@@ -102,8 +110,14 @@ class ExpenseController extends Controller
     public function update(ExpenseRequest $request, Expense $expense)
     {
         $expense->fill($request->validated());
-
+        
         $expense->date_expense = Carbon::createFromFormat('m/d/Y', $request->date_expense);
+
+        if ($request->is_taxable == 1) {
+            $expense->tax_amount = $request->amount * 0.12;
+        } elseif ($request->is_taxable == 0) {
+            $expense->tax_amount = 0;
+        }
         
         $expense->save();
 
