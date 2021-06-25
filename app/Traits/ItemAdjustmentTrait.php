@@ -176,43 +176,50 @@ trait ItemAdjustmentTrait
 
     public function recalculateSales(Cart $cart)
     {
-        $cartGrossAmount = 0;
-        $cartItemsDiscount = 0;
-        $cartSales = 0;
-        $cartCostOfSales = 0;
-        $cartGrossProfit = 0;
+        try {
+            DB::beginTransaction();
+                $cartGrossAmount = 0;
+                $cartItemsDiscount = 0;
+                $cartSales = 0;
+                $cartCostOfSales = 0;
+                $cartGrossProfit = 0;
 
-        foreach($cart->cartItems as $cartItem) {
-            $cartItemGrossAmount = $cartItem->price_with_tax * $cartItem->quantity;
-            $cartGrossAmount += $cartItemGrossAmount;
-            $cartItemDiscount = $this->getCartItemUnitDiscount($cartItem) * $cartItem->quantity;
-            $cartItemsDiscount += $cartItemDiscount;
-            $cartItemSales = $cartItemGrossAmount - $cartItemDiscount;
-            $cartSales += $cartItemSales;
-            $cartItemCosts = $this->calculateCartItemCost($cartItem);
-            $cartGrossProfit += $cartItemCosts['cartItemGrossProfit'];
-            $cartCostOfSales += $cartItemCosts['cartItemCostOfSales'];
-            $cartItem->discount = $cartItemDiscount;
-            $cartItem->cost     = $cartItemCost;
-            $cartItem->save();
+                foreach($cart->cartItems as $cartItem) {
+                    $cartItemGrossAmount = $cartItem->price_with_tax * $cartItem->quantity;
+                    $cartGrossAmount += $cartItemGrossAmount;
+                    $cartItemDiscount = $this->getCartItemUnitDiscount($cartItem) * $cartItem->quantity;
+                    $cartItemsDiscount += $cartItemDiscount;
+                    $cartItemSales = $cartItemGrossAmount - $cartItemDiscount;
+                    $cartSales += $cartItemSales;
+                    $cartItemCosts = $this->calculateCartItemCost($cartItem, $cartItemSales);
+                    $cartGrossProfit += $cartItemCosts['cartItemGrossProfit'];
+                    $cartCostOfSales += $cartItemCosts['cartItemCostOfSales'];
+                    $cartItem->discount = $cartItemDiscount;
+                    $cartItem->cost     = $cartItemCost;
+                    $cartItem->save();
+                }
+
+                $cartVatAmount = getVatAmount($cartGrossAmount - $cartItemsDiscount);
+                $cartGrossAmount = $this->getTotalCartGrossAmount($cart);
+                $cartDiscount = $this->getCartSalesDiscount($cart);
+
+                $cart->total_item_discount = $cartItemsDiscount;
+                $cart->discount = $cartDiscount;
+                $cart->gross_amount = $cartGrossAmount;
+                $cart->vatable_sales = ($cartGrossAmount - $cartItemsDiscount) - $cartVatAmount;
+                $cart->vat_amount = $cartVatAmount;
+                $cart->total_sales = ($cartGrossAmount - $cartItemsDiscount) - $cartDiscount;
+                $cart->gross_profit = $cartGrossProfit;
+                $cart->cost_of_sales = $cartCostOfSales;
+                $cart->save();
+            DB::commit();
+        } catch (\Throwable $th) {
+            DB::rollback();
+            Log::info($th);
         }
-
-        $cartVatAmount = getVatAmount($cartGrossAmount - $cartItemsDiscount);
-        $cartGrossAmount = $this->getTotalCartGrossAmount($cart);
-        $cartDiscount = $this->getCartSalesDiscount($cart);
-
-        $cart->total_item_discount = $cartItemsDiscount;
-        $cart->discount = $cartDiscount;
-        $cart->gross_amount = $cartGrossAmount;
-        $cart->vatable_sales = ($cartGrossAmount - $cartItemsDiscount) - $cartVatAmount;
-        $cart->vat_amount = $cartVatAmount;
-        $cart->total_sales = ($cartGrossAmount - $cartItemsDiscount) - $cartDiscount;
-        $cart->gross_profit = $cartGrossProfit;
-        $cart->cost_of_sales = $cartCostOfSales;
-        $cart->save();
     }
 
-    private function calculateCartItemCost(CartItem $cartItem)
+    private function calculateCartItemCost(CartItem $cartItem, $cartItemSales)
     {
         $cartItemCostOfSales = 0;
         $cartItemInventoryCount = 0;
@@ -222,7 +229,7 @@ trait ItemAdjustmentTrait
             $cartItemInventoryCount += $inventory->pivot->quantity;
         }
 
-        $cartItemGrossProfit = $cartItemDiscount - $cartItemCostOfSales;
+        $cartItemGrossProfit = $cartItemSales - $cartItemCostOfSales;
         $cartItemCost = $cartItemCostOfSales / $cartItemInventoryCount;
         
         $cartItem->gross_profit  = $cartItemGrossProfit;
