@@ -53,7 +53,7 @@ class ExpenseController extends Controller
         $expense->date_expense = Carbon::createFromFormat('m/d/Y', $request->date_expense);
 
         if ($request->is_taxable == 1) {
-            $expense->tax_amount = $request->amount * 0.12;
+            $expense->tax_amount = $request->amount * env('TAX');
         }
 
         $expense->save();
@@ -114,7 +114,7 @@ class ExpenseController extends Controller
         $expense->date_expense = Carbon::createFromFormat('m/d/Y', $request->date_expense);
 
         if ($request->is_taxable == 1) {
-            $expense->tax_amount = $request->amount * 0.12;
+            $expense->tax_amount = $request->amount * env('TAX');
         } elseif ($request->is_taxable == 0) {
             $expense->tax_amount = 0;
         }
