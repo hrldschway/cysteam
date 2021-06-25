@@ -55,7 +55,6 @@ use App\Http\Controllers\TruckingController;
 use App\Http\Controllers\WaybillController;
 use App\Http\Controllers\WarehouseController;
 use App\Http\Controllers\UserController;
-use App\Http\Controllers\SubInventoryController;
 use App\Http\Controllers\DebtController;
 use App\Http\Controllers\PaymentController;
 use App\Http\Controllers\ExpiredInventoryController;
@@ -843,20 +842,6 @@ Route::group(['middleware' => ['auth']], function () {
         Route::put('warehouses/{warehouse}', [WarehouseController::class, 'update'])->middleware('can:update,warehouse')->name('update');
 
         Route::delete('warehouses/{warehouse}', [WarehouseController::class, 'destroy'])->middleware('can:forceDelete,warehouse')->name('destroy');
-    });
-
-    Route::name('subInventories.')->group(function () {
-        Route::get('subInventories', [SubInventoryController::class, 'index'])->name('index');
-        Route::get('subInventories/create', [SubInventoryController::class, 'create'])->name('create');
-        Route::get('subInventories/edit/{subInventory}', [SubInventoryController::class, 'edit'])->name('edit');
-        Route::get('subInventories/{subInventory}', [SubInventoryController::class, 'show'])->name('show');
-        Route::get('subInventories/{subInventory}/cart/{cart}', [SubInventoryController::class, 'cart'])->name('cart');
-
-        Route::post('subInventories', [SubInventoryController::class, 'store'])->name('store');
-
-        Route::put('subInventories/{subInventory}', [SubInventoryController::class, 'update'])->name('update');
-
-        Route::delete('subInventories/{subInventory}', [SubInventoryController::class, 'destroy'])->name('destroy');
     });
 
     Route::name('debts.')->group(function () {
