@@ -60,7 +60,7 @@ class Cart extends Model
     public function getVatableSalesAttribute($value)
     {
         if (strpos(request()->route()->getName(), 'index') !== false
-            && !app()->runningInConsole();) {
+            && !app()->runningInConsole()) {
             return Money::PHP($value ?? 0)->format();
         }
 
