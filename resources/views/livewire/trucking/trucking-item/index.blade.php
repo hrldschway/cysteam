@@ -76,6 +76,10 @@
                                 <th class="text-center">Quantity</th>
                                 <th class="text-center">Ending Inventory</th>
                                 <th class="text-center">Quantity Sold</th>
+                                @if ($trucking->carts->isNotEmpty())
+                                    <th class="text-center">Cart Qty Sold</th>
+                                    <th class="text-center">Remaining</th>
+                                @endif
                                 <th></th>
                             </tr>
                         </thead>
@@ -123,6 +127,27 @@
                                             <span>{{ $truckingItem->actual_quantity }}</span>
                                         </div>
                                     </td>
+
+                                    @if ($truckingItem->bookingItems->isNotEmpty())
+                                        <td class="align-middle font-weight-bolder d-flex-inline">
+                                            <div class="text-center">
+                                                @php
+                                                    $totalQuantitySold = 0;
+                                                    foreach ($truckingItem->bookingItems as $bookingItem) {
+                                                        $totalQuantitySold += $bookingItem->quantity;
+                                                    }
+                                                @endphp
+                                                {{ $totalQuantitySold }}
+                                            </div>
+                                        </td>
+        
+                                        <td class="align-middle font-weight-bolder d-flex-inline">
+                                            <div class="text-center">
+                                                {{ abs($truckingItem->quantity - $totalQuantitySold) }}
+                                            </div>
+                                        </td>
+                                    @endif
+
                                     <td>
                                         @if ($truckingItem->is_ended != 1 )
                                             <input wire:click="confirm('{{ $truckingItem->id }}', '{{ request()->page }}')" type="submit" value="Save" class="btn-primary form-control flex-fill"/>
