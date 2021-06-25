@@ -3,6 +3,7 @@
 namespace App\Http\Requests;
 
 use App\Enums\ExpenseCategory;
+use App\Enums\TypeOfExpense;
 use BenSampo\Enum\Rules\EnumValue;
 use Illuminate\Foundation\Http\FormRequest;
 
@@ -36,7 +37,10 @@ class ExpenseRequest extends FormRequest
                 'required', 
                 new EnumValue(ExpenseCategory::class)
             ],
-            'trucking_id' => ['bail', 'nullable', 'exists:truckings,id']
+            'trucking_id' => ['bail', 'nullable', 'exists:truckings,id'],
+            'type_of_expense' => ['bail', 'required', new EnumValue(TypeOfExpense::class)],
+            'withholding_tax' => ['bail', 'required', 'numeric'],
+            'tin_number' => ['bail', 'nullable', 'min:9', 'max:12'],
         ];
     }
 }
