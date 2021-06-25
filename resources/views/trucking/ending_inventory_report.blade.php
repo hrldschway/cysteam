@@ -49,7 +49,9 @@
                     <th class="text-left">Item </th>
                     <th class="text-center">Quantity</th>
                     <th class="text-center">Ending Inventory</th>
-                    <th class="text-right">Quantity Sold</th>
+                    <th class="text-center">Quantity Sold</th>
+                    <th class="text-center">Cart Qty Sold</th>
+                    <th class="text-center">Remaining</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -58,11 +60,13 @@
                         <td class="text-left p-0">
                             <span>{{ $truckingItem->item->name }}</span>
                         </td>
+
                         <td class="align-middle">
                             <div class="text-center">
                                 <span>{{ $truckingItem->quantity }}</span>
                             </div>
                         </td>
+
                         <td class="align-middle font-weight-bolder d-flex-inline">
                             @if ($truckingItem->is_ended != 1)
                                 @livewire('trucking.trucking-item.trucking-item-data', 
@@ -78,8 +82,29 @@
                                 </div>
                             @endif
                         </td>
-                        <td class="text-right">
-                            {{ $truckingItem->actual_quantity }}
+
+                        <td class="align-middle font-weight-bolder d-flex-inline">
+                            <div class="text-center">
+                                <span>{{ $truckingItem->actual_quantity }}</span>
+                            </div>
+                        </td>
+
+                        <td class="align-middle font-weight-bolder d-flex-inline">
+                            <div class="text-center">
+                                @php
+                                    $totalQuantitySold = 0;
+                                    foreach ($truckingItem->bookingItems as $bookingItem) {
+                                        $totalQuantitySold += $bookingItem->quantity;
+                                    }
+                                @endphp
+                                {{ $totalQuantitySold }}
+                            </div>
+                        </td>
+
+                        <td class="align-middle font-weight-bolder d-flex-inline">
+                            <div class="text-center">
+                                {{ abs($truckingItem->quantity - $totalQuantitySold) }}
+                            </div>
                         </td>
                       </tr>
                     @endforeach
