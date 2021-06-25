@@ -28,6 +28,26 @@
 </div>
 {{-- User --}}
 
+{{-- Type of Expense --}}
+<div class="form-group row">
+    <label for="type_of_expense" class="col-md-4 col-form-label text-md-right">Type of Expense:</label>
+
+    <div class="col-md-6">
+        <select name="type_of_expense" class="form-control searchable-select" data-placeholder="Select the type of expense.">
+            @foreach ($expenseTypes as $expenseType)
+                <option value="{{ $expenseType }}" {{ (isset($expense) && $expense->type_of_expense == $expenseType ? 'selected' : null) }}>{{ ucwords($expenseType) }}</option>
+            @endforeach
+        </select>
+
+        @error('type_of_expense')
+            <span class="invalid-feedback" role="alert">
+                <strong>{{ $message }}</strong>
+            </span>
+         @enderror
+    </div>
+</div>
+{{-- Type of Expense --}}
+
 {{-- Expense Category --}}
 <div class="form-group row">
     <label for="expense_category" class="col-md-4 col-form-label text-md-right">Expense Category:</label>
@@ -111,6 +131,60 @@
     </div>
 </div>
 {{-- Amount --}}
+
+{{-- Taxable --}}
+<div class="form-group row return-to-inventory-wrapper">
+    <label class="col-md-4 col-form-label text-md-right">Taxable:</label>
+
+    <div class="col-md-6 checkbox-inline">
+        <label class="checkbox">
+            <input type="hidden" name="is_taxable" value="0">
+            <input type="checkbox" name="is_taxable" value="1" 
+                @if (isset($expense) && $expense->tax_amount > 0)
+                    checked
+                @endif>
+            <span></span>
+        </label>
+        @error('is_taxable')
+            <span class="invalid-feedback ml-4" role="alert">
+                <strong>{{ $message }}</strong>
+            </span>
+        @enderror
+    </div>
+</div>
+{{-- Taxable --}}
+
+{{-- Withholding Tax --}}
+<div class="form-group row">
+    <label for="withholding_tax" class="col-md-4 col-form-label text-md-right">Withholding Tax:</label>
+
+    <div class="col-md-6">
+        <input id="withholding_tax" type="text" class="form-control @error('withholding_tax') is-invalid @enderror" name="withholding_tax" value="{{ old('withholding_tax', $expense->withholding_tax ?? null) }}" placeholder="Withholding Tax" required autofocus>
+
+        @error('withholding_tax')
+            <span class="invalid-feedback" role="alert">
+                <strong>{{ $message }}</strong>
+            </span>
+         @enderror
+    </div>
+</div>
+{{-- Withholding Tax --}}
+
+{{-- Tin Number --}}
+<div class="form-group row">
+    <label for="tin_number" class="col-md-4 col-form-label text-md-right">Tin Number:</label>
+
+    <div class="col-md-6">
+        <input id="tin_number" type="text" class="form-control @error('tin_number') is-invalid @enderror" name="tin_number" value="{{ old('tin_number', $expense->tin_number ?? null) }}" placeholder="Tin Number" autofocus>
+
+        @error('tin_number')
+            <span class="invalid-feedback" role="alert">
+                <strong>{{ $message }}</strong>
+            </span>
+         @enderror
+    </div>
+</div>
+{{-- Tin Number --}}
 
 {{-- Date Expense --}}
 <div class="form-group row">
