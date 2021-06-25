@@ -18,7 +18,6 @@ use Illuminate\Validation\Rule;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use phpDocumentor\Reflection\Types\Float_;
-use Illuminate\Support\Facades\Log;
 use Throwable;
 
 trait ItemAdjustmentTrait
@@ -161,8 +160,6 @@ trait ItemAdjustmentTrait
 
         return (float) $unitDiscount;
     }
-
-    public 
 
     private function getCartSalesDiscount(Cart $cart)
     {
