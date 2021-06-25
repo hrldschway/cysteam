@@ -1,6 +1,17 @@
-@extends('layouts.admin_nobread')
+@extends('layouts.admin')
 
 @section('title', 'Trucking Report')
+
+@section('breadcrumb-items')
+<div class="flex no-printme">
+    <li class="breadcrumb-item">
+        <a href="{{ route('truckings.endingInventory', $trucking->id) }}" class="text-primary">Trucking Ending Inventory</a>
+    </li>
+    <li class="breadcrumb-item">
+        <a class="text-muted">Trucking Report</a>
+    </li>
+</div>
+@endsection
 
 @section('content')
 <div class="card card-custom">
@@ -142,14 +153,11 @@
     </div>
 </div>
 <!--end::Card-->
-
-        <!-- begin: Invoice action-->
-        <div class="row justify-content-center py-8 px-8 py-md-10 px-md-0 no-printme">
-            <div class="col-md-10">
-                <div class="">
-                    <button type="button" class="btn btn-primary font-weight-bold float-right" onclick="window.print();"><i class="icon-xl la la-receipt"></i> Print</button>
-                </div>
-            </div>
-        </div>
-        <!-- end: Invoice action-->
+<!-- begin: Invoice action-->
+<div class="row justify-content-center py-8 px-8 py-md-10 px-md-0 no-printme">
+    <div class="col-md-12">
+        <button type="button" class="btn btn-primary font-weight-bold float-right mx-2" onclick="window.print();"><i class="icon-xl la la-receipt"></i> Print</button>
+    </div>
+</div>
+<!-- end: Invoice action-->
 @endsection
