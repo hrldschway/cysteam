@@ -25,7 +25,11 @@ class Expense extends Model
         'payee',
         'amount',
         'date_expense',
-        'trucking_id'
+        'trucking_id',
+        'type_of_expense',
+        'withholding_tax',
+        'tax_amount',
+        'tin_number',
     ];
 
     /**
