@@ -18,6 +18,8 @@ use Illuminate\Validation\Rule;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use phpDocumentor\Reflection\Types\Float_;
+use Illuminate\Support\Facades\Log;
+use Throwable;
 
 trait ItemAdjustmentTrait
 {
@@ -140,11 +142,7 @@ trait ItemAdjustmentTrait
         $totalCartGrossAmount = 0;
 
         foreach ($cart->cartItems as $cartItem) {
-            if ($cartItem->is_item_discount_percentage) {
-                $unitDiscount = $cartItem->price_with_tax * ($cartItem->item_discount / 100);
-            } else {
-                $unitDiscount = $cartItem->item_discount;
-            }
+            $unitDiscount = $this->getCartItemUnitDiscount($cartItem);
 
             $totalCartGrossAmount += ($cartItem->price_with_tax - $unitDiscount)
                 * ($cartItem->quantity + $cartItem->refunds->sum('quantity'));
@@ -164,6 +162,8 @@ trait ItemAdjustmentTrait
         return (float) $unitDiscount;
     }
 
+    public 
+
     private function getCartSalesDiscount(Cart $cart)
     {
         $totalCartGrossAmount = $this->getTotalCartGrossAmount($cart);
@@ -175,5 +175,51 @@ trait ItemAdjustmentTrait
         }
 
         return (float) $salesDiscount;
+    }
+
+    public function recalculateSales(Cart $cart)
+    {
+        $cartGrossAmount = 0;
+        $cartItemsDiscount = 0;
+        $cartSales = 0;
+        $cartCostOfSales = 0;
+        $cartGrossProfit = 0;
+
+        foreach($cart->cartItems as $cartItem) {
+            $cartItemGrossAmount = $cartItem->price_with_tax * $cartItem->quantity;
+            $cartGrossAmount += $cartItemGrossAmount;
+            $cartItemDiscount = $this->getCartItemUnitDiscount($cartItem) * $cartItem->quantity;
+            $cartItemsDiscount += $cartItemDiscount;
+            $cartItemSales = $cartItemGrossAmount - $cartItemDiscount;
+            $cartSales += $cartItemSales;
+            $this->calculateCartItemCost($cartItem);
+            $cartItem->discount = $cartItemDiscount;
+            $cartItem->cost     = $cartItemCost;
+            $cartItem->save();
+        }
+
+        $cart->total_item_discount = $cartItemsDiscount;
+        $cart->gross_amount = $this->getTotalCartGrossAmount($cart);
+        $cart->discount = $this->getCartSalesDiscount($cart);
+        $cart->vat_amount = getVatAmount($cartGrossAmount - $cartItemsDiscount);
+        $cart->vatable_sales = ($cartGrossAmount - $cartItemsDiscount) - $cartVatAmount;
+    }
+
+    private function calculateCartItemCost(CartItem $cartItem)
+    {
+        $cartItemCostOfSales = 0;
+        $cartItemInventoryCount = 0;
+
+        foreach($cartItem->inventories as $inventory) {
+            $cartItemCostOfSales += ($inventory->pivot->quantity * $inventory->purchase_price);
+            $cartItemInventoryCount += $inventory->pivot->quantity;
+        }
+
+        $cartItemGrossProfit = $cartItemDiscount - $cartItemCostOfSales;
+        $cartItemCost = $cartItemCostOfSales / $cartItemInventoryCount;
+        
+        $cartItem->gross_profit  = $cartItemGrossProfit;
+        $cartItem->cost_of_sales = $cartItemCostOfSales;
+        $cartItem->save();
     }
 }

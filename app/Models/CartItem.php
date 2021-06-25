@@ -66,7 +66,7 @@ class CartItem extends Model
         $unitDiscount = 0;
 
         if($this->discount && $this->quantity) {
-            $unitDiscount = $this->discount / $this->quantity;
+            $unitDiscount = $this->discount / ($this->quantity + $this->refunds->sum('quantity'));
         }
 
         return round($unitDiscount, 3);
