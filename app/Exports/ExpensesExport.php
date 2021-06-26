@@ -75,36 +75,19 @@ class ExpensesExport implements FromQuery, Responsable, WithHeadings, WithMappin
      */
     public function map($expense): array
     {
-        if ($expense->trucking) {
-            return [
-                $expense->user->name,
-                $expense->trucking->name,
-                $expense->type_of_expense,
-                $expense->expense_category,
-                $expense->particulars,
-                $expense->payee,
-                $expense->reference,
-                $expense->amount,
-                $expense->tax_amount,
-                $expense->withholding_tax,
-                $expense->tin_number,
-                $expense->date_expense
-            ];
-        } else {
-            return [
-                $expense->user->name,
-                $expense->trucking_id,
-                $expense->type_of_expense,
-                $expense->expense_category,
-                $expense->particulars,
-                $expense->payee,
-                $expense->reference,
-                $expense->amount,
-                $expense->tax_amount,
-                $expense->withholding_tax,
-                $expense->tin_number,
-                $expense->date_expense
-            ];
-        }
+        return [
+            $expense->user->name,
+            $expense->trucking ? $expense->trucking->name : '',
+            $expense->type_of_expense,
+            $expense->expense_category,
+            $expense->particulars,
+            $expense->payee,
+            $expense->reference,
+            $expense->amount,
+            $expense->tax_amount,
+            $expense->withholding_tax,
+            $expense->tin_number,
+            $expense->date_expense
+        ];
     }
 }
