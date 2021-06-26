@@ -15,11 +15,30 @@
                     <div class="form-group row">
                         <label for="state" class="col-md-4 col-form-label text-md-right">Transaction:</label>
                         <div class="col-md-7">
-                            <label for="state" class="col-sm-6 col-form-label pr-7">Refund</label>
-                            <input type="hidden" name="state" value="Refund">
+                            <select name="state" class="form-control" data-placeholder="Select adjustment type">
+                                <option value="Refund">Refund</option>
+                                <option value="Bad Order">Bad Order</option>
+                            </select>
 
                             @error('state')
                                 <span class="invalid-feedback" role="alert">
+                                    <strong>{{ $message }}</strong>
+                                </span>
+                            @enderror
+                        </div>
+                    </div>
+
+                    <div class="form-group row return-to-inventory-wrapper">
+                        <label for="isReturned" class="col-md-4 col-form-label text-md-right">Return to Inventory:</label>
+            
+                        <div class="col-md-6 checkbox-inline">
+                            <label class="checkbox">
+                                <input type="hidden" name="is_returned" value="0">
+                                <input type="checkbox" id="is_returned" name="is_returned" value="1">
+                                <span></span>
+                            </label>
+                            @error('is_returned')
+                                <span class="invalid-feedback ml-4" role="alert">
                                     <strong>{{ $message }}</strong>
                                 </span>
                             @enderror
