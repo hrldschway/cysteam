@@ -159,7 +159,7 @@
     <label for="withholding_tax" class="col-md-4 col-form-label text-md-right">Withholding Tax:</label>
 
     <div class="col-md-6">
-        <input id="withholding_tax" type="text" class="form-control @error('withholding_tax') is-invalid @enderror" name="withholding_tax" value="{{ old('withholding_tax', $expense->withholding_tax ?? null) }}" placeholder="Withholding Tax" required autofocus>
+        <input id="withholding_tax" type="text" class="form-control @error('withholding_tax') is-invalid @enderror" name="withholding_tax" value="{{ old('withholding_tax', $expense->withholding_tax ?? null) }}" placeholder="Withholding Tax" autofocus>
 
         @error('withholding_tax')
             <span class="invalid-feedback" role="alert">
@@ -172,10 +172,10 @@
 
 {{-- Tin Number --}}
 <div class="form-group row">
-    <label for="tin_number" class="col-md-4 col-form-label text-md-right">Tin Number:</label>
+    <label for="tin_number" class="col-md-4 col-form-label text-md-right">TIN:</label>
 
     <div class="col-md-6">
-        <input id="tin_number" type="text" class="form-control @error('tin_number') is-invalid @enderror" name="tin_number" value="{{ old('tin_number', $expense->tin_number ?? null) }}" placeholder="Tin Number" autofocus>
+        <input id="tin_number" type="text" class="form-control @error('tin_number') is-invalid @enderror" name="tin_number" value="{{ old('tin_number', $expense->tin_number ?? null) }}" placeholder="TIN" autofocus>
 
         @error('tin_number')
             <span class="invalid-feedback" role="alert">
