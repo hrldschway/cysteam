@@ -57,7 +57,7 @@ class Index extends Component
                 $query->where('expense_category', $this->expenseCategory);
             })->when($this->sortBy == 'desc' || $this->sortBy == 'asc', function($query) {
                 $query->orderBy('date_expense', $this->sortBy);
-            })->paginate();
+            })->orderByDesc('id')->paginate();
 
         return view('livewire.expenses.index', compact('expenses'));
     }

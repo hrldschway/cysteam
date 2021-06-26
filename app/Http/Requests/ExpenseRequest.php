@@ -39,7 +39,7 @@ class ExpenseRequest extends FormRequest
             ],
             'trucking_id' => ['bail', 'nullable', 'exists:truckings,id'],
             'type_of_expense' => ['bail', 'required', new EnumValue(TypeOfExpense::class)],
-            'withholding_tax' => ['bail', 'required', 'numeric'],
+            'withholding_tax' => ['bail', 'nullable', 'numeric'],
             'tin_number' => ['bail', 'nullable', 'min:9', 'max:12'],
         ];
     }
