@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Enums\CartState;
 use App\Enums\CartPaymentType;
+use App\Exports\ExpensesExport;
 use App\Exports\ReceiptExport;
 use App\Models\BadOrder;
 use App\Models\Cart;
@@ -668,5 +669,9 @@ class ReportController extends Controller
      */
     public function export(Request $request) {
         return new ReceiptExport($request);
+    }
+
+    public function exportExpenses(Request $request) {
+        return new ExpensesExport($request);
     }
 }
