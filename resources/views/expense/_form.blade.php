@@ -159,7 +159,7 @@
     <label for="withholding_tax" class="col-md-4 col-form-label text-md-right">Withholding Tax:</label>
 
     <div class="col-md-6">
-        <input id="withholding_tax" type="text" class="form-control @error('withholding_tax') is-invalid @enderror" name="withholding_tax" value="{{ old('withholding_tax', $expense->withholding_tax ?? null) }}" placeholder="Withholding Tax" required autofocus>
+        <input id="withholding_tax" type="text" class="form-control @error('withholding_tax') is-invalid @enderror" name="withholding_tax" value="{{ old('withholding_tax', $expense->withholding_tax ?? null) }}" placeholder="Withholding Tax" autofocus>
 
         @error('withholding_tax')
             <span class="invalid-feedback" role="alert">
