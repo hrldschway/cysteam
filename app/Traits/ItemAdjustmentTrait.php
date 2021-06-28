@@ -220,13 +220,15 @@ trait ItemAdjustmentTrait
             $cartVatAmount = getVatAmount($cartGrossAmount - $cartItemsDiscount);
             $cartGrossAmount = $cartGrossAmount;
             $cartDiscount = $this->getCartSalesDiscount($cart);
+            $cartTotalSales = ($cartGrossAmount - $cartItemsDiscount) - $cartDiscount;
 
             $cart->total_item_discount = $cartItemsDiscount;
             $cart->discount = $cartDiscount;
             $cart->gross_amount = $cartGrossAmount;
             $cart->vatable_sales = ($cartGrossAmount - $cartItemsDiscount) - $cartVatAmount;
             $cart->vat_amount = $cartVatAmount;
-            $cart->total_sales = ($cartGrossAmount - $cartItemsDiscount) - $cartDiscount;
+            $cart->total_sales = $cartTotalSales;
+            $cart->change = $cart->cash - $cartTotalSales;
             $cart->gross_profit = $cartGrossProfit;
             $cart->cost_of_sales = $cartCostOfSales;
             $cart->save();
