@@ -1,6 +1,17 @@
-@extends('layouts.admin_nobread')
+@extends('layouts.admin')
 
 @section('title', 'Trucking Report')
+
+@section('breadcrumb-items')
+<div class="flex no-printme">
+    <li class="breadcrumb-item">
+        <a href="{{ route('truckings.endingInventory', $trucking->id) }}" class="text-primary">Trucking Ending Inventory</a>
+    </li>
+    <li class="breadcrumb-item">
+        <a class="text-muted">Trucking Report</a>
+    </li>
+</div>
+@endsection
 
 @section('content')
 <div class="card card-custom">
@@ -49,7 +60,9 @@
                     <th class="text-left">Item </th>
                     <th class="text-center">Quantity</th>
                     <th class="text-center">Ending Inventory</th>
-                    <th class="text-right">Quantity Sold</th>
+                    <th class="text-center">Quantity Sold</th>
+                    <th class="text-center">Cart Qty Sold</th>
+                    <th class="text-center">Remaining</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -58,11 +71,13 @@
                         <td class="text-left p-0">
                             <span>{{ $truckingItem->item->name }}</span>
                         </td>
+
                         <td class="align-middle">
                             <div class="text-center">
                                 <span>{{ $truckingItem->quantity }}</span>
                             </div>
                         </td>
+
                         <td class="align-middle font-weight-bolder d-flex-inline">
                             @if ($truckingItem->is_ended != 1)
                                 @livewire('trucking.trucking-item.trucking-item-data', 
@@ -78,8 +93,29 @@
                                 </div>
                             @endif
                         </td>
-                        <td class="text-right">
-                            {{ $truckingItem->actual_quantity }}
+
+                        <td class="align-middle font-weight-bolder d-flex-inline">
+                            <div class="text-center">
+                                <span>{{ $truckingItem->actual_quantity }}</span>
+                            </div>
+                        </td>
+
+                        <td class="align-middle font-weight-bolder d-flex-inline">
+                            <div class="text-center">
+                                @php
+                                    $totalQuantitySold = 0;
+                                    foreach ($truckingItem->bookingItems as $bookingItem) {
+                                        $totalQuantitySold += $bookingItem->quantity;
+                                    }
+                                @endphp
+                                {{ $totalQuantitySold }}
+                            </div>
+                        </td>
+
+                        <td class="align-middle font-weight-bolder d-flex-inline">
+                            <div class="text-center">
+                                {{ abs($truckingItem->quantity - $totalQuantitySold) }}
+                            </div>
                         </td>
                       </tr>
                     @endforeach
@@ -117,14 +153,11 @@
     </div>
 </div>
 <!--end::Card-->
-
-        <!-- begin: Invoice action-->
-        <div class="row justify-content-center py-8 px-8 py-md-10 px-md-0 no-printme">
-            <div class="col-md-10">
-                <div class="">
-                    <button type="button" class="btn btn-primary font-weight-bold float-right" onclick="window.print();"><i class="icon-xl la la-receipt"></i> Print</button>
-                </div>
-            </div>
-        </div>
-        <!-- end: Invoice action-->
+<!-- begin: Invoice action-->
+<div class="row justify-content-center py-8 px-8 py-md-10 px-md-0 no-printme">
+    <div class="col-md-12">
+        <button type="button" class="btn btn-primary font-weight-bold float-right mx-2" onclick="window.print();"><i class="icon-xl la la-receipt"></i> Print</button>
+    </div>
+</div>
+<!-- end: Invoice action-->
 @endsection

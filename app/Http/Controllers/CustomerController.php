@@ -13,7 +13,6 @@ use App\Http\Requests\CustomerRequest;
 use App\Models\BadOrder;
 use App\Models\Barangay;
 use App\Models\CreditMemo;
-use App\Models\SubInventory;
 use App\Traits\AttachTrait;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
@@ -65,8 +64,6 @@ class CustomerController extends Controller
 
         $paymentTerms = PaymentTerms::getValues();
 
-        $subInventories = SubInventory::whereDoesntHave('customer')->get();
-
         $customerCategories = CustomerCategory::all('id', 'category');
 
         $municipalities = Municipality::all('id', 'name');
@@ -75,7 +72,7 @@ class CustomerController extends Controller
 
         $customer = null;
 
-        return view('customer.create', compact('modes', 'customerCategories', 'municipalities', 'barangays', 'paymentTerms', 'subInventories', 'customer'))->withFrom($request->session()->get('from'));
+        return view('customer.create', compact('modes', 'customerCategories', 'municipalities', 'barangays', 'paymentTerms', 'customer'))->withFrom($request->session()->get('from'));
     }
 
     /**
@@ -153,9 +150,7 @@ class CustomerController extends Controller
 
         $paymentTerms = PaymentTerms::getValues();
 
-        $subInventories = SubInventory::all();
-
-        return view('customer.edit', compact('customer', 'modes', 'paymentTerms', 'subInventories', 'customerCategories', 'municipalities', 'barangays'));
+        return view('customer.edit', compact('customer', 'modes', 'paymentTerms', 'customerCategories', 'municipalities', 'barangays'));
     }
 
     /**

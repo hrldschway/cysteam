@@ -1,7 +1,18 @@
-@extends('layouts.admin_nobread')
+@extends('layouts.admin')
 
 @section('title', "Receipt's Details")
-{{-- Todo: Create breadcrum. Back to customer SOA? --}}
+
+@section('breadcrumb-items')
+<div class="flex no-printme">
+    <li class="breadcrumb-item">
+        <a href="{{ route('collections.transactions', $payment->customer->id) }}" class="text-primary">Statement of Accounts</a>
+    </li>
+    <li class="breadcrumb-item">
+        <a class="text-muted">Payment Receipt</a>
+    </li>
+</div>
+@endsection
+
 @section('content')
 <!--begin::Card-->
 <div class="card card-custom gutter-b">
