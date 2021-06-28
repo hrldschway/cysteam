@@ -85,14 +85,14 @@ class Expense extends Model
      *
      * @return void
      */
-    public function getDateExpenseAttribute($value)
-    {
-        if (!strpos(request()->route()->getName(), 'edit') !== false) {
-            return date('F j, Y', strtotime($value));
-        }
+    // public function getDateExpenseAttribute($value)
+    // {
+    //     if (!strpos(request()->route()->getName(), 'edit') !== false) {
+    //         return date('F j, Y', strtotime($value));
+    //     }
 
-        return $value;
-    }
+    //     return $value;
+    // }
 
     /**
      * Local scope for filtering expense by date.
