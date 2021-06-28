@@ -40,28 +40,36 @@ class RecurringExpenses extends Command
      */
     public function handle()
     {
-        // $expenses = Expense::where('is_recurring', 1)->get();
         $expenses = Expense::where('is_recurring', 1)
                             ->where('recurring_end_at', NULL)
                             ->orWhere('recurring_end_at', '>=', Carbon::today())
                             ->get();
 
-        // dd($expenses);
-
-        $today = Carbon::today();
-        // dump($today->format('Y-m-d') == Carbon::today()->endOfMonth()->format('Y-m-d'));
-        dump(Carbon::today()->format('Y-m-d') == $today->lastOfMonth()->format('Y-m-d'));
-        foreach ($expenses as $recurring) {
-            // dump($recurring->recurring_date);
-            if ($recurring->recurring_date == RecurringOption::FIRST_DAY() && $today->format('Y-m-d') == $today->firstOfMonth()->format('Y-m-d')) {
-                dump('First day ' . $recurring->id);
-            } elseif ($recurring->recurring_date == RecurringOption::HALF_MONTHLY() && $today->format('Y-m-d') == $today->firstOfMonth()->addDays(14)->format('Y-m-d')) {
-                dump('15th ' . $recurring->id);
-            } elseif ($recurring->recurring_date == RecurringOption::LAST_DAY() && $today->format('Y-m-d') == $today->lastOfMonth()->format('Y-m-d')) {
-                dump('Last day ' . $recurring->id);
+        foreach ($expenses as $expense) {
+            if ($expense->recurring_date == RecurringOption::FIRST_DAY() && Carbon::today()->format('Y-m-d') == Carbon::today()->firstOfMonth()->format('Y-m-d')) {
+                $this->generateRecurringExpense($expense);
+            } 
+            
+            if ($expense->recurring_date == RecurringOption::HALF_MONTHLY() && Carbon::today()->format('Y-m-d') == Carbon::today()->firstOfMonth()->addDays(14)->format('Y-m-d')) {
+                $this->generateRecurringExpense($expense);
+            } 
+            
+            if ($expense->recurring_date == RecurringOption::LAST_DAY() && Carbon::today()->format('Y-m-d') == Carbon::today()->lastOfMonth()->format('Y-m-d')) {
+                $this->generateRecurringExpense($expense);
             }
         }
-        
-        dd($expenses);
+    }
+
+    public function generateRecurringExpense($expense)
+    {
+        $months = Carbon::parse($expense->date_expense)->diffInMonths(Carbon::today());
+                
+        $recurringExpense = new Expense($expense->getOriginal());
+        $recurringExpense->date_expense = Carbon::parse($expense->date_expense)->addMonth($months)->format('Y-m-d');
+        $recurringExpense->is_recurring = 0;
+        $recurringExpense->recurring_date = NULL;
+        $recurringExpense->recurring_end_at = NULL;
+        $recurringExpense->expense_id = $expense->id;
+        $recurringExpense->save();
     }
 }
