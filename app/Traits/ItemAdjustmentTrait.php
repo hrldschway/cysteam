@@ -112,32 +112,11 @@ trait ItemAdjustmentTrait
         
         $unitPrice = $cartItem->price_with_tax - $unitDiscount;
         
-        $itemRefundAmount = round($unitPrice * $returnQuantity, 2);
+        $itemRefundAmount = $unitPrice * $returnQuantity;
 
-        $totalCartQuantity = $this->getTotalCartQuantity($cart);
+        $cartItemSalesDiscount = $this->getCartItemUnitSalesDiscount($cartItem);
 
-        $salesDiscount = $this->getCartSalesDiscount($cart);
-        
-        $unitSalesDiscount = $salesDiscount / $totalCartQuantity;
-
-        $salesRefundAmount = $unitSalesDiscount * $returnQuantity;
-
-        return $itemRefundAmount - $salesRefundAmount;
-    }
-
-    private function getTotalCartQuantity(Cart $cart, $withRefunds = false)
-    {
-        $totalCartQuantity = 0;
-
-        if($withRefunds) {
-            foreach ($cart->cartItems as $cartItem) {
-                $totalCartQuantity += $cartItem->quantity + $cartItem->refunds->sum('quantity');
-            }
-        } else {
-            $totalCartQuantity += $cart->cartItems()->sum('quantity');
-        }
-
-        return (float) $totalCartQuantity;
+        return $itemRefundAmount - $cartItemSalesDiscount;
     }
 
     private function getTotalCartGrossAmount(Cart $cart)
@@ -145,10 +124,7 @@ trait ItemAdjustmentTrait
         $totalCartGrossAmount = 0;
 
         foreach ($cart->cartItems as $cartItem) {
-            $unitDiscount = $this->getCartItemUnitDiscount($cartItem);
-
-            $totalCartGrossAmount += ($cartItem->price_with_tax - $unitDiscount)
-                * $cartItem->quantity;
+            $totalCartGrossAmount += $cartItem->unit_price_with_discount * $cartItem->quantity;
         }
 
         return (float) $totalCartGrossAmount;
@@ -163,6 +139,19 @@ trait ItemAdjustmentTrait
         }
 
         return (float) $unitDiscount;
+    }
+
+    private function getCartItemUnitSalesDiscount(CartItem $cartItem)
+    {
+        $cart = $cartItem->cart;
+
+        if($cart->is_sales_discount_percentage) {
+            $unitSalesDiscount = $cartItem->unit_price_with_discount * ($cart->sales_discount / 100);
+        } else {
+            $unitSalesDiscount = $cart->discount / $cart->quantity;
+        }
+
+        return $unitSalesDiscount;
     }
 
     private function getCartSalesDiscount(Cart $cart)
@@ -218,7 +207,6 @@ trait ItemAdjustmentTrait
             }
 
             $cartVatAmount = getVatAmount($cartGrossAmount - $cartItemsDiscount);
-            $cartGrossAmount = $cartGrossAmount;
             $cartDiscount = $this->getCartSalesDiscount($cart);
             $cartTotalSales = ($cartGrossAmount - $cartItemsDiscount) - $cartDiscount;
 
