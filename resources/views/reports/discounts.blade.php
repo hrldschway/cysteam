@@ -37,6 +37,15 @@
     {{-- Discounts --}}
 </div>
 
+<div class="d-flex justify-content-end">
+    <a class="btn btn-primary font-weight-bolder m-2 float-right" href="
+    {{ route('reports.exportDiscounts', 
+        ['filter' => $filter, 'start' => request()->start, 'end' => request()->end]) }}
+        ">
+        <i class="icon-xl la la-download"></i> Export
+    </a>
+</div>
+
 <div class="card card-custom mb-10">
     <div class="card-header flex-wrap">
         <div class="card-title">
