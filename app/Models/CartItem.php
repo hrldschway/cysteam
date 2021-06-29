@@ -46,18 +46,17 @@ class CartItem extends Model
     {
         return (env('VATABLE') == 1 
             ? $this->price_with_tax : $this->price) 
-            * ($this->quantity + $this->refunds->sum('quantity'));
+            * $this->quantity;
     }
     
     public function getDiscountRateAttribute()
     {
-        $discountRate = 0;
-
-        if($this->discount && $this->gross_amount) {
-            $discountRate = round(($this->discount 
-                / $this->gross_amount) * 100, 2);
+        if($this->is_item_discount_percentage) {
+            $discountRate = $this->item_discount;
+        } else {
+            $discountRate = ($this->item_discount / $this->price_with_tax) * 100;
         }
-
+        
         return $discountRate;
     }
 
