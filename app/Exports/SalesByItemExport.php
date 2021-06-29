@@ -1,0 +1,84 @@
+<?php
+
+namespace App\Exports;
+
+use App\Models\CartItem;
+use Illuminate\Contracts\Support\Responsable;
+use Maatwebsite\Excel\Concerns\Exportable;
+use Maatwebsite\Excel\Concerns\FromQuery;
+use Maatwebsite\Excel\Concerns\WithHeadings;
+use Maatwebsite\Excel\Concerns\WithMapping;
+use Illuminate\Http\Request;
+
+class SalesByItemExport implements FromQuery, Responsable, WithHeadings, WithMapping
+{
+    use Exportable;
+
+    private Request $request;
+
+    public function __construct(Request $request)
+    {
+        $this->request = $request;
+    }
+
+    /**
+     * The name of file to be exported.
+     *
+     * @return string
+     */
+    private $fileName = 'sales-by-item.xlsx';
+
+    /**
+     * Prepare the supplier model for querying.
+     *
+     * @return void
+     */
+    public function query()
+    {
+        return CartItem::select('item_id')
+                        ->selectRaw('sum(quantity) as quantity, sum(cost_of_sales) as cost_of_sales, sum(gross_profit) as gross_profit, sum(discount) as itemDiscount')
+                        ->when($this->request->filter == 'range', function ($query) {
+                            $query->whereDate('created_at', '>=' , $this->request->start)
+                            ->whereDate('created_at', '<=' , $this->request->end);
+                        })->when($this->request == 'today', function ($query) {
+                            $query->whereDate('created_at', now());
+                        })->groupBy('item_id')
+                        ->orderByDesc('quantity');
+    }
+
+    /**
+     * Set the headings of excel file.
+     *
+     * @return array
+     */
+    public function headings(): array
+    {
+        return [
+            'Item',
+            'Quantity',
+            'Item Price',
+            'Total Sales',
+            'Cost of Sales',
+            'Discount',
+            'Gross Profit',
+        ];
+    }
+
+    /**
+     * @var \App\Models\CartItem $item
+     *
+     * @return array
+     */
+    public function map($item): array
+    {
+        return [
+            $item->item->name,
+            $item->quantity,
+            $item->item->vatable_price,
+            $item->item->vatable_price * $item->quantity,
+            $item->cost_of_sales,
+            $item->itemDiscount,
+            $item->gross_profit
+        ];
+    }
+}
