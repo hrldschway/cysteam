@@ -1,0 +1,100 @@
+<?php
+
+namespace App\Exports;
+
+use App\Models\CartItem;
+use App\Models\Supplier;
+use Illuminate\Contracts\Support\Responsable;
+use Maatwebsite\Excel\Concerns\Exportable;
+use Maatwebsite\Excel\Concerns\FromQuery;
+use Maatwebsite\Excel\Concerns\WithHeadings;
+use Maatwebsite\Excel\Concerns\WithMapping;
+use Illuminate\Http\Request;
+
+class SalesByPrincipalExport implements FromQuery, Responsable, WithHeadings, WithMapping
+{
+    use Exportable;
+
+    private Request $request;
+
+    public function __construct(Request $request)
+    {
+        $this->request = $request;
+    }
+
+    /**
+     * The name of file to be exported.
+     *
+     * @return string
+     */
+    private $fileName = 'sales-by-principal.xlsx';
+
+    /**
+     * Prepare the supplier model for querying.
+     *
+     * @return void
+     */
+    public function query()
+    {
+        return Supplier::query();
+    }
+
+    /**
+     * Set the headings of excel file.
+     *
+     * @return array
+     */
+    public function headings(): array
+    {
+        return [
+            'Principal',
+            'Total Sales',
+            'Cost of Sales',
+            'Discount',
+            'Gross Profit',
+            'Vatable Sales',
+            'Vat Amount'
+        ];
+    }
+
+    /**
+     * @var \App\Models\Supplier $supplier
+     *
+     * @return array
+     */
+    public function map($supplier): array
+    {
+        $itemIds = $supplier->supplierItems->pluck('item_id');
+            
+        if ($this->request->filter == "range") {
+            $cartItems = CartItem::whereIn('item_id', $itemIds)->whereDate('created_at', '>=' , $this->request->start)
+                ->whereDate('created_at', '<=' , $this->request->end)->get();
+        }else{
+            $cartItems = CartItem::whereIn('item_id', $itemIds)->whereDate('created_at', now())->get();
+        }
+
+        $totalSales = 0;
+        foreach ($cartItems as $cartItem) {
+            $itemPrice = $cartItem->item->price;
+            $quantity = $cartItem->quantity;
+
+            $totalSales += (round($itemPrice * 1.12, 2)) * $quantity;
+        }
+
+        $totalCostOfSales = $cartItems->sum('cost_of_sales');
+        $totalDiscount = $cartItems->sum('discount');
+        $totalGrossProfit = $cartItems->sum('gross_profit');
+        $totalVatableSales = round(($totalSales - $totalDiscount) / 1.12, 2);
+        $totalVatAmount = ($totalSales - $totalVatableSales) - $totalDiscount;
+
+        return [
+            $supplier->name,
+            $totalSales,
+            $totalCostOfSales,
+            $totalDiscount,
+            $totalGrossProfit,
+            $totalVatableSales,
+            $totalVatAmount
+        ];
+    }
+}
