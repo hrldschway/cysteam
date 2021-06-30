@@ -133,6 +133,37 @@
                                 </td>
                             </tr>
 
+                            <tr>
+                                <td style="width: 25%;">
+                                    <span class="text-muted">Is Recurring</span>
+                                </td>
+                                <td>
+                                    @if ($expense->is_recurring == 1)
+                                        Yes
+                                    @else
+                                        No
+                                    @endif
+                                </td>
+                            </tr>
+
+                            <tr>
+                                <td style="width: 25%;">
+                                    <span class="text-muted">Recurring Date</span>
+                                </td>
+                                <td>
+                                    {{ $expense->recurring_date }} 
+                                </td>
+                            </tr>
+
+                            <tr>
+                                <td style="width: 25%;">
+                                    <span class="text-muted">Recurring End Date</span>
+                                </td>
+                                <td>
+                                    {{ $expense->recurring_end_at }} 
+                                </td>
+                            </tr>
+
                             @if ($expense->trucking_id)
                                 <tr>
                                     <td style="width: 25%;">
