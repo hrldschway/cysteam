@@ -43,15 +43,6 @@ class TaxesExport implements FromQuery, Responsable, WithHeadings, WithMapping
                     })->when($this->request->filter == 'today', function ($query) {
                         $query->whereDate('created_at', now());
                     })->orderByDesc('id');
-        
-        // Cart::whereHas('cartItems', function ($query) {
-        //     $query->where('discount', '>', 0);
-        //     })->when($this->request->filter == 'range', function ($query) {
-        //         $query->whereDate('created_at', '>=' , $this->request->start)
-        //                 ->whereDate('created_at', '<=' , $this->request->end);
-        //     })->when($this->request->filter == 'today', function ($query) {
-        //         $query->whereDate('created_at', now());
-        //     });
     }
 
     /**
