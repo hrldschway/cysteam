@@ -224,7 +224,6 @@
                                 <th class="text-center">Quantity</th>
                                 <th>UOM</th>
                                 <th class="text-center">Price</th>
-                                <th class="text-center">Gross Profit</th>
                                 <th></th>
                             </tr>
                         </thead>
@@ -298,20 +297,6 @@
                                         @if($cartItem->quantity_by_piece)
                                             <span class="line-height-sm d-block pt-3 pb-3">
                                                 @money($cartItem->price_with_tax ?? 0 , 'PHP')
-                                            </span>
-                                        @endif
-                                    </td>
-                                    <td class="text-center">
-                                        @foreach($cartItem->sizes as $size)
-                                            <span class="line-height-sm d-block pt-3 pb-3">
-                                                @money($cartItem->unit_gross_profit * $size->total_quantity 
-                                                    ?? 0, 'PHP')
-                                            </span>
-                                        @endforeach
-                                        @if($cartItem->quantity_by_piece)
-                                            <span class="line-height-sm d-block pt-3 pb-3">
-                                                @money($cartItem->unit_gross_profit * $cartItem->quantity_by_piece 
-                                                    ?? 0, 'PHP')
                                             </span>
                                         @endif
                                     </td>
