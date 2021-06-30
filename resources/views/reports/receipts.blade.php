@@ -7,9 +7,9 @@
 <div class="subheader py-2 py-lg-6  subheader-solid " id="kt_subheader">
     <div class=" container-fluid  d-flex align-items-center justify-content-between flex-wrap flex-sm-nowrap">
           <div class="input-group col-4">
-                <a href="{{ route('reports.receipts', ['receipt_type' => 'all', 'filter' => $filter, 'start' => request()->start, 'end' => request()->end]) }}" class="btn btn-light-primary font-weight-bold mr-2 form-control menu-all-si-dr">All</a>
-                <a href="{{ route('reports.receipts', ['receipt_type' => 'si', 'filter' => $filter, 'start' => request()->start, 'end' => request()->end]) }}" class="btn btn-light-primary font-weight-bold mr-2 form-control menu-all-si-dr">SI Number</a>
-                <a href="{{ route('reports.receipts', ['receipt_type' => 'dr', 'filter' => $filter, 'start' => request()->start, 'end' => request()->end]) }}" class="btn btn-light-primary font-weight-bold mr-2 form-control menu-all-si-dr">DR Number</a>
+                <a href="{{ route('reports.receipts', ['receipt_type' => 'all', 'filter' => $filter, 'start' => request()->start, 'end' => request()->end]) }}" class="btn btn-light-primary font-weight-bold mr-2 form-control menu-all-si-dr text-nowrap">All</a>
+                <a href="{{ route('reports.receipts', ['receipt_type' => 'si', 'filter' => $filter, 'start' => request()->start, 'end' => request()->end]) }}" class="btn btn-light-primary font-weight-bold mr-2 form-control menu-all-si-dr text-nowrap">SI Number</a>
+                <a href="{{ route('reports.receipts', ['receipt_type' => 'dr', 'filter' => $filter, 'start' => request()->start, 'end' => request()->end]) }}" class="btn btn-light-primary font-weight-bold mr-2 form-control menu-all-si-dr text-nowrap">DR Number</a>
             </div>
 
         <x-date-filter :filter="$filter"/>
