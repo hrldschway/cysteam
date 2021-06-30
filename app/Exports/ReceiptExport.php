@@ -40,8 +40,11 @@ class ReceiptExport implements FromQuery, Responsable, WithHeadings, WithMapping
                 $query->whereNotNull('si_number');
             })->when($this->request->receipt_type == 'dr', function($query) {
                 $query->whereNotNull('dr_number');
-            })->when($this->request->start && $this->request->end, function($query) {
-                $query->whereBetween('created_at', [$this->request->start, $this->request->end]);
+            })->when($this->request->filter == 'range', function ($query) {
+                $query->whereDate('created_at', '>=' , $this->request->start)
+                ->whereDate('created_at', '<=' , $this->request->end);
+            })->when($this->request->filter == 'today', function ($query) {
+                $query->whereDate('created_at', now());
             })->orderByDesc('created_at');
     }
 
@@ -75,7 +78,7 @@ class ReceiptExport implements FromQuery, Responsable, WithHeadings, WithMapping
         $total_discount = $cart->total_item_discount + $cart->discount;
 
         return [
-            $this->request->receipt_type == 'si' ? $cart->si_number : $cart->dr_number,
+            $cart->si_number ? $cart->si_number : $cart->dr_number,
             $cart->customer->company,
             $cart->customer->extension_name ? $cart->customer->extension_name : ' ',
             $total_discount,
