@@ -2,25 +2,19 @@
 
 namespace App\Listeners\CartItems;
 
+use App\Enums\CartItemState;
+use App\Enums\GeneralInventoryType;
+use App\Events\CartItems\ItemAdjustment;
 use App\Models\BadOrder;
 use App\Models\CreditMemo;
 use App\Models\Refund;
-use App\Enums\CartItemState;
-use App\Events\CartItems\ItemAdjustment;
+use App\Traits\GeneralInventorable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Queue\InteractsWithQueue;
 
 class ApplyItemAdjustment
 {
-    /**
-     * Create the event listener.
-     *
-     * @return void
-     */
-    public function __construct()
-    {
-        //
-    }
+    use GeneralInventorable;
 
     /**
      * Handle the event.
@@ -38,6 +32,8 @@ class ApplyItemAdjustment
                     $refund->amount = $event->amount;
                     $refund->remarks = $event->notes;
                     $refund->save();
+
+                    $this->generateGeneralInventory($refund, GeneralInventoryType::DEBIT);
                 break;
 
             case CartItemState::BAD_ORDER:

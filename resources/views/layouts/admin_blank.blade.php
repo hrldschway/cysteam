@@ -52,8 +52,9 @@
     <link rel="shortcut icon" href="{{ asset('metronic/media/logos/favicon.ico') }}" />
 
     <script src="{{ asset('js/jquery-3.5.1.min.js') }}"></script>
+    <script src="{{ asset('js/input_mask/jquery.inputmask.min.js') }}"></script>
+    <script src="{{ asset('js/input_mask/inputmask.binding.js') }}"></script>
     <script src="{{ asset('js/app.js') }}"></script>
-
     <script src="{{ asset('js/alpine.min.js') }}" defer></script>
 
     @livewireStyles

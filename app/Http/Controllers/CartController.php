@@ -14,6 +14,7 @@ use App\Models\Item;
 use App\Models\User;
 use App\Models\Size;
 use App\Http\Requests\CartRequest;
+use App\Http\Requests\ItemAdjustmentRequest;
 use App\Traits\ItemAdjustmentTrait;
 use App\Traits\ComputeSaleTrait;
 use App\Traits\GeneralInventorable;
@@ -369,27 +370,9 @@ class CartController extends Controller
         return view('cart.adjustment', compact('cart', 'cartItem'));
     }
 
-    public function adjustmentCartItem(Request $request, Cart $cart, CartItem $cartItem)
+    public function adjustmentCartItem(ItemAdjustmentRequest $request, Cart $cart, CartItem $cartItem)
     {
-		if ($request->sizes) {
-			foreach ($request->sizes as $i => $size) {
-				$quantity = $request->adjust_size_quantity[$i];
-				$this->adjustCartItem($request, $cartItem, $quantity ?? 0, $size);
-			}
-		}
-
-		$this->adjustCartItem($request, $cartItem, $request->adjust_pcs_quantity ?? 0);
-
-		if($request->notes) {
-            $cartItem->comments()->create([
-                'comment' => $request->notes,
-                'user_id' => $request->user()->id,
-            ]);
-        }
-
-        $cart->refresh();
-
-        $this->recalculateSales($cart);
+        $this->createCartItemAdjustment($request, $cart, $cartItem);
 
         return redirect()->route('cart.details', $cart->id)->withStatus('The items was adjusted successfully!');
     }
