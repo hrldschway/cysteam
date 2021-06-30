@@ -37,11 +37,11 @@ class SalesBySalespersonExport implements FromQuery, Responsable, WithHeadings, 
     {
         return User::whereHas('sales', function ($query) {
                 $query->when($this->request->filter == 'range', function ($query) {
-                            $query->whereDate('created_at', '>=' , $this->request->start)
-                            ->whereDate('created_at', '<=' , $this->request->end);
-                        })->when($this->request->filter == 'today', function ($query) {
-                            $query->whereDate('created_at', now());
-                        })->orderByDesc('total_sales');
+                        $query->whereDate('created_at', '>=' , $this->request->start)
+                                ->whereDate('created_at', '<=' , $this->request->end);
+                    })->when($this->request->filter == 'today', function ($query) {
+                        $query->whereDate('created_at', now());
+                    })->orderByDesc('total_sales');
             });
     }
 
