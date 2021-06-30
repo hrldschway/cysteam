@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Enums\ExpenseCategory;
+use App\Enums\RecurringOption;
 use App\Enums\TypeOfExpense;
 use App\Http\Requests\ExpenseRequest;
 use App\Models\Expense;
@@ -36,8 +37,9 @@ class ExpenseController extends Controller
 
         $expenseCategories = ExpenseCategory::getValues();
         $expenseTypes = TypeOfExpense::getValues();
+        $recurringOptions = RecurringOption::getValues();
 
-        return view('expense.create', compact('users', 'expenseCategories', 'expenseTypes'));
+        return view('expense.create', compact('users', 'expenseCategories', 'expenseTypes', 'recurringOptions'));
     }
 
     /**
@@ -51,6 +53,10 @@ class ExpenseController extends Controller
         $expense = new Expense($request->validated());
 
         $expense->date_expense = Carbon::createFromFormat('m/d/Y', $request->date_expense);
+        
+        if ($request->recurring_end_at) {
+            $expense->recurring_end_at = Carbon::createFromFormat('m/d/Y', $request->recurring_end_at);
+        }
 
         if ($request->is_taxable == 1) {
             $expense->tax_amount = $request->amount * env('TAX');
@@ -96,8 +102,10 @@ class ExpenseController extends Controller
         $expenseCategories = ExpenseCategory::getValues();
 
         $expenseTypes = TypeOfExpense::getValues();
+        
+        $recurringOptions = RecurringOption::getValues();
 
-        return view('expense.edit', compact('expense', 'users', 'expenseCategories', 'expenseTypes'));
+        return view('expense.edit', compact('expense', 'users', 'expenseCategories', 'expenseTypes', 'recurringOptions'));
     }
 
     /**
@@ -112,6 +120,10 @@ class ExpenseController extends Controller
         $expense->fill($request->validated());
         
         $expense->date_expense = Carbon::createFromFormat('m/d/Y', $request->date_expense);
+        
+        if ($request->recurring_end_at) {
+            $expense->recurring_end_at = Carbon::createFromFormat('m/d/Y', $request->recurring_end_at);
+        }
 
         if ($request->is_taxable == 1) {
             $expense->tax_amount = $request->amount * env('TAX');
