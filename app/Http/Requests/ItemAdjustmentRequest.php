@@ -11,7 +11,6 @@ class ItemAdjustmentRequest extends FormRequest
 {
     public function rules()
     {
-        dd($this->cartItem);
         return [
             'state' => ['nullable', new EnumValue(CartItemState::class)],
             "is_returned" => ['nullable'],
