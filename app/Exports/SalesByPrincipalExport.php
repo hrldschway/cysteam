@@ -69,8 +69,10 @@ class SalesByPrincipalExport implements FromQuery, Responsable, WithHeadings, Wi
         if ($this->request->filter == "range") {
             $cartItems = CartItem::whereIn('item_id', $itemIds)->whereDate('created_at', '>=' , $this->request->start)
                 ->whereDate('created_at', '<=' , $this->request->end)->get();
-        }else{
+        } elseif ($this->request->filter == "today") {
             $cartItems = CartItem::whereIn('item_id', $itemIds)->whereDate('created_at', now())->get();
+        } else {
+            $cartItems = CartItem::whereIn('item_id', $itemIds)->get();
         }
 
         $totalSales = 0;
