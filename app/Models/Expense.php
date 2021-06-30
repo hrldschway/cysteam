@@ -30,6 +30,10 @@ class Expense extends Model
         'withholding_tax',
         'tax_amount',
         'tin_number',
+        'is_recurring',
+        'recurring_date',
+        'recurring_end_at',
+        'expense_id',
     ];
 
     /**
