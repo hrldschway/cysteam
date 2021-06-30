@@ -198,7 +198,7 @@ class Form extends Component
         $this->validate();
         
         $purchaseRequestItem = PurchaseRequestItem::whereId($this->purchaseRequestItemId)->first();
-        
+
         if(!$purchaseRequestItem) {
             $purchaseRequestItem = new PurchaseRequestItem();
         }
@@ -250,7 +250,7 @@ class Form extends Component
             $this->totalQuantity = $purchaseRequestItem->quantity;
             $this->selectedSupplierItemId = $purchaseRequestItem->supplier_item_id;
 
-            $supplierItem = SupplierItem::where('supplier_id', $this->selectedSupplier)->first();
+            $supplierItem = SupplierItem::where('supplier_id', $this->selectedSupplier)->where('item_id', $purchaseRequestItem->item_id)->first();
             
             $this->supplierItemPrice = object_get($supplierItem, 'price', 0);
             $this->sizes = $supplierItem->item->sizes()->orderBy('name')->get();
