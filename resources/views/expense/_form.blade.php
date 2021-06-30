@@ -207,3 +207,65 @@
     </div>
 </div>
 {{-- Date Expense --}}
+
+{{-- Is Recurring --}}
+<div class="form-group row return-to-inventory-wrapper">
+    <label class="col-md-4 col-form-label text-md-right">Is Recurring:</label>
+
+    <div class="col-md-6 checkbox-inline">
+        <label class="checkbox">
+            <input type="hidden" name="is_recurring" value="0">
+            <input class="form-check-input" type="checkbox" name="is_recurring" value="1" @if(old('is_recurring', $expense->is_recurring ?? 0)) checked @endif>
+            <span></span>
+        </label>
+        @error('is_recurring')
+            <span class="invalid-feedback ml-4" role="alert">
+                <strong>{{ $message }}</strong>
+            </span>
+        @enderror
+    </div>
+</div>
+{{-- Is Recurring --}}
+
+{{-- Recurring Date --}}
+<div class="form-group row">
+    <label for="recurring_date" class="col-md-4 col-form-label text-md-right">Recurring Date:</label>
+
+    <div class="col-md-6">
+        <select name="recurring_date" class="form-control clearable-searchable-select @error('document_type') is-invalid @enderror" data-placeholder="Select an recurring date.">
+            <option value=""></option>
+            @foreach ($recurringOptions as $recurringOption)
+                <option value="{{ $recurringOption }}" {{ (isset($expense) && $expense->recurring_date == $recurringOption ? 'selected' : null) }}>{{ ucwords($recurringOption) }}</option>
+            @endforeach
+        </select>
+
+        @error('recurring_date')
+            <span class="invalid-feedback d-block" role="alert">
+                <strong>{{ $message }}</strong>
+            </span>
+        @enderror
+    </div>
+</div>
+{{-- Recurring Date --}}
+
+{{-- Recurring End Date --}}
+<div class="form-group row">
+    <label class="col-md-4 col-form-label text-md-right">Recurring End Date:</label>
+    <div class="col-md-6">
+        <div class="input-group date">
+            <input type="text" class="form-control datepicker" name="recurring_end_at" value="{{ old('recurring_end_at', isset($expense) && $expense->recurring_end_at ? date('m/d/Y', strtotime($expense->recurring_end_at)) : '') }}" readonly placeholder="Select date"/>
+            <div class="input-group-append">
+                <span class="input-group-text">
+                    <i class="la la-calendar-check-o"></i>
+                </span>
+            </div>
+            
+            @error('recurring_end_at')
+                <span class="invalid-feedback" role="alert">
+                    <strong>{{ $message }}</strong>
+                </span>
+            @enderror
+        </div>
+    </div>
+</div>
+{{-- Recurring End Date --}}
