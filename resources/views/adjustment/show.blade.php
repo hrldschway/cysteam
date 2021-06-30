@@ -48,7 +48,7 @@
                                                 </span>
                                             </td>
                                             <td>
-                                                <a href="{{ route('customers.show', $adjustment->partner_id) }}">
+                                                <a href="{{ route('customers.show', $adjustment->partner->id) }}">
                                                     @if ($adjustment->partner_type == 'App\Models\Customer')
                                                         {{ $adjustment->partner->company }} 
                                                         @if (!empty($adjustment->partner->personnel_name))
