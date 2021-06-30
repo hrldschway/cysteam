@@ -40,7 +40,7 @@ class SalesByItemExport implements FromQuery, Responsable, WithHeadings, WithMap
                         ->when($this->request->filter == 'range', function ($query) {
                             $query->whereDate('created_at', '>=' , $this->request->start)
                             ->whereDate('created_at', '<=' , $this->request->end);
-                        })->when($this->request == 'today', function ($query) {
+                        })->when($this->request->filter == 'today', function ($query) {
                             $query->whereDate('created_at', now());
                         })->groupBy('item_id')
                         ->orderByDesc('quantity');
