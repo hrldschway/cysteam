@@ -2,8 +2,6 @@
 
 namespace App\Traits;
 
-use App\Enums\CartItemState;
-use App\Enums\GeneralInventoryType;
 use App\Events\CartItems\ItemAdjustment;
 use App\Http\Requests\ItemAdjustmentRequest;
 use App\Models\Cart;
@@ -12,10 +10,7 @@ use App\Models\CartItemInventory;
 use App\Models\CartItemSize;
 use App\Models\Size;
 use App\Models\Inventory;
-use App\Traits\GeneralInventorable;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Validator;
-use Illuminate\Validation\Rule;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use phpDocumentor\Reflection\Types\Float_;
@@ -23,8 +18,6 @@ use Throwable;
 
 trait ItemAdjustmentTrait
 {
-    use GeneralInventorable;
-
     public function adjustCartItem(Request $request, CartItem $cartItem, Float $totalReturnItemQuantity = 0, Int $sizeId = null)
     {
         if ($totalReturnItemQuantity == 0) {
@@ -47,7 +40,6 @@ trait ItemAdjustmentTrait
                 } else {
                     $cartItem->inventories()->detach($inventory->id);
                 }
-                $this->generateGeneralInventory($inventory, GeneralInventoryType::DEBIT, $totalReturnItemQuantity);
                 $this->returnStocksToInventory($inventory, $totalReturnItemQuantity);
                 $totalReturnItemQuantity = 0;
             }
@@ -55,7 +47,6 @@ trait ItemAdjustmentTrait
             if ($totalReturnItemQuantity > $inventoryQuantity) {
                 $totalReturnItemQuantity -= $inventoryQuantity;
                 $cartItem->inventories()->detach($inventory->id);
-                $this->generateGeneralInventory($inventory, GeneralInventoryType::DEBIT, $totalReturnItemQuantity);
                 $this->returnStocksToInventory($inventory, $inventoryQuantity);
             }
             
