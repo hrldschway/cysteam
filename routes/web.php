@@ -825,6 +825,12 @@ Route::group(['middleware' => ['auth']], function () {
         Route::post('reports/receivables/{cart}/collect', [ReportController::class, 'collectReceivableStore'])->middleware('can:viewReports,' . Cart::class)->name('collectReceivableStore');
         Route::get('reports/receipts/export', [ReportController::class, 'export'])->middleware('can:export,' . Cart::class)->name('export');
         Route::get('reports/expenses/export', [ReportController::class, 'exportExpenses'])->middleware('can:export,' . Cart::class)->name('exportExpenses');
+        Route::get('reports/sales-by-item/export', [ReportController::class, 'exportSalesByItem'])->middleware('can:export,' . Cart::class)->name('exportSalesByItem');
+        Route::get('reports/sales-by-principal/export', [ReportController::class, 'exportSalesByPrincipal'])->middleware('can:export,' . Cart::class)->name('exportSalesByPrincipal');
+        Route::get('reports/sales-by-customer-category/export', [ReportController::class, 'exportSalesByCustomerCategory'])->middleware('can:export,' . Cart::class)->name('exportSalesByCustomerCategory');
+        Route::get('reports/discounts/export', [ReportController::class, 'exportDiscounts'])->middleware('can:export,' . Cart::class)->name('exportDiscounts');
+        Route::get('reports/taxes/export', [ReportController::class, 'exportTaxes'])->middleware('can:export,' . Cart::class)->name('exportTaxes');
+        Route::get('reports/salesperson/export', [ReportController::class, 'exportSalesBySalesperson'])->middleware('can:export,' . Cart::class)->name('exportSalesBySalesperson');
     });
 
     /**
