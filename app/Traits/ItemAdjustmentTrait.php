@@ -12,9 +12,6 @@ use App\Models\Size;
 use App\Models\Inventory;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Log;
-use phpDocumentor\Reflection\Types\Float_;
-use Throwable;
 
 trait ItemAdjustmentTrait
 {
@@ -219,7 +216,6 @@ trait ItemAdjustmentTrait
             DB::commit();
         } catch (\Throwable $th) {
             DB::rollback();
-            Log::info($th);
         }
     }
 
