@@ -271,7 +271,7 @@
                                         </div>
                                     @endif
                                     @if($transactionType == App\Enums\CartPaymentType::CASH || $transactionType == App\Enums\CartPaymentType::CHEQUE)
-                                        @if ($booking->customer->wallet->balance > 0)
+                                        {{-- @if ($booking->customer->wallet->balance > 0)
                                             <div class="form-group row">
                                                 <div class="col-4"></div>
                                                 <div class="col-7 flex align-items-center">
@@ -284,7 +284,7 @@
                                                     </div>
                                                 </div>
                                             </div>
-                                        @endif
+                                        @endif --}}
                                         <div class="form-group row">
                                             <label class="font-weight-bolder col-4 mt-2 text-right">Cash Amount:</label>
                                             <div class="col-7">

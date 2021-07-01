@@ -1,6 +1,6 @@
 <div>
     {{-- Use Wallet --}}
-    <div class="form-group row">
+    {{-- <div class="form-group row">
         <div class="col-4"></div>
         <div class="col-7 flex align-items-center">
             <input class="h-7 w-7" type="checkbox" wire:model="selectedWallet">
@@ -9,7 +9,7 @@
                 @money($collection->customer->wallet->balance - $this->useWalletAmount ?? 0, 'PHP')
             </div>
         </div>
-    </div>
+    </div> --}}
     {{-- Use Wallet --}}
 
     {{-- Amount --}}
