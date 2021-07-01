@@ -4,9 +4,6 @@
 
 @section('breadcrumb-items')
     <li class="breadcrumb-item">
-        <a href="{{ route('adjustments.index') }}" class="text-primary">Adjustments</a>
-    </li>
-    <li class="breadcrumb-item">
         <a href="{{ route('customers.show', $customer->id) }}" class="text-primary">Customer</a>
     </li>
     <li class="breadcrumb-item">

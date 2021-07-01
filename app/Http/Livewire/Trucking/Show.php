@@ -197,13 +197,13 @@ class Show extends Component
 
         $carts = $trucking->carts()->paginate(15, ['*'], 'trucking_carts_page');
 
-        $grossAmount = $carts->sum('gross_amount');
-        $totalSales = $carts->sum('total_sales');
-        $costOfSales = $carts->sum('cost_of_sales');
+        $grossAmount = $trucking->carts->sum('gross_amount');
+        $totalSales = $trucking->carts->sum('total_sales');
+        $costOfSales = $trucking->carts->sum('cost_of_sales');
         $grossProfit = $totalSales - $costOfSales; //$cart->sum('gross_profit');
-        $vatableSales = $carts->sum('vatable_sales');
-        $discount = $carts->sum('discount') + $carts->sum('total_item_discount');
-        $vatAmount = $carts->sum('vat_amount');
+        $vatableSales = $trucking->carts->sum('vatable_sales');
+        $discount = $trucking->carts->sum('discount') + $trucking->carts->sum('total_item_discount');
+        $vatAmount = $trucking->carts->sum('vat_amount');
 
         $batchDeliveries = $trucking->batchDeliveries()->paginate(15, ['*'], 'batch_deliveries_page');
 

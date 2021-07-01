@@ -55,7 +55,6 @@ use App\Http\Controllers\TruckingController;
 use App\Http\Controllers\WaybillController;
 use App\Http\Controllers\WarehouseController;
 use App\Http\Controllers\UserController;
-use App\Http\Controllers\SubInventoryController;
 use App\Http\Controllers\DebtController;
 use App\Http\Controllers\PaymentController;
 use App\Http\Controllers\ExpiredInventoryController;
@@ -698,12 +697,14 @@ Route::group(['middleware' => ['auth']], function () {
         Route::get('cart/{cart}/checkout', [CartController::class, 'checkout'])->name('checkout');
         Route::post('cart/{cart}/charge', [CartController::class, 'charge'])->name('charge');
         Route::get('cart/{cart}/details', [CartController::class, 'details'])->name('details');
-        Route::get('cart/{cart}/cartItem/{cartItem}/adjustment', [CartController::class, 'adjustment'])->name('adjustment');
-        Route::get('cart/{cart}/salesInvoiceNumber/add', [CartController::class, 'addSalesInvoice'])->name('addSalesInvoice');
+        Route::get('cart/{cart}/cartItem/{cartItem}/adjustment', 
+            [CartController::class, 'adjustment'])->name('adjustment');
+        Route::get('cart/{cart}/salesInvoiceNumber/add', [CartController::class, 'addSalesInvoice'])
+            ->name('addSalesInvoice');
         Route::get('cart/{cart}/driver/add', [CartController::class, 'addDriver'])->name('addDriver');
         Route::get('cart/{cart}/collection-transactions/{collectionTransaction}/set-due-date', [CartController::class, 'setDueDate'])->name('setDueDate');
         Route::put('cart/{cart}/collection-transactions/{collectionTransaction}/set-due-date', [CartController::class, 'storeDueDate'])->name('storeDueDate');
-        Route::post('cart/{cart}/cartItem/{cartItem}/adjustment', [CartController::class, 'adjustItem'])->name('adjustment');
+        Route::post('cart/{cart}/cartItem/{cartItem}/adjustment', [CartController::class, 'adjustmentCartItem'])->name('adjustmentCartItem');
         Route::get('cart/{cart}/deliveryReceiptNumber/add', [CartController::class, 'addDeliveryReceiptNumber'])->name('addDeliveryReceiptNumber');
         Route::get('cart/{cart}/salesman/attach', [CartController::class, 'attachSalesman'])->name('attachSalesman');
         Route::get('cart/{cart}/receipt-date/set', [CartController::class, 'setReceiptDate'])->name('setReceiptDate');
@@ -822,6 +823,14 @@ Route::group(['middleware' => ['auth']], function () {
         Route::get('reports/sales-by-salesperson/{user}', [ReportController::class, 'salesBySalespersonDetails'])->name('salesBySalespersonDetails');
         Route::get('reports/sales-by-item/{item}/salesByItemDetails', [ReportController::class, 'salesByItemDetails'])->middleware('can:viewReports,' . Cart::class)->name('salesByItemDetails');
         Route::post('reports/receivables/{cart}/collect', [ReportController::class, 'collectReceivableStore'])->middleware('can:viewReports,' . Cart::class)->name('collectReceivableStore');
+        Route::get('reports/receipts/export', [ReportController::class, 'export'])->middleware('can:export,' . Cart::class)->name('export');
+        Route::get('reports/expenses/export', [ReportController::class, 'exportExpenses'])->middleware('can:export,' . Cart::class)->name('exportExpenses');
+        Route::get('reports/sales-by-item/export', [ReportController::class, 'exportSalesByItem'])->middleware('can:export,' . Cart::class)->name('exportSalesByItem');
+        Route::get('reports/sales-by-principal/export', [ReportController::class, 'exportSalesByPrincipal'])->middleware('can:export,' . Cart::class)->name('exportSalesByPrincipal');
+        Route::get('reports/sales-by-customer-category/export', [ReportController::class, 'exportSalesByCustomerCategory'])->middleware('can:export,' . Cart::class)->name('exportSalesByCustomerCategory');
+        Route::get('reports/discounts/export', [ReportController::class, 'exportDiscounts'])->middleware('can:export,' . Cart::class)->name('exportDiscounts');
+        Route::get('reports/taxes/export', [ReportController::class, 'exportTaxes'])->middleware('can:export,' . Cart::class)->name('exportTaxes');
+        Route::get('reports/salesperson/export', [ReportController::class, 'exportSalesBySalesperson'])->middleware('can:export,' . Cart::class)->name('exportSalesBySalesperson');
     });
 
     /**
@@ -840,20 +849,6 @@ Route::group(['middleware' => ['auth']], function () {
         Route::put('warehouses/{warehouse}', [WarehouseController::class, 'update'])->middleware('can:update,warehouse')->name('update');
 
         Route::delete('warehouses/{warehouse}', [WarehouseController::class, 'destroy'])->middleware('can:forceDelete,warehouse')->name('destroy');
-    });
-
-    Route::name('subInventories.')->group(function () {
-        Route::get('subInventories', [SubInventoryController::class, 'index'])->name('index');
-        Route::get('subInventories/create', [SubInventoryController::class, 'create'])->name('create');
-        Route::get('subInventories/edit/{subInventory}', [SubInventoryController::class, 'edit'])->name('edit');
-        Route::get('subInventories/{subInventory}', [SubInventoryController::class, 'show'])->name('show');
-        Route::get('subInventories/{subInventory}/cart/{cart}', [SubInventoryController::class, 'cart'])->name('cart');
-
-        Route::post('subInventories', [SubInventoryController::class, 'store'])->name('store');
-
-        Route::put('subInventories/{subInventory}', [SubInventoryController::class, 'update'])->name('update');
-
-        Route::delete('subInventories/{subInventory}', [SubInventoryController::class, 'destroy'])->name('destroy');
     });
 
     Route::name('debts.')->group(function () {

@@ -4,6 +4,14 @@ namespace App\Http\Controllers;
 
 use App\Enums\CartState;
 use App\Enums\CartPaymentType;
+use App\Exports\DiscountsExport;
+use App\Exports\ExpensesExport;
+use App\Exports\ReceiptExport;
+use App\Exports\SalesByCustomerCategoryExport;
+use App\Exports\SalesByItemExport;
+use App\Exports\SalesByPrincipalExport;
+use App\Exports\SalesBySalespersonExport;
+use App\Exports\TaxesExport;
 use App\Models\BadOrder;
 use App\Models\Cart;
 use App\Models\CartItem;
@@ -603,7 +611,7 @@ class ReportController extends Controller
             $supplier['vatable_sales'] = $totalVatableSales;
             $supplier['vat_amount'] = $totalVatAmount;
         }
-
+        
         $cartItems = CartItem::whereHas('item', function ($query) {
             $query->whereHas('supplierItems');
         })->filterByDate($filter)->get();
@@ -658,5 +666,50 @@ class ReportController extends Controller
         $carts->appends(['searchQuery' => $request->searchQuery]);
 
         return view('reports.details.trucking_sales_details', compact('carts', 'trucking'));
+    }
+
+     /** 
+     * Export to excel file the list of customers from the database.
+     *
+     * @return void
+     */
+    public function export(Request $request)
+    {
+        return new ReceiptExport($request);
+    }
+
+    public function exportExpenses(Request $request)
+    {
+        return new ExpensesExport($request);
+    }
+
+    public function exportSalesByItem(Request $request)
+    {
+        return new SalesByItemExport($request);
+    }
+
+    public function exportSalesByPrincipal(Request $request)
+    {
+        return new SalesByPrincipalExport($request);
+    }
+
+    public function exportSalesByCustomerCategory(Request $request)
+    {
+        return new SalesByCustomerCategoryExport($request);
+    }
+
+    public function exportDiscounts(Request $request)
+    {
+        return new DiscountsExport($request);
+    }
+
+    public function exportTaxes(Request $request)
+    {
+        return new TaxesExport($request);
+    }
+
+    public function exportSalesBySalesperson(Request $request)
+    {
+        return new SalesBySalespersonExport($request);
     }
 }

@@ -54,6 +54,15 @@
 
                             <tr>
                                 <td style="width: 25%;">
+                                    <span class="text-muted">Type of Expense</span>
+                                </td>
+                                <td>
+                                    {{ $expense->type_of_expense }} 
+                                </td>
+                            </tr>
+
+                            <tr>
+                                <td style="width: 25%;">
                                     <span class="text-muted">Expense Category</span>
                                 </td>
                                 <td>
@@ -90,10 +99,70 @@
 
                             <tr>
                                 <td style="width: 25%;">
+                                    <span class="text-muted">Tax Amount</span>
+                                </td>
+                                <td>
+                                    {{ $expense->tax_amount }} 
+                                </td>
+                            </tr>
+
+                            <tr>
+                                <td style="width: 25%;">
+                                    <span class="text-muted">Withholding Tax</span>
+                                </td>
+                                <td>
+                                    {{ $expense->withholding_tax }} 
+                                </td>
+                            </tr>
+
+                            <tr>
+                                <td style="width: 25%;">
+                                    <span class="text-muted">Tin Number</span>
+                                </td>
+                                <td>
+                                    {{ $expense->tin_number }} 
+                                </td>
+                            </tr>
+
+                            <tr>
+                                <td style="width: 25%;">
                                     <span class="text-muted">Date Expense</span>
                                 </td>
                                 <td>
-                                    {{ $expense->date_expense }} 
+                                    {{ Carbon\Carbon::parse($expense->date_expense)->format('F j, Y') }}
+                                </td>
+                            </tr>
+
+                            <tr>
+                                <td style="width: 25%;">
+                                    <span class="text-muted">Is Recurring</span>
+                                </td>
+                                <td>
+                                    @if ($expense->is_recurring == 1)
+                                        Yes
+                                    @else
+                                        No
+                                    @endif
+                                </td>
+                            </tr>
+
+                            <tr>
+                                <td style="width: 25%;">
+                                    <span class="text-muted">Recurring Date</span>
+                                </td>
+                                <td>
+                                    {{ $expense->recurring_date }} 
+                                </td>
+                            </tr>
+
+                            <tr>
+                                <td style="width: 25%;">
+                                    <span class="text-muted">Recurring End Date</span>
+                                </td>
+                                <td>
+                                    @if ($expense->recurring_end_at)
+                                        {{ Carbon\Carbon::parse($expense->recurring_end_at)->format('F j, Y') }}
+                                    @endif
                                 </td>
                             </tr>
 

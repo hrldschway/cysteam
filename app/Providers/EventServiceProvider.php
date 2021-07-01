@@ -2,10 +2,13 @@
 
 namespace App\Providers;
 
+use App\Events\CartItems\ItemAdjustment;
+use App\Listeners\CartItems\ApplyItemAdjustment;
 use Illuminate\Auth\Events\Registered;
 use Illuminate\Auth\Listeners\SendEmailVerificationNotification;
 use Illuminate\Foundation\Support\Providers\EventServiceProvider as ServiceProvider;
 use Illuminate\Support\Facades\Event;
+use App\Models\CartItem;
 
 class EventServiceProvider extends ServiceProvider
 {
@@ -18,6 +21,9 @@ class EventServiceProvider extends ServiceProvider
         Registered::class => [
             SendEmailVerificationNotification::class,
         ],
+        ItemAdjustment::class => [
+            ApplyItemAdjustment::class,
+        ],
     ];
 
     /**
@@ -27,6 +33,5 @@ class EventServiceProvider extends ServiceProvider
      */
     public function boot()
     {
-        //
     }
 }

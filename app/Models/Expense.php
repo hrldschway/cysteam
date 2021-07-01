@@ -25,7 +25,15 @@ class Expense extends Model
         'payee',
         'amount',
         'date_expense',
-        'trucking_id'
+        'trucking_id',
+        'type_of_expense',
+        'withholding_tax',
+        'tax_amount',
+        'tin_number',
+        'is_recurring',
+        'recurring_date',
+        'recurring_end_at',
+        'expense_id',
     ];
 
     /**
@@ -71,20 +79,6 @@ class Expense extends Model
 
     //     return $value;
     // }
-
-    /**
-     * Accessor for date expense attribute.
-     *
-     * @return void
-     */
-    public function getDateExpenseAttribute($value)
-    {
-        if (!strpos(request()->route()->getName(), 'edit') !== false) {
-            return date('F j, Y', strtotime($value));
-        }
-
-        return $value;
-    }
 
     /**
      * Local scope for filtering expense by date.

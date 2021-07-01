@@ -11,21 +11,41 @@
 
 @section('content')
 <div class="row">
-    <div class="col-xl-3">
-        <!--begin::Stats Widget 29-->
-        <div class="card card-custom bgi-no-repeat card-stretch gutter-b" style="background-position: right top; background-size: 30% auto; background-image: url({{ asset('metronic/media/svg/shapes/abstract-1.svg') }})">
-            <!--begin::Body-->
-            <div class="card-body">
-                <i class="fas fa-university icon-xl text-warning"></i>
-                <span class="card-title font-weight-bolder text-dark-75 font-size-h2 mb-0 mt-6 d-block">@money($totalExpenses ?? 0, 'PHP')</span>
-                <span class="font-weight-bold text-muted  font-size-sm">Expenses</span>
+        <div class="col-xl-6">
+            <div class="card card-custom card-stretch gutter-b">
+                <div class="card-header align-items-center border-0 mt-4">
+                    <h3 class="card-title align-items-start flex-column">
+                        <span class="font-weight-bolder text-dark">Expense Type</span>
+                        <span class="text-muted mt-3 font-weight-bold font-size-sm"></span>
+                    </h3>
+                </div>
+                <div class="card-body pt-2">
+                    <div id="expenses_report_chart" style="height: 280px;"></div>
+                </div>
             </div>
-            <!--end::Body-->
         </div>
-        <!--end::Stats Widget 29-->
-    </div>
+        <div class="col-xl-3">
+            <div class="card card-custom bgi-no-repeat gutter-b"
+                style="background-position: right top; background-size: 30% auto; background-image: url({{ asset('metronic/media/svg/shapes/abstract-1.svg')  }})">
+                <div class="card-body">
+                    <span class="card-title font-weight-bolder text-dark-75 font-size-h3 mb-0 mt-0 d-block">
+                        @money($totalExpenses ?? 0, 'PHP')
+                    </span>
+                    <span class="font-weight-bold text-muted  font-size-sm">
+                        Expenses
+                    </span>
+                </div>
+            </div>
+        </div>
 </div>
-
+<div class="d-flex justify-content-end">
+    <a class="btn btn-primary font-weight-bolder m-2 float-right" href="
+    {{ route('reports.exportExpenses', 
+        ['filter' => $filter, 'start' => request()->start, 'end' => request()->end]) }}
+        ">
+        <i class="icon-xl la la-download"></i> Export
+    </a>
+</div>
 <!--begin::Card-->
 <div class="card card-custom mb-10">
     <div class="card-header flex-wrap">
@@ -92,3 +112,20 @@
 <!--end::Card-->
 
 @endsection
+
+@push('scripts')
+    <script>
+        const chart = new Chartisan({
+            el: '#expenses_report_chart',
+            url: "@chart('expenses_report_chart')" + "?start={{ request()->input('start') }}&end={{ request()->input('end') }}",
+            hooks: new ChartisanHooks()
+                .colors(['#957DAD', '#D291BC', '#BCE5E2', '#F7A8B2', '#90DAD9', '#A09CF3', '#ADEAC3', '#FF6961', '#836853', '#EED8A8', '#BDC6AF'])
+                .datasets([{
+                    type: 'pie',
+                    radius: ['40%', '80%']
+                }, ])
+                .axis(false)
+                .tooltip()
+        });
+    </script>
+@endpush

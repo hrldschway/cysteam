@@ -29,13 +29,16 @@ class Cart extends Model
         'salesman_id',
         'receipt_date',
         'po_number',
-        'description'
+        'description',
+        'sales_discount',
+        'is_sales_discount_percentage',
     ];
 
     protected $appends = [
         'quantity',
         'cart_item_discount',
         'total_discount',
+        'gross_amount_with_item_discount',
     ];
 
     public function scopeSearchCarts($query, $search = '')
@@ -57,7 +60,8 @@ class Cart extends Model
 
     public function getVatableSalesAttribute($value)
     {
-        if (strpos(request()->route()->getName(), 'index') !== false) {
+        if (!app()->runningInConsole() && strpos(request()->route()->getName(), 'index') !== false
+            ) {
             return Money::PHP($value ?? 0)->format();
         }
 
@@ -66,11 +70,20 @@ class Cart extends Model
 
     public function getVatAmountAttribute($value)
     {
-        if (strpos(request()->route()->getName(), 'index') !== false) {
+        if (!app()->runningInConsole() && strpos(request()->route()->getName(), 'index') !== false) {
             return Money::PHP($value ?? 0)->format();
         }
 
         return $value;
+    }
+
+    public function getGrossAmountWithItemDiscountAttribute()
+    {
+        $totalCartGrossAmount = 0;
+        foreach($this->cartItems as $cartItem) {
+            $totalCartGrossAmount += $cartItem->unit_price_with_discount * $cartItem->quantity;
+        }
+        return (float) $totalCartGrossAmount;
     }
 
     public function getQuantityAttribute()

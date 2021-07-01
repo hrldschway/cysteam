@@ -8,15 +8,15 @@
             <div>
                 <ul class="nav nav-tabs d-flex justify-content-end" id="myTab" role="tablist">
                     <li class="nav-item">
-                      <a class="nav-link active" id="list-1-tab" data-toggle="tab" href="#list-1" role="tab" aria-controls="list-1" aria-selected="true">List</a>
+                      <a class="nav-link" id="list-1-tab" data-toggle="tab" href="#list-1" role="tab" aria-controls="list-1" aria-selected="false">List</a>
                     </li>
                     <li class="nav-item">
-                      <a class="nav-link" id="chart-1-tab" data-toggle="tab" href="#chart-1" role="tab" aria-controls="chart-1" aria-selected="false">Graph</a>
+                      <a class="nav-link active" id="chart-1-tab" data-toggle="tab" href="#chart-1" role="tab" aria-controls="chart-1" aria-selected="true">Graph</a>
                     </li>
                 </ul>
             </div>
             <div class="tab-content" id="myTabContent">
-                <div class="tab-pane fade show active" role="tabpanel" aria-labelledby="home-tab" id="list-1">
+                <div class="tab-pane fade" role="tabpanel" aria-labelledby="home-tab" id="list-1">
                     <table class="table table-hover table-responsive-md border-bottom-0 table-separate table-head-custom table-checkable dataTable no-footer dtr-inline mt-4">
                         <tbody>
                             @foreach ($users as $user)
@@ -47,7 +47,7 @@
                         </tbody>
                     </table>
                 </div>
-                <div class="tab-pane fade" role="tabpanel" aria-labelledby="profile-tab" id="chart-1">
+                <div class="tab-pane fade show active" role="tabpanel" aria-labelledby="profile-tab" id="chart-1">
                     <div class="mt-4" id="sales_by_salesperson_chart" style="height: 280px;"></div>
                 </div>
             </div>

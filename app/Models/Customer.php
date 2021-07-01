@@ -275,6 +275,11 @@ class Customer extends Model
                 ->orWhere('si_number', 'LIKE', '%' . $search . '%')
                 ->orWhere('dr_number', 'LIKE', '%' . $search . '%');
     }
+
+    public function customerCarts()
+    {
+        return $this->hasMany(Cart::class);
+    }
     
     /**
      * Get the collections of the customer.
@@ -284,12 +289,6 @@ class Customer extends Model
     public function collections()
     {
         return $this->hasMany(Collection::class);
-    }
-
-    // Todo: remove
-    public function subInventory()
-    {
-        return $this->belongsTo(SubInventory::class);
     }
 
     public function debts()

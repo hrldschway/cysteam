@@ -2,188 +2,241 @@
 
 namespace App\Traits;
 
-use App\Enums\CartItemState;
-use App\Enums\GeneralInventoryType;
-use App\Models\BadOrder;
-use App\Models\CreditMemo;
-use App\Models\Refund;
+use App\Events\CartItems\ItemAdjustment;
+use App\Http\Requests\ItemAdjustmentRequest;
+use App\Models\Cart;
+use App\Models\CartItem;
+use App\Models\CartItemSize;
+use App\Models\Size;
+use App\Models\Inventory;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Validator;
-use Illuminate\Validation\Rule;
+use Illuminate\Support\Facades\DB;
 
-trait ItemAdjustmentTrait {
-
-    /**
-     * Adjust the quantity of related cart item and inventories.
-     *
-     * @param  Illuminate\Http\Request $request
-     * @param  App\Models\Inventory $inventories
-     * @param  integer $totalReturnItemQuantity
-     * @param  App\Models\CartItem $cartItem
-     * @return void
-     */
-    public function adjust(Request $request, $inventories, $cartItem)
+trait ItemAdjustmentTrait
+{
+    public function adjustCartItem(Request $request, CartItem $cartItem, Float $totalReturnItemQuantity = 0, Int $sizeId = null)
     {
-        Validator::make($request->all(), [
-            'state' => ['bail', 'required', Rule::in(CartItemState::getValues())],
-            'adjust_quantity' => ['bail', 'required', 'numeric', 'min:1', 'lte:' . $cartItem->quantity],
-        ])->validate();
+        if ($totalReturnItemQuantity == 0) {
+            return;
+        }
+        
+        if ($sizeId) {
+            $this->updateSizeAndGetQuantity($sizeId, $totalReturnItemQuantity, $cartItem);
+        }
 
-        $totalReturnItemQuantity = $request->adjust_quantity;
-        $refundAmount = 0;
-        $badOrderAmount = 0;
+        $inventories = $cartItem->inventories;
+        $removeInCartItemQuantity = $totalReturnItemQuantity;
+        foreach ($inventories as $inventory) {
+            $inventoryQuantity = floatval($inventory->pivot->quantity);
+            if ($inventoryQuantity >= $totalReturnItemQuantity) {
+                $remainingQuantity = $inventoryQuantity - $totalReturnItemQuantity;
 
-        foreach($inventories as $index => $inventory) {
-            if($inventory->pivot->quantity >= $totalReturnItemQuantity) {
-                if ($request->state != 'Bad Order') {
-                    $inventory->quantity += $totalReturnItemQuantity;
-                }
-                
-                $refundAmount += (($totalReturnItemQuantity * $inventory->item->price) - $cartItem->discount);
-                $badOrderAmount += (($totalReturnItemQuantity * $inventory->item->price) - $cartItem->discount);
-
-                if($inventory->pivot->quantity - $totalReturnItemQuantity > 0) {
-                    $pivotQuantity = $inventory->pivot->quantity - $totalReturnItemQuantity;
-                    $cartItem->quantity = $pivotQuantity;
-                    $cartItem->save();
-                    $cartItem->inventories()->updateExistingPivot($inventory->id, ['quantity' => $pivotQuantity]);
-                    
-                    if($request->state == 'Refund') {
-                        $refund = new Refund();
-                        $refund->cart_item_id = $cartItem->id;
-                        $refund->quantity = $totalReturnItemQuantity;
-                        $refund->amount = $refundAmount;
-                        $refund->remarks = $request->notes;
-                        $refund->save();
-
-                        $creditMemo = new CreditMemo();
-                        $creditMemo->source_type = get_class($refund);
-                        $creditMemo->source_id = $refund->id;
-                        $creditMemo->customer_id = $cartItem->cart->customer_id;
-                        $creditMemo->save();
-                    }
-
-                    if($request->state == 'Bad Order') {
-                        $badOrder = new BadOrder();
-                        $badOrder->cart_item_id = $cartItem->id;
-                        $badOrder->quantity = $totalReturnItemQuantity;
-                        $badOrder->amount = $badOrderAmount;
-                        $badOrder->remarks = $request->notes;
-                        $badOrder->save();
-
-                        $creditMemo = new CreditMemo();
-                        $creditMemo->source_type = get_class($badOrder);
-                        $creditMemo->source_id = $badOrder->id;
-                        $creditMemo->customer_id = $cartItem->cart->customer_id;
-                        $creditMemo->save();
-                    }
+                if ($remainingQuantity > 0) {
+                    $cartItem->inventories()->updateExistingPivot($inventory->id, ['quantity' => $remainingQuantity]);
                 } else {
-                    $cartItem->quantity = 0;
-                    $cartItem->save();
                     $cartItem->inventories()->detach($inventory->id);
-
-                    if($request->state == 'Refund') {
-                        $refund = new Refund();
-                        $refund->cart_item_id = $cartItem->id;
-                        $refund->quantity = $inventory->pivot->quantity;
-                        $refund->amount = $refundAmount;
-                        $refund->remarks = $request->notes;
-                        $refund->save();
-
-                        $creditMemo = new CreditMemo();
-                        $creditMemo->source_type = get_class($refund);
-                        $creditMemo->source_id = $refund->id;
-                        $creditMemo->customer_id = $cartItem->cart->customer_id;
-                        $creditMemo->save();
-                    }
-
-                    if($request->state == 'Bad Order') {
-                        $badOrder = new BadOrder();
-                        $badOrder->cart_item_id = $cartItem->id;
-                        $badOrder->quantity = $totalReturnItemQuantity;
-                        $badOrder->amount = $badOrderAmount;
-                        $badOrder->remarks = $request->notes;
-                        $badOrder->save();
-
-                        $creditMemo = new CreditMemo();
-                        $creditMemo->source_type = get_class($badOrder);
-                        $creditMemo->source_id = $badOrder->id;
-                        $creditMemo->customer_id = $cartItem->cart->customer_id;
-                        $creditMemo->save();
-                    }
                 }
+                $this->returnStocksToInventory($inventory, $totalReturnItemQuantity);
+                $totalReturnItemQuantity = 0;
+            }
 
-                $inventory->save();
+            if ($totalReturnItemQuantity > $inventoryQuantity) {
+                $totalReturnItemQuantity -= $inventoryQuantity;
+                $cartItem->inventories()->detach($inventory->id);
+                $this->returnStocksToInventory($inventory, $inventoryQuantity);
+            }
+            
+            if (!$totalReturnItemQuantity) {
+                $refundAmount = $this->getRefundAmount($cartItem, $removeInCartItemQuantity);
+                event(new ItemAdjustment($cartItem, $request->state, $removeInCartItemQuantity, $refundAmount, $request->notes));
 
+                $cartItem->quantity = $cartItem->quantity - $removeInCartItemQuantity;
+                $cartItem->save();
+
+                $cartItem->refresh();
                 break;
             }
+        }
+    }
 
-            if($totalReturnItemQuantity > $inventory->pivot->quantity) {
-                $totalReturnItemQuantity -= $inventory->pivot->quantity;
-                if($index === 0) {
-                    if ($request->state != 'Bad Order') {
-                        $inventory->quantity += $inventory->pivot->quantity;
-                    }
-                    $cartItem->inventories()->detach($inventory->id);
-                } else {
-                    if ($request->state != 'Bad Order') {
-                        $inventory->quantity += $totalReturnItemQuantity;
-                    }
-                    $cartItem->inventories()->detach($inventory->id);
-                }
-                $inventory->save();
+    private function updateSizeAndGetQuantity($sizeId, $quantity, $cartItem)
+    {
+        $cartItemSize = cartItemSize::find($sizeId);
 
-                $refundAmount += (($totalReturnItemQuantity * $inventory->item->price) - $cartItem->discount);
-                $badOrderAmount += (($totalReturnItemQuantity * $inventory->item->price) - $cartItem->discount);
-                    
-                if($request->state == 'Refund') {
-                    $refund = new Refund();
-                    $refund->cart_item_id = $cartItem->id;
-                    $refund->quantity = $cartItem->quantity;
-                    $refund->amount = $refundAmount;
-                    $refund->remarks = $request->notes;
-                    $refund->save();
+        $size = Size::find($cartItemSize->size_id);
 
-                    $creditMemo = new CreditMemo();
-                    $creditMemo->source_type = get_class($refund);
-                    $creditMemo->source_id = $refund->id;
-                    $creditMemo->customer_id = $cartItem->cart->customer_id;
-                    $creditMemo->save();
-                }
+        $deductedTotal = ceil($quantity / $size->quantity);
 
-                if($request->state == 'Bad Order') {
-                    $badOrder = new BadOrder();
-                    $badOrder->cart_item_id = $cartItem->id;
-                    $badOrder->quantity = $totalReturnItemQuantity;
-                    $badOrder->amount = $badOrderAmount;
-                    $badOrder->remarks = $request->notes;
-                    $badOrder->save();
+        $remainingPivotTotal = $cartItemSize->total - $deductedTotal;
 
-                    $creditMemo = new CreditMemo();
-                    $creditMemo->source_type = get_class($badOrder);
-                    $creditMemo->source_id = $badOrder->id;
-                    $creditMemo->customer_id = $cartItem->cart->customer_id;
-                    $creditMemo->save();
-                }
-            }
+        $cartItem->sizes()->updateExistingPivot($size->id, ['total' => $remainingPivotTotal]);
+        
+        if($remainingPivotTotal == 0) {
+            $cartItem->sizes()->detach($size);
+        }
+    }
+
+    private function returnStocksToInventory(Inventory $inventory, $returnQuantity)
+    {
+        $inventory->quantity = $inventory->quantity + $returnQuantity;
+        $inventory->save();
+    }
+
+    private function getRefundAmount(CartItem $cartItem, $returnQuantity)
+    {
+        $unitDiscount = $this->getCartItemUnitDiscount($cartItem);
+        
+        $unitPrice = $cartItem->price_with_tax - $unitDiscount;
+        
+        $itemRefundAmount = $unitPrice * $returnQuantity;
+
+        $cartItemSalesDiscount = $this->getCartItemUnitSalesDiscount($cartItem);
+
+        return $itemRefundAmount - $cartItemSalesDiscount;
+    }
+
+    private function getTotalCartGrossAmount(Cart $cart)
+    {
+        $totalCartGrossAmount = 0;
+
+        foreach ($cart->cartItems as $cartItem) {
+            $totalCartGrossAmount += $cartItem->unit_price_with_discount * $cartItem->quantity;
         }
 
-        if($request->state == CartItemState::REFUND()) {
-            foreach($cartItem->refunds()->whereDoesntHave('generalInventory')->get() as $refund) {
-                $this->generateGeneralInventory($refund);
-            }
+        return (float) $totalCartGrossAmount;
+    }
+
+    private function getCartItemUnitDiscount(CartItem $cartItem)
+    {
+        if ($cartItem->is_item_discount_percentage) {
+            $unitDiscount = $cartItem->price_with_tax * ($cartItem->item_discount / 100);
         } else {
-            if($request->state != 'Bad Order') {
-                $this->generateGeneralInventory($cartItem, GeneralInventoryType::DEBIT(), $request->adjust_quantity);
-            }
+            $unitDiscount = $cartItem->item_discount;
         }
 
-        if($request->notes) {
+        return (float) $unitDiscount;
+    }
+
+    private function getCartItemUnitSalesDiscount(CartItem $cartItem)
+    {
+        $cart = $cartItem->cart;
+
+        if($cart->is_sales_discount_percentage) {
+            $unitSalesDiscount = $cartItem->unit_price_with_discount * ($cart->sales_discount / 100);
+        } else {
+            $unitSalesDiscount = $cart->discount / $cart->quantity;
+        }
+
+        return $unitSalesDiscount;
+    }
+
+    private function getCartSalesDiscount(Cart $cart)
+    {
+        $totalCartGrossAmount = $this->getTotalCartGrossAmount($cart);
+
+        if ($cart->is_sales_discount_percentage) {
+            $salesDiscount = $totalCartGrossAmount * ($cart->sales_discount / 100);
+        } else {
+            $salesDiscount = $cart->sales_discount;
+        }
+
+        return (float) $salesDiscount;
+    }
+
+    public function recalculateSales(Cart $cart)
+    {
+        try {
+            DB::beginTransaction();
+            $cartGrossAmount = 0;
+            $cartItemsDiscount = 0;
+            $cartSales = 0;
+            $cartCostOfSales = 0;
+            $cartGrossProfit = 0;
+
+            foreach($cart->cartItems as $cartItem) {
+                if($cartItem->quantity == 0) {
+                    $cartItem->gross_profit  = 0;
+                    $cartItem->cost_of_sales = 0;
+                    $cartItem->discount      = 0;
+                    $cartItem->cost          = 0;
+                    $cartItem->save();
+
+                    continue;
+                }
+
+                $cartItemGrossAmount = $cartItem->price_with_tax * $cartItem->quantity;
+                $cartGrossAmount += $cartItemGrossAmount;
+                $cartItemDiscount = $this->getCartItemUnitDiscount($cartItem) * $cartItem->quantity;
+                $cartItemsDiscount += $cartItemDiscount;
+                $cartItemSales = $cartItemGrossAmount - $cartItemDiscount;
+                $cartSales += $cartItemSales;
+
+                $cartItemCostOfSales = 0;
+                $cartItemInventoryCount = 0;
+        
+                foreach($cartItem->inventories as $inventory) {
+                    $cartItemCostOfSales += ($inventory->pivot->quantity * $inventory->purchase_price);
+                    $cartItemInventoryCount += $inventory->pivot->quantity;
+                }
+        
+                $cartItemGrossProfit = $cartItemSales - $cartItemCostOfSales;
+                $cartItemCost = $cartItemCostOfSales / $cartItemInventoryCount;
+                
+                $cartGrossProfit += $cartItemGrossProfit;
+                $cartCostOfSales += $cartItemCostOfSales;
+
+                $cartItem->gross_profit  = $cartItemGrossProfit;
+                $cartItem->cost_of_sales = $cartItemCostOfSales;
+                $cartItem->discount = $cartItemDiscount;
+                $cartItem->cost     = $cartItemCost;
+                $cartItem->save();
+            }
+
+            $cartVatAmount = getVatAmount($cartGrossAmount - $cartItemsDiscount);
+            $cartDiscount = $this->getCartSalesDiscount($cart);
+            $cartTotalSales = ($cartGrossAmount - $cartItemsDiscount) - $cartDiscount;
+
+            $cart->total_item_discount = $cartItemsDiscount;
+            $cart->discount = $cartDiscount;
+            $cart->gross_amount = $cartGrossAmount;
+            $cart->vatable_sales = ($cartGrossAmount - $cartItemsDiscount) - $cartVatAmount;
+            $cart->vat_amount = $cartVatAmount;
+            $cart->total_sales = $cartTotalSales;
+            $cart->change = $cart->cash - $cartTotalSales;
+            $cart->gross_profit = $cartGrossProfit;
+            $cart->cost_of_sales = $cartCostOfSales;
+            $cart->save();
+            DB::commit();
+        } catch (\Throwable $th) {
+            DB::rollback();
+        }
+    }
+
+    public function createCartItemAdjustment(ItemAdjustmentRequest $request, Cart $cart, CartItem $cartItem)
+    {
+        $request->merge([
+            'adjust_size_quantity' => convertNumberStringsToDecimal($request->adjust_size_quantity),
+            'adjust_pcs_quantity' => getDecimalValue($request->adjust_pcs_quantity),
+        ]);
+
+		if ($request->sizes) {
+			foreach ($request->sizes as $i => $size) {
+				$quantity = $request->adjust_size_quantity[$i];
+				$this->adjustCartItem($request, $cartItem, $quantity, $size);
+			}
+		}
+
+		$this->adjustCartItem($request, $cartItem, $request->adjust_pcs_quantity);
+
+		if($request->notes) {
             $cartItem->comments()->create([
                 'comment' => $request->notes,
                 'user_id' => $request->user()->id,
             ]);
         }
-    }
 
+        $cart->refresh();
+
+        $this->recalculateSales($cart);
+    }
 }

@@ -55,9 +55,7 @@ class UpdateCollectionsTable extends Migration
 
             $table->renameColumn('source_id', 'collect_id');
             $table->renameColumn('source_type', 'collect_type');
-            $table->dropColumn('type');
-            $table->dropColumn('amount');
-            $table->dropColumn('balance', 16, 2)->default(0);
+            $table->dropColumn('amount', 'balance', 'type');
         });
 
         DB::statement('SET FOREIGN_KEY_CHECKS = 0');

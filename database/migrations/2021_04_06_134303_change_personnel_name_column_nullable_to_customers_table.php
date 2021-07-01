@@ -26,7 +26,7 @@ class ChangePersonnelNameColumnNullableToCustomersTable extends Migration
     public function down()
     {
         Schema::table('customers', function (Blueprint $table) {
-            $table->string('personnel_name')->nullable(false)->default('')->change();
+            $table->string('personnel_name')->nullable()->change();
         });
     }
 }

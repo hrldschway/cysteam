@@ -4,9 +4,6 @@
 
 @section('breadcrumb-items')
     <li class="breadcrumb-item">
-        <a href="{{ route('adjustments.index') }}" class="text-primary">Adjustments</a>
-    </li>
-    <li class="breadcrumb-item">
         <a href="{{ route('customers.show', $adjustment->partner->id) }}" class="text-primary">Customer</a>
     </li>
     <li class="breadcrumb-item">
@@ -42,6 +39,32 @@
                                     <tbody>
                                         <tr>
                                             <td style="width: 35%;">
+                                                <span class="text-muted">
+                                                    @if ($adjustment->transaction_type == 'App\Models\Cart')
+                                                        Customer
+                                                    @elseif ($adjustment->transaction_type == 'App\Models\PurchaseOrder')
+                                                        Supplier
+                                                    @endif
+                                                </span>
+                                            </td>
+                                            <td>
+                                                <a href="{{ route('customers.show', $adjustment->partner->id) }}">
+                                                    @if ($adjustment->partner_type == 'App\Models\Customer')
+                                                        {{ $adjustment->partner->company }} 
+                                                        @if (!empty($adjustment->partner->personnel_name))
+                                                            - ({{ $adjustment->partner->personnel_name }}) 
+                                                        @elseif (!empty($adjustment->partner->extension_name))
+                                                            - ({{ $adjustment->partner->extension_name }})
+                                                        @endif
+                                                    @elseif ($adjustment->partner_type == 'App\Models\Supplier')
+                                                        {{ $adjustment->partner->name }}
+                                                    @endif
+                                                </a>
+                                            </td>
+                                        </tr>
+
+                                        <tr>
+                                            <td style="width: 35%;">
                                                 <span class="text-muted">Transaction Type</span>
                                             </td>
                                             <td>
@@ -66,30 +89,6 @@
                                                     <a href="{{ route('purchaseOrders.show', $adjustment->transaction->id) }}">
                                                         {{ $adjustment->transaction->purchase_order_no }}
                                                     </a>
-                                                @endif
-                                            </td>
-                                        </tr>
-
-                                        <tr>
-                                            <td style="width: 35%;">
-                                                <span class="text-muted">
-                                                    @if ($adjustment->transaction_type == 'App\Models\Cart')
-                                                        Customer
-                                                    @elseif ($adjustment->transaction_type == 'App\Models\PurchaseOrder')
-                                                        Supplier
-                                                    @endif
-                                                </span>
-                                            </td>
-                                            <td>
-                                                @if ($adjustment->partner_type == 'App\Models\Customer')
-                                                    {{ $adjustment->partner->company }} 
-                                                    @if (!empty($adjustment->partner->personnel_name))
-                                                        - ({{ $adjustment->partner->personnel_name }}) 
-                                                    @elseif (!empty($adjustment->partner->extension_name))
-                                                        - ({{ $adjustment->partner->extension_name }})
-                                                    @endif
-                                                @elseif ($adjustment->partner_type == 'App\Models\Supplier')
-                                                    {{ $adjustment->partner->name }}
                                                 @endif
                                             </td>
                                         </tr>

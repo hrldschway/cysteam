@@ -28,6 +28,7 @@ class AddSupplierItemIdInPurchaseRequestItemsTable extends Migration
     public function down()
     {
         Schema::table('purchase_request_items', function (Blueprint $table) {
+            $table->dropForeign('purchase_request_items_supplier_item_id_foreign');
             $table->dropColumn('supplier_item_id');
         });
     }

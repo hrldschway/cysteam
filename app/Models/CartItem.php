@@ -13,16 +13,22 @@ class CartItem extends Model
 {
     use HasFactory;
 
+    protected $table = "cart_items";
+
     protected $attributes = [
         'state' => CartItemState::COMPLETED
     ];
 
+    protected $fillable = [
+        'quantity'
+    ];
+
     protected $appends = [
+        'discount_rate',
+        'gross_amount',
         'price_with_tax',
         'unit_price_with_discount',
         'unit_discount',
-        'discount_rate',
-        'gross_amount',
         'total_size_quantity',
         'quantity_by_piece',
     ];
@@ -45,13 +51,12 @@ class CartItem extends Model
     
     public function getDiscountRateAttribute()
     {
-        $discountRate = 0;
-
-        if($this->discount && $this->gross_amount) {
-            $discountRate = round(($this->discount 
-                / $this->gross_amount) * 100, 2);
+        if($this->is_item_discount_percentage) {
+            $discountRate = $this->item_discount;
+        } else {
+            $discountRate = ($this->item_discount / $this->price_with_tax) * 100;
         }
-
+        
         return $discountRate;
     }
 
@@ -60,11 +65,10 @@ class CartItem extends Model
         $unitDiscount = 0;
 
         if($this->discount && $this->quantity) {
-            $unitDiscount = round(($this->discount 
-                / $this->quantity), 2);
+            $unitDiscount = $this->discount / $this->quantity;
         }
 
-        return $unitDiscount;
+        return round($unitDiscount, 3);
     }
 
     public function getUnitPriceWithDiscountAttribute()
@@ -116,7 +120,7 @@ class CartItem extends Model
     public function inventories()
     {
         return $this->belongsToMany(Inventory::class)
-            ->withPivot('inventory_id', 'quantity')
+            ->withPivot('id', 'inventory_id', 'quantity')
             ->withTimestamps();
     }
 
@@ -125,6 +129,7 @@ class CartItem extends Model
         return $this->morphMany(Comment::class, 'commentable');
     }
 
+    // To do: remove other filter
     public function scopeFilterByDate($query, $filter = null)
     {
         switch($filter) {
@@ -172,7 +177,9 @@ class CartItem extends Model
 
     public function sizes()
     {
-        return $this->belongsToMany(Size::class)->withPivot('total')->withTimestamps();
+        return $this->belongsToMany(Size::class)
+            ->withPivot('id', 'total')
+            ->withTimestamps();
     }
 
     public function bookingItem()

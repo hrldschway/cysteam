@@ -153,4 +153,50 @@
         </div>
     </div>
 </div>
+
+@if ($supplierItemHistories->isNotEmpty())
+    <div class="card card-custom mb-10">
+        <div class="card-header flex-wrap">
+            <div class="card-title d-flex justify-content-between">
+                <h3 class="card-label">
+                    Histories
+                </h3>
+            </div>
+        </div>
+
+        <div class="card-body">
+            <div class="dataTables_wrapper dt-bootstrap4 no-footer">
+                <div class="row">
+                    <div class="col-md-12">
+                        <table class="table table-responsive-md table-separate table-head-custom table-checkable dataTable no-footer dtr-inline">
+                            <thead>
+                                <tr>
+                                    <th>Date</th>
+                                    <th>Item</th>
+                                    <th>Price</th>
+                                </tr>
+                            </thead>
+
+                            <tbody>
+                                @foreach ($supplierItemHistories as $supplierItemHistory)
+                                    <tr>
+                                        <td>{{ date_format($supplierItemHistory->created_at, 'F j, Y H:i:s A') }}</td>
+                                        <td>{{ $supplierItemHistory->supplierItem->item->name }}</td>
+                                        <td>{{ $supplierItemHistory->price }}</td>
+                                    </tr>
+                                @endforeach
+                            </tbody>
+                        </table>
+
+                        @if(method_exists($supplierItemHistory, 'links'))
+                            <div class="d-flex justify-content-center">
+                                {{ $supplierItemHistory->links() }}
+                            </div>
+                        @endif
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+@endif
 @endsection

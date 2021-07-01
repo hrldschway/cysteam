@@ -71,4 +71,9 @@ class SupplierItem extends Model
     {
         return $this->hasMany(SupplierItemDiscount::class);
     }
+
+    public function supplierItemHistories()
+    {
+        return $this->hasMany(SupplierItemHistory::class);
+    }
 }
