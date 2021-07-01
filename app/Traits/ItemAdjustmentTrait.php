@@ -6,7 +6,6 @@ use App\Events\CartItems\ItemAdjustment;
 use App\Http\Requests\ItemAdjustmentRequest;
 use App\Models\Cart;
 use App\Models\CartItem;
-use App\Models\CartItemInventory;
 use App\Models\CartItemSize;
 use App\Models\Size;
 use App\Models\Inventory;
@@ -63,26 +62,17 @@ trait ItemAdjustmentTrait
     private function updateSizeAndGetQuantity($sizeId, $quantity, $cartItem)
     {
         $cartItemSize = cartItemSize::find($sizeId);
+
         $size = Size::find($cartItemSize->size_id);
 
-        for ($x = 1; $x <= $cartItemSize->total; $x++) {
-            if ($quantity == 0) {
-                break;
-            }
+        $deductedTotal = ceil($quantity / $size->quantity);
 
-            if ($size->quantity >= $quantity) {
-                $pivotTotal = $cartItemSize->total - 1;
-                if ($pivotTotal) {
-                    $cartItem->sizes()->updateExistingPivot($size->id, ['total' => $pivotTotal]);
-                } else {
-                    $cartItem->sizes()->detach($size);
-                }
-                
-                $quantity = 0;
-            } else {
-                $quantity = $quantity - $size->quantity;
-                $cartItem->sizes()->detach($size);
-            }
+        $remainingPivotTotal = $cartItemSize->total - $deductedTotal;
+
+        $cartItem->sizes()->updateExistingPivot($size->id, ['total' => $remainingPivotTotal]);
+        
+        if($remainingPivotTotal == 0) {
+            $cartItem->sizes()->detach($size);
         }
     }
 
@@ -164,38 +154,41 @@ trait ItemAdjustmentTrait
             $cartGrossProfit = 0;
 
             foreach($cart->cartItems as $cartItem) {
-                if($cartItem->quantity > 0) {
-                    $cartItemGrossAmount = $cartItem->price_with_tax * $cartItem->quantity;
-                    $cartGrossAmount += $cartItemGrossAmount;
-                    $cartItemDiscount = $this->getCartItemUnitDiscount($cartItem) * $cartItem->quantity;
-                    $cartItemsDiscount += $cartItemDiscount;
-                    $cartItemSales = $cartItemGrossAmount - $cartItemDiscount;
-                    $cartSales += $cartItemSales;
-
-                    $cartItemCostOfSales = 0;
-                    $cartItemInventoryCount = 0;
-            
-                    foreach($cartItem->inventories as $inventory) {
-                        $cartItemCostOfSales += ($inventory->pivot->quantity * $inventory->purchase_price);
-                        $cartItemInventoryCount += $inventory->pivot->quantity;
-                    }
-            
-                    $cartItemGrossProfit = $cartItemSales - $cartItemCostOfSales;
-                    $cartItemCost = $cartItemCostOfSales / $cartItemInventoryCount;
-                    
-                    $cartGrossProfit += $cartItemGrossProfit;
-                    $cartCostOfSales += $cartItemCostOfSales;
-
-                    $cartItem->gross_profit  = $cartItemGrossProfit;
-                    $cartItem->cost_of_sales = $cartItemCostOfSales;
-                    $cartItem->discount = $cartItemDiscount;
-                    $cartItem->cost     = $cartItemCost;
-                } else {
+                if($cartItem->quantity == 0) {
                     $cartItem->gross_profit  = 0;
                     $cartItem->cost_of_sales = 0;
                     $cartItem->discount      = 0;
                     $cartItem->cost          = 0;
+                    $cartItem->save();
+
+                    continue;
                 }
+
+                $cartItemGrossAmount = $cartItem->price_with_tax * $cartItem->quantity;
+                $cartGrossAmount += $cartItemGrossAmount;
+                $cartItemDiscount = $this->getCartItemUnitDiscount($cartItem) * $cartItem->quantity;
+                $cartItemsDiscount += $cartItemDiscount;
+                $cartItemSales = $cartItemGrossAmount - $cartItemDiscount;
+                $cartSales += $cartItemSales;
+
+                $cartItemCostOfSales = 0;
+                $cartItemInventoryCount = 0;
+        
+                foreach($cartItem->inventories as $inventory) {
+                    $cartItemCostOfSales += ($inventory->pivot->quantity * $inventory->purchase_price);
+                    $cartItemInventoryCount += $inventory->pivot->quantity;
+                }
+        
+                $cartItemGrossProfit = $cartItemSales - $cartItemCostOfSales;
+                $cartItemCost = $cartItemCostOfSales / $cartItemInventoryCount;
+                
+                $cartGrossProfit += $cartItemGrossProfit;
+                $cartCostOfSales += $cartItemCostOfSales;
+
+                $cartItem->gross_profit  = $cartItemGrossProfit;
+                $cartItem->cost_of_sales = $cartItemCostOfSales;
+                $cartItem->discount = $cartItemDiscount;
+                $cartItem->cost     = $cartItemCost;
                 $cartItem->save();
             }
 

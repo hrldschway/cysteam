@@ -38,6 +38,7 @@ class Cart extends Model
         'quantity',
         'cart_item_discount',
         'total_discount',
+        'gross_amount_with_item_discount',
     ];
 
     public function scopeSearchCarts($query, $search = '')
@@ -74,6 +75,15 @@ class Cart extends Model
         }
 
         return $value;
+    }
+
+    public function getGrossAmountWithItemDiscountAttribute()
+    {
+        $totalCartGrossAmount = 0;
+        foreach($this->cartItems as $cartItem) {
+            $totalCartGrossAmount += $cartItem->unit_price_with_discount * $cartItem->quantity;
+        }
+        return (float) $totalCartGrossAmount;
     }
 
     public function getQuantityAttribute()
