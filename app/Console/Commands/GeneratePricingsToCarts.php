@@ -58,38 +58,47 @@ class GeneratePricingsToCarts extends Command
 
         if ($this->confirm('Pricing will be generated for ' . $cartsCount . ' carts and ' 
             . $cartItemsCount . ' cart items ' .  '.' . PHP_EOL . 'Do you wish to continue?')) {
-            $this->info('Generating pricing for carts.');
-            try {
-                DB::beginTransaction();
-                $this->withProgressBar($carts, function($cart) {
-                    $cart->sales_discount = round(($cart->discount / $cart->gross_amount_with_item_discount)
-                        * 100, 2);
-                    $cart->is_sales_discount_percentage = true;
-                    $cart->save();
-                });
-                DB::commit();
-                $this->newLine();
-                $this->info('The pricing has been generated for ' . $cartsCount . ' carts.');
-            } catch(\Throwable $th) {
-                DB::rollBack();
-                $this->error('Something went wrong, undoing changes.');
+            
+            if($cartsCount) {
+                $this->info('Generating pricing for carts.');
+                try {
+                    DB::beginTransaction();
+                    $this->withProgressBar($carts, function($cart) {
+                        $cart->sales_discount = round(($cart->discount / $cart->gross_amount_with_item_discount)
+                            * 100, 2);
+                        $cart->is_sales_discount_percentage = true;
+                        $cart->save();
+                    });
+                    DB::commit();
+                    $this->newLine();
+                    $this->info('The pricing has been generated for ' . $cartsCount . ' carts.');
+                } catch(\Throwable $th) {
+                    DB::rollBack();
+                    $this->error('Something went wrong, undoing changes.');
+                }
+            } else {
+                $this->info('No cart needed to generate pricing. Proceeding to cart items.');
             }
             $this->newLine();
 
-            $this->info('Generating pricing for cart items.');
-            try {
-                DB::beginTransaction();
-                $this->withProgressBar($cartItems, function($cartItem) {
-                    $cartItem->item_discount = round(($cartItem->discount / $cartItem->gross_amount) * 100, 2);
-                    $cartItem->is_item_discount_percentage = true;
-                    $cartItem->save();
-                });
-                DB::commit();
-                $this->newLine();
-                $this->info('The pricing has been generated for ' . $cartItemsCount . ' cart items.');
-            } catch(\Throwable $th) {
-                DB::rollBack();
-                $this->error('Something went wrong, undoing changes.');
+            if($cartItemsCount) {
+                $this->info('Generating pricing for cart items.');
+                try {
+                    DB::beginTransaction();
+                    $this->withProgressBar($cartItems, function($cartItem) {
+                        $cartItem->item_discount = round(($cartItem->discount / $cartItem->gross_amount) * 100, 2);
+                        $cartItem->is_item_discount_percentage = true;
+                        $cartItem->save();
+                    });
+                    DB::commit();
+                    $this->newLine();
+                    $this->info('The pricing has been generated for ' . $cartItemsCount . ' cart items.');
+                } catch(\Throwable $th) {
+                    DB::rollBack();
+                    $this->error('Something went wrong, undoing changes.');
+                }
+            } else {
+                $this->info('No cart item needed to generate pricing');
             }
             $this->newLine();
         }
