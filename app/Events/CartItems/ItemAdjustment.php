@@ -26,18 +26,21 @@ class ItemAdjustment
 
     public $notes;
 
+    public $isReturned;
+
     /**
      * Create a new event instance.
      *
      * @return void
      */
-     public function __construct(CartItem $cartItem, $state = CartItemState::REFUND, $quantity = 0, $amount = 0, $notes = null)
+     public function __construct(CartItem $cartItem, $state = CartItemState::REFUND, $quantity = 0, $amount = 0, $notes = null, $isReturned = true)
      {
         $this->cartItem = $cartItem;
         $this->state = $state;
         $this->quantity = $quantity;
         $this->amount = $amount;
         $this->notes = $notes;
+        $this->isReturned = $isReturned;
      }
 
     /**

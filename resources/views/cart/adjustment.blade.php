@@ -15,7 +15,8 @@
                     <div class="form-group row">
                         <label for="state" class="col-md-4 col-form-label text-md-right">Transaction:</label>
                         <div class="col-md-7">
-                            <select name="state" class="form-control" data-placeholder="Select adjustment type">
+                            <select id="state" name="state" class="form-control" 
+                                data-placeholder="Select adjustment type">
                                 <option value="Refund">Refund</option>
                                 <option value="Bad Order">Bad Order</option>
                             </select>
@@ -28,8 +29,11 @@
                         </div>
                     </div>
 
-                    <div class="form-group row return-to-inventory-wrapper">
-                        <label for="isReturned" class="col-md-4 col-form-label text-md-right">Return to Inventory:</label>
+                    <div id="return-to-inventory" class="form-group row return-to-inventory-wrapper" 
+                        style="display: none;">
+                        <label for="isReturned" class="col-md-4 col-form-label text-md-right">
+                            Return to Inventory:
+                        </label>
             
                         <div class="col-md-6 checkbox-inline">
                             <label class="checkbox">
@@ -91,25 +95,14 @@
 
 @push('scripts')
     <script>
-        $(function(){
-           $('.adjust_quantity').on('input', function(){
-                let _this = $(this);
-                let refundQty = parseFloat(_this.val());
-                let availableQty = parseFloat(_this.parents('.size-wrapper').find('.availableQty').val());
-                if (refundQty > availableQty) {
-                    _this.attr('disabled', 'disabled');
-                    _this.parents('.size-wrapper').find('.invalid-feedback').show();
-                    _this.parents('.size-wrapper').find('.invalid-message').html("invalid value");
-                    _this.addClass('is-invalid');
-
-                    setTimeout(function(){
-                        _this.val("").removeAttr('disabled');
-                    }, 500);
-                }else{
-                    _this.removeClass('is-invalid');
-                    _this.parents('.size-wrapper').find('.invalid-feedback').hide();
+        $(document).ready(function() {
+            $(document).on('change','#state',function(){
+                let state = $(this).val();
+                $('#return-to-inventory').hide();
+                if(state == "{{ App\Enums\CARTITEMSTATE::BAD_ORDER}}") {
+                    $('#return-to-inventory').show();
                 }
-           })
+            });
         });
     </script>
 @endpush

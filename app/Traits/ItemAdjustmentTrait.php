@@ -2,6 +2,7 @@
 
 namespace App\Traits;
 
+use App\Enums\CartItemState;
 use App\Events\CartItems\ItemAdjustment;
 use App\Http\Requests\ItemAdjustmentRequest;
 use App\Models\Cart;
@@ -36,19 +37,22 @@ trait ItemAdjustmentTrait
                 } else {
                     $cartItem->inventories()->detach($inventory->id);
                 }
-                $this->returnStocksToInventory($inventory, $totalReturnItemQuantity);
+
+                $this->returnStocksToInventory($inventory, $totalReturnItemQuantity, $request->is_returned);
+
                 $totalReturnItemQuantity = 0;
             }
 
             if ($totalReturnItemQuantity > $inventoryQuantity) {
                 $totalReturnItemQuantity -= $inventoryQuantity;
                 $cartItem->inventories()->detach($inventory->id);
-                $this->returnStocksToInventory($inventory, $inventoryQuantity);
+
+                $this->returnStocksToInventory($inventory, $inventoryQuantity, $request->is_returned);
             }
             
             if (!$totalReturnItemQuantity) {
                 $refundAmount = $this->getRefundAmount($cartItem, $removeInCartItemQuantity);
-                event(new ItemAdjustment($cartItem, $request->state, $removeInCartItemQuantity, $refundAmount, $request->notes));
+                event(new ItemAdjustment($cartItem, $request->state, $removeInCartItemQuantity, $refundAmount, $request->notes, $request->is_returned));
 
                 $cartItem->quantity = $cartItem->quantity - $removeInCartItemQuantity;
                 $cartItem->save();
@@ -76,10 +80,12 @@ trait ItemAdjustmentTrait
         }
     }
 
-    private function returnStocksToInventory(Inventory $inventory, $returnQuantity)
+    private function returnStocksToInventory(Inventory $inventory, $returnQuantity, $isReturned = true)
     {
-        $inventory->quantity = $inventory->quantity + $returnQuantity;
-        $inventory->save();
+        if($isReturned) {
+            $inventory->quantity = $inventory->quantity + $returnQuantity;
+            $inventory->save();
+        }
     }
 
     private function getRefundAmount(CartItem $cartItem, $returnQuantity)
@@ -215,6 +221,7 @@ trait ItemAdjustmentTrait
     public function createCartItemAdjustment(ItemAdjustmentRequest $request, Cart $cart, CartItem $cartItem)
     {
         $request->merge([
+            'is_returned' => ($request->state == CartItemState::BAD_ORDER) ? $request->is_returned : true,
             'adjust_size_quantity' => convertNumberStringsToDecimal($request->adjust_size_quantity),
             'adjust_pcs_quantity' => getDecimalValue($request->adjust_pcs_quantity),
         ]);
