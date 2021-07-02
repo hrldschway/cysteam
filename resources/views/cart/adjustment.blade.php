@@ -98,7 +98,6 @@
         $(document).ready(function() {
             $(document).on('change','#state',function(){
                 let state = $(this).val();
-                console.log(state == "{{ App\Enums\CARTITEMSTATE::BAD_ORDER}}");
                 $('#return-to-inventory').hide();
                 if(state == "{{ App\Enums\CARTITEMSTATE::BAD_ORDER}}") {
                     $('#return-to-inventory').show();
