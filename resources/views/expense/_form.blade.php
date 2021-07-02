@@ -68,6 +68,27 @@
 </div>
 {{-- Expense Category --}}
 
+{{-- Vendor --}}
+<div class="form-group row">
+    <label for="vendor_id" class="col-md-4 col-form-label text-md-right">Vendor:</label>
+
+    <div class="col-md-6">
+        <select name="vendor_id" class="form-control clearable-searchable-select @error('vendor_id') is-invalid @enderror" data-placeholder="Select vendor.">
+            <option value=""></option>
+            @foreach ($vendors as $vendor)
+                <option value="{{ $vendor->id }}" {{ (isset($expense) && $expense->vendor_id == $vendor->id ? 'selected' : null) }}>{{ $vendor->name }}</option>
+            @endforeach
+        </select>
+
+        @error('vendor_id')
+            <span class="invalid-feedback d-block" role="alert">
+                <strong>{{ $message }}</strong>
+            </span>
+        @enderror
+    </div>
+</div>
+{{-- Vendor --}}
+
 {{-- Particulars --}}
 <div class="form-group row">
     <label for="particulars" class="col-md-4 col-form-label text-md-right">Particulars:</label>
@@ -99,22 +120,6 @@
     </div>
 </div>
 {{-- Reference --}}
-
-{{-- Payee --}}
-<div class="form-group row">
-    <label for="payee" class="col-md-4 col-form-label text-md-right">Payee:</label>
-
-    <div class="col-md-6">
-        <input id="payee" type="text" class="form-control @error('payee') is-invalid @enderror" name="payee" value="{{ old('payee', $expense->payee ?? null) }}" placeholder="Payee" required autofocus>
-        <small class="form-text text-muted d-block font-italic">A person or establishment to whom money is paid or is to be paid, especially the person to whom a check is made payable</small>
-        @error('payee')
-            <span class="invalid-feedback" role="alert">
-                <strong>{{ $message }}</strong>
-            </span>
-         @enderror
-    </div>
-</div>
-{{-- Payee --}}
 
 {{-- Amount --}}
 <div class="form-group row">
@@ -232,7 +237,7 @@
     <label for="recurring_date" class="col-md-4 col-form-label text-md-right">Recurring Date:</label>
 
     <div class="col-md-6">
-        <select name="recurring_date" class="form-control clearable-searchable-select @error('document_type') is-invalid @enderror" data-placeholder="Select an recurring date.">
+        <select name="recurring_date" class="form-control clearable-searchable-select @error('recurring_date') is-invalid @enderror" data-placeholder="Select an recurring date.">
             <option value=""></option>
             @foreach ($recurringOptions as $recurringOption)
                 <option value="{{ $recurringOption }}" {{ (isset($expense) && $expense->recurring_date == $recurringOption ? 'selected' : null) }}>{{ ucwords($recurringOption) }}</option>
