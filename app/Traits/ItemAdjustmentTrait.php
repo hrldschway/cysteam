@@ -38,9 +38,7 @@ trait ItemAdjustmentTrait
                     $cartItem->inventories()->detach($inventory->id);
                 }
 
-                if($request->is_returned) {
-                    $this->returnStocksToInventory($inventory, $totalReturnItemQuantity);
-                }
+                $this->returnStocksToInventory($inventory, $totalReturnItemQuantity, $request->is_returned);
 
                 $totalReturnItemQuantity = 0;
             }
@@ -49,9 +47,7 @@ trait ItemAdjustmentTrait
                 $totalReturnItemQuantity -= $inventoryQuantity;
                 $cartItem->inventories()->detach($inventory->id);
 
-                if($request->is_returned) {
-                    $this->returnStocksToInventory($inventory, $inventoryQuantity);
-                }
+                $this->returnStocksToInventory($inventory, $inventoryQuantity, $request->is_returned);
             }
             
             if (!$totalReturnItemQuantity) {
@@ -84,10 +80,12 @@ trait ItemAdjustmentTrait
         }
     }
 
-    private function returnStocksToInventory(Inventory $inventory, $returnQuantity)
+    private function returnStocksToInventory(Inventory $inventory, $returnQuantity, $isReturned = true)
     {
-        $inventory->quantity = $inventory->quantity + $returnQuantity;
-        $inventory->save();
+        if($isReturned) {
+            $inventory->quantity = $inventory->quantity + $returnQuantity;
+            $inventory->save();
+        }
     }
 
     private function getRefundAmount(CartItem $cartItem, $returnQuantity)
