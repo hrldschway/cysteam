@@ -5,7 +5,6 @@
 @section('showDateFilter', true)
 
 @section('content')
-
 <div class="row">
     <div class="col-xl-12">
         @include('dashboard.todays_statistic')
