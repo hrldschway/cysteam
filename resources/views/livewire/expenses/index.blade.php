@@ -64,7 +64,7 @@
                                 <th>Employee</th>
                                 <th>Particulars</th>
                                 <th>Expense Category</th>
-                                <th>Payee</th>
+                                <th>Vendor</th>
                                 <th>Date Expense</th>
                                 <th>Amount</th>
                                 <th class="text-right"></th>
@@ -108,10 +108,16 @@
                                             {{ $expense->expense_category }}
                                         </span>
                                     </td>
-
+                                    
                                     <td>
                                         <span class="text-dark-75 line-height-sm d-block pb-2">
-                                            {{ $expense->payee }}
+                                            @if ($expense->vendor)
+                                                <a href="{{ route('vendors.show', $expense->vendor->id) }}">
+                                                    {{ $expense->vendor->name }}
+                                                </a>
+                                            @else
+                                                No vendor attached!
+                                            @endif
                                         </span>
                                     </td>
 

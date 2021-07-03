@@ -8,6 +8,7 @@ use App\Enums\TypeOfExpense;
 use App\Http\Requests\ExpenseRequest;
 use App\Models\Expense;
 use App\Models\User;
+use App\Models\Vendor;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 
@@ -38,8 +39,9 @@ class ExpenseController extends Controller
         $expenseCategories = ExpenseCategory::getValues();
         $expenseTypes = TypeOfExpense::getValues();
         $recurringOptions = RecurringOption::getValues();
+        $vendors = Vendor::all();
 
-        return view('expense.create', compact('users', 'expenseCategories', 'expenseTypes', 'recurringOptions'));
+        return view('expense.create', compact('users', 'expenseCategories', 'expenseTypes', 'recurringOptions', 'vendors'));
     }
 
     /**
@@ -105,7 +107,9 @@ class ExpenseController extends Controller
         
         $recurringOptions = RecurringOption::getValues();
 
-        return view('expense.edit', compact('expense', 'users', 'expenseCategories', 'expenseTypes', 'recurringOptions'));
+        $vendors = Vendor::all();
+
+        return view('expense.edit', compact('expense', 'users', 'expenseCategories', 'expenseTypes', 'recurringOptions', 'vendors'));
     }
 
     /**
