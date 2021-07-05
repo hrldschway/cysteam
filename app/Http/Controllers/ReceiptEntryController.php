@@ -16,13 +16,14 @@ use App\Models\Supplier;
 use App\Models\Warehouse;
 use App\Traits\HistoryTrait;
 use App\Traits\GeneralInventorable;
+use App\Traits\PayableTransactionTrait;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Validator;
 
 class ReceiptEntryController extends Controller
 {
-    use GeneralInventorable, HistoryTrait;
+    use GeneralInventorable, HistoryTrait, PayableTransactionTrait;
     /**
      * Display a listing of the suppliers with purchase order.
      *
@@ -148,6 +149,8 @@ class ReceiptEntryController extends Controller
             if(($purchaseOrderItemsCount - $withGeneralInventoryCount) === 0) {
                 $purchaseOrder->state = PurchaseOrderState::COMPLETED;
                 $purchaseOrder->save();
+
+                $this->createPayableTransaction($purchaseOrder);
             }
         }
 
