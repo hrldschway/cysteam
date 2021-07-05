@@ -64,18 +64,6 @@ class PurchaseOrderController extends Controller
 
         $purchaseOrder->save();
 
-        if(!$purchaseOrder->payable) {
-            $purchaseOrder->payable()->create([
-                'due_date_at' => Carbon::createFromFormat('m/d/Y', $request->due_date_at),
-                'account_type' => $request->account_type
-            ]);
-        }
-        
-        $purchaseOrder->payable()->update([
-            'due_date_at' => Carbon::createFromFormat('m/d/Y', $request->due_date_at),
-            'account_type' => $request->account_type
-        ]);
-
         return redirect()->route('purchaseOrders.show', compact('purchaseOrder'))->withStatus('Purchase order was updated.');
     }
 
