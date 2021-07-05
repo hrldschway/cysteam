@@ -19,6 +19,9 @@ class TruckingItem extends Model
 
     protected $appends = [
         'piece_quantity',
+        'cart_sold_quantity',
+        'remaining',
+        'oversold',
     ];
 
     public function getQuantityAttribute($value)
@@ -34,6 +37,34 @@ class TruckingItem extends Model
     public function getActualQuantityAttribute($value)
     {
         return AttributeAccessor::format_quantity($value);
+    }
+
+    public function getCartSoldQuantityAttribute()
+    {
+        $soldQuantity = 0;
+
+        foreach($this->bookingItems as $bookingItem) {
+            $cartItem = $bookingItem->cartItem;
+            if($cartItem) {
+                $soldQuantity += $cartItem->quantity;
+            }
+        }
+        
+        return $soldQuantity;
+    }
+
+    public function getRemainingAttribute()
+    {
+        $remaining = $this->quantity - $this->cart_sold_quantity;
+
+        return ($remaining > 0) ? $remaining : 0;
+    }
+
+    public function getOversoldAttribute()
+    {
+        $oversold = $this->cart_sold_quantity - $this->quantity;
+
+        return ($oversold > 0) ? $oversold : 0;
     }
 
     public function getEndingInventoryAttribute($value)

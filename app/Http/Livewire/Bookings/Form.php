@@ -19,50 +19,23 @@ class Form extends Component
 
     protected function getBooking()
     {
-        $booking = Booking::where('id', $this->bookingId)->first();
-
-        return $booking ? $booking : null; 
+        return Booking::find($this->bookingId);
     }
 
     protected function getTrucking()
     {
-        $trucking = Trucking::where('id', $this->truckingId)
-            ->where('is_closed', 1)->whereHas('truckingItems')->first();
-
-        $isDone = true;
-        
-        if($trucking) {
-            foreach($trucking->truckingItems as $truckingItem) {
-                if($truckingItem->quantity > $truckingItem->bookingItems->sum('pivot.quantity')) {
-                    $isDone = false;
-                }
-            }
-        }
-
-        return ($isDone === false) ? $trucking : null;
+        return Trucking::where('id', $this->truckingId)
+            ->whereHas('truckingItems')->first();
     }
 
     protected function rules()
     {
         return [
+            'selectedCustomer' => ['required', 'exists:customers,id'],
             'truckingId' => [
-                'nullable', 
-                'integer', 
-                'exists:truckings,id,is_closed,1',
-                function ($attribute, $value, $fail) {
-                    $trucking = Trucking::find($value);
-                    $isDone = true;
-                    if($trucking) {
-                        foreach($trucking->truckingItems as $truckingItem) {
-                            if($truckingItem->quantity > $truckingItem->bookingItems->sum('pivot.quantity')) {
-                                $isDone = false;
-                            }
-                        }
-                    }
-                    if($isDone) {
-                        $fail('The trucking items of this trucking has been used up. Select another.');
-                    }
-                },  
+                'nullable',
+                'integer',
+                'exists:truckings,id',
             ],
         ];
     }
@@ -92,14 +65,11 @@ class Form extends Component
 
         $booking = $this->getBooking();
 
-        if(!$booking) {
-            $booking = new Booking();
-        }
+        !$booking && $booking = new Booking();
 
         $booking->customer_id = $this->selectedCustomer;
-        if($this->useTrucking) {
-            $booking->trucking_id = $this->truckingId ? $this->truckingId : null;
-        }
+
+        $this->useTrucking && $booking->trucking_id = $this->truckingId ? $this->truckingId : null;
 
         $booking->save();
 
