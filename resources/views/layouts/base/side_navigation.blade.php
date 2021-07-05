@@ -282,6 +282,15 @@
                 </li>
                 {{-- Collection --}}
 
+                {{-- Payable --}}
+                <li class="menu-item menu-item-submenu @route('payables.*') menu-item-active @endroute" aria-haspopup="true"
+                    data-menu-toggle="hover">
+                    <a href="{{ route('payables.index') }}" class="menu-link menu-toggle">
+                        <span class="menu-text">Payables</span>
+                    </a>
+                </li>
+                {{-- Payable --}}
+
                 {{-- Deliveries --}}
                 <li class="menu-item menu-item-submenu @route(['deliveries.*', 'batchDeliveries.*']) menu-item-active menu-item-open @endroute"
                     aria-haspopup="true" data-menu-toggle="hover">
