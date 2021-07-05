@@ -31,6 +31,7 @@ class Form extends Component
     protected function rules()
     {
         return [
+            'selectedCustomer' => ['required', 'exists:customers,id'],
             'truckingId' => [
                 'nullable',
                 'integer',
