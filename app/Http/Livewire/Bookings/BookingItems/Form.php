@@ -45,6 +45,8 @@ class Form extends Component
 
     public $selectedSizes = [];
 
+    public $truckingItemQuantity = 0;
+
     public $allowedTotalQuantity = 0;
 
     public $errorMessage = null;
@@ -116,8 +118,8 @@ class Form extends Component
     protected function calculateDiscountedPrice()
     {
         $price = (env('VATABLE') == 1 
-        ? $this->priceWithTax 
-        : $this->price);
+            ? $this->priceWithTax 
+            : $this->price);
         
         $this->discountedPrice = $price - $this->discount;
         
@@ -129,16 +131,34 @@ class Form extends Component
 
     protected function checkTotalQuantity()
     {
-        $this->errorMessage = null;
+        $this->reset('errorMessage');
 
         if($this->totalQuantity > $this->allowedTotalQuantity) {
             $this->errorMessage = 'The total quantity exceeds the allowed quantity.';
         }
     }
 
+    protected function checkIfHasEndingInventory()
+    {
+        $booking = Booking::find($this->bookingId);
+
+        $trucking = $booking->trucking;
+        
+        if($trucking) {
+            $truckingItem = $trucking->truckingItems()->where('item_id', $this->selectedItem)->first();
+    
+            $this->reset('errorMessage');
+    
+            if($truckingItem && !$truckingItem->is_ended) {
+                $this->errorMessage = 'The trucking item does not have an ending inventory yet.';
+            }
+        }
+    }
+
     public function updated($value)
     {
         $this->validateOnly($value);
+        $this->checkIfHasEndingInventory();
     }
     
     public function updatedSelectedItem($value)
@@ -161,6 +181,8 @@ class Form extends Component
                         'total' => 0,
                     ];
                 }
+                $this->truckingItemQuantity = $truckingItem->quantity;
+                $this->checkIfHasEndingInventory();
             } else {
                 foreach($item->sizes as $size)
                 {
@@ -196,6 +218,7 @@ class Form extends Component
         }
 
         $this->calculateTotalQuantity();
+        $this->checkIfHasEndingInventory();
     }
 
     public function increaseSelectedSize($size)
@@ -207,6 +230,7 @@ class Form extends Component
         }
 
         $this->calculateTotalQuantity();
+        $this->checkIfHasEndingInventory();
     }
 
     public function manualSelectedSize($totalValue, $size)
@@ -227,6 +251,7 @@ class Form extends Component
             }
         }
 
+        $this->checkIfHasEndingInventory();
         $this->calculateTotalQuantity();
     }
 
@@ -314,6 +339,8 @@ class Form extends Component
                         'total' => $currentSize ? object_get($currentSize->pivot, 'total', 0) : 0,
                     ];
                 }
+                $this->truckingItemQuantity = $truckingItem->quantity;
+                $this->checkIfHasEndingInventory();
             } else {
                 foreach($bookingItem->truckingItem->sizes as $size) {
                     $currentSize = $bookingItem->sizes()->where('sizes.id', $size->id)->first();
