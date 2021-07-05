@@ -76,7 +76,13 @@
         <select name="vendor_id" class="form-control clearable-searchable-select @error('vendor_id') is-invalid @enderror" data-placeholder="Select vendor.">
             <option value=""></option>
             @foreach ($vendors as $vendor)
-                <option value="{{ $vendor->id }}" {{ (isset($expense) && $expense->vendor_id == $vendor->id ? 'selected' : null) }}>{{ $vendor->name }}</option>
+                <option value="{{ $vendor->id }}" 
+                    @if((isset($expense) && $expense->vendor_id == $vendor->id)
+                    || (request()->vendorId && request()->vendorId == $vendor->id))
+                    selected="selected"
+                    @endif>
+                    {{ ucwords($vendor->name) }}
+                </option>
             @endforeach
         </select>
 
@@ -86,6 +92,10 @@
             </span>
         @enderror
     </div>
+
+    <a href="{{ route('vendors.create', ['from' => url()->current()]) }}" class="btn-sm btn-light font-weight-bolder">
+        <i class="icon-xl la la-plus"></i>
+    </a>
 </div>
 {{-- Vendor --}}
 
