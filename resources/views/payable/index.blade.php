@@ -54,9 +54,9 @@
                         </tr>
                     </tbody>
                 </table>
-                {{-- @if(method_exists($collections, 'links'))
+                {{-- @if(method_exists($payables, 'links'))
                     <div class="d-flex justify-content-center">
-                        {{ $collections->links() }}
+                        {{ $payables->links() }}
                     </div>
                 @endif --}}
             </div>
