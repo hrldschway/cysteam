@@ -33,14 +33,14 @@
     <label class="col-md-4 col-form-label text-md-right">Due Date</label>
     <div class="col-md-6">
         <div class="input-group date">
-            <input type="text" class="form-control datepicker" name="due_date_at" readonly placeholder="Select date"/>
+            <input type="text" class="form-control datepicker" name="" readonly placeholder="Select date"/>
             <div class="input-group-append">
                 <span class="input-group-text">
                     <i class="la la-calendar-check-o"></i>
                 </span>
             </div>
             
-            @error('due_date_at')
+            @error('')
                 <span class="invalid-feedback" role="alert">
                     <strong>{{ $message }}</strong>
                 </span>
