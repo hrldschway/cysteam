@@ -27,12 +27,14 @@
                         {{-- Booking Customer --}}
 
                         {{-- Booking Trucking --}}
-                        <label for="booking_id" class="col-md-4 col-form-label text-md-right">Trucking:</label>
-                        <div for="customer" class="col-md-6 form-control border-0">
-                            <a class="col-form-label" href="{{ route('truckings.show', $booking->trucking->id) }}">
-                                {{ object_get($booking->trucking, 'name', null) }}
-                            </a>
-                        </div>
+                        @if($truckingId)
+                            <label for="booking_id" class="col-md-4 col-form-label text-md-right">Trucking:</label>
+                            <div for="customer" class="col-md-6 form-control border-0">
+                                <a class="col-form-label" href="{{ route('truckings.show', $booking->trucking->id) }}">
+                                    {{ object_get($booking->trucking, 'name', null) }}
+                                </a>
+                            </div>
+                        @endif
                         {{-- Booking Trucking --}}
 
                         {{-- Booking Item Item --}}
@@ -244,6 +246,20 @@
                             </span>
                         </div>
                         {{-- Total Quantity --}}
+
+                        {{-- Trucking Item Quantity --}}
+                        @if($truckingId)
+                            <label for="quantity" class="col-md-4 col-form-label text-md-right">
+                                Trucking Item Quantity:
+                            </label>
+
+                            <div class="col-md-6">
+                                <span class="form-control border-0 text-right">
+                                    {{ $truckingItemQuantity }}
+                                </span>
+                            </div>
+                        @endif
+                        {{-- Trucking Item Quantity --}}
 
                         {{-- Allowed Total Quantity --}}
                         <label for="quantity" class="col-md-4 col-form-label text-md-right">Allowed Total Quantity:</label>
