@@ -29,7 +29,7 @@
                 <div class="form-group row">
                     <label for="name" class="col-md-4 col-form-label text-md-right">Partner:</label>
                     <a href="#" class="col-md-4 col-form-label">
-                       Partner Sample
+                       Hanzam Jude
                     </a>
                 </div>
                 {{-- Partner --}}
