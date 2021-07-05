@@ -39,15 +39,30 @@
                     </div>
                     {{-- Customer --}}
 
-                    @if(!$useTrucking)
+                    {{-- Use Trucking --}}
+                    <div class="form-group row">
+                        <label for="customer" class="col-md-4 col-form-label text-md-right">Use Trucking:</label>
+                        <div class="col-md-6">
+                            <label class="mt-3 checkbox checkbox-outline checkbox-outline-2x checkbox-primary">
+                                <input wire:model="useTrucking" type="checkbox"/>
+                                <span class="mr-1"></span>
+                            </label>
+                        </div>
+                    </div>
+                    {{-- Use Trucking --}}
+
+                    @if($useTrucking)
                         <div class="form-group row">
-                            <label for="truckingId" class="col-md-4 col-form-label text-md-right">Trucking:</label>
+                            <label for="truckingId" class="col-md-4 col-form-label text-md-right">Search Trucking:</label>
 
                             <div class="col-md-6">
                                 <input wire:model.debounce.500ms="truckingId" type="text" 
                                     class="form-control @error('truckingId') is-invalid @enderror" 
                                     name="truckingId" placeholder="Search Trucking ID.">
-                                <small class="form-text text-muted d-block font-italic">Input the Trucking ID of the trucking.</small>
+                                <small class="form-text text-muted d-block font-italic">
+                                    Input the Trucking ID of the trucking.
+                                </small>
+
                                 @error('truckingId')
                                     <span class="invalid-feedback" role="alert">
                                         <strong>{{ $message }}</strong>
@@ -69,16 +84,6 @@
                                         {{ $trucking->name }}
                                     </a>
                                 </div>
-                            </div>
-                        </div>
-                        
-                        <div class="form-group row">
-                            <div class="offset-4 col-md-6">
-                                <label class="checkbox checkbox-outline checkbox-outline-2x checkbox-primary">
-                                    <input wire:model="useTrucking" type="checkbox"/>
-                                    <span class="mr-1"></span>
-                                    Use Trucking?
-                                </label>
                             </div>
                         </div>
                     @endif
