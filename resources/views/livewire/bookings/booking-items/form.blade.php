@@ -34,20 +34,20 @@
                             </a>
                         </div>
                         {{-- Booking Trucking --}}
-                    </div>
 
-                    @if($bookingItemId)
-                        <div class="form-group row">
-                            {{-- Booking Item Item --}}
+                        {{-- Booking Item Item --}}
+                        @if($bookingItemId)
                             <label for="item_id" class="col-md-4 col-form-label text-md-right">Item:</label>
                             <div class="col-md-6 form-control border-0">
                                 <a href="{{ route('items.show', $bookingItem->item_id) }}">
                                     {{ object_get(App\Models\Item::find($bookingItem->item_id), 'name', null) }}
                                 </a>
                             </div>
-                            {{-- Booking Item Item --}}
-                        </div>
-                    @else
+                        @endif
+                        {{-- Booking Item Item --}}
+                    </div>
+
+                    @if(!$bookingItemId)
                         {{-- Selected Supplier --}}
                         <div class="form-group row">
                             <label class="col-md-4 col-form-label text-md-right">Supplier:</label>
