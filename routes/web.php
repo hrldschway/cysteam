@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\AccountPayableController;
 use App\Models\Brand;
 use App\Models\Cart;
 use App\Models\Category;
@@ -83,6 +84,7 @@ use App\Http\Controllers\CollectionTransactionController;
 use App\Http\Controllers\DisbursementController;
 use App\Http\Controllers\PayableController;
 use App\Http\Controllers\VendorController;
+use App\Models\AccountPayable;
 use App\Models\BatchDelivery;
 use App\Models\Booking;
 use App\Models\ChartOfAccount;
@@ -1070,12 +1072,23 @@ Route::group(['middleware' => ['auth']], function () {
     });
 
     /**
-     * Routes or payables.
+     * Routes or disbursements.
      *
      * @return route
      */
     Route::name('disbursements.')->group(function () {;
         Route::get('disbursements/create', [DisbursementController::class, 'create'])->name('create');
+    });
+
+     /**
+     * Routes or accountPayables.
+     *
+     * @return route
+     */
+    Route::name('accountPayables.')->group(function () {;
+        Route::get('account-payables/create', [AccountPayableController::class, 'create'])->name('create');
+        Route::post('account-payables', [AccountPayableController::class, 'store'])->name('store');
+        Route::get('account-payables/partners', [AccountPayableController::class, 'getPartners'])->name('partners');
     });
 
     /**
