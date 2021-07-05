@@ -75,17 +75,19 @@ trait ItemAdjustmentTrait
 
         $cartItem->sizes()->updateExistingPivot($size->id, ['total' => $remainingPivotTotal]);
         
-        if($remainingPivotTotal == 0) {
+        if ($remainingPivotTotal == 0) {
             $cartItem->sizes()->detach($size);
         }
     }
 
     private function returnStocksToInventory(Inventory $inventory, $returnQuantity, $isReturned = true)
     {
-        if($isReturned) {
-            $inventory->quantity = $inventory->quantity + $returnQuantity;
-            $inventory->save();
+        if (!$isReturned) {
+            return;
         }
+        
+        $inventory->quantity = $inventory->quantity + $returnQuantity;
+        $inventory->save();
     }
 
     private function getRefundAmount(CartItem $cartItem, $returnQuantity)
@@ -127,7 +129,7 @@ trait ItemAdjustmentTrait
     {
         $cart = $cartItem->cart;
 
-        if($cart->is_sales_discount_percentage) {
+        if ($cart->is_sales_discount_percentage) {
             $unitSalesDiscount = $cartItem->unit_price_with_discount * ($cart->sales_discount / 100);
         } else {
             $unitSalesDiscount = $cart->discount / $cart->quantity;
@@ -159,8 +161,8 @@ trait ItemAdjustmentTrait
             $cartCostOfSales = 0;
             $cartGrossProfit = 0;
 
-            foreach($cart->cartItems as $cartItem) {
-                if($cartItem->quantity == 0) {
+            foreach ($cart->cartItems as $cartItem) {
+                if ($cartItem->quantity == 0) {
                     $cartItem->gross_profit  = 0;
                     $cartItem->cost_of_sales = 0;
                     $cartItem->discount      = 0;
@@ -180,7 +182,7 @@ trait ItemAdjustmentTrait
                 $cartItemCostOfSales = 0;
                 $cartItemInventoryCount = 0;
         
-                foreach($cartItem->inventories as $inventory) {
+                foreach ($cartItem->inventories as $inventory) {
                     $cartItemCostOfSales += ($inventory->pivot->quantity * $inventory->purchase_price);
                     $cartItemInventoryCount += $inventory->pivot->quantity;
                 }
@@ -226,16 +228,16 @@ trait ItemAdjustmentTrait
             'adjust_pcs_quantity' => getDecimalValue($request->adjust_pcs_quantity),
         ]);
 
-		if ($request->sizes) {
-			foreach ($request->sizes as $i => $size) {
-				$quantity = $request->adjust_size_quantity[$i];
-				$this->adjustCartItem($request, $cartItem, $quantity, $size);
-			}
-		}
+        if ($request->sizes) {
+            foreach ($request->sizes as $i => $size) {
+                $quantity = $request->adjust_size_quantity[$i];
+                $this->adjustCartItem($request, $cartItem, $quantity, $size);
+            }
+        }
 
-		$this->adjustCartItem($request, $cartItem, $request->adjust_pcs_quantity);
+        $this->adjustCartItem($request, $cartItem, $request->adjust_pcs_quantity);
 
-		if($request->notes) {
+        if ($request->notes) {
             $cartItem->comments()->create([
                 'comment' => $request->notes,
                 'user_id' => $request->user()->id,

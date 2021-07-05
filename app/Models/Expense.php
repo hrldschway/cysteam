@@ -34,6 +34,7 @@ class Expense extends Model
         'recurring_date',
         'recurring_end_at',
         'expense_id',
+        'vendor_id'
     ];
 
     /**
@@ -150,5 +151,10 @@ class Expense extends Model
     public function trucking()
     {
         return $this->belongsTo(Trucking::class);
+    }
+
+    public function vendor()
+    {
+        return $this->belongsTo(Vendor::class);
     }
 }
