@@ -81,4 +81,9 @@ class PayableController extends Controller
     {
         //
     }
+
+    public function transactions()
+    {
+        return view('payable.transactions');
+    }
 }
