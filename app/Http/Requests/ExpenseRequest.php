@@ -30,7 +30,7 @@ class ExpenseRequest extends FormRequest
             'user_id' => ['required', 'exists:users,id'],
             'particulars' => ['required'],
             'reference' => ['required'],
-            'payee' => ['required'],
+            // 'payee' => ['required'],
             'amount' => ['required', 'numeric'],
             'date_expense' => ['required', 'date'],
             'expense_category' => [
@@ -44,6 +44,7 @@ class ExpenseRequest extends FormRequest
             'is_recurring' => ['bail', 'nullable', 'boolean'],
             'recurring_date' => ['bail', 'nullable'],
             'recurring_end_at' => ['bail', 'nullable', 'date'],
+            'vendor_id' => ['bail', 'required', 'exists:vendors,id']
         ];
     }
 

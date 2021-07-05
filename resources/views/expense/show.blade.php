@@ -81,12 +81,27 @@
 
                             <tr>
                                 <td style="width: 25%;">
+                                    <span class="text-muted">Vendor</span>
+                                </td>
+                                <td>
+                                    @if ($expense->vendor)
+                                        <a href="{{ route('vendors.show', $expense->vendor->id) }}">
+                                            {{ $expense->vendor->name }}
+                                        </a>
+                                    @else
+                                        No vendor attached!
+                                    @endif
+                                </td>
+                            </tr>
+
+                            {{-- <tr>
+                                <td style="width: 25%;">
                                     <span class="text-muted">Payee</span>
                                 </td>
                                 <td>
                                     {{ $expense->payee }} 
                                 </td>
-                            </tr>
+                            </tr> --}}
 
                             <tr>
                                 <td style="width: 25%;">

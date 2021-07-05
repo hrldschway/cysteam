@@ -13,12 +13,18 @@ class BadOrder extends Model
     protected $fillable = [
         'cart_item_id',
         'quantity',
-        'amount'
+        'amount',
+        'is_returned',
     ];
 
     public function cartItem()
     {
         return $this->belongsTo(CartItem::class);
+    }
+    
+    public function generalInventory()
+    {
+        return $this->morphOne(GeneralInventory::class, 'source');
     }
 
     public function scopeFilterByDate($query, $filter = null)

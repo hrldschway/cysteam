@@ -3,6 +3,7 @@
 namespace App\Traits;
 
 use App\Enums\GeneralInventoryType;
+use App\Enums\ItemAdjustmentType;
 use App\Models\Inventory;
 use App\Models\CartItem;
 use App\Models\GeneralInventory;
@@ -10,48 +11,58 @@ use App\Models\InventoryCountDiscrepancy;
 use App\Models\PurchaseOrderItem;
 use App\Models\Refund;
 use Illuminate\Support\Str;
+use Illuminate\Support\Facades\DB;
 
 trait GeneralInventorable
 {
     public function generateGeneralInventory($sourceModel, $type = GeneralInventoryType::DEBIT, $quantity = 'quantity')
     {
-        $referenceNumber = strtoupper(Str::substr(class_basename($sourceModel), 0, 3)) . '-' 
+        try {
+            DB::beginTransaction();
+
+            $itemAdjustmentTypes = ItemAdjustmentType::getValues();
+
+            $referenceNumber = strtoupper(Str::substr(class_basename($sourceModel), 0, 3)) . '-' 
             . str_pad($sourceModel->id, 10, '0', STR_PAD_LEFT);
 
-        $generalInventory = new GeneralInventory();
+            $generalInventory = new GeneralInventory();
 
-        $selectedGeneralInventory = $sourceModel->generalInventory()
-            ->whereNotNull(strtolower($type))->first();
+            $selectedGeneralInventory = $sourceModel->generalInventory()
+                ->whereNotNull(strtolower($type))->first();
 
-        $selectedGeneralInventory && $generalInventory = $selectedGeneralInventory;
+            $selectedGeneralInventory && $generalInventory = $selectedGeneralInventory;
 
-        $generalInventory->user_id = auth()->user()->id;
+            $generalInventory->user_id = auth()->user()->id;
 
-        if(get_class($sourceModel) == Refund::class) {
-            $generalInventory->item_id = $sourceModel->cartItem->item->id;
-        } else {
-            $generalInventory->item_id = $sourceModel->item->id;
-        }
-        
-        $generalInventory->source_type = get_class($sourceModel);
-        $generalInventory->source_id = $sourceModel->id;
-        $generalInventory->date = date('Y-m-d');
-        $generalInventory->reference_number = $referenceNumber;
-        
-        if($type == GeneralInventoryType::DEBIT()) {
-            if(preg_match('/^[0-9]+(\.[0-9]{1,2})?$/', $quantity)) {
-                $generalInventory->debit = $quantity;
+            if(in_array(get_class($sourceModel), $itemAdjustmentTypes)) {
+                $generalInventory->item_id = $sourceModel->cartItem->item->id;
             } else {
-                $generalInventory->debit = $sourceModel->{$quantity};
+                $generalInventory->item_id = $sourceModel->item->id;
             }
-        }
-        
-        if($type == GeneralInventoryType::CREDIT()) {
-            if(preg_match('/^[0-9]+(\.[0-9]{1,2})?$/', $quantity)) {
-                $generalInventory->credit = $quantity;
-            } else {
-                $generalInventory->credit = $sourceModel->{$quantity};
+            
+            $generalInventory->source_type = get_class($sourceModel);
+            $generalInventory->source_id = $sourceModel->id;
+            $generalInventory->date = date('Y-m-d');
+            $generalInventory->reference_number = $referenceNumber;
+            
+            if($type == GeneralInventoryType::DEBIT()) {
+                if(preg_match('/^[0-9]+(\.[0-9]{1,2})?$/', $quantity)) {
+                    $generalInventory->debit = $quantity;
+                } else {
+                    $generalInventory->debit = $sourceModel->{$quantity};
+                }
             }
+            
+            if($type == GeneralInventoryType::CREDIT()) {
+                if(preg_match('/^[0-9]+(\.[0-9]{1,2})?$/', $quantity)) {
+                    $generalInventory->credit = $quantity;
+                } else {
+                    $generalInventory->credit = $sourceModel->{$quantity};
+                }
+            }
+            DB::commit();
+        } catch(Throwable $th) {
+            DB::rollBack();
         }
 
         $generalInventory->save();

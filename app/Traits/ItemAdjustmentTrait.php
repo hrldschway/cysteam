@@ -2,6 +2,7 @@
 
 namespace App\Traits;
 
+use App\Enums\CartItemState;
 use App\Events\CartItems\ItemAdjustment;
 use App\Http\Requests\ItemAdjustmentRequest;
 use App\Models\Cart;
@@ -36,19 +37,22 @@ trait ItemAdjustmentTrait
                 } else {
                     $cartItem->inventories()->detach($inventory->id);
                 }
-                $this->returnStocksToInventory($inventory, $totalReturnItemQuantity);
+
+                $this->returnStocksToInventory($inventory, $totalReturnItemQuantity, $request->is_returned);
+
                 $totalReturnItemQuantity = 0;
             }
 
             if ($totalReturnItemQuantity > $inventoryQuantity) {
                 $totalReturnItemQuantity -= $inventoryQuantity;
                 $cartItem->inventories()->detach($inventory->id);
-                $this->returnStocksToInventory($inventory, $inventoryQuantity);
+
+                $this->returnStocksToInventory($inventory, $inventoryQuantity, $request->is_returned);
             }
             
             if (!$totalReturnItemQuantity) {
                 $refundAmount = $this->getRefundAmount($cartItem, $removeInCartItemQuantity);
-                event(new ItemAdjustment($cartItem, $request->state, $removeInCartItemQuantity, $refundAmount, $request->notes));
+                event(new ItemAdjustment($cartItem, $request->state, $removeInCartItemQuantity, $refundAmount, $request->notes, $request->is_returned));
 
                 $cartItem->quantity = $cartItem->quantity - $removeInCartItemQuantity;
                 $cartItem->save();
@@ -71,13 +75,17 @@ trait ItemAdjustmentTrait
 
         $cartItem->sizes()->updateExistingPivot($size->id, ['total' => $remainingPivotTotal]);
         
-        if($remainingPivotTotal == 0) {
+        if ($remainingPivotTotal == 0) {
             $cartItem->sizes()->detach($size);
         }
     }
 
-    private function returnStocksToInventory(Inventory $inventory, $returnQuantity)
+    private function returnStocksToInventory(Inventory $inventory, $returnQuantity, $isReturned = true)
     {
+        if (!$isReturned) {
+            return;
+        }
+        
         $inventory->quantity = $inventory->quantity + $returnQuantity;
         $inventory->save();
     }
@@ -121,7 +129,7 @@ trait ItemAdjustmentTrait
     {
         $cart = $cartItem->cart;
 
-        if($cart->is_sales_discount_percentage) {
+        if ($cart->is_sales_discount_percentage) {
             $unitSalesDiscount = $cartItem->unit_price_with_discount * ($cart->sales_discount / 100);
         } else {
             $unitSalesDiscount = $cart->discount / $cart->quantity;
@@ -153,8 +161,8 @@ trait ItemAdjustmentTrait
             $cartCostOfSales = 0;
             $cartGrossProfit = 0;
 
-            foreach($cart->cartItems as $cartItem) {
-                if($cartItem->quantity == 0) {
+            foreach ($cart->cartItems as $cartItem) {
+                if ($cartItem->quantity == 0) {
                     $cartItem->gross_profit  = 0;
                     $cartItem->cost_of_sales = 0;
                     $cartItem->discount      = 0;
@@ -174,7 +182,7 @@ trait ItemAdjustmentTrait
                 $cartItemCostOfSales = 0;
                 $cartItemInventoryCount = 0;
         
-                foreach($cartItem->inventories as $inventory) {
+                foreach ($cartItem->inventories as $inventory) {
                     $cartItemCostOfSales += ($inventory->pivot->quantity * $inventory->purchase_price);
                     $cartItemInventoryCount += $inventory->pivot->quantity;
                 }
@@ -215,20 +223,21 @@ trait ItemAdjustmentTrait
     public function createCartItemAdjustment(ItemAdjustmentRequest $request, Cart $cart, CartItem $cartItem)
     {
         $request->merge([
+            'is_returned' => ($request->state == CartItemState::BAD_ORDER) ? $request->is_returned : true,
             'adjust_size_quantity' => convertNumberStringsToDecimal($request->adjust_size_quantity),
             'adjust_pcs_quantity' => getDecimalValue($request->adjust_pcs_quantity),
         ]);
 
-		if ($request->sizes) {
-			foreach ($request->sizes as $i => $size) {
-				$quantity = $request->adjust_size_quantity[$i];
-				$this->adjustCartItem($request, $cartItem, $quantity, $size);
-			}
-		}
+        if ($request->sizes) {
+            foreach ($request->sizes as $i => $size) {
+                $quantity = $request->adjust_size_quantity[$i];
+                $this->adjustCartItem($request, $cartItem, $quantity, $size);
+            }
+        }
 
-		$this->adjustCartItem($request, $cartItem, $request->adjust_pcs_quantity);
+        $this->adjustCartItem($request, $cartItem, $request->adjust_pcs_quantity);
 
-		if($request->notes) {
+        if ($request->notes) {
             $cartItem->comments()->create([
                 'comment' => $request->notes,
                 'user_id' => $request->user()->id,
