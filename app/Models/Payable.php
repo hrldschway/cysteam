@@ -10,12 +10,20 @@ class Payable extends Model
     use HasFactory;
 
     protected $fillable = [
-        'due_date_at',
-        'account_type'
+        'partner_type',
+        'partner_id',
+        'balance',
+        'last_payment',
+        'last_payment_at',
     ];
 
-    public function payable()
+    public function partner()
     {
         return $this->morphTo();
+    }
+
+    public function payableTransactions()
+    {
+        return $this->hasMany(PayableTransaction::class);
     }
 }

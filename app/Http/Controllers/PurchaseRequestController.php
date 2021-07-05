@@ -143,10 +143,6 @@ class PurchaseRequestController extends Controller
 
             $purchaseOrder->save();
 
-            $purchaseOrder->payable()->create([
-                'account_type' => AccountType::EXPENSES()
-            ]);
-
             foreach($itemBySupplier as $purchaseRequestItem) {
 
                 $purchaseOrderItem = new PurchaseOrderItem($purchaseRequestItem->toArray());
