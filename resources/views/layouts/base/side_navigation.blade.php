@@ -285,9 +285,34 @@
                 {{-- Payable --}}
                 <li class="menu-item menu-item-submenu @route('payables.*') menu-item-active @endroute" aria-haspopup="true"
                     data-menu-toggle="hover">
-                    <a href="{{ route('payables.index') }}" class="menu-link menu-toggle">
+                    <a href="javascript:;" class="menu-link menu-toggle">
                         <span class="menu-text">Payables</span>
+                        <i class="menu-arrow"></i>
                     </a>
+                    <div class="menu-submenu ">
+                        <i class="menu-arrow"></i>
+                        <ul class="menu-subnav">
+                            <li class="menu-item menu-item-submenu @route('payables.*') menu-item-active @endroute"
+                                aria-haspopup="true" data-menu-toggle="hover">
+                                <a href="{{ route('payables.index') }}" class="menu-link menu-toggle">
+                                    <i class="menu-bullet menu-bullet-line">
+                                        <span></span>
+                                    </i>
+                                    <span class="menu-text">Payables</span>
+                                </a>
+                            </li>
+
+                            <li class="menu-item menu-item-submenu @route('payables.create') menu-item-active @endroute"
+                                aria-haspopup="true" data-menu-toggle="hover">
+                                <a href="{{ route('payables.create') }}" class="menu-link menu-toggle">
+                                    <i class="menu-bullet menu-bullet-line">
+                                        <span></span>
+                                    </i>
+                                    <span class="menu-text">Create Payable</span>
+                                </a>
+                            </li>
+                        </ul>
+                    </div>
                 </li>
                 {{-- Payable --}}
 
