@@ -23,7 +23,7 @@ class PayableController extends Controller
      */
     public function create()
     {
-        //
+        return view('payable.create');
     }
 
     /**
