@@ -1064,6 +1064,7 @@ Route::group(['middleware' => ['auth']], function () {
      */
     Route::name('payables.')->group(function () {
         Route::get('payables', [PayableController::class, 'index'])->name('index');
+        Route::get('collections/transactions', [PayableController::class, 'transactions'])->name('transactions');
     });
 
     /**
