@@ -80,6 +80,7 @@ use App\Http\Controllers\AdjustmentRequestItemController;
 use App\Http\Controllers\SummaryReportController;
 use App\Http\Controllers\DeductionController;
 use App\Http\Controllers\CollectionTransactionController;
+use App\Http\Controllers\PayableController;
 use App\Http\Controllers\VendorController;
 use App\Models\BatchDelivery;
 use App\Models\Booking;
@@ -1054,6 +1055,15 @@ Route::group(['middleware' => ['auth']], function () {
         Route::put('vendors/{vendor}', [VendorController::class, 'update'])->name('update');
 
         Route::delete('vendors/{vendor}', [VendorController::class, 'destroy'])->name('destroy');
+    });
+
+    /**
+     * Routes or payables.
+     *
+     * @return route
+     */
+    Route::name('payables.')->group(function () {
+        Route::get('payables', [PayableController::class, 'index'])->name('index');
     });
 
     /**
