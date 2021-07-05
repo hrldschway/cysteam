@@ -46,7 +46,7 @@ class TruckingItemData extends Component
     {
         $this->truckingItem = TruckingItem::find($truckingItemId);
         $this->columnName = $columnName;
-        $this->value = $value;
+        $this->value = $value ?? 0;
         $this->truckingId = $truckingId;
         $this->page = $page;
     }
