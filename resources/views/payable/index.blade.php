@@ -75,14 +75,13 @@
                             <td class="text-left">₱450,000</td>
                             <td class="text-left">1 week ago</td>
                             <td class="text-right">
-                                <a href="#" class="btn btn-sm btn-clean btn-icon"> 
+                                <a href="{{ route('payables.transactions') }}" class="btn btn-sm btn-clean btn-icon"> 
                                     <i class="la la-eye"></i>
                                 </a>
                             </td>
                         </tr>
                     </tbody>
                 </table>
-    
                 {{-- @if(method_exists($collections, 'links'))
                     <div class="d-flex justify-content-center">
                         {{ $collections->links() }}
