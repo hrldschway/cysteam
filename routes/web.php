@@ -80,6 +80,7 @@ use App\Http\Controllers\AdjustmentRequestItemController;
 use App\Http\Controllers\SummaryReportController;
 use App\Http\Controllers\DeductionController;
 use App\Http\Controllers\CollectionTransactionController;
+use App\Http\Controllers\DisbursementController;
 use App\Http\Controllers\PayableController;
 use App\Http\Controllers\VendorController;
 use App\Models\BatchDelivery;
@@ -1066,6 +1067,15 @@ Route::group(['middleware' => ['auth']], function () {
         Route::get('payables', [PayableController::class, 'index'])->name('index');
         Route::get('payables/transactions', [PayableController::class, 'transactions'])->name('transactions');
         Route::get('payables/create', [PayableController::class, 'create'])->name('create');
+    });
+
+    /**
+     * Routes or payables.
+     *
+     * @return route
+     */
+    Route::name('disbursements.')->group(function () {;
+        Route::get('disbursements/create', [DisbursementController::class, 'create'])->name('create');
     });
 
     /**
