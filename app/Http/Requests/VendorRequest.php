@@ -25,7 +25,7 @@ class VendorRequest extends FormRequest
     {
         return [
             'name' => ['bail', 'required'],
-            'tin' => ['bail', 'nullable', 'numeric', 'min:9', 'max:12'],
+            'tin' => ['bail', 'nullable', 'numeric'],
             'address' => ['bail', 'nullable'],
             'contact_number' => ['bail', 'nullable', 'numeric'],
             'is_atc' => ['bail', 'nullable', 'boolean'],
