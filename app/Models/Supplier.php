@@ -124,4 +124,9 @@ class Supplier extends Model
     {
         return $this->morphOne(Adjustment::class, 'partner');
     }
+
+    public function payable()
+    {
+        return $this->morphOne(Payable::class, 'partner');
+    }
 }
