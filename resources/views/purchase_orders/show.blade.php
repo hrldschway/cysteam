@@ -205,17 +205,6 @@
                                         </tr>
                                         @endisset
 
-                                        @if($purchaseOrder->payable)
-                                        <tr>
-                                            <td style="width: 25%;">
-                                                <span class="text-muted"> Account Type</span>
-                                            </td>
-                                            <td>
-                                                {{ $purchaseOrder->payable->account_type }}
-                                            </td>
-                                        </tr>
-                                        @endif
-
                                         <tr>
                                             <td style="width: 25%;">
                                                 <span class="text-muted"> Created at</span>
