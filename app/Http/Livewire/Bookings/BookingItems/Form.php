@@ -265,6 +265,11 @@ class Form extends Component
     public function save()
     {
         $this->validate();
+
+        if($this->errorMessage) {
+            return;
+        }
+
         $bookingItem = BookingItem::find($this->bookingItemId);
         !$bookingItem && $bookingItem = new BookingItem();
         $bookingItem->booking_id = $this->bookingId;
