@@ -45,8 +45,10 @@ class VendorController extends Controller
     {
         $vendor = new Vendor($request->validated());
         $vendor->save();
-
-        return redirect()->route('vendors.index')->withStatus('Vendor was added!');
+        
+        return $request->from
+            ? redirect($request->from . '?vendorId='. $vendor->id)->with(['status' => 'Vendor was added!'])
+            : redirect()->route('vendors.index')->withStatus('Vendor was added!');
     }
 
     /**
