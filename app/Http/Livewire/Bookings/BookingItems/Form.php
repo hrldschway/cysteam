@@ -65,19 +65,7 @@ class Form extends Component
     {
         $item = Item::where('id', $this->selectedItem)->first();
 
-        if($this->truckingId) {
-            $item = TruckingItem::where('trucking_id', $this->truckingId)
-                ->where('item_id', $item->id)->first();
-
-            $totalAttachedQuantity = $item->bookingItems->where('pivot.booking_item_id', '!=', 
-                $this->bookingItemId)->sum('pivot.quantity');
-
-            $allowedTotalQuantity = object_get($item, 'quantity', 0) - $totalAttachedQuantity;
-        } else {
-            $allowedTotalQuantity = $item->inventories->sum('quantity');
-        }
-
-        return $allowedTotalQuantity;
+        return $item->inventories->sum('quantity');
     }
 
     protected function rules()
@@ -157,18 +145,30 @@ class Form extends Component
     {
         $item = Item::find($value);
         $booking = Booking::find($this->bookingId);
+        $trucking = $booking->trucking;
+
         if($item) {
             $this->price = $item->price;
             $this->priceWithTax = $item->vatable_price;
             $this->getDiscount();
             $this->reset('selectedSizes');
 
-            foreach($item->sizes as $size)
-            {
-                $this->selectedSizes[$size->id] = [
-                    'id' => $size->id,
-                    'total' => 0,
-                ];
+            if($trucking) {
+                $truckingItem = $trucking->truckingItems()->where('item_id', $item->id)->first();
+                foreach($truckingItem->sizes as $size) {
+                    $this->selectedSizes[$size->id] = [
+                        'id' => $size->id,
+                        'total' => 0,
+                    ];
+                }
+            } else {
+                foreach($item->sizes as $size)
+                {
+                    $this->selectedSizes[$size->id] = [
+                        'id' => $size->id,
+                        'total' => 0,
+                    ];
+                }
             }
 
             $this->allowedTotalQuantity = $this->getAllowedTotalQuantity();
@@ -294,6 +294,8 @@ class Form extends Component
 
         $this->truckingId = $booking->trucking_id;
 
+        $trucking = $booking->trucking;
+
         if($this->bookingItemId) {
             $bookingItem = BookingItem::find($this->bookingItemId);
             $this->selectedItem = $bookingItem->item_id;
@@ -303,12 +305,23 @@ class Form extends Component
             $this->quantityByPiece = $bookingItem->quantity_by_piece;
             $this->totalQuantity = $bookingItem->quantity;
 
-            foreach($bookingItem->item->sizes as $size) {
-                $currentSize = $bookingItem->sizes()->where('sizes.id', $size->id)->first();
-                $this->selectedSizes[$size->id] = [
-                    'id' => $size->id,
-                    'total' => $currentSize ? object_get($currentSize->pivot, 'total', 0) : 0,
-                ];
+            if($trucking) {
+                $truckingItem = $trucking->truckingItems()->where('item_id', $bookingItem->item_id)->first();
+                foreach($truckingItem->sizes as $size) {
+                    $currentSize = $truckingItem->sizes()->where('sizes.id', $size->id)->first();
+                    $this->selectedSizes[$size->id] = [
+                        'id' => $size->id,
+                        'total' => $currentSize ? object_get($currentSize->pivot, 'total', 0) : 0,
+                    ];
+                }
+            } else {
+                foreach($bookingItem->truckingItem->sizes as $size) {
+                    $currentSize = $bookingItem->sizes()->where('sizes.id', $size->id)->first();
+                    $this->selectedSizes[$size->id] = [
+                        'id' => $size->id,
+                        'total' => $currentSize ? object_get($currentSize->pivot, 'total', 0) : 0,
+                    ];
+                }
             }
 
             $this->allowedTotalQuantity = $this->getAllowedTotalQuantity();
