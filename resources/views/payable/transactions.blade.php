@@ -13,7 +13,6 @@
 
 @section('content')
 <div>
-    <h1>Statement of Account</h1>
     <div class="card-toolbar text-right font-weight-bolder m-2 offset-md-4 d-flex justify-content-end">
         <div class="card-toolbar">
             <div class="dropdown dropdown-inline">
@@ -39,6 +38,14 @@
                                     <i class="la la-eye"></i>
                                 </span>
                                 <span class="navi-text">View Documents</span>
+                            </a>
+                        </li>
+                        <li class="navi-item">
+                            <a href="{{ route('payables.create') }}" class="navi-link">
+                                <span class="navi-icon">
+                                    <i class="la la-plus"></i>
+                                </span>
+                                <span class="navi-text">Create Payable</span>
                             </a>
                         </li>
                     </ul>
@@ -150,9 +157,9 @@
                                                         </a>
                                                     </li>
                                                     <li class="navi-item">
-                                                        <a href="#" class="navi-link">
+                                                        <a href="{{ Route('disbursements.create') }}" class="navi-link">
                                                             <span class="navi-icon"><i class="la la-credit-card"></i></span>
-                                                            <span class="navi-text">Make Payment</span>
+                                                            <span class="navi-text">Make Disbursement</span>
                                                         </a>
                                                     </li>
                                                     <li class="navi-item">
