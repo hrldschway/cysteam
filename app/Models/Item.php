@@ -549,6 +549,6 @@ class Item extends Model
 
     public function adjustmentRequestItems()
     {
-        return $this->hasMane(AdjustmentRequestItem::class);
+        return $this->hasMany(AdjustmentRequestItem::class);
     }
 }
