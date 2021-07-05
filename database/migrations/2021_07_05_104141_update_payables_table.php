@@ -24,7 +24,7 @@ class UpdatePayablesTable extends Migration
                 $table->unsignedBigInteger('partner_id');
                 $table->decimal('balance', 16, 2);
                 $table->decimal('last_payment', 16, 2);
-                $table->date('last_payment_at');
+                $table->date('last_payment_at')->nullable();
             });
         });
     }
