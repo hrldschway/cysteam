@@ -27,7 +27,7 @@
                             </div>
                             
                             @error('selectedCustomer')
-                                <span class="invalid-feedback" role="alert">
+                                <span class="text-danger" role="alert">
                                     <strong>{{ $message }}</strong>
                                 </span>
                             @enderror
