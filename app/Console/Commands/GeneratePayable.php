@@ -48,7 +48,7 @@ class GeneratePayable extends Command
             $payable->partner_id = $supplier->id;
             $payable->balance = 0;
             $payable->last_payment = 0;
-            $payable->last_payment_at = now();
+            $payable->last_payment_at = null;
             $payable->save();
         }
         
@@ -60,7 +60,7 @@ class GeneratePayable extends Command
             $payable->partner_id = $vendor->id;
             $payable->balance = 0;
             $payable->last_payment = 0;
-            $payable->last_payment_at = now();
+            $payable->last_payment_at = null;
             $payable->save();
         }
 
