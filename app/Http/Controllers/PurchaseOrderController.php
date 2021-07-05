@@ -2,7 +2,6 @@
 
 namespace App\Http\Controllers;
 
-use App\Enums\AccountType;
 use App\Enums\CompanyDetailType;
 use App\Enums\PaymentTerms;
 use App\Enums\PurchaseOrderModeOfPayment;
@@ -46,9 +45,7 @@ class PurchaseOrderController extends Controller
 
         $paymentTerms = PaymentTerms::getValues();
 
-        $accountTypes = AccountType::getValues();
-
-        return view('purchase_orders.edit', compact('purchaseOrder', 'modeOfPayments', 'paymentTerms', 'accountTypes'));
+        return view('purchase_orders.edit', compact('purchaseOrder', 'modeOfPayments', 'paymentTerms'));
     }
 
     public function update(PurchaseOrderRequest $request, PurchaseOrder $purchaseOrder)
