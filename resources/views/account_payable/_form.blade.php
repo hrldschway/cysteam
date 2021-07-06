@@ -39,7 +39,7 @@
     <label class="col-md-4 col-form-label text-md-right">Due Date</label>
     <div class="col-md-6">
         <div class="input-group date">
-            <input type="text" name="due_date_at"  class="form-control datepicker
+            <input type="text" name="due_date_at" readonly  class="form-control datepicker
                 @error('due_date_at') is-invalid @enderror" placeholder="Select date"/>
             <div class="input-group-append">
                 <span class="input-group-text">
