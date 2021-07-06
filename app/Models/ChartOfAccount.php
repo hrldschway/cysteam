@@ -12,7 +12,8 @@ class ChartOfAccount extends Model
     protected $fillable = [
         'parent_id',
         'name',
-        'code'
+        'code',
+        'is_payable'
     ];
 
     public function parent()
@@ -29,5 +30,10 @@ class ChartOfAccount extends Model
     {
         return $query->where('name', 'LIKE', '%' . $searchQuery . '%')
                     ->OrWhere('code', 'LIKE', '%' . $searchQuery . '%');
+    }
+
+    public function expenses()
+    {
+        return $this->hasMany(Expense::class);
     }
 }

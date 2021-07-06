@@ -499,7 +499,7 @@
                 {{-- Report --}}
 
                 {{-- Partners --}}
-                <li class="menu-item menu-item-submenu @route(['suppliers.*', 'customers.*', 'adjustments.*', 'adjustmentRequests.*', 'adjustmentRequestItems.*', 'deductions.*']) menu-item-active menu-item-open @endroute"
+                <li class="menu-item menu-item-submenu @route(['suppliers.*', 'customers.*', 'adjustments.*', 'adjustmentRequests.*', 'adjustmentRequestItems.*', 'deductions.*', 'vendors.*']) menu-item-active menu-item-open @endroute"
                     aria-haspopup="true" data-menu-toggle="hover">
                     <a href="javascript:;" class="menu-link menu-toggle">
                         <span class="menu-text">Partners</span>
@@ -510,7 +510,7 @@
                         <ul class="menu-subnav">
                             <i class="menu-arrow"></i>
                             {{-- Customer --}}
-                            <li class="menu-item menu-item-submenu @route(['customers.*', 'adjustments.*', 'adjustmentRequests.*', 'adjustmentRequestItems.*', 'deductions.*', 'vendors.*']) menu-item-active @endroute"
+                            <li class="menu-item menu-item-submenu @route(['customers.*', 'adjustments.*', 'adjustmentRequests.*', 'adjustmentRequestItems.*', 'deductions.*']) menu-item-active @endroute"
                                 aria-haspopup="true" data-menu-toggle="hover">
                                 <a href="{{ route('customers.index') }}" class="menu-link menu-toggle">
                                     <i class="menu-bullet menu-bullet-line">

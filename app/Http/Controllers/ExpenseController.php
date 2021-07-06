@@ -6,6 +6,7 @@ use App\Enums\ExpenseCategory;
 use App\Enums\RecurringOption;
 use App\Enums\TypeOfExpense;
 use App\Http\Requests\ExpenseRequest;
+use App\Models\ChartOfAccount;
 use App\Models\Expense;
 use App\Models\User;
 use App\Models\Vendor;
@@ -36,7 +37,7 @@ class ExpenseController extends Controller
         })->orWhereDoesntHave('roles')
         ->get();
 
-        $expenseCategories = ExpenseCategory::getValues();
+        $expenseCategories = ChartOfAccount::all();
         $expenseTypes = TypeOfExpense::getValues();
         $recurringOptions = RecurringOption::getValues();
         $vendors = Vendor::all();
@@ -101,7 +102,7 @@ class ExpenseController extends Controller
     {
         $users = User::select('id', 'name')->orderBy('name')->get();
 
-        $expenseCategories = ExpenseCategory::getValues();
+        $expenseCategories =  ChartOfAccount::all();
 
         $expenseTypes = TypeOfExpense::getValues();
         
