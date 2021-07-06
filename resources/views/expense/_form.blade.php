@@ -53,9 +53,9 @@
     <label for="chart_of_account_id" class="col-md-4 col-form-label text-md-right">Expense Category:</label>
 
     <div class="col-md-6">
-        <select name="chart_of_account_id" class="form-control searchable-select" data-placeholder="Select an expense category.">
+        <select name="chart_of_account_id" class="form-control searchable-select">
             @foreach ($expenseCategories as $expenseCategory)
-                <option value="{{ $expenseCategory }}" {{ (isset($expense) && $expense->chart_of_account_id == $expenseCategory->id ? 'selected' : null) }}>{{ ucwords($expenseCategory->name) }}</option>
+                <option value="{{ $expenseCategory->id }}" {{ (isset($expense) && $expense->chart_of_account_id == $expenseCategory->id ? 'selected' : null) }}>{{ ucwords($expenseCategory->name) }}</option>
             @endforeach
         </select>
 
