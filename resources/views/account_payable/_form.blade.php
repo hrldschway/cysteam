@@ -4,7 +4,11 @@
     <div class="col-md-6">
         <select id="partner" name="partner_id" class="form-control 
             @error('partner_id') is-invalid @enderror">
-            <option value="" ></option>
+            @if($partner)
+                <option value="{{ old('partner_id', $partner->id_with_class ?? null) }}" >
+                    {{ $partner->text }}
+                </option>
+            @endif
         </select>
 
         @error('partner_id')
@@ -35,7 +39,7 @@
     <label class="col-md-4 col-form-label text-md-right">Due Date</label>
     <div class="col-md-6">
         <div class="input-group date">
-            <input type="text" name="due_date_at"  class="form-control datepicker
+            <input type="text" name="due_date_at" readonly  class="form-control datepicker
                 @error('due_date_at') is-invalid @enderror" placeholder="Select date"/>
             <div class="input-group-append">
                 <span class="input-group-text">
@@ -56,9 +60,8 @@
     <label for="reference" class="col-md-4 col-form-label text-md-right">Reference:</label>
 
     <div class="col-md-6">
-        <textarea id="reference" name="reference" class="form-control @error('reference') is-invalid @enderror" rows="3" placeholder="Enter reference">
-            {{ old('reference', $accountPayable->reference ?? null) }}
-        </textarea>
+        <textarea id="reference" name="reference" class="form-control @error('reference') is-invalid @enderror" 
+            rows="3" placeholder="Enter reference">{{ old('reference', $accountPayable->reference ?? null) }}</textarea>
 
         @error('reference')
             <span class="invalid-feedback ml-4" role="alert">
@@ -73,9 +76,7 @@
 
     <div class="col-md-6">
         <textarea id="remarks"  name="remarks" class="form-control @error('remarks') is-invalid @enderror" 
-            rows="3" placeholder="Enter Remarks">
-            {{ old('remarks', $accountPayable->remarks ?? null) }}
-        </textarea>
+            rows="3" placeholder="Enter Remarks">{{ old('remarks', $accountPayable->remarks ?? null) }}</textarea>
         @error('remarks')
             <span class="invalid-feedback ml-4" role="alert">
                 <strong>{{ $message }}</strong>

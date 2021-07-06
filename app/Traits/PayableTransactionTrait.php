@@ -6,7 +6,7 @@ use App\Models\PayableTransaction;
 
 trait PayableTransactionTrait
 {
-    public function createPayableTransaction($sourceModel, $payableId, $amount, $dueDateAt = null) 
+    public function createPayableTransaction($sourceModel, $payableId, $amount, $dueDateAt = null, $remarks = null) 
     {
         $payableTransaction = new PayableTransaction();
         $payableTransaction->payable_id = $payableId;
@@ -15,6 +15,7 @@ trait PayableTransactionTrait
         $payableTransaction->due_date_at = $dueDateAt;
         $payableTransaction->amount = $amount;
         $payableTransaction->balance = $payableTransaction->amount;
+        $payableTransaction->remarks = $remarks;
         $payableTransaction->save();
 
         $payableTransaction->payable()->update([
