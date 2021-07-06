@@ -4,7 +4,11 @@
     <div class="col-md-6">
         <select id="partner" name="partner_id" class="form-control 
             @error('partner_id') is-invalid @enderror">
-            <option value="" ></option>
+            @if($partner)
+                <option value="{{ old('partner_id', $partner->id ?? null) }}" >
+                    {{ $partner->name }}
+                </option>
+            @endif
         </select>
 
         @error('partner_id')
