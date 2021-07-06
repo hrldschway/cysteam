@@ -3,23 +3,41 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\AccountPayableRequest;
+use App\Models\AccountPayable;
+use App\Models\Payable;
 use App\Models\Supplier;
 use App\Models\Vendor;
-use App\Models\AccountPayable;
+use App\Traits\PayableTransactionTrait;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
 use Illuminate\Support\Carbon;
 
 class AccountPayableController extends Controller
 {
+    use PayableTransactionTrait;
     /**
      * Show the form for creating a new resource.
      *
      * @return \Illuminate\Http\Response
      */
-    public function create()
+    public function create(Request $request)
     {
-        return view('account_payable.create');
+        $payable = Payable::find($request->payableId);
+
+        $partner = null;
+
+        if($payable) {
+            switch ($payable->partner_type) {
+                case Vendor::class:
+                    $partner = Vendor::find($payable->partner_id);
+                    break;
+                case Supplier::class:
+                    $partner = Supplier::find($payable->partner_id);
+                    break;
+            }
+        }
+
+        return view('account_payable.create', compact('payable', 'partner'));
     }
 
     /**
@@ -39,8 +57,13 @@ class AccountPayableController extends Controller
         $accountPayable = new AccountPayable($validated->toArray());
 
         $accountPayable->save();
+
+        $payable = AccountPayable::find($accountPayable->id);
+
+        $this->createPayableTransaction($payable, $payable->partner->payable->id, $payable->amount, 
+            $payable->due_date_at, $payable->remarks);
         
-        return redirect()->route('accountPayables.show', $accountPayable->id)
+        return redirect()->route('payables.transactions', $payable->partner->payable->id)
             ->withStatus('The account payable was created.');
     }
 
