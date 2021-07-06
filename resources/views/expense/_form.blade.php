@@ -50,16 +50,16 @@
 
 {{-- Expense Category --}}
 <div class="form-group row">
-    <label for="expense_category" class="col-md-4 col-form-label text-md-right">Expense Category:</label>
+    <label for="chart_of_account_id" class="col-md-4 col-form-label text-md-right">Expense Category:</label>
 
     <div class="col-md-6">
-        <select name="expense_category" class="form-control searchable-select" data-placeholder="Select an expense category.">
+        <select name="chart_of_account_id" class="form-control searchable-select" data-placeholder="Select an expense category.">
             @foreach ($expenseCategories as $expenseCategory)
-                <option value="{{ $expenseCategory }}" {{ (isset($expense) && $expense->expense_category == $expenseCategory ? 'selected' : null) }}>{{ ucwords($expenseCategory) }}</option>
+                <option value="{{ $expenseCategory }}" {{ (isset($expense) && $expense->chart_of_account_id == $expenseCategory->id ? 'selected' : null) }}>{{ ucwords($expenseCategory->name) }}</option>
             @endforeach
         </select>
 
-        @error('expense_category')
+        @error('chart_of_account_id')
             <span class="invalid-feedback" role="alert">
                 <strong>{{ $message }}</strong>
             </span>
