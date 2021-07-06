@@ -150,7 +150,7 @@ class ReceiptEntryController extends Controller
                 $purchaseOrder->state = PurchaseOrderState::COMPLETED;
                 $purchaseOrder->save();
 
-                $this->createPayableTransaction($purchaseOrder);
+                $this->createPayableTransaction($purchaseOrder, $purchaseOrder->supplier->payable->id, $purchaseOrder->total_amount, $purchaseOrder->due_date_at);
             }
         }
 
