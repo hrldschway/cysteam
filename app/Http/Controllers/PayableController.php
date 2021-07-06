@@ -17,8 +17,8 @@ class PayableController extends Controller
         return view('payable.index');
     }
 
-    public function transactions()
+    public function transactions(Payable $payable)
     {
-        return view('payable.transactions');
+        return view('payable.transactions', compact('payable'));
     }
 }
