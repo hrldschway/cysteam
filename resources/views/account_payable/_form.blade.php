@@ -5,8 +5,8 @@
         <select id="partner" name="partner_id" class="form-control 
             @error('partner_id') is-invalid @enderror">
             @if($partner)
-                <option value="{{ old('partner_id', $partner->id ?? null) }}" >
-                    {{ $partner->name }}
+                <option value="{{ old('partner_id', $partner->id_with_class ?? null) }}" >
+                    {{ $partner->text }}
                 </option>
             @endif
         </select>
@@ -60,9 +60,8 @@
     <label for="reference" class="col-md-4 col-form-label text-md-right">Reference:</label>
 
     <div class="col-md-6">
-        <textarea id="reference" name="reference" class="form-control @error('reference') is-invalid @enderror" rows="3" placeholder="Enter reference">
-            {{ old('reference', $accountPayable->reference ?? null) }}
-        </textarea>
+        <textarea id="reference" name="reference" class="form-control @error('reference') is-invalid @enderror" 
+            rows="3" placeholder="Enter reference">{{ old('reference', $accountPayable->reference ?? null) }}</textarea>
 
         @error('reference')
             <span class="invalid-feedback ml-4" role="alert">
@@ -77,9 +76,7 @@
 
     <div class="col-md-6">
         <textarea id="remarks"  name="remarks" class="form-control @error('remarks') is-invalid @enderror" 
-            rows="3" placeholder="Enter Remarks">
-            {{ old('remarks', $accountPayable->remarks ?? null) }}
-        </textarea>
+            rows="3" placeholder="Enter Remarks">{{ old('remarks', $accountPayable->remarks ?? null) }}</textarea>
         @error('remarks')
             <span class="invalid-feedback ml-4" role="alert">
                 <strong>{{ $message }}</strong>

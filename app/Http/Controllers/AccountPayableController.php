@@ -29,10 +29,16 @@ class AccountPayableController extends Controller
         if($payable) {
             switch ($payable->partner_type) {
                 case Vendor::class:
-                    $partner = Vendor::find($payable->partner_id);
+                    $vendor = Vendor::find($payable->partner_id);
+                    $vendor->id_with_class = $vendor->id . '-' . get_class($vendor);
+                    $vendor->text = $vendor->name . ' (' . class_basename($vendor) . ')';
+                    $partner = $vendor;
                     break;
                 case Supplier::class:
-                    $partner = Supplier::find($payable->partner_id);
+                    $supplier = Supplier::find($payable->partner_id);
+                    $supplier->id_with_class = $supplier->id . '-' . get_class($supplier);
+                    $supplier->text = $supplier->name . ' (' . class_basename($supplier) . ')';
+                    $partner = $supplier;
                     break;
             }
         }
@@ -49,11 +55,11 @@ class AccountPayableController extends Controller
     public function store(AccountPayableRequest $request)
     {
         $validated = collect($request->validated())->merge([
-            'partner_id' => Str::of($request->partner_id)->before('-'),
             'partner_type' => Str::of($request->partner_id)->after('-'),
+            'partner_id' => Str::of($request->partner_id)->before('-'),
             'due_date_at' => Carbon::createFromFormat('m/d/Y', $request->validated()['due_date_at']),
         ]);
-        
+
         $accountPayable = new AccountPayable($validated->toArray());
 
         $accountPayable->save();
