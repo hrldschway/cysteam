@@ -18,4 +18,9 @@ class Disbursement extends Model
         'amount',
         'transaction'
     ];
+
+    public function partner()
+    {
+        return $this->morphTo();
+    }
 }
