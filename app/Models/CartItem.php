@@ -29,6 +29,7 @@ class CartItem extends Model
         'price_with_tax',
         'unit_price_with_discount',
         'unit_discount',
+        'unit_gross_profit',
         'total_size_quantity',
         'quantity_by_piece',
     ];
@@ -76,6 +77,11 @@ class CartItem extends Model
         return ((env('VATABLE') == 1 
             ? $this->price_with_tax : $this->price)
             - $this->unit_discount);
+    }
+
+    public function getUnitGrossProfitAttribute()
+    {
+        return ($this->gross_profit / $this->quantity);
     }
 
     public function getTotalSizeQuantityAttribute()
@@ -185,5 +191,10 @@ class CartItem extends Model
     public function bookingItem()
     {
         return $this->belongsTo(BookingItem::class);
+    }
+
+    public function receiptItems()
+    {
+        return $this->hasMany(ReceiptItem::class);
     }
 }
