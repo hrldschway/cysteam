@@ -58,11 +58,12 @@ class Expense extends Model
     public function scopeSearchExpenses($query, $searchQuery)
     {
         return $query->where(function ($query) use ($searchQuery) {
-            $query->where('expense_category', 'LIKE', '%' . $searchQuery . '%')
-                ->orWhere('particulars', 'LIKE' , '%' . $searchQuery . '%')
+            $query->where('particulars', 'LIKE' , '%' . $searchQuery . '%')
                 ->orWhere('reference', 'LIKE' , '%' . $searchQuery . '%')
                 ->orWhere('payee', 'LIKE' , '%' . $searchQuery . '%')
                 ->orWhereHas('user', function ($query) use ($searchQuery) {
+                    $query->where('name', 'LIKE', '%' . $searchQuery . '%');
+                })->orWhereHas('chartOfAccount', function ($query) use ($searchQuery) {
                     $query->where('name', 'LIKE', '%' . $searchQuery . '%');
                 });
         });
