@@ -34,7 +34,8 @@ class Expense extends Model
         'recurring_date',
         'recurring_end_at',
         'expense_id',
-        'vendor_id'
+        'vendor_id',
+        'chart_of_account_id'
     ];
 
     /**
