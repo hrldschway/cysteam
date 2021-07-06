@@ -17,6 +17,13 @@ class Payable extends Model
         'last_payment_at',
     ];
 
+    public function scopeSearchPayables($query, $search = '')
+    {
+        return $query->whereHas('partner', function($query) use($search) {
+                    $query->where('name', 'LIKE', '%' . $search . '%');
+                });
+    }
+
     public function partner()
     {
         return $this->morphTo();
