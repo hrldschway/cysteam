@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests;
 
+use App\Enums\PayableTransaction;
 use App\Enums\TransactionType;
 use BenSampo\Enum\Rules\EnumValue;
 use Illuminate\Foundation\Http\FormRequest;
@@ -16,9 +17,9 @@ class DisbursementRequest extends FormRequest
     public function rules()
     {
         return [
-            'paticulars' => ['bail', 'required'],
+            'particulars' => ['bail', 'required'],
             'amount' => ['bail', 'required'],
-            'transaction' => ['bail', 'required', new EnumValue(TransactionType::class)]
+            'transaction' => ['bail', 'required']
         ];
     }
 }
