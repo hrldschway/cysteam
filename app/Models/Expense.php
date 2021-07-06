@@ -34,7 +34,8 @@ class Expense extends Model
         'recurring_date',
         'recurring_end_at',
         'expense_id',
-        'vendor_id'
+        'vendor_id',
+        'chart_of_account_id'
     ];
 
     /**
@@ -57,11 +58,12 @@ class Expense extends Model
     public function scopeSearchExpenses($query, $searchQuery)
     {
         return $query->where(function ($query) use ($searchQuery) {
-            $query->where('expense_category', 'LIKE', '%' . $searchQuery . '%')
-                ->orWhere('particulars', 'LIKE' , '%' . $searchQuery . '%')
+            $query->where('particulars', 'LIKE' , '%' . $searchQuery . '%')
                 ->orWhere('reference', 'LIKE' , '%' . $searchQuery . '%')
                 ->orWhere('payee', 'LIKE' , '%' . $searchQuery . '%')
                 ->orWhereHas('user', function ($query) use ($searchQuery) {
+                    $query->where('name', 'LIKE', '%' . $searchQuery . '%');
+                })->orWhereHas('chartOfAccount', function ($query) use ($searchQuery) {
                     $query->where('name', 'LIKE', '%' . $searchQuery . '%');
                 });
         });
@@ -156,5 +158,10 @@ class Expense extends Model
     public function vendor()
     {
         return $this->belongsTo(Vendor::class);
+    }
+
+    public function chartOfAccount()
+    {
+        return $this->belongsTo(ChartOfAccount::class);
     }
 }

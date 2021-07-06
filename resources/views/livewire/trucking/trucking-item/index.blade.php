@@ -78,6 +78,7 @@
                                 <th class="text-center">Quantity Sold</th>
                                 <th class="text-center">Cart Qty Sold</th>
                                 <th class="text-center">Remaining</th>
+                                <th class="text-center">Oversold</th>
                                 <th></th>
                             </tr>
                         </thead>
@@ -128,19 +129,19 @@
 
                                     <td class="align-middle font-weight-bolder d-flex-inline">
                                         <div class="text-center">
-                                            @php
-                                                $totalQuantitySold = 0;
-                                                foreach ($truckingItem->bookingItems as $bookingItem) {
-                                                    $totalQuantitySold += $bookingItem->quantity;
-                                                }
-                                            @endphp
-                                            {{ $totalQuantitySold }}
+                                            {{ $truckingItem->cart_sold_quantity }}
                                         </div>
                                     </td>
     
                                     <td class="align-middle font-weight-bolder d-flex-inline">
                                         <div class="text-center">
-                                            {{ abs($truckingItem->quantity - $totalQuantitySold) }}
+                                            {{ $truckingItem->remaining }}
+                                        </div>
+                                    </td>
+    
+                                    <td class="align-middle font-weight-bolder d-flex-inline">
+                                        <div class="text-center">
+                                            {{ $truckingItem->oversold }}
                                         </div>
                                     </td>
 

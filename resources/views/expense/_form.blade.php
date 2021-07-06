@@ -50,16 +50,16 @@
 
 {{-- Expense Category --}}
 <div class="form-group row">
-    <label for="expense_category" class="col-md-4 col-form-label text-md-right">Expense Category:</label>
+    <label for="chart_of_account_id" class="col-md-4 col-form-label text-md-right">Expense Category:</label>
 
     <div class="col-md-6">
-        <select name="expense_category" class="form-control searchable-select" data-placeholder="Select an expense category.">
+        <select name="chart_of_account_id" class="form-control searchable-select">
             @foreach ($expenseCategories as $expenseCategory)
-                <option value="{{ $expenseCategory }}" {{ (isset($expense) && $expense->expense_category == $expenseCategory ? 'selected' : null) }}>{{ ucwords($expenseCategory) }}</option>
+                <option value="{{ $expenseCategory->id }}" {{ (isset($expense) && $expense->chart_of_account_id == $expenseCategory->id ? 'selected' : null) }}>{{ ucwords($expenseCategory->name) }}</option>
             @endforeach
         </select>
 
-        @error('expense_category')
+        @error('chart_of_account_id')
             <span class="invalid-feedback" role="alert">
                 <strong>{{ $message }}</strong>
             </span>
@@ -76,7 +76,13 @@
         <select name="vendor_id" class="form-control clearable-searchable-select @error('vendor_id') is-invalid @enderror" data-placeholder="Select vendor.">
             <option value=""></option>
             @foreach ($vendors as $vendor)
-                <option value="{{ $vendor->id }}" {{ (isset($expense) && $expense->vendor_id == $vendor->id ? 'selected' : null) }}>{{ $vendor->name }}</option>
+                <option value="{{ $vendor->id }}" 
+                    @if((isset($expense) && $expense->vendor_id == $vendor->id)
+                    || (request()->vendorId && request()->vendorId == $vendor->id))
+                    selected="selected"
+                    @endif>
+                    {{ ucwords($vendor->name) }}
+                </option>
             @endforeach
         </select>
 
@@ -86,6 +92,10 @@
             </span>
         @enderror
     </div>
+
+    <a href="{{ route('vendors.create', ['from' => url()->current()]) }}" class="btn-sm btn-light font-weight-bolder">
+        <i class="icon-xl la la-plus"></i>
+    </a>
 </div>
 {{-- Vendor --}}
 

@@ -34,7 +34,7 @@ class ExpenseRequest extends FormRequest
             'amount' => ['required', 'numeric'],
             'date_expense' => ['required', 'date'],
             'expense_category' => [
-                'required', 
+                'nullable', 
                 new EnumValue(ExpenseCategory::class)
             ],
             'trucking_id' => ['bail', 'nullable', 'exists:truckings,id'],
@@ -44,7 +44,8 @@ class ExpenseRequest extends FormRequest
             'is_recurring' => ['bail', 'nullable', 'boolean'],
             'recurring_date' => ['bail', 'nullable'],
             'recurring_end_at' => ['bail', 'nullable', 'date'],
-            'vendor_id' => ['bail', 'required', 'exists:vendors,id']
+            'vendor_id' => ['bail', 'required', 'exists:vendors,id'],
+            'chart_of_account_id' => ['bail', 'required', 'exists:chart_of_accounts,id']
         ];
     }
 

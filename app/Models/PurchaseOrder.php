@@ -157,4 +157,9 @@ class PurchaseOrder extends Model
     {
         return $this->morphOne(Adjustment::class, 'transaction');
     }
+
+    public function payableTransaction()
+    {
+        return $this->morphOne(PayableTransaction::class, 'source');
+    }
 }

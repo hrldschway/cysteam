@@ -143,15 +143,17 @@
                                 
                                 <div class="d-flex align-items-center gutter-b">
                                     <div class="mr-3">
-                                        @if ($trucking->is_closed == 0)
-                                            <span class="label label-rounded">3</span>
+                                        @if ($trucking->is_closed && $trucking->generated_ending)
+                                            <span class="label label-rounded label-success h-5 mb-0">
+                                                <i class="fas fa-check text-white"></i>
+                                            </span>
                                         @else
-                                            <span class="label label-rounded label-success h-5 mb-0"><i class="fas fa-check text-white"></i></span>
+                                            <span class="label label-rounded">3</span>
                                         @endif
                                     </div>
                                     <div class="d-flex flex-column flex-grow-1 mr-2">
                                         <span class="font-weight-bold text-dark-75 font-size-md">
-                                            @if ($trucking->is_closed == 0 || $trucking->generated_ending == 1)
+                                            @if (!$trucking->is_closed || $trucking->generated_ending)
                                                 <button type="submit" class="btn btn-secondary font-weight-bolder flex-fill" style="cursor: not-allowed;" disabled>
                                                     Generate Ending Inventory
                                                 </button>

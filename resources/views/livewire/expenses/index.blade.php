@@ -30,7 +30,7 @@
                     <select wire:model="expenseCategory" name="expenseCategory" id="expenseCategory" class="form-control searchable-select">
                         <option value="all">All</option>
                         @foreach($expenseCategories as $expenseCategory)
-                            <option value="{{ $expenseCategory }}">{{ $expenseCategory }}</option>
+                            <option value="{{ $expenseCategory->name }}">{{ $expenseCategory->name }}</option>
                         @endforeach
                     </select>
                     <div class="input-group-append">
@@ -105,7 +105,13 @@
                                     </td>
                                     <td>
                                         <span class="text-dark-75 line-height-sm d-block pb-2">
-                                            {{ $expense->expense_category }}
+                                            @if ($expense->chartOfAccount)
+                                            <a href="{{ route('chartOfAccounts.show', $expense->chartOfAccount->id) }}">
+                                                {{ $expense->chartOfAccount->name }}
+                                            </a>
+                                            @else
+                                                No expense category attached!
+                                            @endif
                                         </span>
                                     </td>
                                     
