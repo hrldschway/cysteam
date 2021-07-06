@@ -58,14 +58,14 @@ class AccountPayableController extends Controller
 
         foreach($suppliers as $supplier) {
             $partners->push([
-                'id' => $supplier->id . '-' . class_basename($supplier),
+                'id' => $supplier->id . '-' . get_class($supplier),
                 'text' => $supplier->name . ' (' . class_basename($supplier) . ')',
             ]);
         }
 
         foreach($vendors as $vendor) {
             $partners->push([
-                'id' => $vendor->id . '-' . class_basename($vendor),
+                'id' => $vendor->id . '-' . get_class($vendor),
                 'text' => $vendor->name . ' (' . class_basename($vendor) . ')',
             ]);
         }
