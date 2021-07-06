@@ -6,11 +6,6 @@
     <li class="breadcrumb-item">
         <a href="{{ route('payables.index') }}" class="text-primary">Payable</a>
     </li>
-    {{-- <li class="breadcrumb-item">
-        <a href="{{ route('collections.payments', $collection->id) }}" class="text-primary">
-            Payments
-        </a>
-    </li> --}}
     <li class="breadcrumb-item">
         <a class="text-muted">Create Disbursement</a>
     </li>
@@ -29,7 +24,7 @@
                 <div class="form-group row">
                     <label for="name" class="col-md-4 col-form-label text-md-right">Partner:</label>
                     <a href="#" class="col-md-4 col-form-label">
-                       Hanzam Jude
+                       {{ $payable->partner->name }}
                     </a>
                 </div>
                 {{-- Partner --}}
@@ -38,12 +33,12 @@
                 <div class="form-group row">
                     <label for="" class="col-md-4 col-form-label text-md-right">Transaction:</label>
                     <a href="#" class="col-md-4 col-form-label">
-                        Transaction Sample
+                        {{ $payableTransaction->transaction_type }}
                      </a>
                 </div>
                 {{-- Transaction --}}
                 
-                <form method="POST" action="">
+                <form method="POST" action="{{ route('disbursements.store', [$payable->id, $payableTransaction->id]) }}">
                     @csrf
                     @include('disbursement._form')
 
