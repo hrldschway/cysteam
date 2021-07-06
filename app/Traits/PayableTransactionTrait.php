@@ -16,5 +16,9 @@ trait PayableTransactionTrait
         $payableTransaction->amount = $amount;
         $payableTransaction->balance = $payableTransaction->amount;
         $payableTransaction->save();
+
+        $payableTransaction->payable()->update([
+            'balance' => $payableTransaction->payable->balance += $payableTransaction->amount
+        ]);
     }
 }
