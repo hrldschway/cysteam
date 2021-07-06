@@ -15,8 +15,6 @@ class Transaction extends Component
 
     public $payableId;
 
-    public $disbursement = 1000;
-
     public $selectedFilter = 'All';
 
     protected $queryString = [
