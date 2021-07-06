@@ -37,7 +37,7 @@
                         <td class="text-center">{{ $payable->last_payment }}</td>
                         <td class="text-center">{{ $payable->last_payment_at }}</td>
                         <td class="text-center">
-                            <a href="{{ route('payables.transactions', $payable->partner->id) }}" class="btn btn-sm btn-clean btn-icon"> 
+                            <a href="{{ route('payables.transactions', $payable->id) }}" class="btn btn-sm btn-clean btn-icon"> 
                                 <i class="la la-eye"></i>
                             </a>
                         </td>
