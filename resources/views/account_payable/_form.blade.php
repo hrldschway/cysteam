@@ -57,7 +57,7 @@
 
     <div class="col-md-6">
         <textarea id="reference" name="reference" class="form-control @error('reference') is-invalid @enderror" rows="3" placeholder="Enter reference">
-            {{ old('reference', $debt->reference ?? null) }}
+            {{ old('reference', $accountPayable->reference ?? null) }}
         </textarea>
 
         @error('reference')
@@ -74,7 +74,7 @@
     <div class="col-md-6">
         <textarea id="remarks"  name="remarks" class="form-control @error('remarks') is-invalid @enderror" 
             rows="3" placeholder="Enter Remarks">
-            {{ old('remarks', $debt->remarks ?? null) }}
+            {{ old('remarks', $accountPayable->remarks ?? null) }}
         </textarea>
         @error('remarks')
             <span class="invalid-feedback ml-4" role="alert">
