@@ -41,7 +41,7 @@
                             </a>
                         </li>
                         <li class="navi-item">
-                            <a href="{{ route('payables.create') }}" class="navi-link">
+                            <a href="{{ route('accountPayables.create') }}" class="navi-link">
                                 <span class="navi-icon">
                                     <i class="la la-plus"></i>
                                 </span>
