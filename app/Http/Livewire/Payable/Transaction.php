@@ -15,12 +15,6 @@ class Transaction extends Component
 
     public $payableId;
 
-    public $selectedFilter = 'All';
-
-    protected $queryString = [
-        'selectedFilter' => ['except' => ''],
-    ];
-
     public function mount($payableId)
     {
         $this->payableId = $payableId;

@@ -106,9 +106,11 @@
                                     <td>
                                         <span class="text-dark-75 line-height-sm d-block pb-2">
                                             @if ($expense->chartOfAccount)
-                                            <a href="{{ route('chartOfAccounts.show', $expense->chartOfAccount->id) }}">
-                                                {{ $expense->chartOfAccount->name }}
-                                            </a>
+                                                <a href="{{ route('chartOfAccounts.show', $expense->chartOfAccount->id) }}">
+                                                    {{ $expense->chartOfAccount->name }}
+                                                </a>
+                                            @elseif ($expense->expense_category)
+                                                {{ $expense->expense_category }}
                                             @else
                                                 No expense category attached!
                                             @endif
@@ -121,6 +123,8 @@
                                                 <a href="{{ route('vendors.show', $expense->vendor->id) }}">
                                                     {{ $expense->vendor->name }}
                                                 </a>
+                                            @elseif ($expense->payee)
+                                                {{ $expense->payee }}
                                             @else
                                                 No vendor attached!
                                             @endif
