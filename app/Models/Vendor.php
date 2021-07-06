@@ -36,8 +36,8 @@ class Vendor extends Model
         return $this->morphOne(Payable::class, 'partner');
     }
 
-    public function accountPayable()
+    public function accountPayables()
     {
-        return $this->morphOne(AccountPayable::class, 'partner');
+        return $this->morphMany(AccountPayable::class, 'partner');
     }
 }
