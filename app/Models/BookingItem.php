@@ -48,14 +48,23 @@ class BookingItem extends Model
 
     public function getPriceWithTaxAttribute()
     {
-        return round($this->price * 1.12, 2);
+        return round(applyTax($this->price), 2);
+    }
+
+    public function getUnitDiscountAttribute()
+    {
+        return $this->price_with_tax * ($this->discount_rate / 100);
+    }
+
+    public function getPriceWithDiscountAttribute()
+    {
+        return $this->price_with_tax - $this->unit_discount;
     }
 
     public function getTotalPriceAttribute()
     {
-        return (env('VATABLE') == 1 
-            ? $this->price_with_tax : $this->price) 
-            * ((100 - $this->discount_rate) / 100)
+        return ($this->price_with_tax
+            * ((100 - $this->discount_rate) / 100))
             * $this->quantity;
     }
 
