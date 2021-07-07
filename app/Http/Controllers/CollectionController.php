@@ -31,4 +31,9 @@ class CollectionController extends Controller
         $histories = CollectionTransaction::where('reference_id', $collectionTransaction->id)->where('source_type', 'App\Models\Payment')->get();
         return view('collection.histories', compact('collection', 'collectionTransaction', 'histories'));
     }
+
+    public function statementOfAccounts()
+    {
+        return view('collection.statement_of_accounts');
+    }
 }
