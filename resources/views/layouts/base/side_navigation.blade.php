@@ -283,15 +283,17 @@
                 {{-- Collection --}}
 
                 {{-- Payable --}}
-                <li class="menu-item menu-item-submenu @route('payables.*') menu-item-active @endroute" aria-haspopup="true"
-                    data-menu-toggle="hover">
+                <li class="menu-item menu-item-submenu @route(['payables.*', 'accountPayables.*']) menu-item-active menu-item-open @endroute"
+                    aria-haspopup="true" data-menu-toggle="hover">
                     <a href="javascript:;" class="menu-link menu-toggle">
                         <span class="menu-text">Payables</span>
                         <i class="menu-arrow"></i>
                     </a>
+
                     <div class="menu-submenu ">
-                        <i class="menu-arrow"></i>
                         <ul class="menu-subnav">
+                            <i class="menu-arrow"></i>
+
                             <li class="menu-item menu-item-submenu @route('payables.*') menu-item-active @endroute"
                                 aria-haspopup="true" data-menu-toggle="hover">
                                 <a href="{{ route('payables.index') }}" class="menu-link menu-toggle">
@@ -301,8 +303,8 @@
                                     <span class="menu-text">Payables</span>
                                 </a>
                             </li>
-
-                            <li class="menu-item menu-item-submenu @route('payables.*') menu-item-active @endroute"
+                            
+                            <li class="menu-item menu-item-submenu @route('accountPayables.*') menu-item-active @endroute"
                                 aria-haspopup="true" data-menu-toggle="hover">
                                 <a href="{{ route('accountPayables.create') }}" class="menu-link menu-toggle">
                                     <i class="menu-bullet menu-bullet-line">
