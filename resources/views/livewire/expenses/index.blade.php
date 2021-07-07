@@ -152,9 +152,9 @@
                                             <a href="{{ route('expenses.show', $expense->id) }}" class="btn btn-sm btn-clean btn-icon">
                                                 <i class="la la-eye"></i>
                                             </a>
-                                            <a href="{{ route('expenses.edit', $expense->id) }}" class="btn btn-sm btn-clean btn-icon">
+                                            {{-- <a href="{{ route('expenses.edit', $expense->id) }}" class="btn btn-sm btn-clean btn-icon">
                                                 <i class="la la-edit"></i>
-                                            </a>
+                                            </a> --}}
                                             <button wire:click="confirm({{ $expense->id }})" class="btn btn-sm btn-clean btn-icon" type="submit">
                                                 <i class="la la-trash"></i>
                                             </button>
