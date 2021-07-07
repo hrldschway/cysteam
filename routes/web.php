@@ -1072,6 +1072,7 @@ Route::group(['middleware' => ['auth']], function () {
         Route::get('payables', [PayableController::class, 'index'])->name('index');
         Route::get('payables/transactions/{payable}', [PayableController::class, 'transactions'])->name('transactions');
         Route::get('payables/create', [PayableController::class, 'create'])->name('create');
+        Route::get('payables/payableTransaction/export', [PayableController::class, 'exportPayableTransaction'])->name('exportPayableTransaction');
     });
 
     /**
