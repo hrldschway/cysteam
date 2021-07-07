@@ -6,11 +6,6 @@
     <li class="breadcrumb-item">
         <a href="{{ route('payables.index') }}" class="text-primary">Payable</a>
     </li>
-    {{-- <li class="breadcrumb-item">
-        <a href="{{ route('collections.payments', $collection->id) }}" class="text-primary">
-            Payments
-        </a>
-    </li> --}}
     <li class="breadcrumb-item">
         <a class="text-muted">Create Disbursement</a>
     </li>
@@ -28,8 +23,12 @@
                 {{-- Partner --}}
                 <div class="form-group row">
                     <label for="name" class="col-md-4 col-form-label text-md-right">Partner:</label>
-                    <a href="#" class="col-md-4 col-form-label">
-                       Partner Sample
+                    @if ($payable->partner_type == 'App\Models\Vendor')
+                    <a href="{{ route('vendors.show', $payable->partner_id) }}" class="col-md-4 col-form-label">
+                    @elseif ($payable->partner_type == 'App\Models\Supplier')
+                    <a href="{{ route('suppliers.show', $payable->partner_id) }}" class="col-md-4 col-form-label">
+                    @endif
+                       {{ $payable->partner->name }}
                     </a>
                 </div>
                 {{-- Partner --}}
@@ -37,13 +36,19 @@
                 {{-- Transaction --}}
                 <div class="form-group row">
                     <label for="" class="col-md-4 col-form-label text-md-right">Transaction:</label>
-                    <a href="#" class="col-md-4 col-form-label">
-                        Transaction Sample
+                    @if ($payableTransaction->source_type == 'App\Models\PurchaseOrder')
+                        <a href="{{ route('purchaseOrders.show', $payableTransaction->source_id) }}" class="col-md-4 col-form-label">
+                    @elseif ($payableTransaction->source_type == 'App\Models\Expense')
+                        <a href="{{ route('expenses.show', $payableTransaction->source_id) }}" class="col-md-4 col-form-label">
+                    @else
+                        <a href="#" class="col-md-4 col-form-label">
+                    @endif
+                        {{ $payableTransaction->transaction_type }}
                      </a>
                 </div>
                 {{-- Transaction --}}
                 
-                <form method="POST" action="">
+                <form method="POST" action="{{ route('disbursements.store', [$payable->id, $payableTransaction->id]) }}">
                     @csrf
                     @include('disbursement._form')
 

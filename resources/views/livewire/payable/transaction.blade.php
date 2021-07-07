@@ -149,7 +149,7 @@
                                             <div class="dropdown-menu dropdown-menu-sm dropdown-menu-right" style="">
                                                 <ul class="navi navi-hover">
                                                     <li class="navi-item">
-                                                        <a href="{{ Route('disbursements.create') }}" class="navi-link">
+                                                        <a href="{{ Route('disbursements.create', [$payable->id, $payableTransaction->id]) }}" class="navi-link">
                                                             <span class="navi-icon"><i class="la la-credit-card"></i></span>
                                                             <span class="navi-text">Make Disbursement</span>
                                                         </a>

@@ -33,4 +33,9 @@ class Payable extends Model
     {
         return $this->hasMany(PayableTransaction::class);
     }
+
+    public function disbursements()
+    {
+        return $this->hasMany(Disbursement::class);
+    }
 }
