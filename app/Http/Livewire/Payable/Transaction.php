@@ -15,6 +15,8 @@ class Transaction extends Component
 
     public $payableId;
 
+    public $selectedPayableTransaction;
+
     public function mount($payableId)
     {
         $this->payableId = $payableId;
@@ -24,7 +26,17 @@ class Transaction extends Component
     {   
         $payable = Payable::find($this->payableId);
 
-        $payableTransactions = $payable->payableTransactions()->orderByDesc('created_at')->get();
+        $payableTransactions = PayableTransaction::where('payable_id', $payable->id)
+            ->when($this->selectedPayableTransaction == 'isExpense', function($query){
+                $query->where('source_type', '=', 'App\Models\Expense');
+            })
+            ->when($this->selectedPayableTransaction == 'isPurchaseOrder', function($query){
+                $query->where('source_type', '=', 'App\Models\PurchaseOrder');
+            })
+            ->when($this->selectedPayableTransaction == 'isAccountPayable', function($query){
+                $query->where('source_type', '=', 'App\Models\AccountPayable');
+            })
+            ->orderByDesc('created_at')->get();
 
         return view('livewire.payable.transaction', compact('payable', 'payableTransactions'));
     }
