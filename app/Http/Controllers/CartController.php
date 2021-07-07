@@ -66,7 +66,7 @@ class CartController extends Controller
 
             if(isset($pricingItem) && $pricingItem) {
                 $cartItemDiscount = ((object_get($pricingItem, 'discount_rate', 0) / 100) 
-                    * $cartItem->price_with_tax)) * $cartItem->quantity;
+                    * $cartItem->price_with_tax) * $cartItem->quantity;
             } else {
                 $cartItemDiscount = ((object_get($pricing, 'discount_rate', 0) / 100) 
                     * ($cartItem->price_with_tax)) * $cartItem->quantity;
