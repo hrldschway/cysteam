@@ -65,11 +65,13 @@ class CartController extends Controller
             $pricing && $pricingItem = $pricing->pricingItems()->where('item_id', $cartItem->item_id)->first();
 
             if(isset($pricingItem) && $pricingItem) {
-                $cartItemDiscount = ((object_get($pricingItem, 'discount_rate', 0) / 100) * ( round($cartItem->price * 1.12, 2) )) * $cartItem->quantity;
+                $cartItemDiscount = ((object_get($pricingItem, 'discount_rate', 0) / 100) 
+                    * $cartItem->price_with_tax)) * $cartItem->quantity;
             } else {
-                $cartItemDiscount = ((object_get($pricing, 'discount_rate', 0) / 100) * ( round($cartItem->price * 1.12, 2) )) * $cartItem->quantity;
+                $cartItemDiscount = ((object_get($pricing, 'discount_rate', 0) / 100) 
+                    * ($cartItem->price_with_tax)) * $cartItem->quantity;
             }
-            $total_sales += (round($cartItem->price * 1.12, 2) * $cartItem->quantity) - $cartItemDiscount;
+            $total_sales += ($cartItem->price_with_tax * $cartItem->quantity) - $cartItemDiscount;
         }
 
         $payable = ($total_sales + $cart->delivery_charge) - $cart->discount;
