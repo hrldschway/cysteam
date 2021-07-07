@@ -15,11 +15,10 @@ trait PayableTransactionTrait
         $payableTransaction->payable_id = $payableId;
         $payableTransaction->source_type = get_class($sourceModel);
         $payableTransaction->source_id = $sourceModel->id;
+        $payableTransaction->due_date_at = $dueDateAt;
 
         if ($payableTransaction->source_type == 'App\Models\PurchaseOrder') {
             $payableTransaction->due_date_at = $this->getSupplierDueDate($sourceModel->supplier);
-        } else {
-            $payableTransaction->due_date_at = $dueDateAt;
         }
 
         $payableTransaction->amount = $amount;
@@ -72,10 +71,6 @@ trait PayableTransactionTrait
             case PaymentTerms::NET_90:
                 $dueDate = Carbon::now()->addDays(90)->toDateString();
                 break;
-            
-            // default:
-            //     $dueDate = Carbon::now();
-            //     break;
         }
 
         return $dueDate;
