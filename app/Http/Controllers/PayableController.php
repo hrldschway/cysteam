@@ -29,8 +29,8 @@ class PayableController extends Controller
         return new PayableTransactionExport($request);
     }
 
-    public function exportPayable(Request $request)
+    public function exportPayable()
     {
-        return new PayableExport($request);
+        return new PayableExport();
     }
 }
