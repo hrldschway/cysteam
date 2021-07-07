@@ -30,6 +30,11 @@ class CollectionTransaction extends Model
         'due_date_at',
     ];
 
+    public function collection()
+    {
+        return $this->belongsTo(Collection::class);
+    }
+
     public function source()
     {
         return $this->morphTo('source');
