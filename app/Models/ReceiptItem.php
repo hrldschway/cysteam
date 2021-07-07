@@ -12,8 +12,8 @@ class ReceiptItem extends Model
     protected $fillable = [
         "receipt_id",
         "item_id",
-        "size_id",
         "booking_item_id",
+        "size_quantity",
         "quantity",
         "unit_of_measurement",
         "cost",
@@ -25,6 +25,15 @@ class ReceiptItem extends Model
         "discount",
         "state",
     ];
+
+    protected $appends = [
+        'total_quantity',
+    ];
+
+    public function getTotalQuantityAttribute()
+    {
+        return $this->size_quantity * $this->quantity;
+    }
 
     public function cartItem()
     {
