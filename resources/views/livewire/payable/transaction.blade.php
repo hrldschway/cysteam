@@ -149,12 +149,6 @@
                                             <div class="dropdown-menu dropdown-menu-sm dropdown-menu-right" style="">
                                                 <ul class="navi navi-hover">
                                                     <li class="navi-item">
-                                                        <a href="#" class="navi-link">
-                                                            <span class="navi-icon"><i class="la la-receipt"></i></span>
-                                                            <span class="navi-text">View Receipt</span>
-                                                        </a>
-                                                    </li>
-                                                    <li class="navi-item">
                                                         <a href="{{ Route('disbursements.create') }}" class="navi-link">
                                                             <span class="navi-icon"><i class="la la-credit-card"></i></span>
                                                             <span class="navi-text">Make Disbursement</span>
