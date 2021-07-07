@@ -10,7 +10,7 @@
                             <span class="text-primary text-uppercase font-weight-bold font-size-sm">Select Action:</span>
                         </li>
                         <li class="navi-item">
-                            <a href="{{ route('payables.exportPayableTransaction', [$payable->id]) }}" 
+                            <a href="{{ route('payables.exportPayableTransaction', ['payableId' => $payable->id]) }}" 
                                 class="navi-link">
                                 <span class="navi-icon">
                                     <i class="la la-download"></i>
