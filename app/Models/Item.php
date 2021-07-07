@@ -73,6 +73,7 @@ class Item extends Model
         'potential_profit',
         'margin',
         'vatable_price',
+        'price_with_tax',
     ];
 
     public function getNameWithBrandAttribute()
@@ -87,6 +88,11 @@ class Item extends Model
     public function getVatablePriceAttribute()
     {
         return round($this->price * 1.12, 2);
+    }
+
+    public function getPriceWithTaxAttribute()
+    {
+        return round(applyTax($this->price), 2);
     }
 
     /**
