@@ -53,7 +53,15 @@
                                     <td style="width: 25%;">
                                         <span class="text-muted"> Partner</span>
                                     </td>
-                                    <td> {{ $payable->partner->name }}</td>
+                                    <td> 
+                                        @if ( $payable->partner_type == "App\Models\Supplier" )
+                                            <a href="{{ route('suppliers.show', $payable->partner->id) }}">
+                                        @elseif ( $payable->partner_type == "App\Models\Vendor" )
+                                            <a href="{{ route('vendors.show', $payable->partner->id) }}">
+                                        @endif
+                                            {{ $payable->partner->name }}
+                                        </a>
+                                    </td>
                                 </tr>
 
                                 <tr>
@@ -76,15 +84,32 @@
 
     <div class="card card-custom mb-10">
         <div class="card-header flex-wrap">
-            <div class="card-title d-flex justify-content-between">
+            <div class="card-title d-flex justify-content-between w-100">
                 <h3 class="card-label">
                     Transactions
                 </h3>
+                <div class="w-50">
+                    <div wire:ignore>
+                        <div class="input-group">
+                            <select wire:model="selectedPayableTransaction" name="payableTransaction" id="payableTransaction"
+                                class="form-control searchable-select input-group-text" style="width: 60%"> 
+                                <option value="All">All</option>
+                                <option value="isExpense">Expenses</option>
+                                <option value="isPurchaseOrder">Purchase Order</option>
+                                <option value="isAccountPayable">Account Payable</option>
+                            </select>
+                            <div class="input-group-append">
+                                <span class="input-group-text" type="submit">Payable Transaction
+                                    <i class="la la-filter"></i>
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
             </div>
         </div>
     
         <div class="card-body">
-    
             <div class="dataTables_wrapper dt-bootstrap4 no-footer">
                 <div class="row">
                     <div class="col-md-12">
@@ -141,13 +166,7 @@
                                             <div class="dropdown-menu dropdown-menu-sm dropdown-menu-right" style="">
                                                 <ul class="navi navi-hover">
                                                     <li class="navi-item">
-                                                        <a href="#" class="navi-link">
-                                                            <span class="navi-icon"><i class="la la-receipt"></i></span>
-                                                            <span class="navi-text">View Receipt</span>
-                                                        </a>
-                                                    </li>
-                                                    <li class="navi-item">
-                                                        <a href="{{ Route('disbursements.create') }}" class="navi-link">
+                                                        <a href="{{ Route('disbursements.create', [$payable->id, $payableTransaction->id]) }}" class="navi-link">
                                                             <span class="navi-icon"><i class="la la-credit-card"></i></span>
                                                             <span class="navi-text">Make Disbursement</span>
                                                         </a>
@@ -178,3 +197,11 @@
         </div>
     </div>
 </div>
+
+@push('scripts')
+<script>
+    $('#payableTransaction').on('change', function (e) {
+        @this.set('selectedPayableTransaction', e.target.value);
+    });
+</script>
+@endpush

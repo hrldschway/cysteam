@@ -19,6 +19,15 @@ class PayableTransaction extends Model
         'remarks',
     ];
 
+    protected $appends = [
+        'transaction_type',
+    ];
+
+    public function getTransactionTypeAttribute()
+    {
+        return preg_replace('/(?<!\ )[A-Z]/', ' $0', class_basename($this->source_type));
+    }
+
     public function payable() 
     {
         return $this->belongsTo(Payable::class);
@@ -27,5 +36,10 @@ class PayableTransaction extends Model
     public function source()
     {
         return $this->morphTo();
+    }
+
+    public function disbursements()
+    {
+        return $this->hasMany(Disbursement::class);
     }
 }
