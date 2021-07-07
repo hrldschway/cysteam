@@ -23,16 +23,33 @@ class ReceiptItem extends Model
         "item_discount",
         "is_item_discount_percentage",
         "discount",
+        "total_amount",
         "state",
     ];
 
     protected $appends = [
+        'price_with_tax',
         'total_quantity',
+        'unit_price_with_discount',
     ];
+
+    public function getPriceWithTaxAttribute()
+    {
+        return applyTax($this->price);
+    }
 
     public function getTotalQuantityAttribute()
     {
         return $this->size_quantity * $this->quantity;
+    }
+
+    public function getUnitPriceWithDiscountAttribute()
+    {
+        if($this->is_item_discount_percentage) {
+            return $this->price_with_tax * ((100 - $this->discount) / 100);
+        } else {
+            return $this->price_with_tax - $this->discount;
+        }
     }
 
     public function cartItem()

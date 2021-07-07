@@ -20,7 +20,7 @@ class CreateReceiptItemsTable extends Migration
             $table->foreignId('receipt_id')->constrained('receipts');
             $table->foreignId('booking_item_id')->constrained('booking_items');
             $table->foreignId('item_id')->constrained('items');
-            $table->foreignId('size_id')->nullable()->constrained('sizes');
+            $table->foreignId('size_quantity')->default(0);
             $table->decimal('quantity', 16, 2)->default(0);
             $table->string('unit_of_measurement')->default(UnitOfMeasurement::PIECE);
             $table->decimal('cost', 16, 2)->default(0);
