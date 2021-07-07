@@ -301,6 +301,7 @@ Route::group(['middleware' => ['auth']], function () {
      */
     Route::name('collections.')->group(function () {
         Route::get('collections', [CollectionController::class, 'index'])->middleware('can:viewAny,' . Customer::class)->name('index');
+        Route::get('collections/statement-of-accounts', [CollectionController::class, 'statementOfAccounts'])->name('statementOfAccounts');
         Route::get('collections/customers/{customer}/transactions', [CollectionController::class, 'transactions'])->middleware('can:viewAny,' . Customer::class)->name('transactions');
         Route::get('collections/{collection}/collection-transactions/{collectionTransaction}/histories', [CollectionController::class, 'histories'])->middleware('can:viewAny,' . Customer::class)->name('histories');
         Route::get('collections/{collection}/collection-transactions/{collectionTransaction}/payments', [CollectionTransactionController::class, 'payments'])->name('payments');
