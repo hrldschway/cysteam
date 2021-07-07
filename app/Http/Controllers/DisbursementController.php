@@ -28,6 +28,13 @@ class DisbursementController extends Controller
         $disbursement->user_id = auth()->user()->id;
         $disbursement->save();
 
+        $payableTransaction->balance -= $disbursement->amount;
+        $payableTransaction->save();
+
+        $payable->balance -= $disbursement->amount;
+        $payable->save();
+
+
         return redirect()->route('payables.transactions', [$payable->id, $payableTransaction])->withStatus('Disbursement has been created!');
     }
 }
