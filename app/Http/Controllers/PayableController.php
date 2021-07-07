@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Exports\PayableTransactionExport;
+use App\Exports\PayableExport;
 use App\Models\Payable;
 use Illuminate\Http\Request;
 
@@ -26,5 +27,10 @@ class PayableController extends Controller
     public function exportPayableTransaction(Request $request)
     {
         return new PayableTransactionExport($request);
+    }
+
+    public function exportPayable()
+    {
+        return new PayableExport();
     }
 }
