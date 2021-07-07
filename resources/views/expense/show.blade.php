@@ -21,9 +21,9 @@
         </div>
         <div class="card-toolbar">
             <!--begin::Button-->
-            <a href="{{ route('expenses.edit', $expense->id) }}" class="btn btn-primary font-weight-bolder m-2">
+            {{-- <a href="{{ route('expenses.edit', $expense->id) }}" class="btn btn-primary font-weight-bolder m-2">
                 <i class="icon-xl la la-pencil" text-success mr-5></i> 
-            </a> 
+            </a>  --}}
 
             <form class="d-inline" action="{{ route('expenses.destroy', $expense->id)}}" method="post">
                 @csrf

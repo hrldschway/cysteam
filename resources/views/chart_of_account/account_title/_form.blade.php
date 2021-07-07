@@ -32,3 +32,20 @@
         @enderror
     </div>
 </div>
+
+<div class="form-group row return-to-inventory-wrapper">
+    <label class="col-md-4 col-form-label text-md-right">Is Payable:</label>
+
+    <div class="col-md-6 checkbox-inline">
+        <label class="checkbox">
+            <input type="hidden" name="is_atc" value="0">
+            <input class="form-check-input" type="checkbox" name="is_payable" value="1" @if(old('is_payable', $chartOfAccount->is_payable ?? 0)) checked @endif>
+            <span></span>
+        </label>
+        @error('is_payable')
+            <span class="invalid-feedback ml-4" role="alert">
+                <strong>{{ $message }}</strong>
+            </span>
+        @enderror
+    </div>
+</div>
