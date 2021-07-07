@@ -51,8 +51,8 @@
                     @foreach ($payables as $payable )
                     <tr>
                         <td class="text-left">{{ $payable->partner->name }}</td>
-                        <td class="text-center">{{ $payable->balance }}</td>
-                        <td class="text-center">{{ $payable->last_payment }}</td>
+                        <td class="text-center"> @money($payable->balance ?? 0, 'PHP') </td>
+                        <td class="text-center"> @money($payable->last_payment ?? 0, 'PHP')</td>
                         <td class="text-center">{{ $payable->last_payment_at }}</td>
                         <td class="text-center">
                             <a href="{{ route('payables.transactions', $payable->id) }}" class="btn btn-sm btn-clean btn-icon"> 
