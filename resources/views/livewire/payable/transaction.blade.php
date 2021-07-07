@@ -53,7 +53,15 @@
                                     <td style="width: 25%;">
                                         <span class="text-muted"> Partner</span>
                                     </td>
-                                    <td> {{ $payable->partner->name }}</td>
+                                    <td> 
+                                        @if ( $payable->partner_type == "App\Models\Supplier" )
+                                            <a href="{{ route('suppliers.show', $payable->partner->id) }}">
+                                        @elseif ( $payable->partner_type == "App\Models\Vendor" )
+                                            <a href="{{ route('vendors.show', $payable->partner->id) }}">
+                                        @endif
+                                            {{ $payable->partner->name }}
+                                        </a>
+                                    </td>
                                 </tr>
 
                                 <tr>
