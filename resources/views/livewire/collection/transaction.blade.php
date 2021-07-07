@@ -205,12 +205,14 @@
                                                                         <span class="navi-text">View Receipt</span>
                                                                     </a>
                                                                 </li>
-                                                                <li class="navi-item">
-                                                                    <a href="{{ route('payments.create', [$collection->id, $collectionTransaction->id]) }}" class="navi-link">
-                                                                        <span class="navi-icon"><i class="la la-credit-card"></i></span>
-                                                                        <span class="navi-text">Make Payment</span>
-                                                                    </a>
-                                                                </li>
+                                                                @if ($collectionTransaction->balance > 0)
+                                                                    <li class="navi-item">
+                                                                        <a href="{{ route('payments.create', [$collection->id, $collectionTransaction->id]) }}" class="navi-link">
+                                                                            <span class="navi-icon"><i class="la la-credit-card"></i></span>
+                                                                            <span class="navi-text">Make Payment</span>
+                                                                        </a>
+                                                                    </li>
+                                                                @endif
                                                                 <li class="navi-item">
                                                                     <a href="{{ route('collections.histories', [$collection->id, $collectionTransaction->id]) }}" class="navi-link">
                                                                         <span class="navi-icon"><i class="la la-history"></i></span>
