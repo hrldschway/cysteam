@@ -30,6 +30,7 @@ class CreateReceiptItemsTable extends Migration
             $table->boolean('is_item_discount_percentage')->default(false);
             $table->decimal('cost_of_sales', 16, 2)->default(0);
             $table->decimal('discount', 16, 2)->default(0);
+            $table->decimal('total_amount', 16, 2)->default(0);
             $table->string('state')->default(CartItemState::COMPLETED);
             $table->timestamps();
         });
