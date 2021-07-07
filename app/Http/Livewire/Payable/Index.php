@@ -19,13 +19,22 @@ class Index extends Component
 
     public $search;
 
+    public $selectedPayable;
+
     public function updatingSearch(): void
     {
         $this->resetPage();
     }
     public function render()
     {
-        $payables = Payable::searchPayables($this->search)->whereHas('partner')->orderByDesc('balance')->paginate();
+        $payables = Payable::searchPayables($this->search)->whereHas('partner')
+            ->when($this->selectedPayable == 'vendor', function ($query) {
+                $query->where('partner_type', '=', 'App\Models\Vendor');
+            })
+            ->when($this->selectedPayable == 'supplier', function ($query) {
+                $query->where('partner_type', '=', 'App\Models\Supplier');
+            })
+            ->orderByDesc('balance')->paginate();
 
         return view('livewire.payable.index', compact('payables'));
     }
