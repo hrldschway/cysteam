@@ -53,8 +53,12 @@
 
                     <div class="form-group row mb-0">
                         <div class="col-md-6 offset-md-4 d-flex justify-content-end">
-                            <button type="submit" class="btn btn-primary">
-                                Save
+                            <button name="redirectTo" value="paymentReceipt" type="submit" class="btn btn-primary mr-3">
+                                Create and redirect to Receipt
+                            </button>
+
+                            <button name="redirectTo" value="soa" type="submit" class="btn btn-primary">
+                                Create
                             </button>
                         </div>
                     </div>
