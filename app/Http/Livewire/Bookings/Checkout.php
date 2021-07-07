@@ -7,11 +7,12 @@ use App\Models\Booking;
 use App\Models\Cart;
 use App\Traits\GeneralInventorable;
 use App\Traits\Cartable;
+use App\Traits\Receiptable;
 use Livewire\Component;
 
 class Checkout extends Component
 {
-    use Cartable, GeneralInventorable;
+    use Cartable, GeneralInventorable, Receiptable;
 
     public $bookingId;
 
@@ -151,6 +152,8 @@ class Checkout extends Component
             $cart = $this->convertBookingToCart($booking, $this->transactionType, $this->cash, $this->bank, $this->cheque, $this->selectedWallet, $this->useWalletAmount);
     
             $this->assignCartItemInventories($cart);
+
+            $this->generateReceipt($cart, true);
     
             session()->flash('message', 'The booking was successfully booked.');
     

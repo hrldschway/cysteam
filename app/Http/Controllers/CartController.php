@@ -18,15 +18,17 @@ use App\Http\Requests\ItemAdjustmentRequest;
 use App\Traits\ItemAdjustmentTrait;
 use App\Traits\ComputeSaleTrait;
 use App\Traits\GeneralInventorable;
+use App\Traits\Receiptable;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
 use AttributeAccessor;
 
 class CartController extends Controller
 {
-    use ItemAdjustmentTrait, ComputeSaleTrait, GeneralInventorable;
+    use ItemAdjustmentTrait, ComputeSaleTrait, GeneralInventorable, Receiptable;
 
     public function index(Request $request)
     {
@@ -530,5 +532,13 @@ class CartController extends Controller
         $cart->fill($request->validated());
 
         $cart->user()->associate($request->user())->save();
+    }
+
+    public function generateCartReceipt(Cart $cart) {
+        $response = $this->generateReceipt($cart);
+
+        if($response instanceof RedirectResponse) {
+            return $response;
+        }
     }
 }
