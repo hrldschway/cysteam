@@ -58,7 +58,7 @@
                         @if (isset($cart->cartItems))
                             @foreach ($cart->cartItems as $cartItem)
                                 @php
-                                    $totalItemAmount = round($cartItem->price * 1.12, 2) * $cartItem->quantity;
+                                    $totalItemAmount = $cartItem->price_with_tax * $cartItem->quantity;
                                     $itemDiscount = 0;
                                     
                                     if ($cartItem->discount > 0) {
@@ -66,7 +66,7 @@
                                     }
                                     
                                     $totalSales += $totalItemAmount - ($totalItemAmount * ($itemDiscount/100));
-                                    $vatAmount = round(($totalSales/1.12) * 0.12, 2);
+                                    $vatAmount = round(($totalSales / getBaseValueWithTax()) * getTax(), 2);
                                     $vatableSales = $totalSales - $vatAmount;
                                 @endphp
                                 <tr class="item-wrapper" style="border-bottom: 0" data-price="{{ $cartItem->item->price }}" data-cartitem="{{ $cartItem->id }}">

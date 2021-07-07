@@ -117,9 +117,7 @@ class Form extends Component
 
     protected function calculateDiscountedPrice()
     {
-        $price = (env('VATABLE') == 1 
-            ? $this->priceWithTax 
-            : $this->price);
+        $price = $this->priceWithTax;
         
         $this->discountedPrice = $price - $this->discount;
         
@@ -169,7 +167,7 @@ class Form extends Component
 
         if($item) {
             $this->price = $item->price;
-            $this->priceWithTax = $item->vatable_price;
+            $this->priceWithTax = $item->price_with_tax;
             $this->getDiscount();
             $this->reset('selectedSizes');
 

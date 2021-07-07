@@ -48,36 +48,41 @@ class BookingItem extends Model
 
     public function getPriceWithTaxAttribute()
     {
-        return round($this->price * 1.12, 2);
+        return round(applyTax($this->price), 2);
+    }
+
+    public function getUnitDiscountAttribute()
+    {
+        return $this->price_with_tax * ($this->discount_rate / 100);
+    }
+
+    public function getPriceWithDiscountAttribute()
+    {
+        return $this->price_with_tax - $this->unit_discount;
     }
 
     public function getTotalPriceAttribute()
     {
-        return (env('VATABLE') == 1 
-            ? $this->price_with_tax : $this->price) 
-            * ((100 - $this->discount_rate) / 100)
+        return ($this->price_with_tax
+            * ((100 - $this->discount_rate) / 100))
             * $this->quantity;
     }
 
     public function getTotalDiscountAttribute()
     {
-        return round((env('VATABLE') == 1 
-            ? $this->price_with_tax : $this->price) 
+        return round($this->price_with_tax 
             * ($this->discount_rate / 100)
             * $this->served_quantity, 2);
     }
 
     public function getGrossAmountAttribute()
     {
-        return (env('VATABLE') == 1 
-            ? $this->price_with_tax : $this->price) 
-            * $this->served_quantity;
+        return $this->price_with_tax * $this->served_quantity;
     }
 
     public function getServedQuantityTotalPriceAttribute()
     {
-        return round((env('VATABLE') == 1 
-            ? $this->price_with_tax : $this->price) 
+        return round($this->price_with_tax 
             * ((100 - $this->discount_rate) / 100)
             * $this->served_quantity, 2);
     }
@@ -107,24 +112,17 @@ class BookingItem extends Model
                 if($pricingItem->is_percentage) {
                     $discountRate = $pricingItem->discount;
                 } else {
-                    $discountRate = round(($pricingItem->discount / (env('VATABLE') == 1 ? $this->price_with_tax : $this->price)) * 100, 2);
+                    $discountRate = round(($pricingItem->discount / $this->price_with_tax) * 100, 2);
                 }
             }
         }
 
         return $discountRate;
     }
-
-    public function getPriceWithDiscountRateAttribute()
-    {
-        return ((env('VATABLE') ? $this->price_with_tax : $this->price) 
-            * (100 - $this->discount_rate) / 100);
-    }
-
+    
     public function getDiscountRateAmountAttribute()
     {
-        return (env('VATABLE') == 1 
-            ? $this->price_with_tax : $this->price) 
+        return $this->price_with_tax 
             * ($this->discount_rate / 100);
     }
 

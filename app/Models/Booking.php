@@ -14,6 +14,7 @@ class Booking extends Model
     protected $appends = [
         'item_discount_amount',
         'gross_amount',
+        'gross_amount_with_item_discount',
         'sales_discount',
         'sales_discount_amount',
         'sales_discount_price',
@@ -50,6 +51,11 @@ class Booking extends Model
         return round($this->bookingItems->sum('gross_amount'), 2);
     }
 
+    public function getGrossAmountWithItemDiscountAttribute()
+    {
+        return $this->gross_amount - $this->item_discount_amount;
+    }
+
     public function getTotalPaymentAttribute()
     {
         return round(($this->bookingItems->sum('total_price') - $this->sales_discount_amount), 2);
@@ -62,7 +68,7 @@ class Booking extends Model
 
     public function getVatAmountAttribute()
     {
-        return (($this->gross_amount - $this->item_discount_amount) / 1.12) * 0.12;
+        return getVatAmount($this->gross_amount_with_item_discount);
     }
 
     public function getVatableSalesAttribute()

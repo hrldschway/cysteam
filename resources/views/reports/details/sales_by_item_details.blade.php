@@ -184,7 +184,7 @@
                                             <div class="d-flex align-items-center">
                                                 <div class="ml-3">
                                                     <span class="text-dark-75 line-height-sm d-block pb-2">
-                                                        @money(($item->discount) * 1.12 ?? 0, 'PHP')
+                                                        @money(($item->discount) * getBaseValueWithTax() ?? 0, 'PHP')
                                                     </span>
                                                 </div>
                                             </div>
