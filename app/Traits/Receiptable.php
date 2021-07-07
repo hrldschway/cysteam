@@ -17,6 +17,7 @@ trait Receiptable
             $grossProfit = $cartItem->quantity_by_piece * $cartItem->unit_gross_profit;
             $discount = $cartItem->quantity_by_piece * $cartItem->unit_discount;
             $costOfSales = $cartItem->quantity_by_piece * $cartItem->cost;
+            $totalAmount =  $cartItem->quantity_by_piece * $cartItem->unit_price_with_discount;
 
             if($cartItem->quantity_by_piece) {
                 $attributes = array_merge(
@@ -29,6 +30,7 @@ trait Receiptable
                         'discount' => $discount,
                         'cost_of_sales' => $costOfSales,
                         'quantity' => $cartItem->quantity_by_piece,
+                        'total_amount' => $totalAmount,
                     ]
                 );
 
@@ -40,6 +42,7 @@ trait Receiptable
             $grossProfit = $size->total_quantity * $cartItem->unit_gross_profit;
             $discount = $size->total_quantity * $cartItem->unit_discount;
             $costOfSales = $size->total_quantity * $cartItem->cost;
+            $totalAmount =  $size->total_quantity * $cartItem->unit_price_with_discount;
 
             $attributes = array_merge(
                 $cartItem->getAttributes(),
@@ -52,6 +55,7 @@ trait Receiptable
                     'discount' => $discount,
                     'quantity' => $size->pivot->total,
                     'cost_of_sales' => $costOfSales,
+                    'total_amount' => $totalAmount,
                 ]
             );
     
