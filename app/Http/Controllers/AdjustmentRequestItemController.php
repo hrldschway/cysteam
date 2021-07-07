@@ -50,7 +50,7 @@ class AdjustmentRequestItemController extends Controller
         if (!is_null($latestItem)) {
             $itemPrice = $latestItem->price;
         } else {
-            $itemPrice = applyTax($cartItem->price) - ($cartItem->discount / $cartItem->quantity);
+            $itemPrice = round(applyTax($cartItem->price), 2) - ($cartItem->discount / $cartItem->quantity);
         }
         
         if ($adjustmentRequest->document_type == DocumentType::CREDIT) {
