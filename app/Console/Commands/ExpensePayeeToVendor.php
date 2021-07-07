@@ -42,9 +42,13 @@ class ExpensePayeeToVendor extends Command
         $expenses = Expense::whereNotNull('payee')->get();
 
         foreach ($expenses as $expense) {
-            $vendor = new Vendor();
-            $vendor->name = $expense->payee;
-            $vendor->save();
+            $vendor = Vendor::where('name', $expense->payee)->exists();
+            
+            if (!$vendor) {
+                $vendor = new Vendor();
+                $vendor->name = $expense->payee;
+                $vendor->save();
+            }
         }
 
         $this->info('Generated vendors from expenses payees.');
