@@ -9,6 +9,7 @@ use App\Models\PayableTransaction;
 use App\Models\PurchaseOrder;
 use Maatwebsite\Excel\Concerns\FromCollection;
 use Illuminate\Contracts\Support\Responsable;
+use Illuminate\Http\Request;
 use Illuminate\Support\Str;
 use Maatwebsite\Excel\Concerns\Exportable;
 use Maatwebsite\Excel\Concerns\FromQuery;
@@ -18,6 +19,13 @@ use Maatwebsite\Excel\Concerns\WithMapping;
 class PayableTransactionExport implements FromQuery, Responsable, WithHeadings, WithMapping
 {
     use Exportable;
+
+    private $payableId;
+
+    public function __construct(Request $request)
+    {
+        $this->payableId = $request->payableId;
+    }
 
     /**
      * The name of file to be exported.
@@ -33,7 +41,7 @@ class PayableTransactionExport implements FromQuery, Responsable, WithHeadings, 
      */
     public function query()
     {
-        return PayableTransaction::query();
+        return PayableTransaction::query()->where('payable_id', $this->payableId);
     }
 
     public function headings(): array
@@ -62,10 +70,10 @@ class PayableTransactionExport implements FromQuery, Responsable, WithHeadings, 
                 $transaction = 'Account Payable (' . $payableTransaction->id . ')';
                 break;
             case PurchaseOrder::class:
-                $transaction = 'Account Payable (' . $payableTransaction->id . ')';
+                $transaction = 'Purchase Order (' . $payableTransaction->id . ')';
                 break;
             case Expense::class:
-                $transaction = 'Account Payable (' . $payableTransaction->id . ')';
+                $transaction = 'Expense (' . $payableTransaction->id . ')';
                 break;
         }
 
