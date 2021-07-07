@@ -4,11 +4,12 @@ namespace App\Exports;
 
 use App\Models\Payable;
 use Maatwebsite\Excel\Concerns\Exportable;
+use Illuminate\Contracts\Support\Responsable;
 use Maatwebsite\Excel\Concerns\FromQuery;
 use Maatwebsite\Excel\Concerns\WithHeadings;
 use Maatwebsite\Excel\Concerns\WithMapping;
 
-class PayableExport implements FromQuery, WithHeadings, WithMapping
+class PayableExport implements FromQuery, Responsable, WithHeadings, WithMapping
 {
     use Exportable;
 
@@ -21,9 +22,14 @@ class PayableExport implements FromQuery, WithHeadings, WithMapping
 
     public function query()
     {
-        return Payable::query();
+        return Payable::whereHas('partner')->where('balance', '>', 0)->orderByDesc('balance');
     }
 
+    /**
+     * Set the headings of excel file.
+     *
+     * @return array
+     */
     public function headings(): array
     {
         return [
@@ -34,14 +40,18 @@ class PayableExport implements FromQuery, WithHeadings, WithMapping
         ];
     }
 
+    /**
+     * @var \App\Models\Payable $payable
+     *
+     * @return array
+     */
     public function map($payable): array
     {
-        $partner = $payable->source->partner 
-            ? $payable->source->partner->name : null;
+        $partner = $payable->partner 
+            ? $payable->partner->name : null;
 
         return [
             $partner,
-            $payable->amount,
             $payable->balance,
             $payable->last_payment,
             $payable->last_payment_at,
