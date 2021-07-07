@@ -25,7 +25,7 @@ class Index extends Component
     }
     public function render()
     {
-        $payables = Payable::searchPayables($this->search)->whereHas('partner')->paginate();
+        $payables = Payable::searchPayables($this->search)->whereHas('partner')->orderByDesc('balance')->paginate();
 
         return view('livewire.payable.index', compact('payables'));
     }

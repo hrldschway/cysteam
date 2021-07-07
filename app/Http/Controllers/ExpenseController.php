@@ -10,11 +10,13 @@ use App\Models\ChartOfAccount;
 use App\Models\Expense;
 use App\Models\User;
 use App\Models\Vendor;
+use App\Traits\PayableTransactionTrait;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 
 class ExpenseController extends Controller
 {
+    use PayableTransactionTrait;
     /**
      * Display a listing of the resource.
      *
@@ -66,6 +68,10 @@ class ExpenseController extends Controller
         }
 
         $expense->save();
+
+        if ($expense->chartOfAccount->is_payable == 1) {
+            $this->createPayableTransaction($expense, $expense->vendor->payable->id, $expense->amount);
+        }
 
         return request()->truckingId
             ? redirect()->route('truckings.show', request()->truckingId)->withStatus('Expense was added!')

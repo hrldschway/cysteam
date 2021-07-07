@@ -65,7 +65,7 @@ class Expense extends Model
                     $query->where('name', 'LIKE', '%' . $searchQuery . '%');
                 })->orWhereHas('chartOfAccount', function ($query) use ($searchQuery) {
                     $query->where('name', 'LIKE', '%' . $searchQuery . '%');
-                });
+                })->orWhere('expense_category', 'LIKE' , '%' . $searchQuery . '%');
         });
     }
 

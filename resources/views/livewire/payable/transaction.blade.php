@@ -111,30 +111,17 @@
                                             @case("App\Models\AccountPayable")
                                                 <span> Account Payable </span>
                                                 @break
-                                            @default
-                                        @endswitch
-                                    </td>
-                                    <td>
-                                        @switch($payableTransaction->source_type)
-                                            @case("App\Models\PurchaseOrder")
-                                                @money($payableTransaction->amount ?? 0, 'PHP')
-                                                @break
-                                            @case("App\Models\AccountPayable")
-                                                @money($payableTransaction->amount ?? 0, 'PHP')
+                                            @case("App\Models\Expense")
+                                                <span> Expense </span>
                                                 @break
                                             @default
                                         @endswitch
                                     </td>
                                     <td>
-                                        @switch($payableTransaction->source_type)
-                                            @case("App\Models\PurchaseOrder")
-                                                @money($payableTransaction->balance ?? 0, 'PHP')
-                                                @break
-                                            @case("App\Models\AccountPayable")
-                                                @money($payableTransaction->balance ?? 0, 'PHP')
-                                                @break
-                                            @default
-                                        @endswitch
+                                        @money($payableTransaction->amount ?? 0, 'PHP')
+                                    </td>
+                                    <td>
+                                        @money($payableTransaction->balance ?? 0, 'PHP')
                                     </td>
                                     <td>
                                         @if ($payableTransaction->due_date_at)
