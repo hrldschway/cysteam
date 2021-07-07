@@ -23,7 +23,7 @@ trait Receiptable
                     $cartItem->getAttributes(),
                     [
                         'receipt_id' => $receipt->id,
-                        'size_id' => null,
+                        'size_quantity' => 1,
                         'unit_of_measurement' => UnitOfMeasurement::PIECE,
                         'gross_profit' => $grossProfit,
                         'discount' => $discount,
@@ -45,7 +45,7 @@ trait Receiptable
                 $cartItem->getAttributes(),
                 [
                     'receipt_id' => $receipt->id,
-                    'size_id' => $size->id,
+                    'size_quantity' => $size->quantity,
                     'cost' => $sizeCost,
                     'unit_of_measurement' => $size->unit_of_measurement,
                     'gross_profit' => $grossProfit,
