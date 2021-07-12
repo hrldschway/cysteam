@@ -31,12 +31,12 @@ trait ComputeSaleTrait {
                     $pricing && $pricingItem = $pricing->pricingItems()->where('item_id', $cartItem->item_id)->first();
 
                     if(isset($pricingItem) && $pricingItem) {
-                        $cartItemDiscount = ((object_get($pricingItem, 'discount_rate', 0) / 100) * round($cartItem->price * 1.12, 2)) * $cartItem->quantity;
+                        $cartItemDiscount = ((object_get($pricingItem, 'discount_rate', 0) / 100) * ($cartItem->price * floatval(env('tax')))) * $cartItem->quantity;
                     } else {
-                        $cartItemDiscount = ((object_get($pricing, 'discount_rate', 0) / 100) * round($cartItem->price * 1.12, 2)) * $cartItem->quantity;
+                        $cartItemDiscount = ((object_get($pricing, 'discount_rate', 0) / 100) * ($cartItem->price * floatval(env('tax')))) * $cartItem->quantity;
                     }
 
-                    $itemSales = round($cartItem->price * 1.12, 2) * $cartItem->quantity;
+                    $itemSales = ($cartItem->price + ($cartItem->price * floatval(env('tax')))) * $cartItem->quantity;
                     $grossAmount += $itemSales;
                     $totalItemSales = $itemSales - $cartItemDiscount;
                     $totalSales += $totalItemSales;
@@ -62,9 +62,12 @@ trait ComputeSaleTrait {
                     $cartItem->save();
                 }
 
-                $vatAmount = round(($totalSales/1.12) * 0.12, 2);
+				if (env('TAX') > 0) {
+					$vatAmount = round(($totalSales/1.12) * 0.12, 2);
+					$vatableSales = $totalSales - $vatAmount;
+				}
+                
                 $totalSales += $cart->delivery_charge;
-                $vatableSales = $totalSales - $vatAmount;
                 
                 $cart->payment_type = ($request->payment_type) ? $request->payment_type : $cart->payment_type;
 
