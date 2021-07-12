@@ -88,7 +88,7 @@ class CartController extends Controller
         if (!$cart->customer) {
             return response()->json(['status' => 'error', 'message' => 'Please add customer to this cart.']);
         }
-        
+
         foreach ($cart->cartItems as $cartItem) {
             if ($cartItem->item->costing_method == CostingMethod::FIFO) {
                 $inventories = $cartItem->item->inventories->sortBy('purchase_date');
