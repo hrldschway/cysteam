@@ -31,9 +31,9 @@ trait ComputeSaleTrait {
                     $pricing && $pricingItem = $pricing->pricingItems()->where('item_id', $cartItem->item_id)->first();
 
                     if(isset($pricingItem) && $pricingItem) {
-                        $cartItemDiscount = ((object_get($pricingItem, 'discount_rate', 0) / 100) * ($cartItem->price * floatval(env('tax')))) * $cartItem->quantity;
+                        $cartItemDiscount = ((object_get($pricingItem, 'discount_rate', 0) / 100) * ($cartItem->price + ($cartItem->price * floatval(env('tax'))))) * $cartItem->quantity;
                     } else {
-                        $cartItemDiscount = ((object_get($pricing, 'discount_rate', 0) / 100) * ($cartItem->price * floatval(env('tax')))) * $cartItem->quantity;
+                        $cartItemDiscount = ((object_get($pricing, 'discount_rate', 0) / 100) * ($cartItem->price + ($cartItem->price * floatval(env('tax'))))) * $cartItem->quantity;
                     }
 
                     $itemSales = ($cartItem->price + ($cartItem->price * floatval(env('tax')))) * $cartItem->quantity;
