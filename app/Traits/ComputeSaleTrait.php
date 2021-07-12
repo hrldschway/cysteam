@@ -62,10 +62,8 @@ trait ComputeSaleTrait {
                     $cartItem->save();
                 }
 
-				if (env('TAX') > 0) {
-					$vatAmount = round(($totalSales/1.12) * 0.12, 2);
-					$vatableSales = $totalSales - $vatAmount;
-				}
+                $vatAmount = getVatAmount($totalSales);
+                $vatableSales = $totalSales - $vatAmount;
                 
                 $totalSales += $cart->delivery_charge;
                 
