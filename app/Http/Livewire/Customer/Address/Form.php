@@ -28,7 +28,7 @@ class Form extends Component
             }   
             
             $this->municipalities = Municipality::all();
-            $this->barangays = Barangay::all();
+            $this->barangays = Barangay::where('municipality_id', $customer->municipality_id)->get();
         } else {
             $this->municipalities = Municipality::all();
             $this->barangays = collect();
