@@ -269,7 +269,7 @@
                       <tr>
                         <td class="text-left text-nowrap text-md">VAT Sale</td>
                         <td class="text-right text-nowrap text-md">
-                            @money(object_get($cart, 'vatable_sales', 0), 'PHP')
+							@money(object_get($cart, 'vatable_sales', 0), 'PHP')
                         </td>
                       </tr>
 
