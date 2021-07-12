@@ -30,7 +30,7 @@ class Index extends Component
     {
         $collections = Collection::whereHas('customer', function ($query) {
             $query->searchCustomers($this->search);
-        })->paginate();
+        })->where('balance', '>', 0)->paginate();
 
         return view('livewire.collection.index', compact('collections'));
     }

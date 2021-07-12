@@ -7,20 +7,14 @@
 <div class="subheader py-2 py-lg-6  subheader-solid " id="kt_subheader">
     <div class=" container-fluid  d-flex align-items-center justify-content-between flex-wrap flex-sm-nowrap">
           <div class="input-group col-4">
-                <a href="{{ route('reports.receipts', ['receipt_type' => 'all', 'filter' => $filter, 'start' => request()->start, 'end' => request()->end]) }}" class="btn btn-light-primary font-weight-bold mr-2 form-control menu-all-si-dr text-nowrap">All</a>
-                <a href="{{ route('reports.receipts', ['receipt_type' => 'si', 'filter' => $filter, 'start' => request()->start, 'end' => request()->end]) }}" class="btn btn-light-primary font-weight-bold mr-2 form-control menu-all-si-dr text-nowrap">SI Number</a>
-                <a href="{{ route('reports.receipts', ['receipt_type' => 'dr', 'filter' => $filter, 'start' => request()->start, 'end' => request()->end]) }}" class="btn btn-light-primary font-weight-bold mr-2 form-control menu-all-si-dr text-nowrap">DR Number</a>
+                <a href="{{ route('receipts.index', ['receipt_type' => 'all', 'filter' => $filter, 'start' => request()->start, 'end' => request()->end]) }}" class="btn btn-light-primary font-weight-bold mr-2 form-control menu-all-si-dr text-nowrap">All</a>
+                <a href="{{ route('receipts.index', ['receipt_type' => 'si', 'filter' => $filter, 'start' => request()->start, 'end' => request()->end]) }}" class="btn btn-light-primary font-weight-bold mr-2 form-control menu-all-si-dr text-nowrap">SI Number</a>
+                <a href="{{ route('receipts.index', ['receipt_type' => 'dr', 'filter' => $filter, 'start' => request()->start, 'end' => request()->end]) }}" class="btn btn-light-primary font-weight-bold mr-2 form-control menu-all-si-dr text-nowrap">DR Number</a>
             </div>
 
         <x-date-filter :filter="$filter"/>
 
     </div>
-</div>
-<div class="d-flex justify-content-end">
-    <a class="btn btn-primary font-weight-bolder m-2 float-right" href="{{ route('reports.export', 
-        ['receipt_type' => request()->receipt_type, 'filter' => $filter, 'start' => request()->start, 'end' => request()->end]) }}">
-        <i class="icon-xl la la-download"></i> Export
-    </a>
 </div>
 <div class="row">
     <div class="col-xl-3">
@@ -63,6 +57,13 @@
             </div>
         </div>
     </div>
+</div>
+
+<div class="d-flex justify-content-end">
+    <a class="btn btn-primary font-weight-bolder m-2 float-right" href="{{ route('reports.export', 
+        ['receipt_type' => request()->receipt_type, 'filter' => $filter, 'start' => request()->start, 'end' => request()->end]) }}">
+        <i class="icon-xl la la-download"></i> Export
+    </a>
 </div>
 
 <!--begin::Card-->

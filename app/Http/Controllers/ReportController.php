@@ -6,6 +6,7 @@ use App\Enums\CartState;
 use App\Enums\CartPaymentType;
 use App\Exports\DiscountsExport;
 use App\Exports\ExpensesExport;
+use App\Exports\InvoiceExport;
 use App\Exports\ReceiptExport;
 use App\Exports\SalesByCustomerCategoryExport;
 use App\Exports\SalesByItemExport;
@@ -22,82 +23,13 @@ use App\Models\Label;
 use App\Models\Refund;
 use App\Models\Supplier;
 use App\Models\Trucking;
-use App\Models\TruckingItem;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
+use Maatwebsite\Excel\Facades\Excel;
 use PDF;
 
 class ReportController extends Controller
 {
-    /**
-     * Get the reciepts of carts.
-     *
-     * @param  \Illuminate\Http\Request $request
-     * @return void
-     */
-    public function receipt(Request $request)
-    {
-        $filter = $request->filter;
-       
-        if ($request->receipt_type  == "si") {
-            $carts = Cart::whereState(CartState::COMPLETED)->where(function ($query) use ($request) {
-                $query->where('reference_number', 'LIKE', '%' . $request->searchQuery . '%')
-                    ->orWhere('si_number', 'LIKE', '%' . $request->searchQuery . '%')
-                    ->orWhereHas('user', function ($query) use ($request) {
-                        $query->where('name', 'LIKE', '%' . $request->searchQuery . "%");
-                    })
-                    ->orWhereHas('customer', function ($query) use ($request) {
-                        $query->where('company', 'LIKE', '%' . $request->searchQuery . "%")
-                            ->orWhere('extension_name', 'LIKE', '%' . $request->searchQuery . "%")
-                            ->orWhere('personnel_name', 'LIKE', '%' . $request->searchQuery . "%");
-                    });
-            })->whereNotNull('si_number')
-            ->filterByDate($filter)->orderByDesc('id')->paginate();
-        }else if ($request->receipt_type  == "dr"){
-            $carts = Cart::whereState(CartState::COMPLETED)->where(function ($query) use ($request) {
-                $query->where('reference_number', 'LIKE', '%' . $request->searchQuery . '%')
-                    ->orWhere('dr_number', 'LIKE', '%' . $request->searchQuery . '%')
-                    ->orWhereHas('user', function ($query) use ($request) {
-                        $query->where('name', 'LIKE', '%' . $request->searchQuery . "%");
-                    })
-                    ->orWhereHas('customer', function ($query) use ($request) {
-                        $query->where('company', 'LIKE', '%' . $request->searchQuery . "%")
-                            ->orWhere('extension_name', 'LIKE', '%' . $request->searchQuery . "%")
-                            ->orWhere('personnel_name', 'LIKE', '%' . $request->searchQuery . "%");
-                    });
-            })->whereNotNull('dr_number')
-            ->filterByDate($filter)->orderByDesc('id')->paginate();
-        }else{
-            $carts = Cart::whereState(CartState::COMPLETED)->where(function ($query) use ($request) {
-                $query->where('reference_number', 'LIKE', '%' . $request->searchQuery . '%')
-                    ->orWhere('si_number', 'LIKE', '%' . $request->searchQuery . '%')
-                    ->orWhere('dr_number', 'LIKE', '%' . $request->searchQuery . '%')
-                    ->orWhereHas('user', function ($query) use ($request) {
-                        $query->where('name', 'LIKE', '%' . $request->searchQuery . "%");
-                    })
-                    ->orWhereHas('customer', function ($query) use ($request) {
-                        $query->where('company', 'LIKE', '%' . $request->searchQuery . "%")
-                            ->orWhere('extension_name', 'LIKE', '%' . $request->searchQuery . "%")
-                            ->orWhere('personnel_name', 'LIKE', '%' . $request->searchQuery . "%");
-                    });
-            })->filterByDate($filter)->orderByDesc('id')->paginate();
-        }
-
-        $totalCarts = $carts;
-        $totalCartsCount = $totalCarts->count();
-        $totalCustomersCount = $totalCarts->unique('customer_id')->count();
-        $totalEmployeesCount = $totalCarts->unique('user_id')->count();
-        $totalSales = $totalCarts->sum('total_sales');
-
-        $carts->appends([
-            'filter' => $request->filter, 
-            'start' => $request->start,
-            'end' => $request->end,
-            'searchQuery' => $request->searchQuery]);
-
-        return view('reports.receipts', compact('totalCartsCount', 'totalCustomersCount', 'totalEmployeesCount', 'totalSales', 'carts', 'filter'));
-    }
-
     /**
      * Get the reciept of specified cart.
      *
@@ -714,5 +646,10 @@ class ReportController extends Controller
     public function exportSalesBySalesperson(Request $request)
     {
         return new SalesBySalespersonExport($request);
+    }
+
+    public function exportInvoice(Cart $cart)
+    {
+        return Excel::download(new InvoiceExport($cart), 'Invoice.xlsx');
     }
 }

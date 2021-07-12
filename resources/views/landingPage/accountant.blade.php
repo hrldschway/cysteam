@@ -11,7 +11,7 @@
 
     <div class="feature feature__items-5">
 
-        <a class="nav-link py-10 rounded  feature-card" href="{{ route('reports.receipts') }}">
+        <a class="nav-link py-10 rounded  feature-card" href="{{ route('receipts.index') }}">
             <i class="fas fa-desktop feature-card__icon"></i>
             <span class="nav-text font-size-lg py-2 font-weight-bolder text-center feature-card__text">
                 Receipt Reports
