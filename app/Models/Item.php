@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Akaunting\Money\Money;
 use App\Enums\CostingMethod;
+use App\Enums\UnitOfMeasurement;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Carbon;
@@ -44,6 +45,7 @@ class Item extends Model
     protected $attributes = [
         'costing_method' => CostingMethod::FIFO,
         'reorder_point' => 0,
+        'unit_of_measurement' => UnitOfMeasurement::PIECE,
     ];
 
     /**
