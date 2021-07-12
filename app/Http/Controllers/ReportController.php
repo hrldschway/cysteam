@@ -6,6 +6,7 @@ use App\Enums\CartState;
 use App\Enums\CartPaymentType;
 use App\Exports\DiscountsExport;
 use App\Exports\ExpensesExport;
+use App\Exports\InvoiceExport;
 use App\Exports\ReceiptExport;
 use App\Exports\SalesByCustomerCategoryExport;
 use App\Exports\SalesByItemExport;
@@ -22,9 +23,9 @@ use App\Models\Label;
 use App\Models\Refund;
 use App\Models\Supplier;
 use App\Models\Trucking;
-use App\Models\TruckingItem;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
+use Maatwebsite\Excel\Facades\Excel;
 use PDF;
 
 class ReportController extends Controller
@@ -714,5 +715,10 @@ class ReportController extends Controller
     public function exportSalesBySalesperson(Request $request)
     {
         return new SalesBySalespersonExport($request);
+    }
+
+    public function exportInvoice(Cart $cart)
+    {
+        return Excel::download(new InvoiceExport($cart), 'Invoice.xlsx');
     }
 }
