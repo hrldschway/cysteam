@@ -362,6 +362,15 @@
                 </li>
                 {{-- Expense --}}
 
+                 {{-- Receipt --}}
+                 <li class="menu-item menu-item-submenu @route('receipts') menu-item-active @endroute"
+                    aria-haspopup="true" data-menu-toggle="hover">
+                    <a href="{{ route('reports.receipts') }}" class="menu-link menu-toggle">
+                        <span class="menu-text">Receipts</span>
+                    </a>
+                </li>
+                {{-- Receipt --}}
+                
                 {{-- Reports --}}
                 <li class="menu-item menu-item-submenu @route('reports.*') menu-item-active menu-item-open @endroute"
                     aria-haspopup="true" data-menu-toggle="hover">
@@ -390,17 +399,6 @@
                                     <span class="menu-text">Sales By Item</span>
                                 </a>
                             </li>
-                            {{-- Receipt --}}
-                            <li class="menu-item menu-item-submenu @route('reports.receipts') menu-item-active @endroute"
-                                aria-haspopup="true" data-menu-toggle="hover">
-                                <a href="{{ route('reports.receipts') }}" class="menu-link menu-toggle">
-                                    <i class="menu-bullet menu-bullet-line">
-                                        <span></span>
-                                    </i>
-                                    <span class="menu-text">Receipts</span>
-                                </a>
-                            </li>
-                            {{-- Receipt --}}
                             {{-- <li class="menu-item menu-item-submenu @route('reports.salesByEmployee') menu-item-active @endroute"
                                 aria-haspopup="true" data-menu-toggle="hover">
                                 <a href="{{ route('reports.salesByEmployee') }}" class="menu-link menu-toggle">
