@@ -2,15 +2,24 @@
 
 namespace App\Exports;
 
-use Maatwebsite\Excel\Concerns\FromCollection;
+use App\Models\Cart;
+use Illuminate\Contracts\View\View;
+use Maatwebsite\Excel\Concerns\FromView;
+use Maatwebsite\Excel\Concerns\ShouldAutoSize;
 
-class InvoiceExport implements FromCollection
+class InvoiceExport implements FromView, ShouldAutoSize
 {
-    /**
-    * @return \Illuminate\Support\Collection
-    */
-    public function collection()
+    private Cart $cart;
+
+    public function __construct($cart)
     {
-        //
+        $this->cart = $cart;
+    }
+
+    public function view(): View
+    {
+        return view('export.invoice', [
+            'cart' => $this->cart
+        ]);
     }
 }
