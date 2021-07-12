@@ -10,6 +10,7 @@ use App\Models\Item;
 use App\Models\Inventory;
 use App\Models\Section;
 use BenSampo\Enum\Rules\EnumValue;
+use Illuminate\Support\Str;
 use Maatwebsite\Excel\Concerns\Importable;
 use Maatwebsite\Excel\Concerns\ToModel;
 use Maatwebsite\Excel\Concerns\WithHeadingRow;
@@ -19,81 +20,109 @@ class ItemsImport implements ToModel, WithHeadingRow, WithValidation
 {
     use Importable;
 
-    public function model(array $row)
+    private function getBrand($brand)
     {
-        $brand = Brand::where('name', $row['brand'])->first();
-        $category = Category::where('name', $row['category_name'])->first();
-        $section = Section::where('name', $row['section_name'])->first();
-        
         if($brand) {
-            $row['brand'] = $brand->id;
-        } else {
-            if ($row['brand']) {
-                $brand = new Brand(['name' => $row['brand']]);
-                $brand->save();
-                $row['brand'] = $brand->id;
-            }
+            return Brand::firstOrCreate([
+                'name' => $brand,
+            ])->id;
         }
-        
+
+        return null;
+    }
+
+    private function getCategory($category)
+    {
         if($category) {
-            $row['category'] = $category->id;
-        } else {
-            if ($row['category_name']) {
-                $category = new Category(['name' => $row['category_name']]);
-                $category->save();
-                $row['category'] = $category->id;
-            }
+            return Category::firstOrCreate([
+                'name' => $category,
+            ])->id;
         }
-        
+
+        return null;
+    }
+
+    private function getSection($section)
+    {
         if($section) {
-            $row['section'] = $section->id;
+            return Section::firstOrCreate([
+                'name' => $section,
+            ])->id;
+        }
+
+        return null;
+    }
+
+    private function getUnitOfMeasurement($unitOfMeasurement)
+    {
+        $unitOfMeasurement = Str::UPPER($unitOfMeasurement);
+
+        if(in_array($unitOfMeasurement, UnitOfMeasurement::getValues())) {
+            return $unitOfMeasurement;
+        } elseif(in_array($unitOfMeasurement, UnitOfMeasurement::getKeys())) {
+            return UnitOfMeasurement::getValue($unitOfMeasurement);
         } else {
-            if ($row['section_name']) {
-                $section = new Section(['name' => $row['section_name']]);
-                $section->save();
-                $row['section'] = $section->id;
-            }
+            return UnitOfMeasurement::PIECE;
         }
+    }
 
-        if(array_key_exists('id', $row) && $row['id']) {
-            $item = Item::find($row['id']);
-        } elseif(array_key_exists('item', $row) && $row['item']) {
-            $item = Item::where('name', $row['item'])->first();
+    public function getItem($row)
+    {
+        if(array_key_exists('id', $row)) {
+            return Item::findOrNew($row['id']);
+        } else {
+            return Item::findOrNew($row['item']);
         }
+    }
 
-        if(!isset($item)) {
-            $item = new Item();
+    public function checkItemExistence($item)
+    {
+        $itemExists = Item::where('name', $item->name)->exists();
+
+        if($itemExists) {
+            return null;
         }
-
-        $item->brand_id = $row['brand'] ?? null;
-        $item->category_id = $row['category'] ?? null;
-        $item->section_id = $row['section'] ?? null;
-        $item->name = $row['item'];
-        $item->item_code = $row['item_code_bar_code'];
-        $item->box_code = $row['box_codecase_barcode'];
-        $item->package_code = $row['package_codepiece_barcode'];
-        $item->unit_of_measurement = $row['unit_of_measurement'] ?? UnitOfMeasurement::PIECE();
-        $item->price = $row['selling_price'];
-        $item->costing_method = $row['item_costing_method_fifolifofefo'];
-        $item->reorder_point = $row['item_re_order_point'] ?? 0;
 
         return $item;
+    }
+
+    public function model(array $row)
+    {
+        $row['brand']    = $this->getBrand($row['brand']);
+        $row['category'] = $this->getCategory($row['category']);
+        $row['section']  = $this->getSection($row['section']);
+        $row['unit_of_measurement'] = $this->getUnitOfMeasurement($row['unit_of_measurement']);
+
+        $item = $this->getItem($row);        
+        $item->brand_id = $row['brand'];
+        $item->category_id = $row['category'];
+        $item->section_id = $row['section'];
+        $item->name = $row['item'];
+        $item->item_code = $row['item_code'];
+        $item->box_code = $row['box_code'];
+        $item->package_code = $row['package_code'];
+        $item->unit_of_measurement = $row['unit_of_measurement'];
+        $item->price = $row['price'];
+        $item->costing_method = $row['costing_method'];
+        $item->reorder_point = $row['reorder_point'];
+
+        return $this->checkItemExistence($item);
     }
 
     public function rules(): array
     {
         return [
             '*.item' => ['required'],
-            '*.item_code_bar_code' => ['nullable'],
-            '*.box_codecase_barcode' => ['nullable'],
-            '*.package_codepiece_barcode' => ['nullable'],
-            '*.unit_of_measurement' => ['required'],
-            '*.selling_price' => ['required'],
-            '*.item_costing_method_fifolifofefo' => ['required', new EnumValue(CostingMethod::class)],
-            '*.item_re_order_point' => ['nullable', 'numeric'],
+            '*.brand' => ['nullable'],
             '*.category_name' => ['nullable'],
             '*.section_name' => ['nullable'],
-            '*.brand' => ['nullable'],
+            '*.item_code' => ['nullable'],
+            '*.box_code' => ['nullable'],
+            '*.package_code' => ['nullable'],
+            '*.unit_of_measurement' => ['nullable'],
+            '*.price' => ['required'],
+            '*.costing_method' => ['required', new EnumValue(CostingMethod::class)],
+            '*.reorder_point' => ['nullable', 'numeric'],
         ];
     }
 }
