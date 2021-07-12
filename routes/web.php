@@ -83,6 +83,7 @@ use App\Http\Controllers\DeductionController;
 use App\Http\Controllers\CollectionTransactionController;
 use App\Http\Controllers\DisbursementController;
 use App\Http\Controllers\PayableController;
+use App\Http\Controllers\ReceiptController;
 use App\Http\Controllers\VendorController;
 use App\Models\AccountPayable;
 use App\Models\BatchDelivery;
@@ -783,7 +784,6 @@ Route::group(['middleware' => ['auth']], function () {
      */
     Route::name('reports.')->group(function () {
         Route::get('reports/summary-report', [SummaryReportController::class, 'summaryReport'])->name('summaryReport');
-        Route::get('reports/receipts', [ReportController::class, 'receipt'])->middleware('can:viewReceipts,' . Cart::class)->name('receipts');
         Route::get('reports/sales-summary', [ReportController::class, 'salesSummary'])->middleware('can:viewReports,' . Cart::class)->name('salesSummary');
         Route::get('reports/sales-by-label', [ReportController::class, 'salesByLabel'])->middleware('can:viewReports,' . Cart::class)->name('salesByLabel');
         Route::get('reports/sales-by-label/{label}/sales-by-label-details', [ReportController::class, 'salesByLabelDetails'])->middleware('can:viewReports,' . Cart::class)->name('salesByLabelDetails');
@@ -1086,6 +1086,15 @@ Route::group(['middleware' => ['auth']], function () {
     Route::name('disbursements.')->group(function () {;
         Route::get('payables/{payable}/payable-transactions/{payableTransaction}/disbursements/create', [DisbursementController::class, 'create'])->name('create');
         Route::post('payables/{payable}/payable-transactions/{payableTransaction}/disbursements/', [DisbursementController::class, 'store'])->name('store');
+    });
+
+    /**
+     * Routes or receipts.
+     *
+     * @return route
+     */
+    Route::name('receipts.')->group(function () {;
+        Route::get('receipts/index', [ReceiptController::class, 'index'])->name('index');
     });
 
      /**
