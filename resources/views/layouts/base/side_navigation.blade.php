@@ -363,14 +363,14 @@
                 {{-- Expense --}}
 
                  {{-- Receipt --}}
-                 <li class="menu-item menu-item-submenu @route('receipts') menu-item-active @endroute"
+                 <li class="menu-item menu-item-submenu @route('receipts.*') menu-item-active @endroute"
                     aria-haspopup="true" data-menu-toggle="hover">
                     <a href="{{ route('reports.receipts') }}" class="menu-link menu-toggle">
                         <span class="menu-text">Receipts</span>
                     </a>
                 </li>
                 {{-- Receipt --}}
-                
+
                 {{-- Reports --}}
                 <li class="menu-item menu-item-submenu @route('reports.*') menu-item-active menu-item-open @endroute"
                     aria-haspopup="true" data-menu-toggle="hover">
