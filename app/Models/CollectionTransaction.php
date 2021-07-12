@@ -49,4 +49,15 @@ class CollectionTransaction extends Model
     {
         return $this->belongsTo(CollectionTransaction::class, 'reference_id');
     }
+
+    public function scopeSearchCollectionTransactions($query, $search = '')
+    {
+        return $query->whereHas('collection', function ($query) use ($search) {
+            $query->whereHas('customer', function ($query) use ($search) {
+                $query->where('personnel_name', 'LIKE', '%' . $search . '%')
+                    ->orWhere('company', 'LIKE', '%' . $search . '%')
+                    ->orWhere('extension_name', 'LIKE', '%' . $search . '%');
+            });
+        });
+    }
 }
