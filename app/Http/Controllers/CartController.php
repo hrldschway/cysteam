@@ -88,6 +88,8 @@ class CartController extends Controller
         if (!$cart->customer) {
             return response()->json(['status' => 'error', 'message' => 'Please add customer to this cart.']);
         }
+
+
         
         foreach ($cart->cartItems as $cartItem) {
             if ($cartItem->item->costing_method == CostingMethod::FIFO) {
@@ -137,7 +139,9 @@ class CartController extends Controller
      
         }
     
-        $this->computeSales($request, $cart);
+        $this->recalculateSales( $cart);
+
+        $this->generateReceipt($cart, true);
         
         if ($cart->payment_type == CartPaymentType::CREDIT()) {
             return response()->json(['status' => 'credited', 'message' => 'Credited', 'customerId' => $cart->customer_id]);
