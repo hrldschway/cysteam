@@ -13,25 +13,36 @@ class InventoriesExport implements FromQuery, Responsable, WithHeadings, WithMap
 {
     use Exportable;
 
-    private $fileName = 'inventories.xlsx';
+    private $fileName;
+
+    public function __construct()
+    {
+        $this->fileName = $this->generateFileName();
+    }
+
+    private function generateFileName()
+    {
+        return '(' . date('F j, Y') . ') inventories.xlsx';
+    }
 
     public function query()
     {
-        return Inventory::query();
+        return Inventory::select('inventories.*')
+            ->join('items', 'items.id', '=', 'inventories.item_id')
+            ->orderBy('items.name');
     }
 
     public function headings(): array
     {
         return [
-            'id',
-            'Item Id',
-            'Brand Name',
-            'Cost',
+            'ID',
+            'Item',
+            'Warehouse',
+            'Purchase Price',
             'Quantity',
-            'Warehouse Name',
             'Purchase Date',
             'Lot Number',
-            'Lot Expiration',
+            'Lot Expiration Date',
         ];
     }
 
@@ -39,14 +50,13 @@ class InventoriesExport implements FromQuery, Responsable, WithHeadings, WithMap
     {
         return [
             $inventory->id,
-            $inventory->item ? $inventory->item->name : '',
-            ($inventory->item && $inventory->item->brand) ? $inventory->item->brand->name : '',
-            $inventory->purchase_price,
-            $inventory->quantity,
-            $inventory->warehouse ? $inventory->warehouse->name : '',
+            $inventory->item ? $inventory->item->name_with_brand : null,
+            $inventory->warehouse ? $inventory->warehouse->name : null,
+            $inventory->purchase_price ? $inventory->purchase_price : '0',
+            $inventory->quantity ? $inventory->quantity : '0',
             $inventory->purchase_date ? date('m/d/Y', strtotime($inventory->purchase_date)) : null,
-            $inventory->lot ? $item->lot->lot_number : '',
-            $inventory->lot ? $item->lot->expiration_date : '',
+            $inventory->lot ? $item->lot->lot_number : null,
+            $inventory->lot ? date('m/d/Y', strtotime($item->lot->expiration_date)) : null,
         ];
     }
 }
