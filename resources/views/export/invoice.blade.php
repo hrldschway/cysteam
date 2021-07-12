@@ -1,4 +1,41 @@
 <table>
+    <tbody>
+        <tr>
+            <th>
+            @if (!$cart->customer->company)
+                {{ $cart->customer->personnel_name }}
+            @else
+                {{ $cart->customer->company }}
+            @endif    
+            </th>
+        </tr>
+        <tr>
+            <th>Date</th>
+            @if ($cart->receipt_date)
+            <td>{{ date('F j, Y', strtotime($cart->receipt_date)) }}</td>
+            @else
+            <td>{{ date('F j, Y', strtotime($cart->created_at)) }}</td>
+            @endif
+        </tr>
+        <tr>
+            <th>Reference Number</th>
+            <td>{{ $cart->reference_number }}</td>
+        </tr>
+        @if ($cart->si_number)
+            <tr>
+                <th>SI Number</th>
+                <td>{{ $cart->si_number }}&nbsp;</td>
+            </tr>
+        @else
+            <tr>
+                <th>DR Number</th>
+                <td>{{ $cart->dr_number }}&nbsp;</td>
+            </tr>
+        @endif
+    </tbody>
+</table>
+
+<table>
     <thead>
         <tr>
             <th>Item Code</th>
@@ -80,9 +117,19 @@
 <table>
     <tbody>
         <tr>
+            <td></td>
+            <td></td>
+            <td></td>
+            <td></td>
+            <td></td>
             <td>SI SUMMARY</td>
         </tr>
         <tr>
+            <td></td>
+            <td></td>
+            <td></td>
+            <td></td>
+            <td></td>
             <td>Gross Amount</td>
             <td>
                 @money($cart->gross_amount ?? 0, 'PHP')
@@ -90,6 +137,11 @@
         </tr>
         
         <tr>
+            <td></td>
+            <td></td>
+            <td></td>
+            <td></td>
+            <td></td>
             <td>Less Discount</td>
             <td>
                 @money($cart->total_discount ?? 0, 'PHP')
@@ -97,6 +149,11 @@
         </tr>
 
         <tr>
+            <td></td>
+            <td></td>
+            <td></td>
+            <td></td>
+            <td></td>
             <td>Net Sales</td>
             <td>
                 @money($cart->gross_amount - ($cart->total_discount) ?? 0, 'PHP')
@@ -104,6 +161,11 @@
         </tr>
         
         <tr>
+            <td></td>
+            <td></td>
+            <td></td>
+            <td></td>
+            <td></td>
             <td>VAT Sale</td>
             <td>
                 @money(object_get($cart, 'vatable_sales', 0), 'PHP')
@@ -111,16 +173,31 @@
         </tr>
 
         <tr>
+            <td></td>
+            <td></td>
+            <td></td>
+            <td></td>
+            <td></td>
             <td>VAT Exempt Sale</td>
             <td></td>
         </tr>
         
         <tr>
+            <td></td>
+            <td></td>
+            <td></td>
+            <td></td>
+            <td></td>
             <td>Zero-Rated Sale</td>
             <td></td>
         </tr>
 
         <tr>
+            <td></td>
+            <td></td>
+            <td></td>
+            <td></td>
+            <td></td>
             <td>VAT Amount</td>
             <td>
                 @money($cart->vat_amount ?? 0, 'PHP')
@@ -128,6 +205,11 @@
         </tr>
         
         <tr>
+            <td></td>
+            <td></td>
+            <td></td>
+            <td></td>
+            <td></td>
             <td>Total Amount</td>
             <td>
                 @money(object_get($cart, 'total_sales', 0), 'PHP')
