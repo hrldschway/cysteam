@@ -132,7 +132,7 @@
                                     {{ object_get($size->pivot, 'total', 1) }}
                                 </td>
                                 <td class="text-left text-xl py-0">
-                                    @money(round($cartItem->price * 1.12, 2) ?? 0 , 'PHP')
+                                    @money($cartItem->price_with_tax ?? 0 , 'PHP')
                                 </td>
                                 <td class="text-left text-xl py-0">
                                     {{ $cartItem->discount_rate }}%
@@ -161,7 +161,7 @@
                                     {{ $cartItem->quantity_by_piece ?? 0 }}
                                 </td>
                                 <td class="text-left text-xl py-0">
-                                    @money(round($cartItem->price * 1.12, 2) ?? 0, 'PHP')
+                                    @money($cartItem->price_with_tax ?? 0, 'PHP')
                                 </td>
                                 <td class="text-left text-xl py-0">
                                     {{ $cartItem->discount_rate }}%

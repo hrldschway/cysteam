@@ -114,13 +114,13 @@
                                     <td class="text-center align-middle">
                                         @foreach($bookingItem->served_quantity_sizes as $servedQuantitySize)
                                             <span class="form-control border-0 font-weight-bolder">
-                                                @money($bookingItem->price_with_discount_rate
+                                                @money($bookingItem->price_with_discount
                                                     * $servedQuantitySize->total_quantity ?? 0, 'PHP')
                                             </span>
                                         @endforeach
                                         @if($bookingItem->served_quantity_piece)
                                             <span class="form-control border-0 font-weight-bolder">
-                                                @money($bookingItem->price_with_discount_rate
+                                                @money($bookingItem->price_with_discount
                                                     * $bookingItem->served_quantity_piece ?? 0, 'PHP')
                                             </span>
                                         @endif

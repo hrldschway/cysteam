@@ -275,7 +275,7 @@ class InventoryController extends Controller
                 $value = $item->inventories->sum('quantity') * ($item->price);
     
                 foreach ($item->inventories as $inventory) {
-                    $cost += $inventory->quantity * ($inventory->purchase_price/1.12);
+                    $cost += $inventory->quantity * ($inventory->purchase_price / getBaseValueWithTax());
                 }
     
                 $total_inventory_value += $cost;

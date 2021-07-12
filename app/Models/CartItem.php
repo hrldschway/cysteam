@@ -40,14 +40,12 @@ class CartItem extends Model
 
     public function getPriceWithTaxAttribute()
     {
-        return round($this->price * 1.12, 2);
+        return round(applyTax($this->price), 2);
     }
 
     public function getGrossAmountAttribute()
     {
-        return (env('VATABLE') == 1 
-            ? $this->price_with_tax : $this->price) 
-            * $this->quantity;
+        return $this->price_with_tax * $this->quantity;
     }
     
     public function getDiscountRateAttribute()
@@ -74,9 +72,7 @@ class CartItem extends Model
 
     public function getUnitPriceWithDiscountAttribute()
     {
-        return ((env('VATABLE') == 1 
-            ? $this->price_with_tax : $this->price)
-            - $this->unit_discount);
+        return $this->price_with_tax - $this->unit_discount;
     }
 
     public function getUnitGrossProfitAttribute()

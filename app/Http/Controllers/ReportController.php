@@ -350,7 +350,9 @@ class ReportController extends Controller
     {
         $filter = $request->filter;
 
-        $items = $label->items()->whereHas('cartItems')->where('name', 'LIKE', '%' . $request->searchItem . '%')->paginate(15);
+        $items = $label->items()->whereHas('cartItems')
+            ->where('name', 'LIKE', '%' . $request->searchItem . '%')
+            ->paginate(15);
 
         return view('reports.details.sales_by_label_details', compact('filter', 'label', 'items'));
     }
@@ -420,7 +422,8 @@ class ReportController extends Controller
                         'end' => $request->end,
                         'searchQuery' => $request->searchQuery]);
 
-        return view('reports.taxes', compact('totalCustomers', 'totalTransactions', 'totalVatableSales', 'totalVatAmount', 'carts', 'filter'));
+        return view('reports.taxes', compact('totalCustomers', 'totalTransactions', 
+            'totalVatableSales', 'totalVatAmount', 'carts', 'filter'));
     }
 
     public function expenses(Request $request)
@@ -584,24 +587,24 @@ class ReportController extends Controller
             $itemIds = $supplier->supplierItems->pluck('item_id');
             
             if ($filter == "range") {
-                $cartItems = CartItem::whereIn('item_id', $itemIds)->whereDate('created_at', '>=' , $request->start)
+                $cartItems = CartItem::whereIn('item_id', $itemIds)
+                    ->whereDate('created_at', '>=' , $request->start)
                     ->whereDate('created_at', '<=' , $request->end)->get();
             }else{
-                $cartItems = CartItem::whereIn('item_id', $itemIds)->whereDate('created_at', now())->get();
+                $cartItems = CartItem::whereIn('item_id', $itemIds)
+                    ->whereDate('created_at', now())->get();
             }
 
             $totalSales = 0;
-            foreach ($cartItems as $cartItem) {
-                $itemPrice = $cartItem->item->price;
-                $quantity = $cartItem->quantity;
 
-                $totalSales += (round($itemPrice * 1.12, 2)) * $quantity;
+            foreach ($cartItems as $cartItem) {
+                $totalSales += $cartItem->price_with_tax * $cartItem->quantity;
             }
 
             $totalCostOfSales = $cartItems->sum('cost_of_sales');
             $totalDiscount = $cartItems->sum('discount');
             $totalGrossProfit = $cartItems->sum('gross_profit');
-            $totalVatableSales = round(($totalSales - $totalDiscount) / 1.12, 2);
+            $totalVatableSales = round(($totalSales - $totalDiscount) / getBaseValueWithTax(), 2);
             $totalVatAmount = ($totalSales - $totalVatableSales) - $totalDiscount;
 
             $supplier['total_sales'] = $totalSales;
@@ -613,24 +616,24 @@ class ReportController extends Controller
         }
         
         $cartItems = CartItem::whereHas('item', function ($query) {
-            $query->whereHas('supplierItems');
-        })->filterByDate($filter)->get();
+                $query->whereHas('supplierItems');
+            })->filterByDate($filter)->get();
 
         $totalSales = 0;
-        foreach ($cartItems as $cartItem) {
-            $itemPrice = $cartItem->item->price;
-            $quantity = $cartItem->quantity;
 
-            $totalSales += (round($itemPrice * 1.12, 2)) * $quantity;
+        foreach ($cartItems as $cartItem) {
+            $totalSales += $cartItem->price_with_tax * $cartItem->quantity;
         }
 
         $totalCostOfSales = $cartItems->sum('cost_of_sales');
         $totalDiscount = $cartItems->sum('discount');
         $totalGrossProfit = $cartItems->sum('gross_profit');
-        $totalVatableSales = round(($totalSales - $totalDiscount) / 1.12, 2);
+        $totalVatableSales = round(($totalSales - $totalDiscount) / getBaseValueWithTax(), 2);
         $totalVatAmount = ($totalSales - $totalVatableSales) - $totalDiscount;
 
-        return view('reports.sales_by_supplier', compact('suppliers', 'filter', 'totalSales', 'totalVatableSales', 'totalCostOfSales', 'totalDiscount', 'totalGrossProfit', 'totalVatAmount'));
+        return view('reports.sales_by_supplier', compact('suppliers', 'filter', 'totalSales',
+            'totalVatableSales', 'totalCostOfSales', 'totalDiscount', 
+            'totalGrossProfit', 'totalVatAmount'));
     }
 
     public function salesByCustomerCategory()

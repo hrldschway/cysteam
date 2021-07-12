@@ -18,11 +18,17 @@ class TruckingItem extends Model
     ];
 
     protected $appends = [
+        'price_with_tax',
         'piece_quantity',
         'cart_sold_quantity',
         'remaining',
         'oversold',
     ];
+
+    public function getPriceWithTaxAttribute()
+    {
+        return round(applyTax($this->price), 2);
+    }
 
     public function getQuantityAttribute($value)
     {

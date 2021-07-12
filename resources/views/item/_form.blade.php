@@ -89,7 +89,12 @@
                 </span>
             @enderror
         </div>
-        <small id="price-with-tax" class="form-text text-muted d-block">Price with tax: ₱ @isset($item){{ round($item->price * 1.12, 2) }}@endisset</small>
+        <small id="price-with-tax" class="form-text text-muted d-block">
+            Price with tax: ₱ 
+            @isset($item)
+                {{ $item->price_with_tax }}
+            @endisset
+        </small>
     </div>
 </div>
 {{-- Price --}}
@@ -311,7 +316,7 @@
             }
 
             let price = $('#price').val();
-            let priceWithTax = price * 1.12;
+            let priceWithTax = price * "{{ getBaseValueWithTax() }}";
             $('#price-with-tax').text('Price with tax: ₱' + priceWithTax.toFixed(2));
         }
     </script>

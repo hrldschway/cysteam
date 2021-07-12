@@ -75,8 +75,7 @@ class Form extends Component
     {
         $item = Item::find($value);
 
-        $item && $this->itemPrice = (env('VATABLE') == 1 
-            ? $item->vatable_price : $item->price);
+        $item && $this->itemPrice = $item->price_with_tax;
     }
 
     public function save()
@@ -117,9 +116,7 @@ class Form extends Component
 
         if($pricingItem) {
             $this->selectedItem = $pricingItem->item_id;
-            $this->itemPrice = env('VATABLE') == 1 
-                ? $pricingItem->item->vatable_price 
-                : $pricingItem->item->price;
+            $this->itemPrice =  $pricingItem->item->price_with_tax;
             $this->discount = $pricingItem->discount;
             $this->isPercentage = $pricingItem->is_percentage;
         }
