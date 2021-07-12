@@ -712,4 +712,9 @@ class ReportController extends Controller
     {
         return new SalesBySalespersonExport($request);
     }
+
+    public function exportInvoice()
+    {
+        dd('wtf');
+    }
 }

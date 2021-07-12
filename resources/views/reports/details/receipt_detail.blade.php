@@ -83,6 +83,15 @@
                             </a>
                         </li>
                         <li class="navi-item">
+                            <a href="{{ route('reports.exportInvoice') }}" class="navi-link">
+                                <span class="navi-icon">
+                                    {{-- <i class="flaticon2-writing"></i> --}}
+                                    <i class="fas fa-file-export"></i>
+                                </span>
+                                <span class="navi-text">Export</span>
+                            </a>
+                        </li>
+                        <li class="navi-item">
                             <a href="{{ route('medias.show', ['carts', $cart->id]) }}" class="navi-link">
                                 <span class="navi-icon">
                                     <i class="fas fa-folder-open"></i>
