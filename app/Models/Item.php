@@ -80,9 +80,7 @@ class Item extends Model
 
     public function getNameWithBrandAttribute()
     {
-        $brand = null;
-
-        $this->brand && $brand = ' (' . $this->brand->name . ')';
+        $this->brand ? $brand = ' (' . $this->brand->name . ')' : $brand = null;
 
         return $this->name . $brand;
     }
