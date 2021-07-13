@@ -515,7 +515,7 @@ class ReportController extends Controller
     public function salesByPrincipal(Request $request)
     {
         $filter = $request->filter;
-        $suppliers = Supplier::all();
+        $suppliers = Supplier::where('is_principal', 1)->get();
 
         foreach ($suppliers as $supplier) {
             $itemIds = $supplier->supplierItems->pluck('item_id');

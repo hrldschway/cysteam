@@ -74,9 +74,7 @@
         </div>
     </div>
 
-    {{-- Items Table --}}
-    <x-items-table :items="$suppliers" :columns="['name', 'email', 'contacts', 'mode_of_payment', 'terms']" :header="['routeText' => 'Create Supplier']" />
-    {{-- Items Table --}}
+    @livewire('supplier.index')
 @endsection
 
 @push('scripts')

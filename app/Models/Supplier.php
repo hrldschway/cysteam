@@ -40,7 +40,7 @@ class Supplier extends Model
      * @param  string $searchQuery
      * @return void
      */
-    public function scopeSuppliers($query, $searchQuery = '')
+    public function scopeSearchSuppliers($query, $searchQuery = '')
     {
         return  $query->where(function($query) use($searchQuery) {
                     $query->where('name', 'LIKE', '%' . $searchQuery . '%')
