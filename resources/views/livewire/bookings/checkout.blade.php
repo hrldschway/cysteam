@@ -288,11 +288,9 @@
                                         <div class="form-group row">
                                             <label class="font-weight-bolder col-4 mt-2 text-right">Cash Amount:</label>
                                             <div class="col-7">
-                                                @if($this->cash && $this->cash >= $totalPriceWithSalesDiscount)
-                                                    <input wire:model.debounce.800ms="cash" name="cash" type="text" class="form-control text-right @error('cash') is-invalid  @enderror" placeholder="Enter cash." disabled>
-                                                @else
-                                                    <input wire:model.debounce.800ms="cash" name="cash" type="text" class="form-control text-right @error('cash') is-invalid  @enderror" placeholder="Enter cash.">
-                                                @endif
+                                                <input wire:model.debounce.800ms="cash" name="cash" type="text" 
+                                                    class="form-control text-right @error('cash') is-invalid  @enderror" 
+                                                    placeholder="Enter cash.">
                                                 @error('cash')
                                                     <span class="invalid-feedback d-block" role="alert">
                                                         <strong>{{ $message }}</strong>
