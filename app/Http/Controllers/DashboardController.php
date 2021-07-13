@@ -21,6 +21,8 @@ use App\Models\PurchaseOrder;
 use App\Models\PurchaseRequest;
 use App\Models\Refund;
 use App\Models\User;
+use App\Models\Receipt;
+use App\Models\ReceiptItem;
 use Illuminate\Support\Carbon;
 
 class DashboardController extends Controller
@@ -47,7 +49,7 @@ class DashboardController extends Controller
 
         switch($filter) {
             case "range":
-                $cart = Cart::where('state', CartState::COMPLETED)->whereDate('created_at', '>=' , $request->start)->whereDate('created_at', '<=' , $request->end)->get();
+                $receipt = Receipt::where('state', CartState::COMPLETED)->whereDate('created_at', '>=' , $request->start)->whereDate('created_at', '<=' , $request->end)->get();
 
                 $items = Item::withCount('cartItems')->whereHas('cartItems', function($query) use($request) {
                     $query->whereDate('created_at', '>=' , $request->start)
@@ -66,7 +68,7 @@ class DashboardController extends Controller
                     ->whereDate('created_at', '<=' , request()->end)->sum('amount');
                 break;
             default:
-                $cart = Cart::where('state', CartState::COMPLETED)->whereDate('created_at', Carbon::now())->get();
+                $receipt = Receipt::where('state', CartState::COMPLETED)->whereDate('created_at', Carbon::now())->get();
 
                 $items = Item::withCount('cartItems')->whereHas('cartItems', function($query) {
                     $query->whereDate('created_at', Carbon::now());
@@ -89,16 +91,16 @@ class DashboardController extends Controller
 
         $topSalespersons = $users;
         $topSellingItems = $items;
-        $grossAmount = $cart->sum('gross_amount');
-        $totalSales = $cart->sum('total_sales');
-        $costOfSales = $cart->sum('cost_of_sales');
+        $grossAmount = $receipt->sum('gross_amount');
+        $totalSales = $receipt->sum('total_sales');
+        $costOfSales = $receipt->sum('cost_of_sales');
         $grossProfit = $totalSales - $costOfSales;
-        $vatableSales = $cart->sum('vatable_sales');
-        $discount = $cart->sum('discount') + $cart->sum('total_item_discount');
+        $vatableSales = $receipt->sum('vatable_sales');
+        $discount = $receipt->sum('discount') + $receipt->sum('total_item_discount');
         $netSales = $vatableSales - $discount ?? 0;
-        $vatAmount = $cart->sum('vat_amount');
-        $cash = $cart->where('payment_type', CartPaymentType::CASH);
-        $credit = $cart->where('payment_type', CartPaymentType::CREDIT);
+        $vatAmount = $receipt->sum('vat_amount');
+        $cash = $receipt->where('payment_type', CartPaymentType::CASH);
+        $credit = $receipt->where('payment_type', CartPaymentType::CREDIT);
 
         $collections = Collection::all();
 
@@ -118,6 +120,10 @@ class DashboardController extends Controller
 
         $cartItems = CartItem::whereHas('cart')->filterByDate($filter)->get();
 
-        return view('dashboard.dashboard', compact('topSellingItems', 'grossAmount', 'totalSales', 'costOfSales', 'grossProfit', 'expenses', 'vatableSales', 'discount', 'netSales', 'vatAmount', 'filter', 'cash', 'credit', 'lots', 'cartItems', 'newCustomers', 'purchaseRequests', 'purchaseOrders', 'expiredProducts', 'availableProducts', 'receivables', 'productsReturned', 'refunds', 'deliveries', 'topSalespersons'));
+        return view('dashboard.dashboard', compact('topSellingItems', 'grossAmount', 'totalSales',
+             'costOfSales', 'grossProfit', 'expenses', 'vatableSales', 'discount', 'netSales', 
+             'vatAmount', 'filter', 'cash', 'credit', 'lots', 'cartItems', 'newCustomers', 'purchaseRequests', 
+             'purchaseOrders', 'expiredProducts', 'availableProducts', 'receivables', 'productsReturned', 'refunds', 
+             'deliveries', 'topSalespersons', 'receipt'));
     }
 }
