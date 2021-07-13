@@ -110,6 +110,50 @@
 
                                         <tr>
                                             <td style="width: 25%;">
+                                                <span class="text-muted"> Principal</span>
+                                            </td>
+                                            <td>
+                                                @if ($supplier->is_principal == 1)
+                                                    Yes
+                                                @else
+                                                    No
+                                                @endif
+                                            </td>
+                                        </tr>
+
+                                        <tr>
+                                            <td style="width: 25%;">
+                                                <span class="text-muted"> Withholding Tax</span>
+                                            </td>
+                                            <td>
+                                                {{ $supplier->withholding_tax }}
+                                            </td>
+                                        </tr>
+
+                                        <tr>
+                                            <td style="width: 25%;">
+                                                <span class="text-muted"> Vat Type</span>
+                                            </td>
+                                            <td>
+                                                {{ $supplier->vat_type }}
+                                            </td>
+                                        </tr>
+
+                                        <tr>
+                                            <td style="width: 25%;">
+                                                <span class="text-muted"> Vatable</span>
+                                            </td>
+                                            <td>
+                                                @if ($supplier->is_vatable == 1)
+                                                    Yes
+                                                @else
+                                                    No
+                                                @endif
+                                            </td>
+                                        </tr>
+
+                                        <tr>
+                                            <td style="width: 25%;">
                                                 <span class="text-muted"> Documents: </span>
                                             </td>
                                             <td>
