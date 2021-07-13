@@ -7,7 +7,7 @@ use BenSampo\Enum\Traits\CastsEnums;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Carbon;
-use AttributeAccessor;
+use App\Helpers\AttributeAccessorHelper as AttributeAccessor;
 
 class CartItem extends Model
 {
@@ -53,7 +53,7 @@ class CartItem extends Model
         if($this->is_item_discount_percentage) {
             $discountRate = $this->item_discount;
         } else {
-            $discountRate = ($this->item_discount / $this->price_with_tax) * 100;
+            $discountRate = (AttributeAccessor::divnum($this->item_discount, $this->price_with_tax)) * 100;
         }
         
         return $discountRate;
@@ -77,7 +77,7 @@ class CartItem extends Model
 
     public function getUnitGrossProfitAttribute()
     {
-        return ($this->gross_profit / $this->quantity);
+        return AttributeAccessor::divnum($this->gross_profit, $this->quantity);
     }
 
     public function getTotalSizeQuantityAttribute()
