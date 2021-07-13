@@ -8,6 +8,7 @@ use App\Enums\CostingMethod;
 use App\Enums\GeneralInventoryType;
 use App\Enums\WalletTransactionType;
 use App\Models\Booking;
+use App\Models\BookingItem;
 use App\Models\Cart;
 use App\Models\CartItem;
 use App\Models\PricingItem;
@@ -98,16 +99,31 @@ trait Cartable
         return $cart;
     }
 
+    private function getPricingItem(Booking $booking, BookingItem $bookingItem)
+    {
+        $pricing = $booking->customer->pricing;
+            
+        if($booking->customer->pricing) {
+            $pricingItem = $pricing->pricingItems()
+                ->where('item_id', $bookingItem->item_id)->first();
+            if(!$pricingItem) {
+                $pricingItem = new PricingItem([
+                    'discount' => $pricing->discount_rate ?? 0,
+                    'is_percentage' => true,
+                ]);
+            }
+        } else {
+            $pricingItem = new PricingItem();
+        }
+
+        return $pricingItem;
+    }
+
     private function convertBookingItemToCartItem(Booking $booking, Cart $cart)
     {
         foreach($booking->bookingItems as $bookingItem)
         {
-            if($booking->customer->pricing) {
-                $pricingItem = $booking->customer->pricing->pricingItems()
-                    ->firstOrNew(['item_id' => 172]);
-            } else {
-                $pricingItem = new PricingItem();
-            }
+            $pricingItem = $this->getPricingItem($booking, $bookingItem);
 
             $cartItem = $bookingItem->cartItem;
             !$cartItem && $cartItem = new CartItem();
