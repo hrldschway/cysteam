@@ -6,16 +6,14 @@ use App\Enums\CartPaymentType;
 use App\Enums\CartState;
 use App\Enums\CostingMethod;
 use App\Enums\GeneralInventoryType;
-use App\Enums\PaymentTerms;
+use App\Enums\WalletTransactionType;
 use App\Models\Booking;
 use App\Models\Cart;
 use App\Models\CartItem;
-use App\Models\Collection;
+use App\Models\PricingItem;
 use App\Traits\GeneralInventorable;
-use Illuminate\Support\Facades\DB;
-use Carbon\Carbon;
 use App\Traits\WalletTrait;
-use App\Enums\WalletTransactionType;
+use Illuminate\Support\Facades\DB;
 
 trait Cartable
 {
@@ -104,8 +102,12 @@ trait Cartable
     {
         foreach($booking->bookingItems as $bookingItem)
         {
-            $itemDiscount = $booking->customer->pricing->pricingItems()
-                ->where('item_id', $bookingItem->item_id)->first();
+            if($booking->customer->pricing) {
+                $pricingItem = $booking->customer->pricing->pricingItems()
+                    ->firstOrNew(['item_id' => 172]);
+            } else {
+                $pricingItem = new PricingItem();
+            }
 
             $cartItem = $bookingItem->cartItem;
             !$cartItem && $cartItem = new CartItem();
@@ -115,8 +117,8 @@ trait Cartable
             $cartItem->quantity = $bookingItem->served_quantity;
             $cartItem->price = $bookingItem->price;
             $cartItem->discount = $bookingItem->total_discount;
-            $cartItem->item_discount = object_get($itemDiscount, 'discount', 0);
-            $cartItem->is_item_discount_percentage = object_get($itemDiscount, 'is_percentage', 0);
+            $cartItem->item_discount = object_get($pricingItem, 'discount', 0);
+            $cartItem->is_item_discount_percentage = object_get($pricingItem, 'is_percentage', 0);
             $cartItem->save();
 
             foreach($bookingItem->served_quantity_sizes as $size) {
