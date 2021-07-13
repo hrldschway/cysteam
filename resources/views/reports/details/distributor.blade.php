@@ -111,68 +111,30 @@
                   </tr>
                 </thead>
                 <tbody>
-                    @foreach($cart->cartItems as $cartItem)
-                        @foreach($cartItem->sizes as $size)
+                    @foreach($receipt->receiptItems as $receiptItem)
                             <tr>
                                 <td class="text-left text-xl py-0">
-                                    {{ object_get($cartItem->item, 'item_code', null) }}
+                                    {{ object_get($receiptItem->item, 'item_code', null) }}
                                 </td>
                                 <td class="text-left d-flex flex-col text-xl py-0">
-                                    <span>{{ object_get($cartItem->item, 'name', null) }}</span>
-                                    @foreach($cartItem->inventories as $inventory)
-                                        @foreach($inventory->lots as $lot)
-                                            <span>({{ object_get($lot, 'lot_number', null) }})</span>
-                                        @endforeach
-                                    @endforeach
+                                    <span>{{ object_get($receiptItem->item, 'name', null) }}</span>
                                 </td>
                                 <td class="text-left text-xl py-0">
-                                    {{ $size->unit_of_measurement }}
+                                    {{ $receiptItem->unit_of_measurement }}
                                 </td>
                                 <td class="text-center  text-xl py-0">
-                                    {{ object_get($size->pivot, 'total', 1) }}
+                                    {{ $receiptItem->quantity }}
                                 </td>
                                 <td class="text-left text-xl py-0">
-                                    @money($cartItem->price_with_tax ?? 0 , 'PHP')
+                                    @money($receiptItem->price_with_tax ?? 0 , 'PHP')
                                 </td>
                                 <td class="text-left text-xl py-0">
-                                    {{ $cartItem->discount_rate }}%
+                                    {{ $receiptItem->item_discount }}%
                                 </td>
                                 <td class="text-right text-xl py-0">
-                                    @money($size->total_quantity * $cartItem->unit_price_with_discount ?? 0, 'PHP')
+                                    @money($receiptItem->total_quantity * $receiptItem->unit_price_with_discount ?? 0, 'PHP')
                                 </td>
                             </tr>
-                        @endforeach
-
-                        @if($cartItem->quantity_by_piece)
-                            <tr>
-                                <td class="text-left text-xl py-0">{{ object_get($cartItem->item, 'item_code', null) }}</td>
-                                <td class="text-left d-flex flex-col py-0">
-                                    <span class="text-xl">{{ object_get($cartItem->item, 'name', null) }}</span>
-                                    @foreach($cartItem->inventories as $inventory)
-                                        @foreach($inventory->lots as $lot)
-                                            <span>({{ object_get($lot, 'lot_number', null) }})</span>
-                                        @endforeach
-                                    @endforeach
-                                </td>
-                                <td class="text-left text-xl py-0">
-                                    PC
-                                </td>
-                                <td class="text-center text-xl py-0">
-                                    {{ $cartItem->quantity_by_piece ?? 0 }}
-                                </td>
-                                <td class="text-left text-xl py-0">
-                                    @money($cartItem->price_with_tax ?? 0, 'PHP')
-                                </td>
-                                <td class="text-left text-xl py-0">
-                                    {{ $cartItem->discount_rate }}%
-                                </td>
-                                <td class="text-right text-xl py-0">
-                                    @money($cartItem->quantity_by_piece 
-                                        * $cartItem->unit_price_with_discount 
-                                        ?? 0, 'PHP')
-                                </td>
-                            </tr>
-                        @endif
                     @endforeach
                 </tbody>
             </table>
@@ -236,7 +198,7 @@
                 </div>
                 <div class="border border-dark rounded-sm mt-4 d-flex justify-content-between p-4">
                     <span class="text-lg font-weight-bold">REF. NO.:</span>
-                    <span class="text-lg">{{ $cart->reference_number }}</span>
+                    <span class="text-lg">{{ $receipt->reference_number }}</span>
                 </div>
             </div>
             <div class="border border-dark rounded-md mt-4" style="width: 29rem; height: 28.5rem;">
@@ -248,28 +210,28 @@
                       <tr>
                         <td class="text-left text-nowrap text-md">Gross Amount</td>
                         <td class="text-right text-nowrap text-md">
-                            @money($cart->gross_amount ?? 0, 'PHP')
+                            @money($receipt->gross_amount ?? 0, 'PHP')
                         </td>
                       </tr>
                       
                       <tr>
                         <td class="text-left text-nowrap text-md">Less Discount</td>
                         <td class="text-right text-nowrap text-md">
-                            @money($cart->total_discount ?? 0, 'PHP')
+                            @money($receipt->total_item_discount ?? 0, 'PHP')
                         </td>
                       </tr>
 
                       <tr style="border-bottom: 2px solid #ccc">
                         <td class="text-left text-nowrap text-md">Net Sales</td>
                         <td class="text-right text-nowrap text-md">
-                            @money($cart->gross_amount - ($cart->total_discount) ?? 0, 'PHP')
+                            @money($receipt->gross_amount - ($receipt->total_discount) ?? 0, 'PHP')
                         </td>
                       </tr>
                       
                       <tr>
                         <td class="text-left text-nowrap text-md">VAT Sale</td>
                         <td class="text-right text-nowrap text-md">
-							@money(object_get($cart, 'vatable_sales', 0), 'PHP')
+							@money(object_get($receipt, 'vatable_sales', 0), 'PHP')
                         </td>
                       </tr>
 
@@ -286,14 +248,14 @@
                       <tr>
                         <td class="text-left text-nowrap text-md">VAT Amount</td>
                         <td class="text-right text-nowrap text-md">
-                            @money($cart->vat_amount ?? 0, 'PHP')
+                            @money($receipt->vat_amount ?? 0, 'PHP')
                         </td>
                       </tr>
                       
                       <div>
                         <td class="text-left text-nowrap font-weight-bold text-lg text-md">Total Amount</td>
                         <td class="text-right text-nowrap text-md">
-                            @money(object_get($cart, 'total_sales', 0), 'PHP')
+                            @money(object_get($receipt, 'total_sales', 0), 'PHP')
                         </td>
                       </div>
                     </tbody>
