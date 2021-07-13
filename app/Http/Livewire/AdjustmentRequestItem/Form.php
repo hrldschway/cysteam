@@ -2,10 +2,12 @@
 
 namespace App\Http\Livewire\AdjustmentRequestItem;
 
+use App\Enums\AdjustmentStateEnum;
 use App\Enums\DocumentType;
 use App\Models\Adjustment;
 use App\Models\AdjustmentRequest;
 use App\Models\Cart;
+use App\Models\CartItem;
 use App\Models\Item;
 use Livewire\Component;
 
@@ -21,6 +23,34 @@ class Form extends Component
     public $selectedAdjustmentState;
     public $itemId;
     public $cartId;
+
+    private function getAdjustmentStates(AdjustmentRequest $adjustmentRequest)
+    {
+        if($adjustmentRequest->document_type == DocumentType::DEBIT) {
+            $adjustmentStates = [AdjustmentStateEnum::getValue('ADJUSTMENT_PRICE')];
+        } else {
+            $adjustmentStates = AdjustmentStateEnum::getValues();
+        }
+
+        return $adjustmentStates;
+    }
+
+    private function getItems(Adjustment $adjustment)
+    {
+        $items = collect();
+
+        if($adjustment->transaction_type == Cart::class) {
+            $cart = Cart::find($adjustment->transaction_id);
+            $items = CartItem::where('cart_id', $cart->id)
+                ->select('cart_items.*')
+                ->selectRaw('items.name as name')
+                ->join('items', 'cart_items.item_id', '=', 'items.id')
+                ->orderBy('items.name')
+                ->simplePaginate();
+        }
+
+        return $items;
+    }
 
     public function updatedSelectedAdjustmentState($value)
     {
@@ -59,33 +89,39 @@ class Form extends Component
         }
     }
 
-    public function updatedSelectedItem($itemId)
+    public function updatedSelectedItem($value)
     {
-        $this->itemId = $itemId;
-        
-        if ($itemId != null) {
-            $item = Item::find($itemId);
+        if ($value != null) {
+            $item = Item::find($value);
             
-            $this->vatablePrice = $item->vatable_price;
+            $this->vatablePrice = $item->price_with_tax;
 
             $adjustmentRequest = AdjustmentRequest::find($this->adjustmentRequestId);
 
             $adjustment = Adjustment::find($this->adjustmentId);
             $adjustmentRequests = $adjustment->adjustmentRequests()->where('document_type', DocumentType::CREDIT)->get();
 
-            $completedAdjustmentRequests = $adjustment->adjustmentRequests()->where('is_done', 1)
-                                            ->whereHas('adjustmentRequestItems', function ($query) use ($item) {
-                                                $query->where('item_id', $item->id)->where('adjustment_state', 'Adjustment Price');
-                                            })->get();
+            $completedAdjustmentRequests = $adjustment->adjustmentRequests()->where('is_done', true)
+                ->whereHas('adjustmentRequestItems', function ($query) use ($item) {
+                    $query->where('item_id', $item->id)
+                        ->where('adjustment_state', 'Adjustment Price');
+                })->get();
 
             $latestItem = null;
             foreach ($completedAdjustmentRequests as $completedAdjustmentRequest) {
-                $latestItem = $completedAdjustmentRequest->adjustmentRequestItems()->where('item_id', $item->id)->where('adjustment_state', 'Adjustment Price')->latest()->first();
+                $latestItem = $completedAdjustmentRequest->adjustmentRequestItems()
+                    ->where('item_id', $item->id)
+                    ->where('adjustment_state', AdjustmentStateEnum::ADJUSTMENT_PRICE)
+                    ->latest()
+                    ->first();
             }
             
             $itemQuantity = 0;
             foreach ($adjustmentRequests as $request) {
-                $adjustmentRequestItems = $request->adjustmentRequestItems()->where('item_id', $itemId)->where('adjustment_state', 'Bad Order')->get();
+                $adjustmentRequestItems = $request->adjustmentRequestItems()
+                    ->where('item_id', $value)
+                    ->where('adjustment_state', AdjustmentStateEnum::BAD_ORDER)
+                    ->get();
 
                 foreach ($adjustmentRequestItems as $adjustmentRequestItem) {
                     $itemQuantity += $adjustmentRequestItem->quantity;
@@ -93,7 +129,7 @@ class Form extends Component
             }
 
             $cart = Cart::find($adjustment->transaction_id);
-            $cartItem = $cart->cartItems()->where('item_id', $this->itemId)->first();
+            $cartItem = $cart->cartItems()->where('item_id', $value)->first();
 
             if (!is_null($latestItem)) {
                 $this->price = $latestItem->price;
@@ -105,7 +141,7 @@ class Form extends Component
 
             if ($adjustmentRequest->document_type == DocumentType::CREDIT) {
                 if ($adjustment->transaction_type == 'App\Models\Cart') {
-                    $quantity = $cart->cartItems()->where('item_id', $itemId)->sum('quantity');
+                    $quantity = $cart->cartItems()->where('item_id', $value)->sum('quantity');
                     $this->cartItemQuantity = abs($quantity - $itemQuantity);
                 }
                 if ($this->selectedAdjustmentState == 'Adjustment Price') {
@@ -117,7 +153,7 @@ class Form extends Component
 
             if ($adjustmentRequest->document_type == DocumentType::DEBIT) {
                 if ($adjustment->transaction_type == 'App\Models\Cart') {
-                    $cartItemQuantity = $cart->cartItems()->where('item_id', $itemId)->sum('quantity');
+                    $cartItemQuantity = $cart->cartItems()->where('item_id', $value)->sum('quantity');
                 }
                 $this->quantity = abs($cartItemQuantity - $itemQuantity);
                 $this->cartItemQuantity = $this->quantity;
@@ -137,18 +173,12 @@ class Form extends Component
     public function render()
     {
         $adjustment = Adjustment::find($this->adjustmentId);
-        $adjustmentRequest = AdjustmentRequest::find($this->adjustmentRequestId);
-        
-        if ($adjustment->transaction_type == 'App\Models\Cart') {
-            $cart = Cart::find($adjustment->transaction_id);
-            $items = $cart->cartItems;
-        }
 
-        if ($adjustmentRequest->document_type == 'Debit') {
-            $adjustmentStates = collect(['Adjustment Price']);
-        } else {
-            $adjustmentStates = collect(['Adjustment Price', 'Bad Order']);
-        }
+        $adjustmentRequest = AdjustmentRequest::find($this->adjustmentRequestId);
+
+        $items = $this->getItems($adjustment);
+
+        $adjustmentStates = $this->getAdjustmentStates($adjustmentRequest);
 
         return view('livewire.adjustment-request-item.form', compact('adjustment', 'adjustmentRequest', 'items', 'adjustmentStates'));
     }

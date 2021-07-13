@@ -47,8 +47,8 @@
                 <select wire:model="selectedItem" id="item_id" name="item_id" class="form-control @error('item_id') is-invalid @enderror">
                     <option value=""></option>
                     @foreach($items as $item)
-                        <option value="{{ $item->item->id }}">
-                            {{ $item->item->name }}
+                        <option value="{{ $item->item_id }}">
+                            {{ $item->name }}
                         </option>
                     @endforeach
                 </select>
