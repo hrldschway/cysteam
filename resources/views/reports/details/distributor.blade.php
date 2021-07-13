@@ -129,7 +129,12 @@
                                     @money($receiptItem->price_with_tax ?? 0 , 'PHP')
                                 </td>
                                 <td class="text-left text-xl py-0">
-                                    {{ $receiptItem->item_discount }}%
+                                    @if($receiptItem->is_item_discount_percentage)
+                                        {{ $receiptItem->discount_display }} 
+                                    @else
+                                        @money($receiptItem->discount_display 
+                                            * $receiptItem->total_quantity ?? 0, 'PHP')
+                                    @endif
                                 </td>
                                 <td class="text-right text-xl py-0">
                                     @money($receiptItem->total_quantity * $receiptItem->unit_price_with_discount ?? 0, 'PHP')

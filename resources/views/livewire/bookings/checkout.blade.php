@@ -26,7 +26,7 @@
                                 <th class="text-center">UOM</th>
                                 <th class="text-center">Price</th>
                                 <th class="text-center">Total Price</th>
-                                <th class="text-center">Disc Rate</th>
+                                <th class="text-center">Discount</th>
                                 <th class="text-center">Disc Price</th>
                                 <th class="text-right" style="width: 5%"></th>
                             </tr>
@@ -101,12 +101,24 @@
                                     <td class="text-center align-middle">
                                         @foreach($bookingItem->served_quantity_sizes as $servedQuantitySize)
                                             <span class="form-control border-0 font-weight-bolder">
-                                                {{ $bookingItem->discount_rate }}%
+                                                @if($bookingItem->is_discount_percentage)
+                                                    {{ $bookingItem->discount }}
+                                                @else
+                                                    @money($bookingItem->discount 
+                                                        * $servedQuantitySize->total_quantity 
+                                                        ?? 0, 'PHP')
+                                                @endif
                                             </span>
                                         @endforeach
                                         @if($bookingItem->served_quantity_piece)
                                             <span class="form-control border-0 font-weight-bolder">
-                                                {{ $bookingItem->discount_rate }}%
+                                                @if($bookingItem->is_discount_percentage)
+                                                    {{ $bookingItem->discount }}
+                                                @else
+                                                    @money($bookingItem->discount 
+                                                        * $bookingItem->served_quantity_piece
+                                                        ?? 0, 'PHP')
+                                                @endif
                                             </span>
                                         @endif
                                     </td>

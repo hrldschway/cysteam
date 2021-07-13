@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use App\Helpers\AttributeAccessorHelper as AttributeAccessor;
 
 class ReceiptItem extends Model
 {
@@ -50,6 +51,17 @@ class ReceiptItem extends Model
         } else {
             return $this->price_with_tax - $this->item_discount;
         }
+    }
+
+    public function getDiscountDisplayAttribute()
+    {
+        $discount = AttributeAccessor::format_quantity($this->item_discount);
+
+        if($this->is_item_discount_percentage) {
+            $discount = AttributeAccessor::format_quantity($this->item_discount) . '%';
+        }
+
+        return $discount;
     }
 
     public function cartItem()
