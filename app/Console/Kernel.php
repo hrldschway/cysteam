@@ -18,7 +18,6 @@ class Kernel extends ConsoleKernel
     protected $commands = [
         ItemExpiration::class,
         LowStocksMonitoring::class,
-        RecurringExpenses::class
     ];
 
     /**
@@ -32,9 +31,6 @@ class Kernel extends ConsoleKernel
         $schedule->command('stocks:low-stocks-monitoring')->twiceDaily(8, 16);
         $schedule->command('inventory:expiration')->daily();
         $schedule->command('item-ending-inventories:generate')->cron('00 19-22 * * *');
-        $schedule->command('expenses:recurring-expenses')->monthlyOn(1);
-        $schedule->command('expenses:recurring-expenses')->monthlyOn(15);
-        $schedule->command('expenses:recurring-expenses')->lastDayOfMonth();
     }
 
     /**
