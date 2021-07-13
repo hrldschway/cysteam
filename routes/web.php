@@ -85,6 +85,7 @@ use App\Http\Controllers\DisbursementController;
 use App\Http\Controllers\PayableController;
 use App\Http\Controllers\ReceiptController;
 use App\Http\Controllers\VendorController;
+use App\Http\Controllers\ExpenseDistributionController;
 use App\Models\AccountPayable;
 use App\Models\BatchDelivery;
 use App\Models\Booking;
@@ -1106,6 +1107,11 @@ Route::group(['middleware' => ['auth']], function () {
         Route::get('account-payables/create', [AccountPayableController::class, 'create'])->name('create');
         Route::post('account-payables', [AccountPayableController::class, 'store'])->name('store');
         Route::get('account-payables/partners', [AccountPayableController::class, 'getPartners'])->name('partners');
+    });
+
+    Route::name('expenseDistributions.')->group(function () {
+        Route::get('expenses/{expense}/expense-distributions/create', [ExpenseDistributionController::class, 'create'])->name('create');
+        Route::post('expenses/{expense}/expense-distributions', [ExpenseDistributionController::class, 'store'])->name('store');
     });
 
     /**
