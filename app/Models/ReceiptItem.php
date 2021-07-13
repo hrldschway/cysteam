@@ -35,7 +35,7 @@ class ReceiptItem extends Model
 
     public function getPriceWithTaxAttribute()
     {
-        return applyTax($this->price);
+        return round(applyTax($this->price), 2);
     }
 
     public function getTotalQuantityAttribute()
@@ -46,14 +46,24 @@ class ReceiptItem extends Model
     public function getUnitPriceWithDiscountAttribute()
     {
         if($this->is_item_discount_percentage) {
-            return $this->price_with_tax * ((100 - $this->discount) / 100);
+            return $this->price_with_tax * ((100 - $this->item_discount) / 100);
         } else {
-            return $this->price_with_tax - $this->discount;
+            return $this->price_with_tax - $this->item_discount;
         }
     }
 
     public function cartItem()
     {
         return $this->belongsTo(CartItem::class);
+    }
+
+    public function item()
+    {
+        return $this->belongsTo(Item::class);
+    }
+
+    public function receipt()
+    {
+        return $this->belongsTo(Receipt::class);
     }
 }

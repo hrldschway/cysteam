@@ -96,7 +96,7 @@ trait Receiptable
                 request()->session()->flash('status', 'The receipt was generated.');
                 return redirect()->back();
             }
-        } catch(Throwable $th) {
+        } catch(\Throwable $th) {
             if(!$recentlyCreated) {
                 request()->session()->flash('status', 'Something went wrong when generating receipt.');
                 return redirect()->back();
