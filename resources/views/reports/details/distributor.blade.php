@@ -133,7 +133,7 @@
                                         {{ $receiptItem->discount_display }} 
                                     @else
                                         @money($receiptItem->discount_display 
-                                            * $size->total_quantity ?? 0, 'PHP')
+                                            * $receiptItem->total_quantity ?? 0, 'PHP')
                                     @endif
                                 </td>
                                 <td class="text-right text-xl py-0">
