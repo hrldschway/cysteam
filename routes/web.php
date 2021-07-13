@@ -1021,8 +1021,8 @@ Route::group(['middleware' => ['auth']], function () {
 
     Route::name('adjustmentRequests.')->group(function () {
         Route::get('adjustments/{adjustment}/adjustment-requests/create', [AdjustmentRequestController::class, 'create'])->name('create');
+        Route::get('adjustments/{adjustment}/adjustment-requests/{adjustmentRequest}/items', [AdjustmentRequestController::class, 'getItems'])->name('items');
         Route::get('adjustments/{adjustment}/adjustment-requests/{adjustmentRequest}', [AdjustmentRequestController::class, 'show'])->name('show');
-
         Route::post('adjustments/{adjustment}/adjustment-requests', [AdjustmentRequestController::class, 'store'])->name('store');
         
         Route::put('adjustments/{adjustment}/adjustment-requests/{adjustmentRequest}', [AdjustmentRequestController::class, 'completeAdjustmentRequest'])->name('completeAdjustmentRequest');
