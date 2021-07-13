@@ -4,14 +4,18 @@ namespace App\Http\Controllers;
 
 use App\Enums\DocumentType;
 use App\Enums\GeneralInventoryType;
+use App\Enums\WalletTransactionType;
 use App\Http\Requests\AdjustmentRequestRequest;
+use App\Http\Resources\ItemResource;
+use App\Models\Cart;
+use App\Models\CartItem;
+use App\Models\Item;
 use App\Models\Adjustment;
 use App\Models\AdjustmentRequest;
 use App\Models\Inventory;
-use Illuminate\Http\Request;
 use App\Traits\GeneralInventorable;
 use App\Traits\WalletTrait;
-use App\Enums\WalletTransactionType;
+use Illuminate\Http\Request;
 
 class AdjustmentRequestController extends Controller
 {
@@ -102,5 +106,35 @@ class AdjustmentRequestController extends Controller
         }
 
         return redirect()->route('adjustments.show', $adjustment->id)->withStatus('Adjustment request completed.');
+    }
+
+    public function getItems(Request $request, Adjustment $adjustment)
+    {
+        $items = collect();
+
+        if($adjustment->transaction_type == Cart::class) {
+            $cart = Cart::find($adjustment->transaction_id);
+            
+            $cartItems = $cart->cartItems()->pluck('item_id');
+
+            $items = Item::select('items.id as id')
+                ->selectRaw("CONCAT(
+                    IFNULL(items.name, ''), 
+                    IF(brands.name IS NULL, '', 
+                    CONCAT(' (', brands.name , ')')))
+                    as text")
+                ->join('brands', 'brands.id', '=', 'items.brand_id')
+                ->whereIn('items.id', $cartItems)
+                ->where(function($query) use($request) {
+                    $query->where('items.name', 'LIKE', '%' . $request->search . '%')
+                        ->orWhere('brands.name', 'LIKE', '%' . $request->search . '%');
+                })->orderBy('items.name')
+                ->simplePaginate(5);
+        }
+
+        return response()->json([
+            'results' => ItemResource::collection($items), 
+            'hasMorePages' => $items->hasMorePages()
+        ]);
     }
 }
