@@ -103,3 +103,60 @@
         @enderror
     </div>
 </div>
+
+<div class="form-group row">
+    <label for="vat_type" class="col-md-4 col-form-label text-md-right">Principal:</label>
+
+    <div class="col-md-6 checkbox-inline">
+        <label class="checkbox">
+            <input type="hidden" name="is_principal" value="0">
+            <input class="form-check-input" id="is_principal" type="checkbox" name="is_principal" value="1" @if(old('is_principal', $supplier->is_principal ?? 0)) checked @endif>
+            <span></span>
+        </label>
+    </div>
+</div>
+
+<div class="form-group row">
+    <label for="withholding_tax" class="col-md-4 col-form-label text-md-right">Withholding Tax:</label>
+
+    <div class="col-md-6">
+        <input id="withholding_tax" type="text" class="form-control @error('withholding_tax') is-invalid @enderror" name="withholding_tax" value="{{ old('withholding_tax', $supplier->withholding_tax ?? 0) }}" placeholder="Withholding Tax">
+
+        @error('withholding_tax')
+            <span class="invalid-feedback" role="alert">
+                <strong>{{ $message }}</strong>
+            </span>
+         @enderror
+    </div>
+</div>
+
+<div class="form-group row">
+    <label for="vat_type" class="col-md-4 col-form-label text-md-right">Vat Type:</label>
+
+    <div class="col-md-6">
+        <select name="vat_type" class="form-control searchable-select @error('vat_type') is-invalid @enderror" id="vat_type">
+            @foreach ($vatTypes as $vatType)
+                <option value="{{ $vatType }}" {{ (isset($supplier) && $supplier->vat_type == $vatType ? 'selected' : null) }}>({{ str_replace('_', ' ', App\Enums\VatType::getKey($vatType)) }}) - {{ $vatType }}</option>
+            @endforeach
+        </select>
+
+        @error('vat_type')
+            <span class="invalid-feedback" role="alert">
+                <strong>{{ $message }}</strong>
+            </span>
+        @enderror
+    </div>
+</div>
+
+<div class="form-group row">
+    <label for="vat_type" class="col-md-4 col-form-label text-md-right">Vatable:</label>
+
+    <div class="col-md-6 checkbox-inline">
+        <label class="checkbox">
+            <input type="hidden" name="is_vatable" value="0">
+            <input class="form-check-input" id="is_vatable" type="checkbox" name="is_vatable" value="1"
+             @if(old('is_vatable', $supplier->is_vatable ?? 0)) checked @endif>
+            <span></span>
+        </label>
+    </div>
+</div>
