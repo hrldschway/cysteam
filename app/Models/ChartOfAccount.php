@@ -36,4 +36,9 @@ class ChartOfAccount extends Model
     {
         return $this->hasMany(Expense::class);
     }
+
+    public function expenseDistribution()
+    {
+        return $this->hasMany(ExpenseDistribution::class);
+    }
 }
