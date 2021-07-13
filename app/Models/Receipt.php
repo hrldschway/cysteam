@@ -49,4 +49,9 @@ class Receipt extends Model
     {
         return $this->belongsTo(Cart::class);
     }
+
+    public function receiptItems()
+    {
+        return $this->hasMany(ReceiptItem::class);
+    }
 }
