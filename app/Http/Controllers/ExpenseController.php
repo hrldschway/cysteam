@@ -2,11 +2,8 @@
 
 namespace App\Http\Controllers;
 
-use App\Enums\ExpenseCategory;
-use App\Enums\RecurringOption;
 use App\Enums\TypeOfExpense;
 use App\Http\Requests\ExpenseRequest;
-use App\Models\ChartOfAccount;
 use App\Models\Expense;
 use App\Models\User;
 use App\Models\Vendor;
@@ -39,12 +36,10 @@ class ExpenseController extends Controller
         })->orWhereDoesntHave('roles')
         ->get();
 
-        $expenseCategories = ChartOfAccount::all();
         $expenseTypes = TypeOfExpense::getValues();
-        $recurringOptions = RecurringOption::getValues();
         $vendors = Vendor::all();
 
-        return view('expense.create', compact('users', 'expenseCategories', 'expenseTypes', 'recurringOptions', 'vendors'));
+        return view('expense.create', compact('users', 'expenseTypes', 'vendors'));
     }
 
     /**
@@ -57,21 +52,7 @@ class ExpenseController extends Controller
     {
         $expense = new Expense($request->validated());
 
-        $expense->date_expense = Carbon::createFromFormat('m/d/Y', $request->date_expense);
-        
-        if ($request->recurring_end_at) {
-            $expense->recurring_end_at = Carbon::createFromFormat('m/d/Y', $request->recurring_end_at);
-        }
-
-        if ($request->is_taxable == 1) {
-            $expense->tax_amount = $request->amount * env('TAX');
-        }
-
         $expense->save();
-
-        if ($expense->chartOfAccount->is_payable == 1) {
-            $this->createPayableTransaction($expense, $expense->vendor->payable->id, $expense->amount);
-        }
 
         return request()->truckingId
             ? redirect()->route('truckings.show', request()->truckingId)->withStatus('Expense was added!')
@@ -106,17 +87,16 @@ class ExpenseController extends Controller
      */
     public function edit(Expense $expense)
     {
-        $users = User::select('id', 'name')->orderBy('name')->get();
-
-        $expenseCategories =  ChartOfAccount::all();
+        $users = User::whereHas('roles', function($query) {
+            $query->where('name', '!=', 'Super Admin');
+        })->orWhereDoesntHave('roles')
+        ->get();
 
         $expenseTypes = TypeOfExpense::getValues();
-        
-        $recurringOptions = RecurringOption::getValues();
 
         $vendors = Vendor::all();
 
-        return view('expense.edit', compact('expense', 'users', 'expenseCategories', 'expenseTypes', 'recurringOptions', 'vendors'));
+        return view('expense.edit', compact('expense', 'users', 'expenseTypes', 'vendors'));
     }
 
     /**
@@ -129,18 +109,6 @@ class ExpenseController extends Controller
     public function update(ExpenseRequest $request, Expense $expense)
     {
         $expense->fill($request->validated());
-        
-        $expense->date_expense = Carbon::createFromFormat('m/d/Y', $request->date_expense);
-        
-        if ($request->recurring_end_at) {
-            $expense->recurring_end_at = Carbon::createFromFormat('m/d/Y', $request->recurring_end_at);
-        }
-
-        if ($request->is_taxable == 1) {
-            $expense->tax_amount = $request->amount * env('TAX');
-        } elseif ($request->is_taxable == 0) {
-            $expense->tax_amount = 0;
-        }
         
         $expense->save();
 
