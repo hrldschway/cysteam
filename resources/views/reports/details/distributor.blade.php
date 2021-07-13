@@ -135,7 +135,12 @@
                                     @money($cartItem->price_with_tax ?? 0 , 'PHP')
                                 </td>
                                 <td class="text-left text-xl py-0">
-                                    {{ $cartItem->discount_rate }}%
+                                    @if($cartItem->is_item_discount_percentage)
+                                        {{ $cartItem->discount_display }} 
+                                    @else
+                                        @money($cartItem->discount_display 
+                                            * $size->total_quantity ?? 0, 'PHP')
+                                    @endif
                                 </td>
                                 <td class="text-right text-xl py-0">
                                     @money($size->total_quantity * $cartItem->unit_price_with_discount ?? 0, 'PHP')
@@ -164,7 +169,12 @@
                                     @money($cartItem->price_with_tax ?? 0, 'PHP')
                                 </td>
                                 <td class="text-left text-xl py-0">
-                                    {{ $cartItem->discount_rate }}%
+                                    @if($cartItem->is_item_discount_percentage)
+                                        {{ $cartItem->discount_display }} 
+                                    @else
+                                        @money($cartItem->discount_display 
+                                            * $cartItem->quantity_by_piece ?? 0, 'PHP')
+                                    @endif
                                 </td>
                                 <td class="text-right text-xl py-0">
                                     @money($cartItem->quantity_by_piece 
