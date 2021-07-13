@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Enums\ModeOfPayment;
 use App\Enums\PaymentTerms;
+use App\Enums\VatType;
 use App\Exports\SuppliersExport;
 use App\Http\Requests\SupplierDiscountRequest;
 use App\Imports\SuppliersImport;
@@ -47,7 +48,9 @@ class SupplierController extends Controller
 
         $paymentTerms = PaymentTerms::getValues();
 
-        return view('supplier.create', compact('modes', 'paymentTerms'));
+        $vatTypes = VatType::getValues();
+
+        return view('supplier.create', compact('modes', 'paymentTerms', 'vatTypes'));
     }
 
     /**
@@ -95,7 +98,9 @@ class SupplierController extends Controller
 
         $paymentTerms = PaymentTerms::getValues();
 
-        return view('supplier.edit', compact('supplier', 'modes', 'paymentTerms'));
+        $vatTypes = VatType::getValues();
+
+        return view('supplier.edit', compact('supplier', 'modes', 'paymentTerms', 'vatTypes'));
     }
 
     /**

@@ -22,7 +22,15 @@ class Supplier extends Model
         'contacts',
         'tin',
         'mode_of_payment',
-        'terms'
+        'terms',
+        'is_principal',
+        'withholding_tax',
+        'vat_type',
+        'is_vatable'
+    ];
+
+    protected $attributes = [
+        'withholding_tax' => 0
     ];
 
     /**
