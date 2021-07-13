@@ -63,24 +63,6 @@
 
                             <tr>
                                 <td style="width: 25%;">
-                                    <span class="text-muted">Expense Category</span>
-                                </td>
-                                <td>
-                                    {{ $expense->expense_category }} 
-                                </td>
-                            </tr>
-
-                            <tr>
-                                <td style="width: 25%;">
-                                    <span class="text-muted">Operating Expense</span>
-                                </td>
-                                <td>
-                                    {{ $expense->operating_expense }} 
-                                </td>
-                            </tr>
-
-                            <tr>
-                                <td style="width: 25%;">
                                     <span class="text-muted">Vendor</span>
                                 </td>
                                 <td>
@@ -88,98 +70,40 @@
                                         <a href="{{ route('vendors.show', $expense->vendor->id) }}">
                                             {{ $expense->vendor->name }}
                                         </a>
+                                    @elseif ($expense->payee)
+                                        {{ $expense->payee }}
                                     @else
                                         No vendor attached!
                                     @endif
                                 </td>
                             </tr>
 
-                            {{-- <tr>
+                            <tr>
                                 <td style="width: 25%;">
-                                    <span class="text-muted">Payee</span>
+                                    <span class="text-muted">Reference</span>
                                 </td>
                                 <td>
-                                    {{ $expense->payee }} 
+                                    {{ $expense->reference }} 
                                 </td>
-                            </tr> --}}
+                            </tr>
 
                             <tr>
+                                <td style="width: 25%;">
+                                    <span class="text-muted">Particulars</span>
+                                </td>
+                                <td>
+                                    {{ $expense->particulars }} 
+                                </td>
+                            </tr>
+
+                            {{-- <tr>
                                 <td style="width: 25%;">
                                     <span class="text-muted">Amount</span>
                                 </td>
                                 <td>
                                     {{ $expense->amount }} 
                                 </td>
-                            </tr>
-
-                            <tr>
-                                <td style="width: 25%;">
-                                    <span class="text-muted">Tax Amount</span>
-                                </td>
-                                <td>
-                                    {{ $expense->tax_amount }} 
-                                </td>
-                            </tr>
-
-                            <tr>
-                                <td style="width: 25%;">
-                                    <span class="text-muted">Withholding Tax</span>
-                                </td>
-                                <td>
-                                    {{ $expense->withholding_tax }} 
-                                </td>
-                            </tr>
-
-                            <tr>
-                                <td style="width: 25%;">
-                                    <span class="text-muted">Tin Number</span>
-                                </td>
-                                <td>
-                                    {{ $expense->tin_number }} 
-                                </td>
-                            </tr>
-
-                            <tr>
-                                <td style="width: 25%;">
-                                    <span class="text-muted">Date Expense</span>
-                                </td>
-                                <td>
-                                    {{ Carbon\Carbon::parse($expense->date_expense)->format('F j, Y') }}
-                                </td>
-                            </tr>
-
-                            <tr>
-                                <td style="width: 25%;">
-                                    <span class="text-muted">Is Recurring</span>
-                                </td>
-                                <td>
-                                    @if ($expense->is_recurring == 1)
-                                        Yes
-                                    @else
-                                        No
-                                    @endif
-                                </td>
-                            </tr>
-
-                            <tr>
-                                <td style="width: 25%;">
-                                    <span class="text-muted">Recurring Date</span>
-                                </td>
-                                <td>
-                                    {{ $expense->recurring_date }} 
-                                </td>
-                            </tr>
-
-                            <tr>
-                                <td style="width: 25%;">
-                                    <span class="text-muted">Recurring End Date</span>
-                                </td>
-                                <td>
-                                    @if ($expense->recurring_end_at)
-                                        {{ Carbon\Carbon::parse($expense->recurring_end_at)->format('F j, Y') }}
-                                    @endif
-                                </td>
-                            </tr>
+                            </tr> --}}
 
                             @if ($expense->trucking_id)
                                 <tr>
