@@ -28,7 +28,7 @@ class Index extends Component
 
     public function render()
     {
-        $suppliers = Supplier::searchSuppliers($this->search)->where('is_principal', 1)
+        $suppliers = Supplier::searchSuppliers($this->search)
             ->when($this->selectedStatus == 'Principal', function($query){
                 $query->where('is_principal', 1);
             })->orderByDesc('created_at')->paginate();
