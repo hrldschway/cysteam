@@ -84,9 +84,14 @@
                                                 <i class="la la-edit"></i>
                                             </a>
 
-                                            <button wire:click="confirm({{ $chartOfAccount->id }})" class="btn btn-sm btn-clean btn-icon" type="submit">
-                                                <i class="la la-trash"></i>
-                                            </button>
+                                            <form class="d-inline" action="{{ route('chartOfAccounts.destroy', $chartOfAccount->id) }}"
+                                                method="post">
+                                                @csrf
+                                                @method('DELETE')
+                                                <button class="btn btn-sm btn-clean btn-icon" type="submit">
+                                                    <i class="la la-trash"></i>
+                                                </button>
+                                            </form> 
                                         </div>
                                     </td>
                                 </tr>
