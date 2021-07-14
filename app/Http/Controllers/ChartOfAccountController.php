@@ -15,11 +15,7 @@ class ChartOfAccountController extends Controller
      */
     public function index(Request $request)
     {
-        $chartOfAccounts = ChartOfAccount::whereNull('parent_id')->searchChartOfAccounts($request->get('searchChartOfAccount'))->paginate(15);
-
-        $chartOfAccounts->appends(['searchChartOfAccount' => $request->get('searchChartOfAccount')]);
-
-        return view('chart_of_account.index', compact('chartOfAccounts'));
+        return view('chart_of_account.index');
     }
 
     public function treeView(Request $request)
