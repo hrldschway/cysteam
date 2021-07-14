@@ -201,9 +201,7 @@
                 <tr>
                     <td class="left">
                         <span>
-                            Mobile No.: @if($companyMobileNo && $companyMobileNo->content) 
-                                {{ $companyMobileNo->content }} 
-                            @endif
+                            Mobile No.: {{ companyDetails('MOBILE_NO') }}
                         </span>
                     </td>
                     <td class="right">
@@ -217,9 +215,7 @@
                 <tr>
                     <td class="left">
                         <span>
-                            Email Address: @if($companyEmailAddress && $companyEmailAddress->content) 
-                                {{ $companyEmailAddress->content }} 
-                            @endif
+                            Email Address: {{ companyDetails('EMAIL') }}
                         </span>
                     </td>
                 </tr>
@@ -408,41 +404,17 @@
                     <td style="width: 50%;">
                         <div class="company-person">
                             <p class="signer">Requested By<p>
-                            @if($requestedBy && $requestedBy->content)
-                                @php $requestedBy = explode(':', $requestedBy->content) @endphp
                                 <p class="position">
-                                    <strong>
-                                        @if(array_key_exists(0, $requestedBy))
-                                            {{ $requestedBy[0] }}
-                                        @endif
-                                    </strong>
+                                    {{ companyDetails('REQUESTED_BY') }}
                                 <p>
-                                <p class="position">
-                                    @if(array_key_exists(1, $requestedBy))
-                                        {{ $requestedBy[1] }}
-                                    @endif
-                                <p>
-                            @endif
                         </div>
                     </td>
                     <td style="width: 50%;">
                         <div class="company-person">
                             <p class="signer">Prepared By<p>
-                            @if($preparedBy && $preparedBy->content)
-                                @php $preparedBy = explode(':', $preparedBy->content) @endphp
                                 <p class="position">
-                                    <strong>
-                                        @if(array_key_exists(0, $preparedBy))
-                                            {{ $preparedBy[0] }}
-                                        @endif
-                                    </strong>
+                                    {{ companyDetails('PREPARED_BY') }}
                                 <p>
-                                <p class="position">
-                                    @if(array_key_exists(1, $preparedBy))
-                                        {{ $preparedBy[1] }}
-                                    @endif
-                                <p>
-                            @endif
                         </div>
                     </td>
                 </tr>
@@ -450,29 +422,17 @@
                     <td style="width: 50%;">
                         <div class="company-person">
                             <p class="signer">Checked By<p>
-                            @if($checkedBy && $checkedBy->content)
-                                @php $checkedBy = explode(':', $checkedBy->content) @endphp
                                 <p class="position">
-                                    <strong>{{ $checkedBy[0] }}</strong>
+                                    {{ companyDetails('CHECKED_BY') }}
                                 <p>
-                                <p class="position">
-                                    {{ $checkedBy[1] }}
-                                <p>
-                            @endif
                         </div>
                     </td>
                     <td style="width: 50%;">
                         <div class="company-person">
                             <p class="signer">Approved By<p>
-                            @if($approvedBy && $approvedBy->content)
-                                @php $approvedBy = explode(':', $approvedBy->content) @endphp
                                 <p class="position">
-                                    <strong>{{ $approvedBy[0] }}</strong>
+                                    {{ companyDetails('APPROVED_BY') }}
                                 <p>
-                                <p class="position">
-                                    {{ $approvedBy[1] }}
-                                <p>
-                            @endif
                         </div>
                     </td>
                 </tr>
@@ -482,12 +442,8 @@
         <table id="notice">
             <tr>
                 <td>
-                    <span>@if($footNote && $footNote->content) 
-                        {{ $footNote->content }} 
-                        @endif
-                    </span>
-                  </td>
-                {{-- <td>If you have any questions concerning this purchase order, please contact Renz Arevalo at +63 919-6553-007 or email us at a26trading@yahoo.com</td> --}}
+                    <span>{{ companyDetails('FOOT_NOTE') }}</span>
+                </td>
             </tr>
         </table>
 
