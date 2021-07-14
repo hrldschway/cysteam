@@ -151,4 +151,9 @@ class Expense extends Model
     {
         return $this->belongsTo(ChartOfAccount::class);
     }
+
+    public function supplier()
+    {
+        return $this->belongsTo(Supplier::class);
+    }
 }
