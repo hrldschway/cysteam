@@ -24,7 +24,7 @@ class Form extends Component
     public $selectedAdjustmentState;
     public $itemId;
     public $cartId;
-    public $isReturned;
+    public $isReturned = false;
 
     private function getAdjustmentStates(AdjustmentRequest $adjustmentRequest)
     {
