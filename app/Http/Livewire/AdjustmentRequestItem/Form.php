@@ -36,23 +36,6 @@ class Form extends Component
         return $adjustmentStates;
     }
 
-    private function getItems(Adjustment $adjustment)
-    {
-        $items = collect();
-
-        if($adjustment->transaction_type == Cart::class) {
-            $cart = Cart::find($adjustment->transaction_id);
-            $items = CartItem::where('cart_id', $cart->id)
-                ->select('cart_items.*')
-                ->selectRaw('items.name as name')
-                ->join('items', 'cart_items.item_id', '=', 'items.id')
-                ->orderBy('items.name')
-                ->simplePaginate();
-        }
-
-        return $items;
-    }
-
     public function updatedSelectedAdjustmentState($value)
     {
         if ($value != null) {
