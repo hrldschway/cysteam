@@ -24,6 +24,7 @@ class Form extends Component
     public $selectedAdjustmentState;
     public $itemId;
     public $cartId;
+    public $isReturned;
 
     private function getAdjustmentStates(AdjustmentRequest $adjustmentRequest)
     {
@@ -34,6 +35,27 @@ class Form extends Component
         }
 
         return $adjustmentStates;
+    }
+
+    public function rules()
+    {
+        return [
+            'selectedItem' => ['required', 'exists:items,id'],
+            'price' => [
+                'required',
+                'numeric',
+                'between:0,999999.99'
+            ],
+            'quantity' => [
+                'required',
+                'numeric',
+                'min:1',
+                'between:0,999999.99'
+            ],
+            'description' => ['required'], 
+            'selectedAdjustmentState' => ['required'],
+            'isReturned' => ['boolean', 'nullable']
+        ];
     }
 
     public function updatedSelectedAdjustmentState($value)
