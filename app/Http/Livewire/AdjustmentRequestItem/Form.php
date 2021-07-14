@@ -169,7 +169,6 @@ class Form extends Component
     {
         $this->adjustmentId = $adjustmentId;
         $this->adjustmentRequestId = $adjustmentRequestId;
-        $adjustment = Adjustment::find($this->adjustmentId);
         $adjustmentRequest = AdjustmentRequest::find($this->adjustmentRequestId);
         $this->adjustmentStates = $this->getAdjustmentStates($adjustmentRequest);
     }
