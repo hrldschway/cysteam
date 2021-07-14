@@ -1,36 +1,41 @@
 <div>
-        <div class="form-group row">
-            <label for="adjustment_state" class="col-md-4 col-form-label text-md-right">Adjustment State:</label>
-            <div class="col-md-6">
-                <div wire:ignore>
-                    <select wire:model="selectedAdjustmentState" id="adjustment_state" name="adjustment_state" class="form-control @error('adjustment_state') is-invalid @enderror">
-                        <option value=""></option>
-                        @foreach($adjustmentStates as $adjustmentState)
-                            <option value="{{ $adjustmentState }}">
-                                {{ $adjustmentState }}
-                            </option>
-                        @endforeach
-                    </select>
-            
-                    @error('adjustment_state')
-                        <span class="invalid-feedback" role="alert">
-                            <strong>{{ $message }}</strong>
-                        </span>
-                    @enderror
-                </div>
+    <div class="form-group row">
+        <label for="adjustment_state" class="col-md-4 col-form-label text-md-right">
+            Adjustment State:
+        </label>
+        <div class="col-md-6">
+            <div wire:ignore>
+                <select wire:model="selectedAdjustmentState" id="adjustment_state"
+                    class="form-control @error('adjustment_state') is-invalid @enderror">
+                    @foreach($adjustmentStates as $adjustmentState)
+                        <option value="{{ $adjustmentState }}">
+                            {{ $adjustmentState }}
+                        </option>
+                    @endforeach
+                </select>
+        
+                @error('selectedAdjustmentState')
+                    <span class="invalid-feedback" role="alert">
+                        <strong>{{ $message }}</strong>
+                    </span>
+                @enderror
             </div>
         </div>
-    @if ($adjustmentRequest->document_type == 'Credit' && $selectedAdjustmentState !== "Adjustment Price")
+    </div>
+
+    @if($adjustmentRequest->document_type == App\Enums\DocumentType::CREDIT 
+        && $selectedAdjustmentState != App\Enums\AdjustmentStateEnum::ADJUSTMENT_PRICE)
         <div class="form-group row return-to-inventory-wrapper">
-            <label for="isReturned" class="col-md-4 col-form-label text-md-right">Return to Inventory:</label>
+            <label for="isReturned" class="col-md-4 col-form-label text-md-right">
+                Return to Inventory:
+            </label>
 
             <div class="col-md-6 checkbox-inline">
                 <label class="checkbox">
-                    <input type="hidden" name="is_returned" value="0">
-                    <input type="checkbox" id="is_returned" name="is_returned" value="1">
+                    <input wire:model="isReturned" type="checkbox" id="is_returned">
                     <span></span>
                 </label>
-                @error('is_returned')
+                @error('isReturned')
                     <span class="invalid-feedback ml-4" role="alert">
                         <strong>{{ $message }}</strong>
                     </span>
@@ -38,7 +43,6 @@
             </div>
         </div>
     @endif
-
 
     <div class="form-group row">
         <label for="item_id" class="col-md-4 col-form-label text-md-right">Item:</label>
