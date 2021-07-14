@@ -23,36 +23,38 @@
         </div>
     </div>
 
-    @if($adjustmentRequest->document_type == App\Enums\DocumentType::CREDIT 
-        && $selectedAdjustmentState != App\Enums\AdjustmentStateEnum::ADJUSTMENT_PRICE)
-        <div class="form-group row return-to-inventory-wrapper">
-            <label for="isReturned" class="col-md-4 col-form-label text-md-right">
-                Return to Inventory:
-            </label>
-
-            <div class="col-md-6 checkbox-inline">
-                <label class="checkbox">
-                    <input wire:model="isReturned" type="checkbox" id="is_returned">
-                    <span></span>
+    <div>
+        @if($adjustmentRequest->document_type == App\Enums\DocumentType::CREDIT 
+            && $selectedAdjustmentState != App\Enums\AdjustmentStateEnum::ADJUSTMENT_PRICE)
+            <div class="form-group row return-to-inventory-wrapper">
+                <label for="isReturned" class="col-md-4 col-form-label text-md-right">
+                    Return to Inventory:
                 </label>
-                @error('isReturned')
-                    <span class="invalid-feedback ml-4" role="alert">
-                        <strong>{{ $message }}</strong>
-                    </span>
-                @enderror
+
+                <div class="col-md-6 checkbox-inline">
+                    <label class="checkbox">
+                        <input wire:model="isReturned" type="checkbox" id="is_returned">
+                        <span></span>
+                    </label>
+                    @error('isReturned')
+                        <span class="invalid-feedback ml-4" role="alert">
+                            <strong>{{ $message }}</strong>
+                        </span>
+                    @enderror
+                </div>
             </div>
-        </div>
-    @endif
+        @endif
+    </div>
 
     <div class="form-group row">
-        <label for="item_id" class="col-md-4 col-form-label text-md-right">Item:</label>
+        <label for="selectedItem" class="col-md-4 col-form-label text-md-right">Item:</label>
         <div class="col-md-6">
             <div wire:ignore>
-                <select wire:model="selectedItem" id="item_id" name="item_id" class="form-control @error('item_id') is-invalid @enderror">
-                    <option value=""></option>
+                <select wire:model="selectedItem" id="selectedItem" class="form-control 
+                    @error('selectedItem') is-invalid @enderror">
                 </select>
         
-                @error('item_id')
+                @error('selectedItem')
                     <span class="invalid-feedback" role="alert">
                         <strong>{{ $message }}</strong>
                     </span>
@@ -99,6 +101,20 @@
              @enderror
         </div>
     </div>
+
+    <div class="form-group row">
+        <label for="description" class="col-md-4 col-form-label text-md-right">Description:</label>
+
+        <div class="col-md-6">
+            <textarea id="description" placeholder="Enter description" class="form-control text-right @error('description') is-invalid @enderror" rows="3" name="description">{{ old('description', $adjustmentRequestItem->description ?? null) }}</textarea>
+
+            @error('description')
+                <span class="invalid-feedback" role="alert">
+                    <strong>{{ $message }}</strong>
+                </span>
+            @enderror
+        </div>
+    </div>
 </div>
 
 @push('scripts')
@@ -112,7 +128,7 @@
             @this.set('selectedAdjustmentState', e.target.value);
         });
 
-        $('#item_id').on('change', function (e) {
+        $('#selectedItem').on('change', function (e) {
             @this.set('selectedItem', e.target.value);
         });
         
@@ -124,7 +140,7 @@
         }
 
         function renderItems() {
-            $('#item_id').select2({
+            $('#selectedItem').select2({
                 placeholder: 'Select an item.',
                 width: '100%',
                 minimumInputLength: 3,
