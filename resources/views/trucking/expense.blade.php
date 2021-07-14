@@ -23,7 +23,7 @@
                                     <th>Particulars</th>
                                     <th>Reference</th>
                                     <th>Vendor</th>
-                                    {{-- <th>Amount</th> --}}
+                                    <th>Amount</th>
                                     <th></th>
                                 </tr>
                             </thead>
@@ -74,7 +74,7 @@
                                                 </div>
                                             </div>
                                         </td>
-                                        {{-- <td>
+                                        <td>
                                             <div class="d-flex align-items-center">
                                                 <div class="ml-3">
                                                     <span class="text-dark-75 line-height-sm d-block pb-2">
@@ -82,12 +82,12 @@
                                                     </span>
                                                 </div>
                                             </div>
-                                        </td> --}}
+                                        </td>
                                         <td class="text-right">
                                             <div class="d-inline-flex">
-                                                <a href="{{ route('expenses.edit', [$expense->id, 'truckingId' => $trucking->id]) }}"
+                                                <a href="{{ route('expenses.show', $expense->id) }}"
                                                     class="btn btn-sm btn-clean btn-icon">
-                                                    <i class="la la-edit"></i>
+                                                    <i class="la la-eye"></i>
                                                 </a>
                                                 <button wire:click="confirmDeleteExpense({{ $expense->id }})" class="btn btn-sm btn-clean btn-icon" type="submit">
                                                     <i class="la la-trash"></i>
