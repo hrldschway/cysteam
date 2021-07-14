@@ -104,9 +104,12 @@
 
     <div class="form-group row">
         <label for="description" class="col-md-4 col-form-label text-md-right">Description:</label>
-
         <div class="col-md-6">
-            <textarea id="description" placeholder="Enter description" class="form-control text-right @error('description') is-invalid @enderror" rows="3" name="description">{{ old('description', $adjustmentRequestItem->description ?? null) }}</textarea>
+            <textarea wire:model="description" id="description" class="form-control text-right 
+                @error('description') is-invalid @enderror" rows="3" name="description"
+                placeholder="Enter description">
+                {{ old('description', $adjustmentRequestItem->description ?? null) }}
+            </textarea>
 
             @error('description')
                 <span class="invalid-feedback" role="alert">
