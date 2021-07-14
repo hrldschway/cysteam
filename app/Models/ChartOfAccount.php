@@ -32,11 +32,6 @@ class ChartOfAccount extends Model
                     ->OrWhere('code', 'LIKE', '%' . $searchQuery . '%');
     }
 
-    public function expenses()
-    {
-        return $this->hasMany(Expense::class);
-    }
-
     public function expenseDistribution()
     {
         return $this->hasMany(ExpenseDistribution::class);
