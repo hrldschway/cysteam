@@ -15,6 +15,7 @@ class Form extends Component
 {
     public $adjustmentId;
     public $adjustmentRequestId;
+    public $adjustmentStates = [];
     public $selectedItem = null;
     public $price;
     public $quantity;
@@ -168,6 +169,9 @@ class Form extends Component
     {
         $this->adjustmentId = $adjustmentId;
         $this->adjustmentRequestId = $adjustmentRequestId;
+        $adjustment = Adjustment::find($this->adjustmentId);
+        $adjustmentRequest = AdjustmentRequest::find($this->adjustmentRequestId);
+        $this->adjustmentStates = $this->getAdjustmentStates($adjustmentRequest);
     }
 
     public function render()
@@ -176,10 +180,6 @@ class Form extends Component
 
         $adjustmentRequest = AdjustmentRequest::find($this->adjustmentRequestId);
 
-        $items = $this->getItems($adjustment);
-
-        $adjustmentStates = $this->getAdjustmentStates($adjustmentRequest);
-
-        return view('livewire.adjustment-request-item.form', compact('adjustment', 'adjustmentRequest', 'items', 'adjustmentStates'));
+        return view('livewire.adjustment-request-item.form', compact('adjustment', 'adjustmentRequest'));
     }
 }
