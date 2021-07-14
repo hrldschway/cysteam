@@ -36,7 +36,7 @@
 
                 <!--begin::Label-->
                 <div class="label label-light label-inline font-weight-bold text-dark-50 py-4 px-3 font-size-base">
-                    @money($topSellingItem->cartItems->sum('gross_profit') ?? 0, 'PHP')
+                    @money($topSellingItem->receiptItems->sum('gross_profit') ?? 0, 'PHP')
                 </div>
                 <!--end::Label-->
             </div>
