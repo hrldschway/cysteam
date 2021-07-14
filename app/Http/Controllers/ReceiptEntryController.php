@@ -34,7 +34,7 @@ class ReceiptEntryController extends Controller
     {
         $suppliers = Supplier::whereHas('purchaseOrders', function ($query) {
                             $query->where('state', PurchaseOrderState::IN_PROGRESS);
-                        })->suppliers($request->get('searchSupplier'))->paginate(15);
+                        })->searchSuppliers($request->get('searchSupplier'))->paginate(15);
 
         $suppliers->appends(['searchSupplier' => $request->get('searchSupplier')]);
 

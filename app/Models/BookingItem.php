@@ -18,6 +18,7 @@ class BookingItem extends Model
     ];
 
     protected $appends = [
+        'discount',
         'discount_rate',
         'discount_rate_amount',
         'gross_amount',
@@ -97,6 +98,42 @@ class BookingItem extends Model
         return AttributeAccessor::getPieceQuantity($this->sizes, $this);
     }
 
+    public function getPricingItemAttribute()
+    {
+        $pricing = $this->booking->customer->pricing;
+            
+        if($pricing) {
+            $pricingItem = $pricing->pricingItems()
+                ->where('item_id', $this->item_id)->first();
+            if(!$pricingItem) {
+                $pricingItem = new PricingItem([
+                    'discount' => $pricing->discount_rate ?? 0,
+                    'is_percentage' => true,
+                ]);
+            }
+        } else {
+            $pricingItem = new PricingItem();
+        }
+
+        return $pricingItem;
+    }
+
+    public function getIsDiscountPercentageAttribute()
+    {
+        return $this->pricingItem->is_percentage;
+    }
+
+    public function getDiscountAttribute()
+    {
+        $discount = AttributeAccessor::format_quantity($this->pricingItem->discount);
+
+        if($this->pricingItem->is_percentage) {
+            $discount = AttributeAccessor::format_quantity($this->pricingItem->discount) . '%';
+        }
+
+        return $discount;
+    }
+
     public function getDiscountRateAttribute()
     {
         $discountRate = 0;
@@ -112,7 +149,7 @@ class BookingItem extends Model
                 if($pricingItem->is_percentage) {
                     $discountRate = $pricingItem->discount;
                 } else {
-                    $discountRate = round(($pricingItem->discount / $this->price_with_tax) * 100, 2);
+                    $discountRate = ($pricingItem->discount / $this->price_with_tax) * 100;
                 }
             }
         }

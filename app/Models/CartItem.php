@@ -95,6 +95,17 @@ class CartItem extends Model
         return AttributeAccessor::format_quantity($value);
     }
 
+    public function getDiscountDisplayAttribute()
+    {
+        $discount = AttributeAccessor::format_quantity($this->item_discount);
+
+        if($this->is_item_discount_percentage) {
+            $discount = AttributeAccessor::format_quantity($this->item_discount) . '%';
+        }
+
+        return $discount;
+    }
+
     public function item()
     {
         return $this->belongsTo(Item::class);
