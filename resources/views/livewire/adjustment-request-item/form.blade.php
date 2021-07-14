@@ -100,11 +100,26 @@
 @push('scripts')
     <script>
         $(document).ready(function() {
+            renderAdjustmentStates();
+            renderItems();
+        });
+
+        $('#adjustment_state').on('change', function (e) {
+            @this.set('selectedAdjustmentState', e.target.value);
+        });
+
+        $('#item_id').on('change', function (e) {
+            @this.set('selectedItem', e.target.value);
+        });
+        
+        function renderAdjustmentStates() {
             $('#adjustment_state').select2({
                 placeholder: 'Select adjustment state.',
                 width: '100%',
             });
+        }
 
+        function renderItems() {
             $('#item_id').select2({
                 placeholder: 'Select an item.',
                 width: '100%',
@@ -129,14 +144,6 @@
                     }
                 },
             });
-        });
-
-        $('#adjustment_state').on('change', function (e) {
-            @this.set('selectedAdjustmentState', e.target.value);
-        });
-
-        $('#item_id').on('change', function (e) {
-            @this.set('selectedItem', e.target.value);
-        });
+        }
     </script>
 @endpush
