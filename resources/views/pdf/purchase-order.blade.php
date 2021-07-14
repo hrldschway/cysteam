@@ -172,9 +172,7 @@
                 <tr>
                     <td class="left">
                         <span>
-                            @if($companyAddress && $companyAddress->content) 
-                                {{ $companyAddress->content }}
-                            @endif
+                            {{ companyDetails('ADDRESS') }}
                         </span>
                     </td>
                     <td class="right">
@@ -189,9 +187,7 @@
                 <tr>
                     <td class="left">
                         <span>
-                            Tel No.: @if($companyTelNo && $companyTelNo->content) 
-                                {{ $companyTelNo->content }} 
-                            @endif
+                            Tel No.: {{ companyDetails('TELEPHONE_NO') }}
                         </span>
                     </td>
                     <td class="right">
