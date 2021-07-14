@@ -34,8 +34,8 @@ class ExpensesReportChart extends BaseChart
 
         $expenses = DB::table('expenses')
                         ->selectRaw('expense_category, SUM(amount) as amount')
-                        ->whereDate('date_expense', '>=', $startDate)
-                        ->whereDate('date_expense', '<=', $endDate)
+                        ->whereDate('created_at', '>=', $startDate)
+                        ->whereDate('created_at', '<=', $endDate)
                         ->groupBy('expense_category')
                         ->get();
 
