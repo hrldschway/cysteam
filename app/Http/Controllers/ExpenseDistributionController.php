@@ -6,20 +6,13 @@ use App\Http\Requests\ExpenseDistributionRequest;
 use App\Models\ChartOfAccount;
 use App\Models\Expense;
 use App\Models\ExpenseDistribution;
+use App\Traits\PayableTransactionTrait;
 use Illuminate\Http\Request;
 
 class ExpenseDistributionController extends Controller
 {
-    /**
-     * Display a listing of the resource.
-     *
-     * @return \Illuminate\Http\Response
-     */
-    public function index()
-    {
-        //
-    }
-
+    use PayableTransactionTrait;
+    
     /**
      * Show the form for creating a new resource.
      *
@@ -43,41 +36,9 @@ class ExpenseDistributionController extends Controller
         $expenseDistribution = new ExpenseDistribution($request->validated());
         $expenseDistribution->save();
 
+        $this->createPayableTransaction($expense, $expense->vendor->payable->id, $expenseDistribution->amount);
+
         return redirect()->route('expenses.show', $expense)->withStatus('Expense distribution was created!');
-    }
-
-    /**
-     * Display the specified resource.
-     *
-     * @param  \App\Models\ExpenseDistribution  $expenseDistribution
-     * @return \Illuminate\Http\Response
-     */
-    public function show(ExpenseDistribution $expenseDistribution)
-    {
-        //
-    }
-
-    /**
-     * Show the form for editing the specified resource.
-     *
-     * @param  \App\Models\ExpenseDistribution  $expenseDistribution
-     * @return \Illuminate\Http\Response
-     */
-    public function edit(ExpenseDistribution $expenseDistribution)
-    {
-        //
-    }
-
-    /**
-     * Update the specified resource in storage.
-     *
-     * @param  \Illuminate\Http\Request  $request
-     * @param  \App\Models\ExpenseDistribution  $expenseDistribution
-     * @return \Illuminate\Http\Response
-     */
-    public function update(Request $request, ExpenseDistribution $expenseDistribution)
-    {
-        //
     }
 
     /**
@@ -86,8 +47,10 @@ class ExpenseDistributionController extends Controller
      * @param  \App\Models\ExpenseDistribution  $expenseDistribution
      * @return \Illuminate\Http\Response
      */
-    public function destroy(ExpenseDistribution $expenseDistribution)
+    public function destroy(Expense $expense, ExpenseDistribution $expenseDistribution)
     {
-        //
+        $expenseDistribution->delete();
+
+        return redirect()->route('expenses.show', $expense->id)->withStatus('Expense distribution was deleted!');
     }
 }
