@@ -147,11 +147,6 @@ class Expense extends Model
         return $this->belongsTo(Vendor::class);
     }
 
-    public function chartOfAccount()
-    {
-        return $this->belongsTo(ChartOfAccount::class);
-    }
-
     public function expenseDistributions()
     {
         return $this->hasMany(ExpenseDistribution::class);
