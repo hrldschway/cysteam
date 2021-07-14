@@ -4,7 +4,7 @@
         <!-- begin: Invoice-->
         <div class="d-flex align-items-center justify-content-between">
             <div>
-                <h1 class="text-center" style="font-weight: 600; letter-spacing: 2px">{{ env('COMPANY') }}</h1>
+                <h1 class="text-center" style="font-weight: 600; letter-spacing: 2px">{{ companyDetails('NAME') }}</h1>
             </div>
 
             <div class="">
@@ -29,7 +29,7 @@
         <div class="d-flex justify-content-around mt-5">
             <div class="border border-dark rounded-md p-5 mr-2" style="height: 8rem; width: 50rem;">
                 <span class="font-weight-bold text-xl">OFFICE ADDRESS:</span>
-                <p class="text-lg">{{ env('COMPANY_ADDRESS') }}</p>
+                <p class="text-lg">{{ companyDetails('ADDRESS') }}</p>
             </div>
 
             <div class="d-flex justify-content-between flex-col border border-dark rounded-md p-5 ml-2" style="height: 8rem; width: 50rem;">

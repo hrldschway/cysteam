@@ -29,8 +29,8 @@
                                 <span>
                                     <img src="{{ env('COMPANY_LOGO') }}" style="height: 50px"alt="">
                                 </span>
-                                <span>{{ env('COMPANY') }}</span>
-                                <span>{{ env('COMPANY_ADDRESS') }}</span>
+                                <span>{{ companyDetails('NAME') }}</span>
+                                <span>{{ companyDetails('ADDRESS') }}</span>
                             </span>
                         </div>
                     </div>
