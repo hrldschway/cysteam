@@ -16,6 +16,17 @@ class ExpenseDistribution extends Model
         'amount'
     ];
 
+    public function scopeSearchExpenseDistributions($query, $search)
+    {
+        return $query->where(function ($query) use ($search) {
+            $query->where('particulars', 'LIKE' , '%' . $search . '%')
+                ->orWhere('amount', 'LIKE' , '%' . $search . '%')
+                ->orWhereHas('chartOfAccount', function ($query) use ($search) {
+                    $query->where('name', 'LIKE' , '%' . $search . '%');
+            });
+        });
+    }
+
     public function expense()
     {
         return $this->belongsTo(Expense::class);
