@@ -26,19 +26,6 @@
         </div>
         <div class="card-toolbar">
             <div wire:ignore>
-                <div class="input-group mr-2">
-                    <select wire:model="expenseCategory" name="expenseCategory" id="expenseCategory" class="form-control searchable-select">
-                        <option value="all">All</option>
-                        @foreach($expenseCategories as $expenseCategory)
-                            <option value="{{ $expenseCategory->name }}">{{ $expenseCategory->name }}</option>
-                        @endforeach
-                    </select>
-                    <div class="input-group-append">
-                        <span class="input-group-text" type="submit"><i class="la la-filter"></i></span>
-                    </div>
-                </div>
-            </div>
-            <div wire:ignore>
                 <div class="input-group">
                     <select wire:model="sortBy" name="sort" id="sort" class="form-control searchable-select">
                         <option value="all">All</option>
@@ -63,10 +50,8 @@
                             <tr>
                                 <th>Employee</th>
                                 <th>Particulars</th>
-                                <th>Expense Category</th>
                                 <th>Vendor</th>
-                                <th>Date Expense</th>
-                                <th>Amount</th>
+                                {{-- <th>Amount</th> --}}
                                 <th class="text-right"></th>
                             </tr>
                         </thead>
@@ -103,19 +88,6 @@
                                             {{ $expense->particulars }}
                                         </span>
                                     </td>
-                                    <td>
-                                        <span class="text-dark-75 line-height-sm d-block pb-2">
-                                            @if ($expense->chartOfAccount)
-                                                <a href="{{ route('chartOfAccounts.show', $expense->chartOfAccount->id) }}">
-                                                    {{ $expense->chartOfAccount->name }}
-                                                </a>
-                                            @elseif ($expense->expense_category)
-                                                {{ $expense->expense_category }}
-                                            @else
-                                                No expense category attached!
-                                            @endif
-                                        </span>
-                                    </td>
                                     
                                     <td>
                                         <span class="text-dark-75 line-height-sm d-block pb-2">
@@ -131,21 +103,11 @@
                                         </span>
                                     </td>
 
-                                    <td>
-                                        <div class="d-flex align-items-center">
-                                            <div class="ml-3">
-                                                <span class="text-dark-75 line-height-sm d-block pb-2">
-                                                    {{ Carbon\Carbon::parse($expense->date_expense)->format('F j, Y') }}
-                                                </span>
-                                            </div>
-                                        </div>
-                                    </td>
-
-                                    <td>
+                                    {{-- <td>
                                         <span class="text-dark-75 line-height-sm d-block pb-2">
                                             @money($expense->amount ?? 0, 'PHP')
                                         </span>
-                                    </td>
+                                    </td> --}}
 
                                     <td class="text-right">
                                         <div class="d-inline-flex">
@@ -179,9 +141,6 @@
 
 @push('scripts')
     <script>
-        $('#expenseCategory').on('change', function (e) {
-            @this.set('expenseCategory', e.target.value);
-        });
         $('#sort').on('change', function (e) {
             @this.set('sortBy', e.target.value);
         });

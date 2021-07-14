@@ -19,23 +19,12 @@ class Expense extends Model
      */
     protected $fillable = [
         'user_id',
-        'expense_category',
-        'particulars',
-        'reference',
-        'payee',
-        'amount',
-        'date_expense',
-        'trucking_id',
         'type_of_expense',
-        'withholding_tax',
-        'tax_amount',
-        'tin_number',
-        'is_recurring',
-        'recurring_date',
-        'recurring_end_at',
-        'expense_id',
         'vendor_id',
-        'chart_of_account_id'
+        'reference',
+        'particulars',
+        'trucking_id',
+        'expense_id',
     ];
 
     /**
@@ -62,8 +51,6 @@ class Expense extends Model
                 ->orWhere('reference', 'LIKE' , '%' . $searchQuery . '%')
                 ->orWhere('payee', 'LIKE' , '%' . $searchQuery . '%')
                 ->orWhereHas('user', function ($query) use ($searchQuery) {
-                    $query->where('name', 'LIKE', '%' . $searchQuery . '%');
-                })->orWhereHas('chartOfAccount', function ($query) use ($searchQuery) {
                     $query->where('name', 'LIKE', '%' . $searchQuery . '%');
                 })->orWhere('expense_category', 'LIKE' , '%' . $searchQuery . '%');
         });

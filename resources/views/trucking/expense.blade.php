@@ -22,9 +22,8 @@
                                     <th>Expense Category</th>
                                     <th>Particulars</th>
                                     <th>Reference</th>
-                                    <th>Payee</th>
-                                    <th>Date Expense</th>
-                                    <th>Amount</th>
+                                    <th>Vendor</th>
+                                    {{-- <th>Amount</th> --}}
                                     <th></th>
                                 </tr>
                             </thead>
@@ -62,21 +61,20 @@
                                             <div class="d-flex align-items-center">
                                                 <div class="ml-3">
                                                     <span class="text-dark-75 line-height-sm d-block pb-2">
-                                                        {{ $expense->payee }}
+                                                        @if ($expense->vendor)
+                                                            <a href="{{ route('vendors.show', $expense->vendor->id) }}">
+                                                                {{ $expense->vendor->name }}
+                                                            </a>
+                                                        @elseif ($expense->payee)
+                                                            {{ $expense->payee }}
+                                                        @else
+                                                            No vendor attached!
+                                                        @endif
                                                     </span>
                                                 </div>
                                             </div>
                                         </td>
-                                        <td>
-                                            <div class="d-flex align-items-center">
-                                                <div class="ml-3">
-                                                    <span class="text-dark-75 line-height-sm d-block pb-2">
-                                                        {{ Carbon\Carbon::parse($expense->date_expense)->format('F j, Y') }}
-                                                    </span>
-                                                </div>
-                                            </div>
-                                        </td>
-                                        <td>
+                                        {{-- <td>
                                             <div class="d-flex align-items-center">
                                                 <div class="ml-3">
                                                     <span class="text-dark-75 line-height-sm d-block pb-2">
@@ -84,7 +82,7 @@
                                                     </span>
                                                 </div>
                                             </div>
-                                        </td>
+                                        </td> --}}
                                         <td class="text-right">
                                             <div class="d-inline-flex">
                                                 <a href="{{ route('expenses.edit', [$expense->id, 'truckingId' => $trucking->id]) }}"
