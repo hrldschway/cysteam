@@ -46,11 +46,6 @@
             <div wire:ignore>
                 <select wire:model="selectedItem" id="item_id" name="item_id" class="form-control @error('item_id') is-invalid @enderror">
                     <option value=""></option>
-                    @foreach($items as $item)
-                        <option value="{{ $item->item_id }}">
-                            {{ $item->name }}
-                        </option>
-                    @endforeach
                 </select>
         
                 @error('item_id')
@@ -108,14 +103,31 @@
             $('#adjustment_state').select2({
                 placeholder: 'Select adjustment state.',
                 width: '100%',
-                dropdownAutoWidth: true,
-                allowClear: true,
             });
+
             $('#item_id').select2({
                 placeholder: 'Select an item.',
                 width: '100%',
-                dropdownAutoWidth: true,
-                allowClear: true,
+                minimumInputLength: 3,
+                ajax: {
+                    url: "{{ route('adjustmentRequests.items', [$adjustment->id, $adjustmentRequest->id]) }}",
+                    data: function (params) {
+                        var query = {
+                            search: params.term,
+                            page: params.page || 1
+                        }
+
+                        return query;
+                    },
+                    processResults: function (data) {
+                        return {
+                            results: data.results,
+                            pagination: {
+                                more: data.hasMorePages,
+                            },
+                        };
+                    }
+                },
             });
         });
 
