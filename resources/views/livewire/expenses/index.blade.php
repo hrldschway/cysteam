@@ -51,7 +51,7 @@
                                 <th>Employee</th>
                                 <th>Particulars</th>
                                 <th>Vendor</th>
-                                {{-- <th>Amount</th> --}}
+                                <th>Amount</th>
                                 <th class="text-right"></th>
                             </tr>
                         </thead>
@@ -103,11 +103,11 @@
                                         </span>
                                     </td>
 
-                                    {{-- <td>
+                                    <td>
                                         <span class="text-dark-75 line-height-sm d-block pb-2">
                                             @money($expense->amount ?? 0, 'PHP')
                                         </span>
-                                    </td> --}}
+                                    </td>
 
                                     <td class="text-right">
                                         <div class="d-inline-flex">
