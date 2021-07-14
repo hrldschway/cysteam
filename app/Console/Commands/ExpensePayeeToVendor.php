@@ -48,7 +48,12 @@ class ExpensePayeeToVendor extends Command
                 $vendor = new Vendor();
                 $vendor->name = $expense->payee;
                 $vendor->save();
+            } elseif ($vendor) {
+                $vendor = Vendor::where('name', $expense->payee)->first();
             }
+
+            $expense->vendor_id = $vendor->id;
+            $expense->save();
         }
 
         $this->info('Generated vendors from expenses payees.');
