@@ -7,7 +7,6 @@ use App\Enums\DocumentType;
 use App\Models\Adjustment;
 use App\Models\AdjustmentRequest;
 use App\Models\Cart;
-use App\Models\CartItem;
 use App\Models\Item;
 use Livewire\Component;
 
@@ -20,11 +19,11 @@ class Form extends Component
     public $price;
     public $quantity;
     public $cartItemQuantity;
-    public $vatablePrice;
     public $selectedAdjustmentState;
     public $itemId;
     public $cartId;
     public $isReturned = false;
+    public $description;
 
     private function getAdjustmentStates(AdjustmentRequest $adjustmentRequest)
     {
@@ -35,6 +34,83 @@ class Form extends Component
         }
 
         return $adjustmentStates;
+    }
+
+    private function setItemPrice()
+    {
+        $adjustment = Adjustment::find($this->adjustmentId);
+
+        $latestAdjustmentRequest = $adjustment->adjustmentRequests()
+            ->where('is_done', true)
+            ->whereHas('adjustmentRequestItems', function($query) {
+                $query->where('item_id', $this->selectedItem)
+                    ->where('adjustment_state', 'Adjustment Price');
+            })->latest()->first();
+
+        $latestAdjustmentRequestItem = $latestAdjustmentRequest 
+            ? $latestAdjustmentRequest->adjustmentRequestItems()
+                ->where('item_id', $this->selectedItem)
+                ->where('adjustment_state', 'Adjustment Price')
+                ->latest()->first()
+            : null;
+        
+        $cart = $adjustment->transaction;
+        $cartItem = $cart->cartItems()->where('item_id', $this->selectedItem)->first();
+
+        $this->price = $latestAdjustmentRequestItem 
+            ? object_get($latestAdjustmentRequestItem, 'price', 0)
+            : object_get($cartItem, 'unit_price_with_discount', 0);
+    }
+
+    private function getAdjustmentRequestItemQuantity()
+    {
+        $adjustment = Adjustment::find($this->adjustmentId);
+
+        return $adjustment->adjustmentRequestItems()
+            ->where('adjustment_requests.document_type', DocumentType::CREDIT)
+            ->where('adjustment_request_items.item_id', $this->selectedItem)
+            ->where('adjustment_request_items.adjustment_state', AdjustmentStateEnum::BAD_ORDER)
+            ->sum('quantity');
+    }
+
+    private function setItemQuantity()
+    {
+        $itemQuantity = $this->getAdjustmentRequestItemQuantity();
+        $adjustment = Adjustment::with('transaction')->find($this->adjustmentId);
+        $adjustmentRequest = AdjustmentRequest::find($this->adjustmentRequestId);
+        $cart = $adjustment->transaction;
+        $cartItem = $cart->cartItems()->where('item_id', $this->selectedItem)->first();
+
+        switch ($adjustmentRequest->document_type) {
+            case DocumentType::CREDIT:
+                $this->quantity = null;
+                $adjustment->transaction_type == Cart::class 
+                    ? $this->cartItemQuantity = abs(object_get($cartItem, 'quantity', 0) - $itemQuantity)
+                    : null;
+
+                $this->selectedAdjustmentState == AdjustmentStateEnum::ADJUSTMENT_PRICE
+                    ? $this->quantity = abs(object_get($cartItem, 'quantity', 0) - $itemQuantity)
+                    : null;
+                break;
+
+            case DocumentType::DEBIT:
+                $adjustment->transaction_type == Cart::class 
+                    ? $cartItemQuantity = object_get($cartItem, 'quantity', 0)
+                    : $cartItemQuantity = 0;
+
+                $this->quantity = abs($cartItemQuantity - $itemQuantity);
+                $this->cartItemQuantity = $this->quantity;
+                break;
+        }
+    }
+
+    private function getAdjustmentTransaction(Adjustment $adjustment)
+    {
+        $transaction = $adjustment->transaction;
+        $transactionItem = $transaction->cartItems()->where('item_id', $this->selectedItem)->first();
+        $item = Item::find($this->selectedItem);
+
+        return $item;
     }
 
     public function rules()
@@ -58,115 +134,29 @@ class Form extends Component
         ];
     }
 
+    public function updated($propertyName)
+    {
+        $this->validateOnly($propertyName);
+    }
+
     public function updatedSelectedAdjustmentState($value)
     {
-        if ($value != null) {
-            return;
-        }
-
-        if ($this->itemId != null) {
-            return;
-        }
-
-        if (!$this->cartId) {
-            return;
-        }
-
-        $adjustment = Adjustment::find($this->adjustmentId);
-
-        $completedAdjustmentRequests = $adjustment->adjustmentRequests()->where('is_done', 1)
-                                ->whereHas('adjustmentRequestItems', function ($query) {
-                                    $query->where('item_id', $this->itemId)->where('adjustment_state', 'Adjustment Price');
-
-                                })->get();
-
-        $latestItem = null;
-        foreach ($completedAdjustmentRequests as $completedAdjustmentRequest) {
-            $latestItem = $completedAdjustmentRequest->adjustmentRequestItems()->where('item_id', $this->itemId)->where('adjustment_state', 'Adjustment Price')->latest()->first();
-        }
-
-        $cart = Cart::find($this->cartId);
-        $cartItem = $cart->cartItems()->where('item_id', $this->itemId)->first();
-
-        if (!is_null($latestItem)) {
-            $this->price = $latestItem->price;
-        } else {
-            $this->price = round($cartItem->unit_price_with_discount, 2);
-        }
+        $this->setItemPrice();
+        $this->setItemQuantity();
     }
 
     public function updatedSelectedItem($value)
     {
-        if ($value != null) {
-            $item = Item::find($value);
-            
-            $this->vatablePrice = $item->price_with_tax;
+        $this->quantity = null;
+        $this->price = null;
 
-            $adjustmentRequest = AdjustmentRequest::find($this->adjustmentRequestId);
+        $item = Item::where('id', $value)->exists();
 
+        if($item) {
             $adjustment = Adjustment::find($this->adjustmentId);
-            $adjustmentRequests = $adjustment->adjustmentRequests()->where('document_type', DocumentType::CREDIT)->get();
-
-            $completedAdjustmentRequests = $adjustment->adjustmentRequests()->where('is_done', true)
-                ->whereHas('adjustmentRequestItems', function ($query) use ($item) {
-                    $query->where('item_id', $item->id)
-                        ->where('adjustment_state', 'Adjustment Price');
-                })->get();
-
-            $latestItem = null;
-            foreach ($completedAdjustmentRequests as $completedAdjustmentRequest) {
-                $latestItem = $completedAdjustmentRequest->adjustmentRequestItems()
-                    ->where('item_id', $item->id)
-                    ->where('adjustment_state', AdjustmentStateEnum::ADJUSTMENT_PRICE)
-                    ->latest()
-                    ->first();
-            }
-            
-            $itemQuantity = 0;
-            foreach ($adjustmentRequests as $request) {
-                $adjustmentRequestItems = $request->adjustmentRequestItems()
-                    ->where('item_id', $value)
-                    ->where('adjustment_state', AdjustmentStateEnum::BAD_ORDER)
-                    ->get();
-
-                foreach ($adjustmentRequestItems as $adjustmentRequestItem) {
-                    $itemQuantity += $adjustmentRequestItem->quantity;
-                }
-            }
-
-            $cart = Cart::find($adjustment->transaction_id);
-            $cartItem = $cart->cartItems()->where('item_id', $value)->first();
-
-            if (!is_null($latestItem)) {
-                $this->price = $latestItem->price;
-            } else {
-                $this->price = round($cartItem->unit_price_with_discount, 2);
-            }
-
-            $this->cartId = $cart->id;
-
-            if ($adjustmentRequest->document_type == DocumentType::CREDIT) {
-                if ($adjustment->transaction_type == 'App\Models\Cart') {
-                    $quantity = $cart->cartItems()->where('item_id', $value)->sum('quantity');
-                    $this->cartItemQuantity = abs($quantity - $itemQuantity);
-                }
-                if ($this->selectedAdjustmentState == 'Adjustment Price') {
-                    $this->quantity = abs($quantity - $itemQuantity);
-                } else {
-                    $this->quantity = null;
-                }
-            }
-
-            if ($adjustmentRequest->document_type == DocumentType::DEBIT) {
-                if ($adjustment->transaction_type == 'App\Models\Cart') {
-                    $cartItemQuantity = $cart->cartItems()->where('item_id', $value)->sum('quantity');
-                }
-                $this->quantity = abs($cartItemQuantity - $itemQuantity);
-                $this->cartItemQuantity = $this->quantity;
-            }
-        } else {
-            $this->quantity = null;
-            $this->price = null;
+            $this->cartId = $adjustment->transaction_id;
+            $this->setItemPrice();
+            $this->setItemQuantity();
         }
     }
 
