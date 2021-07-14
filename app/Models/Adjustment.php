@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\DocumentType;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
@@ -29,6 +30,11 @@ class Adjustment extends Model
     public function adjustmentRequests()
     {
         return $this->hasMany(AdjustmentRequest::class);
+    }
+
+    public function adjustmentRequestItems()
+    {
+        return $this->hasManyThrough(AdjustmentRequestItem::class, AdjustmentRequest::class);
     }
 
     public function scopeSearchAdjustments($query, $searchQuery = '')
