@@ -6,7 +6,6 @@ use App\Http\Requests\AccountPayableRequest;
 use App\Models\AccountPayable;
 use App\Models\Payable;
 use App\Models\Supplier;
-use App\Models\Vendor;
 use App\Traits\PayableTransactionTrait;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
@@ -28,12 +27,6 @@ class AccountPayableController extends Controller
 
         if($payable) {
             switch ($payable->partner_type) {
-                case Vendor::class:
-                    $vendor = Vendor::find($payable->partner_id);
-                    $vendor->id_with_class = $vendor->id . '-' . get_class($vendor);
-                    $vendor->text = $vendor->name . ' (' . class_basename($vendor) . ')';
-                    $partner = $vendor;
-                    break;
                 case Supplier::class:
                     $supplier = Supplier::find($payable->partner_id);
                     $supplier->id_with_class = $supplier->id . '-' . get_class($supplier);
@@ -79,23 +72,12 @@ class AccountPayableController extends Controller
             ->where('name', 'LIKE', '%' . $request->search . '%')
             ->orderBy('name')->get();
 
-        $vendors = Vendor::select('id', 'name')
-            ->where('name', 'LIKE', '%' . $request->search . '%')
-            ->orderBy('name')->get();
-
         $partners = collect();
 
         foreach($suppliers as $supplier) {
             $partners->push([
                 'id' => $supplier->id . '-' . get_class($supplier),
                 'text' => $supplier->name . ' (' . class_basename($supplier) . ')',
-            ]);
-        }
-
-        foreach($vendors as $vendor) {
-            $partners->push([
-                'id' => $vendor->id . '-' . get_class($vendor),
-                'text' => $vendor->name . ' (' . class_basename($vendor) . ')',
             ]);
         }
 

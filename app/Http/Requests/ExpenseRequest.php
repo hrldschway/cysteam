@@ -29,7 +29,7 @@ class ExpenseRequest extends FormRequest
         return [
             'user_id' => ['required', 'exists:users,id'],
             'type_of_expense' => ['bail', 'required', new EnumValue(TypeOfExpense::class)],
-            'vendor_id' => ['bail', 'required', 'exists:vendors,id'],
+            'supplier_id' => ['bail', 'required', 'exists:suppliers,id'],
             'reference' => ['required'],
             'particulars' => ['required'],
             // 'payee' => ['required'],

@@ -492,7 +492,7 @@
                 {{-- Report --}}
 
                 {{-- Partners --}}
-                <li class="menu-item menu-item-submenu @route(['suppliers.*', 'customers.*', 'adjustments.*', 'adjustmentRequests.*', 'adjustmentRequestItems.*', 'deductions.*', 'vendors.*']) menu-item-active menu-item-open @endroute"
+                <li class="menu-item menu-item-submenu @route(['suppliers.*', 'customers.*', 'adjustments.*', 'adjustmentRequests.*', 'adjustmentRequestItems.*', 'deductions.*']) menu-item-active menu-item-open @endroute"
                     aria-haspopup="true" data-menu-toggle="hover">
                     <a href="javascript:;" class="menu-link menu-toggle">
                         <span class="menu-text">Partners</span>
@@ -525,18 +525,6 @@
                                 </a>
                             </li>
                             {{-- Supplier --}}
-
-                            {{-- Vendor --}}
-                            <li class="menu-item menu-item-submenu @route('vendors.*') menu-item-active @endroute"
-                                aria-haspopup="true" data-menu-toggle="hover">
-                                <a href="{{ route('vendors.index') }}" class="menu-link menu-toggle">
-                                    <i class="menu-bullet menu-bullet-line">
-                                        <span></span>
-                                    </i>
-                                    <span class="menu-text">Vendor</span>
-                                </a>
-                            </li>
-                            {{-- Vendor --}}
                         </ul>
                     </div>
                 </li>
