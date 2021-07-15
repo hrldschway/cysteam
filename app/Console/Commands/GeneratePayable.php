@@ -52,22 +52,10 @@ class GeneratePayable extends Command
             $payable->save();
         }
         
-        $vendors = Vendor::whereDoesntHave('payable')->get();
-
-        foreach ($vendors as $vendor) {
-            $payable = new Payable();
-            $payable->partner_type = get_class($vendor);
-            $payable->partner_id = $vendor->id;
-            $payable->balance = 0;
-            $payable->last_payment = 0;
-            $payable->last_payment_at = null;
-            $payable->save();
-        }
-
-        if ($suppliers->count() || $vendors->count()) {
-            $this->info('Generated payables from suppliers/vendors.');
+        if ($suppliers->count()) {
+            $this->info('Generated payables from suppliers.');
         } else {
-            $this->info('No supplier/vendor need to generate payable.');
+            $this->info('No supplier need to generate payable.');
         }
     }
 }
