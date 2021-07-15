@@ -19,10 +19,10 @@
                         <table class="table table-responsive-md table-separate table-head-custom table-checkable dataTable no-footer dtr-inline">
                             <thead>
                                 <tr>
-                                    <th>Expense Category</th>
+                                    <th>Type of Expense</th>
                                     <th>Particulars</th>
                                     <th>Reference</th>
-                                    <th>Vendor</th>
+                                    <th>Supplier</th>
                                     <th>Amount</th>
                                     <th></th>
                                 </tr>
@@ -34,7 +34,7 @@
                                             <div class="d-flex align-items-center">
                                                 <div class="ml-3">
                                                     <span class="text-dark-75 line-height-sm d-block pb-2">
-                                                        {{ $expense->expense_category }}
+                                                        {{ $expense->type_of_expense }}
                                                     </span>
                                                 </div>
                                             </div>
@@ -61,14 +61,14 @@
                                             <div class="d-flex align-items-center">
                                                 <div class="ml-3">
                                                     <span class="text-dark-75 line-height-sm d-block pb-2">
-                                                        @if ($expense->vendor)
-                                                            <a href="{{ route('vendors.show', $expense->vendor->id) }}">
-                                                                {{ $expense->vendor->name }}
+                                                        @if ($expense->supplier)
+                                                            <a href="{{ route('suppliers.show', $expense->supplier->id) }}">
+                                                                {{ $expense->supplier->name }}
                                                             </a>
                                                         @elseif ($expense->payee)
                                                             {{ $expense->payee }}
                                                         @else
-                                                            No vendor attached!
+                                                            No supplier attached!
                                                         @endif
                                                     </span>
                                                 </div>
