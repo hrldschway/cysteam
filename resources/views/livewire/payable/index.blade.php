@@ -12,7 +12,6 @@
                         wire:model="selectedPayable" name="filter" id="filter"
                             class="form-control searchable-select input-group-text" style="width: 70%">
                             <option value="All">All</option>
-                            <option value="vendor">Vendor</option>
                             <option value="supplier">Supplier</option>
                         </select>
                         <div class="input-group-append">
