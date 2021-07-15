@@ -61,7 +61,15 @@ class SupplierController extends Controller
 
         $supplier->save();
 
-        return redirect()->route('suppliers.index')->withStatus('Supplier was created!');
+        if($request->from) {
+            $appendedRequest = '';
+            if($request->truckingId) {
+                $appendedRequest .=  '&truckingId=' . $request->truckingId;
+            }
+            return redirect($request->from . '?supplierId='. $supplier->id . $appendedRequest)->with(['status' => 'Supplier was added!']);
+        };
+
+        return redirect()->route('suppliers.index')->withStatus('Supplier was added!');
     }
 
     /**
