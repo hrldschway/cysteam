@@ -137,4 +137,9 @@ class Expense extends Model
     {
         return $this->hasMany(ExpenseDistribution::class);
     }
+
+    public function supplier()
+    {
+        return $this->belongsTo(Supplier::class);
+    }
 }
