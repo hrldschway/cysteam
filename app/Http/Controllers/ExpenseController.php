@@ -7,7 +7,6 @@ use App\Http\Requests\ExpenseRequest;
 use App\Models\Expense;
 use App\Models\Supplier;
 use App\Models\User;
-use App\Models\Vendor;
 use App\Traits\PayableTransactionTrait;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
@@ -93,9 +92,7 @@ class ExpenseController extends Controller
 
         $expenseTypes = TypeOfExpense::getValues();
 
-        $vendors = Vendor::all();
-
-        return view('expense.edit', compact('expense', 'users', 'expenseTypes', 'vendors'));
+        return view('expense.edit', compact('expense', 'users', 'expenseTypes'));
     }
 
     /**

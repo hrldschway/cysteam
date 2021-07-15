@@ -84,7 +84,6 @@ use App\Http\Controllers\CollectionTransactionController;
 use App\Http\Controllers\DisbursementController;
 use App\Http\Controllers\PayableController;
 use App\Http\Controllers\ReceiptController;
-use App\Http\Controllers\VendorController;
 use App\Http\Controllers\ExpenseDistributionController;
 use App\Models\AccountPayable;
 use App\Models\BatchDelivery;
@@ -1051,19 +1050,6 @@ Route::group(['middleware' => ['auth']], function () {
         Route::put('deductions/{deduction}/customers/{customer}', [DeductionController::class, 'update'])->name('update');
 
         Route::delete('deductions/{deduction}/customers/{customer}', [DeductionController::class, 'destroy'])->name('destroy');
-    });
-
-    Route::name('vendors.')->group(function () {
-        Route::get('vendors', [VendorController::class, 'index'])->name('index');
-        Route::get('vendors/create', [VendorController::class, 'create'])->name('create');
-        Route::get('vendors/edit/{vendor}', [VendorController::class, 'edit'])->name('edit');
-        Route::get('vendors/{vendor}', [VendorController::class, 'show'])->name('show');
-
-        Route::post('vendors', [VendorController::class, 'store'])->name('store');
-
-        Route::put('vendors/{vendor}', [VendorController::class, 'update'])->name('update');
-
-        Route::delete('vendors/{vendor}', [VendorController::class, 'destroy'])->name('destroy');
     });
 
     /**

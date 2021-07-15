@@ -57,7 +57,7 @@ class ExpensesExport implements FromQuery, Responsable, WithHeadings, WithMappin
             'Type Of Expense',
             'Expense Category',
             'Particular',
-            'Vendor',
+            'Supplier',
             'Reference',
             'Amount',
             'Date Created'
@@ -77,7 +77,7 @@ class ExpensesExport implements FromQuery, Responsable, WithHeadings, WithMappin
             $expense->type_of_expense,
             $expense->expense_category,
             $expense->particulars,
-            $expense->vendor ? $expense->vendor->name : $expense->payee,
+            $expense->supplier ? $expense->supplier->name : $expense->payee,
             $expense->reference,
             $expense->amount,
             Carbon::parse($expense->created_at)->format('F j, Y')

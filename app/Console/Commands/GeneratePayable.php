@@ -4,7 +4,6 @@ namespace App\Console\Commands;
 
 use App\Models\Payable;
 use App\Models\Supplier;
-use App\Models\Vendor;
 use Illuminate\Console\Command;
 
 class GeneratePayable extends Command
@@ -21,7 +20,7 @@ class GeneratePayable extends Command
      *
      * @var string
      */
-    protected $description = 'Generate payables from supplier and vendor.';
+    protected $description = 'Generate payables from supplier.';
 
     /**
      * Create a new command instance.

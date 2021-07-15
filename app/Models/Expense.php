@@ -24,7 +24,6 @@ class Expense extends Model
         'reference',
         'particulars',
         'trucking_id',
-        'expense_id',
     ];
 
     /**
@@ -126,11 +125,6 @@ class Expense extends Model
     public function trucking()
     {
         return $this->belongsTo(Trucking::class);
-    }
-
-    public function vendor()
-    {
-        return $this->belongsTo(Vendor::class);
     }
 
     public function expenseDistributions()
