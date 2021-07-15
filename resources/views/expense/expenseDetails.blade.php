@@ -38,7 +38,7 @@
 <x-items-table 
     :items="$expenses"
     :modelName="'Expense'" 
-    :columns="['user:name', 'expense_category', 'particulars', 'reference', 'payee', 'amount', 'date_expense']"/>
+    :columns="['user:name', 'expense_category', 'particulars', 'reference', 'payee', 'amount']"/>
 {{-- Items Table --}}
 
 @endsection
