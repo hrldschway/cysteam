@@ -50,8 +50,8 @@
                             <tr>
                                 <th>Employee</th>
                                 <th>Particulars</th>
-                                <th>Vendor</th>
-                                {{-- <th>Amount</th> --}}
+                                <th>Supplier</th>
+                                <th>Amount</th>
                                 <th class="text-right"></th>
                             </tr>
                         </thead>
@@ -91,23 +91,23 @@
                                     
                                     <td>
                                         <span class="text-dark-75 line-height-sm d-block pb-2">
-                                            @if ($expense->vendor)
-                                                <a href="{{ route('vendors.show', $expense->vendor->id) }}">
-                                                    {{ $expense->vendor->name }}
+                                            @if ($expense->supplier)
+                                                <a href="{{ route('suppliers.show', $expense->supplier->id) }}">
+                                                    {{ $expense->supplier->name }}
                                                 </a>
                                             @elseif ($expense->payee)
                                                 {{ $expense->payee }}
                                             @else
-                                                No vendor attached!
+                                                No supplier attached!
                                             @endif
                                         </span>
                                     </td>
 
-                                    {{-- <td>
+                                    <td>
                                         <span class="text-dark-75 line-height-sm d-block pb-2">
                                             @money($expense->amount ?? 0, 'PHP')
                                         </span>
-                                    </td> --}}
+                                    </td>
 
                                     <td class="text-right">
                                         <div class="d-inline-flex">
