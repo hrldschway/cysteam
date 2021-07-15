@@ -59,8 +59,8 @@ class DashboardController extends Controller
                         ->whereDate('created_at', '<=' , $request->end);
                 })->orderByDesc('sales_count')->take(5)->get();
 
-                $expenses = Expense::whereDate('date_expense', '>=' , request()->start)
-                    ->whereDate('date_expense', '<=' , request()->end)->sum('amount');
+                $expenses = Expense::whereDate('created_at', '>=' , request()->start)
+                    ->whereDate('created_at', '<=' , request()->end)->sum('amount');
                     
                 $refunds = Refund::whereDate('created_at', '>=' , request()->start)
                     ->whereDate('created_at', '<=' , request()->end)->sum('amount');
@@ -76,7 +76,7 @@ class DashboardController extends Controller
                     $query->whereDate('created_at', Carbon::now());
                 })->orderByDesc('sales_count')->take(5)->get();
 
-                $expenses = Expense::whereDate('date_expense', Carbon::now())->sum('amount');
+                $expenses = Expense::whereDate('created_at', Carbon::now())->sum('amount');
 
                 $refunds = Refund::whereDate('created_at', Carbon::now())->sum('amount');
                 break;
