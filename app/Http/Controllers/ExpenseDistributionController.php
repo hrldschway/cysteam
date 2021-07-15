@@ -36,7 +36,7 @@ class ExpenseDistributionController extends Controller
         $expenseDistribution = new ExpenseDistribution($request->validated());
         $expenseDistribution->save();
 
-        $this->createPayableTransaction($expense, $expense->vendor->payable->id, $expenseDistribution->amount);
+        $this->createPayableTransaction($expense, $expense->supplier->payable->id, $expenseDistribution->amount);
 
         return redirect()->route('expenses.show', $expense)->withStatus('Expense distribution was created!');
     }
