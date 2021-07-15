@@ -11,7 +11,7 @@
             @endif
         </select>
         <small class="form-text text-muted d-block font-italic">
-            If the supplier     is not in the list <br> Create Partner: 
+            If the supplier     is not in the list, create Partner: 
             <a href="{{ route('suppliers.create') }}">Supplier</a>
         </small>
         @error('partner_id')
