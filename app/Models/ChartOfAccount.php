@@ -13,7 +13,6 @@ class ChartOfAccount extends Model
         'parent_id',
         'name',
         'code',
-        'is_payable'
     ];
 
     public function parent()
