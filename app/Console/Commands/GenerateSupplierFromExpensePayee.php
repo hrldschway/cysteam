@@ -48,7 +48,7 @@ class GenerateSupplierFromExpensePayee extends Command
                 $supplier = new Supplier();
                 $supplier->name = $expense->payee;
                 $supplier->save();
-            } elseif ($supplier) {
+            } else {
                 $supplier = Supplier::where('name', $expense->payee)->first();
             }
 
