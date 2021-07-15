@@ -48,36 +48,37 @@
 </div>
 {{-- Type of Expense --}}
 
-{{-- Vendor --}}
+{{-- Supplier --}}
 <div class="form-group row">
-    <label for="vendor_id" class="col-md-4 col-form-label text-md-right">Vendor:</label>
+    <label for="supplier_id" class="col-md-4 col-form-label text-md-right">Supplier:</label>
 
     <div class="col-md-6">
-        <select name="vendor_id" class="form-control clearable-searchable-select @error('vendor_id') is-invalid @enderror" data-placeholder="Select vendor.">
+        <select name="supplier_id" class="form-control clearable-searchable-select @error('supplier_id') is-invalid @enderror" data-placeholder="Select supplier.">
             <option value=""></option>
-            @foreach ($vendors as $vendor)
-                <option value="{{ $vendor->id }}" 
-                    @if((isset($expense) && $expense->vendor_id == $vendor->id)
-                    || (request()->vendorId && request()->vendorId == $vendor->id))
+            @foreach ($suppliers as $supplier)
+                <option value="{{ $supplier->id }}" 
+                    @if((isset($expense) && $expense->supplier_id == $supplier->id)
+                    || (request()->supplierId && request()->supplierId == $supplier->id))
                     selected="selected"
                     @endif>
-                    {{ ucwords($vendor->name) }}
+                    {{ ucwords($supplier->name) }}
                 </option>
             @endforeach
         </select>
 
-        @error('vendor_id')
+        @error('supplier_id')
             <span class="invalid-feedback d-block" role="alert">
                 <strong>{{ $message }}</strong>
             </span>
         @enderror
     </div>
 
-    <a href="{{ route('vendors.create', ['from' => url()->current()]) }}" class="btn-sm btn-light font-weight-bolder">
+    <a href="{{ route('suppliers.create', ['from' => url()->current(), 
+        'truckingId' => isset($item) && $item->trucking_id ? $item->trucking_id : request()->truckingId]) }}" class="btn-sm btn-light font-weight-bolder">
         <i class="icon-xl la la-plus"></i>
     </a>
 </div>
-{{-- Vendor --}}
+{{-- Supplier --}}
 
 {{-- Reference --}}
 <div class="form-group row">

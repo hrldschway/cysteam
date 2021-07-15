@@ -68,17 +68,17 @@
 
                             <tr>
                                 <td style="width: 25%;">
-                                    <span class="text-muted">Vendor</span>
+                                    <span class="text-muted">Supplier</span>
                                 </td>
                                 <td>
-                                    @if ($expense->vendor)
-                                        <a href="{{ route('vendors.show', $expense->vendor->id) }}">
-                                            {{ $expense->vendor->name }}
+                                    @if ($expense->supplier)
+                                        <a href="{{ route('suppliers.show', $expense->supplier->id) }}">
+                                            {{ $expense->supplier->name }}
                                         </a>
                                     @elseif ($expense->payee)
                                         {{ $expense->payee }}
                                     @else
-                                        No vendor attached!
+                                        No supplier attached!
                                     @endif
                                 </td>
                             </tr>
