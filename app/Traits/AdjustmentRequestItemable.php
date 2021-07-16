@@ -4,12 +4,13 @@ namespace App\Traits;
 
 use App\Enums\DocumentType;
 use App\Enums\AdjustmentStateEnum;
+use App\Enums\UnitOfMeasurement;
 use App\Models\Adjustment;
 use App\Models\AdjustmentRequest;
 use App\Models\AdjustmentRequestItem;
 use App\Models\Cart;
 use App\Models\CartItem;
-use App\Models\Item;
+use App\Models\PurchaseOrderItem;
 use BenSampo\Enum\Exceptions\InvalidEnumMemberException;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Request;
@@ -17,6 +18,29 @@ use Illuminate\Support\Facades\DB;
 
 trait AdjustmentRequestItemable
 {
+    private function getAvailableTransactionItems(Adjustment $adjustment, AdjustmentRequest $adjustmentRequest, $adjustmentState)
+    {
+        $transaction = $adjustment->transaction;
+
+        switch (get_class($transaction)) {
+            case Cart::class:
+                $transactionItems = $transaction->cartItems()->pluck('id');
+                $usedTransactionItems = $adjustmentRequest->adjustmentRequestItems()
+                    ->where('adjustment_state', $adjustmentState)->pluck('item_id');
+                $availableTransactionItems = CartItem::whereIn('id', $transactionItems->diff($usedTransactionItems))->pluck('item_id');
+                break;
+
+            case PurchaseOrder::class:
+                $transactionItems = $transaction->purchaseOrderItems()->pluck('id');
+                $usedTransactionItems = $adjustmentRequest->adjustmentRequestItems()
+                    ->where('adjustment_state', $adjustmentState)->pluck('item_id');
+                $availableTransactionItems = PurchaseOrderItem::whereIn('id', $transactionItems->diff($usedTransactionItems))->pluck('item_id');
+                break;
+        }
+
+        return $availableTransactionItems;
+    }
+
     private function getLatestAdjustmentRequestItem(Adjustment $adjustment, $itemId)
     {
         $latestAdjustmentRequest = $adjustment->adjustmentRequests()
@@ -78,9 +102,11 @@ trait AdjustmentRequestItemable
 
         $transactionItem = $this->getAdjustmentTransactionPrice($adjustment, $itemId);
 
-        return $latestAdjustmentRequestItem
+        $itemPrice = $latestAdjustmentRequestItem
             ? object_get($latestAdjustmentRequestItem, 'price', 0)
             : $transactionItem;
+
+        return round($itemPrice, 3);
     }
 
     private function getAdjustmentRequestItemQuantity(Adjustment $adjustment, $itemId)
@@ -154,6 +180,37 @@ trait AdjustmentRequestItemable
             'amountDifference' => $amountDifference,
             'price' => $price,
         ];
+    }
+
+    private function getAdjustmentTransactionItemSizes(Adjustment $adjustment, $itemId)
+    {
+        $transactionItem = $this->getAdjustmentTransactionItem($adjustment, $itemId);
+
+        $sizes = collect();
+
+        if($transactionItem) {
+            foreach($transactionItem->sizes as $size) {
+                $sizes[$size->id] = [
+                    'id' => $size->id,
+                    'name' => $size->name,
+                    'unit_of_measurement' => $size->unit_of_measurement,
+                    'quantity' => $size->quantity,
+                    'total' => $size->pivot->total,
+                ];
+            }
+
+            if($transactionItem->quantity_by_piece) {
+                $sizes['piece'] = [
+                    'id' => 'piece',
+                    'name' => 'Piece',
+                    'unit_of_measurement' => UnitOfMeasurement::PIECE,
+                    'quantity' => 1,
+                    'total' => $transactionItem->quantity_by_piece,
+                ];
+            }
+        }
+
+        return $sizes;
     }
 
     public function generateAdjustmentRequestItem(Request $request, AdjustmentRequest $adjustmentRequest, Model $transactionItem)
