@@ -204,4 +204,9 @@ class CartItem extends Model
     {
         return $this->hasMany(ReceiptItem::class);
     }
+
+    public function adjustmentRequestItems()
+    {
+        return $this->morphMany(AdjustmentRequestItem::class, 'item');
+    }
 }
