@@ -726,7 +726,7 @@ Route::group(['middleware' => ['auth']], function () {
      * @return route
      */
     Route::name('expenses.')->group(function () {
-        Route::get('expenses', [ExpenseController::class, 'index'])->middleware('can:viewAny,' . Expense::class)->name('index');
+        Route::get('purchases/expenses', [ExpenseController::class, 'index'])->middleware('can:viewAny,' . Expense::class)->name('index');
         Route::get('expenses/create', [ExpenseController::class, 'create'])->middleware('can:create,' . Expense::class)->name('create');
         // Route::get('expenses/edit/{expense}', [ExpenseController::class, 'edit'])->middleware('can:update,expense')->name('edit');
         Route::get('expenses/{expense}', [ExpenseController::class, 'show'])->middleware('can:view,expense')->name('show');
