@@ -22,16 +22,20 @@ trait AdjustmentRequestItemable
         $latestAdjustmentRequest = $adjustment->adjustmentRequests()
             ->where('is_done', true)
             ->whereHas('adjustmentRequestItems', function($query) use($itemId) {
-                $query->where('item_id', $itemId)
-                    ->where('adjustment_state', 'Adjustment Price');
+                $query->whereHas('item', function($query) use($itemId) {
+                        $query->where('item_id', $itemId);
+                    })->where('adjustment_state', 'Adjustment Price');
             })->latest()->first();
 
-        return $latestAdjustmentRequest 
+        $latestAdjustmentRequestItem = $latestAdjustmentRequest 
             ? $latestAdjustmentRequest->adjustmentRequestItems()
-                ->where('item_id', $itemId)
-                ->where('adjustment_state', 'Adjustment Price')
+                ->whereHas('item', function($query) use($itemId) {
+                    $query->where('item_id', $itemId);
+                })->where('adjustment_state', 'Adjustment Price')
                 ->latest()->first()
             : null;
+
+        return $latestAdjustmentRequestItem;
     }
 
     private function getAdjustmentTransactionItem(Adjustment $adjustment, $itemId)
@@ -82,8 +86,9 @@ trait AdjustmentRequestItemable
     private function getAdjustmentRequestItemQuantity(Adjustment $adjustment, $itemId)
     {
         return $adjustment->adjustmentRequestItems()
-            ->where('adjustment_requests.document_type', DocumentType::CREDIT)
-            ->where('adjustment_request_items.item_id', $itemId)
+            ->whereHas('item', function($query) use($itemId) {
+                $query->where('item_id', $itemId);
+            })->where('adjustment_requests.document_type', DocumentType::CREDIT)
             ->where('adjustment_request_items.adjustment_state', AdjustmentStateEnum::BAD_ORDER)
             ->sum('quantity');
     }
