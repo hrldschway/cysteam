@@ -6,19 +6,21 @@ use App\Enums\AdjustmentStateEnum;
 use App\Enums\DocumentType;
 use App\Models\Adjustment;
 use App\Models\AdjustmentRequest;
-use App\Models\Cart;
-use App\Models\Item;
+use App\Traits\AdjustmentRequestItemable;
 use Livewire\Component;
 
 class Form extends Component
 {
+    use AdjustmentRequestItemable;
+
     public $adjustmentId;
     public $adjustmentRequestId;
     public $adjustmentStates = [];
     public $selectedItem = null;
     public $price;
+    public $transactionItemPrice;
     public $quantity;
-    public $cartItemQuantity;
+    public $transactionItemQuantity;
     public $selectedAdjustmentState;
     public $itemId;
     public $cartId;
@@ -36,97 +38,38 @@ class Form extends Component
         return $adjustmentStates;
     }
 
-    private function setItemPrice()
-    {
-        $adjustment = Adjustment::find($this->adjustmentId);
-
-        $latestAdjustmentRequest = $adjustment->adjustmentRequests()
-            ->where('is_done', true)
-            ->whereHas('adjustmentRequestItems', function($query) {
-                $query->where('item_id', $this->selectedItem)
-                    ->where('adjustment_state', 'Adjustment Price');
-            })->latest()->first();
-
-        $latestAdjustmentRequestItem = $latestAdjustmentRequest 
-            ? $latestAdjustmentRequest->adjustmentRequestItems()
-                ->where('item_id', $this->selectedItem)
-                ->where('adjustment_state', 'Adjustment Price')
-                ->latest()->first()
-            : null;
-        
-        $cart = $adjustment->transaction;
-        $cartItem = $cart->cartItems()->where('item_id', $this->selectedItem)->first();
-
-        $this->price = $latestAdjustmentRequestItem 
-            ? object_get($latestAdjustmentRequestItem, 'price', 0)
-            : object_get($cartItem, 'unit_price_with_discount', 0);
-    }
-
-    private function getAdjustmentRequestItemQuantity()
-    {
-        $adjustment = Adjustment::find($this->adjustmentId);
-
-        return $adjustment->adjustmentRequestItems()
-            ->where('adjustment_requests.document_type', DocumentType::CREDIT)
-            ->where('adjustment_request_items.item_id', $this->selectedItem)
-            ->where('adjustment_request_items.adjustment_state', AdjustmentStateEnum::BAD_ORDER)
-            ->sum('quantity');
-    }
-
     private function setItemQuantity()
     {
-        $itemQuantity = $this->getAdjustmentRequestItemQuantity();
         $adjustment = Adjustment::with('transaction')->find($this->adjustmentId);
         $adjustmentRequest = AdjustmentRequest::find($this->adjustmentRequestId);
-        $cart = $adjustment->transaction;
-        $cartItem = $cart->cartItems()->where('item_id', $this->selectedItem)->first();
-
-        switch ($adjustmentRequest->document_type) {
-            case DocumentType::CREDIT:
-                $this->quantity = null;
-                $adjustment->transaction_type == Cart::class 
-                    ? $this->cartItemQuantity = abs(object_get($cartItem, 'quantity', 0) - $itemQuantity)
-                    : null;
-
-                $this->selectedAdjustmentState == AdjustmentStateEnum::ADJUSTMENT_PRICE
-                    ? $this->quantity = abs(object_get($cartItem, 'quantity', 0) - $itemQuantity)
-                    : null;
-                break;
-
-            case DocumentType::DEBIT:
-                $adjustment->transaction_type == Cart::class 
-                    ? $cartItemQuantity = object_get($cartItem, 'quantity', 0)
-                    : $cartItemQuantity = 0;
-
-                $this->quantity = abs($cartItemQuantity - $itemQuantity);
-                $this->cartItemQuantity = $this->quantity;
-                break;
-        }
-    }
-
-    private function getAdjustmentTransaction(Adjustment $adjustment)
-    {
-        $transaction = $adjustment->transaction;
-        $transactionItem = $transaction->cartItems()->where('item_id', $this->selectedItem)->first();
-        $item = Item::find($this->selectedItem);
-
-        return $item;
+        $itemQuantity = $this->getItemQuantity($adjustment, $adjustmentRequest, $this->selectedItem, $this->selectedAdjustmentState);
+        $this->quantity = $itemQuantity['quantity'];
+        $this->transactionItemQuantity = $itemQuantity['transactionItemQuantity'];
     }
 
     public function rules()
     {
+        $adjustmentRequest = AdjustmentRequest::find($this->adjustmentRequestId);
+        
         return [
             'selectedItem' => ['required', 'exists:items,id'],
-            'price' => [
-                'required',
-                'numeric',
-                'between:0,999999.99'
+            'price' => ['required', 'numeric', 'min:0',
+                function ($attribute, $value, $fail) use($adjustmentRequest) {
+                    if($adjustmentRequest->document_type == DocumentType::CREDIT) {
+                        $value > $this->transactionItemPrice
+                            ? $fail('The ' . $attribute . ' must be less than or equal to ₱' . $this->transactionItemPrice)
+                            : null;
+                    } elseif($adjustmentRequest->document_type == DocumentType::DEBIT) {
+                        $value < $this->transactionItemPrice
+                            ? $fail('The ' . $attribute . ' must be greater than or equal to ₱' . $this->transactionItemPrice)
+                            : null;
+                    } else {
+                        $fail('Invalid adjustment request supplied.');
+                    }
+                },
             ],
-            'quantity' => [
-                'required',
-                'numeric',
-                'min:1',
-                'between:0,999999.99'
+            'quantity' => ['required', 'numeric', 'min:1',
+                'lte:' . $this->transactionItemQuantity,
             ],
             'description' => ['required'], 
             'selectedAdjustmentState' => ['required'],
@@ -141,30 +84,55 @@ class Form extends Component
 
     public function updatedSelectedAdjustmentState($value)
     {
-        $this->setItemPrice();
+        $this->reset(['selectedItem', 'price', 'transactionItemPrice', 'quantity', 'transactionItemQuantity']);
+        $value == AdjustmentStateEnum::BAD_ORDER && $this->price = $this->transactionItemPrice;
+        $value == AdjustmentStateEnum::ADJUSTMENT_PRICE && $this->isReturned = false;
+        $adjustment = Adjustment::find($this->adjustmentId);
+        $this->getItemPrice($adjustment, $this->selectedItem);
         $this->setItemQuantity();
+        $this->resetValidation();
     }
 
     public function updatedSelectedItem($value)
     {
-        $this->quantity = null;
-        $this->price = null;
+        $adjustment = Adjustment::find($this->adjustmentId);
+        $this->price = $this->getItemPrice($adjustment, $value);
+        $this->transactionItemPrice = $this->getItemPrice($adjustment, $value);
+        $this->setItemQuantity();
+        $this->resetValidation();
+    }
 
-        $item = Item::where('id', $value)->exists();
+    public function compileAdjustmentRequestItemAttributes()
+    {
+        return [
+            'adjustment_state' => $this->selectedAdjustmentState,
+            'description'      => $this->description,
+            'is_returned'      => $this->isReturned,
+            'item_id'          => $this->selectedItem,
+            'price'            => $this->price,
+            'quantity'         => $this->quantity,
+        ];
+    }
 
-        if($item) {
-            $adjustment = Adjustment::find($this->adjustmentId);
-            $this->cartId = $adjustment->transaction_id;
-            $this->setItemPrice();
-            $this->setItemQuantity();
-        }
+    public function save()
+    {
+        request()->merge($this->compileAdjustmentRequestItemAttributes());
+        $adjustment = Adjustment::find($this->adjustmentId);
+        $adjustmentRequest = AdjustmentRequest::find($this->adjustmentRequestId);
+        $transactionItem = $this->getAdjustmentTransactionItem($adjustment, $this->selectedItem);
+        $this->generateAdjustmentRequestItem(request(), $adjustmentRequest, $transactionItem);
+        session()->flash('status', 'The adjustment request item was created.');
+
+        return redirect()->route('adjustmentRequests.show', [$adjustment->id, $adjustmentRequest->id]);
     }
 
     public function mount($adjustmentId, $adjustmentRequestId)
     {
         $this->adjustmentId = $adjustmentId;
         $this->adjustmentRequestId = $adjustmentRequestId;
+        $adjustment = Adjustment::find($this->adjustmentId);
         $adjustmentRequest = AdjustmentRequest::find($this->adjustmentRequestId);
+        $this->cartId = $adjustment->transaction_id;
         $this->adjustmentStates = $this->getAdjustmentStates($adjustmentRequest);
         $this->selectedAdjustmentState = $this->adjustmentStates[0];
     }
