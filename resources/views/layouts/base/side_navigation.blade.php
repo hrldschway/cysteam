@@ -49,17 +49,6 @@
                 </li>
                 {{-- Bookings --}}
 
-                {{-- NEW POS --}}
-                @if(env("SMALL_POS"))
-                    <li class="menu-item menu-item-submenu @route('pos.*') menu-item-active @endroute" aria-haspopup="true"
-                        data-menu-toggle="hover">
-                        <a href="{{ route('small_pos.index') }}" class="menu-link">
-                            <span class="menu-text">SMALL POS</span>
-                        </a>
-                    </li>
-                @endif
-                {{-- New POS --}}
-
                 {{-- Inventory --}}
                 <li class="menu-item menu-item-submenu @route(['inventories.*', 'expiredInventories.*', 'agents.*', 'truckingItems.*', 'inventoryAdjustments.*', 'generalInventories.*', 'endingInventories.*',  'inventoryCountDiscrepancies.*']) menu-item-active menu-item-open @endroute"
                     aria-haspopup="true" data-menu-toggle="hover">
@@ -205,7 +194,7 @@
                 </li>
                 {{-- Items --}}
                 {{-- Purchases --}}
-                <li class="menu-item menu-item-submenu @route(['purchaseRequests.*', 'purchaseOrders.*', 'purchaseRequestItems.*', 'purchaseOrderItems.*', 'receiptEntries.*']) menu-item-active menu-item-open @endroute"
+                <li class="menu-item menu-item-submenu @route(['purchaseRequests.*', 'purchaseOrders.*', 'purchaseRequestItems.*', 'purchaseOrderItems.*', 'receiptEntries.*', 'expenses.*']) menu-item-active menu-item-open @endroute"
                     aria-haspopup="true" data-menu-toggle="hover">
                     <a href="javascript:;" class="menu-link menu-toggle">
                         <span class="menu-text">Purchases</span>
