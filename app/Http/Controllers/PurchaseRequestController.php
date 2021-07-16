@@ -160,7 +160,7 @@ class PurchaseRequestController extends Controller
                 }
             }
             
-            $purchaseOrder->purchase_order_no = env('COMPANY_ABBREVIATION') . '-' . str_pad($purchaseOrder->id, 6, '0', STR_PAD_LEFT);
+            $purchaseOrder->purchase_order_no = companyDetails('ABBREVIATION') . '-' . str_pad($purchaseOrder->id, 6, '0', STR_PAD_LEFT);
 
             $purchaseOrder->save();
 

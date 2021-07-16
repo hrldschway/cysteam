@@ -62,7 +62,6 @@ use App\Http\Controllers\ExpiredInventoryController;
 use App\Http\Controllers\ChartOfAccountController;
 use App\Http\Controllers\AgentController;
 use App\Http\Controllers\BarangayController;
-use App\Http\Controllers\SmallPosController;
 use App\Http\Controllers\TruckingItemController;
 use App\Http\Controllers\InventoryAdjustmentController;
 use App\Http\Controllers\ReceiptEntryController;
@@ -84,7 +83,6 @@ use App\Http\Controllers\CollectionTransactionController;
 use App\Http\Controllers\DisbursementController;
 use App\Http\Controllers\PayableController;
 use App\Http\Controllers\ReceiptController;
-use App\Http\Controllers\VendorController;
 use App\Models\AccountPayable;
 use App\Models\BatchDelivery;
 use App\Models\Booking;
@@ -889,14 +887,6 @@ Route::group(['middleware' => ['auth']], function () {
 
         Route::delete('truckings/{trucking}/agents/{agent}', [AgentController::class, 'destroy'])->name('destroy');
     });
-    
-    Route::name('small_pos.')->group(function () {
-        Route::get('small-pos', [SmallPosController::class, 'index'])->name('index');
-        Route::get('kitchen_monitor', [SmallPosController::class, 'kitchen_monitor'])->name('kitchen_monitor');
-        Route::get('small-pos/checkout', [SmallPosController::class, 'checkout'])->name('checkout');
-        Route::get('small-pos/checkout/receipt', [SmallPosController::class, 'receipt'])->name('receipt');
-        Route::get('small-pos/cart', [SmallPosController::class, 'cart'])->name('cart');
-    });
 
     Route::name('truckingItems.')->group(function () {
         Route::get('truckings/{trucking}/trucking-items/create', [TruckingItemController::class, 'create'])->name('create');
@@ -1050,19 +1040,6 @@ Route::group(['middleware' => ['auth']], function () {
         Route::put('deductions/{deduction}/customers/{customer}', [DeductionController::class, 'update'])->name('update');
 
         Route::delete('deductions/{deduction}/customers/{customer}', [DeductionController::class, 'destroy'])->name('destroy');
-    });
-
-    Route::name('vendors.')->group(function () {
-        Route::get('vendors', [VendorController::class, 'index'])->name('index');
-        Route::get('vendors/create', [VendorController::class, 'create'])->name('create');
-        Route::get('vendors/edit/{vendor}', [VendorController::class, 'edit'])->name('edit');
-        Route::get('vendors/{vendor}', [VendorController::class, 'show'])->name('show');
-
-        Route::post('vendors', [VendorController::class, 'store'])->name('store');
-
-        Route::put('vendors/{vendor}', [VendorController::class, 'update'])->name('update');
-
-        Route::delete('vendors/{vendor}', [VendorController::class, 'destroy'])->name('destroy');
     });
 
     /**

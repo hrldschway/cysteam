@@ -3,8 +3,6 @@
 namespace App\Providers;
 
 use App\Enums\CartPaymentType;
-use App\Enums\PurchaseRequestState;
-use App\Enums\PurchaseOrderState;
 use App\Enums\PurchaseOrderItemState;
 use App\Enums\StockAdjustmentTransaction;
 use App\Enums\UserRole;
@@ -31,9 +29,7 @@ use App\Observers\DebtObserver;
 use App\Models\Payment;
 use App\Models\Debt;
 use App\Models\Supplier;
-use App\Models\Vendor;
 use App\Observers\SupplierObserver;
-use App\Observers\VendorObserver;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -140,6 +136,5 @@ class AppServiceProvider extends ServiceProvider
         Payment::observe(PaymentObserver::class);
         Debt::observe(DebtObserver::class);
         Supplier::observe(SupplierObserver::class);
-        Vendor::observe(VendorObserver::class);
     }
 }

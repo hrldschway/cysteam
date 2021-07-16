@@ -142,4 +142,9 @@ class Supplier extends Model
     {
         return $this->morphMany(AccountPayable::class, 'partner');
     }
+
+    public function expenses()
+    {
+        return $this->hasMany(Expense::class);
+    }
 }

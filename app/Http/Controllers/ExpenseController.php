@@ -5,8 +5,8 @@ namespace App\Http\Controllers;
 use App\Enums\TypeOfExpense;
 use App\Http\Requests\ExpenseRequest;
 use App\Models\Expense;
+use App\Models\Supplier;
 use App\Models\User;
-use App\Models\Vendor;
 use App\Traits\PayableTransactionTrait;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
@@ -37,9 +37,9 @@ class ExpenseController extends Controller
         ->get();
 
         $expenseTypes = TypeOfExpense::getValues();
-        $vendors = Vendor::all();
+        $suppliers = Supplier::all();
 
-        return view('expense.create', compact('users', 'expenseTypes', 'vendors'));
+        return view('expense.create', compact('users', 'expenseTypes', 'suppliers'));
     }
 
     /**
@@ -54,9 +54,7 @@ class ExpenseController extends Controller
 
         $expense->save();
 
-        return request()->truckingId
-            ? redirect()->route('truckings.show', request()->truckingId)->withStatus('Expense was added!')
-            : redirect()->route('expenses.index')->withStatus('Expense was added!');
+        return redirect()->route('expenses.show', $expense->id)->withStatus('Expense was added!');
     }
 
     /**
@@ -94,9 +92,7 @@ class ExpenseController extends Controller
 
         $expenseTypes = TypeOfExpense::getValues();
 
-        $vendors = Vendor::all();
-
-        return view('expense.edit', compact('expense', 'users', 'expenseTypes', 'vendors'));
+        return view('expense.edit', compact('expense', 'users', 'expenseTypes'));
     }
 
     /**

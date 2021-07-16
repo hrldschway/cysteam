@@ -23,9 +23,7 @@
                 {{-- Partner --}}
                 <div class="form-group row">
                     <label for="name" class="col-md-4 col-form-label text-md-right">Partner:</label>
-                    @if ($payable->partner_type == 'App\Models\Vendor')
-                    <a href="{{ route('vendors.show', $payable->partner_id) }}" class="col-md-4 col-form-label">
-                    @elseif ($payable->partner_type == 'App\Models\Supplier')
+                    @if ($payable->partner_type == 'App\Models\Supplier')
                     <a href="{{ route('suppliers.show', $payable->partner_id) }}" class="col-md-4 col-form-label">
                     @endif
                        {{ $payable->partner->name }}

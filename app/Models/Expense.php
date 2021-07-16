@@ -20,11 +20,10 @@ class Expense extends Model
     protected $fillable = [
         'user_id',
         'type_of_expense',
-        'vendor_id',
+        'supplier_id',
         'reference',
         'particulars',
         'trucking_id',
-        'expense_id',
     ];
 
     /**
@@ -81,28 +80,14 @@ class Expense extends Model
     {
         switch($filter) {
             case "today":
-                $query->whereDate('date_expense', Carbon::now());
-                break;
-            case "yesterday":
-                $query->whereDate('date_expense', Carbon::yesterday());
-                break;
-            case "last7days":
-                $query->whereDate('date_expense', '>=', Carbon::now()->subDays(7));
-                break;
-            case "thismonth":
-                $query->whereMonth('date_expense', Carbon::now()->month)
-                      ->whereYear('date_expense', Carbon::now()->year);
-                break;
-            case "lastmonth":
-                $query->whereMonth('date_expense', Carbon::now()->subMonth(1)->month)
-                      ->whereYear('date_expense', Carbon::now()->subMonth(1)->year);
+                $query->whereDate('created_at', Carbon::now());
                 break;
             case "range":
-                $query->whereDate('date_expense', '>=' , request()->start)
-                      ->whereDate('date_expense', '<=' , request()->end);
+                $query->whereDate('created_at', '>=' , request()->start)
+                      ->whereDate('created_at', '<=' , request()->end);
                 break;
             default:
-                $query->whereDate('date_expense', Carbon::now());
+                $query->whereDate('created_at', Carbon::now());
                 break;
         }
     }
@@ -142,13 +127,8 @@ class Expense extends Model
         return $this->belongsTo(Trucking::class);
     }
 
-    public function vendor()
+    public function supplier()
     {
-        return $this->belongsTo(Vendor::class);
-    }
-
-    public function chartOfAccount()
-    {
-        return $this->belongsTo(ChartOfAccount::class);
+        return $this->belongsTo(Supplier::class);
     }
 }
