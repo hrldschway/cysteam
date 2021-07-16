@@ -4,7 +4,7 @@
 
 @section('breadcrumb-items')
     <li class="breadcrumb-item">
-        <a href="{{ route('customers.show', $adjustment->partner->id) }}" class="text-primary">Customer</a>
+        <a href="{{ route('customers.show', $adjustment->partner_id) }}" class="text-primary">Customer</a>
     </li> 
     <li class="breadcrumb-item">
         <a href="{{ route('adjustments.show', $adjustment->id) }}" class="text-primary">Adjustment Details</a>
@@ -26,18 +26,9 @@
             </div>
 
             <div class="card-body">
-                <form method="POST" action="{{ route('adjustmentRequestItems.store', [$adjustment->id, $adjustmentRequest->id]) }}">
-                    @csrf
-                    @include('adjustment_request_item._form')
-
-                    <div class="form-group row mb-0">
-                        <div class="col-md-6 offset-md-4 d-flex justify-content-end">
-                            <button type="submit" class="btn btn-primary">
-                                Add
-                            </button>
-                        </div>
-                    </div>
-                </form>
+                @livewire('adjustment-request-item.form', 
+                    ['adjustmentId' => $adjustment->id, 'adjustmentRequestId' => $adjustmentRequest->id], 
+                    key('adjustment-request-item-' . auth()->user()->id))
             </div>
         </div>
     </div>
