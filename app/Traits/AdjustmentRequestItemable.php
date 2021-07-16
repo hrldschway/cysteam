@@ -18,6 +18,12 @@ use Illuminate\Support\Facades\DB;
 
 trait AdjustmentRequestItemable
 {
+    private function checkTransactionItemAvailability(Adjustment $adjustment, AdjustmentRequest $adjustmentRequest, $adjustmentState, $selectedItem) {
+        $remainingTransactionItems = $this->getAvailableTransactionItems($adjustment, $adjustmentRequest, $adjustmentState);
+
+        return $remainingTransactionItems->contains($selectedItem);
+    }
+    
     private function getAvailableTransactionItems(Adjustment $adjustment, AdjustmentRequest $adjustmentRequest, $adjustmentState)
     {
         $transaction = $adjustment->transaction;
@@ -196,6 +202,7 @@ trait AdjustmentRequestItemable
                     'unit_of_measurement' => $size->unit_of_measurement,
                     'quantity' => $size->quantity,
                     'total' => $size->pivot->total,
+                    'total_quantity' => $size->total_quantity,
                 ];
             }
 
@@ -206,6 +213,7 @@ trait AdjustmentRequestItemable
                     'unit_of_measurement' => UnitOfMeasurement::PIECE,
                     'quantity' => 1,
                     'total' => $transactionItem->quantity_by_piece,
+                    'total_quantity' => $transactionItem->quantity_by_piece,
                 ];
             }
         }
