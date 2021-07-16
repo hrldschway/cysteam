@@ -1,4 +1,13 @@
-<div>
+<form method="POST" wire:submit.prevent="save">
+    @csrf
+    
+    <div class="form-group row">
+        <label class="col-md-4 col-form-label text-md-right">Document Type:</label>
+        <div class="col-md-6">
+            <span class="form-control border-0">{{ $adjustmentRequest->document_type }}</span>
+        </div>
+    </div>    
+
     <div class="form-group row">
         <label for="adjustment_state" class="col-md-4 col-form-label text-md-right">
             Adjustment State:
@@ -67,38 +76,74 @@
         <label for="quantity" class="col-md-4 col-form-label text-md-right">Quantity:</label>
     
         <div class="col-md-6">
-            <input wire:model="quantity" id="quantity" type="text" class="form-control text-right
-                @if($adjustmentRequest->document_type == 'Debit' || $selectedAdjustmentState == 'Adjustment Price') border-0 @endif 
-                @error('quantity') is-invalid @enderror" name="quantity" placeholder="Quantity" 
-                @if ($adjustmentRequest->document_type == 'Debit' || $selectedAdjustmentState == 'Adjustment Price') readonly @else required @endif>
+            @if($selectedItem)
+                <input wire:model="quantity" id="quantity" type="text" class="form-control text-right
+                    @if($adjustmentRequest->document_type == 'Debit' || $selectedAdjustmentState == 'Adjustment Price') border-0 @endif 
+                    @error('quantity') is-invalid @enderror" name="quantity" placeholder="Quantity" 
+                    @if ($adjustmentRequest->document_type == 'Debit' || $selectedAdjustmentState == 'Adjustment Price') readonly @else required @endif>
 
                 @if ($adjustmentRequest->document_type == 'Credit' && $selectedAdjustmentState != 'Adjustment Price')
-                    <i class="text-muted text-sm">Remaining Quantity: {{ round($cartItemQuantity, 2) }}</i>
+                    <small class="form-text text-right text-muted">Remaining Quantity: {{ $transactionItemQuantity }}</small>
                 @endif
-        
+            @else
+                <span class="form-control border-0 text-right text-muted">
+                    @if($selectedAdjustmentState == App\Enums\AdjustmentStateEnum::BAD_ORDER)
+                        Select an item to determine the remaining quantity.
+                    @else
+                        Select an item to determine the quantity.
+                    @endif
+                </span>
+            @endif
+
             @error('quantity')
                 <span class="invalid-feedback" role="alert">
                     <strong>{{ $message }}</strong>
                 </span>
-             @enderror
+            @enderror
         </div>
     </div>
-    
+
     <div class="form-group row">
         <label for="price" class="col-md-4 col-form-label text-md-right">Price:</label>
     
         <div class="col-md-6">
-            <input wire:model="price" id="price" type="text" class="form-control text-right
-                @if ($selectedAdjustmentState == 'Bad Order') border-0 @endif 
-                @error('price') is-invalid @enderror" name="price" placeholder="Price"
-                @if ($selectedAdjustmentState == 'Bad Order') readonly @else 
-                required @endif>
-    
+            @if($selectedItem)
+                @if($selectedAdjustmentState == App\Enums\AdjustmentStateEnum::BAD_ORDER)
+                    <span class="form-control text-right border-0">₱{{ $price ? $price : '0.00' }}</span>
+                @else
+                    <input wire:model="price" type="text" class="form-control text-right @error('price') is-invalid @enderror"
+                        placeholder="The adjustment price." required>
+                @endif
+            @else
+                <span class="form-control border-0 text-right text-muted">
+                @if($adjustmentRequest->document_type == App\Enums\DocumentType::CREDIT
+                    && $selectedAdjustmentState != App\Enums\AdjustmentStateEnum::BAD_ORDER)
+                    Select an item to determine the maximum adjustment price.
+                @elseif($adjustmentRequest->document_type == App\Enums\DocumentType::DEBIT
+                    && $selectedAdjustmentState != App\Enums\AdjustmentStateEnum::BAD_ORDER)
+                    Select an item to determine the minimum adjustment price.
+                @else
+                    Select an item to determine the price.
+                @endif
+                </span>
+            @endif
+            
+            <small id="price" class="form-text text-muted text-right">
+                @if($selectedItem && $selectedAdjustmentState)
+                    @if($adjustmentRequest->document_type == App\Enums\DocumentType::CREDIT
+                        && $selectedAdjustmentState != App\Enums\AdjustmentStateEnum::BAD_ORDER)
+                        The maximum adjustment price is ₱{{ $transactionItemPrice }}
+                    @elseif($adjustmentRequest->document_type == App\Enums\DocumentType::DEBIT
+                        && $selectedAdjustmentState != App\Enums\AdjustmentStateEnum::BAD_ORDER)
+                        The minimum adjustment price is ₱{{ $transactionItemPrice }}
+                    @endif
+                @endif
+            </small>
             @error('price')
                 <span class="invalid-feedback" role="alert">
                     <strong>{{ $message }}</strong>
                 </span>
-             @enderror
+            @enderror
         </div>
     </div>
 
@@ -118,7 +163,15 @@
             @enderror
         </div>
     </div>
-</div>
+
+    <div class="form-group row mb-0">
+        <div class="col-md-6 offset-md-4 d-flex justify-content-end">
+            <button type="submit" class="btn btn-primary">
+                Add
+            </button>
+        </div>
+    </div>
+</form>
 
 @push('scripts')
     <script>
@@ -129,6 +182,8 @@
 
         $('#adjustment_state').on('change', function (e) {
             @this.set('selectedAdjustmentState', e.target.value);
+            renderItems(e.target.value);
+            $('#selectedItem').val(null).trigger("change");
         });
 
         $('#selectedItem').on('change', function (e) {
@@ -142,7 +197,7 @@
             });
         }
 
-        function renderItems() {
+        function renderItems(adjustmentState = "{{ $selectedAdjustmentState }}") {
             $('#selectedItem').select2({
                 placeholder: 'Select an item.',
                 width: '100%',
@@ -152,7 +207,8 @@
                     data: function (params) {
                         var query = {
                             search: params.term,
-                            page: params.page || 1
+                            page: params.page || 1,
+                            adjustment_state: adjustmentState,
                         }
 
                         return query;
