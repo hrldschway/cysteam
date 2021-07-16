@@ -14,13 +14,14 @@ use App\Models\Adjustment;
 use App\Models\AdjustmentRequest;
 use App\Models\Inventory;
 use App\Models\PurchaseOrderItem;
+use App\Traits\AdjustmentRequestItemable;
 use App\Traits\GeneralInventorable;
 use App\Traits\WalletTrait;
 use Illuminate\Http\Request;
 
 class AdjustmentRequestController extends Controller
 {
-    use GeneralInventorable, WalletTrait;
+    use GeneralInventorable, WalletTrait, AdjustmentRequestItemable;
 
     /**
      * Show the form for creating a new resource.
@@ -111,23 +112,7 @@ class AdjustmentRequestController extends Controller
 
     public function getItems(Request $request, Adjustment $adjustment, AdjustmentRequest $adjustmentRequest)
     {
-        $transaction = $adjustment->transaction;
-
-        switch (get_class($transaction)) {
-            case Cart::class:
-                $transactionItems = $transaction->cartItems()->pluck('id');
-                $usedTransactionItems = $adjustmentRequest->adjustmentRequestItems()
-                    ->where('adjustment_state', $request->adjustment_state)->pluck('item_id');
-                $remainingTransactionItems = CartItem::whereIn('id', $transactionItems->diff($usedTransactionItems))->pluck('item_id');
-                break;
-
-            case PurchaseOrder::class:
-                $transactionItems = $transaction->purchaseOrderItems()->pluck('id');
-                $usedTransactionItems = $adjustmentRequest->adjustmentRequestItems()
-                    ->where('adjustment_state', $request->adjustment_state)->pluck('item_id');
-                $remainingTransactionItems = PurchaseOrderItem::whereIn('id', $transactionItems->diff($usedTransactionItems))->pluck('item_id');
-                break;
-        }
+        $remainingTransactionItems = $this->getAvailableTransactionItems($adjustment, $adjustmentRequest, $request->adjustment_request);
 
         $items = collect();
 
