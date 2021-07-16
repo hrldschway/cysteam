@@ -1061,8 +1061,8 @@ Route::group(['middleware' => ['auth']], function () {
      * @return route
      */
     Route::name('disbursements.')->group(function () {;
-        Route::get('payables/{payable}/payable-transactions/{payableTransaction}/disbursements/create', [DisbursementController::class, 'create'])->name('create');
-        Route::post('payables/{payable}/payable-transactions/{payableTransaction}/disbursements/', [DisbursementController::class, 'store'])->name('store');
+        Route::get('disbursements/create', [DisbursementController::class, 'create'])->name('create');
+        Route::post('disbursements/', [DisbursementController::class, 'store'])->name('store');
     });
 
     /**
