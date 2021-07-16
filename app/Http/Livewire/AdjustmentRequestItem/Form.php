@@ -26,6 +26,8 @@ class Form extends Component
     public $cartId;
     public $isReturned = false;
     public $description;
+    public $sizes = [];
+    public $selectedSizes = [];
 
     private function getAdjustmentStates(AdjustmentRequest $adjustmentRequest)
     {
@@ -98,8 +100,90 @@ class Form extends Component
         $adjustment = Adjustment::find($this->adjustmentId);
         $this->price = $this->getItemPrice($adjustment, $value);
         $this->transactionItemPrice = $this->getItemPrice($adjustment, $value);
+        $this->sizes = $this->getAdjustmentTransactionItemSizes($adjustment, $value);
+        $this->selectedSizes = $this->setDefaultSelectedSizes();
         $this->setItemQuantity();
         $this->resetValidation();
+    }
+
+    public function setDefaultSelectedSizes()
+    {
+        $selectedSizes = [];
+        foreach($this->sizes as $size) {
+            $selectedSizes[$size['id']] = [
+                'id' => $size['id'],
+                'name' => $size['name'],
+                'unit_of_measurement' => $size['unit_of_measurement'],
+                'quantity' => $size['quantity'],
+                'total' => 0,
+            ];
+        }
+        return $selectedSizes;
+    }
+
+    public function setSelectedSize($size, $total)
+    {
+        $selectedSize = [
+            'id' => $size['id'],
+            'name' => $size['name'],
+            'unit_of_measurement' => $size['unit_of_measurement'],
+            'quantity' => $size['quantity'],
+            'total' => $total,
+        ];
+
+        $this->selectedSizes[$size['id']] = $selectedSize;
+    }
+
+    public function calculateSelectedSizesQuantity()
+    {
+        $totalQuantity = 0;
+
+        foreach($this->selectedSizes as $selectedSize) {
+            $totalQuantity += $selectedSize['total'] * $selectedSize['quantity'];
+        }
+
+        return $totalQuantity;
+    }
+
+    public function decreaseSelectedSize($sizeId)
+    {
+        $selectedSize = $this->selectedSizes[$sizeId];
+        $selectedTotal = --$selectedSize['total'];
+        $total = $selectedTotal > 0 ? $selectedTotal : 0;
+        $this->setSelectedSize($selectedSize, $total);
+        $this->quantity = $this->calculateSelectedSizesQuantity();
+    }
+
+    public function manualSelectedSize($selectedTotal, $sizeId)
+    {
+        $selectedTotal = $selectedTotal == '-0' ? 0 : $selectedTotal; 
+        $selectedTotal = (float) $selectedTotal;
+        $size = $this->sizes[$sizeId];
+        $remainingQuantity = $size['total'];
+        $selectedSize = $this->selectedSizes[$sizeId];
+
+        $total = 0;
+        if($selectedTotal >= 0 && $selectedTotal < $remainingQuantity) {
+            $total = $selectedTotal;
+        } elseif($selectedTotal > 0 && $selectedTotal >= $remainingQuantity) {
+            $total = $remainingQuantity;
+        } elseif($selectedTotal == '-0') {
+            $total = 0;
+        }
+
+        $this->setSelectedSize($selectedSize, $total);
+        $this->quantity = $this->calculateSelectedSizesQuantity();
+    }
+
+    public function increaseSelectedSize($sizeId)
+    {
+        $size = $this->sizes[$sizeId];
+        $remainingQuantity = $size['total'];
+        $selectedSize = $this->selectedSizes[$sizeId];
+        $selectedTotal = ++$selectedSize['total'];
+        $total = $selectedTotal > $remainingQuantity ? $remainingQuantity : $selectedTotal;
+        $this->setSelectedSize($selectedSize, $total);
+        $this->quantity = $this->calculateSelectedSizesQuantity();
     }
 
     public function compileAdjustmentRequestItemAttributes()
@@ -141,7 +225,6 @@ class Form extends Component
     {
         $adjustment = Adjustment::findOrFail($this->adjustmentId);
         $adjustmentRequest = AdjustmentRequest::findOrFail($this->adjustmentRequestId);
-        $transactionItemSizes = $this->getAdjustmentTransactionItemSizes($adjustment, $this->selectedItem);
-        return view('livewire.adjustment-request-item.form', compact('adjustment', 'adjustmentRequest', 'transactionItemSizes'));
+        return view('livewire.adjustment-request-item.form', compact('adjustment', 'adjustmentRequest'));
     }
 }
