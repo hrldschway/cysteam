@@ -89,20 +89,22 @@
                             </tr>
                         </thead>
                         <tbody>
-                            @if($adjustmentRequest->document_type == App\Enums\DocumentType::CREDIT
-                                && $selectedAdjustmentState == App\Enums\AdjustmentStateEnum::BAD_ORDER)
-                                @foreach($sizes as $size)
-                                    <tr class="item-wrapper" style="border-bottom: 0">
-                                        <td style="width: 30%;" class="align-middle">
-                                            <div class="d-inline-flex flex-column">
-                                                <span>{{ $size['name'] }}</span>
-                                            </div>
-                                        </td>
-                                        <td style="width: 10%;" class="align-middle text-center">
-                                            <div class="d-inline-flex flex-column">
-                                                <span>{{ $size['unit_of_measurement'] }}</span>
-                                            </div>
-                                        </td>
+                            @foreach($sizes as $size)
+                                <tr class="item-wrapper" style="border-bottom: 0">
+                                    <td style="width: 30%;" class="align-middle">
+                                        <div class="d-inline-flex flex-column">
+                                            <span>{{ $size['name'] }}</span>
+                                        </div>
+                                    </td>
+
+                                    <td style="width: 10%;" class="align-middle text-center">
+                                        <div class="d-inline-flex flex-column">
+                                            <span>{{ $size['unit_of_measurement'] }}</span>
+                                        </div>
+                                    </td>
+
+                                    @if($adjustmentRequest->document_type == App\Enums\DocumentType::CREDIT
+                                        && $selectedAdjustmentState == App\Enums\AdjustmentStateEnum::BAD_ORDER)
                                         <td style="width: 60%;" class="text-right align-right">
                                             <div class="d-block">
                                                 <a wire:click='decreaseSelectedSize("{{ $size['id'] }}")' class="btn btn-xs btn-light-success btn-icon mr-2">
@@ -129,31 +131,17 @@
                                                     </div>
                                                 </a>
                                             </div>
-                                            <small class="text-muted">Remaining Quantity: {{ $size['total'] }}</small>
+                                            <small class="text-muted">Remaining Quantity: {{ $size['total_quantity'] }}</small>
                                         </td>
-                                    </tr>
-                                @endforeach
-                            @elseif ($adjustmentRequest->document_type == 'Credit' && $selectedAdjustmentState == App\Enums\AdjustmentStateEnum::ADJUSTMENT_PRICE)
-                                @foreach($sizes as $size)
-                                    <tr class="item-wrapper" style="border-bottom: 0">
-                                        <td style="width: 40%;" class="align-middle">
-                                            <div class="d-inline-flex flex-column">
-                                                <span>{{ $size['name'] }}</span>
-                                            </div>
-                                        </td>
-                                        <td style="width: 20%;" class="align-middle text-center">
-                                            <div class="d-inline-flex flex-column">
-                                                <span>{{ $size['unit_of_measurement'] }}</span>
-                                            </div>
-                                        </td>
+                                    @elseif ($adjustmentRequest->document_type == 'Credit' && $selectedAdjustmentState == App\Enums\AdjustmentStateEnum::ADJUSTMENT_PRICE)
                                         <td style="width: 40%;" class="text-center align-right">
                                             <div class="d-block">
-                                                <span class="text-muted">{{ $size['total'] }}</span>
+                                                <span class="text-muted">{{ $size['total_quantity'] }}</span>
                                             </div>
                                         </td>
-                                    </tr>
-                                @endforeach
-                            @endif
+                                    @endif
+                                </tr>
+                            @endforeach
                         </tbody>
                     </table>
                 </div>
@@ -253,9 +241,16 @@
         });
 
         $('#adjustment_state').on('change', function (e) {
-            @this.set('selectedAdjustmentState', e.target.value);
-            renderItems(e.target.value);
-            $('#selectedItem').val(null).trigger("change");
+            let selectedItem = $('#selectedItem').val();
+            let selectedAdjustmentState = e.target.value;
+            @this.set('selectedAdjustmentState', selectedAdjustmentState);
+            renderItems(selectedAdjustmentState);
+            $.ajax({
+                url: "{{ route('adjustmentRequests.transactionItemIsAvailable', [$adjustment->id, $adjustmentRequest->id]) }}" + '?selected_item=' + selectedItem + '&adjustment_state=' + selectedAdjustmentState,
+                success: function(result) {
+                    !result ? $('#selectedItem').val(null).trigger("change") : null;
+                }
+            });
         });
 
         $('#selectedItem').on('change', function (e) {
