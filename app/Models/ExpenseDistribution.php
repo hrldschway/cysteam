@@ -36,4 +36,9 @@ class ExpenseDistribution extends Model
     {
         return $this->belongsTo(ChartOfAccount::class);
     }
+
+    public function payableTransaction()
+    {
+        return $this->morphOne(PayableTransaction::class, 'source');
+    }
 }
