@@ -1,0 +1,185 @@
+<?php
+
+namespace App\Traits;
+
+use App\Enums\DocumentType;
+use App\Enums\AdjustmentStateEnum;
+use App\Models\Adjustment;
+use App\Models\AdjustmentRequest;
+use App\Models\AdjustmentRequestItem;
+use App\Models\Cart;
+use App\Models\CartItem;
+use App\Models\Item;
+use BenSampo\Enum\Exceptions\InvalidEnumMemberException;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+
+trait AdjustmentRequestItemable
+{
+    private function getLatestAdjustmentRequestItem(Adjustment $adjustment, $itemId)
+    {
+        $latestAdjustmentRequest = $adjustment->adjustmentRequests()
+            ->where('is_done', true)
+            ->whereHas('adjustmentRequestItems', function($query) use($itemId) {
+                $query->where('item_id', $itemId)
+                    ->where('adjustment_state', 'Adjustment Price');
+            })->latest()->first();
+
+        return $latestAdjustmentRequest 
+            ? $latestAdjustmentRequest->adjustmentRequestItems()
+                ->where('item_id', $itemId)
+                ->where('adjustment_state', 'Adjustment Price')
+                ->latest()->first()
+            : null;
+    }
+
+    private function getAdjustmentTransactionItem(Adjustment $adjustment, $itemId)
+    {
+        switch ($adjustment->transaction_type) {
+            case Cart::class:
+                $cart = $adjustment->transaction;
+                return $cart->cartItems()->where('item_id', $itemId)->first();
+                break;
+
+            case PurchaseOrder::class:
+                // Get the purchase order.
+                // Get the purchase order item with the specified Item.
+                // Return the purchase order item final price.
+                return 0;
+                break;
+        }
+    }
+
+    private function getAdjustmentTransactionPrice(Adjustment $adjustment, $itemId)
+    {
+        $transactionItem = $this->getAdjustmentTransactionItem($adjustment, $itemId);
+
+        switch ($adjustment->transaction_type) {
+            case Cart::class:
+                $price = object_get($transactionItem, 'unit_price_with_discount', 0);
+                break;
+
+            case PurchaseOrder::class:
+                $price = object_get($transactionItem, 'price', 0);
+                break;
+        }
+
+        return $price;
+    }
+
+    private function getItemPrice(Adjustment $adjustment, $itemId)
+    {
+        $latestAdjustmentRequestItem = $this->getLatestAdjustmentRequestItem($adjustment, $itemId);
+
+        $transactionItem = $this->getAdjustmentTransactionPrice($adjustment, $itemId);
+
+        return $latestAdjustmentRequestItem
+            ? object_get($latestAdjustmentRequestItem, 'price', 0)
+            : $transactionItem;
+    }
+
+    private function getAdjustmentRequestItemQuantity(Adjustment $adjustment, $itemId)
+    {
+        return $adjustment->adjustmentRequestItems()
+            ->where('adjustment_requests.document_type', DocumentType::CREDIT)
+            ->where('adjustment_request_items.item_id', $itemId)
+            ->where('adjustment_request_items.adjustment_state', AdjustmentStateEnum::BAD_ORDER)
+            ->sum('quantity');
+    }
+
+    private function getItemQuantity(Adjustment $adjustment, AdjustmentRequest $adjustmentRequest, $itemId, $adjustmentState)
+    {
+        if (!AdjustmentStateEnum::hasValue($adjustmentState)) {
+            throw new InvalidEnumMemberException($adjustmentState, new AdjustmentStateEnum($adjustmentState));
+        }
+
+        $adjustmentRequestItemQuantity = $this->getAdjustmentRequestItemQuantity($adjustment, $itemId);
+        $transactionItem = $this->getAdjustmentTransactionItem($adjustment, $itemId);
+
+        $quantity = 0;
+        $transactionItemQuantity = 0;
+
+        switch ($adjustmentRequest->document_type) {
+            case DocumentType::CREDIT:
+                $adjustment->transaction_type == Cart::class 
+                    ? $transactionItemQuantity = abs(object_get($transactionItem, 'quantity', 0) - $adjustmentRequestItemQuantity)
+                    : null;
+
+                $adjustmentState == AdjustmentStateEnum::ADJUSTMENT_PRICE
+                    ? $quantity = abs(object_get($transactionItem, 'quantity', 0) - $adjustmentRequestItemQuantity)
+                    : null;
+                break;
+
+            case DocumentType::DEBIT:
+                $adjustment->transaction_type == Cart::class 
+                    ? $transactionItemQuantity = object_get($transactionItem, 'quantity', 0)
+                    : null;
+
+                $quantity = abs($transactionItemQuantity - $adjustmentRequestItemQuantity);
+                $transactionItemQuantity = $quantity;
+                break;
+        }
+
+        return ['quantity' => $quantity, 'transactionItemQuantity' => $transactionItemQuantity];
+    }
+
+    private function getAmount(Request $request, Adjustment $adjustment) {
+        $amount = 0;
+        $amountDifference = 0;
+        $price = 0;
+        $itemPrice = $this->getItemPrice($adjustment, $request->item_id);
+
+        switch ($request->adjustment_state) {
+            case AdjustmentStateEnum::ADJUSTMENT_PRICE:
+                $price = $request->price;
+                $amount = $request->price * $request->quantity;
+                $amountDifference = abs(($request->quantity * $itemPrice) - $amount);
+                break;
+
+            case AdjustmentStateEnum::BAD_ORDER:
+                $price = $itemPrice;
+                $amount = $itemPrice * $request->quantity;
+                $amountDifference = $amount;
+                break;
+        }
+
+        return [
+            'amount' => $amount,
+            'amountDifference' => $amountDifference,
+            'price' => $price,
+        ];
+    }
+
+    public function generateAdjustmentRequestItem(Request $request, AdjustmentRequest $adjustmentRequest, Model $transactionItem)
+    {
+        try {
+            DB::beginTransaction();
+            $adjustment = $adjustmentRequest->adjustment;
+            $adjustmentAmount = $this->getAmount($request, $adjustment);
+            $adjustmentRequestItem = new AdjustmentRequestItem($request->all());
+            $adjustmentRequestItem->adjustment_request_id = $adjustmentRequest->id;
+            $adjustmentRequestItem->item_id               = $transactionItem->id;
+            $adjustmentRequestItem->item_type             = get_class($transactionItem);
+            $adjustmentRequestItem->price                 = $adjustmentAmount['price'];
+            $adjustmentRequestItem->amount                = $adjustmentAmount['amount'];
+            $adjustmentRequestItem->amount_difference     = $adjustmentAmount['amountDifference'];
+            $adjustmentRequestItem->save();
+
+            $adjustmentRequest->amount = $adjustmentRequest->adjustmentRequestItems->sum('amount_difference');
+            $adjustmentRequest->update();
+
+            // Check if Adjustment State is Bad Order and if isReturned is true.
+            
+
+            // Add to Wallet the amount difference.
+
+
+            // Add to Receivable.
+
+            DB::commit();
+        } catch(\Throwable $th) {
+            DB::rollBack();
+        }
+    }
+}
