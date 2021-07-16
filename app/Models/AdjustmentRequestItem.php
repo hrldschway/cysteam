@@ -25,12 +25,7 @@ class AdjustmentRequestItem extends Model
     {
         return $this->belongsTo(AdjustmentRequest::class);
     }
-
-    public function item()
-    {
-        return $this->belongsTo(Item::class);
-    }
-
+    
     public function scopeSearchAdjustmentRequestItems($query, $searchQuery = '')
     {
         return $query->where('quantity', 'LIKE', '%' . $searchQuery . '%')
@@ -44,5 +39,10 @@ class AdjustmentRequestItem extends Model
     public function generalInventory()
     {
         return $this->morphOne(GeneralInventory::class, 'source');
+    }
+
+    public function item()
+    {
+        return $this->morphTo('item');
     }
 }
