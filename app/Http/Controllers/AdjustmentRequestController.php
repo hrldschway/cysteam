@@ -13,6 +13,7 @@ use App\Models\Item;
 use App\Models\Adjustment;
 use App\Models\AdjustmentRequest;
 use App\Models\Inventory;
+use App\Models\PurchaseOrderItem;
 use App\Traits\GeneralInventorable;
 use App\Traits\WalletTrait;
 use Illuminate\Http\Request;
@@ -56,7 +57,7 @@ class AdjustmentRequestController extends Controller
     public function show(Request $request, Adjustment $adjustment, AdjustmentRequest $adjustmentRequest)
     {
         $adjustmentRequestItems = $adjustmentRequest->adjustmentRequestItems()
-                                    ->orderByDesc('created_at')->paginate();
+            ->with('item.item')->latest()->paginate();
 
         $adjustmentRequestItems->appends(['search' => $request->get('search')]);
 
@@ -108,29 +109,41 @@ class AdjustmentRequestController extends Controller
         return redirect()->route('adjustments.show', $adjustment->id)->withStatus('Adjustment request completed.');
     }
 
-    public function getItems(Request $request, Adjustment $adjustment)
+    public function getItems(Request $request, Adjustment $adjustment, AdjustmentRequest $adjustmentRequest)
     {
+        $transaction = $adjustment->transaction;
+
+        switch (get_class($transaction)) {
+            case Cart::class:
+                $transactionItems = $transaction->cartItems()->pluck('id');
+                $usedTransactionItems = $adjustmentRequest->adjustmentRequestItems()
+                    ->where('adjustment_state', $request->adjustment_state)->pluck('item_id');
+                $remainingTransactionItems = CartItem::whereIn('id', $transactionItems->diff($usedTransactionItems))->pluck('item_id');
+                break;
+
+            case PurchaseOrder::class:
+                $transactionItems = $transaction->purchaseOrderItems()->pluck('id');
+                $usedTransactionItems = $adjustmentRequest->adjustmentRequestItems()
+                    ->where('adjustment_state', $request->adjustment_state)->pluck('item_id');
+                $remainingTransactionItems = PurchaseOrderItem::whereIn('id', $transactionItems->diff($usedTransactionItems))->pluck('item_id');
+                break;
+        }
+
         $items = collect();
 
-        if($adjustment->transaction_type == Cart::class) {
-            $cart = Cart::find($adjustment->transaction_id);
-            
-            $cartItems = $cart->cartItems()->pluck('item_id');
-
-            $items = Item::select('items.id as id')
-                ->selectRaw("CONCAT(
-                    IFNULL(items.name, ''), 
-                    IF(brands.name IS NULL, '', 
-                    CONCAT(' (', brands.name , ')')))
-                    as text")
-                ->join('brands', 'brands.id', '=', 'items.brand_id')
-                ->whereIn('items.id', $cartItems)
-                ->where(function($query) use($request) {
-                    $query->where('items.name', 'LIKE', '%' . $request->search . '%')
-                        ->orWhere('brands.name', 'LIKE', '%' . $request->search . '%');
-                })->orderBy('items.name')
-                ->simplePaginate(5);
-        }
+        $items = Item::select('items.id as id')
+            ->selectRaw("CONCAT(
+                IFNULL(items.name, ''), 
+                IF(brands.name IS NULL, '', 
+                CONCAT(' (', brands.name , ')')))
+                as text")
+            ->join('brands', 'brands.id', '=', 'items.brand_id')
+            ->whereIn('items.id', $remainingTransactionItems)
+            ->where(function($query) use($request) {
+                $query->where('items.name', 'LIKE', '%' . $request->search . '%')
+                    ->orWhere('brands.name', 'LIKE', '%' . $request->search . '%');
+            })->orderBy('items.name')
+            ->simplePaginate(5);
 
         return response()->json([
             'results' => ItemResource::collection($items), 
