@@ -6,13 +6,18 @@
     <li class="breadcrumb-item">
         <a href="{{ route('expenses.index') }}" class="text-primary">Expenses</a>
     </li>
+    @if ($expense->trucking)
+        <li class="breadcrumb-item">
+            <a href="{{ route('truckings.show', $expense->trucking) }}" class="text-primary">Trucking Details</a>
+        </li>
+    @endif
     <li class="breadcrumb-item">
         <a class="text-muted">Expense Details</a>
     </li>
 @endsection
 
 @section('content')<!--begin::Card-->
-<div class="card card-custom mb-10">
+<div class="card card-custom mb-10 row">
     <div class="card-header flex-wrap">
         <div class="card-title">
             <h3 class="card-label">
@@ -96,14 +101,14 @@
                                 </td>
                             </tr>
 
-                            {{-- <tr>
+                            <tr>
                                 <td style="width: 25%;">
                                     <span class="text-muted">Amount</span>
                                 </td>
                                 <td>
-                                    {{ $expense->amount }} 
+                                    @money($expense->amount ?? 0, 'PHP')
                                 </td>
-                            </tr> --}}
+                            </tr>
 
                             @if ($expense->trucking_id)
                                 <tr>
@@ -135,4 +140,7 @@
     </div>
 </div>
 <!--end::Card-->
+
+@livewire('expenses.expense-distribution', ['expenseId' => $expense->id])
+
 @endsection

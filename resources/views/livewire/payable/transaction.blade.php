@@ -124,6 +124,8 @@
                             <thead>
                                 <tr>
                                     <th>Transaction</th>
+                                    <th>Particulars</th>
+                                    <th>COA</th>
                                     <th>Amount</th>
                                     <th>Balance</th>
                                     <th>Due Date At</th>
@@ -142,11 +144,29 @@
                                             @case("App\Models\AccountPayable")
                                                 <span> Account Payable </span>
                                                 @break
-                                            @case("App\Models\Expense")
-                                                <span> Expense </span>
+                                            @case("App\Models\ExpenseDistribution")
+                                                <a href="{{ route('expenses.show', $payableTransaction->source->expense->id) }}">
+                                                    <span> Expense </span>
+                                                </a>
                                                 @break
                                             @default
                                         @endswitch
+                                    </td>
+                                    <td>
+                                        @if ($payableTransaction->source->expense)
+                                            {{ $payableTransaction->source->particulars }} ({{ $payableTransaction->source->expense->particulars }})
+                                        @else
+                                            N/A
+                                        @endif
+                                    </td>
+                                    <td>
+                                        @if ($payableTransaction->source->chartOfAccount)
+                                            <a href="{{ route('chartOfAccounts.show', $payableTransaction->source->chartOfAccount->id) }}">
+                                                {{ $payableTransaction->source->chartOfAccount->name }}
+                                            </a>
+                                        @else
+                                            N/A
+                                        @endif
                                     </td>
                                     <td>
                                         @money($payableTransaction->amount ?? 0, 'PHP')
