@@ -6,6 +6,7 @@ use App\Http\Requests\ExpenseDistributionRequest;
 use App\Models\ChartOfAccount;
 use App\Models\Expense;
 use App\Models\ExpenseDistribution;
+use App\Models\Payable;
 use App\Traits\PayableTransactionTrait;
 use Illuminate\Http\Request;
 
@@ -36,9 +37,19 @@ class ExpenseDistributionController extends Controller
         $expenseDistribution = new ExpenseDistribution($request->validated());
         $expenseDistribution->save();
 
-        $this->createPayableTransaction($expense, $expense->supplier->payable->id, $expenseDistribution->amount);
+        if (!$expense->supplier->payable) {
+            $payable = new Payable();
+            $payable->partner_type = get_class($expense->supplier);
+            $payable->partner_id = $expense->supplier->id;
+            $payable->balance = 0;
+            $payable->last_payment = 0;
+            $payable->last_payment_at = null;
+            $payable->save();
+        }
 
-        return redirect()->route('expenses.show', $expense)->withStatus('Expense distribution was created!');
+        $this->createPayableTransaction($expenseDistribution, $expenseDistribution->expense->supplier->payable->id, $expenseDistribution->amount);
+
+        return redirect()->route('expenses.show', $expense->id)->withStatus('Expense distribution was created!');
     }
 
     /**
