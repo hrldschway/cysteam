@@ -141,6 +141,7 @@ class Form extends Component
     {
         $adjustment = Adjustment::findOrFail($this->adjustmentId);
         $adjustmentRequest = AdjustmentRequest::findOrFail($this->adjustmentRequestId);
-        return view('livewire.adjustment-request-item.form', compact('adjustment', 'adjustmentRequest'));
+        $transactionItemSizes = $this->getAdjustmentTransactionItemSizes($adjustment, $this->selectedItem);
+        return view('livewire.adjustment-request-item.form', compact('adjustment', 'adjustmentRequest', 'transactionItemSizes'));
     }
 }
