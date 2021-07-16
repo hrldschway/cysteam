@@ -77,20 +77,20 @@
     
         <div class="col-md-6">
             @if($selectedItem)
-                @if($adjustmentRequest->document_type == App\Enums\DocumentType::CREDIT
-                    && $selectedAdjustmentState == App\Enums\AdjustmentStateEnum::BAD_ORDER)
-                    <div class="table-responsive">
-                        <table class="table">
-                            <thead>
-                                <tr>
-                                    <th row="3%">Name</th>
-                                    <th row="1%" class="text-center">UOM</th>
-                                    <th row="60%" class="text-right">
-                                        <span class="mr-8">Quantity</span>
-                                    </th>
-                                </tr>
-                            </thead>
-                            <tbody>
+                <div class="table-responsive">
+                    <table class="table">
+                        <thead>
+                            <tr>
+                                <th row="3%">Name</th>
+                                <th row="1%" class="text-center">UOM</th>
+                                <th row="60%" class="text-right">
+                                    <span class="mr-8">Quantity</span>
+                                </th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @if($adjustmentRequest->document_type == App\Enums\DocumentType::CREDIT
+                                && $selectedAdjustmentState == App\Enums\AdjustmentStateEnum::BAD_ORDER)
                                 @foreach($sizes as $size)
                                     <tr class="item-wrapper" style="border-bottom: 0">
                                         <td style="width: 30%;" class="align-middle">
@@ -133,12 +133,30 @@
                                         </td>
                                     </tr>
                                 @endforeach
-                            </tbody>
-                        </table>
-                    </div>
-                @elseif ($adjustmentRequest->document_type == 'Credit' && $selectedAdjustmentState != 'Adjustment Price')
-                    <small class="form-text text-right text-muted">Remaining Quantity: {{ $transactionItemQuantity }}</small>
-                @endif
+                            @elseif ($adjustmentRequest->document_type == 'Credit' && $selectedAdjustmentState == App\Enums\AdjustmentStateEnum::ADJUSTMENT_PRICE)
+                                @foreach($sizes as $size)
+                                    <tr class="item-wrapper" style="border-bottom: 0">
+                                        <td style="width: 40%;" class="align-middle">
+                                            <div class="d-inline-flex flex-column">
+                                                <span>{{ $size['name'] }}</span>
+                                            </div>
+                                        </td>
+                                        <td style="width: 20%;" class="align-middle text-center">
+                                            <div class="d-inline-flex flex-column">
+                                                <span>{{ $size['unit_of_measurement'] }}</span>
+                                            </div>
+                                        </td>
+                                        <td style="width: 40%;" class="text-center align-right">
+                                            <div class="d-block">
+                                                <span class="text-muted">{{ $size['total'] }}</span>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                @endforeach
+                            @endif
+                        </tbody>
+                    </table>
+                </div>
             @else
                 <span class="form-control border-0 text-right text-muted">
                     @if($selectedAdjustmentState == App\Enums\AdjustmentStateEnum::BAD_ORDER)
