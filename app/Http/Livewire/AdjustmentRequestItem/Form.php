@@ -86,10 +86,16 @@ class Form extends Component
 
     public function updatedSelectedAdjustmentState($value)
     {
-        $this->reset(['selectedItem', 'price', 'transactionItemPrice', 'quantity', 'transactionItemQuantity']);
         $value == AdjustmentStateEnum::BAD_ORDER && $this->price = $this->transactionItemPrice;
         $value == AdjustmentStateEnum::ADJUSTMENT_PRICE && $this->isReturned = false;
         $adjustment = Adjustment::find($this->adjustmentId);
+        $adjustmentRequest = AdjustmentRequest::find($this->adjustmentRequestId);
+
+        $isAvailable = $this->checkTransactionItemAvailability($adjustment, $adjustmentRequest, $value, $this->selectedItem);
+        !$isAvailable 
+            ? $this->reset(['selectedItem', 'price', 'transactionItemPrice', 'quantity', 'transactionItemQuantity'])
+            : null;
+
         $this->getItemPrice($adjustment, $this->selectedItem);
         $this->setItemQuantity();
         $this->resetValidation();
@@ -116,6 +122,7 @@ class Form extends Component
                 'unit_of_measurement' => $size['unit_of_measurement'],
                 'quantity' => $size['quantity'],
                 'total' => 0,
+                'total_quantity' => 0,
             ];
         }
         return $selectedSizes;
@@ -129,6 +136,7 @@ class Form extends Component
             'unit_of_measurement' => $size['unit_of_measurement'],
             'quantity' => $size['quantity'],
             'total' => $total,
+            'total_quantity' => $total,
         ];
 
         $this->selectedSizes[$size['id']] = $selectedSize;
@@ -139,7 +147,7 @@ class Form extends Component
         $totalQuantity = 0;
 
         foreach($this->selectedSizes as $selectedSize) {
-            $totalQuantity += $selectedSize['total'] * $selectedSize['quantity'];
+            $totalQuantity += $selectedSize['total_quantity'];
         }
 
         return $totalQuantity;
@@ -148,7 +156,7 @@ class Form extends Component
     public function decreaseSelectedSize($sizeId)
     {
         $selectedSize = $this->selectedSizes[$sizeId];
-        $selectedTotal = --$selectedSize['total'];
+        $selectedTotal = --$selectedSize['total_quantity'];
         $total = $selectedTotal > 0 ? $selectedTotal : 0;
         $this->setSelectedSize($selectedSize, $total);
         $this->quantity = $this->calculateSelectedSizesQuantity();
@@ -159,7 +167,7 @@ class Form extends Component
         $selectedTotal = $selectedTotal == '-0' ? 0 : $selectedTotal; 
         $selectedTotal = (float) $selectedTotal;
         $size = $this->sizes[$sizeId];
-        $remainingQuantity = $size['total'];
+        $remainingQuantity = $size['total_quantity'];
         $selectedSize = $this->selectedSizes[$sizeId];
 
         $total = 0;
@@ -178,7 +186,7 @@ class Form extends Component
     public function increaseSelectedSize($sizeId)
     {
         $size = $this->sizes[$sizeId];
-        $remainingQuantity = $size['total'];
+        $remainingQuantity = $size['total_quantity'];
         $selectedSize = $this->selectedSizes[$sizeId];
         $selectedTotal = ++$selectedSize['total'];
         $total = $selectedTotal > $remainingQuantity ? $remainingQuantity : $selectedTotal;
