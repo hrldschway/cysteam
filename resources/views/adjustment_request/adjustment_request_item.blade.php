@@ -21,7 +21,7 @@
                         <table class="table table-responsive-md table-separate table-head-custom table-checkable dataTable no-footer dtr-inline">
                             <thead>
                                 <tr>
-                                    <th>Item</th>
+                                    <th>Transaction Item</th>
                                     <th>Quantity</th>
                                     <th>Updated Price</th>
                                     <th>Amount</th>
@@ -36,11 +36,15 @@
                                         <td>
                                             <div class="d-flex align-items-center">
                                                 <div class="symbol symbol-50 symbol-light-success">
-                                                    <div class="symbol-label font-size-h5">{{ strToUpper(substr($adjustmentRequestItem->item->name, 0, 3)) }}</div>
+                                                    <div class="symbol-label font-size-h5">
+                                                        {{ strToUpper(substr($adjustmentRequestItem->item->item->name, 0, 3)) }}
+                                                    </div>
                                                 </div>
                                                 <div class="ml-3">
                                                     <span class="text-dark-75 line-height-sm d-block pb-2">
-                                                        {{ $adjustmentRequestItem->item->name }}
+                                                        <a href="{{ route('items.show', $adjustmentRequestItem->item->item->id) }}">
+                                                            {{ $adjustmentRequestItem->item->item->name }}
+                                                        </a>
                                                     </span>
                                                 </div>
                                             </div>
