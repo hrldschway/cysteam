@@ -1,6 +1,6 @@
 <form method="POST" wire:submit.prevent="save">
     @csrf
-    
+
     <div class="form-group row">
         <label class="col-md-4 col-form-label text-md-right">Document Type:</label>
         <div class="col-md-6">
@@ -77,12 +77,66 @@
     
         <div class="col-md-6">
             @if($selectedItem)
-                <input wire:model="quantity" id="quantity" type="text" class="form-control text-right
-                    @if($adjustmentRequest->document_type == 'Debit' || $selectedAdjustmentState == 'Adjustment Price') border-0 @endif 
-                    @error('quantity') is-invalid @enderror" name="quantity" placeholder="Quantity" 
-                    @if ($adjustmentRequest->document_type == 'Debit' || $selectedAdjustmentState == 'Adjustment Price') readonly @else required @endif>
-
-                @if ($adjustmentRequest->document_type == 'Credit' && $selectedAdjustmentState != 'Adjustment Price')
+                @if($adjustmentRequest->document_type == App\Enums\DocumentType::CREDIT
+                    && $selectedAdjustmentState == App\Enums\AdjustmentStateEnum::BAD_ORDER)
+                    <div class="table-responsive">
+                        <table class="table">
+                            <thead>
+                                <tr>
+                                    <th row="3%">Name</th>
+                                    <th row="1%" class="text-center">UOM</th>
+                                    <th row="60%" class="text-right">
+                                        <span class="mr-8">Quantity</span>
+                                    </th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach($sizes as $size)
+                                    <tr class="item-wrapper" style="border-bottom: 0">
+                                        <td style="width: 30%;" class="align-middle">
+                                            <div class="d-inline-flex flex-column">
+                                                <span>{{ $size['name'] }}</span>
+                                            </div>
+                                        </td>
+                                        <td style="width: 10%;" class="align-middle text-center">
+                                            <div class="d-inline-flex flex-column">
+                                                <span>{{ $size['unit_of_measurement'] }}</span>
+                                            </div>
+                                        </td>
+                                        <td style="width: 60%;" class="text-right align-right">
+                                            <div class="d-block">
+                                                <a wire:click='decreaseSelectedSize("{{ $size['id'] }}")' class="btn btn-xs btn-light-success btn-icon mr-2">
+                                                    <div wire:loading wire:target='decreaseSelectedSize("{{ $size['id'] }}")'>
+                                                        <i class="spinner-border spinner-border-sm"></i>
+                                                    </div>
+                                                    <div wire:loading.remove wire:target='decreaseSelectedSize("{{ $size['id'] }}")'>
+                                                        <i class="ki ki-minus icon-xs"></i>
+                                                    </div>
+                                                </a>
+                                                <span class="mr-2 font-weight-bolder">
+                                                    <input wire:change='manualSelectedSize($event.target.value, "{{ $size['id'] }}")'
+                                                        wire:model="selectedSizes.{{ $size['id'] }}.total" type="text" 
+                                                        style="width: 40px;" class="text-center">
+                                                </span>
+                                                <a wire:click='increaseSelectedSize("{{ $size['id'] }}")' 
+                                                    class="btn btn-xs btn-light-success btn-icon" 
+                                                    data-element="button" data-item="1">
+                                                    <div wire:loading wire:target='increaseSelectedSize("{{ $size['id'] }}")'>
+                                                        <i class="spinner-border spinner-border-sm"></i>
+                                                    </div>
+                                                    <div wire:loading.remove wire:target='increaseSelectedSize("{{ $size['id'] }}")'>
+                                                        <i class="ki ki-plus icon-xs"></i>
+                                                    </div>
+                                                </a>
+                                            </div>
+                                            <small class="text-muted">Remaining Quantity: {{ $size['total'] }}</small>
+                                        </td>
+                                    </tr>
+                                @endforeach
+                            </tbody>
+                        </table>
+                    </div>
+                @elseif ($adjustmentRequest->document_type == 'Credit' && $selectedAdjustmentState != 'Adjustment Price')
                     <small class="form-text text-right text-muted">Remaining Quantity: {{ $transactionItemQuantity }}</small>
                 @endif
             @else
@@ -167,7 +221,7 @@
     <div class="form-group row mb-0">
         <div class="col-md-6 offset-md-4 d-flex justify-content-end">
             <button type="submit" class="btn btn-primary">
-                Add
+                Create
             </button>
         </div>
     </div>
