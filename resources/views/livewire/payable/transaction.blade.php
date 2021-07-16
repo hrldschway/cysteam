@@ -27,11 +27,19 @@
                             </a>
                         </li>
                         <li class="navi-item">
-                            <a href="{{ route('accountPayables.create', ['from' => url()->current(), 'payableId' => $payable->id]) }}" class="navi-link">
+                            <a href="{{ Route('disbursements.create') }}" class="navi-link">
                                 <span class="navi-icon">
                                     <i class="la la-plus"></i>
                                 </span>
-                                <span class="navi-text">Create Payable</span>
+                                <span class="navi-text">Make Disbursement</span>
+                            </a>
+                        </li>
+                        <li class="navi-item">
+                            <a href="{{ route('expenses.create') }}" class="navi-link">
+                                <span class="navi-icon">
+                                    <i class="la la-plus"></i>
+                                </span>
+                                <span class="navi-text">Create Expenses</span>
                             </a>
                         </li>
                     </ul>
