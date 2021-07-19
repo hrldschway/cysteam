@@ -103,6 +103,7 @@
 					"bank_name": $('#bank_name').val(),
 					"check_number": $('#check_number').val(),
 					"reference": $('#reference').val(),
+					"remarks": $('#remarks').val(),
 					"partner_id": selectedPartner.partner_id,
 					"partner_type": selectedPartner.partner_type
 				}

@@ -76,7 +76,7 @@ class AccountPayableController extends Controller
         $partners = collect();
 
         foreach($suppliers as $supplier) { // Todo: make dynamic to include customer too
-			$payableTransactions = $supplier->payable->payableTransactions->where('balance', '>', 0);
+			$payableTransactions = $supplier->payable->payableTransactions->where('balance', '>', 0)->where('type', 'add');
             $partners->push([
                 'id' => $supplier->id . '-' . get_class($supplier),
 				'partner_id' => $supplier->id,

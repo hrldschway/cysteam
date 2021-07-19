@@ -128,15 +128,19 @@
             <label for="reference" class="col-md-4 col-form-label text-md-right">Reference:</label>
             <div class="col-md-8">
                 <input type="text" id="reference" class="form-control" name="reference" value="{{ old('reference') }}" placeholder="Reference" autofocus>
-
-                @error('reference')
-                <span class="invalid-feedback" role="alert">
-                    <strong>{{ $message }}</strong>
-                </span>
-                @enderror
             </div>
         </div>
         {{-- Reference --}}
+
+		{{-- Reference --}}
+        <div class="form-group row">
+            <label for="reference" class="col-md-4 col-form-label text-md-right">Remarks:</label>
+            <div class="col-md-8">
+                <textarea id="remarks" class="form-control"></textarea>
+            </div>
+        </div>
+        {{-- Reference --}}
+		
     </div>
 </div>
 

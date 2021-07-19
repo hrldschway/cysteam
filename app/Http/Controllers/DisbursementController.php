@@ -23,24 +23,23 @@ class DisbursementController extends Controller
 
     public function store(Request $request)
     {
-
 		return $request;
 
-		// createPayableTransaction($sourceModel, $payableId, $amount, $type, '', $remarks, $referenceId)
-
+		$payableTransactions = PayableTransaction::whereIn('id', $request->payableTransactions)->get();
 		
-        // $disbursement = new Disbursement($request->validated());
-        // $disbursement->payable_transaction_id = $payableTransaction->id;
-        // $disbursement->partner_id = $payable->partner_id;
-        // $disbursement->partner_type = $payable->partner_type;
-        // $disbursement->user_id = auth()->user()->id;
-        // $disbursement->save();
+		
 
-        // $payableTransaction->balance -= $disbursement->amount;
-        // $payableTransaction->save();
+		foreach ($payableTransactions as $payableTransaction) {
+			// $disbursement = new Disbursement($request->validated());
+			// $disbursement->payable_transaction_id = $payableTransaction->id;
+			// $disbursement->partner_id = $payable->partner_id;
+			// $disbursement->partner_type = $payable->partner_type;
+			// $disbursement->user_id = auth()->user()->id;
+			// $disbursement->save();
 
-        // $payable->balance -= $disbursement->amount;
-        // $payable->save();
+			// createPayableTransaction($disbursement, $payableId, $amount, 'payment, '', $remarks, $referenceId);
+		}
+        
 
 
         // return redirect()->route('payables.transactions', [$payable->id, $payableTransaction])->withStatus('Disbursement has been created!');
