@@ -11,38 +11,35 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use App\Models\Supplier;
 use App\Http\Resources\SupplierResource;
+use App\Traits\PayableTransactionTrait;
 
 class DisbursementController extends Controller
 {
-    public function create(Payable $payable, PayableTransaction $payableTransaction)
-    {
-        $payableTransactions = PayableTransactionEnum::getValues();
+	use PayableTransactionTrait;
 
-        return view('disbursement.create', compact( 'payableTransactions', 'payable', 'payableTransaction'));
+    public function create()
+    {
+        return view('disbursement.create');
     }
 
-    public function store(Request $request)
+    public function store(DisbursementRequest $request)
     {
-		return $request;
+		$payable = Payable::where('partner_type', $request->partner_type)->where('partner_id', $request->partner_id)->first();
 
 		$payableTransactions = PayableTransaction::whereIn('id', $request->payableTransactions)->get();
-		
-		
 
 		foreach ($payableTransactions as $payableTransaction) {
-			// $disbursement = new Disbursement($request->validated());
-			// $disbursement->payable_transaction_id = $payableTransaction->id;
-			// $disbursement->partner_id = $payable->partner_id;
-			// $disbursement->partner_type = $payable->partner_type;
-			// $disbursement->user_id = auth()->user()->id;
-			// $disbursement->save();
+			$disbursement = new Disbursement($request->validated());
+			$disbursement->payable_transaction_id = $payableTransaction->id;
+			$disbursement->partner_id = $payable->partner_id;
+			$disbursement->partner_type = $payable->partner_type;
+			$disbursement->user_id = auth()->user()->id;
+			$disbursement->save();
 
-			// createPayableTransaction($disbursement, $payableId, $amount, 'payment, '', $remarks, $referenceId);
+			$this->createPayableTransaction($disbursement, $payable->id, $disbursement->amount, 'payment', null, $request->remarks, $payableTransaction->id);
 		}
         
-
-
-        // return redirect()->route('payables.transactions', [$payable->id, $payableTransaction])->withStatus('Disbursement has been created!');
+		return response()->json(['message' => ' Device has been deleted!', 'payableId' => $payable->id]);
     }
 
 	public function suppliers() {
