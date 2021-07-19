@@ -62,13 +62,13 @@
                 <select wire:model="selectedItem" id="selectedItem" class="form-control 
                     @error('selectedItem') is-invalid @enderror">
                 </select>
-        
-                @error('selectedItem')
-                    <span class="invalid-feedback" role="alert">
-                        <strong>{{ $message }}</strong>
-                    </span>
-                @enderror
             </div>
+
+            @error('selectedItem')
+                <span class="invalid-feedback d-block" role="alert">
+                    <strong>{{ $message }}</strong>
+                </span>
+            @enderror
         </div>
     </div>
     
@@ -117,7 +117,7 @@
                                                 </a>
                                                 <span class="mr-2 font-weight-bolder">
                                                     <input wire:change='manualSelectedSize($event.target.value, "{{ $size['id'] }}")'
-                                                        wire:model="selectedSizes.{{ $size['id'] }}.total" type="text" 
+                                                        wire:model="selectedSizes.{{ $size['id'] }}.acquired_quantity" type="text" 
                                                         style="width: 40px;" class="text-center">
                                                 </span>
                                                 <a wire:click='increaseSelectedSize("{{ $size['id'] }}")' 
@@ -146,7 +146,7 @@
                     </table>
                 </div>
             @else
-                <span class="form-control border-0 text-right text-muted">
+                <span class="invalid-feedback d-block text-muted">
                     @if($selectedAdjustmentState == App\Enums\AdjustmentStateEnum::BAD_ORDER)
                         Select an item to determine the remaining quantity.
                     @else
@@ -156,7 +156,7 @@
             @endif
 
             @error('quantity')
-                <span class="invalid-feedback" role="alert">
+                <span class="invalid-feedback d-block" role="alert">
                     <strong>{{ $message }}</strong>
                 </span>
             @enderror
@@ -175,20 +175,20 @@
                         placeholder="The adjustment price." required>
                 @endif
             @else
-                <span class="form-control border-0 text-right text-muted">
-                @if($adjustmentRequest->document_type == App\Enums\DocumentType::CREDIT
-                    && $selectedAdjustmentState != App\Enums\AdjustmentStateEnum::BAD_ORDER)
-                    Select an item to determine the maximum adjustment price.
-                @elseif($adjustmentRequest->document_type == App\Enums\DocumentType::DEBIT
-                    && $selectedAdjustmentState != App\Enums\AdjustmentStateEnum::BAD_ORDER)
-                    Select an item to determine the minimum adjustment price.
-                @else
-                    Select an item to determine the price.
-                @endif
+                <span class="invalid-feedback d-block text-muted">
+                    @if($adjustmentRequest->document_type == App\Enums\DocumentType::CREDIT
+                        && $selectedAdjustmentState != App\Enums\AdjustmentStateEnum::BAD_ORDER)
+                        Select an item to determine the maximum adjustment price.
+                    @elseif($adjustmentRequest->document_type == App\Enums\DocumentType::DEBIT
+                        && $selectedAdjustmentState != App\Enums\AdjustmentStateEnum::BAD_ORDER)
+                        Select an item to determine the minimum adjustment price.
+                    @else
+                        Select an item to determine the price.
+                    @endif
                 </span>
             @endif
             
-            <small id="price" class="form-text text-muted text-right">
+            <small id="price" class="invalid-feedback d-block text-muted">
                 @if($selectedItem && $selectedAdjustmentState)
                     @if($adjustmentRequest->document_type == App\Enums\DocumentType::CREDIT
                         && $selectedAdjustmentState != App\Enums\AdjustmentStateEnum::BAD_ORDER)
@@ -200,7 +200,7 @@
                 @endif
             </small>
             @error('price')
-                <span class="invalid-feedback" role="alert">
+                <span class="invalid-feedback d-block" role="alert">
                     <strong>{{ $message }}</strong>
                 </span>
             @enderror
@@ -223,7 +223,7 @@
             @enderror
         </div>
     </div>
-
+    
     <div class="form-group row mb-0">
         <div class="col-md-6 offset-md-4 d-flex justify-content-end">
             <button type="submit" class="btn btn-primary">
@@ -275,7 +275,6 @@
                         var query = {
                             search: params.term,
                             page: params.page || 1,
-                            adjustment_state: adjustmentState,
                         }
 
                         return query;
