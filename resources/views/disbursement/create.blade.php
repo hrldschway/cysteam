@@ -58,7 +58,7 @@
 
 				$('.supplier-name').html(selectedPartner.text);
 				$('.supplier-tin').html(selectedPartner.tin);
-				$('.supplier-withholding-tax').html(selectedPartner.withholding_taxt);
+				$('.supplier-withholding-tax').html(selectedPartner.withholding_tax);
 				$('.supplier-vat-type').html(selectedPartner.vat_type);
 				$('.supplier-total-payable').html(selectedPartner.total_payable);
 				$('.supplier-wrapper').show();
@@ -102,6 +102,7 @@
 					"mode_of_payment": $('#mode_of_payment').val(),
 					"bank_name": $('#bank_name').val(),
 					"check_number": $('#check_number').val(),
+					"particulars": $('#particulars').val(),
 					"reference": $('#reference').val(),
 					"remarks": $('#remarks').val(),
 					"partner_id": selectedPartner.partner_id,
@@ -185,6 +186,7 @@
 				})
 				.done(function(data) {
 					console.log( "success", data);
+					window.location.href = '/payables/transactions/' + data.payableId;
 				})
 				.fail(function() {
 					alert( "error" );
@@ -192,10 +194,7 @@
 				.always(function() {
 					console.log( "complete" );
 				});
-			}, 500);
-			
+			}, 200);
 		}
-
-
     </script>
 @endpush

@@ -123,6 +123,15 @@
         </div>
         {{-- Check Number --}}
 
+        {{-- Particulars --}}
+        <div class="form-group row">
+            <label for="particulars" class="col-md-4 col-form-label text-md-right">Particulars:</label>
+            <div class="col-md-8">
+                <input type="text" id="particulars" class="form-control" name="particulars" value="{{ old('particulars') }}" placeholder="Particulars" autofocus>
+            </div>
+        </div>
+        {{-- Particulars --}}
+
         {{-- Reference --}}
         <div class="form-group row">
             <label for="reference" class="col-md-4 col-form-label text-md-right">Reference:</label>
@@ -132,14 +141,14 @@
         </div>
         {{-- Reference --}}
 
-		{{-- Reference --}}
+		{{-- Remarks --}}
         <div class="form-group row">
-            <label for="reference" class="col-md-4 col-form-label text-md-right">Remarks:</label>
+            <label for="remarks" class="col-md-4 col-form-label text-md-right">Remarks:</label>
             <div class="col-md-8">
                 <textarea id="remarks" class="form-control"></textarea>
             </div>
         </div>
-        {{-- Reference --}}
+        {{-- Remarks --}}
 		
     </div>
 </div>
