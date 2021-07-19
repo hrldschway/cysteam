@@ -153,11 +153,9 @@
                                             @case("App\Models\Disbursement")
                                                 <span> Disbursement </span><br>
                                                 <span class="text-muted"> Payment to: 
-                                                    @if ($payableTransaction->source->reference)
                                                     <span class="text-info">
                                                         {{ $payableTransaction->source->payableTransaction->source->particulars }} ({{ $payableTransaction->source->payableTransaction->source->expense->particulars }}) 
                                                     </span>
-                                                    @endif
                                                 </span>
                                                 @break
                                             @default
