@@ -112,7 +112,7 @@ class AdjustmentRequestController extends Controller
 
     public function getItems(Request $request, Adjustment $adjustment, AdjustmentRequest $adjustmentRequest)
     {
-        $remainingTransactionItems = $this->getAvailableTransactionItems($adjustment, $adjustmentRequest, $request->adjustment_state);
+        $remainingTransactionItems = $this->getAvailableTransactionItems($adjustment, $adjustmentRequest);
 
         $items = collect();
 
@@ -137,7 +137,7 @@ class AdjustmentRequestController extends Controller
     }
 
     public function transactionItemIsAvailable(Request $request, Adjustment $adjustment, AdjustmentRequest $adjustmentRequest) {
-        $isAvailable = $this->checkTransactionItemAvailability($adjustment, $adjustmentRequest, $request->adjustment_state, $request->selected_item);
+        $isAvailable = $this->checkTransactionItemAvailability($adjustment, $adjustmentRequest, $request->selected_item);
         return response()->json($isAvailable);
     }
 }
