@@ -101,8 +101,9 @@
                                 class="form-control searchable-select input-group-text" style="width: 60%"> 
                                 <option value="All">All</option>
                                 <option value="isExpense">Expenses</option>
-                                <option value="isPurchaseOrder">Purchase Order</option>
                                 <option value="isAccountPayable">Account Payable</option>
+                                <option value="isDisbursement">Disbursement</option>
+                                <option value="isPurchaseOrder">Purchase Order</option>
                             </select>
                             <div class="input-group-append">
                                 <span class="input-group-text" type="submit">Payable Transaction
@@ -149,14 +150,24 @@
                                                     <span> Expense </span>
                                                 </a>
                                                 @break
+                                            @case("App\Models\Disbursement")
+                                                <span> Disbursement </span><br>
+                                                <span class="text-muted"> Payment to: 
+                                                    @if ($payableTransaction->source->reference)
+                                                    <span class="text-info">
+                                                        {{ $payableTransaction->source->payableTransaction->source->particulars }} ({{ $payableTransaction->source->payableTransaction->source->expense->particulars }}) 
+                                                    </span>
+                                                    @endif
+                                                </span>
+                                                @break
                                             @default
                                         @endswitch
                                     </td>
                                     <td>
                                         @if ($payableTransaction->source->expense)
                                             {{ $payableTransaction->source->particulars }} ({{ $payableTransaction->source->expense->particulars }})
-                                        @else
-                                            N/A
+                                        @elseif ($payableTransaction->source->particulars)
+                                            {{ $payableTransaction->source->particulars }}
                                         @endif
                                     </td>
                                     <td>
@@ -164,8 +175,6 @@
                                             <a href="{{ route('chartOfAccounts.show', $payableTransaction->source->chartOfAccount->id) }}">
                                                 {{ $payableTransaction->source->chartOfAccount->name }}
                                             </a>
-                                        @else
-                                            N/A
                                         @endif
                                     </td>
                                     <td>
