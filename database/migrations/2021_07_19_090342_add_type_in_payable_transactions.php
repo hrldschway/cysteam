@@ -15,7 +15,7 @@ class AddTypeInPayableTransactions extends Migration
     {
         Schema::table('payable_transactions', function (Blueprint $table) {
             $table->string('type')->after('balance');
-			$table->string('reference_id')->after('remarks')->nullable();
+			$table->unsignedBigInteger('reference_id')->after('remarks')->nullable();
 
 			$table->foreign('reference_id')->references('id')->on('payable_transactions');
         });
