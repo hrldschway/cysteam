@@ -15,7 +15,7 @@ class GenerateReceipts extends Command
      *
      * @var string
      */
-    protected $signature = 'generate:receipts-from-existing-carts';
+    protected $signature = 'generate:carts-receipt';
 
     /**
      * The console command description.
