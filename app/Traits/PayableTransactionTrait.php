@@ -26,6 +26,11 @@ trait PayableTransactionTrait
 
         $payableTransaction->amount = $amount;
         $payableTransaction->balance = $payableTransaction->amount; // Todo: update payable transaction balance
+
+        if ($payableTransaction->source_type == 'App\Models\Disbursement') {
+            $payableTransaction->balance = 0;
+        }
+
 		$payableTransaction->type = $type;
         $payableTransaction->remarks = $remarks;
 		$payableTransaction->reference_id = $referenceId; // PayableTransaction id
@@ -40,6 +45,10 @@ trait PayableTransactionTrait
         if ($payableTransaction->source_type == 'App\Models\Disbursement') {
             $payable->last_payment = $amount;
             $payable->last_payment_at = now();
+
+            $transactionReference = PayableTransaction::find($payableTransaction->reference_id);
+            $transactionReference->balance = $transactionReference->balance - $amount;
+            $transactionReference->save();
         }
 
 		$payable->save();
