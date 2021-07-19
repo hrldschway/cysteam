@@ -20,10 +20,10 @@ class PayableTransactionCollection extends ResourceCollection
             return [
                 'id' => $collection->id,
                 'amount' => $collection->amount,
-				'balance' => $collection->balance,
-				'due_date_at' => $collection->due_date_at,
-				'source' => $collection->source,
-				'remarks' => $collection->remarks,
+                'balance' => $collection->balance,
+                'due_date_at' => $collection->due_date_at,
+                'source' => $collection->source,
+                'remarks' => $collection->remarks,
                 'created_at' => $collection->created_at,
                 'updated_at' => $collection->updated_at
             ];
