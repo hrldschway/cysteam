@@ -9,6 +9,10 @@ class AdjustmentRequestItem extends Model
 {
     use HasFactory;
 
+    protected $appends = [
+        'acquired_quantity',
+    ];
+
     protected $fillable = [
         'adjustment_request_id',
         'item_id',
@@ -20,6 +24,16 @@ class AdjustmentRequestItem extends Model
         'adjustment_state',
         'is_returned'
     ];
+
+    public function getQuantityByPieceAttribute()
+    {
+        return $this->quantity - $this->sizes->sum('total_quantity');
+    }
+
+    public function getAcquiredQuantityAttribute()
+    {
+        return $this->quantity_by_piece + $this->sizes->sum('pivot.acquired_quantity');
+    }
 
     public function adjustmentRequest()
     {
@@ -44,5 +58,11 @@ class AdjustmentRequestItem extends Model
     public function item()
     {
         return $this->morphTo('item');
+    }
+
+    public function sizes()
+    {
+        return $this->belongsToMany(Size::class)
+            ->withPivot('total', 'acquired_quantity')->withTimestamps();
     }
 }
