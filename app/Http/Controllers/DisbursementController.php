@@ -26,6 +26,9 @@ class DisbursementController extends Controller
 
 		return $request;
 
+		// createPayableTransaction($sourceModel, $payableId, $amount, $type, '', $remarks, $referenceId)
+
+		
         // $disbursement = new Disbursement($request->validated());
         // $disbursement->payable_transaction_id = $payableTransaction->id;
         // $disbursement->partner_id = $payable->partner_id;

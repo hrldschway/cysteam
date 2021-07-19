@@ -60,7 +60,7 @@ class AccountPayableController extends Controller
 
         $payable = AccountPayable::find($accountPayable->id);
 
-        $this->createPayableTransaction($payable, $payable->partner->payable->id, $payable->amount, 
+        $this->createPayableTransaction($payable, $payable->partner->payable->id, $payable->amount, 'add',
             $payable->due_date_at, $payable->remarks);
         
         return redirect()->route('payables.transactions', $payable->partner->payable->id)
