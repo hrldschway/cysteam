@@ -10,12 +10,21 @@ class Adjustment extends Model
 {
     use HasFactory;
 
+    protected $appends = [
+        'acquired_quantity',
+    ];
+
     protected $fillable = [
         'transaction_id',
         'transaction_type',
         'partner_id',
         'partner_type'
     ];
+    
+    public function getAcquiredQuantityAttribute()
+    {
+        return $this->adjustmentRequestItems->sum('acquired_quantity');
+    }
 
     public function transaction()
     {
