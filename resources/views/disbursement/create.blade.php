@@ -91,7 +91,7 @@
 				var form = $('#disbursement-form').serializeArray();
 
 				form.push({ "payableTransactions": selectedPayableTransactions});
-				// var data = new FormData(form);
+
 				var data = {
 					"payableTransactions": selectedPayableTransactions,
 					"amount": $('#amount').val(),
@@ -194,7 +194,6 @@
 				})
 				.fail(function(data) {
 					$.each( data.responseJSON.errors, function( key, value ) {
-						console.log(key, value);
 						$('.error-' + key).show().find('strong').html(value);
 					});
 				})
