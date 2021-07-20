@@ -28,15 +28,35 @@ class DisbursementController extends Controller
 
 		$payableTransactions = PayableTransaction::whereIn('id', $request->payableTransactions)->get();
 
+		$amount = 0;
+
 		foreach ($payableTransactions as $payableTransaction) {
 			$disbursement = new Disbursement($request->validated());
 			$disbursement->payable_transaction_id = $payableTransaction->id;
 			$disbursement->partner_id = $payable->partner_id;
 			$disbursement->partner_type = $payable->partner_type;
 			$disbursement->user_id = auth()->user()->id;
-			$disbursement->save();
 
+			if ($amount > $payableTransaction->balance || $request->amount > $payableTransaction->balance) {
+				$disbursement->amount = $payableTransaction->balance;
+
+				$payableTransaction->balance = 0;
+			} else {
+				$disbursement->amount = $request->amount - $amount;
+				
+				$payableTransaction->balance = $payableTransaction->balance - $disbursement->amount;
+			}
+
+			$disbursement->save();
+			$payableTransaction->save();
+			
 			$this->createPayableTransaction($disbursement, $payable->id, $disbursement->amount, 'payment', null, $request->remarks, $payableTransaction->id);
+
+			$amount += $disbursement->amount;
+
+			if ($amount == $request->amount) {
+				break;
+			}
 		}
         
 		return response()->json(['message' => ' Device has been deleted!', 'payableId' => $payable->id]);
