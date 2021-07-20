@@ -78,6 +78,10 @@
                 <div class="form-control border-0">
                     <span class="total-payable-display">0</span>
                     <input type="hidden" id="total-payable" name="total-payable" value="0">
+
+					<span class="invalid-feedback error-payableTransactions error-msg-wrapper" role="alert" style="display: none">
+						<strong></strong>
+					</span>
                 </div>
             </div>
         </div>
@@ -88,6 +92,10 @@
             <label class="col-4 mt-2 text-right"> Amount:</label>
             <div class="col-8">
                 <input id="amount" name="amount" type="text" class="amount form-control @error('') is-invalid  @enderror" placeholder="Enter Amount.">
+
+				<span class="invalid-feedback error-amount error-msg-wrapper" role="alert" style="display: none">
+					<strong></strong>
+				</span>
             </div>
         </div>
         {{-- Amount --}}

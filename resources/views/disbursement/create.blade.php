@@ -26,7 +26,7 @@
             <div class="card">
                 <div class="card-body">
                     <h5 class="card-label">
-                        Payable List
+                        Payable Transactions
                     </h5>
                     <div>
                         <div class="col-md-12">
@@ -48,7 +48,7 @@
     <script>
 		var selectedPartner = [];
 		var payableTransactions = [];
-
+		var isDisbursementActive = false;
         $(document).ready(function() {
             renderPartners();
 
@@ -74,9 +74,6 @@
 									<div class="ml-3">
 										<span class="text-dark-75 line-height-sm d-block pb-2 font-weight-bolder">
 											`+ value.source.particulars +`
-										</span>
-										<span class="text-muted line-height-sm d-block pb-2">
-											`+ value.source.expense_category +`
 										</span>
 										<span class="text-dark-75 line-height-sm d-block pb-2">
 											`+ value.balance +`
@@ -109,7 +106,7 @@
 					"partner_type": selectedPartner.partner_type
 				}
 
-				createDisbursement(data);
+				createDisbursement($(this), data);
 			});
 
 			$(document).on('change', '.check-payable-transactions', function(){
@@ -123,6 +120,7 @@
 				}
 
 				$('.total-payable-display').html(totalPayable);
+				$('#total-payable').val(totalPayable);
 			});
 
 			$(document).on('change', '#mode_of_payment', function(){
@@ -174,9 +172,16 @@
 			return selectedPayableTransacions;
 		}
 
-		function createDisbursement(data) {
+		function createDisbursement(_this, data) {
 			setTimeout(function(){
-				$.ajax({
+				if (isDisbursementActive) {
+					return false;
+				}
+
+				_this.html('Loading...');
+
+				$('.error-msg-wrapper').hide();
+				isDisbursementActive = $.ajax({
 					type: "POST",
 					headers: {
 						'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
@@ -185,14 +190,17 @@
 					data: data
 				})
 				.done(function(data) {
-					console.log( "success", data);
 					window.location.href = '/payables/transactions/' + data.payableId;
 				})
-				.fail(function() {
-					alert( "error" );
+				.fail(function(data) {
+					$.each( data.responseJSON.errors, function( key, value ) {
+						console.log(key, value);
+						$('.error-' + key).show().find('strong').html(value);
+					});
 				})
 				.always(function() {
-					console.log( "complete" );
+					isDisbursementActive = false;
+					_this.html('Create disbursement');
 				});
 			}, 200);
 		}

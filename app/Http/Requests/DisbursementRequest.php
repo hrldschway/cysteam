@@ -17,13 +17,15 @@ class DisbursementRequest extends FormRequest
     public function rules()
     {
         return [
+			'total_payable' => ['bail', 'required'],
             'particulars' => ['bail', 'nullable'],
             'transaction' => ['bail', 'nullable'],
-            'amount' => ['bail', 'required', 'numeric'],
+            'amount' => ['bail', 'required', 'numeric', 'lte:total_payable'],
             'bank_name' => ['bail', 'nullable'],
             'mode_of_payment' => ['bail', 'required'],
             'check_number' => ['bail', 'nullable'],
-            'reference' => ['bail', 'nullable']
+            'reference' => ['bail', 'nullable'],
+			'payableTransactions' => ['required']
         ];
     }
 }
