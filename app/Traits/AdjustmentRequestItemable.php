@@ -128,11 +128,11 @@ trait AdjustmentRequestItemable
         switch ($adjustmentRequest->document_type) {
             case DocumentType::CREDIT:
                 $adjustment->transaction_type == Cart::class 
-                    ? $transactionItemQuantity = abs(object_get($transactionItem, 'quantity', 0) - $adjustment->acquired_quantity)
+                    ? $transactionItemQuantity = object_get($transactionItem, 'quantity', 0)
                     : null;
 
                 $adjustmentState == AdjustmentStateEnum::ADJUSTMENT_PRICE
-                    ? $quantity = abs(object_get($transactionItem, 'quantity', 0) - $adjustment->acquired_quantity)
+                    ? $quantity = object_get($transactionItem, 'quantity', 0)
                     : null;
                 break;
 
@@ -141,8 +141,7 @@ trait AdjustmentRequestItemable
                     ? $transactionItemQuantity = object_get($transactionItem, 'quantity', 0)
                     : null;
 
-                $quantity = abs($transactionItemQuantity - $adjustment->acquired_quantity);
-                $transactionItemQuantity = $quantity;
+                $quantity = $transactionItemQuantity;
                 break;
         }
 
