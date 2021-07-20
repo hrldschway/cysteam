@@ -31,7 +31,7 @@
                                 <span class="navi-icon">
                                     <i class="la la-plus"></i>
                                 </span>
-                                <span class="navi-text">Make Disbursement</span>
+                                <span class="navi-text">Create Disbursement</span>
                             </a>
                         </li>
                         <li class="navi-item">
@@ -146,9 +146,7 @@
                                                 <span> Account Payable </span>
                                                 @break
                                             @case("App\Models\ExpenseDistribution")
-                                                <a href="{{ route('expenses.show', $payableTransaction->source->expense->id) }}">
-                                                    <span> Expense </span>
-                                                </a>
+                                                <a href="{{ route('expenses.show', $payableTransaction->source->expense->id) }}"> <span> Expenses </span> </a>
                                                 @break
                                             @case("App\Models\Disbursement")
                                                 <span> Disbursement </span><br>
@@ -199,24 +197,10 @@
                                                 </a>
                                                 <div class="dropdown-menu dropdown-menu-sm dropdown-menu-right" style="">
                                                     <ul class="navi navi-hover">
-                                                        @if ($payableTransaction->balance > 0)
-                                                            <li class="navi-item">
-                                                                <a href="{{ Route('disbursements.create') }}" class="navi-link">
-                                                                    <span class="navi-icon"><i class="la la-credit-card"></i></span>
-                                                                    <span class="navi-text">Make Disbursement</span>
-                                                                </a>
-                                                            </li>
-                                                        @endif
                                                         <li class="navi-item">
                                                             <a href="{{ route('payables.histories', [$payable->id, $payableTransaction->id]) }}" class="navi-link">
                                                                 <span class="navi-icon"><i class="la la-history"></i></span>
-                                                                <span class="navi-text">History</span>
-                                                            </a>
-                                                        </li>
-                                                        <li class="navi-item">
-                                                            <a href="#" class="navi-link">
-                                                                <span class="navi-icon"><i class="la la-calendar"></i></span>
-                                                                <span class="navi-text">Set Due Date</span>
+                                                                <span class="navi-text">Payment History</span>
                                                             </a>
                                                         </li>
                                                     </ul>

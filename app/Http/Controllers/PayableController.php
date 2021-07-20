@@ -27,9 +27,9 @@ class PayableController extends Controller
 
     public function histories(Payable $payable, PayableTransaction $payableTransaction)
     {
-        $histories = PayableTransaction::where('reference_id', $payableTransaction->id)->where('source_type', 'App\Models\Disbursement')->get();
+        $disbursements = PayableTransaction::where('reference_id', $payableTransaction->id)->where('source_type', 'App\Models\Disbursement')->get();
 
-        return view('payable.history', compact('payable', 'payableTransaction', 'histories'));
+        return view('payable.history', compact('payable', 'payableTransaction', 'disbursements'));
     }
 
     public function exportPayableTransaction(Request $request)

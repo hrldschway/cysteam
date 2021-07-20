@@ -10,12 +10,12 @@
         <a href="{{ route('payables.transactions', $payable->id) }}" class="text-primary">Transactions</a>
     </li>
     <li class="breadcrumb-item">
-        <a class="text-muted">Transaction Histories</a>
+        <a class="text-muted">Payment History</a>
     </li>
 @endsection
 
 @section('content')
-<h1>Transaction Histories</h1>
+<h1>Payment History</h1>
 
 <div class="card card-custom mb-10">
     <div class="card-body">
@@ -28,14 +28,9 @@
                         <tbody>
                             <tr>
                                 <td style="width: 25%;">
-                                    <span class="text-muted"> Transaction</span>
+                                    <span class="text-muted">Transaction</span>
                                 </td>
                                 <td>
-                                    {{-- <a href="{{ route('reports.receiptDetail', $collectionTransaction->source_id) }}" title="View Receipts">
-                                        <span> Cart </span>
-                                        <br>
-                                        <span class="text-muted"> Ref No.: {{ $collectionTransaction->source->reference_number }} </span>
-                                    </a> --}}
                                     @switch($payableTransaction->source_type)
                                         @case("App\Models\PurchaseOrder")
                                             <span> Purchase Order </span>
@@ -85,14 +80,9 @@
     <div class="card-header flex-wrap">
         <div class="card-title d-flex justify-content-between">
             <h3 class="card-label">
-                Histories
+                Disbursement Transactions
             </h3>
         </div>
-        <div class="card-toolbar">
-            <a href="{{ route('disbursements.create') }}"  class="btn btn-sm btn-primary" title="Make Disbursement">
-                <i class="la la-money-bill"></i> Make Disbursement
-            </a>
-        </div> 
     </div>
 
     <div class="card-body">
@@ -105,15 +95,17 @@
                             <tr>
                                 <th>Amount</th>
                                 <th>Payment At</th>
+								<th>User</th>
                                 <th></th>
                             </tr>
                         </thead>
 
                         <tbody>
-                            @foreach ($histories as $history)
+                            @foreach ($disbursements as $disbursement)
                                 <tr>
-                                    <td>-@money($history->amount ?? 0, 'PHP')</td>
-                                    <td>{{ $history->created_at }}</td>
+                                    <td>-@money($disbursement->amount ?? 0, 'PHP')</td>
+                                    <td>{{ $disbursement->created_at }}</td>
+									<td>{{ $disbursement->source->user->name }}</td>
                                 </tr>
                             @endforeach
                         </tbody>
