@@ -3,17 +3,12 @@
 namespace App\Http\Controllers;
 
 use App\Enums\DocumentType;
-use App\Enums\GeneralInventoryType;
-use App\Enums\WalletTransactionType;
 use App\Http\Requests\AdjustmentRequestRequest;
 use App\Http\Resources\ItemResource;
-use App\Models\Cart;
-use App\Models\CartItem;
 use App\Models\Item;
 use App\Models\Adjustment;
 use App\Models\AdjustmentRequest;
-use App\Models\Inventory;
-use App\Models\PurchaseOrderItem;
+use App\Traits\AdjustmentRequestable;
 use App\Traits\AdjustmentRequestItemable;
 use App\Traits\GeneralInventorable;
 use App\Traits\WalletTrait;
@@ -21,7 +16,7 @@ use Illuminate\Http\Request;
 
 class AdjustmentRequestController extends Controller
 {
-    use GeneralInventorable, WalletTrait, AdjustmentRequestItemable;
+    use GeneralInventorable, WalletTrait, AdjustmentRequestable, AdjustmentRequestItemable;
 
     /**
      * Show the form for creating a new resource.
@@ -80,32 +75,7 @@ class AdjustmentRequestController extends Controller
 
     public function completeAdjustmentRequest(Adjustment $adjustment, AdjustmentRequest $adjustmentRequest)
     {
-        $adjustmentRequest->is_done = 1;
-        $adjustmentRequest->save();
-
-        if ($adjustmentRequest->document_type == DocumentType::CREDIT) {
-            foreach ($adjustmentRequest->adjustmentRequestItems as $adjustmentRequestItem) {
-                if ($adjustmentRequestItem->is_returned == 1 && $adjustmentRequestItem->adjustment_state != 'Adjustment Price') {
-                    $inventory = Inventory::where('item_id', $adjustmentRequestItem->item->id)->latest()->first();
-                    $newInventory = new Inventory($inventory->getOriginal());
-                    $newInventory->quantity = $adjustmentRequestItem->quantity;
-                    $newInventory->save();
-        
-                    $this->generateGeneralInventory($adjustmentRequestItem, GeneralInventoryType::DEBIT, $adjustmentRequestItem->quantity);
-                }
-
-                /**
-                 * Wallet
-                 * Add the difference to customer Wallet
-                 */
-                if ($adjustmentRequestItem->adjustmentRequest->document_type ==  DocumentType::CREDIT()) {
-                    $this->transaction($adjustmentRequestItem, 
-                        $adjustmentRequestItem->adjustmentRequest->adjustment->partner, 
-                        WalletTransactionType::FUND(), 
-                        $adjustmentRequestItem->amount_difference);
-                }
-            }
-        }
+        $this->generateTransactionItemAdjustmentRequest($adjustmentRequest);
 
         return redirect()->route('adjustments.show', $adjustment->id)->withStatus('Adjustment request completed.');
     }
