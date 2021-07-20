@@ -19,8 +19,8 @@ use App\Helpers\AttributeAccessorHelper as AttributeAccessor;
 
 trait AdjustmentRequestItemable
 {
-    private function checkTransactionItemAvailability(Adjustment $adjustment, AdjustmentRequest $adjustmentRequest, $adjustmentState, $selectedItem) {
-        $remainingTransactionItems = $this->getAvailableTransactionItems($adjustment, $adjustmentRequest, $adjustmentState);
+    private function checkTransactionItemAvailability(Adjustment $adjustment, AdjustmentRequest $adjustmentRequest, $selectedItem) {
+        $remainingTransactionItems = $this->getAvailableTransactionItems($adjustment, $adjustmentRequest);
 
         return $remainingTransactionItems->contains($selectedItem);
     }
@@ -113,7 +113,7 @@ trait AdjustmentRequestItemable
 
         return round($itemPrice, 3);
     }
-    
+
     private function getItemQuantity(Adjustment $adjustment, AdjustmentRequest $adjustmentRequest, $itemId, $adjustmentState)
     {
         if (!AdjustmentStateEnum::hasValue($adjustmentState)) {
@@ -204,37 +204,6 @@ trait AdjustmentRequestItemable
         }
         return $sizes;
     }
-
-    private function getTransactionItemAdjustmentSizes(Adjustment $adjustment, $itemId)
-    {
-        $transactionItem = $this->getAdjustmentTransactionItem($adjustment, $itemId);
-
-        $transactionItemSizes = $this->getTransactionItemSizes($transactionItem);
-
-        $adjustmentRequestItems = $adjustment->adjustmentRequestItems()
-            ->where('item_id', $transactionItem->id)->get();
-
-        foreach($adjustmentRequestItems as $adjustmentRequestItem) {
-            $totalQuantity = 0;
-            $acquiredQuantity = 0;
-            foreach($adjustmentRequestItem->sizes as $size) {
-                $transactionItemSizes[$size->id]['total'] -= $size->pivot->total;
-                $transactionItemSizes[$size->id]['total_quantity'] -= $size->total_quantity;
-                $totalQuantity += $size->total_quantity;
-                $acquiredQuantity += $size->pivot->acquired_quantity;
-            }
-            $remainingQuantity = $totalQuantity - $acquiredQuantity;
-            if($adjustmentRequestItem->quantity_by_piece) {
-                $initialPcs = $transactionItemSizes['piece']['total'];
-                $transactionItemSizes['piece']['total'] = ($initialPcs + $remainingQuantity)
-                    - $adjustmentRequestItem->quantity_by_piece;
-                $transactionItemSizes['piece']['total_quantity'] = ($initialPcs + $remainingQuantity)
-                    - $adjustmentRequestItem->quantity_by_piece;
-            }
-        }
-
-        return $transactionItemSizes;
-    }
     
     private function getAdjustmentTransactionItemSizes(Adjustment $adjustment, $itemId)
     {
@@ -315,20 +284,7 @@ trait AdjustmentRequestItemable
             $adjustmentRequest->amount = $adjustmentRequest->adjustmentRequestItems->sum('amount_difference');
             $adjustmentRequest->update();
 
-            // Map the selected sizes of Adjustment Request Item
             $this->attachAdjustmentRequestItemSizes($adjustmentRequestItem, $request->selected_sizes);
-
-            // Check if Adjustment State is Bad Order and if isReturned is true.
-            if($request->is_returned) {
-                // Return item here.
-            }
-
-            // Generate Receipt
-
-            // Add to Wallet the amount difference.
-
-            // Add to Receivable.
-
             DB::commit();
         } catch(\Throwable $th) {
             DB::rollBack();
