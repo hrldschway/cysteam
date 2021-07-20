@@ -92,7 +92,7 @@ class Form extends Component
         $adjustment = Adjustment::find($this->adjustmentId);
         $adjustmentRequest = AdjustmentRequest::find($this->adjustmentRequestId);
 
-        $isAvailable = $this->checkTransactionItemAvailability($adjustment, $adjustmentRequest, $value, $this->selectedItem);
+        $isAvailable = $this->checkTransactionItemAvailability($adjustment, $adjustmentRequest, $this->selectedItem);
         !$isAvailable 
             ? $this->reset(['selectedItem', 'price', 'transactionItemPrice', 'quantity', 'transactionItemQuantity'])
             : null;
@@ -108,7 +108,7 @@ class Form extends Component
         $transactionItem = $this->getAdjustmentTransactionItem($adjustment, $value);
         $this->price = $this->getItemPrice($adjustment, $value);
         $this->transactionItemPrice = $this->getItemPrice($adjustment, $value);
-        $this->sizes = $this->getTransactionItemAdjustmentSizes($adjustment, $value);
+        $this->sizes = $this->getTransactionItemSizes($transactionItem);
         $this->selectedSizes = $this->getTransactionItemSizes($transactionItem, true);
         $this->setItemQuantity();
         $this->resetValidation();
