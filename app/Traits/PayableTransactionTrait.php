@@ -45,10 +45,6 @@ trait PayableTransactionTrait
         if ($payableTransaction->source_type == 'App\Models\Disbursement') {
             $payable->last_payment = $amount;
             $payable->last_payment_at = now();
-
-            $transactionReference = PayableTransaction::find($payableTransaction->reference_id);
-            $transactionReference->balance = $transactionReference->balance - $amount;
-            $transactionReference->save();
         }
 
 		$payable->save();
