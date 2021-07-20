@@ -19,22 +19,6 @@
                             </a>
                         </li>
                         <li class="navi-item">
-                            <a href="#" class="navi-link">
-                                <span class="navi-icon">
-                                    <i class="la la-eye"></i>
-                                </span>
-                                <span class="navi-text">View Documents</span>
-                            </a>
-                        </li>
-                        <li class="navi-item">
-                            <a href="{{ Route('disbursements.create') }}" class="navi-link">
-                                <span class="navi-icon">
-                                    <i class="la la-plus"></i>
-                                </span>
-                                <span class="navi-text">Create Disbursement</span>
-                            </a>
-                        </li>
-                        <li class="navi-item">
                             <a href="{{ route('expenses.create') }}" class="navi-link">
                                 <span class="navi-icon">
                                     <i class="la la-plus"></i>
