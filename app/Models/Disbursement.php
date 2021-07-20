@@ -32,4 +32,9 @@ class Disbursement extends Model
     {
         return $this->belongsTo(PayableTransaction::class);
     }
+
+    public function user()
+    {
+        return $this->belongsTo(User::class);
+    }
 }

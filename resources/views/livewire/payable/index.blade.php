@@ -57,22 +57,6 @@
                             <a href="{{ route('payables.transactions', $payable->id) }}" class="btn btn-sm btn-clean btn-icon"> 
                                 <i class="la la-eye"></i>
                             </a>
-
-                            <div class="dropdown dropdown-inline">
-                                <a href="#" class="btn btn-clean btn-hover-light-primary btn-sm btn-icon" data-toggle="dropdown" aria-haspopup="true" aria-expanded="true">
-                                    <i class="ki ki-bold-more-ver"></i>
-                                </a>
-                                <div class="dropdown-menu dropdown-menu-sm dropdown-menu-right" style="">
-                                    <ul class="navi navi-hover">
-                                        <li class="navi-item">
-                                            <a href="{{ Route('disbursements.create') }}" class="navi-link">
-                                                <span class="navi-icon"><i class="la la-credit-card"></i></span>
-                                                <span class="navi-text">Make Disbursement</span>
-                                            </a>
-                                        </li>
-                                    </ul>
-                                </div>
-                            </div>
                         </td>
                     </tr>
                     @endforeach
