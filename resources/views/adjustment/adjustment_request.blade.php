@@ -85,9 +85,11 @@
                                                 <a href="{{ route('adjustmentRequests.show', [$adjustment->id, $adjustmentRequest->id]) }}" class="btn btn-sm btn-clean btn-icon" title="Adjustment Request Details">
                                                     <i class="la la-eye"></i>
                                                 </a>
-                                                <a href="{{ route('adjustmentRequests.receipt', [$adjustment->id, $adjustmentRequest->id]) }}" class="btn btn-sm btn-clean btn-icon" title="View Receipt">
-                                                    <i class="fas fa-receipt"></i>
-                                                </a>
+                                                @if($adjustmentRequest->receipt)
+                                                    <a href="{{ route('adjustmentRequests.receipt', [$adjustment->id, $adjustmentRequest->id]) }}" class="btn btn-sm btn-clean btn-icon" title="View Receipt">
+                                                        <i class="fas fa-receipt"></i>
+                                                    </a>
+                                                @endif
                                                 @if (!$adjustmentRequest->is_done)
                                                     <form class="d-inline" action="{{ route('adjustmentRequests.destroy', [$adjustment->id, $adjustmentRequest->id]) }}" method="post">
                                                         @csrf
