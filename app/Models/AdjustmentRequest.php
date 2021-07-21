@@ -15,10 +15,6 @@ class AdjustmentRequest extends Model
         'amount'
     ];
 
-    protected $appends = [
-        'receipt',
-    ];
-
     public function adjustment()
     {
         return $this->belongsTo(Adjustment::class);
@@ -29,13 +25,8 @@ class AdjustmentRequest extends Model
         return $this->hasMany(AdjustmentRequestItem::class);
     }
 
-    public function getReceiptAttribute()
+    public function receipt()
     {
-        return $this->receipts()->first();
-    }
-
-    public function receipts()
-    {
-        return $this->morphToMany(Receipt::class, 'receiptable')->withTimestamps();
+        return $this->morphOne(Receipt::class, 'receipt');
     }
 }
