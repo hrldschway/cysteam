@@ -140,7 +140,7 @@
                 allowClear: true,
                 minimumInputLength: 3,
                 ajax: {
-                    url: "{{ route('accountPayables.partners') }}",
+                    url: "{{ route('payables.partners') }}",
                     delay: 250,
                     data: function (params) {
                         var query = {
