@@ -99,13 +99,10 @@ trait Receiptable
             $receipt = new Receipt($attributes);
             $receipt->save();
             
-<<<<<<< HEAD
             if($receiptableModel && $receiptableModel instanceof Model) {
                 $receiptableModel->receipt()->save($receipt);
             }
 
-=======
->>>>>>> origin/develop
             foreach($cart->cartItems as $cartItem) {
                 if($cartItem->quantity_by_piece) {
                     $this->generateReceiptItem($cartItem, $receipt);
