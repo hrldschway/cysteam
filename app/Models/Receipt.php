@@ -55,8 +55,8 @@ class Receipt extends Model
         return $this->hasMany(ReceiptItem::class);
     }
 
-    public function adjustmentRequests()
+    public function receipt()
     {
-        return $this->morphedByMany(AdjustmentRequest::class, 'receiptable')->withTimestamps();
+        return $this->morphTo();
     }
 }
