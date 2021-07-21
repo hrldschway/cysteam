@@ -97,7 +97,8 @@ class Form extends Component
             ? $this->reset(['selectedItem', 'price', 'transactionItemPrice', 'quantity', 'transactionItemQuantity'])
             : null;
 
-        $this->getItemPrice($adjustment, $this->selectedItem);
+        $this->price = $this->getItemPrice($adjustment, $this->selectedItem, $value);
+        $this->transactionItemPrice = $this->getItemPrice($adjustment, $this->selectedItem, $value);
         $this->setItemQuantity();
         $this->resetValidation();
     }
@@ -106,8 +107,8 @@ class Form extends Component
     {
         $adjustment = Adjustment::find($this->adjustmentId);
         $transactionItem = $this->getAdjustmentTransactionItem($adjustment, $value);
-        $this->price = $this->getItemPrice($adjustment, $value);
-        $this->transactionItemPrice = $this->getItemPrice($adjustment, $value);
+        $this->price = $this->getItemPrice($adjustment, $value, $this->selectedAdjustmentState);
+        $this->transactionItemPrice = $this->getItemPrice($adjustment, $value, $this->selectedAdjustmentState);
         $this->sizes = $this->getTransactionItemSizes($transactionItem);
         $this->selectedSizes = $this->getTransactionItemSizes($transactionItem, true);
         $this->setItemQuantity();
