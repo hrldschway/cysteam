@@ -3,20 +3,20 @@
 namespace App\Exports;
 
 use App\Models\AccountPayable;
-use App\Models\Payable;
-use App\Models\Expense;
+use App\Models\Disbursement;
+use App\Models\ExpenseDistribution;
 use App\Models\PayableTransaction;
 use App\Models\PurchaseOrder;
 use Maatwebsite\Excel\Concerns\FromCollection;
 use Illuminate\Contracts\Support\Responsable;
 use Illuminate\Http\Request;
-use Illuminate\Support\Str;
 use Maatwebsite\Excel\Concerns\Exportable;
 use Maatwebsite\Excel\Concerns\FromQuery;
+use Maatwebsite\Excel\Concerns\ShouldAutoSize;
 use Maatwebsite\Excel\Concerns\WithHeadings;
 use Maatwebsite\Excel\Concerns\WithMapping;
 
-class PayableTransactionExport implements FromQuery, Responsable, WithHeadings, WithMapping
+class PayableTransactionExport implements FromQuery, Responsable, WithHeadings, WithMapping, ShouldAutoSize
 {
     use Exportable;
 
@@ -71,9 +71,14 @@ class PayableTransactionExport implements FromQuery, Responsable, WithHeadings, 
                 break;
             case PurchaseOrder::class:
                 $transaction = 'Purchase Order (' . $payableTransaction->id . ')';
+                $partner = $payableTransaction->source->payableTransaction->source->supplier->name;
                 break;
-            case Expense::class:
+            case ExpenseDistribution::class:
                 $transaction = 'Expense (' . $payableTransaction->id . ')';
+                $partner = $payableTransaction->source->expense->supplier->name;
+                break;
+            case Disbursement::class:
+                $transaction = 'Disbursement (' . $payableTransaction->id . ')';
                 break;
         }
 
