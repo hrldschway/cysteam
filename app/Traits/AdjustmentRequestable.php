@@ -143,8 +143,8 @@ trait AdjustmentRequestable {
             // Generate Receipt
             if($transaction && get_class($transaction) == Cart::class) {
                 $this->recalculateSales($transaction);
-                $this->generateReceipt($transaction, true);
-            } 
+                $this->generateReceipt($transaction, true, $adjustmentRequest);
+            }
 
             // Add to Wallet the amount difference.
 
