@@ -56,4 +56,19 @@ class Adjustment extends Model
                         ->orWhere('extension_name', 'LIKE', '%' . $searchQuery . '%');
             });
     }
+
+    public function getOldestReceiptAttribute()
+    {
+        return $this->transaction->receipts()->first();
+    }
+
+    public function getLatestReceiptAttribute()
+    {
+        $latestAdjustmentRequest = $this->adjustmentRequests()
+            ->where('is_done', true)->latest()->first();
+        
+        return $latestAdjustmentRequest 
+            ? $latestAdjustmentRequest->receipt 
+            : new Receipt();
+    }
 }
