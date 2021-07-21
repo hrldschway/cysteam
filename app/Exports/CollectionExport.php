@@ -11,10 +11,11 @@ use Illuminate\Contracts\Support\Responsable;
 use Illuminate\Support\Str;
 use Maatwebsite\Excel\Concerns\Exportable;
 use Maatwebsite\Excel\Concerns\FromQuery;
+use Maatwebsite\Excel\Concerns\ShouldAutoSize;
 use Maatwebsite\Excel\Concerns\WithHeadings;
 use Maatwebsite\Excel\Concerns\WithMapping;
 
-class CollectionExport implements FromQuery, Responsable, WithHeadings, WithMapping
+class CollectionExport implements FromQuery, Responsable, WithHeadings, WithMapping, ShouldAutoSize
 {
     use Exportable;
 
