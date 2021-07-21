@@ -345,7 +345,7 @@ class Form extends Component
                 $this->truckingItemQuantity = $truckingItem->quantity;
                 $this->checkIfHasEndingInventory();
             } else {
-                foreach($bookingItem->sizes as $size) {
+                foreach($bookingItem->item->sizes as $size) {
                     $currentSize = $bookingItem->sizes()->where('sizes.id', $size->id)->first();
                     $this->selectedSizes[$size->id] = [
                         'id' => $size->id,
