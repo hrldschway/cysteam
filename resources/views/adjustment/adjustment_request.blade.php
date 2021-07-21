@@ -85,7 +85,7 @@
                                                 <a href="{{ route('adjustmentRequests.show', [$adjustment->id, $adjustmentRequest->id]) }}" class="btn btn-sm btn-clean btn-icon" title="Adjustment Request Details">
                                                     <i class="la la-eye"></i>
                                                 </a>
-                                                <a href="" class="btn btn-sm btn-clean btn-icon" title="View Receipt">
+                                                <a href="{{ route('adjustmentRequests.receipt', [$adjustment->id, $adjustmentRequest->id]) }}" class="btn btn-sm btn-clean btn-icon" title="View Receipt">
                                                     <i class="fas fa-receipt"></i>
                                                 </a>
                                                 @if (!$adjustmentRequest->is_done)
