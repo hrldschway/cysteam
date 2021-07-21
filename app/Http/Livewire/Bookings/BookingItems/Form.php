@@ -345,7 +345,7 @@ class Form extends Component
                 $this->truckingItemQuantity = $truckingItem->quantity;
                 $this->checkIfHasEndingInventory();
             } else {
-                foreach($bookingItem->truckingItem->sizes as $size) {
+                foreach($bookingItem->sizes as $size) {
                     $currentSize = $bookingItem->sizes()->where('sizes.id', $size->id)->first();
                     $this->selectedSizes[$size->id] = [
                         'id' => $size->id,
@@ -365,7 +365,7 @@ class Form extends Component
         $bookingItem = BookingItem::find($this->bookingItemId);
 
         !$bookingItem && $bookingItem = new BookingItem();
-
+        
         return view('livewire.bookings.booking-items.form', compact('booking', 'bookingItem'));
     }
 }
