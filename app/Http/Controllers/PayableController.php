@@ -7,6 +7,8 @@ use App\Exports\PayableExport;
 use App\Models\Payable;
 use App\Models\PayableTransaction;
 use Illuminate\Http\Request;
+use App\Http\Resources\PayableTransactionCollection;
+use App\Models\Supplier;
 
 class PayableController extends Controller
 {
@@ -40,5 +42,36 @@ class PayableController extends Controller
     public function exportPayable()
     {
         return new PayableExport();
+    }
+
+    public function getPartners(Request $request)
+    {
+        $suppliers = Supplier::select('id', 'name')
+            ->where('name', 'LIKE', '%' . $request->search . '%')
+            ->orderBy('name')->get();
+
+        $partners = collect();
+
+        foreach($suppliers as $supplier) { // Todo: make dynamic to include customer too
+			$payableTransactions = $supplier->payable->payableTransactions->where('balance', '>', 0)->where('type', 'add');
+            $partners->push([
+                'id' => $supplier->id . '-' . get_class($supplier),
+				'partner_id' => $supplier->id,
+				'partner_type' => get_class($supplier),
+                'text' => $supplier->name . ' (' . class_basename($supplier) . ')',
+				'tin' => $supplier->tin,
+				'withholding_tax' => $supplier->withholding_tax,
+				'vat_type' => $supplier->vat_type,
+				'total_payable' => $supplier->payable->balance,
+				'payable_transactions' => new PayableTransactionCollection($payableTransactions)
+            ]);
+        }
+
+        $partners = $partners->paginate(5);
+
+        return response()->json([
+            'results' => $partners->items(),
+            'hasMorePages' => $partners->hasMorePages(),
+        ]);
     }
 }

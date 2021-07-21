@@ -85,7 +85,6 @@
                                 class="form-control searchable-select input-group-text" style="width: 60%"> 
                                 <option value="All">All</option>
                                 <option value="isExpense">Expenses</option>
-                                <option value="isAccountPayable">Account Payable</option>
                                 <option value="isDisbursement">Disbursement</option>
                                 <option value="isPurchaseOrder">Purchase Order</option>
                             </select>
@@ -125,9 +124,6 @@
                                         @switch($payableTransaction->source_type)
                                             @case("App\Models\PurchaseOrder")
                                                 <span> Purchase Order </span>
-                                                @break
-                                            @case("App\Models\AccountPayable")
-                                                <span> Account Payable </span>
                                                 @break
                                             @case("App\Models\ExpenseDistribution")
                                                 <a href="{{ route('expenses.show', $payableTransaction->source->expense->id) }}"> <span> Expenses </span> </a>

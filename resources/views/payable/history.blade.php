@@ -35,9 +35,6 @@
                                         @case("App\Models\PurchaseOrder")
                                             <span> Purchase Order </span>
                                             @break
-                                        @case("App\Models\AccountPayable")
-                                            <span> Account Payable </span>
-                                            @break
                                         @case("App\Models\ExpenseDistribution")
                                             <a href="{{ route('expenses.show', $payableTransaction->source->expense->id) }}">
                                                 <span> Expense </span><br>
