@@ -7,6 +7,7 @@ use App\Models\Cart;
 use App\Models\CartItem;
 use App\Models\Receipt;
 use App\Models\ReceiptItem;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\DB;
 
 trait Receiptable
@@ -78,7 +79,7 @@ trait Receiptable
             $receipt = new Receipt($attributes);
             $receipt->save();
             
-            if($receiptableModel) {
+            if($receiptableModel && $receiptableModel instanceof Model) {
                 $receiptableModel->receipt()->save($receipt);
             }
 
