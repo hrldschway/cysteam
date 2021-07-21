@@ -1,3 +1,12 @@
+<div class="d-flex justify-content-end">
+    <a class="btn btn-primary font-weight-bolder m-2 float-right" href="
+    {{ route('reports.exportExpenses', 
+        ['filter' => $filter, 'start' => request()->start, 'end' => request()->end]) }}
+        ">
+        <i class="icon-xl la la-download"></i> Export
+    </a>
+</div>
+
 <div class="card card-custom mb-10 mt-5">
     <div class="card-header flex-wrap">
         <div class="card-title">
@@ -117,9 +126,6 @@
                                             {{-- <a href="{{ route('expenses.edit', $expense->id) }}" class="btn btn-sm btn-clean btn-icon">
                                                 <i class="la la-edit"></i>
                                             </a> --}}
-                                            <button wire:click="confirm({{ $expense->id }})" class="btn btn-sm btn-clean btn-icon" type="submit">
-                                                <i class="la la-trash"></i>
-                                            </button>
                                         </div>
                                     </td>
                                 </tr>
@@ -138,28 +144,3 @@
         </div>
     </div>
 </div>
-
-@push('scripts')
-    <script>
-        $('#sort').on('change', function (e) {
-            @this.set('sortBy', e.target.value);
-        });
-    </script>
-    <script>
-        window.addEventListener('swal:confirm', event => {
-            Swal.fire({
-                title: "Are you sure?",
-                text: "You won't be able to revert this!",
-                icon: "warning",
-                showCancelButton: true,
-                confirmButtonText: "Yes, delete expense!",
-                cancelButtonText: "No, cancel!",
-                reverseButtons: true
-            }).then(function(result) {
-                if (result.value) {
-                    @this.confirmDelete(event.detail.expenseId);
-                }
-            });
-        });
-    </script>
-@endpush
