@@ -144,3 +144,11 @@
         </div>
     </div>
 </div>
+
+@push('scripts')
+    <script>
+        $('#sort').on('change', function (e) {
+            @this.set('sortBy', e.target.value);
+        });
+    </script>
+@endpush

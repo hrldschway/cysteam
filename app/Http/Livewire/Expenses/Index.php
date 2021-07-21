@@ -33,13 +33,6 @@ class Index extends Component
         $this->resetPage();
     }
 
-    public function confirmDelete($expenseId)
-    {
-        session()->flash('status', 'Expense was deleted!');
-
-        Expense::find($expenseId)->delete();
-    }
-
     public function confirm($expenseId)
     {
         $this->dispatchBrowserEvent('swal:confirm', ['expenseId' => $expenseId]);
@@ -57,7 +50,9 @@ class Index extends Component
         $expenses = Expense::searchExpenses($this->search)
         ->when($this->sortBy == 'desc' || $this->sortBy == 'asc', function($query) {
             $query->orderBy('created_at', $this->sortBy);
-        })->orderByDesc('id')->paginate();
+        })->whereDate('created_at', '>=', $this->startDate)
+        ->whereDate('created_at', '<=', $this->endDate)
+        ->orderByDesc('id')->paginate();
 
 
         return view('livewire.expenses.index', compact('expenses'));
