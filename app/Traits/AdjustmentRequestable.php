@@ -95,8 +95,7 @@ trait AdjustmentRequestable {
     {
         $transactionItem = $adjustmentRequestItem->item;
         $vatAmount = getVatAmount($adjustmentRequestItem->price);
-        $priceWithoutTax = $adjustmentRequestItem->price - $vatAmount;
-        $transactionItem->price = $priceWithoutTax;
+        $transactionItem->price = $adjustmentRequestItem->price - $vatAmount;
         $transactionItem->save();
         $transactionItem->refresh();
     }
