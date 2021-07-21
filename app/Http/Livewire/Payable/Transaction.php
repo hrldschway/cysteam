@@ -33,9 +33,6 @@ class Transaction extends Component
             ->when($this->selectedPayableTransaction == 'isPurchaseOrder', function($query){
                 $query->where('source_type', '=', 'App\Models\PurchaseOrder');
             })
-            ->when($this->selectedPayableTransaction == 'isAccountPayable', function($query){
-                $query->where('source_type', '=', 'App\Models\AccountPayable');
-            })
             ->when($this->selectedPayableTransaction == 'isDisbursement', function($query){
                 $query->where('source_type', '=', 'App\Models\Disbursement');
             })

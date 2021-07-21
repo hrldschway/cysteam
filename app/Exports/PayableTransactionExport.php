@@ -2,12 +2,10 @@
 
 namespace App\Exports;
 
-use App\Models\AccountPayable;
 use App\Models\Disbursement;
 use App\Models\ExpenseDistribution;
 use App\Models\PayableTransaction;
 use App\Models\PurchaseOrder;
-use Maatwebsite\Excel\Concerns\FromCollection;
 use Illuminate\Contracts\Support\Responsable;
 use Illuminate\Http\Request;
 use Maatwebsite\Excel\Concerns\Exportable;
@@ -66,9 +64,6 @@ class PayableTransactionExport implements FromQuery, Responsable, WithHeadings, 
             ? $payableTransaction->source->partner->name : null;
 
         switch ($payableTransaction->source_type) {
-            case AccountPayable::class:
-                $transaction = 'Account Payable (' . $payableTransaction->id . ')';
-                break;
             case PurchaseOrder::class:
                 $transaction = 'Purchase Order (' . $payableTransaction->id . ')';
                 $partner = $payableTransaction->source->payableTransaction->source->supplier->name;
