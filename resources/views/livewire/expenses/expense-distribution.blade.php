@@ -64,17 +64,6 @@
                                                 @money($expenseDistribution->amount ?? 0, 'PHP')
                                             </div>
                                         </td>
-                                        
-                                        <td class="text-right">
-                                            <form class="d-inline" action="{{ route('expenseDistributions.destroy', [$expense->id, $expenseDistribution->id]) }}"
-                                                method="post">
-                                                @csrf
-                                                @method('DELETE')
-                                                <button class="btn btn-sm btn-clean btn-icon" type="submit">
-                                                    <i class="la la-trash"></i>
-                                                </button>
-                                            </form>
-                                        </td>
                                     </tr>
                                 @endforeach
                             </tbody>
