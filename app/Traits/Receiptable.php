@@ -64,7 +64,7 @@ trait Receiptable
         }
     }
 
-    public function generateReceipt(Cart $cart, $recentlyCreated = false)
+    public function generateReceipt(Cart $cart, $recentlyCreated = false, $receiptableModel = null)
     {
         if(!$cart->is_updated && !$recentlyCreated) {
             request()->session()->flash('status', 'Make changes first before generating receipt.');
@@ -77,6 +77,10 @@ trait Receiptable
             $attributes = array_merge(['cart_id' => $cart->id], $cart->getAttributes());
             $receipt = new Receipt($attributes);
             $receipt->save();
+            
+            if($receiptableModel) {
+                $receiptableModel->receipt()->save($receipt);
+            }
 
             foreach($cart->cartItems as $cartItem) {
                 if($cartItem->quantity_by_piece) {
