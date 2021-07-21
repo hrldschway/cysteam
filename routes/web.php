@@ -1,6 +1,5 @@
 <?php
 
-use App\Http\Controllers\AccountPayableController;
 use App\Models\Brand;
 use App\Models\Cart;
 use App\Models\Category;
@@ -84,7 +83,6 @@ use App\Http\Controllers\DisbursementController;
 use App\Http\Controllers\PayableController;
 use App\Http\Controllers\ReceiptController;
 use App\Http\Controllers\ExpenseDistributionController;
-use App\Models\AccountPayable;
 use App\Models\BatchDelivery;
 use App\Models\Booking;
 use App\Models\ChartOfAccount;
@@ -1055,6 +1053,7 @@ Route::group(['middleware' => ['auth']], function () {
         Route::get('payables/{payable}/transactions/{payableTransaction}/histories', [PayableController::class, 'histories'])->name('histories');
         Route::get('payables/payableTransaction/export', [PayableController::class, 'exportPayableTransaction'])->name('exportPayableTransaction');
         Route::get('payables/export', [PayableController::class, 'exportPayable'])->name('exportPayable');
+        Route::get('payables/partners', [PayableController::class, 'getPartners'])->name('partners');
     });
 
     /**
@@ -1074,17 +1073,6 @@ Route::group(['middleware' => ['auth']], function () {
      */
     Route::name('receipts.')->group(function () {;
         Route::get('receipts/index', [ReceiptController::class, 'index'])->name('index');
-    });
-
-     /**
-     * Routes or accountPayables.
-     *
-     * @return route
-     */
-    Route::name('accountPayables.')->group(function () {;
-        Route::get('account-payables/create', [AccountPayableController::class, 'create'])->name('create');
-        Route::post('account-payables', [AccountPayableController::class, 'store'])->name('store');
-        Route::get('account-payables/partners', [AccountPayableController::class, 'getPartners'])->name('partners');
     });
 
     Route::name('expenseDistributions.')->group(function () {
