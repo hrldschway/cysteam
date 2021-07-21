@@ -733,8 +733,6 @@ Route::group(['middleware' => ['auth']], function () {
         Route::post('expenses', [ExpenseController::class, 'store'])->middleware('can:create,' . Expense::class)->name('store');
 
         // Route::put('expenses/{expense}', [ExpenseController::class, 'update'])->middleware('can:view,expense')->name('update');
-
-        Route::delete('expenses/{expense}', [ExpenseController::class, 'destroy'])->middleware('can:forceDelete,expense')->name('destroy');
     });
 
 
@@ -1078,8 +1076,6 @@ Route::group(['middleware' => ['auth']], function () {
     Route::name('expenseDistributions.')->group(function () {
         Route::get('expenses/{expense}/expense-distributions/create', [ExpenseDistributionController::class, 'create'])->name('create');
         Route::post('expenses/{expense}/expense-distributions', [ExpenseDistributionController::class, 'store'])->name('store');
-
-        Route::delete('expenses/{expense}/expense-distributions/{expenseDistribution}', [ExpenseDistributionController::class, 'destroy'])->name('destroy');
     });
 
     /**
