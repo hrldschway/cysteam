@@ -73,8 +73,8 @@
         @enderror
     </div>
 
-
-    <a href="{{ route('suppliers.create', ['from' => url()->current()]) }}" class="btn-sm btn-light font-weight-bolder">
+    <a href="{{ route('suppliers.create', ['from' => url()->current(), 
+        'truckingId' => isset($item) && $item->trucking_id ? $item->trucking_id : request()->truckingId]) }}" class="btn-sm btn-light font-weight-bolder">
         <i class="icon-xl la la-plus"></i>
     </a>
 </div>

@@ -28,7 +28,7 @@ class Index extends Component
     public function render()
     {
         $payables = Payable::searchPayables($this->search)->whereHas('partner')
-            ->where('balance', '>', 0)
+            ->whereHas('payableTransactions')
             ->when($this->selectedPayable == 'supplier', function ($query) {
                 $query->where('partner_type', '=', 'App\Models\Supplier');
             })

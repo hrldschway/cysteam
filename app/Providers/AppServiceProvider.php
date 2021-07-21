@@ -28,7 +28,9 @@ use App\Observers\PaymentObserver;
 use App\Observers\DebtObserver;
 use App\Models\Payment;
 use App\Models\Debt;
+use App\Models\ExpenseDistribution;
 use App\Models\Supplier;
+use App\Observers\ExpenseDistributionObserver;
 use App\Observers\SupplierObserver;
 
 class AppServiceProvider extends ServiceProvider
@@ -136,5 +138,6 @@ class AppServiceProvider extends ServiceProvider
         Payment::observe(PaymentObserver::class);
         Debt::observe(DebtObserver::class);
         Supplier::observe(SupplierObserver::class);
+        ExpenseDistribution::observe(ExpenseDistributionObserver::class);
     }
 }

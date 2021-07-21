@@ -10,6 +10,7 @@ use App\Traits\PayableTransactionTrait;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
 use Illuminate\Support\Carbon;
+use App\Http\Resources\PayableTransactionCollection;
 
 class AccountPayableController extends Controller
 {
@@ -59,7 +60,7 @@ class AccountPayableController extends Controller
 
         $payable = AccountPayable::find($accountPayable->id);
 
-        $this->createPayableTransaction($payable, $payable->partner->payable->id, $payable->amount, 
+        $this->createPayableTransaction($payable, $payable->partner->payable->id, $payable->amount, 'add',
             $payable->due_date_at, $payable->remarks);
         
         return redirect()->route('payables.transactions', $payable->partner->payable->id)
@@ -74,10 +75,18 @@ class AccountPayableController extends Controller
 
         $partners = collect();
 
-        foreach($suppliers as $supplier) {
+        foreach($suppliers as $supplier) { // Todo: make dynamic to include customer too
+			$payableTransactions = $supplier->payable->payableTransactions->where('balance', '>', 0)->where('type', 'add');
             $partners->push([
                 'id' => $supplier->id . '-' . get_class($supplier),
+				'partner_id' => $supplier->id,
+				'partner_type' => get_class($supplier),
                 'text' => $supplier->name . ' (' . class_basename($supplier) . ')',
+				'tin' => $supplier->tin,
+				'withholding_tax' => $supplier->withholding_tax,
+				'vat_type' => $supplier->vat_type,
+				'total_payable' => $supplier->payable->balance,
+				'payable_transactions' => new PayableTransactionCollection($payableTransactions)
             ]);
         }
 

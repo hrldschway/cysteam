@@ -16,11 +16,25 @@ class Disbursement extends Model
         'payable_transaction_id',
         'particulars',
         'amount',
-        'transaction'
+        'transaction',
+        'reference',
+        'mode_of_payment',
+        'bank_name',
+        'check_number',
     ];
 
     public function partner()
     {
         return $this->morphTo();
+    }
+
+    public function payableTransaction()
+    {
+        return $this->belongsTo(PayableTransaction::class);
+    }
+
+    public function user()
+    {
+        return $this->belongsTo(User::class);
     }
 }

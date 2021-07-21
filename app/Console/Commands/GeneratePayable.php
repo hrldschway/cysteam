@@ -50,7 +50,7 @@ class GeneratePayable extends Command
             $payable->last_payment_at = null;
             $payable->save();
         }
-
+        
         if ($suppliers->count()) {
             $this->info('Generated payables from suppliers.');
         } else {
