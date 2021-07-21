@@ -53,14 +53,14 @@ trait AdjustmentRequestItemable
             ->whereHas('adjustmentRequestItems', function($query) use($itemId) {
                 $query->whereHas('item', function($query) use($itemId) {
                         $query->where('item_id', $itemId);
-                    })->where('adjustment_state', 'Adjustment Price');
+                    })->where('adjustment_state', AdjustmentStateEnum::ADJUSTMENT_PRICE);
             })->latest()->first();
 
         $latestAdjustmentRequestItem = $latestAdjustmentRequest 
             ? $latestAdjustmentRequest->adjustmentRequestItems()
                 ->whereHas('item', function($query) use($itemId) {
                     $query->where('item_id', $itemId);
-                })->where('adjustment_state', 'Adjustment Price')
+                })->where('adjustment_state', AdjustmentStateEnum::ADJUSTMENT_PRICE)
                 ->latest()->first()
             : null;
 
@@ -84,13 +84,16 @@ trait AdjustmentRequestItemable
         }
     }
 
-    private function getAdjustmentTransactionPrice(Adjustment $adjustment, $itemId)
+    private function getAdjustmentTransactionPrice(Adjustment $adjustment, $itemId, $adjustmentState)
     {
         $transactionItem = $this->getAdjustmentTransactionItem($adjustment, $itemId);
 
         switch ($adjustment->transaction_type) {
             case Cart::class:
-                $price = object_get($transactionItem, 'unit_price_with_discount', 0);
+                $price = object_get($transactionItem, 'price_with_tax', 0);
+                if($adjustmentState == AdjustmentStateEnum::BAD_ORDER) {
+                    $price = object_get($transactionItem, 'unit_price_with_discount', 0);
+                }
                 break;
 
             case PurchaseOrder::class:
@@ -101,14 +104,20 @@ trait AdjustmentRequestItemable
         return $price;
     }
 
-    private function getItemPrice(Adjustment $adjustment, $itemId)
+    private function getItemPrice(Adjustment $adjustment, $itemId, $adjustmentState = AdjustmentStateEnum::ADJUSTMENT_PRICE)
     {
         $latestAdjustmentRequestItem = $this->getLatestAdjustmentRequestItem($adjustment, $itemId);
 
-        $transactionItem = $this->getAdjustmentTransactionPrice($adjustment, $itemId);
+        $latestAdjustmentRequestItemPrice = object_get($latestAdjustmentRequestItem, 'price', 0);
+
+        if($adjustmentState == AdjustmentStateEnum::BAD_ORDER) {
+            $latestAdjustmentRequestItemPrice = object_get($latestAdjustmentRequestItem, 'unit_price_with_discount', 0);
+        }
+
+        $transactionItem = $this->getAdjustmentTransactionPrice($adjustment, $itemId, $adjustmentState);
 
         $itemPrice = $latestAdjustmentRequestItem
-            ? object_get($latestAdjustmentRequestItem, 'price', 0)
+            ? $latestAdjustmentRequestItemPrice
             : $transactionItem;
 
         return round($itemPrice, 3);
@@ -271,7 +280,8 @@ trait AdjustmentRequestItemable
             $adjustment = $adjustmentRequest->adjustment;
             $adjustmentAmount = $this->getAmount($request, $adjustment);
             $adjustmentRequestItem = new AdjustmentRequestItem($request->all());
-            $adjustmentRequestItem->quantity              = collect($request->selected_sizes)->sum('total_quantity');
+            $adjustmentRequestItem->quantity              = ($request->adjustment_state == AdjustmentStateEnum::ADJUSTMENT_PRICE) 
+                ? $transactionItem->quantity : collect($request->selected_sizes)->sum('total_quantity');
             $adjustmentRequestItem->adjustment_request_id = $adjustmentRequest->id;
             $adjustmentRequestItem->item_id               = $transactionItem->id;
             $adjustmentRequestItem->item_type             = get_class($transactionItem);
