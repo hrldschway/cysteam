@@ -113,16 +113,4 @@ class ExpenseController extends Controller
             : redirect()->route('expenses.index')->withStatus('Expense was updated!');
     }
 
-    /**
-     * Remove the specified resource from storage.
-     *
-     * @param  \App\Models\Expense  $expense
-     * @return \Illuminate\Http\Response
-     */
-    public function destroy(Expense $expense)
-    {
-        $expense->delete();
-
-        return redirect()->route('expenses.index')->withStatus('Expense was deleted!');
-    }
 }
