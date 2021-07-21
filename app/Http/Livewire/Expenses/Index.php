@@ -22,6 +22,12 @@ class Index extends Component
 
     public $sortBy = 'all';
 
+    public $startDate;
+
+    public $endDate;
+
+    public $filter;
+
     public function updateSearch()
     {
         $this->resetPage();
@@ -37,6 +43,13 @@ class Index extends Component
     public function confirm($expenseId)
     {
         $this->dispatchBrowserEvent('swal:confirm', ['expenseId' => $expenseId]);
+    }
+
+    public function mount()
+    {
+        $this->filter = request()->filter;
+        $this->startDate = request()->start ? request()->start : date('Y-m-d');
+        $this->endDate = request()->end ? request()->end : date('Y-m-d');
     }
 
     public function render()
