@@ -80,6 +80,20 @@ class AdjustmentRequestController extends Controller
         return redirect()->route('adjustments.show', $adjustment->id)->withStatus('Adjustment request completed.');
     }
 
+    public function receipt(Adjustment $adjustment, AdjustmentRequest $adjustmentRequest)
+    {
+        $receipt = $adjustmentRequest->receipt;
+
+        if(!$receipt) {
+            session()->flash('status', "The adjustment request don't have a receipt yet.");
+            return redirect()->back();
+        }
+
+        $cart = $receipt->cart;
+
+        return view('reports.details.receipt_detail', compact('cart', 'receipt'));
+    }
+
     public function getItems(Request $request, Adjustment $adjustment, AdjustmentRequest $adjustmentRequest)
     {
         $remainingTransactionItems = $this->getAvailableTransactionItems($adjustment, $adjustmentRequest);
