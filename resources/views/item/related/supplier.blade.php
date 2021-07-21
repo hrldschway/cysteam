@@ -5,6 +5,12 @@
                 Suppliers
             </h3>
         </div>
+        <div class="card-toolbar">
+            <a href="{{ route('items.itemSupplierCreate', $item->id) }}" 
+                class="btn btn-primary font-weight-bolder float-right">
+                <i class="icon-xl la la-plus"></i> Add Item Supplier
+            </a>
+        </div>
     </div>
     <div class="card-body">
         <div class="dataTables_wrapper dt-bootstrap4 no-footer">
