@@ -65,4 +65,9 @@ class AdjustmentRequestItem extends Model
         return $this->belongsToMany(Size::class)
             ->withPivot('total', 'acquired_quantity')->withTimestamps();
     }
+
+    public function getUnitPriceWithDiscountAttribute()
+    {
+        return object_get($this->item, 'unit_price_with_discount', 0);
+    }
 }
