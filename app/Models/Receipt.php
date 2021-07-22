@@ -54,4 +54,9 @@ class Receipt extends Model
     {
         return $this->hasMany(ReceiptItem::class);
     }
+
+    public function receipt()
+    {
+        return $this->morphTo();
+    }
 }

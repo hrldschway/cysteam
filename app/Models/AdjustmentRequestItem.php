@@ -9,6 +9,10 @@ class AdjustmentRequestItem extends Model
 {
     use HasFactory;
 
+    protected $appends = [
+        'acquired_quantity',
+    ];
+
     protected $fillable = [
         'adjustment_request_id',
         'item_id',
@@ -21,16 +25,21 @@ class AdjustmentRequestItem extends Model
         'is_returned'
     ];
 
+    public function getQuantityByPieceAttribute()
+    {
+        return $this->quantity - $this->sizes->sum('total_quantity');
+    }
+
+    public function getAcquiredQuantityAttribute()
+    {
+        return $this->quantity_by_piece + $this->sizes->sum('pivot.acquired_quantity');
+    }
+
     public function adjustmentRequest()
     {
         return $this->belongsTo(AdjustmentRequest::class);
     }
-
-    public function item()
-    {
-        return $this->belongsTo(Item::class);
-    }
-
+    
     public function scopeSearchAdjustmentRequestItems($query, $searchQuery = '')
     {
         return $query->where('quantity', 'LIKE', '%' . $searchQuery . '%')
@@ -44,5 +53,21 @@ class AdjustmentRequestItem extends Model
     public function generalInventory()
     {
         return $this->morphOne(GeneralInventory::class, 'source');
+    }
+
+    public function item()
+    {
+        return $this->morphTo('item');
+    }
+
+    public function sizes()
+    {
+        return $this->belongsToMany(Size::class)
+            ->withPivot('total', 'acquired_quantity')->withTimestamps();
+    }
+
+    public function getUnitPriceWithDiscountAttribute()
+    {
+        return object_get($this->item, 'unit_price_with_discount', 0);
     }
 }
