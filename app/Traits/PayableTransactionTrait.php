@@ -10,9 +10,9 @@ use Carbon\Carbon;
 
 trait PayableTransactionTrait
 {
-    public function createPayableTransaction($sourceModel, $payableId, $amount, $type, $dueDateAt = null, $remarks = null, $referenceId = null) 
+    public function createPayableTransaction($sourceModel, $payableId, $amount, $type, $dueDateAt = null, $remarks = null, $referenceId = null)
     {
-		$payable = Payable::find($payableId);
+        $payable = Payable::find($payableId);
 
         $payableTransaction = new PayableTransaction();
         $payableTransaction->payable_id = $payable->id;
@@ -31,23 +31,23 @@ trait PayableTransactionTrait
             $payableTransaction->balance = 0;
         }
 
-		$payableTransaction->type = $type;
+        $payableTransaction->type = $type;
         $payableTransaction->remarks = $remarks;
-		$payableTransaction->reference_id = $referenceId; // PayableTransaction id
+        $payableTransaction->reference_id = $referenceId; // PayableTransaction id
         $payableTransaction->save();
 
-		$add = PayableTransaction::where('payable_id', $payableTransaction->payable_id)->where('type', 'add')->get();
+        $add = PayableTransaction::where('payable_id', $payableTransaction->payable_id)->where('type', 'add')->get();
         $payment = PayableTransaction::where('payable_id', $payableTransaction->payable_id)->where('type', 'payment')->get();
-		$payableBalance = $add->sum('amount') - $payment->sum('amount');
+        $payableBalance = $add->sum('amount') - $payment->sum('amount');
 
-		$payable->balance = $payableBalance;
+        $payable->balance = $payableBalance;
 
         if ($payableTransaction->source_type == 'App\Models\Disbursement') {
             $payable->last_payment = $amount;
             $payable->last_payment_at = now();
         }
 
-		$payable->save();
+        $payable->save();
     }
 
     public function getSupplierDueDate(Supplier $supplier)
