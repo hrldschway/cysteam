@@ -19,6 +19,9 @@ class PayableTransactionCollection extends ResourceCollection
         return array_map(function (PayableTransaction $collection) {
             return [
                 'id' => $collection->id,
+                'payable_id' => $collection->id,
+                'source_type' => $collection->source_type,
+                'source_id' => $collection->source_id,
                 'amount' => $collection->amount,
                 'balance' => $collection->balance,
                 'due_date_at' => $collection->due_date_at,

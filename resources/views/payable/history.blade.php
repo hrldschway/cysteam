@@ -33,7 +33,12 @@
                                 <td>
                                     @switch($payableTransaction->source_type)
                                         @case("App\Models\PurchaseOrder")
-                                            <span> Purchase Order </span>
+                                            <a href="{{ route('purchaseOrders.show', $payableTransaction->source->id) }}">
+                                                <span> Purchase Order </span><br>
+                                                <span class="text-muted">
+                                                    {{ $payableTransaction->source->payableTransaction->source->name }} ({{ $payableTransaction->source->payableTransaction->source->purchase_order_no }})
+                                                </span>
+                                            </a>
                                             @break
                                         @case("App\Models\ExpenseDistribution")
                                             <a href="{{ route('expenses.show', $payableTransaction->source->expense->id) }}">

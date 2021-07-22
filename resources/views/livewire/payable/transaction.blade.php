@@ -123,16 +123,24 @@
                                     <td> 
                                         @switch($payableTransaction->source_type)
                                             @case("App\Models\PurchaseOrder")
+                                            <a href="{{ route('purchaseOrders.show', $payableTransaction->source->id) }}">
                                                 <span> Purchase Order </span>
+                                            </a>
                                                 @break
                                             @case("App\Models\ExpenseDistribution")
-                                                <a href="{{ route('expenses.show', $payableTransaction->source->expense->id) }}"> <span> Expenses </span> </a>
+                                                <a href="{{ route('expenses.show', $payableTransaction->source->expense->id) }}">
+                                                    <span> Expenses </span>
+                                                </a>
                                                 @break
                                             @case("App\Models\Disbursement")
                                                 <span> Disbursement </span><br>
                                                 <span class="text-muted"> Payment to: 
                                                     <span class="text-info">
-                                                        {{ $payableTransaction->source->payableTransaction->source->particulars }} ({{ $payableTransaction->source->payableTransaction->source->expense->particulars }}) 
+                                                        @if ($payableTransaction->source->payableTransaction->source_type == 'App\Models\PurchaseOrder')
+                                                            {{ $payableTransaction->source->payableTransaction->source->name }} ({{ $payableTransaction->source->payableTransaction->source->purchase_order_no }})
+                                                        @else
+                                                            {{ $payableTransaction->source->payableTransaction->source->particulars }} ({{ $payableTransaction->source->payableTransaction->source->expense->particulars }}) 
+                                                        @endif
                                                     </span>
                                                 </span>
                                                 @break
@@ -140,9 +148,11 @@
                                         @endswitch
                                     </td>
                                     <td>
-                                        @if ($payableTransaction->source->expense)
+                                        @if ($payableTransaction->source_type == 'App\Models\ExpenseDistribution')
                                             {{ $payableTransaction->source->particulars }} ({{ $payableTransaction->source->expense->particulars }})
-                                        @elseif ($payableTransaction->source->particulars)
+                                        @elseif ($payableTransaction->source_type == 'App\Models\PurchaseOrder')
+                                            {{ $payableTransaction->source->payableTransaction->source->name }} ({{ $payableTransaction->source->payableTransaction->source->purchase_order_no }})
+                                        @elseif ($payableTransaction->source_type == 'App\Models\Disbursement')
                                             {{ $payableTransaction->source->particulars }}
                                         @endif
                                     </td>
@@ -154,14 +164,20 @@
                                         @endif
                                     </td>
                                     <td>
-                                        @money($payableTransaction->amount ?? 0, 'PHP')
+										@if ($payableTransaction->source_type != 'App\Models\Disbursement')
+											@money($payableTransaction->amount ?? 0, 'PHP')
+										@else
+											-@money($payableTransaction->amount ?? 0, 'PHP')
+										@endif
                                     </td>
                                     <td>
-                                        @money($payableTransaction->balance ?? 0, 'PHP')
+										@if ($payableTransaction->source_type != 'App\Models\Disbursement')
+											@money($payableTransaction->balance ?? 0, 'PHP')
+										@endif
                                     </td>
                                     <td>
                                         @if ($payableTransaction->due_date_at)
-                                                {{ Carbon\Carbon::parse($payableTransaction->due_date_at)->format('F j, Y') }}
+                                            {{ Carbon\Carbon::parse($payableTransaction->due_date_at)->format('F j, Y') }}
                                         @endif
                                     </td>
                                     <td>

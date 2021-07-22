@@ -65,6 +65,17 @@
 				$('#payable-transactions').html('');
 
 				$.each( payableTransactions, function( key, value ) {
+					var particular = "";
+					var due_date_at = value.due_date_at ? "Due date: " + value.due_date_at : "";
+					switch (value.source_type) {
+						case "App\\Models\\PurchaseOrder":
+							particular = value.source.name + "("+ value.source.purchase_order_no +")";
+						break;
+						default:
+							particular = value.source.particulars;
+						break;
+					}
+					
 					$('#payable-transactions').append(`
 						<tr>
 							<td>
@@ -73,10 +84,13 @@
 									<input type="hidden" value="`+ value.balance +`" class="payable-transaction-amount">
 									<div class="ml-3">
 										<span class="text-dark-75 line-height-sm d-block pb-2 font-weight-bolder">
-											`+ value.source.particulars +`
+											`+ particular +`
 										</span>
 										<span class="text-dark-75 line-height-sm d-block pb-2">
 											`+ value.balance +`
+										</span>
+										<span class="text-muted line-height-sm d-block pb-2">
+											`+ due_date_at +`
 										</span>
 									</div>
 								</div>
