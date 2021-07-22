@@ -46,6 +46,21 @@ class DashboardController extends Controller
         $filter = $request->filter;
 
         switch($filter) {
+            case "today":
+                $cart = Cart::where('state', CartState::COMPLETED)->whereDate('created_at', Carbon::now())->get();
+
+                $items = Item::withCount('cartItems')->whereHas('cartItems', function($query) {
+                    $query->whereDate('created_at', Carbon::now());
+                })->orderByDesc('cart_items_count')->take(5)->get();
+
+                $users = User::withCount('sales')->whereHas('sales', function($query) {
+                    $query->whereDate('created_at', Carbon::now());
+                })->orderByDesc('sales_count')->take(5)->get();
+
+                $expenses = Expense::whereDate('created_at', Carbon::now())->sum('amount');
+
+                $refunds = Refund::whereDate('created_at', Carbon::now())->sum('amount');
+                break;
             case "range":
                 $cart = Cart::where('state', CartState::COMPLETED)->whereDate('created_at', '>=' , $request->start)->whereDate('created_at', '<=' , $request->end)->get();
 
