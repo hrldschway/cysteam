@@ -15,6 +15,7 @@ use App\Models\Manufacturer;
 use App\Models\Section;
 use App\Models\Size;
 use App\Models\Supplier;
+use App\Models\SupplierItem;
 use App\Traits\AttachTrait;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
@@ -282,6 +283,13 @@ class ItemController extends Controller
     public function itemSupplierCreate(Item $item)
     {
         return view('item.attach.supplier', compact('item'));
+    }
+
+    public function deleteItemSupplier(Item $item, SupplierItem $supplierItem)
+    {
+        $supplierItem->delete();
+
+        return redirect()->route('items.show', $item->id)->withStatus('Item supplier was deleted!');
     }
 
     /**
