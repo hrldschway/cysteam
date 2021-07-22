@@ -99,7 +99,7 @@
                                                 </span>
                                             </td>
                                             <td>
-                                                @money($originalAmount ?? 0, 'PHP')
+                                                @money($adjustment->original_amount ?? 0, 'PHP')
                                             </td>
                                         </tr>
 
@@ -110,7 +110,7 @@
                                                 </span>
                                             </td>
                                             <td>
-                                                @money($latestAmount ?? 0, 'PHP')
+                                                @money($adjustment->latest_amount ?? 0, 'PHP')
                                             </td>
                                         </tr>
                                     </tbody>
