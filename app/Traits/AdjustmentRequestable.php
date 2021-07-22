@@ -14,7 +14,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\DB;
 
 trait AdjustmentRequestable {
-    use ItemAdjustmentTrait, Receiptable;
+    use ItemAdjustmentTrait, PayableTransactionTrait, Receiptable;
 
     private function updateSizeAndGetQuantity(Model $transactionItem, Size $size, $deductedTotal = 0)
     {
@@ -129,9 +129,11 @@ trait AdjustmentRequestable {
             DB::beginTransaction();
             $adjustment = $adjustmentRequest->adjustment;
             $transaction = $adjustment->transaction;
+            $partner = $adjustment->partner;
             switch ($adjustmentRequest->document_type) {
                 case DocumentType::CREDIT:
                     $this->processAdjustmentRequestItems($adjustmentRequest);
+                    $this->createPayableTransaction($adjustmentRequest, $partner->payable->id, $adjustmentRequest->amount, 'add');
                     break;
                 
                 case DocumentType::DEBIT:
@@ -148,7 +150,6 @@ trait AdjustmentRequestable {
                 $adjustment->latest_amount = $adjustmentRequest->receipt->total_sales;
                 $adjustment->save();
             }
-
             // Add to Wallet the amount difference.
 
             
