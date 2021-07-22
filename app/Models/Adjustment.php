@@ -18,7 +18,9 @@ class Adjustment extends Model
         'transaction_id',
         'transaction_type',
         'partner_id',
-        'partner_type'
+        'partner_type',
+        'original_amount',
+        'latest_amount',
     ];
     
     public function getAcquiredQuantityAttribute()
@@ -55,20 +57,5 @@ class Adjustment extends Model
                         ->orWhere('company', 'LIKE', '%' . $searchQuery . '%')
                         ->orWhere('extension_name', 'LIKE', '%' . $searchQuery . '%');
             });
-    }
-
-    public function getOldestReceiptAttribute()
-    {
-        return $this->transaction->receipts()->first();
-    }
-
-    public function getLatestReceiptAttribute()
-    {
-        $latestAdjustmentRequest = $this->adjustmentRequests()
-            ->where('is_done', true)->latest()->first();
-        
-        return $latestAdjustmentRequest 
-            ? $latestAdjustmentRequest->receipt 
-            : new Receipt();
     }
 }
