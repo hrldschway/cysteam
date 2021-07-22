@@ -142,26 +142,11 @@ class CartItem extends Model
         return $this->morphMany(Comment::class, 'commentable');
     }
 
-    // To do: remove other filter
     public function scopeFilterByDate($query, $filter = null)
     {
         switch($filter) {
             case "today":
                 $query->whereDate('created_at', Carbon::now());
-                break;
-            case "yesterday":
-                $query->whereDate('created_at', Carbon::yesterday());
-                break;
-            case "last7days":
-                $query->whereDate('created_at', '>=', Carbon::now()->subDays(7));
-                break;
-            case "thismonth":
-                $query->whereMonth('created_at', Carbon::now()->month)
-                      ->whereYear('created_at', Carbon::now()->year);
-                break;
-            case "lastmonth":
-                $query->whereMonth('created_at', Carbon::now()->subMonth(1)->month)
-                      ->whereYear('created_at', Carbon::now()->subMonth(1)->year);
                 break;
             case "range":
                 $query->whereDate('created_at', '>=' , request()->start)
