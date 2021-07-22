@@ -48,6 +48,7 @@
                     <table class="table table-separate table-head-custom table-checkable dataTable no-footer dtr-inline">
                         <thead>
                             <tr>
+                                <th>User</th>
                                 <th>Employee</th>
                                 <th>Particulars</th>
                                 <th>Supplier</th>
@@ -81,6 +82,16 @@
                                                 </span>
                                             </div>
                                         </div>
+                                    </td>
+
+                                    <td>
+                                        <span class="text-dark-75 line-height-sm d-block pb-2">
+                                            @if ($expense->employee)
+                                                <a href="{{ route('employees.show', $expense->employee->id) }}">
+                                                    {{ $expense->employee->first_name . ' ' . $expense->employee->last_name }}
+                                                </a>
+                                            @endif
+                                        </span>
                                     </td>
 
                                     <td>

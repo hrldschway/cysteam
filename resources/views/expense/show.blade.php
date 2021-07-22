@@ -50,10 +50,19 @@
                         <tbody>
                             <tr>
                                 <td style="width: 25%;">
-                                    <span class="text-muted">Employee</span>
+                                    <span class="text-muted">User</span>
                                 </td>
                                 <td>
                                     <a href="{{ route('users.show', $expense->user->id) }}">{{ $expense->user->name }}</a> 
+                                </td>
+                            </tr>
+
+                            <tr>
+                                <td style="width: 25%;">
+                                    <span class="text-muted">Employee</span>
+                                </td>
+                                <td>
+                                    <a href="{{ route('employees.show', $expense->employee->id) }}">{{ $expense->employee->first_name . ' ' . $expense->employee->last_name }}</a> 
                                 </td>
                             </tr>
 
