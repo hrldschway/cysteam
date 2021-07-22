@@ -51,19 +51,6 @@
                                     {{ $chartOfAccount->code }}
                                 </td>
                             </tr>
-
-                            <tr>
-                                <td style="width: 25%;">
-                                    <span class="text-muted"> Is Payable</span>
-                                </td>
-                                <td>
-                                    @if ($chartOfAccount->is_payable == 1)
-                                        Yes
-                                    @else
-                                        No
-                                    @endif
-                                </td>
-                            </tr>
                         </tbody>
                     </table>
                     <!--end: Datatable-->
