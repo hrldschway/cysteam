@@ -63,28 +63,6 @@ class Label extends Model
         $total = 0;
 
         switch(request()->filter) {
-            case "yesterday":
-                foreach($this->items as $item) {
-                    $total = $total + $item->cartItems()->whereDate('created_at', Carbon::yesterday())->sum('gross_profit');
-                }
-                break;
-            case "last7days":
-                foreach($this->items as $item) {
-                    $total = $total + $item->cartItems()->whereDate('created_at', '>=', Carbon::now()->subDays(7))->sum('gross_profit');
-                }
-                break;
-            case "thismonth":
-                foreach($this->items as $item) {
-                    $total = $total + $item->cartItems()->whereMonth('created_at', Carbon::now()->month)
-                                        ->whereYear('created_at', Carbon::now()->year)->sum('gross_profit');
-                }
-                break;
-            case "lastmonth":
-                foreach($this->items as $item) {
-                    $total = $total + $item->cartItems()->whereMonth('created_at', Carbon::now()->subMonth(1)->month)
-                    ->whereYear('created_at', Carbon::now()->subMonth(1)->year)->sum('gross_profit');
-                }
-                break;
             case "range":
                 foreach($this->items as $item) {
                     $total = $total + $item->cartItems()->whereDate('created_at', '>=' , request()->start)
@@ -111,28 +89,6 @@ class Label extends Model
         $total = 0;
 
         switch(request()->filter) {
-            case "yesterday":
-                foreach($this->items as $item) {
-                    $total = $total + $item->cartItems()->whereDate('created_at', Carbon::yesterday())->sum('cost_of_sales');
-                }
-                break;
-            case "last7days":
-                foreach($this->items as $item) {
-                    $total = $total + $item->cartItems()->whereDate('created_at', '>=', Carbon::now()->subDays(7))->sum('cost_of_sales');
-                }
-                break;
-            case "thismonth":
-                foreach($this->items as $item) {
-                    $total = $total + $item->cartItems()->whereMonth('created_at', Carbon::now()->month)
-                                        ->whereYear('created_at', Carbon::now()->year)->sum('cost_of_sales');
-                }
-                break;
-            case "lastmonth":
-                foreach($this->items as $item) {
-                    $total = $total + $item->cartItems()->whereMonth('created_at', Carbon::now()->subMonth(1)->month)
-                    ->whereYear('created_at', Carbon::now()->subMonth(1)->year)->sum('cost_of_sales');
-                }
-                break;
             case "range":
                 foreach($this->items as $item) {
                     $total = $total + $item->cartItems()->whereDate('created_at', '>=' , request()->start)
@@ -161,20 +117,6 @@ class Label extends Model
         switch($filter) {
             case "today":
                 $query->whereDate('created_at', Carbon::now());
-                break;
-            case "yesterday":
-                $query->whereDate('created_at', Carbon::yesterday());
-                break;
-            case "last7days":
-                $query->whereDate('created_at', '>=', Carbon::now()->subDays(7));
-                break;
-            case "thismonth":
-                $query->whereMonth('created_at', Carbon::now()->month)
-                      ->whereYear('created_at', Carbon::now()->year);
-                break;
-            case "lastmonth":
-                $query->whereMonth('created_at', Carbon::now()->subMonth(1)->month)
-                      ->whereYear('created_at', Carbon::now()->subMonth(1)->year);
                 break;
             case "range":
                 $query->whereDate('created_at', '>=' , request()->start)

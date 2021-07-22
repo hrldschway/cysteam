@@ -179,20 +179,6 @@ class Item extends Model
         $total = 0;
 
         switch(request()->filter) {
-            case "yesterday":
-                    $total = $this->cartItems()->whereDate('created_at', Carbon::yesterday())->sum('quantity');
-                break;
-            case "last7days":
-                    $total = $this->cartItems()->whereDate('created_at', '>=', Carbon::now()->subDays(7))->sum('quantity');
-                break;
-            case "thismonth":
-                    $total = $this->cartItems()->whereMonth('created_at', Carbon::now()->month)
-                                        ->whereYear('created_at', Carbon::now()->year)->sum('quantity');
-                break;
-            case "lastmonth":
-                    $total = $this->cartItems()->whereMonth('created_at', Carbon::now()->subMonth(1)->month)
-                    ->whereYear('created_at', Carbon::now()->subMonth(1)->year)->sum('quantity');
-                break;
             case "range":
                     $total = $this->cartItems()->whereDate('created_at', '>=' , request()->start)
                     ->whereDate('created_at', '<=' , request()->end)->sum('quantity');
@@ -221,20 +207,6 @@ class Item extends Model
         $total = 0;
 
         switch(request()->filter) {
-            case "yesterday":
-                    $total = $this->cartItems()->whereDate('created_at', Carbon::yesterday())->sum('cost_of_sales');
-                break;
-            case "last7days":
-                    $total = $this->cartItems()->whereDate('created_at', '>=', Carbon::now()->subDays(7))->sum('cost_of_sales');
-                break;
-            case "thismonth":
-                    $total = $this->cartItems()->whereMonth('created_at', Carbon::now()->month)
-                                        ->whereYear('created_at', Carbon::now()->year)->sum('cost_of_sales');
-                break;
-            case "lastmonth":
-                    $total = $this->cartItems()->whereMonth('created_at', Carbon::now()->subMonth(1)->month)
-                    ->whereYear('created_at', Carbon::now()->subMonth(1)->year)->sum('cost_of_sales');
-                break;
             case "range":
                     $total = $this->cartItems()->whereDate('created_at', '>=' , request()->start)
                     ->whereDate('created_at', '<=' , request()->end)->sum('cost_of_sales');
@@ -258,20 +230,6 @@ class Item extends Model
         $total = 0;
 
         switch(request()->filter) {
-            case "yesterday":
-                    $total = $this->cartItems()->whereDate('created_at', Carbon::yesterday())->sum('gross_profit');
-                break;
-            case "last7days":
-                    $total = $this->cartItems()->whereDate('created_at', '>=', Carbon::now()->subDays(7))->sum('gross_profit');
-                break;
-            case "thismonth":
-                    $total = $this->cartItems()->whereMonth('created_at', Carbon::now()->month)
-                                        ->whereYear('created_at', Carbon::now()->year)->sum('gross_profit');
-                break;
-            case "lastmonth":
-                    $total = $this->cartItems()->whereMonth('created_at', Carbon::now()->subMonth(1)->month)
-                    ->whereYear('created_at', Carbon::now()->subMonth(1)->year)->sum('gross_profit');
-                break;
             case "range":
                     $total = $this->cartItems()->whereDate('created_at', '>=' , request()->start)
                     ->whereDate('created_at', '<=' , request()->end)->sum('gross_profit');
@@ -296,20 +254,6 @@ class Item extends Model
         switch($filter) {
             case "today":
                 $query->whereDate('created_at', Carbon::now());
-                break;
-            case "yesterday":
-                $query->whereDate('created_at', Carbon::yesterday());
-                break;
-            case "last7days":
-                $query->whereDate('created_at', '>=', Carbon::now()->subDays(7));
-                break;
-            case "thismonth":
-                $query->whereMonth('created_at', Carbon::now()->month)
-                      ->whereYear('created_at', Carbon::now()->year);
-                break;
-            case "lastmonth":
-                $query->whereMonth('created_at', Carbon::now()->subMonth(1)->month)
-                      ->whereYear('created_at', Carbon::now()->subMonth(1)->year);
                 break;
             case "range":
                 $query->whereDate('created_at', '>=' , request()->start)
