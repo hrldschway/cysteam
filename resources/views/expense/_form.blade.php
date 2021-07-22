@@ -8,25 +8,26 @@
         <input type="hidden" name="trucking_id" value="{{ $trucking->id }}">
     </div>
 @endif
-{{-- User --}}
+
+{{-- Employee --}}
 <div class="form-group row">
-    <label for="user" class="col-md-4 col-form-label text-md-right">Employee:</label>
+    <label for="employee" class="col-md-4 col-form-label text-md-right">Employee:</label>
 
     <div class="col-md-6">
-        <select name="user_id" class="form-control searchable-select" data-placeholder="Select a user.">
-            @foreach ($users as $user)
-                <option value="{{ $user->id }}" {{ (isset($expense) && $expense->user_id == $user->id ? 'selected' : null) }}>{{ ucwords($user->name) }}</option>
+        <select name="employee_id" class="form-control searchable-select" data-placeholder="Select an employee.">
+            @foreach ($employees as $employee)
+                <option value="{{ $employee->id }}" {{ (isset($expense) && $expense->employee_id == $employee->id ? 'selected' : null) }}>{{ $employee->first_name . ' ' . $employee->last_name }}</option>
             @endforeach
         </select>
 
-        @error('user_id')
+        @error('employee_id')
             <span class="invalid-feedback" role="alert">
                 <strong>{{ $message }}</strong>
             </span>
          @enderror
     </div>
 </div>
-{{-- User --}}
+{{-- Employee --}}
 
 {{-- Type of Expense --}}
 <div class="form-group row">
