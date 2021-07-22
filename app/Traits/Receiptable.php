@@ -7,6 +7,7 @@ use App\Models\Cart;
 use App\Models\CartItem;
 use App\Models\Receipt;
 use App\Models\ReceiptItem;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\DB;
 
 trait Receiptable
@@ -84,7 +85,7 @@ trait Receiptable
         }
     }
 
-    public function generateReceipt(Cart $cart, $recentlyCreated = false)
+    public function generateReceipt(Cart $cart, $recentlyCreated = false, $receiptableModel = null)
     {
         if(!$cart->is_updated && !$recentlyCreated) {
             request()->session()->flash('status', 'Make changes first before generating receipt.');
@@ -98,6 +99,10 @@ trait Receiptable
             $receipt = new Receipt($attributes);
             $receipt->save();
             
+            if($receiptableModel && $receiptableModel instanceof Model) {
+                $receiptableModel->receipt()->save($receipt);
+            }
+
             foreach($cart->cartItems as $cartItem) {
                 if($cartItem->quantity_by_piece) {
                     $this->generateReceiptItem($cartItem, $receipt);

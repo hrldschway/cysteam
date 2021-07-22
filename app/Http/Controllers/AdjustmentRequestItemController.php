@@ -125,6 +125,8 @@ class AdjustmentRequestItemController extends Controller
     {
         $adjustmentRequestItem->delete();
 
+        $adjustmentRequestItem->sizes()->detach();
+
         return redirect()->route('adjustmentRequests.show', [$adjustment->id, $adjustmentRequest->id])->withStatus('Adjustment request item was deleted!');
     }
 }

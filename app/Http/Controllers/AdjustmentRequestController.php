@@ -3,19 +3,20 @@
 namespace App\Http\Controllers;
 
 use App\Enums\DocumentType;
-use App\Enums\GeneralInventoryType;
 use App\Http\Requests\AdjustmentRequestRequest;
+use App\Http\Resources\ItemResource;
+use App\Models\Item;
 use App\Models\Adjustment;
 use App\Models\AdjustmentRequest;
-use App\Models\Inventory;
-use Illuminate\Http\Request;
+use App\Traits\AdjustmentRequestable;
+use App\Traits\AdjustmentRequestItemable;
 use App\Traits\GeneralInventorable;
 use App\Traits\WalletTrait;
-use App\Enums\WalletTransactionType;
+use Illuminate\Http\Request;
 
 class AdjustmentRequestController extends Controller
 {
-    use GeneralInventorable, WalletTrait;
+    use GeneralInventorable, WalletTrait, AdjustmentRequestable, AdjustmentRequestItemable;
 
     /**
      * Show the form for creating a new resource.
@@ -52,7 +53,7 @@ class AdjustmentRequestController extends Controller
     public function show(Request $request, Adjustment $adjustment, AdjustmentRequest $adjustmentRequest)
     {
         $adjustmentRequestItems = $adjustmentRequest->adjustmentRequestItems()
-                                    ->orderByDesc('created_at')->paginate();
+            ->with('item.item')->latest()->paginate();
 
         $adjustmentRequestItems->appends(['search' => $request->get('search')]);
 
@@ -74,33 +75,53 @@ class AdjustmentRequestController extends Controller
 
     public function completeAdjustmentRequest(Adjustment $adjustment, AdjustmentRequest $adjustmentRequest)
     {
-        $adjustmentRequest->is_done = 1;
-        $adjustmentRequest->save();
-
-        if ($adjustmentRequest->document_type == DocumentType::CREDIT) {
-            foreach ($adjustmentRequest->adjustmentRequestItems as $adjustmentRequestItem) {
-                if ($adjustmentRequestItem->is_returned == 1 && $adjustmentRequestItem->adjustment_state != 'Adjustment Price') {
-                    $inventory = Inventory::where('item_id', $adjustmentRequestItem->item->id)->latest()->first();
-                    $newInventory = new Inventory($inventory->getOriginal());
-                    $newInventory->quantity = $adjustmentRequestItem->quantity;
-                    $newInventory->save();
-        
-                    $this->generateGeneralInventory($adjustmentRequestItem, GeneralInventoryType::DEBIT, $adjustmentRequestItem->quantity);
-                }
-
-                /**
-                 * Wallet
-                 * Add the difference to customer Wallet
-                 */
-                if ($adjustmentRequestItem->adjustmentRequest->document_type ==  DocumentType::CREDIT()) {
-                    $this->transaction($adjustmentRequestItem, 
-                        $adjustmentRequestItem->adjustmentRequest->adjustment->partner, 
-                        WalletTransactionType::FUND(), 
-                        $adjustmentRequestItem->amount_difference);
-                }
-            }
-        }
+        $this->generateTransactionItemAdjustmentRequest($adjustmentRequest);
 
         return redirect()->route('adjustments.show', $adjustment->id)->withStatus('Adjustment request completed.');
+    }
+
+    public function receipt(Adjustment $adjustment, AdjustmentRequest $adjustmentRequest)
+    {
+        $receipt = $adjustmentRequest->receipt;
+
+        if(!$receipt) {
+            session()->flash('status', "The adjustment request don't have a receipt yet.");
+            return redirect()->back();
+        }
+
+        $cart = $receipt->cart;
+
+        return view('reports.details.receipt_detail', compact('cart', 'receipt'));
+    }
+
+    public function getItems(Request $request, Adjustment $adjustment, AdjustmentRequest $adjustmentRequest)
+    {
+        $remainingTransactionItems = $this->getAvailableTransactionItems($adjustment, $adjustmentRequest);
+
+        $items = collect();
+
+        $items = Item::select('items.id as id')
+            ->selectRaw("CONCAT(
+                IFNULL(items.name, ''), 
+                IF(brands.name IS NULL, '', 
+                CONCAT(' (', brands.name , ')')))
+                as text")
+            ->join('brands', 'brands.id', '=', 'items.brand_id')
+            ->whereIn('items.id', $remainingTransactionItems)
+            ->where(function($query) use($request) {
+                $query->where('items.name', 'LIKE', '%' . $request->search . '%')
+                    ->orWhere('brands.name', 'LIKE', '%' . $request->search . '%');
+            })->orderBy('items.name')
+            ->simplePaginate(5);
+
+        return response()->json([
+            'results' => ItemResource::collection($items), 
+            'hasMorePages' => $items->hasMorePages()
+        ]);
+    }
+
+    public function transactionItemIsAvailable(Request $request, Adjustment $adjustment, AdjustmentRequest $adjustmentRequest) {
+        $isAvailable = $this->checkTransactionItemAvailability($adjustment, $adjustmentRequest, $request->selected_item);
+        return response()->json($isAvailable);
     }
 }

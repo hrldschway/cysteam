@@ -24,4 +24,9 @@ class AdjustmentRequest extends Model
     {
         return $this->hasMany(AdjustmentRequestItem::class);
     }
+
+    public function receipt()
+    {
+        return $this->morphOne(Receipt::class, 'receipt');
+    }
 }
