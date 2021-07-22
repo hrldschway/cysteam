@@ -32,7 +32,7 @@ class ExpenseController extends Controller
      */
     public function create()
     {
-        $users = User::whereHas('roles', function($query) {
+        $users = User::whereHas('roles', function ($query) {
             $query->where('name', '!=', 'Super Admin');
         })->orWhereDoesntHave('roles')
         ->get();
@@ -86,7 +86,7 @@ class ExpenseController extends Controller
      */
     public function edit(Expense $expense)
     {
-        $users = User::whereHas('roles', function($query) {
+        $users = User::whereHas('roles', function ($query) {
             $query->where('name', '!=', 'Super Admin'); // Todo: use enum
         })->orWhereDoesntHave('roles')
         ->get();
@@ -114,18 +114,17 @@ class ExpenseController extends Controller
             : redirect()->route('expenses.index')->withStatus('Expense was updated!');
     }
 
-	public function submit(Expense $expense)
-	{
-		if ($expense->is_submitted)
-		{
-			return redirect()->route('expenses.show', $expense->id)->withStatus('This is already submitted.');
-		}
+    public function submit(Expense $expense)
+    {
+        if ($expense->is_submitted) {
+            return redirect()->route('expenses.show', $expense->id)->withStatus('This is already submitted.');
+        }
 
         $this->createPayableTransaction($expense, $expense->supplier->payable->id, $expense->amount, 'add');
 
-		$expense->is_submitted = 1;
-		$expense->save();
+        $expense->is_submitted = 1;
+        $expense->save();
 
-		return redirect()->route('expenses.show', $expense->id)->withStatus('Success!');
-	}
+        return redirect()->route('expenses.show', $expense->id)->withStatus('Success!');
+    }
 }
