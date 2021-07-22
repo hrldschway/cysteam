@@ -65,7 +65,7 @@ class Label extends Model
         switch(request()->filter) {
             case "today":
                 foreach($this->items as $item) {
-                    $total = $total + $item->cartItems->sum('gross_profit');
+                    $total = $total + $item->cartItems->whereDate('created_at', Carbon::now())->sum('gross_profit');
                 }
                 break;
             case "range":
@@ -76,7 +76,7 @@ class Label extends Model
                 break;
             default:
                 foreach($this->items as $item) {
-                    $total = $total + $item->cartItems->sum('gross_profit');
+                    $total = $total + $item->cartItems->whereDate('created_at', Carbon::now())->sum('gross_profit');
                 }
                 break;
         }
@@ -96,7 +96,7 @@ class Label extends Model
         switch(request()->filter) {
             case "today":
                 foreach($this->items as $item) {
-                    $total = $total + $item->cartItems->sum('cost_of_sales');
+                    $total = $total + $item->cartItems->whereDate('created_at', Carbon::now())->sum('cost_of_sales');
                 }
                 break;
             case "range":
@@ -107,7 +107,7 @@ class Label extends Model
                 break;
             default:
                 foreach($this->items as $item) {
-                    $total = $total + $item->cartItems->sum('cost_of_sales');
+                    $total = $total + $item->cartItems->whereDate('created_at', Carbon::now())->sum('cost_of_sales');
                 }
                 break;
         }
