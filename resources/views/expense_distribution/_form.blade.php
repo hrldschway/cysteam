@@ -7,7 +7,7 @@
 </div>
 
 <div class="form-group row">
-    <label for="chart_of_account_id" class="col-md-4 col-form-label text-md-right">Expense Category:</label>
+    <label for="chart_of_account_id" class="col-md-4 col-form-label text-md-right">Chart of account:</label>
 
     <div class="col-md-6">
         <select name="chart_of_account_id" class="form-control searchable-select">

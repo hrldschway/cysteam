@@ -38,27 +38,3 @@
     </div>
 </div>
 @endsection
-
-
-@push('scripts')
-    <script>
-        $(document).ready(function(e) {
-            $('#create-expense-distribution').on('click', function(e) {
-                e.preventDefault();
-                Swal.fire({
-                    title: "Are you sure?",
-                    text: "You won't be able to edit and delete this after it's created!",
-                    icon: "warning",
-                    showCancelButton: true,
-                    confirmButtonText: "Create!",
-                    cancelButtonText: "Cancel!",
-                    reverseButtons: true
-                }).then(function(result) {
-                    if (result.value) {
-                        $('#expense-distribution-form').submit();
-                    }
-                });
-            });
-        });
-    </script>
-@endpush
