@@ -8,6 +8,8 @@ use Illuminate\Http\Request;
 
 class ChartOfAccountController extends Controller
 {
+    // Todo: check this implementation https://stackoverflow.com/questions/24811611/build-tree-from-parent-id-id-table-structure
+    
     /**
      * Display a listing of the resource.
      *
@@ -21,33 +23,45 @@ class ChartOfAccountController extends Controller
     public function treeView(Request $request)
     {
         $chartOfAccounts = ChartOfAccount::whereNull('parent_id')->get();
-        $tree ='<ul id="browser" class="filetree">
-                    <li class="tree-view"></li>';
-                    foreach ($chartOfAccounts as $chartOfAccount) {
-                        $tree .="<li class='tree-view closed'>
-                                    <a href='/chart-of-accounts/$chartOfAccount->id' class='tree-name'>$chartOfAccount->code - $chartOfAccount->name</a>";
-                        if(count($chartOfAccount->childrens)) {
-                            $tree .=$this->childView($chartOfAccount);
-                        }
-                    }
+        $tree ='<ul id="browser" class="filetree">';
+
+        foreach ($chartOfAccounts as $chartOfAccount) {
+            $tree .="<li class='tree-view'>
+                                    <a href='/chart-of-accounts/$chartOfAccount->id' class='tree-name'>
+										$chartOfAccount->code - $chartOfAccount->name
+									</a>";
+            if (count($chartOfAccount->childrens)) {
+                $tree .=$this->childView($chartOfAccount);
+            }
+        }
+
         $tree .='<ul>';
 
         return view('chart_of_account.tree_view', compact('tree'));
     }
 
-    public function childView($chartOfAccount){
-            $html ='<ul>';
-            foreach ($chartOfAccount->childrens as $arr) {
-                if(count($arr->childrens)){
-                    $html .="<li class='tree-view closed'><a href='/chart-of-accounts/$arr->id' class='tree-name'> $arr->code - $arr->name</a>";
-                    $html.= $this->childView($arr);
-                }else{
-                    $html .="<li class='tree-view'><a href='/chart-of-accounts/$arr->id' class='tree-name'> $arr->code - $arr->name</a></li>";
-                }             
+    public function childView($chartOfAccount)
+    {
+        $html ='<ul>';
+        foreach ($chartOfAccount->childrens as $arr) {
+            if (count($arr->childrens)) {
+                $html .= "<li class='tree-view'>
+								<a href='/chart-of-accounts/$arr->id' class='tree-name'> 
+									$arr->code - $arr->name
+								</a>
+							</li>";
+                $html .= $this->childView($arr);
+            } else {
+                $html .= "<li class='tree-view'>
+								<a href='/chart-of-accounts/$arr->id' class='tree-name'>
+									$arr->code - $arr->name
+								</a>
+							</li>";
             }
-            
-            $html .="</ul>";
-            return $html;
+        }
+        $html .= "</ul>";
+
+        return $html;
     }
 
     /**
@@ -80,7 +94,7 @@ class ChartOfAccountController extends Controller
      * @param  \App\Models\ChartOfAccount  $chartOfAccount
      * @return \Illuminate\Http\Response
      */
-    public function show(Request $request,ChartOfAccount $chartOfAccount)
+    public function show(Request $request, ChartOfAccount $chartOfAccount)
     {
         $accountTitles = ChartOfAccount::whereNotNull('parent_id')
                                     ->where('parent_id', $chartOfAccount->id)
