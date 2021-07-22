@@ -51,17 +51,4 @@ class ExpenseDistributionController extends Controller
 
         return redirect()->route('expenses.show', $expense->id)->withStatus('Expense distribution was created!');
     }
-
-    /**
-     * Remove the specified resource from storage.
-     *
-     * @param  \App\Models\ExpenseDistribution  $expenseDistribution
-     * @return \Illuminate\Http\Response
-     */
-    public function destroy(Expense $expense, ExpenseDistribution $expenseDistribution)
-    {
-        $expenseDistribution->delete();
-
-        return redirect()->route('expenses.show', $expense->id)->withStatus('Expense distribution was deleted!');
-    }
 }
