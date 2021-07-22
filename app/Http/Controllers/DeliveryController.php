@@ -18,18 +18,13 @@ class DeliveryController extends Controller
 	use ItemAdjustmentTrait, Receiptable;
     public function index(Request $request)
     {
-		$cart = Cart::find(1);
-		$this->recalculateSales($cart);
-		$this->generateReceipt($cart, true);
+        $totalDeliveredDelivery = Delivery::where('is_delivered', 1)->count();
 
-		dd($cart);
-        // $totalDeliveredDelivery = Delivery::where('is_delivered', 1)->count();
+        $totalPendingDelivery = Delivery::where('delivered_at', '>=', Carbon::today())->where('is_delivered', 0)->count();
 
-        // $totalPendingDelivery = Delivery::where('delivered_at', '>=', Carbon::today())->where('is_delivered', 0)->count();
+        $totalOverdueDelivery = Delivery::where('delivered_at', '<', Carbon::today())->where('is_delivered', 0)->count();
 
-        // $totalOverdueDelivery = Delivery::where('delivered_at', '<', Carbon::today())->where('is_delivered', 0)->count();
-
-        // return view('delivery.index', compact('totalDeliveredDelivery', 'totalPendingDelivery', 'totalOverdueDelivery'));
+        return view('delivery.index', compact('totalDeliveredDelivery', 'totalPendingDelivery', 'totalOverdueDelivery'));
     }
 
     public function create()
