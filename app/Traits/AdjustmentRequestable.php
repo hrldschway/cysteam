@@ -135,6 +135,7 @@ trait AdjustmentRequestable {
                     break;
                 
                 case DocumentType::DEBIT:
+                    $this->processAdjustmentRequestItems($adjustmentRequest);
                     break;
             }
             $adjustmentRequest->is_done = true;

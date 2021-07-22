@@ -1028,8 +1028,6 @@ Route::group(['middleware' => ['auth']], function () {
         Route::get('adjustments/{adjustment}/adjustment-requests/{adjustmentRequest}/adjustment-request-items/create', [AdjustmentRequestItemController::class, 'create'])->name('create');
         Route::get('adjustments/{adjustment}/adjustment-requests/{adjustmentRequest}/adjustment-request-items/{adjustmentRequestItem}', [AdjustmentRequestItemController::class, 'show'])->name('show');
 
-        Route::post('adjustments/{adjustment}/adjustment-requests/{adjustmentRequest}/adjustment-request-items', [AdjustmentRequestItemController::class, 'store'])->name('store');
-
         Route::delete('adjustments/{adjustment}/adjustment-requests/{adjustmentRequest}/adjustment-request-items/{adjustmentRequestItem}', [AdjustmentRequestItemController::class, 'destroy'])->name('destroy');
     });
 
