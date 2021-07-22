@@ -57,10 +57,10 @@ class ReceiptController extends Controller
             })->filterByDate($filter)->orderByDesc('id')->paginate();
         }
 
-        $totalCarts = $carts;
+        $totalCarts = Cart::where('state', CartState::COMPLETED)->filterByDate($filter)->get();
         $totalCartsCount = $totalCarts->count();
         $totalCustomersCount = $totalCarts->unique('customer_id')->count();
-        $totalEmployeesCount = $totalCarts->unique('user_id')->count();
+        $totalEmployeesCount = $totalCarts->unique('salesman_id')->count();
         $totalSales = $totalCarts->sum('total_sales');
 
         $carts->appends([
