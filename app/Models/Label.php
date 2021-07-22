@@ -63,6 +63,11 @@ class Label extends Model
         $total = 0;
 
         switch(request()->filter) {
+            case "today":
+                foreach($this->items as $item) {
+                    $total = $total + $item->cartItems->sum('gross_profit');
+                }
+                break;
             case "range":
                 foreach($this->items as $item) {
                     $total = $total + $item->cartItems()->whereDate('created_at', '>=' , request()->start)
