@@ -133,7 +133,9 @@ trait AdjustmentRequestable {
             switch ($adjustmentRequest->document_type) {
                 case DocumentType::CREDIT:
                     $this->processAdjustmentRequestItems($adjustmentRequest);
-                    $this->createPayableTransaction($adjustmentRequest, $partner->payable->id, $adjustmentRequest->amount, 'add');
+                    if($partner->payable) {
+                        $this->createPayableTransaction($adjustmentRequest, $partner->payable->id, $adjustmentRequest->amount, 'add');
+                    }
                     break;
                 
                 case DocumentType::DEBIT:
