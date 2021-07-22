@@ -177,6 +177,7 @@ Route::group(['middleware' => ['auth']], function () {
         Route::get('items/{item}/label/attach', [ItemController::class, 'attachLabelForm'])->middleware('can:update,item')->name('attachLabelForm');
         Route::get('items/{item}/manufacturer/attach', [ItemController::class, 'attachManufacturerForm'])->middleware('can:update,item')->name('attachManufacturerForm');
         Route::get('items/{item}/sizes/attach', [ItemController::class, 'attachSizeForm'])->middleware('can:update,item')->name('attachSizeForm');
+        Route::get('items/{item}/item-suppliers/create', [ItemController::class, 'itemSupplierCreate'])->name('itemSupplierCreate');
 
         Route::post('items', [ItemController::class, 'store'])->middleware('can:create,' . Item::class)->name('store');
         Route::post('items/import', [ItemController::class, 'import'])->middleware('can:create,' . Item::class)->name('import');

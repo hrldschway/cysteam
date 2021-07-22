@@ -279,6 +279,11 @@ class ItemController extends Controller
             ->withStatus('The size was detached to the item.');
     }
 
+    public function itemSupplierCreate(Item $item)
+    {
+        return view('item.attach.supplier', compact('item'));
+    }
+
     /**
      * Export to excel file the list of items from the database.
      *
