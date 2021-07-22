@@ -1,0 +1,106 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Enums\Gender;
+use App\Http\Requests\EmployeeRequest;
+use App\Models\Employee;
+use Carbon\Carbon;
+use Illuminate\Http\Request;
+
+class EmployeeController extends Controller
+{
+    /**
+     * Display a listing of the resource.
+     *
+     * @return \Illuminate\Http\Response
+     */
+    public function index(Request $request)
+    {
+        $employees = Employee::searchEmployees($request->get('search'))->paginate();
+
+        $employees->appends(['search' => $request->get('search')]);
+
+        return view('employee.index', compact('employees'));
+    }
+
+    /**
+     * Show the form for creating a new resource.
+     *
+     * @return \Illuminate\Http\Response
+     */
+    public function create()
+    {
+        $genders = Gender::getValues();
+
+        return view('employee.create', compact('genders'));
+    }
+
+    /**
+     * Store a newly created resource in storage.
+     *
+     * @param  \Illuminate\Http\Request  $request
+     * @return \Illuminate\Http\Response
+     */
+    public function store(EmployeeRequest $request)
+    {
+        $employee = new Employee($request->validated());
+        $employee->birthday = Carbon::createFromFormat('m/d/Y', $request->birthday);
+        $employee->save();
+
+        return redirect()->route('employees.index')->withStatus('Employee was created!');
+    }
+
+    /**
+     * Display the specified resource.
+     *
+     * @param  \App\Models\Employee  $employee
+     * @return \Illuminate\Http\Response
+     */
+    public function show(Employee $employee)
+    {
+        return view('employee.show', compact('employee'));
+    }
+
+    /**
+     * Show the form for editing the specified resource.
+     *
+     * @param  \App\Models\Employee  $employee
+     * @return \Illuminate\Http\Response
+     */
+    public function edit(Employee $employee)
+    {
+        $genders = Gender::getValues();
+
+        return view('employee.edit', compact('employee', 'genders'));
+    }
+
+    /**
+     * Update the specified resource in storage.
+     *
+     * @param  \Illuminate\Http\Request  $request
+     * @param  \App\Models\Employee  $employee
+     * @return \Illuminate\Http\Response
+     */
+    public function update(EmployeeRequest $request, Employee $employee)
+    {
+        $employee->fill($request->validated());
+        $employee->birthday = Carbon::createFromFormat('m/d/Y', $request->birthday);
+        $employee->save();
+
+        return redirect()->route('employees.index')->withStatus('Employee was updated!');
+    }
+
+    /**
+     * Remove the specified resource from storage.
+     *
+     * @param  \App\Models\Employee  $employee
+     * @return \Illuminate\Http\Response
+     */
+    public function destroy(Employee $employee)
+    {
+        $employee->delete();
+
+        return redirect()->route('employees.index')->withStatus('Employee was deleted!');
+    }
+}

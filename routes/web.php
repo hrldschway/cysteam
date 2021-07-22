@@ -33,7 +33,6 @@ use App\Http\Controllers\GeneralInventoryController;
 use App\Http\Controllers\ItemController;
 use App\Http\Controllers\InventoryController;
 use App\Http\Controllers\LabelController;
-use App\Http\Controllers\LandingPageController;
 use App\Http\Controllers\LotController;
 use App\Http\Controllers\ManufacturerController;
 use App\Http\Controllers\MediaController;
@@ -83,6 +82,7 @@ use App\Http\Controllers\DisbursementController;
 use App\Http\Controllers\PayableController;
 use App\Http\Controllers\ReceiptController;
 use App\Http\Controllers\ExpenseDistributionController;
+use App\Http\Controllers\EmployeeController;
 use App\Models\BatchDelivery;
 use App\Models\Booking;
 use App\Models\ChartOfAccount;
@@ -1083,6 +1083,24 @@ Route::group(['middleware' => ['auth']], function () {
         Route::post('expenses/{expense}/expense-distributions', [ExpenseDistributionController::class, 'store'])->name('store');
 
         Route::delete('expenses/{expense}/expense-distributions/{expenseDistribution}', [ExpenseDistributionController::class, 'destroy'])->name('destroy');
+    });
+
+    /**
+     * Routes for employee
+     * 
+     * @return route
+     */
+    Route::name('employees.')->group(function () {
+        Route::get('employees', [EmployeeController::class, 'index'])->name('index');
+        Route::get('employees/create', [EmployeeController::class, 'create'])->name('create');
+        Route::get('employees/edit/{employee}', [EmployeeController::class, 'edit'])->name('edit');
+        Route::get('employees/{employee}', [EmployeeController::class, 'show'])->name('show');
+
+        Route::post('employees', [EmployeeController::class, 'store'])->name('store');
+
+        Route::put('employees/{employee}', [EmployeeController::class, 'update'])->name('update');
+
+        Route::delete('employees/{employee}', [EmployeeController::class, 'destroy'])->name('destroy');
     });
 
     /**
