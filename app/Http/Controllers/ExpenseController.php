@@ -7,6 +7,7 @@ use App\Http\Requests\ExpenseRequest;
 use App\Models\Expense;
 use App\Models\Supplier;
 use App\Models\User;
+use App\Models\Payable;
 use App\Traits\PayableTransactionTrait;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
@@ -86,7 +87,7 @@ class ExpenseController extends Controller
     public function edit(Expense $expense)
     {
         $users = User::whereHas('roles', function($query) {
-            $query->where('name', '!=', 'Super Admin');
+            $query->where('name', '!=', 'Super Admin'); // Todo: use enum
         })->orWhereDoesntHave('roles')
         ->get();
 
@@ -113,4 +114,18 @@ class ExpenseController extends Controller
             : redirect()->route('expenses.index')->withStatus('Expense was updated!');
     }
 
+	public function submit(Expense $expense)
+	{
+		if ($expense->is_submitted)
+		{
+			return redirect()->route('expenses.show', $expense->id)->withStatus('This is already submitted.');
+		}
+
+        $this->createPayableTransaction($expense, $expense->supplier->payable->id, $expense->amount, 'add');
+
+		$expense->is_submitted = 1;
+		$expense->save();
+
+		return redirect()->route('expenses.show', $expense->id)->withStatus('Success!');
+	}
 }

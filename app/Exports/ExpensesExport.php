@@ -74,7 +74,6 @@ class ExpensesExport implements FromQuery, Responsable, WithHeadings, WithMappin
         return [
             $expense->user->name,
             $expense->trucking ? $expense->trucking->name : '',
-            $expense->type_of_expense,
             $expense->expense_category,
             $expense->particulars,
             $expense->supplier ? $expense->supplier->name : $expense->payee,

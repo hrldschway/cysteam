@@ -19,7 +19,6 @@
                         <table class="table table-responsive-md table-separate table-head-custom table-checkable dataTable no-footer dtr-inline">
                             <thead>
                                 <tr>
-                                    <th>Type of Expense</th>
                                     <th>Particulars</th>
                                     <th>Reference</th>
                                     <th>Supplier</th>
@@ -30,15 +29,6 @@
                             <tbody>
                                 @foreach ($expenses as $expense)
                                     <tr>
-                                        <td>
-                                            <div class="d-flex align-items-center">
-                                                <div class="ml-3">
-                                                    <span class="text-dark-75 line-height-sm d-block pb-2">
-                                                        {{ $expense->type_of_expense }}
-                                                    </span>
-                                                </div>
-                                            </div>
-                                        </td>
                                         <td>
                                             <div class="d-flex align-items-center">
                                                 <div class="ml-3">
