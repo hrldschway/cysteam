@@ -2,7 +2,7 @@
     <div class="d-flex justify-content-end">
         <a class="btn btn-primary font-weight-bolder m-2 float-right" href="
         {{ route('reports.exportExpenses', 
-            ['filter' => $filter, 'start' => request()->start, 'end' => request()->end]) }}
+            ['filter' => $filter, 'start' => $startDate, 'end' => $endDate]) }}
             ">
             <i class="icon-xl la la-download"></i> Export
         </a>
