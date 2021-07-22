@@ -158,29 +158,30 @@ trait AdjustmentRequestItemable
     }
 
     private function getAmount(Request $request, Adjustment $adjustment) {
-        $amount = 0;
-        $amountDifference = 0;
-        $price = 0;
-        $itemPrice = $this->getItemPrice($adjustment, $request->item_id);
-
         switch ($request->adjustment_state) {
             case AdjustmentStateEnum::ADJUSTMENT_PRICE:
+                $adjustmentTransactionItem = $this->getAdjustmentTransactionItem($adjustment, $request->item_id);
+                $transactionItemPriceWithTax = $adjustmentTransactionItem->price_with_tax;
+                $percentageWithoutDiscountRate = ((100 - object_get($adjustmentTransactionItem, 'discount_rate', 0)) / 100);
+                $totalTransactionItemAmount = ($request->quantity * $transactionItemPriceWithTax) * $percentageWithoutDiscountRate;
+                $totalAdjustmentRequestItemAmount = ($request->price * $request->quantity) * $percentageWithoutDiscountRate;
+
                 $price = $request->price;
-                $amount = $request->price * $request->quantity;
-                $amountDifference = abs(($request->quantity * $itemPrice) - $amount);
+                $amount = $totalAdjustmentRequestItemAmount;
+                $amountDifference = abs(round($totalTransactionItemAmount - $totalAdjustmentRequestItemAmount, 2));
                 break;
 
             case AdjustmentStateEnum::BAD_ORDER:
-                $price = $itemPrice;
-                $amount = $itemPrice * $request->quantity;
+                $price = $request->price;
+                $amount = $request->price * $request->quantity;
                 $amountDifference = $amount;
                 break;
         }
 
         return [
-            'amount' => $amount,
-            'amountDifference' => $amountDifference,
-            'price' => $price,
+            'amount' => $amount ?? 0,
+            'amountDifference' => $amountDifference ?? 0,
+            'price' => $price ?? 0,
         ];
     }
 
