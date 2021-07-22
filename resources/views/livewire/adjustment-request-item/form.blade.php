@@ -133,7 +133,7 @@
                                             </div>
                                             <small class="text-muted">Remaining Quantity: {{ $size['total_quantity'] }}</small>
                                         </td>
-                                    @elseif ($adjustmentRequest->document_type == 'Credit' && $selectedAdjustmentState == App\Enums\AdjustmentStateEnum::ADJUSTMENT_PRICE)
+                                    @elseif ($selectedAdjustmentState == App\Enums\AdjustmentStateEnum::ADJUSTMENT_PRICE)
                                         <td style="width: 40%;" class="text-center align-right">
                                             <div class="d-block">
                                                 <span class="text-muted">{{ $size['total_quantity'] }}</span>
