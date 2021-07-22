@@ -60,7 +60,6 @@ class AdjustmentController extends Controller
         } elseif ($request->partner_type == 'Supplier') {
             $adjustment->partner_type = Supplier::class;
         }
-
         $adjustment->save();
 
         $transaction = $adjustment->transaction;
@@ -69,6 +68,11 @@ class AdjustmentController extends Controller
             $this->recalculateSales($transaction);
             $this->generateReceipt($transaction, true);
         }
+
+        $receipt = $transaction->receipts()->first();
+        $adjustment->original_amount = $receipt->total_sales;
+        $adjustment->latest_amount = $receipt->total_sales;
+        $adjustment->save();
         
         return redirect()->route('adjustments.show', $adjustment->id)->withStatus('Adjustment was added!');
     }
@@ -81,16 +85,11 @@ class AdjustmentController extends Controller
      */
     public function show(Adjustment $adjustment)
     {
-        $adjustmentRequests = $adjustment->adjustmentRequests()
-            ->orderBy('created_at')->paginate();
+        $adjustmentRequests = $adjustment->adjustmentRequests()->paginate();
             
         $inProgress = $adjustment->adjustmentRequests()->where('is_done', 0)->get();
 
-        $originalAmount = $adjustment->oldest_receipt->total_sales;
-
-        $latestAmount = $adjustment->latest_receipt->total_sales;
-
-        return view('adjustment.show', compact('adjustment', 'adjustmentRequests', 'inProgress', 'originalAmount', 'latestAmount'));
+        return view('adjustment.show', compact('adjustment', 'adjustmentRequests', 'inProgress'));
     }
     
     /**
