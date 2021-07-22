@@ -10,18 +10,26 @@ use App\Http\Requests\DeliveryRequest;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Optix\Media\MediaUploader;
+use App\Traits\ItemAdjustmentTrait;
+use App\Traits\Receiptable;
 
 class DeliveryController extends Controller
 {
+	use ItemAdjustmentTrait, Receiptable;
     public function index(Request $request)
     {
-        $totalDeliveredDelivery = Delivery::where('is_delivered', 1)->count();
+		$cart = Cart::find(1);
+		$this->recalculateSales($cart);
+		$this->generateReceipt($cart, true);
 
-        $totalPendingDelivery = Delivery::where('delivered_at', '>=', Carbon::today())->where('is_delivered', 0)->count();
+		dd($cart);
+        // $totalDeliveredDelivery = Delivery::where('is_delivered', 1)->count();
 
-        $totalOverdueDelivery = Delivery::where('delivered_at', '<', Carbon::today())->where('is_delivered', 0)->count();
+        // $totalPendingDelivery = Delivery::where('delivered_at', '>=', Carbon::today())->where('is_delivered', 0)->count();
 
-        return view('delivery.index', compact('totalDeliveredDelivery', 'totalPendingDelivery', 'totalOverdueDelivery'));
+        // $totalOverdueDelivery = Delivery::where('delivered_at', '<', Carbon::today())->where('is_delivered', 0)->count();
+
+        // return view('delivery.index', compact('totalDeliveredDelivery', 'totalPendingDelivery', 'totalOverdueDelivery'));
     }
 
     public function create()

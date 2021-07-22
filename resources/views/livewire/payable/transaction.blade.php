@@ -168,14 +168,20 @@
                                         @endif
                                     </td>
                                     <td>
-                                        @money($payableTransaction->amount ?? 0, 'PHP')
+										@if ($payableTransaction->source_type != 'App\Models\Disbursement')
+											@money($payableTransaction->amount ?? 0, 'PHP')
+										@else
+											-@money($payableTransaction->amount ?? 0, 'PHP')
+										@endif
                                     </td>
                                     <td>
-                                        @money($payableTransaction->balance ?? 0, 'PHP')
+										@if ($payableTransaction->source_type != 'App\Models\Disbursement')
+											@money($payableTransaction->balance ?? 0, 'PHP')
+										@endif
                                     </td>
                                     <td>
                                         @if ($payableTransaction->due_date_at)
-                                                {{ Carbon\Carbon::parse($payableTransaction->due_date_at)->format('F j, Y') }}
+                                            {{ Carbon\Carbon::parse($payableTransaction->due_date_at)->format('F j, Y') }}
                                         @endif
                                     </td>
                                     <td>
