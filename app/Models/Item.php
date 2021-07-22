@@ -179,6 +179,9 @@ class Item extends Model
         $total = 0;
 
         switch(request()->filter) {
+            case "today":
+                    $total = $this->cartItems->sum('quantity');
+                 break;
             case "range":
                     $total = $this->cartItems()->whereDate('created_at', '>=' , request()->start)
                     ->whereDate('created_at', '<=' , request()->end)->sum('quantity');
@@ -207,6 +210,9 @@ class Item extends Model
         $total = 0;
 
         switch(request()->filter) {
+            case "today":
+                    $total = $this->cartItems->sum('cost_of_sales');
+                break;
             case "range":
                     $total = $this->cartItems()->whereDate('created_at', '>=' , request()->start)
                     ->whereDate('created_at', '<=' , request()->end)->sum('cost_of_sales');
@@ -230,6 +236,9 @@ class Item extends Model
         $total = 0;
 
         switch(request()->filter) {
+            case "today":
+                    $total = $this->cartItems->sum('gross_profit');
+                 break;
             case "range":
                     $total = $this->cartItems()->whereDate('created_at', '>=' , request()->start)
                     ->whereDate('created_at', '<=' , request()->end)->sum('gross_profit');

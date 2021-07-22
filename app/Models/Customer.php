@@ -76,6 +76,9 @@ class Customer extends Model
         $total = 0;
 
         switch(request()->filter) {
+            case "today":
+                    $total = $this->carts()->whereDate('created_at', Carbon::now())->sum('discount');
+                break;
             case "range":
                     $total = $this->carts()->whereDate('created_at', '>=' , request()->start)
                     ->whereDate('created_at', '<=' , request()->end)->sum('discount');
