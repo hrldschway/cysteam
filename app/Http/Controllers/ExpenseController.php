@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Enums\TypeOfExpense;
 use App\Http\Requests\ExpenseRequest;
+use App\Models\Employee;
 use App\Models\Expense;
 use App\Models\Supplier;
 use App\Models\User;
@@ -31,15 +32,12 @@ class ExpenseController extends Controller
      */
     public function create()
     {
-        $users = User::whereHas('roles', function($query) {
-            $query->where('name', '!=', 'Super Admin');
-        })->orWhereDoesntHave('roles')
-        ->get();
+        $employees = Employee::all();
 
         $expenseTypes = TypeOfExpense::getValues();
         $suppliers = Supplier::all();
 
-        return view('expense.create', compact('users', 'expenseTypes', 'suppliers'));
+        return view('expense.create', compact('employees', 'expenseTypes', 'suppliers'));
     }
 
     /**
@@ -51,7 +49,7 @@ class ExpenseController extends Controller
     public function store(ExpenseRequest $request)
     {
         $expense = new Expense($request->validated());
-
+        $expense->user_id = auth()->user()->id;
         $expense->save();
 
         return redirect()->route('expenses.show', $expense->id)->withStatus('Expense was added!');
