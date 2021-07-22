@@ -125,9 +125,10 @@ trait AdjustmentRequestable {
 
     public function generateTransactionItemAdjustmentRequest(AdjustmentRequest $adjustmentRequest)
     {
-        $transaction = $adjustmentRequest->adjustment->transaction;
         try {
             DB::beginTransaction();
+            $adjustment = $adjustmentRequest->adjustment;
+            $transaction = $adjustment->transaction;
             switch ($adjustmentRequest->document_type) {
                 case DocumentType::CREDIT:
                     $this->processAdjustmentRequestItems($adjustmentRequest);
@@ -143,6 +144,8 @@ trait AdjustmentRequestable {
             if($transaction && get_class($transaction) == Cart::class) {
                 $this->recalculateSales($transaction);
                 $this->generateReceipt($transaction, true, $adjustmentRequest);
+                $adjustment->latest_amount = $adjustmentRequest->receipt->total_sales;
+                $adjustment->save();
             }
 
             // Add to Wallet the amount difference.
