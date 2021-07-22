@@ -10,12 +10,9 @@ use App\Http\Requests\DeliveryRequest;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Optix\Media\MediaUploader;
-use App\Traits\ItemAdjustmentTrait;
-use App\Traits\Receiptable;
 
 class DeliveryController extends Controller
 {
-	use ItemAdjustmentTrait, Receiptable;
     public function index(Request $request)
     {
         $totalDeliveredDelivery = Delivery::where('is_delivered', 1)->count();
