@@ -27,4 +27,9 @@ class Employee extends Model
                     ->orWhere('last_name', 'LIKE', '%' . $search . '%');
         });
     }
+
+    public function user()
+    {
+        return $this->belongsTo(User::class);
+    }
 }
