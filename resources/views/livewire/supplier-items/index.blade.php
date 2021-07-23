@@ -12,7 +12,7 @@
 
     <div class="col-6">
         <a href="{{ route('supplierItems.create', $supplier->id) }}" 
-            class="btn btn-primary font-weight-bolder float-right">
+            class="btn btn-primary float-right">
             <i class="icon-xl la la-plus"></i> Add Supplier Item
         </a>
     </div>

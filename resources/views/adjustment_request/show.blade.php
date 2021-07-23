@@ -20,7 +20,7 @@
         <form action="{{ route('adjustmentRequests.completeAdjustmentRequest', [$adjustment->id, $adjustmentRequest->id]) }}" method="POST">
             @csrf
             @method('PUT')
-            <button class="btn btn-success font-weight-bolder m-2 mr-5 float-right" type="submit">
+            <button class="btn btn-success m-2 mr-5 float-right" type="submit">
                 <i class="icon-md la la-check"></i>Mark as Completed
             </button>
         </form>

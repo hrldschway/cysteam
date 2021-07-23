@@ -4,7 +4,7 @@
             <h3 class="card-label">Receipts</h3>
         </div>
         <div class="card-toolbar">
-            <a href="{{ route('deliveries.attachCartForm', $delivery->id) }}" class="btn btn-primary font-weight-bolder">
+            <a href="{{ route('deliveries.attachCartForm', $delivery->id) }}" class="btn btn-primary">
                 <i class="icon-xl la la-plus" text-success mr-5></i> Attach Receipt
             </a>
         </div>

@@ -25,7 +25,7 @@
 
                     <div class="form-group  mb-0">
                         <div>
-                            <a class="btn btn-secondary font-weight-bolder d-flex float-left" href="{{ route('customers.show', $customer->id) }}">
+                            <a class="btn btn-secondary d-flex float-left" href="{{ route('customers.show', $customer->id) }}">
                                 Cancel
                             </a>
                         </div>

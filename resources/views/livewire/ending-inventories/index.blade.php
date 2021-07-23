@@ -2,7 +2,7 @@
     <div class="col-12">
         @if(auth()->user()->isSuperAdmin() || auth()->user()->isManager())
         <div class="text-right">
-            <a class="btn btn-primary font-weight-bolder" href="{{ route('endingInventories.create') }}">
+            <a class="btn btn-primary" href="{{ route('endingInventories.create') }}">
                 <i class="icon-xl la la-plus"></i> Create Ending Inventory
             </a>
         </div>

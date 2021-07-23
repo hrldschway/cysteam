@@ -10,7 +10,7 @@
             </div>
         </div>
         <div class="card-toolbar">
-                <a href="{{ route('inventories.create', ['from' => url()->current(), 'itemId' => isset($itemId) ? $itemId : request()->itemId ]) }}" class="btn btn-primary font-weight-bolder">
+                <a href="{{ route('inventories.create', ['from' => url()->current(), 'itemId' => isset($itemId) ? $itemId : request()->itemId ]) }}" class="btn btn-primary">
                     <i class="icon-xl la la-plus" text-success mr-5></i> Create Inventory
                 </a>
         </div>
