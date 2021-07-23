@@ -17,7 +17,7 @@
                             <input type="submit" value="{{ $dateRange }}" class="dropdown-item">
                         </form>
                     @endforeach
-                    <a class="dropdown-item" href="{{ route('purchaseRequests.create') }}">Single</a>
+                    <a class="dropdown-item" href="{{ route('purchaseRequests.create') }}">Create Purchase Request</a>
                 </div>
             </div>
         </div>
