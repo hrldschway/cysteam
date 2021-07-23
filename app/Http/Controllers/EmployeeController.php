@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Enums\Gender;
 use App\Http\Requests\EmployeeRequest;
 use App\Models\Employee;
+use App\Models\User;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 
@@ -45,7 +46,11 @@ class EmployeeController extends Controller
     public function store(EmployeeRequest $request)
     {
         $employee = new Employee($request->validated());
-        $employee->birthday = Carbon::createFromFormat('m/d/Y', $request->birthday);
+
+        if ($request->birthday) {
+            $employee->birthday = Carbon::createFromFormat('m/d/Y', $request->birthday);
+        }
+
         $employee->save();
 
         return redirect()->route('employees.index')->withStatus('Employee was created!');
@@ -85,7 +90,11 @@ class EmployeeController extends Controller
     public function update(EmployeeRequest $request, Employee $employee)
     {
         $employee->fill($request->validated());
-        $employee->birthday = Carbon::createFromFormat('m/d/Y', $request->birthday);
+
+        if ($request->birthday) {
+            $employee->birthday = Carbon::createFromFormat('m/d/Y', $request->birthday);
+        }
+
         $employee->save();
 
         return redirect()->route('employees.index')->withStatus('Employee was updated!');
@@ -102,5 +111,20 @@ class EmployeeController extends Controller
         $employee->delete();
 
         return redirect()->route('employees.index')->withStatus('Employee was deleted!');
+    }
+
+    public function attachUserForm(Employee $employee)
+    {
+        $users = User::whereDoesntHave('employee')->orderBy('email')->get()->except(1);
+
+        return view('employee.attach.user', compact('employee', 'users'));
+    }
+
+    public function attachUserStore(Request $request, Employee $employee)
+    {
+        $employee->user_id = $request->user_id;
+        $employee->save();
+
+        return redirect()->route('employees.show', $employee->id)->withStatus('User was attached!');
     }
 }
