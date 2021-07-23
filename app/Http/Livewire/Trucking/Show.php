@@ -191,7 +191,9 @@ class Show extends Component
             $this->truckingCartSales += ($truckingItem->actual_quantity * $item->vatable_price);
         }
 
-        $agents = $trucking->users()->paginate(15, ['*'], 'agents_page');
+        // $agents = $trucking->users()->paginate(15, ['*'], 'agents_page');
+
+        $agents = $trucking->agents()->paginate(15, ['*'], 'agents_page');
 
         $truckingItems = $trucking->truckingItems($this->search)->paginate(15, ['*'], 'trucking_items_page');
 
