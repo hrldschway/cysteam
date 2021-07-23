@@ -91,8 +91,8 @@ trait PurchaseRequestable {
             $purchaseRequest = PurchaseRequest::where('date_range', $dateRange)
                 ->where('state', PurchaseRequestState::GENERATING)
                 ->whereDate('created_at', Carbon::now())->firstOrNew();
-            $purchaseRequest->name = $dateRange . ' From ' . date('F j, Y');
-            $purchaseRequest->description = 'Purchase Request for ' . $dateRange . ' From ' . date('F j, Y');
+            $purchaseRequest->name = 'From ' . $dateRange . ' ' . date('F j, Y');
+            $purchaseRequest->description = 'Purchase Request from ' . $dateRange . ' ' . date('F j, Y');
             $purchaseRequest->state = PurchaseRequestState::GENERATING;
             $purchaseRequest->date_range = $dateRange;
             $purchaseRequest->user_id = auth()->user()->id;
