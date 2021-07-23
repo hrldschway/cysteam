@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Enums\JobDescription;
 use App\Http\Requests\AgentRequest;
 use App\Models\Agent;
+use App\Models\Employee;
 use App\Models\Trucking;
 use App\Models\User;
 use Illuminate\Http\Request;
@@ -18,13 +19,15 @@ class AgentController extends Controller
      */
     public function create(Trucking $trucking)
     {
-        $users = User::whereHas('roles', function($query) {
-            $query->where('name', '!=', 'Super Admin');
-        })->orWhereDoesntHave('roles')->get();
+        // $users = User::whereHas('roles', function($query) {
+        //     $query->where('name', '!=', 'Super Admin');
+        // })->orWhereDoesntHave('roles')->get();
+
+        $employees = Employee::all();
 
         $jobDescriptions = JobDescription::getValues();
 
-        return view('agent.create', compact('users', 'trucking', 'jobDescriptions'));
+        return view('agent.create', compact('employees', 'trucking', 'jobDescriptions'));
     }
 
     /**
@@ -36,6 +39,7 @@ class AgentController extends Controller
     public function store(AgentRequest $request, Trucking $trucking)
     {
         $agent = new Agent($request->validated());
+        $agent->user_id = auth()->user()->id;
         $agent->save();
     
         return redirect()->route('truckings.show', $trucking->id)->withStatus('Agent was added!');
