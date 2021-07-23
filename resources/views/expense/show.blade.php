@@ -61,15 +61,6 @@
 
                             <tr>
                                 <td style="width: 25%;">
-                                    <span class="text-muted">Type of Expense</span>
-                                </td>
-                                <td>
-                                    {{ $expense->type_of_expense }} 
-                                </td>
-                            </tr>
-
-                            <tr>
-                                <td style="width: 25%;">
                                     <span class="text-muted">Supplier</span>
                                 </td>
                                 <td>
