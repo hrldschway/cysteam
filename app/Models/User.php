@@ -417,7 +417,7 @@ class User extends Authenticatable
 
     public function truckings()
     {
-        return $this->belongsToMany(Trucking::class, 'agents')->withPivot('job_description');
+        return $this->belongsToMany(Trucking::class, 'agents')->withPivot(['employee_id', 'job_description']);
     }
 
     public function inventoryAdjustments()
@@ -573,5 +573,10 @@ class User extends Authenticatable
     public function employee()
     {
         return $this->hasOne(Employee::class);
+    }
+
+    public function agents()
+    {
+        return $this->hasMany(Agent::class);
     }
 }
