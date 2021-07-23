@@ -4,20 +4,20 @@
 
 @section('content')
 
-<div class="card-toolbar text-right font-weight-bolder m-2 offset-md-4 d-flex justify-content-end">
+<div class="card-toolbar text-right m-2 offset-md-4 d-flex justify-content-end">
     <!--begin::Button-->
-        <a href="#" class="btn btn-primary font-weight-bolder no-printme m-1">
+        <a href="#" class="btn btn-primary no-printme m-1">
             Create Delivery
         </a>
-        <a href="#" class="btn btn-primary font-weight-bolder no-printme m-1">
+        <a href="#" class="btn btn-primary no-printme m-1">
             View Delivery
         </a>
 
-    <a href="#" class="btn btn-primary font-weight-bolder no-printme m-1">
+    <a href="#" class="btn btn-primary no-printme m-1">
         Details
     </a>
 
-    <a href="#" class="btn btn-white font-weight-bolder no-printme m-1">
+    <a href="#" class="btn btn-white no-printme m-1">
         View Documents
     </a>
     <!--end::Button-->

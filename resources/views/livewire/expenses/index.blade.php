@@ -1,6 +1,6 @@
 <div>
     <div class="d-flex justify-content-end">
-        <a class="btn btn-primary font-weight-bolder m-2 float-right" href="
+        <a class="btn btn-primary m-2 float-right" href="
         {{ route('reports.exportExpenses', 
             ['filter' => $filter, 'start' => $startDate, 'end' => $endDate]) }}
             ">
@@ -21,7 +21,7 @@
             </div>
             @if(auth()->user()->isSuperAdmin() || auth()->user()->isManager() || auth()->user()->isAdmin())
             <div class="card-toolbar">
-                <a href="{{ route('expenses.create') }}" class="btn btn-primary font-weight-bolder">
+                <a href="{{ route('expenses.create') }}" class="btn btn-primary">
                     <i class="icon-xl la la-plus"></i>Create Expense
                 </a>
             </div>

@@ -34,7 +34,7 @@
         </div>
         <div class="card-toolbar">
             <!--begin::Button-->
-            <a href="{{ route('deliveries.create') }}" class="btn btn-primary font-weight-bolder">
+            <a href="{{ route('deliveries.create') }}" class="btn btn-primary">
                 <i class="icon-xl la la-plus"></i>Create Delivery
             </a>
             <!--end::Button-->

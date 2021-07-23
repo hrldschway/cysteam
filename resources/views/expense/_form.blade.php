@@ -54,7 +54,7 @@
     </div>
 
     <a href="{{ route('suppliers.create', ['from' => url()->current(), 
-        'truckingId' => isset($item) && $item->trucking_id ? $item->trucking_id : request()->truckingId]) }}" class="btn-sm btn-light font-weight-bolder">
+        'truckingId' => isset($item) && $item->trucking_id ? $item->trucking_id : request()->truckingId]) }}" class="btn-sm btn-light">
         <i class="icon-xl la la-plus"></i>
     </a>
 </div>

@@ -52,7 +52,7 @@
                                      @enderror
                                 </div>
 
-                                <a href="{{ route('users.create', ['from' => url()->current(), 'employeeId' => $employee->id]) }}" class="btn-sm btn-light font-weight-bolder">
+                                <a href="{{ route('users.create', ['from' => url()->current(), 'employeeId' => $employee->id]) }}" class="btn-sm btn-light">
                                     <i class="icon-xl la la-plus"></i>
                                 </a>
                             </div>

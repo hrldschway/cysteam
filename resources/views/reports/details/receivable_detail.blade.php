@@ -6,7 +6,7 @@
 
 <div class="row">
     <div class="col-lg-12">
-        <a class="btn btn-primary font-weight-bolder m-2 float-right" href="{{ route('reports.collectReceivableForm', $cart->id) }}">
+        <a class="btn btn-primary m-2 float-right" href="{{ route('reports.collectReceivableForm', $cart->id) }}">
             <i class="icon-xl la la-remove"></i> Collect
         </a>
     </div>
