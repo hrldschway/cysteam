@@ -30,7 +30,7 @@ class PurchaseRequestController extends Controller
         return view('purchase_requests.create');
     }
 
-    public function createFromRange(Request $request, $dateRange = null)
+    public function createFromRange($dateRange = null)
     {
         $response = $this->createPurchaseRequest($dateRange);
         
