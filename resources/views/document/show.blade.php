@@ -13,7 +13,7 @@
         </div>
         <div class="card-toolbar">
             <!--begin::Button-->
-            <a href="{{ route('medias.attachDocumentForm', [$route, $id]) }}" class="btn btn-primary font-weight-bolder m-2">
+            <a href="{{ route('medias.attachDocumentForm', [$route, $id]) }}" class="btn btn-primary m-2">
                 <i class="icon-xl la la-plus" text-success="" mr-5=""></i>
                 Attach Document
             </a>
@@ -34,7 +34,7 @@
                                         <img class="card-img-top" style="max-height: 200px; min-height: 200px; object-fit: cover;" src="{{ $image->imageUrl }}" alt="{{ class_basename($model) . ' ' . $model->id }} image.">
 
                                         <div class="card-body text-center">
-                                            <a href="{{ route('medias.detachDocument', [$route, $model->id, $image->id])}}" class="btn btn-sm btn-danger font-weight-bolder m-2">
+                                            <a href="{{ route('medias.detachDocument', [$route, $model->id, $image->id])}}" class="btn btn-sm btn-danger m-2">
                                                 <i class="icon-xl la la-remove"></i>
                                                 Remove
                                             </a>

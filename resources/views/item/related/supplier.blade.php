@@ -7,7 +7,7 @@
         </div>
         <div class="card-toolbar">
             <a href="{{ route('items.itemSupplierCreate', $item->id) }}" 
-                class="btn btn-primary font-weight-bolder float-right">
+                class="btn btn-primary float-right">
                 <i class="icon-xl la la-plus"></i> Add Item Supplier
             </a>
         </div>

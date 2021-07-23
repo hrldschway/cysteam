@@ -129,11 +129,11 @@
                                     <div class="d-flex flex-grow-1 mr-2">
                                         <span class="font-weight-bold text-dark-75 font-size-md">
                                             @if ($truckingItems->isNotEmpty() && $trucking->is_closed == 0)
-                                                <button wire:click="finalizeTruckingItems" type="submit" class="btn btn-primary font-weight-bolder">
+                                                <button wire:click="finalizeTruckingItems" type="submit" class="btn btn-primary">
                                                     <i class="flaticon-lock"></i>Finalize Trucking Items
                                                 </button>
                                             @else
-                                                <button type="submit" class="btn btn-secondary font-weight-bolder" style="cursor: not-allowed;" disabled>
+                                                <button type="submit" class="btn btn-secondary" style="cursor: not-allowed;" disabled>
                                                     <i class="flaticon-lock"></i>Finalize Trucking Items
                                                 </button>
                                             @endif
@@ -154,11 +154,11 @@
                                     <div class="d-flex flex-column flex-grow-1 mr-2">
                                         <span class="font-weight-bold text-dark-75 font-size-md">
                                             @if (!$trucking->is_closed || $trucking->generated_ending)
-                                                <button type="submit" class="btn btn-secondary font-weight-bolder flex-fill" style="cursor: not-allowed;" disabled>
+                                                <button type="submit" class="btn btn-secondary flex-fill" style="cursor: not-allowed;" disabled>
                                                     Generate Ending Inventory
                                                 </button>
                                             @else
-                                                <button wire:click="confirm({{ $trucking->id }})" type="submit" class="btn btn-primary font-weight-bolder flex-fill">
+                                                <button wire:click="confirm({{ $trucking->id }})" type="submit" class="btn btn-primary flex-fill">
                                                     Generate Ending Inventory
                                                 </button>
                                             @endif
@@ -177,11 +177,11 @@
                                     <div class="d-flex flex-column flex-grow-1 mr-2">
                                         <span class="font-weight-bold text-dark-75 font-size-md">
                                             @if ($trucking->generated_ending)
-                                                <a href="{{ route('truckings.endingInventory', $trucking->id) }}" class="btn btn-primary font-weight-bolder">
+                                                <a href="{{ route('truckings.endingInventory', $trucking->id) }}" class="btn btn-primary">
                                                     View Ending Inventory
                                                 </a>
                                             @elseif ($trucking->generated_ending != 1)
-                                                <button class="btn btn-secondary font-weight-bolder flex-fill" style="cursor: not-allowed;" disabled>
+                                                <button class="btn btn-secondary flex-fill" style="cursor: not-allowed;" disabled>
                                                     View Ending Inventory
                                                 </button>
                                             @endif
@@ -209,7 +209,7 @@
     </div>
 
     <div class="d-flex justify-content-end">
-        <a href="{{ route('truckings.truckingReport', $trucking->id) }}" class="btn btn-primary font-weight-bolder m-2">
+        <a href="{{ route('truckings.truckingReport', $trucking->id) }}" class="btn btn-primary m-2">
             <i class="icon-xl la la-eye"></i> View Trucking Report
         </a>
     </div>

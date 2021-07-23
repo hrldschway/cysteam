@@ -53,7 +53,7 @@
                             @endforeach
                         </select>
 
-                        <a href="{{ route('customers.create', [request()->session()->flash('from', request()->route()->getName())]) }}" class="ml-4 btn-sm btn-light font-weight-bolder">
+                        <a href="{{ route('customers.create', [request()->session()->flash('from', request()->route()->getName())]) }}" class="ml-4 btn-sm btn-light">
                             <i class="icon-xl la la-plus float-right"></i>
                         </a>
                     </div>

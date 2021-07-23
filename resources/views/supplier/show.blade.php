@@ -180,7 +180,7 @@
                     </div>
                     <div class="card-toolbar">
                         <!--begin::Button-->
-                        <a href="{{ route('supplierDiscounts.index', $supplier->id) }}" class="btn btn-sm btn-primary font-weight-bolder">
+                        <a href="{{ route('supplierDiscounts.index', $supplier->id) }}" class="btn btn-sm btn-primary">
                             Manage Discount
                         </a> 
                     </div>

@@ -17,14 +17,14 @@
 
         @if($purchaseOrderItem->state != $purchaseOrderItemStates['COMPLETED'])
         
-            <a class="btn btn-danger font-weight-bolder m-2 float-right" href="{{ route('purchaseOrderItems.comment', [$purchaseOrder->id, $purchaseOrderItem->id]) }}">
+            <a class="btn btn-danger m-2 float-right" href="{{ route('purchaseOrderItems.comment', [$purchaseOrder->id, $purchaseOrderItem->id]) }}">
                 <i class="icon-xl la la-clock"></i> Pending
             </a>
 
             <form action="{{ route('purchaseOrderItems.completed', [$purchaseOrder->id, $purchaseOrderItem->id]) }}" method="POST">
                 @csrf
                 
-                <button class="btn btn-success font-weight-bolder m-2 mr-5 float-right" type="submit">
+                <button class="btn btn-success m-2 mr-5 float-right" type="submit">
                     <i class="icon-xl la la-check"></i> Complete
                 </button>
             </form>
@@ -43,7 +43,7 @@
         
                 <div class="card-toolbar">
                     <!--begin::Button-->
-                    <a href="{{ route('purchaseOrderItems.comment', [$purchaseOrder->id, $purchaseOrderItem->id]) }}" class="btn btn-primary font-weight-bolder">
+                    <a href="{{ route('purchaseOrderItems.comment', [$purchaseOrder->id, $purchaseOrderItem->id]) }}" class="btn btn-primary">
                         <i class="icon-xl la la-plus" text-success mr-5></i> Add Comment
                     </a>
                     <!--end::Button-->

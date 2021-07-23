@@ -11,16 +11,16 @@
         </div>
         <div class="card-toolbar">
             @if(auth()->user()->isSuperAdmin())
-                <a class="btn btn-primary font-weight-bolder mr-2" href="{{ route('inventories.export') }}">
+                <a class="btn btn-primary mr-2" href="{{ route('inventories.export') }}">
                     <i class="icon-xl la la-download"></i> Export
                 </a>
 
-                <a class="btn btn-primary font-weight-bolder mr-2" href="{{ route('inventories.importForm') }}">
+                <a class="btn btn-primary mr-2" href="{{ route('inventories.importForm') }}">
                     <i class="icon-xl la la-upload"></i> Import
                 </a>
             @endif
             
-            <a class="btn btn-primary font-weight-bolder" href="{{ route('inventories.create') }}">
+            <a class="btn btn-primary" href="{{ route('inventories.create') }}">
                 <i class="icon-xl la la-plus"></i> Create Inventory
             </a>
             

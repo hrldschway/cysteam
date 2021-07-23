@@ -28,7 +28,7 @@
                         </div>
 
                         @if(Route::has(Str::plural(Str::lower($modelName)) . '.create'))
-                            <a href="{{ route(Str::plural(Str::lower($modelName)) . '.create', [Session::flash('from', request()->route()->getName()), Session::flash('parentModelId', $parentModel->id)]) }}" class="btn-sm btn-light font-weight-bolder">
+                            <a href="{{ route(Str::plural(Str::lower($modelName)) . '.create', [Session::flash('from', request()->route()->getName()), Session::flash('parentModelId', $parentModel->id)]) }}" class="btn-sm btn-light">
                                 <i class="icon-xl la la-plus"></i>
                             </a>
                         @endif

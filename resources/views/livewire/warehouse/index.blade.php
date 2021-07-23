@@ -7,7 +7,7 @@
                 </h3>
             </div>
             <div class="card-toolbar">
-                <a href="{{ route('warehouses.create') }}" class="btn btn-primary font-weight-bolder">
+                <a href="{{ route('warehouses.create') }}" class="btn btn-primary">
                     <i class="icon-xl la la-plus" text-success mr-5></i> Create Warehouse
                 </a>
             </div>

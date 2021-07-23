@@ -16,7 +16,7 @@
     <div class="col-lg-12">
 
         @if($purchaseRequest->state == App\Enums\PurchaseRequestState::REVIEW() && (auth()->user()->isSuperAdmin() || auth()->user()->isManager()))
-            <a class="btn btn-danger font-weight-bolder m-2 float-right"
+            <a class="btn btn-danger m-2 float-right"
                 href="{{ route('purchaseRequests.comment', $purchaseRequest->id) }}">
                 <i class="icon-xl la la-remove"></i> Reject
             </a>
@@ -24,7 +24,7 @@
             <form action="{{ route('purchaseRequests.approve', $purchaseRequest->id) }}" method="POST">
                 @csrf
 
-                <button class="btn btn-success font-weight-bolder m-2 mr-5 float-right" type="submit">
+                <button class="btn btn-success m-2 mr-5 float-right" type="submit">
                     <i class="icon-xl la la-check"></i> Approve
                 </button>
             </form>
@@ -36,7 +36,7 @@
             <form action="{{ route('purchaseRequests.review', $purchaseRequest->id) }}" method="POST">
                 @csrf
 
-                <button class="btn btn-success font-weight-bolder m-2 mr-5 float-right" type="submit">
+                <button class="btn btn-success m-2 mr-5 float-right" type="submit">
                     <i class="icon-xl la la-check"></i> Ready for Review
                 </button>
             </form>
@@ -213,7 +213,7 @@
         </div>
         @if($purchaseRequest->state == App\Enums\PurchaseRequestState::IN_PROGRESS() || $purchaseRequest->state == App\Enums\PurchaseRequestState::REJECTED())
             <div class="card-toolbar">
-                <a href="{{ route('purchaseRequestItems.create', [$purchaseRequest->id]) }}" class="btn btn-primary font-weight-bolder">
+                <a href="{{ route('purchaseRequestItems.create', [$purchaseRequest->id]) }}" class="btn btn-primary">
                     <i class="icon-xl la la-plus" text-success mr-5></i> Add Item
                 </a>
             </div>

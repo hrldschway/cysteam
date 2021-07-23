@@ -9,13 +9,14 @@ use App\Models\BadOrder;
 use App\Models\CreditMemo;
 use App\Models\Refund;
 use App\Traits\GeneralInventorable;
+use App\Traits\PayableTransactionTrait;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Queue\InteractsWithQueue;
 use Illuminate\Support\Facades\DB;
 
 class ApplyItemAdjustment
 {
-    use GeneralInventorable;
+    use GeneralInventorable, PayableTransactionTrait;
 
     public function handle(ItemAdjustment $event)
     {
@@ -29,7 +30,13 @@ class ApplyItemAdjustment
                         $refund->amount = $event->amount;
                         $refund->remarks = $event->notes;
                         $refund->save();
+
+                        $customer = $refund->cartItem->cart->customer;
     
+                        if($customer && $customer->payable) {
+                            $this->createPayableTransaction($refund, $customer->payable->id, $refund->amount, 'add', null, $refund->remarks);
+                        }
+
                         $this->generateGeneralInventory($refund, GeneralInventoryType::DEBIT);
                     break;
     
@@ -41,6 +48,12 @@ class ApplyItemAdjustment
                         $badOrder->remarks = $event->notes;
                         $badOrder->is_returned = $event->isReturned;
                         $badOrder->save();
+
+                        $customer = $badOrder->cartItem->cart->customer;
+                            
+                        if($customer && $customer->payable) {
+                            $this->createPayableTransaction($badOrder, $customer->payable->id, $badOrder->amount, 'add', null, $badOrder->remarks);
+                        }
     
                         if($event->isReturned) {
                             $this->generateGeneralInventory($badOrder, GeneralInventoryType::DEBIT);
@@ -48,7 +61,7 @@ class ApplyItemAdjustment
                     break;
             }
             DB::commit();
-        } catch(Throwable $th) {
+        } catch(\Throwable $th) {
             DB::rollBack();
         }
     }

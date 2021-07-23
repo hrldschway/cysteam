@@ -1,5 +1,5 @@
 <div>
-    <div class="card-toolbar text-right font-weight-bolder m-2 offset-md-4 d-flex justify-content-end">
+    <div class="card-toolbar text-right m-2 offset-md-4 d-flex justify-content-end">
         <div class="card-toolbar">
             <div class="dropdown dropdown-inline">
                 <a href="#" class="btn btn-white font-weight-bolder no-printme m-1 dropdown-toggle" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">Quick Actions</a>
@@ -46,8 +46,12 @@
                                         <span class="text-muted"> Partner</span>
                                     </td>
                                     <td> 
-                                        @if ( $payable->partner_type == "App\Models\Supplier" )
-                                            <a href="{{ route('suppliers.show', $payable->partner->id) }}">
+                                        @if($payable->partner_type == App\Models\Supplier::class)
+                                            <a target="_blank" href="{{ route('suppliers.show', $payable->partner->id) }}">
+                                        @elseif($payable->partner_type == App\Models\Customer::class)
+                                            <a target="_blank" href="{{ route('customers.show', $payable->partner->id) }}">
+                                        @else
+                                            <a>
                                         @endif
                                             {{ $payable->partner->name }}
                                         </a>
@@ -122,17 +126,17 @@
                                 <tr>
                                     <td> 
                                         @switch($payableTransaction->source_type)
-                                            @case("App\Models\PurchaseOrder")
-                                            <a href="{{ route('purchaseOrders.show', $payableTransaction->source->id) }}">
-                                                <span> Purchase Order </span>
-                                            </a>
+                                            @case(App\Models\PurchaseOrder::class)
+                                                <a href="{{ route('purchaseOrders.show', $payableTransaction->source->id) }}">
+                                                    <span> Purchase Order </span>
+                                                </a>
                                                 @break
-                                            @case("App\Models\Expense")
+                                            @case(App\Models\Expense::class)
                                                 <a href="{{ route('expenses.show', $payableTransaction->source->id) }}">
                                                     <span> Expenses </span>
                                                 </a>
                                                 @break
-                                            @case("App\Models\Disbursement")
+                                            @case(App\Models\Disbursement::class)
                                                 <span> Disbursement </span><br>
                                                 <span class="text-muted"> Payment to: 
                                                     <span class="text-info">
@@ -144,17 +148,33 @@
                                                     </span>
                                                 </span>
                                                 @break
+                                            @case(App\Models\BadOrder::class)
+                                                <a href="{{ route('cart.details', $payableTransaction->source->cartItem->cart_id) }}">
+                                                    <span> Bad Order </span>
+                                                </a>
+                                                @break
+                                            @case(App\Models\Refund::class)
+                                                <a href="{{ route('cart.details', $payableTransaction->source->cartItem->cart_id) }}">
+                                                    <span> Refund </span>
+                                                </a>
+                                                @break
                                             @default
                                         @endswitch
                                     </td>
                                     <td>
-                                        @if ($payableTransaction->source_type == 'App\Models\Expense')
-                                            {{ $payableTransaction->source->particulars }}
-                                        @elseif ($payableTransaction->source_type == 'App\Models\PurchaseOrder')
-                                            {{ $payableTransaction->source->payableTransaction->source->name }} ({{ $payableTransaction->source->payableTransaction->source->purchase_order_no }})
-                                        @elseif ($payableTransaction->source_type == 'App\Models\Disbursement')
-                                            {{ $payableTransaction->source->particulars }}
-                                        @endif
+                                        @switch($payableTransaction->source_type)
+                                            @case(App\Models\BadOrder::class || App\Models\Refund::class)
+                                                {{ $payableTransaction->source->remarks }}
+                                                @break
+                                            @case(App\Models\Expense::class || App\Models\Disbursement::class)
+                                                {{ $payableTransaction->source->particulars }}
+                                                @break
+                                            @case(App\Models\PurchaseOrder::class)
+                                                {{ $payableTransaction->source->name }} ({{ $payableTransaction->source->purchase_order_no }})
+                                                @break
+                                            @default
+                                                {{ $payableTransaction->source->particulars }}
+                                        @endswitch
                                     </td>
                                     <td>
                                         @if ($payableTransaction->source->chartOfAccount)

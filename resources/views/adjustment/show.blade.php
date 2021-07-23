@@ -15,7 +15,7 @@
     {{-- <form class="d-inline" action="{{ route('adjustments.destroy', $adjustment->id) }}" method="post">
         @csrf
         @method('DELETE')
-        <button class="btn btn-danger font-weight-bolder btn-sm" type="submit">
+        <button class="btn btn-danger btn-sm" type="submit">
             <i class="icon-xl la la-trash"></i>
         </button>
     </form> --}}
