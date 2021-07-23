@@ -117,7 +117,11 @@ class DashboardController extends Controller
 
         $collections = Collection::all();
 
+        $payables = Payable::all();
+
         $receivables = $collections->sum('balance');
+
+        $payables = $payables->sum('balance');
         
         $newCustomers = Customer::whereDate('created_at', Carbon::today())->count();
         $availableProducts = Item::whereHas('inventories', function ($query) {
@@ -133,6 +137,9 @@ class DashboardController extends Controller
 
         $cartItems = CartItem::whereHas('cart')->filterByDate($filter)->get();
 
-        return view('dashboard.dashboard', compact('topSellingItems', 'grossAmount', 'totalSales', 'costOfSales', 'grossProfit', 'expenses', 'vatableSales', 'discount', 'netSales', 'vatAmount', 'filter', 'cash', 'credit', 'lots', 'cartItems', 'newCustomers', 'purchaseRequests', 'purchaseOrders', 'expiredProducts', 'availableProducts', 'receivables', 'productsReturned', 'refunds', 'deliveries', 'topSalespersons'));
+        return view('dashboard.dashboard', compact('topSellingItems', 'grossAmount', 'totalSales', 'costOfSales', 
+            'grossProfit', 'expenses', 'vatableSales', 'discount', 'netSales', 'vatAmount', 'filter', 'cash', 'credit', 
+            'lots', 'cartItems', 'newCustomers', 'purchaseRequests', 'purchaseOrders', 'expiredProducts', 'availableProducts', 
+            'receivables', 'productsReturned', 'refunds', 'deliveries', 'topSalespersons', 'payables'));
     }
 }
