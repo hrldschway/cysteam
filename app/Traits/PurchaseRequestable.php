@@ -12,7 +12,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 
 trait PurchaseRequestable {
-    private function getSoldItems($dateRange)
+    public function getStartDate($dateRange)
     {
         switch ($dateRange) {
             case PurchaseRequestDateRange::LAST_WEEK:
@@ -28,6 +28,13 @@ trait PurchaseRequestable {
                 $startDate = Carbon::now();
                 break;
         }
+
+        return $startDate;
+    }
+
+    private function getSoldItems($dateRange)
+    {
+        $startDate = $this->getStartDate($dateRange);
 
         $items = Item::whereHas('cartItems', function($query) use($startDate) {
                 $query->whereDate('created_at', '>=' , $startDate)
@@ -72,7 +79,7 @@ trait PurchaseRequestable {
     public function createPurchaseRequest($dateRange = null)
     {
         $dateRange = Str::title(Str::replace('-', ' ', $dateRange));
-        
+
         if(!in_array($dateRange, PurchaseRequestDateRange::getValues())) {
             request()->session()->flash('error', 'Provide a valid date range.');
             return redirect()->back();
