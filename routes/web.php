@@ -733,6 +733,7 @@ Route::group(['middleware' => ['auth']], function () {
         Route::get('expenses/details/{expenseCategory}/{date?}', [ExpenseController::class, 'details'])->middleware('can:viewAny,' . Expense::class)->name('details');
 
         Route::post('expenses', [ExpenseController::class, 'store'])->middleware('can:create,' . Expense::class)->name('store');
+		Route::get('expenses/{expense}/submit', [ExpenseController::class, 'submit'])->name('submit');
 
         // Route::put('expenses/{expense}', [ExpenseController::class, 'update'])->middleware('can:view,expense')->name('update');
     });
@@ -1091,10 +1092,12 @@ Route::group(['middleware' => ['auth']], function () {
         Route::get('employees/create', [EmployeeController::class, 'create'])->name('create');
         Route::get('employees/edit/{employee}', [EmployeeController::class, 'edit'])->name('edit');
         Route::get('employees/{employee}', [EmployeeController::class, 'show'])->name('show');
+        Route::get('employees/{employee}/user/attach', [EmployeeController::class, 'attachUserForm'])->name('attachUserForm');
 
         Route::post('employees', [EmployeeController::class, 'store'])->name('store');
 
         Route::put('employees/{employee}', [EmployeeController::class, 'update'])->name('update');
+        Route::put('employees/{employee}/user', [EmployeeController::class, 'attachUserStore'])->name('attachUserStore');
 
         Route::delete('employees/{employee}', [EmployeeController::class, 'destroy'])->name('destroy');
     });

@@ -331,4 +331,9 @@ class Customer extends Model
     {
         return $this->hasOne(Collection::class);
     }
+    
+    public function payable()
+    {
+        return $this->morphOne(Payable::class, 'partner');
+    }
 }

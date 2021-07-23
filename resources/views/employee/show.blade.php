@@ -111,6 +111,23 @@
                                             {{ $employee->address }}
                                         </td>
                                     </tr>
+
+                                    <tr>
+                                        <td style="width: 25%;">
+                                            <span class="text-muted"> User Account: </span>
+                                        </td>
+                                        <td>
+                                            @if (!$employee->user)
+                                                <a href="{{ route('employees.attachUserForm', $employee->id) }}" class="btn-link">
+                                                    Attach user account
+                                                </a>
+                                            @else
+                                                <a href="{{ route('users.show', $employee->user->id) }}" class="btn-link">
+                                                    {{ $employee->user->email }}
+                                                </a>
+                                            @endif
+                                        </td>
+                                    </tr>
                                 </tbody>
 
                             </table>

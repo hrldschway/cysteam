@@ -12,7 +12,9 @@
                         wire:model="selectedPayable" name="filter" id="filter"
                             class="form-control searchable-select input-group-text" style="width: 70%">
                             <option value="All">All</option>
-                            <option value="supplier">Supplier</option>
+                            @foreach($partnerTypes as $partnerType)
+                                <option value="{{ $partnerType }}">{{ class_basename($partnerType) }}</option>
+                            @endforeach
                         </select>
                         <div class="input-group-append">
                             <span class="input-group-text" type="submit">Filter
@@ -49,7 +51,15 @@
                 <tbody>
                     @foreach ($payables as $payable )
                     <tr>
-                        <td class="text-left">{{ $payable->partner->name }}</td>
+                        <td class="text-left">
+                            @if($payable->partner_type == App\Models\Customer::class)
+                                <a href="{{ route('customers.show', $payable->partner_id) }}">
+                            @elseif($payable->partner_type == App\Models\Supplier::class)
+                                <a href="{{ route('suppliers.show', $payable->partner_id) }}">
+                            @endif
+                                {{ $payable->partner->name }}
+                            </a>
+                        </td>
                         <td class="text-center"> @money($payable->balance ?? 0, 'PHP') </td>
                         <td class="text-center"> @money($payable->last_payment ?? 0, 'PHP')</td>
                         <td class="text-center">{{ Carbon\Carbon::parse($payable->last_payment_at)->format('F j, Y') }}</td>

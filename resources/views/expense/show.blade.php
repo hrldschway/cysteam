@@ -25,11 +25,13 @@
             </h3>
         </div>
         <div class="card-toolbar">
-            <!--begin::Button-->
-            {{-- <a href="{{ route('expenses.edit', $expense->id) }}" class="btn btn-primary font-weight-bolder m-2">
-                <i class="icon-xl la la-pencil" text-success mr-5></i> 
-            </a>  --}}
-            <!--end::Button-->
+			@if (!$expense->is_submitted && $expense->amount > 0)
+				<a href="{{ route('expenses.submit', $expense->id) }}" class="btn btn-primary btn-submit-expense">
+					<i class="icon-xl la la-send" text-success mr-5></i> Submit
+				</a>
+			@elseif ($expense->is_submitted && $expense->amount > 0)
+				<button class="btn btn-light" disabled>Submitted</button>
+			@endif
         </div>
     </div>
     <div class="card-body">
@@ -144,3 +146,27 @@
 @livewire('expenses.expense-distribution', ['expenseId' => $expense->id])
 
 @endsection
+
+
+@push('scripts')
+    <script>
+        $(document).ready(function(e) {
+            $('.btn-submit-expense').on('click', function(e) {
+                e.preventDefault();
+                Swal.fire({
+                    title: "Are you sure?",
+                    text: "You won't be able to edit and delete this after it's submitted.",
+                    icon: "warning",
+                    showCancelButton: true,
+                    confirmButtonText: "Yes",
+                    cancelButtonText: "Cancel",
+                    reverseButtons: true
+                }).then(function(result) {
+                    if (result.value) {
+                        location.href = $('.btn-submit-expense').attr('href');
+                    }
+                });
+            });
+        });
+    </script>
+@endpush

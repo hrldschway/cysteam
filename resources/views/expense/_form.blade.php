@@ -29,26 +29,6 @@
 </div>
 {{-- Employee --}}
 
-{{-- Type of Expense --}}
-<div class="form-group row">
-    <label for="type_of_expense" class="col-md-4 col-form-label text-md-right">Type of Expense:</label>
-
-    <div class="col-md-6">
-        <select name="type_of_expense" class="form-control searchable-select" data-placeholder="Select the type of expense.">
-            @foreach ($expenseTypes as $expenseType)
-                <option value="{{ $expenseType }}" {{ (isset($expense) && $expense->type_of_expense == $expenseType ? 'selected' : null) }}>{{ ucwords($expenseType) }}</option>
-            @endforeach
-        </select>
-
-        @error('type_of_expense')
-            <span class="invalid-feedback" role="alert">
-                <strong>{{ $message }}</strong>
-            </span>
-         @enderror
-    </div>
-</div>
-{{-- Type of Expense --}}
-
 {{-- Supplier --}}
 <div class="form-group row">
     <label for="supplier_id" class="col-md-4 col-form-label text-md-right">Supplier:</label>

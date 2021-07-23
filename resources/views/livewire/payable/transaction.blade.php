@@ -127,8 +127,8 @@
                                                 <span> Purchase Order </span>
                                             </a>
                                                 @break
-                                            @case("App\Models\ExpenseDistribution")
-                                                <a href="{{ route('expenses.show', $payableTransaction->source->expense->id) }}">
+                                            @case("App\Models\Expense")
+                                                <a href="{{ route('expenses.show', $payableTransaction->source->id) }}">
                                                     <span> Expenses </span>
                                                 </a>
                                                 @break
@@ -139,7 +139,7 @@
                                                         @if ($payableTransaction->source->payableTransaction->source_type == 'App\Models\PurchaseOrder')
                                                             {{ $payableTransaction->source->payableTransaction->source->name }} ({{ $payableTransaction->source->payableTransaction->source->purchase_order_no }})
                                                         @else
-                                                            {{ $payableTransaction->source->payableTransaction->source->particulars }} ({{ $payableTransaction->source->payableTransaction->source->expense->particulars }}) 
+                                                            {{ $payableTransaction->source->particulars }}
                                                         @endif
                                                     </span>
                                                 </span>
@@ -148,8 +148,8 @@
                                         @endswitch
                                     </td>
                                     <td>
-                                        @if ($payableTransaction->source_type == 'App\Models\ExpenseDistribution')
-                                            {{ $payableTransaction->source->particulars }} ({{ $payableTransaction->source->expense->particulars }})
+                                        @if ($payableTransaction->source_type == 'App\Models\Expense')
+                                            {{ $payableTransaction->source->particulars }}
                                         @elseif ($payableTransaction->source_type == 'App\Models\PurchaseOrder')
                                             {{ $payableTransaction->source->payableTransaction->source->name }} ({{ $payableTransaction->source->payableTransaction->source->purchase_order_no }})
                                         @elseif ($payableTransaction->source_type == 'App\Models\Disbursement')

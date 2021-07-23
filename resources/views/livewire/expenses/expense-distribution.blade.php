@@ -6,8 +6,7 @@
             </h3>
         </div>
         <div class="card-toolbar">
-            <a href="{{ route('expenseDistributions.create', $expense->id) }}"
-                class="ml-3 btn btn-primary font-weight-bolder">
+            <a href="{{ route('expenseDistributions.create', $expense->id) }}" class="ml-3 btn btn-primary">
                 <i class="icon-xl la la-plus" text-success mr-5></i>Add Expense Distribution
             </a>
             <!--end::Button-->
@@ -35,9 +34,9 @@
                             class="table table-responsive-md table-separate table-head-custom table-checkable dataTable no-footer dtr-inline">
                             <thead>
                                 <tr>
-                                    <th width="40%">Expense Category</th>
-                                    <th class="text-center">Particulars</th>
-                                    <th class="text-center">Amount</th>
+                                    <th width="40%">Chart of account</th>
+                                    <th>Particulars</th>
+                                    <th>Amount</th>
                                     <th></th>
                                 </tr>
                             </thead>
@@ -54,16 +53,21 @@
                                             </div>
                                         </td>
                                         <td>
-                                            <div class="text-center">
+                                            <div>
                                                 {{ $expenseDistribution->particulars }}
                                             </div>
                                         </td>
 
                                         <td>
-                                            <div class="text-center">
+                                            <div>
                                                 @money($expenseDistribution->amount ?? 0, 'PHP')
                                             </div>
                                         </td>
+										<td class="text-right">
+											<a href="#" class="btn btn-sm btn-clean btn-icon">
+												<i class="la la-trash"></i>
+											</a>
+										</td>
                                     </tr>
                                 @endforeach
                             </tbody>
