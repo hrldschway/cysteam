@@ -34,11 +34,15 @@
                                         <td>
                                             <div class="d-flex align-items-center">
                                                 <div class="symbol symbol-50 symbol-light-success">
-                                                    <div class="symbol-label font-size-h5">{{ strToUpper(substr($agent->name, 0, 3)) }}</div>
+                                                    <div class="symbol-label font-size-h5">
+                                                        {{ $agent->employee ? strToUpper(substr($agent->employee->first_name, 0, 3)) : strToUpper(substr($agent->user->name, 0, 3)) }}
+                                                    </div>
                                                 </div>
                                                 <div class="ml-3">
                                                     <span class="text-dark-75 line-height-sm d-block pb-2">
-                                                        {{ $agent->name }}
+                                                        {{ $agent->employee 
+                                                            ? $agent->employee->first_name . ' ' . $agent->employee->last_name 
+                                                            : $agent->user->name }}
                                                     </span>
                                                 </div>
                                             </div>
@@ -47,7 +51,7 @@
                                             <div class="d-flex align-items-center">
                                                 <div class="ml-3">
                                                     <span class="text-dark-75 line-height-sm d-block pb-2">
-                                                        {{ $agent->pivot->job_description }}
+                                                        {{ $agent->job_description }}
                                                     </span>
                                                 </div>
                                             </div>
