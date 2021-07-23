@@ -19,7 +19,6 @@ class Expense extends Model
      */
     protected $fillable = [
         'employee_id',
-        'type_of_expense',
         'supplier_id',
         'reference',
         'particulars',
