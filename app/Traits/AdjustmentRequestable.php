@@ -14,7 +14,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\DB;
 
 trait AdjustmentRequestable {
-    use ItemAdjustmentTrait, PayableTransactionTrait, Receiptable;
+    use ItemAdjustmentTrait, Receiptable;
 
     private function updateSizeAndGetQuantity(Model $transactionItem, Size $size, $deductedTotal = 0)
     {
@@ -133,9 +133,6 @@ trait AdjustmentRequestable {
             switch ($adjustmentRequest->document_type) {
                 case DocumentType::CREDIT:
                     $this->processAdjustmentRequestItems($adjustmentRequest);
-                    if($partner->payable) {
-                        $this->createPayableTransaction($adjustmentRequest, $partner->payable->id, $adjustmentRequest->amount, 'add');
-                    }
                     break;
                 
                 case DocumentType::DEBIT:
