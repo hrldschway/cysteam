@@ -15,17 +15,17 @@
     <div class="row mb-2">
         <div class="col-md-12 d-flex flex-row-reverse">
             <a href="{{ route('receiptEntries.receiptEntry', $purchaseOrder->id) }}"
-                class="btn btn-primary font-weight-bolder" target="_blank">
+                class="btn btn-primary" target="_blank">
                 <i class="flaticon-clipboard"></i>
                 Receipt Entry
             </a>
             <a href="{{ route('medias.show', ['purchaseOrders', $purchaseOrder->id]) }}"
-                class="btn btn-primary font-weight-bolder mr-2" target="_blank">
+                class="btn btn-primary mr-2" target="_blank">
                 <i class="la la-plus"></i>
                 Attach Sales Invoice
             </a>
             <a href="{{ route('purchaseOrders.print', $purchaseOrder) }}"
-                class="btn btn-primary font-weight-bolder mr-2" target="_blank">
+                class="btn btn-primary mr-2" target="_blank">
                 <i class="la la-print"></i>
                 Print P.O
             </a>

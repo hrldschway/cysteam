@@ -87,7 +87,7 @@
 </div>
 
 <div class="d-flex justify-content-end">
-    <a class="btn btn-primary font-weight-bolder m-2 float-right" href="
+    <a class="btn btn-primary m-2 float-right" href="
     {{ route('reports.exportSalesBySalesperson', 
         ['filter' => $filter, 'start' => request()->start, 'end' => request()->end]) }}
         ">

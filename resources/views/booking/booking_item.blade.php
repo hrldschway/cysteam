@@ -8,7 +8,7 @@
         <div class="card-toolbar">
             @if(!$booking->cart)
             <a href="{{ route('bookingItems.create', $booking->id) }}"
-                class="btn btn-primary font-weight-bolder d-flex">
+                class="btn btn-primary d-flex">
                 <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24"
                     stroke="currentColor">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"

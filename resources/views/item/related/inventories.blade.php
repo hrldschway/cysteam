@@ -5,7 +5,7 @@
         </div>
         <div class="card-toolbar">
             @if(auth()->user()->isSuperAdmin())
-                <a href="{{ route('inventories.create', ['from' => url()->current(), 'itemId' => $item->id]) }}" class="btn btn-primary font-weight-bolder">
+                <a href="{{ route('inventories.create', ['from' => url()->current(), 'itemId' => $item->id]) }}" class="btn btn-primary">
                     <i class="icon-xl la la-plus" text-success mr-5></i> Add Inventory
                 </a>
             @endif

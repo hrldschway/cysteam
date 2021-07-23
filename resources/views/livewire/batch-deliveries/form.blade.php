@@ -25,7 +25,7 @@
                                 </span>
                             @enderror
     
-                            <button wire:click="saveBatchDelivery()" type="submit" class="btn-primary py-3.5 px-4 mt-3 rounded font-weight-bolder align-self-end d-flex">
+                            <button wire:click="saveBatchDelivery()" type="submit" class="btn-primary py-3.5 px-4 mt-3 rounded align-self-end d-flex">
                                 @if($batchDelivery->id) Update @else Create @endif
                             </button>
                         </div>
