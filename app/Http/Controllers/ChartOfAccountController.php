@@ -82,7 +82,15 @@ class ChartOfAccountController extends Controller
      */
     public function store(ChartOfAccountRequest $request)
     {
+        $previousCoa = ChartOfAccount::where('parent_id', null)->latest()->first();
+        
         $chartOfAccount = new ChartOfAccount($request->validated());
+        $chartOfAccount->code = str_pad(1, 2, '0', STR_PAD_LEFT);
+        
+        if ($previousCoa) {
+            $chartOfAccount->code = str_pad($previousCoa->code + 1, 2, '0', STR_PAD_LEFT);
+        }
+
         $chartOfAccount->save();
 
         return redirect()->route('chartOfAccounts.index')->withStatus('Chart Of Account was added!');
@@ -153,6 +161,15 @@ class ChartOfAccountController extends Controller
     {
         $accountTitle = new ChartOfAccount($request->validated());
         $accountTitle->parent_id = $chartOfAccount->id;
+        $accountTitle->code = $chartOfAccount->code . '-' . str_pad(1, 2, '0', STR_PAD_LEFT);
+
+        if ($chartOfAccount->childrens->isNotEmpty()) {
+            $previousAccountTitle = $chartOfAccount->childrens()->latest()->first();
+            $code = explode('-', $previousAccountTitle->code);
+            
+            $accountTitle->code = $chartOfAccount->code . '-' . str_pad(intval(last($code)) + 1, 2, '0', STR_PAD_LEFT);
+        }
+
         $accountTitle->save();
 
         return redirect()->route('chartOfAccounts.show', $chartOfAccount->id)->withStatus('Account Title was added!');
