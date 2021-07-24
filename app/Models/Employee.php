@@ -32,9 +32,9 @@ class Employee extends Model
     {
         return $this->belongsTo(User::class);
     }
-
-    public function agents()
+    
+    public function truckings()
     {
-        return $this->hasMany(Agent::class);
+        return $this->belongsToMany(Trucking::class)->withPivot('job_description')->withTimestamps();
     }
 }
