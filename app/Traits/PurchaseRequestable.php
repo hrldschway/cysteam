@@ -73,25 +73,39 @@ trait PurchaseRequestable {
         return $items;
     }
 
+    public function createItemPurchaseRequestItem(Item $item, PurchaseRequest $purchaseRequest, $dateRange)
+    {
+        $lowestPriceSupplierItem = $this->getLowestSupplierItemPrice($item);
+
+        $purchaseRequestItem = $purchaseRequest->purchaseRequestItems()
+            ->where('item_id', $item->id)->firstOrNew();
+        $purchaseRequestItem->purchase_request_id = $purchaseRequest->id;
+        $purchaseRequestItem->item_id = $item->id;
+        $purchaseRequestItem->supplier_id = object_get($lowestPriceSupplierItem, 'supplier_id', null);
+        $purchaseRequestItem->supplier_item_id = object_get($lowestPriceSupplierItem, 'id', null);
+        $purchaseRequestItem->quantity = $item->cart_items_quantity_sum;
+        $purchaseRequestItem->price = object_get($lowestPriceSupplierItem, 'price', 0);
+        $purchaseRequestItem->discount_rate = object_get($lowestPriceSupplierItem, 'discount_rate', 0);
+        $purchaseRequestItem->discount = object_get($lowestPriceSupplierItem, 'discount', 0);
+        $purchaseRequestItem->discounted_price = object_get($lowestPriceSupplierItem, 'discounted_price', 0);
+        $purchaseRequestItem->save();
+
+        $this->attachPurchaseRequestItemSizes($purchaseRequestItem, $item, $dateRange);
+    }
+
     public function createPurchaseRequestItems(PurchaseRequest $purchaseRequest, $dateRange)
-    {        
-        foreach($this->getSoldItems($dateRange) as $item) {
-            $lowestPriceSupplierItem = $this->getLowestSupplierItemPrice($item);
+    {
+        $items = $this->getSoldItems($dateRange);
 
-            $purchaseRequestItem = $purchaseRequest->purchaseRequestItems()
-                ->where('item_id', $item->id)->firstOrNew();
-            $purchaseRequestItem->purchase_request_id = $purchaseRequest->id;
-            $purchaseRequestItem->item_id = $item->id;
-            $purchaseRequestItem->supplier_id = object_get($lowestPriceSupplierItem, 'supplier_id', null);
-            $purchaseRequestItem->supplier_item_id = object_get($lowestPriceSupplierItem, 'id', null);
-            $purchaseRequestItem->quantity = $item->cart_items_quantity_sum;
-            $purchaseRequestItem->price = object_get($lowestPriceSupplierItem, 'price', 0);
-            $purchaseRequestItem->discount_rate = object_get($lowestPriceSupplierItem, 'discount_rate', 0);
-            $purchaseRequestItem->discount = object_get($lowestPriceSupplierItem, 'discount', 0);
-            $purchaseRequestItem->discounted_price = object_get($lowestPriceSupplierItem, 'discounted_price', 0);
-            $purchaseRequestItem->save();
-
-            $this->attachPurchaseRequestItemSizes($purchaseRequestItem, $item, $dateRange);
+        if(app()->runningInConsole()) {
+            $this->info('Creating purchase request items for ' . count($items) . ' items.');
+            $this->withProgressBar($items, function($item) use($dateRange, $purchaseRequest) {
+                $this->createItemPurchaseRequestItem($item, $purchaseRequest, $dateRange);
+            });
+        } else {
+            foreach($items as $item) {
+                $this->createItemPurchaseRequestItem($item, $purchaseRequest, $dateRange);
+            }
         }
     }
 
@@ -111,9 +125,9 @@ trait PurchaseRequestable {
                 ->whereDate('created_at', Carbon::now())->firstOrNew();
             $purchaseRequest->name = 'From ' . $dateRange . ' ' . date('F j, Y');
             $purchaseRequest->description = 'Purchase Request from ' . $dateRange . ' ' . date('F j, Y');
-            $purchaseRequest->state = PurchaseRequestState::GENERATING;
+            $purchaseRequest->state = PurchaseRequestState::REVIEW;
             $purchaseRequest->date_range = $dateRange;
-            $purchaseRequest->user_id = auth()->user()->id;
+            $purchaseRequest->user_id = auth()->user() ? auth()->user()->id : null;
             $purchaseRequest->save();
     
             $this->createPurchaseRequestItems($purchaseRequest, $dateRange);
