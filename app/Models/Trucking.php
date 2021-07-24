@@ -55,11 +55,6 @@ class Trucking extends Model
         return $this->value_of_items - $this->purchase_price;
     }
 
-    public function users()
-    {
-        return $this->belongsToMany(User::class, 'agents')->withPivot(['employee_id', 'job_description']);
-    }
-
     public function carts()
     {
         return $this->hasMany(Cart::class);
@@ -88,8 +83,8 @@ class Trucking extends Model
         return $this->hasMany(Expense::class);
     }
 
-    public function agents()
+    public function employees()
     {
-        return $this->hasMany(Agent::class);
+        return $this->belongsToMany(Employee::class)->withPivot('job_description')->withTimestamps();
     }
 }
