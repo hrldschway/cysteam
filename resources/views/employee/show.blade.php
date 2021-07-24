@@ -125,6 +125,12 @@
                                                 <a href="{{ route('users.show', $employee->user->id) }}" class="btn-link">
                                                     {{ $employee->user->email }}
                                                 </a>
+
+                                                <a href="{{ route('employees.detachUser', $employee->id) }}" class="btn-link">
+                                                    <button class="btn btn-sm btn-clean btn-icon" type="submit" data-toggle="tooltip" title='Detach User'>
+                                                        <i class="la la-trash"></i>
+                                                    </button>
+                                                </a>
                                             @endif
                                         </td>
                                     </tr>
