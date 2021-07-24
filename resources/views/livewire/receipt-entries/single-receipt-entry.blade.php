@@ -234,7 +234,7 @@
                     > $purchaseOrderItem->inventories->sum('quantity'))
                     <a href="{{ route('receiptEntries.inventory', 
                         $receiptEntry->id) }}">
-                        <button class="btn btn-success font-weight-bolder text-nowrap">
+                        <button class="btn btn-success text-nowrap">
                             To Inventory
                         </button>
                     </a>

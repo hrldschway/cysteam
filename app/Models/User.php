@@ -206,8 +206,8 @@ class User extends Authenticatable
      */
     public function scopeSearchUsers($query, $searchQuery = '')
     {
-        return $query->where(function($query) use($searchQuery) {
-                    $query->where('name', 'LIKE', '%' . $searchQuery . '%')
+        return $query->where(function ($query) use ($searchQuery) {
+            $query->where('name', 'LIKE', '%' . $searchQuery . '%')
                             ->orWhere('email', 'LIKE', '%' . $searchQuery . '%');
         });
     }
@@ -231,27 +231,13 @@ class User extends Authenticatable
      */
     public function scopeFilterByDate($query, $filter = null)
     {
-        switch($filter) {
+        switch ($filter) {
             case "today":
                 $query->whereDate('created_at', Carbon::now());
                 break;
-            case "yesterday":
-                $query->whereDate('created_at', Carbon::yesterday());
-                break;
-            case "last7days":
-                $query->whereDate('created_at', '>=', Carbon::now()->subDays(7));
-                break;
-            case "thismonth":
-                $query->whereMonth('created_at', Carbon::now()->month)
-                      ->whereYear('created_at', Carbon::now()->year);
-                break;
-            case "lastmonth":
-                $query->whereMonth('created_at', Carbon::now()->subMonth(1)->month)
-                      ->whereYear('created_at', Carbon::now()->subMonth(1)->year);
-                break;
             case "range":
-                $query->whereDate('created_at', '>=' , request()->start)
-                      ->whereDate('created_at', '<=' , request()->end);
+                $query->whereDate('created_at', '>=', request()->start)
+                      ->whereDate('created_at', '<=', request()->end);
                 break;
             default:
                 $query->whereDate('created_at', Carbon::now());
@@ -268,27 +254,13 @@ class User extends Authenticatable
     {
         $total = 0;
 
-        switch(request()->filter) {
+        switch (request()->filter) {
             case "today":
                     $total = $this->carts()->whereDate('created_at', Carbon::now())->sum('total_sales');
                 break;
-            case "yesterday":
-                    $total = $this->carts()->whereDate('created_at', Carbon::yesterday())->sum('total_sales');
-                break;
-            case "last7days":
-                    $total = $this->carts()->whereDate('created_at', '>=', Carbon::now()->subDays(7))->sum('total_sales');
-                break;
-            case "thismonth":
-                    $total = $this->carts()->whereMonth('created_at', Carbon::now()->month)
-                                        ->whereYear('created_at', Carbon::now()->year)->sum('total_sales');
-                break;
-            case "lastmonth":
-                    $total = $this->carts()->whereMonth('created_at', Carbon::now()->subMonth(1)->month)
-                    ->whereYear('created_at', Carbon::now()->subMonth(1)->year)->sum('total_sales');
-                break;
             case "range":
-                    $total = $this->carts()->whereDate('created_at', '>=' , request()->start)
-                    ->whereDate('created_at', '<=' , request()->end)->sum('total_sales');
+                    $total = $this->carts()->whereDate('created_at', '>=', request()->start)
+                    ->whereDate('created_at', '<=', request()->end)->sum('total_sales');
                 break;
             default:
                     $total = $this->carts()->whereDate('created_at', Carbon::now())->sum('total_sales');
@@ -307,27 +279,13 @@ class User extends Authenticatable
     {
         $total = 0;
 
-        switch(request()->filter) {
+        switch (request()->filter) {
             case "today":
                     $total = $this->carts()->whereDate('created_at', Carbon::now())->sum('vatable_sales');
                 break;
-            case "yesterday":
-                    $total = $this->carts()->whereDate('created_at', Carbon::yesterday())->sum('vatable_sales');
-                break;
-            case "last7days":
-                    $total = $this->carts()->whereDate('created_at', '>=', Carbon::now()->subDays(7))->sum('vatable_sales');
-                break;
-            case "thismonth":
-                    $total = $this->carts()->whereMonth('created_at', Carbon::now()->month)
-                                        ->whereYear('created_at', Carbon::now()->year)->sum('vatable_sales');
-                break;
-            case "lastmonth":
-                    $total = $this->carts()->whereMonth('created_at', Carbon::now()->subMonth(1)->month)
-                    ->whereYear('created_at', Carbon::now()->subMonth(1)->year)->sum('vatable_sales');
-                break;
             case "range":
-                    $total = $this->carts()->whereDate('created_at', '>=' , request()->start)
-                    ->whereDate('created_at', '<=' , request()->end)->sum('vatable_sales');
+                    $total = $this->carts()->whereDate('created_at', '>=', request()->start)
+                    ->whereDate('created_at', '<=', request()->end)->sum('vatable_sales');
                 break;
             default:
                     $total = $this->carts()->whereDate('created_at', Carbon::now())->sum('vatable_sales');
@@ -346,27 +304,13 @@ class User extends Authenticatable
     {
         $total = 0;
 
-        switch(request()->filter) {
+        switch (request()->filter) {
             case "today":
                     $total = $this->carts()->whereDate('created_at', Carbon::now())->sum('vat_amount');
                 break;
-            case "yesterday":
-                    $total = $this->carts()->whereDate('created_at', Carbon::yesterday())->sum('vat_amount');
-                break;
-            case "last7days":
-                    $total = $this->carts()->whereDate('created_at', '>=', Carbon::now()->subDays(7))->sum('vat_amount');
-                break;
-            case "thismonth":
-                    $total = $this->carts()->whereMonth('created_at', Carbon::now()->month)
-                                        ->whereYear('created_at', Carbon::now()->year)->sum('vat_amount');
-                break;
-            case "lastmonth":
-                    $total = $this->carts()->whereMonth('created_at', Carbon::now()->subMonth(1)->month)
-                    ->whereYear('created_at', Carbon::now()->subMonth(1)->year)->sum('vat_amount');
-                break;
             case "range":
-                    $total = $this->carts()->whereDate('created_at', '>=' , request()->start)
-                    ->whereDate('created_at', '<=' , request()->end)->sum('vat_amount');
+                    $total = $this->carts()->whereDate('created_at', '>=', request()->start)
+                    ->whereDate('created_at', '<=', request()->end)->sum('vat_amount');
                 break;
             default:
                     $total = $this->carts()->whereDate('created_at', Carbon::now())->sum('vat_amount');
@@ -385,27 +329,13 @@ class User extends Authenticatable
     {
         $total = 0;
 
-        switch(request()->filter) {
+        switch (request()->filter) {
             case "today":
                     $total = $this->carts()->whereDate('created_at', Carbon::now())->sum('gross_profit');
                 break;
-            case "yesterday":
-                    $total = $this->carts()->whereDate('created_at', Carbon::yesterday())->sum('gross_profit');
-                break;
-            case "last7days":
-                    $total = $this->carts()->whereDate('created_at', '>=', Carbon::now()->subDays(7))->sum('gross_profit');
-                break;
-            case "thismonth":
-                    $total = $this->carts()->whereMonth('created_at', Carbon::now()->month)
-                                        ->whereYear('created_at', Carbon::now()->year)->sum('gross_profit');
-                break;
-            case "lastmonth":
-                    $total = $this->carts()->whereMonth('created_at', Carbon::now()->subMonth(1)->month)
-                    ->whereYear('created_at', Carbon::now()->subMonth(1)->year)->sum('gross_profit');
-                break;
             case "range":
-                    $total = $this->carts()->whereDate('created_at', '>=' , request()->start)
-                    ->whereDate('created_at', '<=' , request()->end)->sum('gross_profit');
+                    $total = $this->carts()->whereDate('created_at', '>=', request()->start)
+                    ->whereDate('created_at', '<=', request()->end)->sum('gross_profit');
                 break;
             default:
                     $total = $this->carts()->whereDate('created_at', Carbon::now())->sum('gross_profit');
@@ -424,27 +354,13 @@ class User extends Authenticatable
     {
         $total = 0;
 
-        switch(request()->filter) {
+        switch (request()->filter) {
             case "today":
                     $total = $this->carts()->whereDate('created_at', Carbon::now())->sum('cost_of_sales');
                 break;
-            case "yesterday":
-                    $total = $this->carts()->whereDate('created_at', Carbon::yesterday())->sum('cost_of_sales');
-                break;
-            case "last7days":
-                    $total = $this->carts()->whereDate('created_at', '>=', Carbon::now()->subDays(7))->sum('cost_of_sales');
-                break;
-            case "thismonth":
-                    $total = $this->carts()->whereMonth('created_at', Carbon::now()->month)
-                                        ->whereYear('created_at', Carbon::now()->year)->sum('cost_of_sales');
-                break;
-            case "lastmonth":
-                    $total = $this->carts()->whereMonth('created_at', Carbon::now()->subMonth(1)->month)
-                    ->whereYear('created_at', Carbon::now()->subMonth(1)->year)->sum('cost_of_sales');
-                break;
             case "range":
-                    $total = $this->carts()->whereDate('created_at', '>=' , request()->start)
-                    ->whereDate('created_at', '<=' , request()->end)->sum('cost_of_sales');
+                    $total = $this->carts()->whereDate('created_at', '>=', request()->start)
+                    ->whereDate('created_at', '<=', request()->end)->sum('cost_of_sales');
                 break;
             default:
                     $total = $this->carts()->whereDate('created_at', Carbon::now())->sum('cost_of_sales');
@@ -499,11 +415,6 @@ class User extends Authenticatable
         return $this->hasMany(Delivery::class);
     }
 
-    public function truckings()
-    {
-        return $this->belongsToMany(Trucking::class, 'agents')->withPivot('job_description');
-    }
-
     public function inventoryAdjustments()
     {
         return $this->hasMany(InventoryAdjustment::class);
@@ -533,27 +444,13 @@ class User extends Authenticatable
     {
         $total = 0;
 
-        switch(request()->filter) {
+        switch (request()->filter) {
             case "today":
                     $total = $this->sales()->whereDate('created_at', Carbon::now())->sum('total_sales');
                 break;
-            case "yesterday":
-                    $total = $this->sales()->whereDate('created_at', Carbon::yesterday())->sum('total_sales');
-                break;
-            case "last7days":
-                    $total = $this->sales()->whereDate('created_at', '>=', Carbon::now()->subDays(7))->sum('total_sales');
-                break;
-            case "thismonth":
-                    $total = $this->sales()->whereMonth('created_at', Carbon::now()->month)
-                                        ->whereYear('created_at', Carbon::now()->year)->sum('total_sales');
-                break;
-            case "lastmonth":
-                    $total = $this->sales()->whereMonth('created_at', Carbon::now()->subMonth(1)->month)
-                    ->whereYear('created_at', Carbon::now()->subMonth(1)->year)->sum('total_sales');
-                break;
             case "range":
-                    $total = $this->sales()->whereDate('created_at', '>=' , request()->start)
-                    ->whereDate('created_at', '<=' , request()->end)->sum('total_sales');
+                    $total = $this->sales()->whereDate('created_at', '>=', request()->start)
+                    ->whereDate('created_at', '<=', request()->end)->sum('total_sales');
                 break;
             default:
                     $total = $this->sales()->whereDate('created_at', Carbon::now())->sum('total_sales');
@@ -572,27 +469,13 @@ class User extends Authenticatable
     {
         $total = 0;
 
-        switch(request()->filter) {
+        switch (request()->filter) {
             case "today":
                     $total = $this->sales()->whereDate('created_at', Carbon::now())->sum('vatable_sales');
                 break;
-            case "yesterday":
-                    $total = $this->sales()->whereDate('created_at', Carbon::yesterday())->sum('vatable_sales');
-                break;
-            case "last7days":
-                    $total = $this->sales()->whereDate('created_at', '>=', Carbon::now()->subDays(7))->sum('vatable_sales');
-                break;
-            case "thismonth":
-                    $total = $this->sales()->whereMonth('created_at', Carbon::now()->month)
-                                        ->whereYear('created_at', Carbon::now()->year)->sum('vatable_sales');
-                break;
-            case "lastmonth":
-                    $total = $this->sales()->whereMonth('created_at', Carbon::now()->subMonth(1)->month)
-                    ->whereYear('created_at', Carbon::now()->subMonth(1)->year)->sum('vatable_sales');
-                break;
             case "range":
-                    $total = $this->sales()->whereDate('created_at', '>=' , request()->start)
-                    ->whereDate('created_at', '<=' , request()->end)->sum('vatable_sales');
+                    $total = $this->sales()->whereDate('created_at', '>=', request()->start)
+                    ->whereDate('created_at', '<=', request()->end)->sum('vatable_sales');
                 break;
             default:
                     $total = $this->sales()->whereDate('created_at', Carbon::now())->sum('vatable_sales');
@@ -611,27 +494,13 @@ class User extends Authenticatable
     {
         $total = 0;
 
-        switch(request()->filter) {
+        switch (request()->filter) {
             case "today":
                     $total = $this->sales()->whereDate('created_at', Carbon::now())->sum('vat_amount');
                 break;
-            case "yesterday":
-                    $total = $this->sales()->whereDate('created_at', Carbon::yesterday())->sum('vat_amount');
-                break;
-            case "last7days":
-                    $total = $this->sales()->whereDate('created_at', '>=', Carbon::now()->subDays(7))->sum('vat_amount');
-                break;
-            case "thismonth":
-                    $total = $this->sales()->whereMonth('created_at', Carbon::now()->month)
-                                        ->whereYear('created_at', Carbon::now()->year)->sum('vat_amount');
-                break;
-            case "lastmonth":
-                    $total = $this->sales()->whereMonth('created_at', Carbon::now()->subMonth(1)->month)
-                    ->whereYear('created_at', Carbon::now()->subMonth(1)->year)->sum('vat_amount');
-                break;
             case "range":
-                    $total = $this->sales()->whereDate('created_at', '>=' , request()->start)
-                    ->whereDate('created_at', '<=' , request()->end)->sum('vat_amount');
+                    $total = $this->sales()->whereDate('created_at', '>=', request()->start)
+                    ->whereDate('created_at', '<=', request()->end)->sum('vat_amount');
                 break;
             default:
                     $total = $this->sales()->whereDate('created_at', Carbon::now())->sum('vat_amount');
@@ -650,27 +519,13 @@ class User extends Authenticatable
     {
         $total = 0;
 
-        switch(request()->filter) {
+        switch (request()->filter) {
             case "today":
                     $total = $this->sales()->whereDate('created_at', Carbon::now())->sum('gross_profit');
                 break;
-            case "yesterday":
-                    $total = $this->sales()->whereDate('created_at', Carbon::yesterday())->sum('gross_profit');
-                break;
-            case "last7days":
-                    $total = $this->sales()->whereDate('created_at', '>=', Carbon::now()->subDays(7))->sum('gross_profit');
-                break;
-            case "thismonth":
-                    $total = $this->sales()->whereMonth('created_at', Carbon::now()->month)
-                                        ->whereYear('created_at', Carbon::now()->year)->sum('gross_profit');
-                break;
-            case "lastmonth":
-                    $total = $this->sales()->whereMonth('created_at', Carbon::now()->subMonth(1)->month)
-                    ->whereYear('created_at', Carbon::now()->subMonth(1)->year)->sum('gross_profit');
-                break;
             case "range":
-                    $total = $this->sales()->whereDate('created_at', '>=' , request()->start)
-                    ->whereDate('created_at', '<=' , request()->end)->sum('gross_profit');
+                    $total = $this->sales()->whereDate('created_at', '>=', request()->start)
+                    ->whereDate('created_at', '<=', request()->end)->sum('gross_profit');
                 break;
             default:
                     $total = $this->sales()->whereDate('created_at', Carbon::now())->sum('gross_profit');
@@ -689,27 +544,13 @@ class User extends Authenticatable
     {
         $total = 0;
 
-        switch(request()->filter) {
+        switch (request()->filter) {
             case "today":
                     $total = $this->sales()->whereDate('created_at', Carbon::now())->sum('cost_of_sales');
                 break;
-            case "yesterday":
-                    $total = $this->sales()->whereDate('created_at', Carbon::yesterday())->sum('cost_of_sales');
-                break;
-            case "last7days":
-                    $total = $this->sales()->whereDate('created_at', '>=', Carbon::now()->subDays(7))->sum('cost_of_sales');
-                break;
-            case "thismonth":
-                    $total = $this->sales()->whereMonth('created_at', Carbon::now()->month)
-                                        ->whereYear('created_at', Carbon::now()->year)->sum('cost_of_sales');
-                break;
-            case "lastmonth":
-                    $total = $this->sales()->whereMonth('created_at', Carbon::now()->subMonth(1)->month)
-                    ->whereYear('created_at', Carbon::now()->subMonth(1)->year)->sum('cost_of_sales');
-                break;
             case "range":
-                    $total = $this->sales()->whereDate('created_at', '>=' , request()->start)
-                    ->whereDate('created_at', '<=' , request()->end)->sum('cost_of_sales');
+                    $total = $this->sales()->whereDate('created_at', '>=', request()->start)
+                    ->whereDate('created_at', '<=', request()->end)->sum('cost_of_sales');
                 break;
             default:
                     $total = $this->sales()->whereDate('created_at', Carbon::now())->sum('cost_of_sales');
@@ -717,5 +558,15 @@ class User extends Authenticatable
         }
 
         return $total;
+    }
+
+    public function disbursements()
+    {
+        return $this->hasMany(Disbursement::class);
+    }
+
+    public function employee()
+    {
+        return $this->hasOne(Employee::class);
     }
 }

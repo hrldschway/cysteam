@@ -21,7 +21,7 @@
                 </h3>
             </div>
             <div class="card-toolbar">
-                <a href="{{ route('supplierItemDiscounts.create', [$supplier->id, $supplierItem->id]) }}" class="btn btn-primary font-weight-bolder">
+                <a href="{{ route('supplierItemDiscounts.create', [$supplier->id, $supplierItem->id]) }}" class="btn btn-primary">
                     <i class="icon-xl la la-plus" text-success mr-5></i> Create Supplier Item Discounts
                 </a>
             </div>

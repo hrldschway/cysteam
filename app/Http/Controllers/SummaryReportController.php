@@ -41,7 +41,7 @@ class SummaryReportController extends Controller
                         ]);
         
         //Supplier
-        $suppliers = Supplier::all();
+        $suppliers = Supplier::where('is_principal', 1)->get() ;
         $suppliersTotalSales = 0;
         foreach ($suppliers as $supplier) {
             $itemIds = $supplier->supplierItems->pluck('item_id');

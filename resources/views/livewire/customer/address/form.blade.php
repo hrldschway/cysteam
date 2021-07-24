@@ -21,7 +21,7 @@
         </div>
 
         <a href="{{ route('municipalities.create', [request()->from, 
-        'municipalityId' => isset($customer) && $customer->municipality_id ? $customer->municipality_id : request()->municipalityId]) }}" class="btn-sm btn-light font-weight-bolder">
+        'municipalityId' => isset($customer) && $customer->municipality_id ? $customer->municipality_id : request()->municipalityId]) }}" class="btn-sm btn-light">
             <i class="icon-xl la la-plus"></i>
         </a>
     </div>
@@ -50,7 +50,7 @@
         </div>
 
         <a href="{{ route('barangays.create', [request()->from, 
-        'municipalityId' => isset($customer) && $customer->barangay_id ? $customer->barangay_id : request()->barangayId]) }}" class="btn-sm btn-light font-weight-bolder">
+        'municipalityId' => isset($customer) && $customer->barangay_id ? $customer->barangay_id : request()->barangayId]) }}" class="btn-sm btn-light">
             <i class="icon-xl la la-plus"></i>
         </a>
     </div>

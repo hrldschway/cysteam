@@ -8,6 +8,8 @@ use Illuminate\Http\Request;
 
 class ChartOfAccountController extends Controller
 {
+    // Todo: check this implementation https://stackoverflow.com/questions/24811611/build-tree-from-parent-id-id-table-structure
+    
     /**
      * Display a listing of the resource.
      *
@@ -15,43 +17,51 @@ class ChartOfAccountController extends Controller
      */
     public function index(Request $request)
     {
-        $chartOfAccounts = ChartOfAccount::whereNull('parent_id')->searchChartOfAccounts($request->get('searchChartOfAccount'))->paginate(15);
-
-        $chartOfAccounts->appends(['searchChartOfAccount' => $request->get('searchChartOfAccount')]);
-
-        return view('chart_of_account.index', compact('chartOfAccounts'));
+        return view('chart_of_account.index');
     }
 
     public function treeView(Request $request)
     {
         $chartOfAccounts = ChartOfAccount::whereNull('parent_id')->get();
-        $tree ='<ul id="browser" class="filetree">
-                    <li class="tree-view"></li>';
-                    foreach ($chartOfAccounts as $chartOfAccount) {
-                        $tree .="<li class='tree-view closed'>
-                                    <a href='/chart-of-accounts/$chartOfAccount->id' class='tree-name'>$chartOfAccount->code - $chartOfAccount->name</a>";
-                        if(count($chartOfAccount->childrens)) {
-                            $tree .=$this->childView($chartOfAccount);
-                        }
-                    }
+        $tree ='<ul id="browser" class="filetree">';
+
+        foreach ($chartOfAccounts as $chartOfAccount) {
+            $tree .="<li class='tree-view'>
+                                    <a href='/chart-of-accounts/$chartOfAccount->id' class='tree-name'>
+										$chartOfAccount->code - $chartOfAccount->name
+									</a>";
+            if (count($chartOfAccount->childrens)) {
+                $tree .=$this->childView($chartOfAccount);
+            }
+        }
+
         $tree .='<ul>';
 
         return view('chart_of_account.tree_view', compact('tree'));
     }
 
-    public function childView($chartOfAccount){
-            $html ='<ul>';
-            foreach ($chartOfAccount->childrens as $arr) {
-                if(count($arr->childrens)){
-                    $html .="<li class='tree-view closed'><a href='/chart-of-accounts/$arr->id' class='tree-name'> $arr->code - $arr->name</a>";
-                    $html.= $this->childView($arr);
-                }else{
-                    $html .="<li class='tree-view'><a href='/chart-of-accounts/$arr->id' class='tree-name'> $arr->code - $arr->name</a></li>";
-                }             
+    public function childView($chartOfAccount)
+    {
+        $html ='<ul>';
+        foreach ($chartOfAccount->childrens as $arr) {
+            if (count($arr->childrens)) {
+                $html .= "<li class='tree-view'>
+								<a href='/chart-of-accounts/$arr->id' class='tree-name'> 
+									$arr->code - $arr->name
+								</a>
+							</li>";
+                $html .= $this->childView($arr);
+            } else {
+                $html .= "<li class='tree-view'>
+								<a href='/chart-of-accounts/$arr->id' class='tree-name'>
+									$arr->code - $arr->name
+								</a>
+							</li>";
             }
-            
-            $html .="</ul>";
-            return $html;
+        }
+        $html .= "</ul>";
+
+        return $html;
     }
 
     /**
@@ -72,7 +82,15 @@ class ChartOfAccountController extends Controller
      */
     public function store(ChartOfAccountRequest $request)
     {
+        $previousCoa = ChartOfAccount::where('parent_id', null)->latest()->first();
+        
         $chartOfAccount = new ChartOfAccount($request->validated());
+        $chartOfAccount->code = str_pad(1, 2, '0', STR_PAD_LEFT);
+        
+        if ($previousCoa) {
+            $chartOfAccount->code = str_pad($previousCoa->code + 1, 2, '0', STR_PAD_LEFT);
+        }
+
         $chartOfAccount->save();
 
         return redirect()->route('chartOfAccounts.index')->withStatus('Chart Of Account was added!');
@@ -84,7 +102,7 @@ class ChartOfAccountController extends Controller
      * @param  \App\Models\ChartOfAccount  $chartOfAccount
      * @return \Illuminate\Http\Response
      */
-    public function show(Request $request,ChartOfAccount $chartOfAccount)
+    public function show(Request $request, ChartOfAccount $chartOfAccount)
     {
         $accountTitles = ChartOfAccount::whereNotNull('parent_id')
                                     ->where('parent_id', $chartOfAccount->id)
@@ -143,6 +161,15 @@ class ChartOfAccountController extends Controller
     {
         $accountTitle = new ChartOfAccount($request->validated());
         $accountTitle->parent_id = $chartOfAccount->id;
+        $accountTitle->code = $chartOfAccount->code . '-' . str_pad(1, 2, '0', STR_PAD_LEFT);
+
+        if ($chartOfAccount->childrens->isNotEmpty()) {
+            $previousAccountTitle = $chartOfAccount->childrens()->latest()->first();
+            $code = explode('-', $previousAccountTitle->code);
+            
+            $accountTitle->code = $chartOfAccount->code . '-' . str_pad(intval(last($code)) + 1, 2, '0', STR_PAD_LEFT);
+        }
+
         $accountTitle->save();
 
         return redirect()->route('chartOfAccounts.show', $chartOfAccount->id)->withStatus('Account Title was added!');

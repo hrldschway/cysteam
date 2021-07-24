@@ -6,7 +6,7 @@
             </h3>
         </div>
         <div class="card-toolbar">
-            <a href="{{ route('expenses.create', ['truckingId' => $trucking->id]) }}" class="btn btn-primary font-weight-bolder">
+            <a href="{{ route('expenses.create', ['truckingId' => $trucking->id]) }}" class="btn btn-primary">
                 <i class="icon-xl la la-plus" text-success mr-5></i>Attach Expense
             </a>
         </div>
@@ -19,11 +19,9 @@
                         <table class="table table-responsive-md table-separate table-head-custom table-checkable dataTable no-footer dtr-inline">
                             <thead>
                                 <tr>
-                                    <th>Expense Category</th>
                                     <th>Particulars</th>
                                     <th>Reference</th>
-                                    <th>Payee</th>
-                                    <th>Date Expense</th>
+                                    <th>Supplier</th>
                                     <th>Amount</th>
                                     <th></th>
                                 </tr>
@@ -31,15 +29,6 @@
                             <tbody>
                                 @foreach ($expenses as $expense)
                                     <tr>
-                                        <td>
-                                            <div class="d-flex align-items-center">
-                                                <div class="ml-3">
-                                                    <span class="text-dark-75 line-height-sm d-block pb-2">
-                                                        {{ $expense->expense_category }}
-                                                    </span>
-                                                </div>
-                                            </div>
-                                        </td>
                                         <td>
                                             <div class="d-flex align-items-center">
                                                 <div class="ml-3">
@@ -62,16 +51,15 @@
                                             <div class="d-flex align-items-center">
                                                 <div class="ml-3">
                                                     <span class="text-dark-75 line-height-sm d-block pb-2">
-                                                        {{ $expense->payee }}
-                                                    </span>
-                                                </div>
-                                            </div>
-                                        </td>
-                                        <td>
-                                            <div class="d-flex align-items-center">
-                                                <div class="ml-3">
-                                                    <span class="text-dark-75 line-height-sm d-block pb-2">
-                                                        {{ Carbon\Carbon::parse($expense->date_expense)->format('F j, Y') }}
+                                                        @if ($expense->supplier)
+                                                            <a href="{{ route('suppliers.show', $expense->supplier->id) }}">
+                                                                {{ $expense->supplier->name }}
+                                                            </a>
+                                                        @elseif ($expense->payee)
+                                                            {{ $expense->payee }}
+                                                        @else
+                                                            No supplier attached!
+                                                        @endif
                                                     </span>
                                                 </div>
                                             </div>
@@ -87,9 +75,9 @@
                                         </td>
                                         <td class="text-right">
                                             <div class="d-inline-flex">
-                                                <a href="{{ route('expenses.edit', [$expense->id, 'truckingId' => $trucking->id]) }}"
+                                                <a href="{{ route('expenses.show', $expense->id) }}"
                                                     class="btn btn-sm btn-clean btn-icon">
-                                                    <i class="la la-edit"></i>
+                                                    <i class="la la-eye"></i>
                                                 </a>
                                                 <button wire:click="confirmDeleteExpense({{ $expense->id }})" class="btn btn-sm btn-clean btn-icon" type="submit">
                                                     <i class="la la-trash"></i>

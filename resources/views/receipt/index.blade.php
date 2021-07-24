@@ -60,7 +60,7 @@
 </div>
 
 <div class="d-flex justify-content-end">
-    <a class="btn btn-primary font-weight-bolder m-2 float-right" href="{{ route('reports.export', 
+    <a class="btn btn-primary m-2 float-right" href="{{ route('reports.export', 
         ['receipt_type' => request()->receipt_type, 'filter' => $filter, 'start' => request()->start, 'end' => request()->end]) }}">
         <i class="icon-xl la la-download"></i> Export
     </a>

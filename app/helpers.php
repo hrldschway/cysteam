@@ -1,5 +1,9 @@
 <?php
 
+use App\Enums\CompanyDetailType;
+use App\Models\CompanyDetail;
+use Illuminate\Support\Str;
+
 if(!function_exists('getTax')) {
     function getTax() {
         return floatval(env('TAX')) ? floatval(env('TAX')) : 0;
@@ -41,5 +45,15 @@ if(!function_exists('convertNumberStringsToDecimal')) {
         }
 
         return $numberStrings;
+    }
+}
+
+if(!function_exists('companyDetails')) {
+    function companyDetails($companyDetailKey) {
+        $companyDetailKey = Str::upper($companyDetailKey);
+        $companyDetail = CompanyDetail::where('type', CompanyDetailType::getValue($companyDetailKey))
+            ->first();
+
+        return object_get($companyDetail, 'content', null);
     }
 }

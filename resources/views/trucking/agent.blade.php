@@ -8,7 +8,7 @@
         <div class="card-toolbar">
             <!--begin::Button-->
             @if ($trucking->is_closed != 1)
-                <a href="{{ route('agents.create', $trucking->id) }}" class="btn btn-primary font-weight-bolder">
+                <a href="{{ route('truckings.attachEmployeeForm', $trucking->id) }}" class="btn btn-primary">
                     <i class="icon-xl la la-plus" text-success mr-5></i>Attach Agent
                 </a>
             @endif
@@ -34,11 +34,13 @@
                                         <td>
                                             <div class="d-flex align-items-center">
                                                 <div class="symbol symbol-50 symbol-light-success">
-                                                    <div class="symbol-label font-size-h5">{{ strToUpper(substr($agent->name, 0, 3)) }}</div>
+                                                    <div class="symbol-label font-size-h5">
+                                                        {{ strToUpper(substr($agent->first_name, 0, 3)) }}
+                                                    </div>
                                                 </div>
                                                 <div class="ml-3">
                                                     <span class="text-dark-75 line-height-sm d-block pb-2">
-                                                        {{ $agent->name }}
+                                                        {{ $agent->first_name . ' ' . $agent->last_name }}
                                                     </span>
                                                 </div>
                                             </div>

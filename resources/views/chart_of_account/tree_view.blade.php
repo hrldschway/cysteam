@@ -5,7 +5,6 @@
 @section('content')
 {!! $tree !!}
 
-
 <style>
     .treeview, .treeview ul {
         padding: 0;

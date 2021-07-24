@@ -27,46 +27,34 @@ class SupplierItem extends Model
     protected $attributes = [
         'discount_rate' => 0
     ];
-    
-    /**
-     * Accessor for price attribute.
-     *
-     * @return void
-     */
-    public function getPriceAttribute($value)
-    {
-        if((!strpos(request()->route()->getName(), 'edit') !== false) && (request()->isMethod('GET'))) {
-            return 'PHP ' . number_format($value, 2);
-        }
 
-        return $value;
+    protected $appends = [
+        'discounted_price',
+    ];
+
+    public function getDiscountedPriceAttribute()
+    {
+        $discountedPrice = $this->price;
+        foreach($this->supplierItemDiscounts as $supplierItemDiscount) {
+            if($supplierItemDiscount->is_percentage) {
+                $discountedPrice *= ((100 - $supplierItemDiscount->discount) / 100);
+            } else {
+                $discountedPrice -= $supplierItemDiscount->discount;
+            }
+        }
+        return $discountedPrice;
     }
 
-    /**
-     * Get the supplier that owns the supplier product.
-     *
-     * @return void
-     */
     public function supplier()
     {
         return $this->belongsTo(Supplier::class);
     }
 
-    /**
-     * Get the item that owns the supplier item.
-     *
-     * @return void
-     */
     public function item()
     {
         return $this->belongsTo(Item::class);
     }
 
-        /**
-     * Get the item that owns the supplier item.
-     *
-     * @return void
-     */
     public function supplierItemDiscounts()
     {
         return $this->hasMany(SupplierItemDiscount::class);

@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\DocumentType;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
@@ -9,12 +10,23 @@ class Adjustment extends Model
 {
     use HasFactory;
 
+    protected $appends = [
+        'acquired_quantity',
+    ];
+
     protected $fillable = [
         'transaction_id',
         'transaction_type',
         'partner_id',
-        'partner_type'
+        'partner_type',
+        'original_amount',
+        'latest_amount',
     ];
+    
+    public function getAcquiredQuantityAttribute()
+    {
+        return $this->adjustmentRequestItems->sum('acquired_quantity');
+    }
 
     public function transaction()
     {
@@ -29,6 +41,11 @@ class Adjustment extends Model
     public function adjustmentRequests()
     {
         return $this->hasMany(AdjustmentRequest::class);
+    }
+
+    public function adjustmentRequestItems()
+    {
+        return $this->hasManyThrough(AdjustmentRequestItem::class, AdjustmentRequest::class);
     }
 
     public function scopeSearchAdjustments($query, $searchQuery = '')

@@ -26,8 +26,7 @@ class ChartOfAccountRequest extends FormRequest
         return [
             'parent_id' => ['bail', 'nullable', 'exists:chart_of_accounts,id'],
             'name' => ['bail', 'required'],
-            'code' => ['bail', 'nullable'],
-            'is_payable' => ['bail', 'nullable', 'boolean']
+            'code' => ['bail', 'nullable']
         ];
     }
 }

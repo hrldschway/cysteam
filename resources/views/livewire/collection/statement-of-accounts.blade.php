@@ -7,9 +7,37 @@
                     Statement of Accounts
                 </h3>
             </div>
+            <div class="card-toolbar d-flex justify-content-end align-items-center col-md-6">
+                <div class="col-md-8">
+                    <div wire:ignore>
+                        <div class="input-group w-100">
+                            <select wire:model="selectedSalesperson" name="selectedSalesperson" id="selectedSalesperson"
+                                class="form-control searchable-select" style="width: 50%">
+                                <option value="All">All</option>
+                                @foreach($salespersons as $salespersons)
+                                    <option value="{{ $salespersons->name }}">{{ $salespersons->name }}</option>
+                                @endforeach
+                            </select>
+                            <div class="input-group-append">
+                                <span class="input-group-text" type="submit">Salesperson
+                                    <i class="la la-filter"></i>
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div> 
         </div>
     
         <div class="card-body">
+            <div class="form-group w-100">
+                <div class="input-group">
+                    <input wire:model="search" type="text" class="form-control" placeholder="Search for..." />
+                    <div class="input-group-append">
+                        <button class="btn btn-secondary" type="submit">Search</button>
+                    </div>
+                </div>
+            </div>
             <div class="card-body">
                 <table class="table table-responsive-md table-separate table-head-custom table-checkable dataTable no-footer dtr-inline">
                     <thead>
@@ -135,3 +163,11 @@
         </div>
     </div>    
 </div>
+
+@push('scripts')
+    <script>
+        $('#selectedSalesperson').on('change', function (e) {
+            @this.set('selectedSalesperson', e.target.value);
+        });
+    </script>
+@endpush

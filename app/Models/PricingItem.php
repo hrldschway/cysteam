@@ -13,7 +13,12 @@ class PricingItem extends Model
         'item_id',
         'pricing_id',
         'discount',
-        'discount_rate'
+        'is_percentage'
+    ];
+
+    protected $attributes = [
+        'discount' => 0,
+        'is_percentage' => true,
     ];
 
     public function item()

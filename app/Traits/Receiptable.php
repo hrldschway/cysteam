@@ -7,12 +7,34 @@ use App\Models\Cart;
 use App\Models\CartItem;
 use App\Models\Receipt;
 use App\Models\ReceiptItem;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\DB;
 
 trait Receiptable
 {
     protected function generateReceiptItem(CartItem $cartItem, Receipt $receipt, $size = 'piece')
     {
+        if ($cartItem->quantity == 0) {
+            $attributes = array_merge(
+                $cartItem->getAttributes(),
+                [
+                    'receipt_id' => $receipt->id,
+                    'size_quantity' => 0,
+                    'unit_of_measurement' => UnitOfMeasurement::PIECE,
+                    'gross_profit' => 0,
+                    'discount' => 0,
+                    'cost_of_sales' => 0,
+                    'quantity' => 0,
+                    'total_amount' => 0,
+                ]
+            );
+
+            $receiptItem = new ReceiptItem($attributes);
+            $receiptItem->save();
+
+            return;
+        }
+
         if($size == 'piece') {
             $grossProfit = $cartItem->quantity_by_piece * $cartItem->unit_gross_profit;
             $discount = $cartItem->quantity_by_piece * $cartItem->unit_discount;
@@ -33,7 +55,7 @@ trait Receiptable
                         'total_amount' => $totalAmount,
                     ]
                 );
-
+                
                 $receiptItem = new ReceiptItem($attributes);
                 $receiptItem->save();
             }
@@ -58,25 +80,28 @@ trait Receiptable
                     'total_amount' => $totalAmount,
                 ]
             );
-    
             $receiptItem = new ReceiptItem($attributes);
             $receiptItem->save();
         }
     }
 
-    public function generateReceipt(Cart $cart, $recentlyCreated = false)
+    public function generateReceipt(Cart $cart, $recentlyCreated = false, $receiptableModel = null)
     {
         if(!$cart->is_updated && !$recentlyCreated) {
             request()->session()->flash('status', 'Make changes first before generating receipt.');
             return redirect()->back();
         }
-
+        
         try {
             DB::beginTransaction();
 
             $attributes = array_merge(['cart_id' => $cart->id], $cart->getAttributes());
             $receipt = new Receipt($attributes);
             $receipt->save();
+            
+            if($receiptableModel && $receiptableModel instanceof Model) {
+                $receiptableModel->receipt()->save($receipt);
+            }
 
             foreach($cart->cartItems as $cartItem) {
                 if($cartItem->quantity_by_piece) {

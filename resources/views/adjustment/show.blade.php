@@ -15,11 +15,10 @@
     {{-- <form class="d-inline" action="{{ route('adjustments.destroy', $adjustment->id) }}" method="post">
         @csrf
         @method('DELETE')
-        <button class="btn btn-danger font-weight-bolder btn-sm" type="submit">
+        <button class="btn btn-danger btn-sm" type="submit">
             <i class="icon-xl la la-trash"></i>
         </button>
     </form> --}}
-
     <div class="row">
         <div class="col-md-4">
             <div class="card card-custom mb-10">
@@ -100,11 +99,7 @@
                                                 </span>
                                             </td>
                                             <td>
-                                                @if ($adjustment->partner_type == 'App\Models\Customer')
-                                                    @money($adjustment->transaction->total_sales ?? 0, 'PHP')
-                                                @elseif ($adjustment->partner_type == 'App\Models\Supplier')
-                                                    @money($adjustment->transaction->total_amount ?? 0, 'PHP')
-                                                @endif
+                                                @money($adjustment->original_amount ?? 0, 'PHP')
                                             </td>
                                         </tr>
 
@@ -115,21 +110,7 @@
                                                 </span>
                                             </td>
                                             <td>
-                                                @php
-                                                    $latestAmount = $adjustment->transaction->total_sales;
-                                                    foreach ($adjustment->adjustmentRequests as $adjustmentRequest) {
-                                                        if ($adjustmentRequest->is_done == 1) {
-                                                            if ($adjustment->partner_type == 'App\Models\Customer') {
-                                                                if ($adjustmentRequest->document_type == 'Credit') {
-                                                                    $latestAmount -= $adjustmentRequest->amount;
-                                                                } elseif ($adjustmentRequest->document_type == 'Debit') {
-                                                                    $latestAmount += $adjustmentRequest->amount;
-                                                                }
-                                                            }
-                                                        }
-                                                    }
-                                                @endphp
-                                                @money($latestAmount ?? 0, 'PHP')
+                                                @money($adjustment->latest_amount ?? 0, 'PHP')
                                             </td>
                                         </tr>
                                     </tbody>

@@ -3,14 +3,14 @@
 @section('title', 'Show Cart Details')
 
 @section('content')
-    <div class="card-toolbar text-right font-weight-bolder m-2 offset-md-4 d-flex justify-content-end">
+    <div class="card-toolbar text-right m-2 offset-md-4 d-flex justify-content-end">
         @if($cart->is_updated)
-            <a href="{{ route('cart.generateReceipt', $cart->id) }}" class="btn btn-primary font-weight-bolder no-printme m-1">
+            <a href="{{ route('cart.generateReceipt', $cart->id) }}" class="btn btn-primary no-printme m-1">
                 Generate Receipt
             </a>
         @endif
 
-        <a href="{{ route('reports.receiptDetail', $cart->id) }}" class="btn btn-primary font-weight-bolder no-printme m-1">
+        <a href="{{ route('reports.receiptDetail', $cart->id) }}" class="btn btn-primary no-printme m-1">
             Open {{ $cart->is_paid && $cart->state == "Completed" ? "Receipt Details" : "Sales Invoice" }}
         </a>
     </div>

@@ -82,7 +82,7 @@
     </div>
 
     <a href="{{ route('warehouses.create', ['from' => url()->current(), 
-        'itemId' => isset($receiptEntry) && $receiptEntry->item_id ? $receiptEntry->item_id : request()->itemId]) }}" class="btn-sm btn-light font-weight-bolder">
+        'itemId' => isset($receiptEntry) && $receiptEntry->item_id ? $receiptEntry->item_id : request()->itemId]) }}" class="btn-sm btn-light">
         <i class="icon-xl la la-plus"></i>
     </a>
 </div>

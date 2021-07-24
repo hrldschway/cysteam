@@ -2,7 +2,6 @@
 
 namespace App\Http\Controllers;
 
-use App\Enums\AccountType;
 use App\Enums\PurchaseOrderState;
 use App\Enums\PurchaseOrderItemState;
 use App\Enums\PurchaseRequestState;
@@ -10,34 +9,33 @@ use App\Models\PurchaseOrder;
 use App\Models\PurchaseRequest;
 use App\Models\PurchaseOrderItem;
 use App\Models\Supplier;
-use App\Traits\AttachTrait;
 use App\Http\Requests\PurchaseRequestRequest;
-use Illuminate\Http\Request;
+use App\Traits\AttachTrait;
 use App\Traits\DiscountTrait;
+use App\Traits\PurchaseRequestable;
+use Illuminate\Http\Request;
 
 class PurchaseRequestController extends Controller
 {
-    use AttachTrait, DiscountTrait;
+    use AttachTrait, DiscountTrait, PurchaseRequestable;
 
-    /**
-     * Display a listing of the resource.
-     *
-     * @param  \Illuminate\Http\Request  $request
-     * @return \Illuminate\Http\Response
-     */
-    public function index(Request $request)
+    public function index()
     {
         return view('purchase_requests.index');
     }
 
-    /**
-     * Show the form for creating a new resource.
-     *
-     * @return \Illuminate\Http\Response
-     */
     public function create()
     {
         return view('purchase_requests.create');
+    }
+
+    public function createFromRange($dateRange = null)
+    {
+        $response = $this->createPurchaseRequest($dateRange);
+
+        $responseData = json_decode($response->content(), true);
+
+        return redirect()->route('purchaseRequests.index')->with([$responseData['type'] => $responseData['message']]);
     }
 
     /**
@@ -160,7 +158,7 @@ class PurchaseRequestController extends Controller
                 }
             }
             
-            $purchaseOrder->purchase_order_no = env('COMPANY_ABBREVIATION') . '-' . str_pad($purchaseOrder->id, 6, '0', STR_PAD_LEFT);
+            $purchaseOrder->purchase_order_no = companyDetails('ABBREVIATION') . '-' . str_pad($purchaseOrder->id, 6, '0', STR_PAD_LEFT);
 
             $purchaseOrder->save();
 
