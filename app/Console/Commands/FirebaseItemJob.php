@@ -5,7 +5,7 @@ namespace App\Console\Commands;
 use Illuminate\Console\Command;
 use App\Models\Item;
 
-class FirebaseItemsJob extends Command
+class FirebaseItemJob extends Command
 {
     // Reference: https://firebase-php.readthedocs.io/en/latest/realtime-database.html
     
@@ -66,6 +66,6 @@ class FirebaseItemsJob extends Command
         
         $this->database->getReference('items')->set($refinedItems);
 
-        return 0;
+        return "Items sync to firebase";
     }
 }
