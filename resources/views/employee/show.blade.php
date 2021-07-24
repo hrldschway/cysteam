@@ -117,20 +117,35 @@
                                             <span class="text-muted"> User Account: </span>
                                         </td>
                                         <td>
-                                            @if (!$employee->user)
-                                                <a href="{{ route('employees.attachUserForm', $employee->id) }}" class="btn-link">
-                                                    Attach user account
-                                                </a>
-                                            @else
-                                                <a href="{{ route('users.show', $employee->user->id) }}" class="btn-link">
-                                                    {{ $employee->user->email }}
-                                                </a>
+                                            @if($employee->user)
+                                                <div class="row justify-content-between">
+                                                    <a href="{{ route('users.show', $employee->user->id) }}"
+                                                        class="ml-4 mt-2 btn-link">
+                                                        {{ $employee->user->email }}
+                                                    </a>
 
-                                                <a href="{{ route('employees.detachUser', $employee->id) }}" class="btn-link">
-                                                    <button class="btn btn-sm btn-clean btn-icon" type="submit" data-toggle="tooltip" title='Detach User'>
-                                                        <i class="la la-trash"></i>
-                                                    </button>
-                                                </a>
+                                                    <div class="mr-4">
+                                                        <a href="{{ route('employees.attachUserForm', $employee->id) }}"
+                                                            class="btn btn-sm btn-primary btn-icon" data-toggle="tooltip"
+                                                            data-title="Change User">
+                                                            <i class="la la-edit"></i>
+                                                        </a>
+
+                                                        <a href="{{ route('employees.detachUser', $employee->id) }}" class="btn-link">
+                                                            <button class="btn btn-sm btn-danger btn-icon" type="submit" data-toggle="tooltip" title='Detach User'>
+                                                                <i class="la la-trash"></i>
+                                                            </button>
+                                                        </a>
+                                                    </div>
+                                                </div>
+                                            @else
+                                                <div class="row justify-content-end mr-3">
+                                                    <a href="{{ route('employees.attachUserForm', $employee->id) }}"
+                                                        class="btn btn-sm btn-primary btn-icon" data-toggle="tooltip"
+                                                        data-title="Attach User">
+                                                        <i class="la la-plus"></i>
+                                                    </a>
+                                                </div>
                                             @endif
                                         </td>
                                     </tr>
