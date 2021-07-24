@@ -1095,6 +1095,7 @@ Route::group(['middleware' => ['auth']], function () {
         Route::get('employees/edit/{employee}', [EmployeeController::class, 'edit'])->name('edit');
         Route::get('employees/{employee}', [EmployeeController::class, 'show'])->name('show');
         Route::get('employees/{employee}/user/attach', [EmployeeController::class, 'attachUserForm'])->name('attachUserForm');
+        Route::get('employees/{employee}/user/detach', [EmployeeController::class, 'detachUser'])->name('detachUser');
 
         Route::post('employees', [EmployeeController::class, 'store'])->name('store');
 
