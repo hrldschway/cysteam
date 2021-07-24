@@ -137,23 +137,25 @@
                                         </td>
 
                                         <td class="text-right">
-                                            <div class="d-inline-flex">
-                                                <a href="{{ route('purchaseRequests.show', $purchaseRequest->id) }}"
-                                                    class="btn btn-sm btn-clean btn-icon">
-                                                    <i class="la la-eye"></i>
-                                                </a>
-
-                                                @if($purchaseRequest->state != App\Enums\PurchaseRequestState::APPROVED())
-                                                    <a href="{{ route('purchaseRequests.edit', $purchaseRequest->id) }}"
+                                            @if($purchaseRequest->state != App\Enums\PurchaseRequestState::GENERATING)
+                                                <div class="d-inline-flex">
+                                                    <a href="{{ route('purchaseRequests.show', $purchaseRequest->id) }}"
                                                         class="btn btn-sm btn-clean btn-icon">
-                                                        <i class="la la-edit"></i>
+                                                        <i class="la la-eye"></i>
                                                     </a>
 
-                                                    <button wire:click="confirm({{ $purchaseRequest->id }})" class="btn btn-sm btn-clean btn-icon" type="submit">
-                                                        <i class="la la-trash"></i>
-                                                    </button>
-                                                @endif
-                                            </div>
+                                                    @if($purchaseRequest->state != App\Enums\PurchaseRequestState::APPROVED())
+                                                        <a href="{{ route('purchaseRequests.edit', $purchaseRequest->id) }}"
+                                                            class="btn btn-sm btn-clean btn-icon">
+                                                            <i class="la la-edit"></i>
+                                                        </a>
+
+                                                        <button wire:click="confirm({{ $purchaseRequest->id }})" class="btn btn-sm btn-clean btn-icon" type="submit">
+                                                            <i class="la la-trash"></i>
+                                                        </button>
+                                                    @endif
+                                                </div>
+                                            @endif
                                         </td>
                                     </tr>
                                 @endforeach

@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Enums\PurchaseOrderState;
 use App\Enums\PurchaseOrderItemState;
+use App\Enums\PurchaseRequestDateRange;
 use App\Enums\PurchaseRequestState;
 use App\Models\PurchaseOrder;
 use App\Models\PurchaseRequest;
@@ -14,6 +15,7 @@ use App\Traits\AttachTrait;
 use App\Traits\DiscountTrait;
 use App\Traits\PurchaseRequestable;
 use Illuminate\Http\Request;
+use Illuminate\Support\Str;
 
 class PurchaseRequestController extends Controller
 {
@@ -31,11 +33,21 @@ class PurchaseRequestController extends Controller
 
     public function createFromRange($dateRange = null)
     {
-        $response = $this->createPurchaseRequest($dateRange);
+        $dateRange = Str::title(Str::replace('-', ' ', $dateRange));
 
-        $responseData = json_decode($response->content(), true);
+        if(!in_array($dateRange, PurchaseRequestDateRange::getValues())) {
+            return redirect()->route('purchaseRequests.index')->with('error', 'Provide a valid date range.');
+        }
 
-        return redirect()->route('purchaseRequests.index')->with([$responseData['type'] => $responseData['message']]);
+        $purchaseRequest = new PurchaseRequest();
+        $purchaseRequest->name = 'From ' . $dateRange . ' ' . date('F j, Y');
+        $purchaseRequest->description = 'Purchase Request from ' . $dateRange . ' ' . date('F j, Y');
+        $purchaseRequest->state = PurchaseRequestState::GENERATING;
+        $purchaseRequest->date_range = $dateRange;
+        $purchaseRequest->user_id = auth()->user() ? auth()->user()->id : null;
+        $purchaseRequest->save();
+
+        return redirect()->route('purchaseRequests.index')->with('status', 'The purchase request requested has been created.');
     }
 
     /**
