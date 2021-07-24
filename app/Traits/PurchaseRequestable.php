@@ -6,12 +6,36 @@ use App\Enums\PurchaseRequestDateRange;
 use App\Enums\PurchaseRequestState;
 use App\Models\Item;
 use App\Models\PurchaseRequest;
+use App\Models\PurchaseRequestItem;
 use Carbon\Carbon;
-use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 
 trait PurchaseRequestable {
+    public function attachPurchaseRequestItemSizes(PurchaseRequestItem $purchaseRequestItem, Item $item, $dateRange)
+    {
+        $startDate = $this->getStartDate($dateRange);
+
+        $purchaseRequestItem->sizes()->detach();
+
+        $cartItems = $item->cartItems()->whereHas('sizes')->with('sizes')
+            ->whereDate('created_at', '>=' , $startDate)
+            ->whereDate('created_at', '<=' , Carbon::now())->get();
+
+        foreach($cartItems as $cartItem) {
+            foreach($cartItem->sizes as $size) {
+                $selectedSize = $purchaseRequestItem->sizes()->where('sizes.id', $size->id)->first();
+               
+                if($selectedSize) {
+                    $pivotTotal = $selectedSize->pivot->total + $size->pivot->total;
+                    $purchaseRequestItem->sizes()->updateExistingPivot($size->id, ['total' => $pivotTotal]);
+                } else {
+                    $purchaseRequestItem->sizes()->attach($size->id, ['total' => $size->pivot->total]);
+                }
+            }
+        }
+    }
+
     public function getStartDate($dateRange)
     {
         switch ($dateRange) {
@@ -23,9 +47,6 @@ trait PurchaseRequestable {
                 break;
             case PurchaseRequestDateRange::LAST_FOUR_WEEKS:
                 $startDate = Carbon::now()->subWeeks(4);
-                break;
-            default:
-                $startDate = Carbon::now();
                 break;
         }
 
@@ -48,10 +69,8 @@ trait PurchaseRequestable {
     }
 
     public function createPurchaseRequestItems(PurchaseRequest $purchaseRequest, $dateRange)
-    {
-        $items = $this->getSoldItems($dateRange);
-        
-        foreach($items as $item) {
+    {        
+        foreach($this->getSoldItems($dateRange) as $item) {
             $lowestPriceSupplierItem = $item->supplierItems()->orderBy('price')->first();
 
             $discountedPrice = object_get($lowestPriceSupplierItem, 'price', 0)
@@ -73,6 +92,8 @@ trait PurchaseRequestable {
             $purchaseRequestItem->discount = object_get($lowestPriceSupplierItem, 'discount', 0);
             $purchaseRequestItem->discounted_price = $discountedPrice;
             $purchaseRequestItem->save();
+
+            $this->attachPurchaseRequestItemSizes($purchaseRequestItem, $item, $dateRange);
         }
     }
 
@@ -81,8 +102,7 @@ trait PurchaseRequestable {
         $dateRange = Str::title(Str::replace('-', ' ', $dateRange));
 
         if(!in_array($dateRange, PurchaseRequestDateRange::getValues())) {
-            request()->session()->flash('error', 'Provide a valid date range.');
-            return redirect()->back();
+            return response()->json(['type' => 'error', 'message' => 'Provide a valid date range.']);
         }
 
         try {
@@ -100,12 +120,10 @@ trait PurchaseRequestable {
     
             $this->createPurchaseRequestItems($purchaseRequest, $dateRange);
             DB::commit();
-            request()->session()->flash('status', 'The purchase request was generated.');
-            return redirect()->back();
+            return response()->json(['type' => 'status', 'message' => 'The purchase request was generated.', 'purchaseRequest' => $purchaseRequest->id]);
         } catch(\Throwable $th) {
             DB::rollBack();
-            request()->session()->flash('status', 'Something went wrong when generating purchase request.');
-            return redirect()->back();
+            return response()->json(['type' => 'error', 'message' => 'Something went wrong when generating purchase request.']);
         }
     }
 }
