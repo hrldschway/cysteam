@@ -733,7 +733,7 @@ Route::group(['middleware' => ['auth']], function () {
         Route::get('expenses/details/{expenseCategory}/{date?}', [ExpenseController::class, 'details'])->middleware('can:viewAny,' . Expense::class)->name('details');
 
         Route::post('expenses', [ExpenseController::class, 'store'])->middleware('can:create,' . Expense::class)->name('store');
-		Route::get('expenses/{expense}/submit', [ExpenseController::class, 'submit'])->name('submit');
+        Route::get('expenses/{expense}/submit', [ExpenseController::class, 'submit'])->name('submit');
 
         // Route::put('expenses/{expense}', [ExpenseController::class, 'update'])->middleware('can:view,expense')->name('update');
     });
@@ -1063,7 +1063,8 @@ Route::group(['middleware' => ['auth']], function () {
      *
      * @return route
      */
-    Route::name('disbursements.')->group(function () {;
+    Route::name('disbursements.')->group(function () {
+        ;
         Route::get('disbursements/create', [DisbursementController::class, 'create'])->name('create');
         Route::post('disbursements/', [DisbursementController::class, 'store'])->name('store');
     });
@@ -1073,7 +1074,8 @@ Route::group(['middleware' => ['auth']], function () {
      *
      * @return route
      */
-    Route::name('receipts.')->group(function () {;
+    Route::name('receipts.')->group(function () {
+        ;
         Route::get('receipts/index', [ReceiptController::class, 'index'])->name('index');
     });
 
@@ -1086,7 +1088,7 @@ Route::group(['middleware' => ['auth']], function () {
 
     /**
      * Routes for employee
-     * 
+     *
      * @return route
      */
     Route::name('employees.')->group(function () {

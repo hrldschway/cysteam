@@ -7,9 +7,9 @@ use App\Models\Item;
 
 class FirebaseItemsJob extends Command
 {
-	// Reference: https://firebase-php.readthedocs.io/en/latest/realtime-database.html
-	
-	protected $database;
+    // Reference: https://firebase-php.readthedocs.io/en/latest/realtime-database.html
+    
+    protected $database;
 
     /**
      * The name and signature of the console command.
@@ -34,7 +34,7 @@ class FirebaseItemsJob extends Command
     {
         parent::__construct();
 
-		$this->database = app('firebase.database');
+        $this->database = app('firebase.database');
     }
 
     /**
@@ -44,25 +44,27 @@ class FirebaseItemsJob extends Command
      */
     public function handle()
     {
-		$items = Item::all();
-		$refinedItems = [];
+        $items = Item::all();
+        $refinedItems = [];
         foreach ($items as $item) {
-            array_push($refinedItems,
-					[
-						"id" => $item->id,
-						"name" => $item->name,
-						"item_code" => $item->item_code,
-						"box_code" => $item->box_code,
-						"package_code" => $item->package_code,
-						"price" => $item->price,
-						"is_prescribed" => $item->is_prescribed,
-						"created_at" => $item->created_at,
-						"updated_at" => $item->updated_at,
-						"category"=> $item->category ?? null
-					]);
+            array_push(
+                $refinedItems,
+                [
+                        "id" => $item->id,
+                        "name" => $item->name,
+                        "item_code" => $item->item_code,
+                        "box_code" => $item->box_code,
+                        "package_code" => $item->package_code,
+                        "price" => $item->price,
+                        "is_prescribed" => $item->is_prescribed,
+                        "created_at" => $item->created_at,
+                        "updated_at" => $item->updated_at,
+                        "category"=> $item->category ?? null
+                    ]
+            );
         }
-		
-		$this->database->getReference('items')->set($refinedItems);
+        
+        $this->database->getReference('items')->set($refinedItems);
 
         return 0;
     }

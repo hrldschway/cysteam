@@ -31,7 +31,7 @@ class Kernel extends ConsoleKernel
         $schedule->command('stocks:low-stocks-monitoring')->twiceDaily(8, 16);
         $schedule->command('inventory:expiration')->daily();
         $schedule->command('item-ending-inventories:generate')->cron('00 19-22 * * *');
-		$schedule->command('firebase:app-items')->everyMinute();
+        $schedule->command('firebase:app-items')->everyMinute();
     }
 
     /**
