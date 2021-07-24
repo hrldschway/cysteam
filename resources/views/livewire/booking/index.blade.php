@@ -35,7 +35,7 @@
             </div>
             <div class="card-toolbar">
                 <!--begin::Button-->
-                <a href="{{ route('bookings.create') }}" class="btn btn-primary font-weight-bolder">
+                <a href="{{ route('bookings.create') }}" class="btn btn-primary">
                     <i class="icon-xl la la-plus" text-success mr-5></i>Create Booking
                 </a>
                 <!--end::Button-->

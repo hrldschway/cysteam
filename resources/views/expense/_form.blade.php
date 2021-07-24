@@ -8,32 +8,45 @@
         <input type="hidden" name="trucking_id" value="{{ $trucking->id }}">
     </div>
 @endif
-{{-- User --}}
+
+{{-- Employee --}}
 <div class="form-group row">
-    <label for="user" class="col-md-4 col-form-label text-md-right">Employee:</label>
+    <label for="employee_id" class="col-md-4 col-form-label text-md-right">Employee:</label>
 
     <div class="col-md-6">
-        <select name="user_id" class="form-control searchable-select" data-placeholder="Select a user.">
-            @foreach ($users as $user)
-                <option value="{{ $user->id }}" {{ (isset($expense) && $expense->user_id == $user->id ? 'selected' : null) }}>{{ ucwords($user->name) }}</option>
+        <select name="employee_id" class="form-control searchable-select" data-placeholder="Select an employee.">
+            <option value=""></option>
+            @foreach ($employees as $employee)
+                <option value="{{ $employee->id }}"
+                    @if((isset($expense) && $expense->employee_id == $employee->id)
+                    || (request()->employeeId && request()->employeeId == $employee->id))
+                    selected="selected"
+                    @endif>
+                    {{ $employee->first_name . ' ' . $employee->last_name }}
+                </option>
             @endforeach
         </select>
 
-        @error('user_id')
+        @error('employee_id')
             <span class="invalid-feedback" role="alert">
                 <strong>{{ $message }}</strong>
             </span>
          @enderror
     </div>
+
+    <a href="{{ route('employees.create', ['from' => url()->current(), 
+        'supplierId' => isset($expense) && $expense->supplier_id ? $expense->supplier_id : request()->supplierId]) }}" class="btn-sm btn-light font-weight-bolder">
+        <i class="icon-xl la la-plus"></i>
+    </a>
 </div>
-{{-- User --}}
+{{-- Employee --}}
 
 {{-- Supplier --}}
 <div class="form-group row">
     <label for="supplier_id" class="col-md-4 col-form-label text-md-right">Supplier:</label>
 
     <div class="col-md-6">
-        <select name="supplier_id" class="form-control clearable-searchable-select @error('supplier_id') is-invalid @enderror" data-placeholder="Select supplier.">
+        <select name="supplier_id" class="form-control searchable-select @error('supplier_id') is-invalid @enderror" data-placeholder="Select supplier.">
             <option value=""></option>
             @foreach ($suppliers as $supplier)
                 <option value="{{ $supplier->id }}" 
@@ -54,7 +67,7 @@
     </div>
 
     <a href="{{ route('suppliers.create', ['from' => url()->current(), 
-        'truckingId' => isset($item) && $item->trucking_id ? $item->trucking_id : request()->truckingId]) }}" class="btn-sm btn-light font-weight-bolder">
+        'employeeId' => isset($expense) && $expense->employee_id ? $expense->employee_id : request()->employeeId]) }}" class="btn-sm btn-light">
         <i class="icon-xl la la-plus"></i>
     </a>
 </div>

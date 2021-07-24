@@ -14,7 +14,7 @@
 @section('content')
     <!--begin::Card-->
     <div class="d-flex justify-content-end">
-        <a href="{{ route('bookings.bookingReport', $booking->id) }}" class="btn btn-primary font-weight-bolder m-2">
+        <a href="{{ route('bookings.bookingReport', $booking->id) }}" class="btn btn-primary m-2">
             <i class="icon-xl la la-eye"></i> View Booking Report
         </a>
     </div>
@@ -143,7 +143,7 @@
     </div>
     <!--end::Card-->
     <div class="d-flex justify-content-end">
-        <a href="{{ route('bookings.booking', $booking->id) }}" class="btn btn-primary font-weight-bolder mx-2 mb-4">
+        <a href="{{ route('bookings.booking', $booking->id) }}" class="btn btn-primary mx-2 mb-4">
             Show Booking Comparison
         </a>
     </div>

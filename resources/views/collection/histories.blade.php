@@ -13,8 +13,8 @@
 
 @section('content')
 <h1>Transaction Histories</h1>
-<div class="card-toolbar text-right font-weight-bolder m-2 offset-md-4 d-flex justify-content-end">
-    <a href="{{ route('medias.show', ['customers', $collection->customer->id]) }}" class="btn btn-white font-weight-bolder no-printme m-1">
+<div class="card-toolbar text-right m-2 offset-md-4 d-flex justify-content-end">
+    <a href="{{ route('medias.show', ['customers', $collection->customer->id]) }}" class="btn btn-white no-printme m-1">
         View Documents
     </a>
 </div>

@@ -89,7 +89,7 @@
                 </div>
                 @if($isFinalizable)
                     <div class="card-toolbar">
-                        <a wire:click="finalizeReceiptEntries" class="btn btn-primary font-weight-bolder m-2">
+                        <a wire:click="finalizeReceiptEntries" class="btn btn-primary m-2">
                             Finalize Receipt Entries
                         </a>
                     </div>

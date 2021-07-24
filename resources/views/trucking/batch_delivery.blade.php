@@ -7,7 +7,7 @@
         </div>
         <div class="card-toolbar">
             @if ($trucking->is_closed != 1)
-                <a href="{{ route('truckings.attachBatchDeliveryForm', $trucking->id) }}" class="btn btn-primary font-weight-bolder">
+                <a href="{{ route('truckings.attachBatchDeliveryForm', $trucking->id) }}" class="btn btn-primary">
                     <i class="icon-xl la la-plus" text-success mr-5></i>Attach Batch Delivery
                 </a>
             @endif

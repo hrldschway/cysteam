@@ -334,9 +334,9 @@
             </div>
             @if(!$booking->cart)
                 <div class="card-footer text-right">
-                    <button wire:loading wire:target="checkout" class="btn btn-success font-weight-bolder px-8 mr-8"> <i class="spinner-border spinner-border-sm mr-2"></i> Checking Out... </button>
+                    <button wire:loading wire:target="checkout" class="btn btn-success px-8 mr-8"> <i class="spinner-border spinner-border-sm mr-2"></i> Checking Out... </button>
                     <button wire:loading.remove wire:target="checkout" wire:click="checkout" 
-                        class="btn btn-success font-weight-bolder px-8 mr-8"
+                        class="btn btn-success px-8 mr-8"
                         @if($isCreditLimitReached) disabled @endif> Check Out </button>
                 </div>
             @endif
