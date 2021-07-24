@@ -36,9 +36,9 @@ class Kernel extends ConsoleKernel
 
 		if (env('APP_ENABLED') == 1)
 		{
-			$schedule->command('firebase:app-items')->everyMinute();
-			$schedule->command('firebase:app-categories')->everyMinute();
-			$schedule->command('firebase:app-items')->everyMinute();
+			$schedule->command('firebase:app-items')->hourly();
+			$schedule->command('firebase:app-categories')->hourly();
+			$schedule->command('firebase:app-customers')->hourly();
 		}
     }
 
