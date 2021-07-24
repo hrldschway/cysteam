@@ -12,6 +12,11 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 
 trait PurchaseRequestable {
+    public function getLowestSupplierItemPrice(Item $item)
+    {
+        return $item->supplierItems->sortBy('discounted_price')->first();
+    }
+
     public function attachPurchaseRequestItemSizes(PurchaseRequestItem $purchaseRequestItem, Item $item, $dateRange)
     {
         $startDate = $this->getStartDate($dateRange);
@@ -71,14 +76,7 @@ trait PurchaseRequestable {
     public function createPurchaseRequestItems(PurchaseRequest $purchaseRequest, $dateRange)
     {        
         foreach($this->getSoldItems($dateRange) as $item) {
-            $lowestPriceSupplierItem = $item->supplierItems()->orderBy('price')->first();
-
-            $discountedPrice = object_get($lowestPriceSupplierItem, 'price', 0)
-                - object_get($lowestPriceSupplierItem, 'discount', 0);
-            if($lowestPriceSupplierItem && $lowestPriceSupplierItem->is_discount_rate) {
-                $discountedPrice = object_get($lowestPriceSupplierItem, 'price', 0)
-                * ((100 - object_get($lowestPriceSupplierItem, 'discount_rate', 0)) / 100);
-            }
+            $lowestPriceSupplierItem = $this->getLowestSupplierItemPrice($item);
 
             $purchaseRequestItem = $purchaseRequest->purchaseRequestItems()
                 ->where('item_id', $item->id)->firstOrNew();
@@ -90,7 +88,7 @@ trait PurchaseRequestable {
             $purchaseRequestItem->price = object_get($lowestPriceSupplierItem, 'price', 0);
             $purchaseRequestItem->discount_rate = object_get($lowestPriceSupplierItem, 'discount_rate', 0);
             $purchaseRequestItem->discount = object_get($lowestPriceSupplierItem, 'discount', 0);
-            $purchaseRequestItem->discounted_price = $discountedPrice;
+            $purchaseRequestItem->discounted_price = object_get($lowestPriceSupplierItem, 'discounted_price', 0);
             $purchaseRequestItem->save();
 
             $this->attachPurchaseRequestItemSizes($purchaseRequestItem, $item, $dateRange);
