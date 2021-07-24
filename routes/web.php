@@ -3,7 +3,6 @@
 use App\Models\Brand;
 use App\Models\Cart;
 use App\Models\Category;
-use App\Models\Collection;
 use App\Models\CompanyDetail;
 use App\Models\Customer;
 use App\Models\Expense;
@@ -283,9 +282,11 @@ Route::group(['middleware' => ['auth']], function () {
         Route::get('truckings/{trucking}/carts/{cart}', [TruckingController::class, 'cart'])->name('cart');
         Route::get('truckings/{trucking}/trucking-report', [TruckingController::class, 'truckingReport'])->name('truckingReport');
         Route::get('truckings/{trucking}/trucking-items/ending-inventory/ending-inventory-report', [TruckingController::class, 'endingInventoryReport'])->name('endingInventoryReport');
+        Route::get('truckings/{trucking}/employee/attach', [TruckingController::class, 'attachEmployeeForm'])->name('attachEmployeeForm');
 
         Route::post('truckings', [TruckingController::class, 'store'])->name('store');
         Route::post('truckings/{trucking}/batch-delivery', [TruckingController::class, 'attachBatchDeliveryStore'])->name('attachBatchDeliveryStore');
+        Route::post('truckings/{trucking}/employee', [TruckingController::class, 'attachEmployeeStore'])->name('attachEmployeeStore');
 
         Route::put('truckings/{trucking}', [TruckingController::class, 'update'])->name('update');
 

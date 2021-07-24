@@ -37,4 +37,9 @@ class Employee extends Model
     {
         return $this->belongsTo(User::class);
     }
+    
+    public function truckings()
+    {
+        return $this->belongsToMany(Trucking::class)->withPivot('job_description')->withTimestamps();
+    }
 }
