@@ -149,10 +149,6 @@ class Item extends Model
      */
     public function getItemPriceAttribute($value)
     {
-        if (((strpos(request()->route()->getName(), 'index') !== false) || (strpos(request()->route()->getName(), 'show') !== false)) && (request()->route()->getName() != 'pos.index')) {
-            return Money::PHP($value ?? 0)->format();
-        }
-
         return $value;
     }
 
@@ -163,10 +159,6 @@ class Item extends Model
      */
     public function getIsPrescribedAttribute($value)
     {
-        if(!strpos(request()->route()->getName(), 'edit') !== false) {
-            return $value === 1 ? true : false;
-        }
-
         return $value;
     }
 
@@ -298,9 +290,7 @@ class Item extends Model
                         ->where(function ($query) use ($searchQuery) {
                             $query->wherePurchasePrice($searchQuery)
                                 ->orWhere('quantity', $searchQuery)
-                                // ->orWhere('trade_type', $searchQuery)
                                 ->orWhere('warehouse', $searchQuery);
-                                // ->orWhere('state', $searchQuery);
                         });
         }
 
