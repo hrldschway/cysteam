@@ -135,4 +135,12 @@ class EmployeeController extends Controller
 
         return redirect()->route('employees.show', $employee->id)->withStatus('User was attached!');
     }
+
+    public function detachUser(Employee $employee)
+    {
+        $employee->user_id = null;
+        $employee->save();
+        
+        return redirect()->route('employees.show', $employee->id)->withStatus('User was detached!');
+    }
 }

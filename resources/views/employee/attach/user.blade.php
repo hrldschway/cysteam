@@ -32,7 +32,7 @@
                                 <label for="user" class="col-md-4 col-form-label text-md-right">User:</label>
                             
                                 <div class="col-md-6">
-                                    <select name="user_id" class="form-control searchable-select" id="user_id" data-placeholder="Select a user">
+                                    <select name="user_id" class="form-control searchable-select" id="user_id" data-placeholder="Select user" required>
                                         <option value=""></option>
                                         @foreach ($users as $user)
                                             <option value="{{ $user->id }}"
@@ -52,7 +52,8 @@
                                      @enderror
                                 </div>
 
-                                <a href="{{ route('users.create', ['from' => url()->current(), 'employeeId' => $employee->id]) }}" class="btn-sm btn-light">
+                                <a href="{{ route('users.create', ['from' => url()->current(),
+                                 'employeeId' => isset($employee) && $employee->user_id ? $employee->user_id : request()->userId]) }}" class="btn-sm btn-light">
                                     <i class="icon-xl la la-plus"></i>
                                 </a>
                             </div>

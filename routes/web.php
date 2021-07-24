@@ -1097,12 +1097,13 @@ Route::group(['middleware' => ['auth']], function () {
         Route::get('employees/create', [EmployeeController::class, 'create'])->name('create');
         Route::get('employees/edit/{employee}', [EmployeeController::class, 'edit'])->name('edit');
         Route::get('employees/{employee}', [EmployeeController::class, 'show'])->name('show');
-        Route::get('employees/{employee}/user/attach', [EmployeeController::class, 'attachUserForm'])->name('attachUserForm');
+        Route::get('employees/{employee}/users/attach', [EmployeeController::class, 'attachUserForm'])->name('attachUserForm');
+        Route::get('employees/{employee}/users/detach', [EmployeeController::class, 'detachUser'])->name('detachUser');
 
         Route::post('employees', [EmployeeController::class, 'store'])->name('store');
 
         Route::put('employees/{employee}', [EmployeeController::class, 'update'])->name('update');
-        Route::put('employees/{employee}/user', [EmployeeController::class, 'attachUserStore'])->name('attachUserStore');
+        Route::put('employees/{employee}/users', [EmployeeController::class, 'attachUserStore'])->name('attachUserStore');
 
         Route::delete('employees/{employee}', [EmployeeController::class, 'destroy'])->name('destroy');
     });
