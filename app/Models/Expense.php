@@ -18,7 +18,7 @@ class Expense extends Model
      * @var array
      */
     protected $fillable = [
-        'user_id',
+        'employee_id',
         'supplier_id',
         'reference',
         'particulars',
@@ -50,6 +50,9 @@ class Expense extends Model
                 ->orWhere('payee', 'LIKE' , '%' . $searchQuery . '%')
                 ->orWhereHas('user', function ($query) use ($searchQuery) {
                     $query->where('name', 'LIKE', '%' . $searchQuery . '%');
+                })->orWhereHas('employee', function ($query) use ($searchQuery) {
+                    $query->where('first_name', 'LIKE', '%' . $searchQuery . '%')
+                        ->orWhere('last_name', 'LIKE', '%' . $searchQuery . '%');
                 })->orWhere('expense_category', 'LIKE' , '%' . $searchQuery . '%');
         });
     }
@@ -134,5 +137,10 @@ class Expense extends Model
     public function supplier()
     {
         return $this->belongsTo(Supplier::class);
+    }
+
+    public function employee()
+    {
+        return $this->belongsTo(Employee::class);
     }
 }

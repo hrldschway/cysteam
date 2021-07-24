@@ -3,7 +3,6 @@
 use App\Models\Brand;
 use App\Models\Cart;
 use App\Models\Category;
-use App\Models\Collection;
 use App\Models\CompanyDetail;
 use App\Models\Customer;
 use App\Models\Expense;
@@ -283,9 +282,11 @@ Route::group(['middleware' => ['auth']], function () {
         Route::get('truckings/{trucking}/carts/{cart}', [TruckingController::class, 'cart'])->name('cart');
         Route::get('truckings/{trucking}/trucking-report', [TruckingController::class, 'truckingReport'])->name('truckingReport');
         Route::get('truckings/{trucking}/trucking-items/ending-inventory/ending-inventory-report', [TruckingController::class, 'endingInventoryReport'])->name('endingInventoryReport');
+        Route::get('truckings/{trucking}/employee/attach', [TruckingController::class, 'attachEmployeeForm'])->name('attachEmployeeForm');
 
         Route::post('truckings', [TruckingController::class, 'store'])->name('store');
         Route::post('truckings/{trucking}/batch-delivery', [TruckingController::class, 'attachBatchDeliveryStore'])->name('attachBatchDeliveryStore');
+        Route::post('truckings/{trucking}/employee', [TruckingController::class, 'attachEmployeeStore'])->name('attachEmployeeStore');
 
         Route::put('truckings/{trucking}', [TruckingController::class, 'update'])->name('update');
 
@@ -734,7 +735,7 @@ Route::group(['middleware' => ['auth']], function () {
         Route::get('expenses/details/{expenseCategory}/{date?}', [ExpenseController::class, 'details'])->middleware('can:viewAny,' . Expense::class)->name('details');
 
         Route::post('expenses', [ExpenseController::class, 'store'])->middleware('can:create,' . Expense::class)->name('store');
-		Route::get('expenses/{expense}/submit', [ExpenseController::class, 'submit'])->name('submit');
+        Route::get('expenses/{expense}/submit', [ExpenseController::class, 'submit'])->name('submit');
 
         // Route::put('expenses/{expense}', [ExpenseController::class, 'update'])->middleware('can:view,expense')->name('update');
     });
@@ -1064,7 +1065,8 @@ Route::group(['middleware' => ['auth']], function () {
      *
      * @return route
      */
-    Route::name('disbursements.')->group(function () {;
+    Route::name('disbursements.')->group(function () {
+        ;
         Route::get('disbursements/create', [DisbursementController::class, 'create'])->name('create');
         Route::post('disbursements/', [DisbursementController::class, 'store'])->name('store');
     });
@@ -1074,7 +1076,8 @@ Route::group(['middleware' => ['auth']], function () {
      *
      * @return route
      */
-    Route::name('receipts.')->group(function () {;
+    Route::name('receipts.')->group(function () {
+        ;
         Route::get('receipts/index', [ReceiptController::class, 'index'])->name('index');
     });
 
@@ -1087,7 +1090,7 @@ Route::group(['middleware' => ['auth']], function () {
 
     /**
      * Routes for employee
-     * 
+     *
      * @return route
      */
     Route::name('employees.')->group(function () {
@@ -1095,12 +1098,13 @@ Route::group(['middleware' => ['auth']], function () {
         Route::get('employees/create', [EmployeeController::class, 'create'])->name('create');
         Route::get('employees/edit/{employee}', [EmployeeController::class, 'edit'])->name('edit');
         Route::get('employees/{employee}', [EmployeeController::class, 'show'])->name('show');
-        Route::get('employees/{employee}/user/attach', [EmployeeController::class, 'attachUserForm'])->name('attachUserForm');
+        Route::get('employees/{employee}/users/attach', [EmployeeController::class, 'attachUserForm'])->name('attachUserForm');
+        Route::get('employees/{employee}/users/detach', [EmployeeController::class, 'detachUser'])->name('detachUser');
 
         Route::post('employees', [EmployeeController::class, 'store'])->name('store');
 
         Route::put('employees/{employee}', [EmployeeController::class, 'update'])->name('update');
-        Route::put('employees/{employee}/user', [EmployeeController::class, 'attachUserStore'])->name('attachUserStore');
+        Route::put('employees/{employee}/users', [EmployeeController::class, 'attachUserStore'])->name('attachUserStore');
 
         Route::delete('employees/{employee}', [EmployeeController::class, 'destroy'])->name('destroy');
     });

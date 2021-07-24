@@ -4,7 +4,7 @@ namespace App\Console;
 
 use App\Console\Commands\ItemExpiration;
 use App\Console\Commands\LowStocksMonitoring;
-use App\Console\Commands\RecurringExpenses;
+use App\Console\Commands\FirebaseItemsJob;
 use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Foundation\Console\Kernel as ConsoleKernel;
 
@@ -31,6 +31,7 @@ class Kernel extends ConsoleKernel
         $schedule->command('stocks:low-stocks-monitoring')->twiceDaily(8, 16);
         $schedule->command('inventory:expiration')->daily();
         $schedule->command('item-ending-inventories:generate')->cron('00 19-22 * * *');
+        $schedule->command('firebase:app-items')->everyMinute();
     }
 
     /**

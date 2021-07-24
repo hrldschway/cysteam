@@ -53,6 +53,14 @@ class EmployeeController extends Controller
 
         $employee->save();
 
+        if($request->from) {
+            $appendedRequest = '';
+            if ($request->supplierId) {
+                $appendedRequest .=  '&supplierId=' . $request->supplierId;
+            }
+            return redirect($request->from . '?employeeId='. $employee->id . $appendedRequest)->with(['status' => 'Employee was created!']);
+        };
+
         return redirect()->route('employees.index')->withStatus('Employee was created!');
     }
 
@@ -126,5 +134,13 @@ class EmployeeController extends Controller
         $employee->save();
 
         return redirect()->route('employees.show', $employee->id)->withStatus('User was attached!');
+    }
+
+    public function detachUser(Employee $employee)
+    {
+        $employee->user_id = null;
+        $employee->save();
+        
+        return redirect()->route('employees.show', $employee->id)->withStatus('User was detached!');
     }
 }
