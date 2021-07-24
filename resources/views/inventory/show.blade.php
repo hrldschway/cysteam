@@ -93,8 +93,33 @@
                                     <span class="text-muted"> Warehouse:</span>
                                 </td>
                                 <td>
-                                    @if ($inventory->warehouse)
-                                        <a href="{{ route('warehouses.show', $inventory->warehouse->id) }}">{{ $inventory->warehouse->name }}</a>
+                                    @if($inventory->warehouse)
+                                        <div class="row justify-content-between">
+                                            <a href="{{ route('warehouses.show', $inventory->warehouse->id) }}"
+                                                class="ml-4 mt-2 btn-link">
+                                                {{ $inventory->warehouse->name }}
+                                            </a>
+
+                                            <div class="mr-4">
+                                                <form class="d-inline" action="" method="post">
+                                                    @csrf
+                                                    @method('DELETE')
+
+                                                    <button class="btn btn-sm btn-danger btn-icon" data-toggle="tooltip"
+                                                        data-title="Remove Warehouse" type="submit">
+                                                        <i class="la la-trash mr-1"></i>
+                                                    </button>
+                                                </form>
+                                            </div>
+                                        </div>
+                                    @else
+                                        <div class="row justify-content-end mr-3">
+                                            <a href="{{ route('inventories.attachWarehouseForm', $inventory->id) }}"
+                                                class="btn btn-sm btn-primary btn-icon" data-toggle="tooltip"
+                                                data-title="Attach Warehouse">
+                                                <i class="la la-plus"></i>
+                                            </a>
+                                        </div>
                                     @endif
                                 </td>
                             </tr>
