@@ -53,6 +53,14 @@ class EmployeeController extends Controller
 
         $employee->save();
 
+        if($request->from) {
+            $appendedRequest = '';
+            if ($request->supplierId) {
+                $appendedRequest .=  '&supplierId=' . $request->supplierId;
+            }
+            return redirect($request->from . '?employeeId='. $employee->id . $appendedRequest)->with(['status' => 'Employee was created!']);
+        };
+
         return redirect()->route('employees.index')->withStatus('Employee was created!');
     }
 

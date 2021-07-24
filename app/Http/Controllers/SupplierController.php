@@ -63,8 +63,10 @@ class SupplierController extends Controller
 
         if($request->from) {
             $appendedRequest = '';
-            if($request->truckingId) {
+            if ($request->truckingId) {
                 $appendedRequest .=  '&truckingId=' . $request->truckingId;
+            } elseif ($request->employeeId) {
+                $appendedRequest .=  '&employeeId=' . $request->employeeId;
             }
             return redirect($request->from . '?supplierId='. $supplier->id . $appendedRequest)->with(['status' => 'Supplier was added!']);
         };
