@@ -13,7 +13,6 @@ use App\Http\Requests\PurchaseRequestRequest;
 use App\Traits\AttachTrait;
 use App\Traits\DiscountTrait;
 use App\Traits\PurchaseRequestable;
-use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 
 class PurchaseRequestController extends Controller
@@ -33,10 +32,10 @@ class PurchaseRequestController extends Controller
     public function createFromRange($dateRange = null)
     {
         $response = $this->createPurchaseRequest($dateRange);
-        
-        if($response instanceof RedirectResponse) {
-            return $response;
-        }
+
+        $responseData = json_decode($response->content(), true);
+
+        return redirect()->route('purchaseRequests.index')->with([$responseData['type'] => $responseData['message']]);
     }
 
     /**
