@@ -101,15 +101,11 @@
                                             </a>
 
                                             <div class="mr-4">
-                                                <form class="d-inline" action="" method="post">
-                                                    @csrf
-                                                    @method('DELETE')
-
-                                                    <button class="btn btn-sm btn-danger btn-icon" data-toggle="tooltip"
-                                                        data-title="Remove Warehouse" type="submit">
-                                                        <i class="la la-trash mr-1"></i>
+                                                <a href="{{ route('inventories.detachWarehouse', $inventory->id) }}" class="btn-link">
+                                                    <button class="btn btn-sm btn-danger btn-icon" type="submit" data-toggle="tooltip" title='Detach Warehouse'>
+                                                        <i class="la la-trash"></i>
                                                     </button>
-                                                </form>
+                                                </a>
                                             </div>
                                         </div>
                                     @else
