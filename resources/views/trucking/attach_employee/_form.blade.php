@@ -7,7 +7,7 @@
 <div class="form-group row">
     <label for="employee_id" class="col-md-4 col-form-label text-md-right">Agent:</label>
     <div class="col-md-6">
-        <select name="employee_id" class="form-control searchable-select @error('employee_id') is-invalid @enderror" data-placeholder="Select an agent">
+        <select name="employee_id" class="form-control searchable-select @error('employee_id') is-invalid @enderror" data-placeholder="Select an agent" required>
             <option value=""></option>
             @foreach($employees as $employee)
                 <option value="{{ $employee->id }}" 
@@ -34,7 +34,7 @@
 <div class="form-group row">
     <label for="job_description" class="col-md-4 col-form-label text-md-right">Job Description:</label>
     <div class="col-md-6">
-        <select name="job_description" class="form-control searchable-select @error('job_description') is-invalid @enderror" data-placeholder="Select a job description">
+        <select name="job_description" class="form-control searchable-select @error('job_description') is-invalid @enderror" data-placeholder="Select a job description" required>
             <option value=""></option>
             @foreach($jobDescriptions as $jobDescription)
                 <option value="{{ $jobDescription }}">
