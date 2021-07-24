@@ -159,13 +159,6 @@ class Item extends Model
      */
     public function getIsPrescribedAttribute($value)
     {
-<<<<<<< HEAD
-=======
-        // if(request() && !strpos(request()->route()->getName(), 'edit') !== false) {
-        //     return $value === 1 ? true : false;
-        // }
-
->>>>>>> origin/develop
         return $value;
     }
 
@@ -298,10 +291,6 @@ class Item extends Model
                             $query->wherePurchasePrice($searchQuery)
                                 ->orWhere('quantity', $searchQuery)
                                 ->orWhere('warehouse', $searchQuery);
-<<<<<<< HEAD
-=======
-                            // ->orWhere('state', $searchQuery);
->>>>>>> origin/develop
                         });
         }
 
