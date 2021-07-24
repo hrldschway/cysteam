@@ -10,6 +10,7 @@
     "require": {
         "php": "^7.3",
         "akaunting/money": "^1.2",
+        "alexmg86/laravel-sub-query": "^1.9",
         "barryvdh/laravel-dompdf": "^0.9.0",
         "bensampo/laravel-enum": "^3.0",
         "consoletvs/charts": "7.*",

@@ -252,6 +252,7 @@
                                     <th class="text-center">Gross Price</th>
                                     <th class="text-center" title="Discounted Rate" style="width:200px">Disc Rate</th>
                                     <th class="text-center" title="Discounted Price">Price/Disc Price</th>
+                                    <th class="text-center">Total</th>
                                     <th></th>
                                 </tr>
                             </thead>
@@ -327,7 +328,15 @@
                                         </td>
 
                                         <td class="text-right">
-                                            {{ $purchaseRequestItem->price }}
+                                            @foreach($purchaseRequestItem->sizes as $size)
+                                                @money($purchaseRequestItem->price * $size->quantity ?? 0, 'PHP')
+                                            @endforeach
+
+                                            @if($purchaseRequestItem->piece_quantity)
+                                                <span class="text-dark-75 line-height-sm d-block pt-3 pb-3">
+                                                    @money($purchaseRequestItem->price ?? 0, 'PHP')
+                                                </span>
+                                            @endif
                                         </td>
 
                                         <td class="text-right">
@@ -351,6 +360,20 @@
                                             @foreach($purchaseRequestItem->sizes as $size)
                                                 <span class="text-dark-75 line-height-sm d-block pt-3 pb-3">
                                                     @money($discountedPrice * $size->quantity ?? 0, 'PHP')
+                                                </span>
+                                            @endforeach
+
+                                            @if($purchaseRequestItem->piece_quantity)
+                                                <span class="text-dark-75 line-height-sm d-block pt-3 pb-3">
+                                                    @money($discountedPrice * $purchaseRequestItem->piece_quantity , 'PHP')
+                                                </span>
+                                            @endif
+                                        </td>
+
+                                        <td class="text-center">
+                                            @foreach($purchaseRequestItem->sizes as $size)
+                                                <span class="text-dark-75 line-height-sm d-block pt-3 pb-3">
+                                                    @money($discountedPrice * $size->total_quantity ?? 0, 'PHP')
                                                 </span>
                                             @endforeach
 

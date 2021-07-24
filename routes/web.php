@@ -540,6 +540,7 @@ Route::group(['middleware' => ['auth']], function () {
         Route::get('purchase-requests/{purchaseRequest}', [PurchaseRequestController::class, 'show'])->middleware('can:view,purchaseRequest')->name('show');
 
         Route::post('purchase-requests', [PurchaseRequestController::class, 'store'])->middleware('can:create,' . PurchaseRequest::class)->name('store');
+        Route::post('purchase-requests/{dateRange?}/generate', [PurchaseRequestController::class, 'createFromRange'])->middleware('can:create,' . PurchaseRequest::class)->name('createFromRange');
         Route::post('purchase-requests/approve/{purchaseRequest}', [PurchaseRequestController::class, 'approve'])->middleware('can:approve,purchaseRequest')->name('approve');
         Route::post('purchase-requests/reject/{purchaseRequest}', [PurchaseRequestController::class, 'reject'])->middleware('can:reject,purchaseRequest')->name('reject');
 
