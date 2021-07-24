@@ -32,8 +32,15 @@
 
                             <div class="col-md-6">
                                 <select name="warehouse_id" class="form-control searchable-select" id="warehouse_id" data-placeholder="Select warehouse" required>
+                                    <option value=""></option>
                                     @foreach ($warehouses as $warehouse)
-                                        <option value="{{ $warehouse->id }}" {{ (isset($inventory) && $inventory->warehouse_id == $warehouse->id ? 'selected' : null) }}>{{ $warehouse->name }}</option>
+                                        <option value="{{ $warehouse->id }}"
+                                            @if((isset($inventory) && $inventory->warehouse_id == $warehouse->id)
+                                            || (request()->warehouseId && request()->warehouseId == $warehouse->id))
+                                            selected="selected"
+                                            @endif>
+                                            {{ $warehouse->name }}
+                                        </option>
                                     @endforeach
                                 </select>
 
@@ -43,6 +50,10 @@
                                     </span>
                                 @enderror
                             </div>
+
+                            <a href="{{ route('warehouses.create', ['from' => url()->current()]) }}" class="btn-sm btn-light font-weight-bolder">
+                                <i class="icon-xl la la-plus"></i>
+                            </a>
                         </div>
 
                         <div class="form-group row mb-0">
