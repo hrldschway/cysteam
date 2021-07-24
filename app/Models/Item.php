@@ -162,9 +162,9 @@ class Item extends Model
      */
     public function getIsPrescribedAttribute($value)
     {
-        if(!strpos(request()->route()->getName(), 'edit') !== false) {
-            return $value === 1 ? true : false;
-        }
+        // if(request() && !strpos(request()->route()->getName(), 'edit') !== false) {
+        //     return $value === 1 ? true : false;
+        // }
 
         return $value;
     }
