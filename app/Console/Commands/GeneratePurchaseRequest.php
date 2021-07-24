@@ -44,9 +44,8 @@ class GeneratePurchaseRequest extends Command
     public function handle()
     {
         foreach(PurchaseRequestDateRange::getValues() as $key => $dateRange) {
-            $this->info('Create purchase request for ' . Str::lower($dateRange) . ' to ' . Carbon::now()->format('F j, Y'));
+            $this->info('Searching for requested purchase requests...');
             $responseData = json_decode($this->createPurchaseRequest($dateRange)->content(), true);
-            $this->newLine();
             
             if($responseData['type'] == 'error') {
                 $this->error($responseData['message']);
@@ -58,5 +57,6 @@ class GeneratePurchaseRequest extends Command
                 $this->newLine(1);
             }
         }
+        $this->info('The purchase requests has been generated.');
     }
 }
