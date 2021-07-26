@@ -13,6 +13,11 @@ class ChartOfAccount extends Model
         'parent_id',
         'name',
         'code',
+        'account_type',
+        'financial_statement_classification',
+        'notes_classification',
+        'account_number',
+        'module',
     ];
 
     public function parent()
