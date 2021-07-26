@@ -15,11 +15,11 @@ class UpdateChartOfAccountsTable extends Migration
     {
         Schema::table('chart_of_accounts', function (Blueprint $table) {
             $table->after('parent_id', function ($table) {
-                $table->string('account_type')->nullable();
-                $table->string('financial_statement_classification')->nullable();
-                $table->string('notes_classification')->nullable();
-                $table->string('account_number')->nullable();
-                $table->string('module')->nullable();
+                $table->string('account_type');
+                $table->string('financial_statement_classification');
+                $table->string('notes_classification');
+                $table->string('account_number');
+                $table->string('module');
             });
         });
     }
