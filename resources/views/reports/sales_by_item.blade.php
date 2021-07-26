@@ -65,7 +65,7 @@
 <div class="d-flex justify-content-end">
     <a class="btn btn-primary m-2 float-right" href="
     {{ route('reports.exportSalesByItem', 
-        ['filter' => $filter, 'start' => request()->start, 'end' => request()->end]) }}
+        ['filter' => request()->filter, 'start' => request()->start, 'end' => request()->end]) }}
         ">
         <i class="icon-xl la la-download"></i> Export
     </a>
@@ -88,7 +88,7 @@
                         <div class="input-group">
                             <input type="text" class="form-control" name="searchQuery" value="{{ request()->searchQuery }}" placeholder="Search for..."/>
 
-                            <input type="hidden" name="filter" value="{{ $filter }}">
+                            <input type="hidden" name="filter" value="{{ request()->filter }}">
                             <input type="hidden" name="start" value="{{ request()->start }}">
                             <input type="hidden" name="end" value="{{ request()->end }}">
 
@@ -205,7 +205,7 @@
 
                                         <td class="text-center">
                                             <div class="d-inline-flex">
-                                                <a href="{{ route('reports.salesByItemDetails', ['item' => $item->item->id, 'filter' => $filter, 'start' => request()->start, 'end' => request()->end]) }}" class="btn btn-sm btn-clean btn-icon">
+                                                <a href="{{ route('reports.salesByItemDetails', ['item' => $item->item->id, 'filter' => request()->filter, 'start' => request()->start, 'end' => request()->end]) }}" class="btn btn-sm btn-clean btn-icon">
                                                     <i class="la la-eye"></i>
                                                 </a>
                                             </div>
