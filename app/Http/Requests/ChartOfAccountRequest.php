@@ -29,9 +29,9 @@ class ChartOfAccountRequest extends FormRequest
             'code' => ['bail', 'nullable'],
             'account_type' => ['bail', 'required'],
             'financial_statement_classification' => ['bail', 'required'],
-            'notes_classification' => ['bail', 'nullable'],
+            'notes_classification' => ['bail', 'required'],
             'account_number' => ['bail', 'required'],
-            'module' => ['bail', 'nullable'],
+            'module' => ['bail', 'required'],
         ];
     }
 }
