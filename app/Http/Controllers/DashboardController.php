@@ -122,7 +122,7 @@ class DashboardController extends Controller
             ->join('receipts', 'receipts.id', '=', 'receipt_items.receipt_id')
             ->where('receipts.is_first_receipt', true)
             ->whereDate('receipt_items.created_at', Carbon::today())
-            ->sum('receipt_items.size_quantity');
+            ->get()->sum('total_quantity');
 
         if(($request->start && $request->end) && (!isValidDate($request->start) || !isValidDate($request->end))) {
             request()->session()->flash('error', 'Invalid filter date range supplied. Select a valid date.');
