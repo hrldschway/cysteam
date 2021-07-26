@@ -117,25 +117,17 @@ class ReportController extends Controller
      */
     public function salesByItem(Request $request)
     {
-        $receiptItems = ReceiptItem::select('receipt_items.*')
+        $totalReceiptItems = ReceiptItem::selectRaw("
+                sum(receipt_items.quantity * receipt_items.size_quantity) as quantity, 
+                sum(receipt_items.cost_of_sales) as cost_of_sales, 
+                sum(receipt_items.gross_profit) as gross_profit, 
+                count(distinct(receipt_items.item_id)) as items")
             ->join('receipts', 'receipts.id', '=', 'receipt_items.receipt_id')
             ->where('receipts.is_first_receipt', true);
+        
+        $totalReceiptItems = filterByDate($totalReceiptItems, 'receipt_items.created_at')->first();
 
-        if(isValidDate($request->start) && isValidDate($request->end)) {
-            $receiptItems->whereDate('receipt_items.created_at', '>=', $request->start)
-                ->whereDate('receipt_items.created_at', '<=', $request->end);
-        } else {
-            $receiptItems->whereDate('receipt_items.created_at', Carbon::today());
-        }
-
-        $receiptItems = $receiptItems->get();
-
-        $totalItemCount = $receiptItems->unique('item_id')->count();
-        $totalQuantityCount = $receiptItems->sum('total_quantity');
-        $totalCostOfSaleCount = $receiptItems->sum('cost_of_sales');
-        $totalGrossProfit = $receiptItems->sum('gross_profit');
-
-        $items = ReceiptItem::select('receipt_items.item_id as item_id')
+        $receiptItems = ReceiptItem::select('receipt_items.item_id as item_id')
             ->selectRaw("sum(receipt_items.quantity * receipt_items.size_quantity) as quantity, 
                 sum(receipt_items.cost_of_sales) as cost_of_sales, 
                 sum(receipt_items.gross_profit) as gross_profit, 
@@ -147,21 +139,15 @@ class ReportController extends Controller
                 $query->where('items.name', 'LIKE', '%' . $request->searchQuery . '%');
             });
 
-        if(isValidDate($request->start) && isValidDate($request->end)) {
-            $items->whereDate('receipt_items.created_at', '>=', $request->start)
-                ->whereDate('receipt_items.created_at', '<=', $request->end);
-        } else {
-            $items->whereDate('receipt_items.created_at', Carbon::today());
-        }
+        $receiptItems = filterByDate($receiptItems, 'receipt_items.created_at')
+            ->groupBy('item_id')->orderByDesc('quantity')->paginate();
 
-        $items = $items->groupBy('item_id')->orderByDesc('quantity')->paginate();
-
-        $items->appends([
+        $receiptItems->appends([
             'filter' => $request->filter, 'start' => $request->start,
             'end' => $request->end, 'searchQuery' => $request->searchQuery
         ]);
 
-        return view('reports.sales_by_item', compact('totalItemCount', 'totalQuantityCount', 'totalCostOfSaleCount', 'totalGrossProfit', 'items'));
+        return view('reports.sales_by_item', compact('totalReceiptItems', 'receiptItems'));
     }
 
     public function salesByItemDetails(Request $request, Item $item)
@@ -172,14 +158,7 @@ class ReportController extends Controller
             ->join('receipts', 'receipts.id', '=', 'receipt_items.receipt_id')
             ->where('receipt_items.item_id', $item->id);
 
-        if(isValidDate($request->start) && isValidDate($request->end)) {
-            $totalReceiptItems->whereDate('receipt_items.created_at', '>=', $request->start)
-                ->whereDate('receipt_items.created_at', '<=', $request->end);
-        } else {
-            $totalReceiptItems->whereDate('receipt_items.created_at', Carbon::today());
-        }
-
-        $totalReceiptItems = $totalReceiptItems->first();
+        $totalReceiptItems = filterByDate($totalReceiptItems, 'receipt_items.created_at')->first();
 
         $receiptItems = ReceiptItem::with('item', 'receipt', 'receipt.customer')->select('receipt_items.*')
             ->join('receipts', 'receipts.id', '=', 'receipt_items.receipt_id')
@@ -192,14 +171,8 @@ class ReportController extends Controller
                     ->orWhere('customers.company', 'LIKE', '%' . $request->searchQuery . '%');
             });
 
-        if(isValidDate($request->start) && isValidDate($request->end)) {
-            $receiptItems->whereDate('receipt_items.created_at', '>=', $request->start)
-                ->whereDate('receipt_items.created_at', '<=', $request->end);
-        } else {
-            $receiptItems->whereDate('receipt_items.created_at', Carbon::today());
-        }
-
-        $receiptItems = $receiptItems->orderByDesc('quantity')->paginate();
+        $receiptItems = filterByDate($receiptItems, 'receipt_items.created_at')
+            ->orderByDesc('quantity')->paginate();
 
         $receiptItems->appends([
             'filter' => $request->filter, 'start' => $request->start,
@@ -484,35 +457,35 @@ class ReportController extends Controller
 
     public function salesBySalesperson(Request $request, User $user, Cart $cart)
     {
-        $filter = $request->filter;
+        $totalUsers = User::selectRaw("sum(receipts.total_sales) as users_total_sales,
+                sum(receipts.vatable_sales) as users_vatable_sales,
+                sum(receipts.vat_amount) as users_vat_amount,
+                sum(receipts.gross_profit) as users_gross_profit,
+                sum(receipts.cost_of_sales) as users_cost_of_sales,
+                count(distinct(salesman_id)) as users
+            ")->join('receipts', 'users.id', '=', 'receipts.salesman_id')
+            ->where('receipts.is_first_receipt', true);
+            
+        $totalUsers = filterByDate($totalUsers, 'receipts.created_at')->first();
 
-        $totalUsers = User::whereHas('sales', function ($query) use ($filter) {
-            $query->filterByDate($filter);
-        })->get();
+        $users = User::select('users.*')
+            ->selectRaw("sum(receipts.total_sales) as total_sales,
+                sum(receipts.vatable_sales) as vatable_sales,
+                sum(receipts.vat_amount) as vat_amount,
+                sum(receipts.gross_profit) as gross_profit,
+                sum(receipts.cost_of_sales) as cost_of_sales
+            ")->join('receipts', 'users.id', '=', 'receipts.salesman_id')
+            ->where('users.name', 'LIKE', '%' . $request->searchQuery . '%');
 
-        $totalSalespeopleCount = $totalUsers->count();
+        $users = filterByDate($users, 'receipts.created_at')
+            ->groupBy('users.id')->paginate();
 
-        $totalSales = $totalUsers->sum('salesperson_total_sales');
+        $users->appends([
+            'filter' => $request->filter, 'start' => $request->start,
+            'end' => $request->end, 'searchQuery' => $request->searchQuery
+        ]);
 
-        $totalVatableSales = $totalUsers->sum('salesperson_vatable_sales');
-
-        $totalVatAmount = $totalUsers->sum('salesperson_vat_amount');
-
-        $totalGrossProfit = $totalUsers->sum('salesperson_gross_profit');
-
-        $totalCostOfSales = $totalUsers->sum('salesperson_cost_of_sales');
-
-        $users = User::where('name', 'LIKE', '%' . $request->searchQuery . '%')
-            ->whereHas('sales', function ($query) use ($filter) {
-                $query->filterByDate($filter);
-            })->paginate(15);
-
-        $users->appends(['filter' => $request->filter,
-                        'start' => $request->start,
-                        'end' => $request->end,
-                        'searchQuery' => $request->searchQuery]);
-
-        return view('reports.sales_by_salesperson', compact('totalSalespeopleCount', 'user', 'cart', 'totalSales', 'totalVatableSales', 'totalVatAmount', 'totalGrossProfit', 'totalCostOfSales', 'users', 'filter'));
+        return view('reports.sales_by_salesperson', compact('users', 'totalUsers'));
     }
 
     public function salesBySalespersonDetails(Request $request, User $user)
