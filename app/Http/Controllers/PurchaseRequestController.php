@@ -23,7 +23,17 @@ class PurchaseRequestController extends Controller
 
     public function index()
     {
-        return view('purchase_requests.index');
+        $numberOfGenerating = PurchaseRequest::where('state', PurchaseRequestState::GENERATING())->count();
+
+        $numberOfGenerated = PurchaseRequest::where('state', PurchaseRequestState::GENERATED())->count();
+
+        $numberOfReview = PurchaseRequest::where('state', PurchaseRequestState::REVIEW())->count();
+
+        $numberOfInProgress = PurchaseRequest::where('state', PurchaseRequestState::IN_PROGRESS())->count();
+
+        $numberOfRejected = PurchaseRequest::where('state', PurchaseRequestState::REJECTED())->count();
+
+        return view('purchase_requests.index', compact('numberOfGenerating', 'numberOfGenerated', 'numberOfReview', 'numberOfInProgress', 'numberOfRejected'));
     }
 
     public function create()
