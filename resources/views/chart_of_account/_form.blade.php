@@ -30,7 +30,7 @@
     <label for="notes_classification" class="col-md-4 col-form-label text-md-right">Notes Classification:</label>
 
     <div class="col-md-6">
-        <input id="notes_classification" type="text" class="form-control @error('notes_classification') is-invalid @enderror" name="notes_classification" value="{{ old('notes_classification', $chartOfAccount->notes_classification ?? null) }}"  placeholder="Notes Classification" autofocus>
+        <input id="notes_classification" type="text" class="form-control @error('notes_classification') is-invalid @enderror" name="notes_classification" value="{{ old('notes_classification', $chartOfAccount->notes_classification ?? null) }}"  placeholder="Notes Classification" required autofocus>
 
         @error('notes_classification')
             <span class="invalid-feedback" role="alert">
@@ -58,7 +58,7 @@
     <label for="module" class="col-md-4 col-form-label text-md-right">Module:</label>
 
     <div class="col-md-6">
-        <select name="module" class="form-control clearable-searchable-select" id="module" data-placeholder="Select a module.">
+        <select name="module" class="form-control clearable-searchable-select" id="module" data-placeholder="Select a module." required>
             <option value=""></option>
             @foreach ($modules as $module)
                 <option value="{{ $module }}" {{ (isset($chartOfAccount) && $chartOfAccount->module == $module ? 'selected' : null) }}>{{ ucwords($module) }}</option>
