@@ -13,6 +13,7 @@ use App\Exports\SalesByItemExport;
 use App\Exports\SalesByPrincipalExport;
 use App\Exports\SalesBySalespersonExport;
 use App\Exports\TaxesExport;
+use App\Helpers\AttributeAccessorHelper as AttributeAccessor;
 use App\Models\BadOrder;
 use App\Models\Cart;
 use App\Models\CartItem;
@@ -165,33 +166,52 @@ class ReportController extends Controller
 
     public function salesByItemDetails(Request $request, Item $item)
     {
-        $filter = $request->filter;
+        try {
+            $totalReceiptItems = ReceiptItem::selectRaw("sum(receipt_items.quantity * receipt_items.size_quantity) as quantity,
+                sum(receipt_items.cost_of_sales) as cost_of_sales, 
+                sum(receipt_items.gross_profit) as gross_profit")
+            ->join('receipts', 'receipts.id', '=', 'receipt_items.receipt_id')
+            ->where('receipt_items.item_id', $item->id);
 
-        $totalCartItems = CartItem::whereHas('item', function ($query) use ($item) {
-            $query->where('id', $item->id);
-        })->filterByDate($filter)->get();
+            if(isValidDate($request->start) && isValidDate($request->end)) {
+                $totalReceiptItems->whereDate('receipt_items.created_at', '>=', $request->start)
+                    ->whereDate('receipt_items.created_at', '<=', $request->end);
+            } else {
+                $totalReceiptItems->whereDate('receipt_items.created_at', Carbon::today());
+            }
 
-        $totalQuantityCount = $totalCartItems->sum('quantity');
+            $totalReceiptItems = $totalReceiptItems->first();
 
-        $totalCostOfSaleCount = $totalCartItems->sum('cost_of_sales');
+            $receiptItems = ReceiptItem::with('item', 'receipt', 'receipt.customer')->select('receipt_items.*')
+                ->join('receipts', 'receipts.id', '=', 'receipt_items.receipt_id')
+                ->join('customers', 'customers.id', '=', 'receipts.customer_id')
+                ->where('receipt_items.item_id', $item->id)
+                ->where('receipts.is_first_receipt', true)
+                ->when($request->searchQuery, function($query) use($request) {
+                    $query->where('receipt_items.quantity', $request->searchQuery)
+                        ->orWhere('receipts.reference_number', 'LIKE', '%' . $request->searchQuery . '%')
+                        ->orWhere('customers.company', 'LIKE', '%' . $request->searchQuery . '%');
+                });
 
-        $totalGrossProfit = $totalCartItems->sum('gross_profit');
+            if(isValidDate($request->start) && isValidDate($request->end)) {
+                $receiptItems->whereDate('receipt_items.created_at', '>=', $request->start)
+                    ->whereDate('receipt_items.created_at', '<=', $request->end);
+            } else {
+                $receiptItems->whereDate('receipt_items.created_at', Carbon::today());
+            }
 
-        $items = CartItem::whereHas('item', function ($query) use ($item) {
-            $query->where('id', $item->id);
-        })->where(function ($query) use ($request) {
-            $query->where('quantity', $request->searchQuery)
-                        ->orWhereHas('cart', function ($query) use ($request) {
-                            $query->where('reference_number', 'LIKE', '%' . $request->searchQuery . '%');
-                        });
-        })->filterByDate($filter)->orderByDesc('quantity')->paginate(15);
+            $receiptItems = $receiptItems->orderByDesc('quantity')->paginate();
 
-        $items->appends(['filter' => $request->filter,
-                         'start' => $request->start,
-                         'end' => $request->end,
-                         'searchQuery' => $request->searchQuery]);
+            $receiptItems->appends([
+                'filter' => $request->filter, 'start' => $request->start,
+                'end' => $request->end, 'searchQuery' => $request->searchQuery
+            ]);
 
-        return view('reports.details.sales_by_item_details', compact('totalQuantityCount', 'totalCostOfSaleCount', 'totalGrossProfit', 'items', 'filter'));
+            return view('reports.details.sales_by_item_details', compact('totalReceiptItems', 'receiptItems'));
+        } catch(\Throwable $th) {
+            info($th);
+            throw $th;
+        }
     }
 
     /**
