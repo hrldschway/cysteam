@@ -145,7 +145,7 @@ trait AdjustmentRequestable {
             // Generate Receipt
             if($transaction && get_class($transaction) == Cart::class) {
                 $this->recalculateSales($transaction);
-                $this->generateReceipt($transaction, true, $adjustmentRequest);
+                $this->generateReceipt($transaction, false, $adjustmentRequest);
                 $adjustment->latest_amount = $adjustmentRequest->receipt->total_sales;
                 $adjustment->save();
             }

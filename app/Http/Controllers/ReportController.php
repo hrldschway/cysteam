@@ -20,9 +20,11 @@ use App\Models\Expense;
 use App\Models\Item;
 use App\Models\User;
 use App\Models\Label;
+use App\Models\ReceiptItem;
 use App\Models\Refund;
 use App\Models\Supplier;
 use App\Models\Trucking;
+use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
 use Maatwebsite\Excel\Facades\Excel;
@@ -114,31 +116,51 @@ class ReportController extends Controller
      */
     public function salesByItem(Request $request)
     {
-        $filter = $request->filter;
+        $receiptItems = ReceiptItem::select('receipt_items.*')
+            ->join('receipts', 'receipts.id', '=', 'receipt_items.receipt_id')
+            ->where('receipts.is_first_receipt', true);
 
-        $totalCartItems = CartItem::whereHas('item')->filterByDate($filter)->get();
+        if(isValidDate($request->start) && isValidDate($request->end)) {
+            $receiptItems->whereDate('receipt_items.created_at', '>=', $request->start)
+                ->whereDate('receipt_items.created_at', '<=', $request->end);
+        } else {
+            $receiptItems->whereDate('receipt_items.created_at', Carbon::today());
+        }
 
-        $totalItemCount = $totalCartItems->unique('item_id')->count();
+        $receiptItems = $receiptItems->get();
 
-        $totalQuantityCount = $totalCartItems->sum('quantity');
+        $totalItemCount = $receiptItems->unique('item_id')->count();
+        $totalQuantityCount = $receiptItems->sum('total_quantity');
+        $totalCostOfSaleCount = $receiptItems->sum('cost_of_sales');
+        $totalGrossProfit = $receiptItems->sum('gross_profit');
 
-        $totalCostOfSaleCount = $totalCartItems->sum('cost_of_sales');
-
-        $totalGrossProfit = $totalCartItems->sum('gross_profit');
-
-        $items = CartItem::select('item_id')->selectRaw('sum(quantity) as quantity, sum(cost_of_sales) as cost_of_sales, sum(gross_profit) as gross_profit, sum(discount) as itemDiscount')
-        ->where(function ($query) use ($request) {
-            $query->whereHas('item', function ($query) use ($request) {
-                $query->where('name', 'LIKE', '%' . $request->searchQuery . '%');
+        $items = ReceiptItem::select('receipt_items.item_id as item_id')
+            ->selectRaw("sum(receipt_items.quantity * receipt_items.size_quantity) as quantity, 
+                sum(receipt_items.cost_of_sales) as cost_of_sales, 
+                sum(receipt_items.gross_profit) as gross_profit, 
+                sum(receipt_items.discount) as itemDiscount")
+            ->join('items', 'items.id', '=', 'receipt_items.item_id')
+            ->join('receipts', 'receipts.id', '=', 'receipt_items.receipt_id')
+            ->where('receipts.is_first_receipt', true)
+            ->where(function($query) use($request) {
+                $query->where('items.name', 'LIKE', '%' . $request->searchQuery . '%');
             });
-        })->groupBy('item_id')->orderByDesc('quantity')->filterByDate($filter)->paginate();
 
-        $items->appends(['filter' => $request->filter,
-                         'start' => $request->start,
-                         'end' => $request->end,
-                         'searchQuery' => $request->searchQuery]);
+        if(isValidDate($request->start) && isValidDate($request->end)) {
+            $items->whereDate('receipt_items.created_at', '>=', $request->start)
+                ->whereDate('receipt_items.created_at', '<=', $request->end);
+        } else {
+            $items->whereDate('receipt_items.created_at', Carbon::today());
+        }
 
-        return view('reports.sales_by_item', compact('totalItemCount', 'totalQuantityCount', 'totalCostOfSaleCount', 'totalGrossProfit', 'items', 'filter'));
+        $items = $items->groupBy('item_id')->orderByDesc('quantity')->paginate();
+
+        $items->appends([
+            'filter' => $request->filter, 'start' => $request->start,
+            'end' => $request->end, 'searchQuery' => $request->searchQuery
+        ]);
+
+        return view('reports.sales_by_item', compact('totalItemCount', 'totalQuantityCount', 'totalCostOfSaleCount', 'totalGrossProfit', 'items'));
     }
 
     public function salesByItemDetails(Request $request, Item $item)
