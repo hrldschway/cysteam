@@ -208,9 +208,9 @@
                         </table>
                     @endif
 
-                    @if(method_exists($receiptItem, 'links'))
+                    @if(method_exists($receiptItems, 'links'))
                         <div class="d-flex justify-content-center">
-                            {{ $receiptItem->links() }}
+                            {{ $receiptItems->links() }}
                         </div>
                     @endif
                 </div>
