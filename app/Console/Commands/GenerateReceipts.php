@@ -5,7 +5,6 @@ namespace App\Console\Commands;
 use App\Models\Cart;
 use App\Traits\Receiptable;
 use Illuminate\Console\Command;
-use Illuminate\Support\Facades\DB;
 
 class GenerateReceipts extends Command
 {
@@ -42,7 +41,6 @@ class GenerateReceipts extends Command
     public function handle()
     {
         $carts = Cart::whereDoesntHave('receipts')->get();
-
         $cartsCount = count($carts);
 
         if(!$cartsCount) {
@@ -51,30 +49,22 @@ class GenerateReceipts extends Command
         }
 
         if ($this->confirm('Receipts will be generated for ' . $cartsCount . ' carts' .  '.' . PHP_EOL . 'Do you wish to continue?')) {
-            
             if($cartsCount) {
                 $this->info('Generating receipts for carts.');
                 try {
-                    DB::beginTransaction();
                     $this->withProgressBar($carts, function($cart) {
                         $this->generateReceipt($cart, true);
                     });
-
-                    DB::commit();
-
                     $this->newLine();
-
                     $this->info('The receipts has been generated for ' . $cartsCount . ' cart/s.');
                 } catch(\Throwable $th) {
-                    DB::rollBack();
                     $this->error('Something went wrong, undoing changes.');
+                    throw $th;
                 }
             } else {
                 $this->info('No cart needed to generate receipts.');
             }
-
             $this->newLine();
-
             $this->info('Finished generating receipts.');
         }
     }
