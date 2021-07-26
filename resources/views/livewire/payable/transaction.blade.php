@@ -113,7 +113,6 @@
                                 <tr>
                                     <th>Transaction</th>
                                     <th>Particulars</th>
-                                    <th>COA</th>
                                     <th>Amount</th>
                                     <th>Balance</th>
                                     <th>Due Date At</th>
@@ -181,13 +180,6 @@
                                             @default
                                                 {{ $payableTransaction->source->particulars }}
                                         @endswitch
-                                    </td>
-                                    <td>
-                                        @if ($payableTransaction->source->chartOfAccount)
-                                            <a href="{{ route('chartOfAccounts.show', $payableTransaction->source->chartOfAccount->id) }}">
-                                                {{ $payableTransaction->source->chartOfAccount->name }}
-                                            </a>
-                                        @endif
                                     </td>
                                     <td>
 										@if ($payableTransaction->source_type != 'App\Models\Disbursement')
