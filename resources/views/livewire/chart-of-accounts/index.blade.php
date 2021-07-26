@@ -32,8 +32,13 @@
                             class="table table-separate table-head-custom table-checkable dataTable no-footer dtr-inline">
                             <thead>
                                 <tr>
-                                    <th>Name</th>
                                     <th>Code</th>
+                                    <th>Account Type</th>
+                                    <th>FS Classification</th>
+                                    <th>Notes Classification</th>
+                                    <th>Account Number</th>
+                                    <th>Module</th>
+                                    <th>Description</th>
                                     <th></th>
                                 </tr>
                             </thead>
@@ -56,9 +61,49 @@
 
                                             <div class="ml-3">
                                                 <span class="text-dark-75 line-height-sm d-block pb-2">
-                                                    {{ $chartOfAccount->name }}
+                                                    {{ $chartOfAccount->code }}
                                                 </span>
                                             </div>
+                                        </div>
+                                    </td>
+
+                                    <td>
+                                        <div class="ml-3">
+                                            <span class="text-dark-75 line-height-sm d-block pb-2">
+                                                {{ $chartOfAccount->account_type }}
+                                            </span>
+                                        </div>
+                                    </td>
+                                    
+                                    <td>
+                                        <div class="ml-3">
+                                            <span class="text-dark-75 line-height-sm d-block pb-2">
+                                                {{ $chartOfAccount->financial_statement_classification }}
+                                            </span>
+                                        </div>
+                                    </td>
+
+                                    <td>
+                                        <div class="ml-3">
+                                            <span class="text-dark-75 line-height-sm d-block pb-2">
+                                                {{ $chartOfAccount->notes_classification }}
+                                            </span>
+                                        </div>
+                                    </td>
+
+                                    <td>
+                                        <div class="ml-3">
+                                            <span class="text-dark-75 line-height-sm d-block pb-2">
+                                                {{ $chartOfAccount->account_number }}
+                                            </span>
+                                        </div>
+                                    </td>
+
+                                    <td>
+                                        <div class="ml-3">
+                                            <span class="text-dark-75 line-height-sm d-block pb-2">
+                                                {{ $chartOfAccount->module }}
+                                            </span>
                                         </div>
                                     </td>
 
@@ -66,7 +111,7 @@
                                         <div class="d-flex align-items-center">
                                             <div class="ml-3">
                                                 <span class="text-dark-75 line-height-sm d-block pb-2">
-                                                    {{ $chartOfAccount->code }}
+                                                    {{ $chartOfAccount->name }}
                                                 </span>
                                             </div>
                                         </div>
