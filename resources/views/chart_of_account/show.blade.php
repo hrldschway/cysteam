@@ -36,7 +36,16 @@
                         <tbody>
                             <tr>
                                 <td style="width: 25%;">
-                                    <span class="text-muted"> Name</span>
+                                    <span class="text-muted"> Code</span>
+                                </td>
+                                <td>
+                                    {{ $chartOfAccount->code }}
+                                </td>
+                            </tr>
+
+                            <tr>
+                                <td style="width: 25%;">
+                                    <span class="text-muted"> Description</span>
                                 </td>
                                 <td>
                                     {{ $chartOfAccount->name }} 
@@ -45,10 +54,46 @@
 
                             <tr>
                                 <td style="width: 25%;">
-                                    <span class="text-muted"> Code</span>
+                                    <span class="text-muted"> Account Type</span>
                                 </td>
                                 <td>
-                                    {{ $chartOfAccount->code }}
+                                    {{ $chartOfAccount->account_type }} 
+                                </td>
+                            </tr>
+
+                            <tr>
+                                <td style="width: 25%;">
+                                    <span class="text-muted"> Financial Statement Classification</span>
+                                </td>
+                                <td>
+                                    {{ $chartOfAccount->financial_statement_classification }} 
+                                </td>
+                            </tr>
+
+                            <tr>
+                                <td style="width: 25%;">
+                                    <span class="text-muted"> Notes Classification</span>
+                                </td>
+                                <td>
+                                    {{ $chartOfAccount->notes_classification }} 
+                                </td>
+                            </tr>
+
+                            <tr>
+                                <td style="width: 25%;">
+                                    <span class="text-muted"> Account Number</span>
+                                </td>
+                                <td>
+                                    {{ $chartOfAccount->account_number }} 
+                                </td>
+                            </tr>
+
+                            <tr>
+                                <td style="width: 25%;">
+                                    <span class="text-muted"> Module</span>
+                                </td>
+                                <td>
+                                    {{ $chartOfAccount->module }} 
                                 </td>
                             </tr>
                         </tbody>
@@ -101,8 +146,13 @@
                         <table class="table table-responsive-md table-separate table-head-custom table-checkable dataTable no-footer dtr-inline">
                             <thead>
                                 <tr>
-                                    <th>Name</th>
                                     <th>Code</th>
+                                    <th>Description</th>
+                                    <th>Account Type</th>
+                                    <th>FS Classification</th>
+                                    <th>Notes Classification</th>
+                                    <th>Account Number</th>
+                                    <th>Module</th>
                                     <th></th>
                                 </tr>
                             </thead>
@@ -112,22 +162,67 @@
                                         <td>
                                             <div class="d-flex align-items-center">
                                                 <div class="symbol symbol-50 symbol-light-success">
-                                                    <div class="symbol-label font-size-h5">{{ strToUpper(substr($accountTitle->name, 0, 3)) }}</div>
-                                                </div>
+                                                    <div class="symbol-label font-size-h5">
+                                                        {{ strToUpper(substr($accountTitle->name, 0, 3)) }}
+                                                    </div>
+                                                 </div>
+    
                                                 <div class="ml-3">
                                                     <span class="text-dark-75 line-height-sm d-block pb-2">
-                                                        {{ $accountTitle->name }}
+                                                        {{ $accountTitle->code }}
                                                     </span>
                                                 </div>
                                             </div>
                                         </td>
+
                                         <td>
                                             <div class="ml-3">
                                                 <span class="text-dark-75 line-height-sm d-block pb-2">
-                                                    {{ $accountTitle->code }}
+                                                    {{ $accountTitle->name }}
                                                 </span>
                                             </div>
                                         </td>
+                                        
+                                        <td>
+                                            <div class="ml-3">
+                                                <span class="text-dark-75 line-height-sm d-block pb-2">
+                                                    {{ $accountTitle->account_type }}
+                                                </span>
+                                            </div>
+                                        </td>
+
+                                        <td>
+                                            <div class="ml-3">
+                                                <span class="text-dark-75 line-height-sm d-block pb-2">
+                                                    {{ $accountTitle->financial_statement_classification }}
+                                                </span>
+                                            </div>
+                                        </td>
+
+                                        <td>
+                                            <div class="ml-3">
+                                                <span class="text-dark-75 line-height-sm d-block pb-2">
+                                                    {{ $accountTitle->notes_classification }}
+                                                </span>
+                                            </div>
+                                        </td>
+
+                                        <td>
+                                            <div class="ml-3">
+                                                <span class="text-dark-75 line-height-sm d-block pb-2">
+                                                    {{ $accountTitle->account_number }}
+                                                </span>
+                                            </div>
+                                        </td>
+
+                                        <td>
+                                            <div class="ml-3">
+                                                <span class="text-dark-75 line-height-sm d-block pb-2">
+                                                    {{ $accountTitle->module }}
+                                                </span>
+                                            </div>
+                                        </td>
+
                                         <td class="text-right">
                                             <a href="{{ route('chartOfAccounts.show', [$accountTitle->id]) }}" class="btn btn-sm btn-clean btn-icon" title="View details"> 
                                                 <i class="la la-eye"></i> 

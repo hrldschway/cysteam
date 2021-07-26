@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Enums\ChartOfAccountModule;
 use App\Http\Requests\ChartOfAccountRequest;
 use App\Models\ChartOfAccount;
 use Illuminate\Http\Request;
@@ -71,7 +72,9 @@ class ChartOfAccountController extends Controller
      */
     public function create()
     {
-        return view('chart_of_account.create');
+        $modules = ChartOfAccountModule::getValues();
+
+        return view('chart_of_account.create', compact('modules'));
     }
 
     /**
@@ -93,7 +96,7 @@ class ChartOfAccountController extends Controller
 
         $chartOfAccount->save();
 
-        return redirect()->route('chartOfAccounts.index')->withStatus('Chart Of Account was added!');
+        return redirect()->route('chartOfAccounts.show', $chartOfAccount->id)->withStatus('Chart Of Account was added!');
     }
 
     /**
@@ -122,7 +125,9 @@ class ChartOfAccountController extends Controller
      */
     public function edit(ChartOfAccount $chartOfAccount)
     {
-        return view('chart_of_account.edit', compact('chartOfAccount'));
+        $modules = ChartOfAccountModule::getValues();
+
+        return view('chart_of_account.edit', compact('chartOfAccount', 'modules'));
     }
 
     /**
@@ -154,7 +159,9 @@ class ChartOfAccountController extends Controller
 
     public function accountTitleCreate(ChartOfAccount $chartOfAccount)
     {
-        return view('chart_of_account.account_title.create', compact('chartOfAccount'));
+        $modules = ChartOfAccountModule::getValues();
+
+        return view('chart_of_account.account_title.create', compact('chartOfAccount', 'modules'));
     }
 
     public function accountTitleStore(ChartOfAccountRequest $request, ChartOfAccount $chartOfAccount)
@@ -177,7 +184,9 @@ class ChartOfAccountController extends Controller
 
     public function accountTitleEdit(ChartOfAccount $chartOfAccount, ChartOfAccount $accountTitle)
     {
-        return view('chart_of_account.account_title.edit', compact('chartOfAccount', 'accountTitle'));
+        $modules = ChartOfAccountModule::getValues();
+
+        return view('chart_of_account.account_title.edit', compact('chartOfAccount', 'accountTitle', 'modules'));
     }
 
     public function accountTitleUpdate(ChartOfAccountRequest $request, ChartOfAccount $chartOfAccount, ChartOfAccount $accountTitle)
