@@ -2,6 +2,7 @@
 
 use App\Enums\CompanyDetailType;
 use App\Models\CompanyDetail;
+use Carbon\Carbon;
 use Illuminate\Support\Str;
 
 if(!function_exists('getTax')) {
@@ -64,3 +65,16 @@ if(!function_exists('isValidDate')) {
         return $d && $d->format($format) === $date;
     }
 };
+
+if(!function_exists('filterByDate')) {
+    function filterByDate($query, $columnName = 'created_at') {
+        if(isValidDate(request()->start) && isValidDate(request()->end)) {
+            $query->whereDate($columnName, '>=', request()->start)
+                ->whereDate($columnName, '<=', request()->end);
+        } else {
+            $query->whereDate($columnName, Carbon::today());
+        }
+
+        return $query;
+    }
+}
