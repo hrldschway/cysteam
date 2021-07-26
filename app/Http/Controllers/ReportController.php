@@ -619,6 +619,11 @@ class ReportController extends Controller
         return view('reports.details.trucking_sales_details', compact('carts', 'trucking'));
     }
 
+    public function customerReport()
+    {
+        return view('reports.customer_report');
+    }
+
     /**
     * Export to excel file the list of customers from the database.
     *
