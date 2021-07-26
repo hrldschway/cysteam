@@ -45,6 +45,15 @@
 
                             <tr>
                                 <td style="width: 25%;">
+                                    <span class="text-muted"> Description</span>
+                                </td>
+                                <td>
+                                    {{ $chartOfAccount->name }} 
+                                </td>
+                            </tr>
+
+                            <tr>
+                                <td style="width: 25%;">
                                     <span class="text-muted"> Account Type</span>
                                 </td>
                                 <td>
@@ -85,15 +94,6 @@
                                 </td>
                                 <td>
                                     {{ $chartOfAccount->module }} 
-                                </td>
-                            </tr>
-
-                            <tr>
-                                <td style="width: 25%;">
-                                    <span class="text-muted"> Description</span>
-                                </td>
-                                <td>
-                                    {{ $chartOfAccount->name }} 
                                 </td>
                             </tr>
                         </tbody>
@@ -147,12 +147,12 @@
                             <thead>
                                 <tr>
                                     <th>Code</th>
+                                    <th>Description</th>
                                     <th>Account Type</th>
                                     <th>FS Classification</th>
                                     <th>Notes Classification</th>
                                     <th>Account Number</th>
                                     <th>Module</th>
-                                    <th>Description</th>
                                     <th></th>
                                 </tr>
                             </thead>
@@ -172,6 +172,14 @@
                                                         {{ $accountTitle->code }}
                                                     </span>
                                                 </div>
+                                            </div>
+                                        </td>
+
+                                        <td>
+                                            <div class="ml-3">
+                                                <span class="text-dark-75 line-height-sm d-block pb-2">
+                                                    {{ $accountTitle->name }}
+                                                </span>
                                             </div>
                                         </td>
                                         
@@ -211,14 +219,6 @@
                                             <div class="ml-3">
                                                 <span class="text-dark-75 line-height-sm d-block pb-2">
                                                     {{ $accountTitle->module }}
-                                                </span>
-                                            </div>
-                                        </td>
-
-                                        <td>
-                                            <div class="ml-3">
-                                                <span class="text-dark-75 line-height-sm d-block pb-2">
-                                                    {{ $accountTitle->name }}
                                                 </span>
                                             </div>
                                         </td>

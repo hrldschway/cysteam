@@ -33,12 +33,12 @@
                             <thead>
                                 <tr>
                                     <th>Code</th>
+                                    <th>Description</th>
                                     <th>Account Type</th>
                                     <th>FS Classification</th>
                                     <th>Notes Classification</th>
                                     <th>Account Number</th>
                                     <th>Module</th>
-                                    <th>Description</th>
                                     <th></th>
                                 </tr>
                             </thead>
@@ -62,6 +62,16 @@
                                             <div class="ml-3">
                                                 <span class="text-dark-75 line-height-sm d-block pb-2">
                                                     {{ $chartOfAccount->code }}
+                                                </span>
+                                            </div>
+                                        </div>
+                                    </td>
+
+                                    <td>
+                                        <div class="d-flex align-items-center">
+                                            <div class="ml-3">
+                                                <span class="text-dark-75 line-height-sm d-block pb-2">
+                                                    {{ $chartOfAccount->name }}
                                                 </span>
                                             </div>
                                         </div>
@@ -104,16 +114,6 @@
                                             <span class="text-dark-75 line-height-sm d-block pb-2">
                                                 {{ $chartOfAccount->module }}
                                             </span>
-                                        </div>
-                                    </td>
-
-                                    <td>
-                                        <div class="d-flex align-items-center">
-                                            <div class="ml-3">
-                                                <span class="text-dark-75 line-height-sm d-block pb-2">
-                                                    {{ $chartOfAccount->name }}
-                                                </span>
-                                            </div>
                                         </div>
                                     </td>
 
