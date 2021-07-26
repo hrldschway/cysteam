@@ -166,52 +166,47 @@ class ReportController extends Controller
 
     public function salesByItemDetails(Request $request, Item $item)
     {
-        try {
-            $totalReceiptItems = ReceiptItem::selectRaw("sum(receipt_items.quantity * receipt_items.size_quantity) as quantity,
+        $totalReceiptItems = ReceiptItem::selectRaw("sum(receipt_items.quantity * receipt_items.size_quantity) as quantity,
                 sum(receipt_items.cost_of_sales) as cost_of_sales, 
                 sum(receipt_items.gross_profit) as gross_profit")
             ->join('receipts', 'receipts.id', '=', 'receipt_items.receipt_id')
             ->where('receipt_items.item_id', $item->id);
 
-            if(isValidDate($request->start) && isValidDate($request->end)) {
-                $totalReceiptItems->whereDate('receipt_items.created_at', '>=', $request->start)
-                    ->whereDate('receipt_items.created_at', '<=', $request->end);
-            } else {
-                $totalReceiptItems->whereDate('receipt_items.created_at', Carbon::today());
-            }
-
-            $totalReceiptItems = $totalReceiptItems->first();
-
-            $receiptItems = ReceiptItem::with('item', 'receipt', 'receipt.customer')->select('receipt_items.*')
-                ->join('receipts', 'receipts.id', '=', 'receipt_items.receipt_id')
-                ->join('customers', 'customers.id', '=', 'receipts.customer_id')
-                ->where('receipt_items.item_id', $item->id)
-                ->where('receipts.is_first_receipt', true)
-                ->when($request->searchQuery, function($query) use($request) {
-                    $query->where('receipt_items.quantity', $request->searchQuery)
-                        ->orWhere('receipts.reference_number', 'LIKE', '%' . $request->searchQuery . '%')
-                        ->orWhere('customers.company', 'LIKE', '%' . $request->searchQuery . '%');
-                });
-
-            if(isValidDate($request->start) && isValidDate($request->end)) {
-                $receiptItems->whereDate('receipt_items.created_at', '>=', $request->start)
-                    ->whereDate('receipt_items.created_at', '<=', $request->end);
-            } else {
-                $receiptItems->whereDate('receipt_items.created_at', Carbon::today());
-            }
-
-            $receiptItems = $receiptItems->orderByDesc('quantity')->paginate();
-
-            $receiptItems->appends([
-                'filter' => $request->filter, 'start' => $request->start,
-                'end' => $request->end, 'searchQuery' => $request->searchQuery
-            ]);
-
-            return view('reports.details.sales_by_item_details', compact('totalReceiptItems', 'receiptItems'));
-        } catch(\Throwable $th) {
-            info($th);
-            throw $th;
+        if(isValidDate($request->start) && isValidDate($request->end)) {
+            $totalReceiptItems->whereDate('receipt_items.created_at', '>=', $request->start)
+                ->whereDate('receipt_items.created_at', '<=', $request->end);
+        } else {
+            $totalReceiptItems->whereDate('receipt_items.created_at', Carbon::today());
         }
+
+        $totalReceiptItems = $totalReceiptItems->first();
+
+        $receiptItems = ReceiptItem::with('item', 'receipt', 'receipt.customer')->select('receipt_items.*')
+            ->join('receipts', 'receipts.id', '=', 'receipt_items.receipt_id')
+            ->join('customers', 'customers.id', '=', 'receipts.customer_id')
+            ->where('receipt_items.item_id', $item->id)
+            ->where('receipts.is_first_receipt', true)
+            ->when($request->searchQuery, function($query) use($request) {
+                $query->where('receipt_items.quantity', $request->searchQuery)
+                    ->orWhere('receipts.reference_number', 'LIKE', '%' . $request->searchQuery . '%')
+                    ->orWhere('customers.company', 'LIKE', '%' . $request->searchQuery . '%');
+            });
+
+        if(isValidDate($request->start) && isValidDate($request->end)) {
+            $receiptItems->whereDate('receipt_items.created_at', '>=', $request->start)
+                ->whereDate('receipt_items.created_at', '<=', $request->end);
+        } else {
+            $receiptItems->whereDate('receipt_items.created_at', Carbon::today());
+        }
+
+        $receiptItems = $receiptItems->orderByDesc('quantity')->paginate();
+
+        $receiptItems->appends([
+            'filter' => $request->filter, 'start' => $request->start,
+            'end' => $request->end, 'searchQuery' => $request->searchQuery
+        ]);
+
+        return view('reports.details.sales_by_item_details', compact('totalReceiptItems', 'receiptItems'));
     }
 
     /**
