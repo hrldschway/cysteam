@@ -97,6 +97,7 @@ trait Receiptable
 
             $attributes = array_merge(['cart_id' => $cart->id], $cart->getAttributes());
             $receipt = new Receipt($attributes);
+            $recentlyCreated ? $receipt->is_first_receipt = true : null;
             $receipt->save();
             
             if($receiptableModel && $receiptableModel instanceof Model) {
