@@ -57,6 +57,7 @@ class FirebaseItemJob extends Command
                         "package_code" => $item->package_code,
                         "price" => $item->price,
                         "is_prescribed" => $item->is_prescribed,
+                        "quantity" => 0,
                         "created_at" => $item->created_at,
                         "updated_at" => $item->updated_at,
                         "category"=> $item->category ?? null
