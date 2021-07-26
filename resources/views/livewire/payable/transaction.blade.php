@@ -163,10 +163,16 @@
                                     </td>
                                     <td>
                                         @switch($payableTransaction->source_type)
-                                            @case(App\Models\BadOrder::class || App\Models\Refund::class)
+                                            @case(App\Models\BadOrder::class)
                                                 {{ $payableTransaction->source->remarks }}
                                                 @break
-                                            @case(App\Models\Expense::class || App\Models\Disbursement::class)
+											@case(App\Models\Refund::class)
+                                                {{ $payableTransaction->source->remarks }}
+                                                @break
+                                            @case(App\Models\Expense::class)
+                                                {{ $payableTransaction->source->particulars }}
+                                                @break
+											@case(App\Models\Disbursement::class)
                                                 {{ $payableTransaction->source->particulars }}
                                                 @break
                                             @case(App\Models\PurchaseOrder::class)
