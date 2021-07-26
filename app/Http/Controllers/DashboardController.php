@@ -118,6 +118,12 @@ class DashboardController extends Controller
         $purchaseOrders = PurchaseOrder::whereDate('created_at', Carbon::today())->count();
         $cartItems = CartItem::whereHas('cart')->filterByDate($request->filter)->get();
 
+        $totalItemSold = ReceiptItem::select('receipt_items.*')
+            ->join('receipts', 'receipts.id', '=', 'receipt_items.receipt_id')
+            ->where('receipts.is_first_receipt', true)
+            ->whereDate('receipt_items.created_at', Carbon::today())
+            ->sum('receipt_items.size_quantity');
+
         if(($request->start && $request->end) && (!isValidDate($request->start) || !isValidDate($request->end))) {
             request()->session()->flash('error', 'Invalid filter date range supplied. Select a valid date.');
         }
@@ -125,6 +131,6 @@ class DashboardController extends Controller
         return view('dashboard.dashboard', compact('topSellingItems', 'grossAmount', 'totalSales', 'costOfSales', 
             'grossProfit', 'expenses', 'vatableSales', 'discount', 'netSales', 'vatAmount', 'cash', 'credit', 
             'lots', 'cartItems', 'newCustomers', 'purchaseRequests', 'purchaseOrders', 'expiredProducts', 'availableProducts', 
-            'receivables', 'productsReturned', 'refunds', 'topSalespersons', 'payables'));
+            'receivables', 'productsReturned', 'refunds', 'topSalespersons', 'payables', 'totalItemSold'));
     }
 }
