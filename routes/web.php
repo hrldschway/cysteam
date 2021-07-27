@@ -82,6 +82,7 @@ use App\Http\Controllers\PayableController;
 use App\Http\Controllers\ReceiptController;
 use App\Http\Controllers\ExpenseDistributionController;
 use App\Http\Controllers\EmployeeController;
+use App\Http\Controllers\PayableTransactionController;
 use App\Models\BatchDelivery;
 use App\Models\Booking;
 use App\Models\ChartOfAccount;
@@ -1059,6 +1060,8 @@ Route::group(['middleware' => ['auth']], function () {
         Route::get('payables/transactions/{payable}', [PayableController::class, 'transactions'])->name('transactions');
         Route::get('payables/create', [PayableController::class, 'create'])->name('create');
         Route::get('payables/{payable}/transactions/{payableTransaction}/histories', [PayableController::class, 'histories'])->name('histories');
+        Route::get('payables/{payable}/transactions/{payableTransaction}/set-due-date', [PayableController::class, 'setDueDate'])->name('setDueDate');
+        // Route::get('payables/{payable}/transactions/{payableTransaction}/set-due-date', [PayableController::class, 'storeDueDate'])->name('storeDueDate');
         Route::get('payables/payableTransaction/export', [PayableController::class, 'exportPayableTransaction'])->name('exportPayableTransaction');
         Route::get('payables/export', [PayableController::class, 'exportPayable'])->name('exportPayable');
         Route::get('payables/partners', [PayableController::class, 'getPartners'])->name('partners');
