@@ -464,24 +464,28 @@ class ReportController extends Controller
             
         $totalUsers = filterByDate($totalUsers, 'carts.created_at')->first();
 
-        $users = User::select('users.*')
-            ->selectRaw("sum(receipts.total_sales) as total_sales,
-                sum(receipts.vatable_sales) as vatable_sales,
-                sum(receipts.vat_amount) as vat_amount,
-                sum(receipts.gross_profit) as gross_profit,
-                sum(receipts.cost_of_sales) as cost_of_sales
-            ")->join('receipts', 'users.id', '=', 'receipts.salesman_id')
-            ->where('users.name', 'LIKE', '%' . $request->searchQuery . '%');
+        $users = User::select('users.id', 'users.name')
+            ->selectRaw("sum(carts.total_sales) as carts_total_sales,
+                sum(carts.vatable_sales) as carts_vatable_sales,
+                sum(carts.vat_amount) as carts_vat_amount,
+                sum(carts.gross_profit) as carts_gross_profit,
+                sum(carts.cost_of_sales) as carts_cost_of_sales
+            ")->join('carts', 'users.id', '=', 'carts.salesman_id')
+            ->where('users.name', 'LIKE', '%' . $request->searchQuery . '%')->groupBy('users.id', 'users.name');
 
-        $users = filterByDate($users, 'receipts.created_at')
-            ->groupBy('users.id')->paginate();
+        $users = filterByDate($users, 'carts.created_at');
+
+        $topSalespersons = $users->groupBy('users.id')
+            ->orderByDesc('carts_gross_profit')->take(5)->get();
+        
+        $users = $users->groupBy('users.id')->paginate();
 
         $users->appends([
             'filter' => $request->filter, 'start' => $request->start,
             'end' => $request->end, 'searchQuery' => $request->searchQuery
         ]);
 
-        return view('reports.sales_by_salesperson', compact('users', 'totalUsers'));
+        return view('reports.sales_by_salesperson', compact('users', 'totalUsers', 'topSalespersons'));
     }
 
     public function salesBySalespersonDetails(Request $request, User $user)

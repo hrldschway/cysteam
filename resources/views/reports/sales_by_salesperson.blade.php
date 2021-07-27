@@ -11,94 +11,99 @@
 
 @section('content')
 
-<div class="row">
-    {{-- Salespeople --}}
+<div class="d-flex col-xl-12">
     <div class="col-xl-3">
-        <div class="card card-custom bgi-no-repeat gutter-b" style="background-position: right top; background-size: 30% auto; background-image: url({{ asset('metronic/media/svg/shapes/abstract-1.svg')  }})">
-            <div class="card-body">
-                <span class="card-title font-weight-bolder text-dark-75 font-size-h3 mb-0 mt-0 d-block">
-                    {{ number_format($totalUsers->users) }}</span>
-                <span class="font-weight-bold text-muted  font-size-sm">
-                    @if($totalUsers->users > 1) Salespersons @else Salesperson @endif
-                </span>
+        @include('reports.top_salesman')    
+    </div>
+    <div class="row col-xl-9">
+        {{-- Salespeople --}}
+        <div class="col-xl-3">
+            <div class="card card-custom bgi-no-repeat gutter-b" style="background-position: right top; background-size: 30% auto; background-image: url({{ asset('metronic/media/svg/shapes/abstract-1.svg')  }})">
+                <div class="card-body">
+                    <span class="card-title font-weight-bolder text-dark-75 font-size-h3 mb-0 mt-0 d-block">
+                        {{ number_format($totalUsers->users) }}</span>
+                    <span class="font-weight-bold text-muted  font-size-sm">
+                        @if($totalUsers->users > 1) Salespersons @else Salesperson @endif
+                    </span>
+                </div>
             </div>
         </div>
-    </div>
-    {{-- Salespeople --}}
+        {{-- Salespeople --}}
 
-    {{-- Total Sales --}}
-    <div class="col-xl-3">
-        <div class="card card-custom bgi-no-repeat gutter-b" style="background-position: right top; background-size: 30% auto; background-image: url({{ asset('metronic/media/svg/shapes/abstract-1.svg')  }})">
-            <div class="card-body">
-                <span class="card-title font-weight-bolder text-dark-75 font-size-h3 mb-0 mt-0 d-block">
-                    @money($totalUsers->carts_total_sales ?? 0, 'PHP')
-                </span>
-                <span class="font-weight-bold text-muted font-size-sm">
-                    Total Sales
-                </span>
+        {{-- Total Sales --}}
+        <div class="col-xl-3">
+            <div class="card card-custom bgi-no-repeat gutter-b" style="background-position: right top; background-size: 30% auto; background-image: url({{ asset('metronic/media/svg/shapes/abstract-1.svg')  }})">
+                <div class="card-body">
+                    <span class="card-title font-weight-bolder text-dark-75 font-size-h3 mb-0 mt-0 d-block">
+                        @money($totalUsers->carts_total_sales ?? 0, 'PHP')
+                    </span>
+                    <span class="font-weight-bold text-muted font-size-sm">
+                        Total Sales
+                    </span>
+                </div>
             </div>
         </div>
-    </div>
-    {{-- Total Sales --}}
+        {{-- Total Sales --}}
 
-    {{-- Cost of Sales --}}
-    <div class="col-xl-3">
-        <div class="card card-custom bgi-no-repeat gutter-b" style="background-position: right top; background-size: 30% auto; background-image: url({{ asset('metronic/media/svg/shapes/abstract-1.svg')  }})">
-            <div class="card-body">
-                <span class="card-title font-weight-bolder text-dark-75 font-size-h3 mb-0 mt-0 d-block">
-                    @money($totalUsers->carts_cost_of_sales ?? 0, 'PHP')
-                </span>
-                <span class="font-weight-bold text-muted  font-size-sm">
-                    Cost of Sales
-                </span>
+        {{-- Cost of Sales --}}
+        <div class="col-xl-3">
+            <div class="card card-custom bgi-no-repeat gutter-b" style="background-position: right top; background-size: 30% auto; background-image: url({{ asset('metronic/media/svg/shapes/abstract-1.svg')  }})">
+                <div class="card-body">
+                    <span class="card-title font-weight-bolder text-dark-75 font-size-h3 mb-0 mt-0 d-block">
+                        @money($totalUsers->carts_cost_of_sales ?? 0, 'PHP')
+                    </span>
+                    <span class="font-weight-bold text-muted  font-size-sm">
+                        Cost of Sales
+                    </span>
+                </div>
             </div>
         </div>
-    </div>
-    {{-- Cost of Sales --}} 
-    {{-- Gross Profit --}}
-    <div class="col-xl-3">
-        <div class="card card-custom bgi-no-repeat gutter-b" style="background-position: right top; background-size: 30% auto; background-image: url({{ asset('metronic/media/svg/shapes/abstract-1.svg')  }})">
-            <div class="card-body">
-                <span class="card-title font-weight-bolder text-dark-75 font-size-h3 mb-0 mt-0 d-block">
-                    @money($totalUsers->carts_gross_profit ?? 0, 'PHP')
-                </span>
-                <span class="font-weight-bold text-muted  font-size-sm">
-                    Gross Profit
-                </span>
+        {{-- Cost of Sales --}} 
+        {{-- Gross Profit --}}
+        <div class="col-xl-3">
+            <div class="card card-custom bgi-no-repeat gutter-b" style="background-position: right top; background-size: 30% auto; background-image: url({{ asset('metronic/media/svg/shapes/abstract-1.svg')  }})">
+                <div class="card-body">
+                    <span class="card-title font-weight-bolder text-dark-75 font-size-h3 mb-0 mt-0 d-block">
+                        @money($totalUsers->carts_gross_profit ?? 0, 'PHP')
+                    </span>
+                    <span class="font-weight-bold text-muted  font-size-sm">
+                        Gross Profit
+                    </span>
+                </div>
             </div>
         </div>
-    </div>
-    {{-- Gross Profit --}}
+        {{-- Gross Profit --}}
 
-    {{-- Vatable Sales --}}
-    <div class="col-xl-3">
-        <div class="card card-custom bgi-no-repeat gutter-b" style="background-position: right top; background-size: 30% auto; background-image: url({{ asset('metronic/media/svg/shapes/abstract-1.svg')  }})">
-            <div class="card-body">
-                <span class="card-title font-weight-bolder text-dark-75 font-size-h3 mb-0 mt-0 d-block">
-                    @money($totalUsers->carts_vatable_sales ?? 0, 'PHP')
-                </span>
-                <span class="font-weight-bold text-muted  font-size-sm">
-                    Vatable Sales
-                </span>
+        {{-- Vatable Sales --}}
+        <div class="col-xl-3">
+            <div class="card card-custom bgi-no-repeat gutter-b" style="background-position: right top; background-size: 30% auto; background-image: url({{ asset('metronic/media/svg/shapes/abstract-1.svg')  }})">
+                <div class="card-body">
+                    <span class="card-title font-weight-bolder text-dark-75 font-size-h3 mb-0 mt-0 d-block">
+                        @money($totalUsers->carts_vatable_sales ?? 0, 'PHP')
+                    </span>
+                    <span class="font-weight-bold text-muted  font-size-sm">
+                        Vatable Sales
+                    </span>
+                </div>
             </div>
         </div>
-    </div>
-    {{-- Vatable Sales --}}
+        {{-- Vatable Sales --}}
 
-    {{-- Vat Amount --}}
-    <div class="col-xl-3">
-        <div class="card card-custom bgi-no-repeat gutter-b" style="background-position: right top; background-size: 30% auto; background-image: url({{ asset('metronic/media/svg/shapes/abstract-1.svg')  }})">
-            <div class="card-body">
-                <span class="card-title font-weight-bolder text-dark-75 font-size-h3 mb-0 mt-0 d-block">
-                    @money($totalUsers->carts_vat_amount ?? 0, 'PHP')
-                </span>
-                <span class="font-weight-bold text-muted  font-size-sm">
-                    Vat Amount
-                </span>
+        {{-- Vat Amount --}}
+        <div class="col-xl-3">
+            <div class="card card-custom bgi-no-repeat gutter-b" style="background-position: right top; background-size: 30% auto; background-image: url({{ asset('metronic/media/svg/shapes/abstract-1.svg')  }})">
+                <div class="card-body">
+                    <span class="card-title font-weight-bolder text-dark-75 font-size-h3 mb-0 mt-0 d-block">
+                        @money($totalUsers->carts_vat_amount ?? 0, 'PHP')
+                    </span>
+                    <span class="font-weight-bold text-muted  font-size-sm">
+                        Vat Amount
+                    </span>
+                </div>
             </div>
         </div>
+        {{-- Vat Amount --}}
     </div>
-    {{-- Vat Amount --}}
 </div>
 
 <div class="d-flex justify-content-end">
@@ -163,11 +168,11 @@
                                     <td>
                                         <a href="{{ route('users.show', $user->id) }}">{{ $user->name }}</a>
                                     </td>
-                                    <td>@money($user->salesperson_total_sales ?? 0, 'PHP')</td>
-                                    <td>@money($user->salesperson_cost_of_sales ?? 0, 'PHP')</td>
-                                    <td>@money($user->salesperson_gross_profit ?? 0, 'PHP')</td>
-                                    <td>@money($user->salesperson_vatable_sales ?? 0, 'PHP')</td>
-                                    <td>@money($user->salesperson_vat_amount ?? 0, 'PHP')</td>
+                                    <td>@money($user->carts_total_sales ?? 0, 'PHP')</td>
+                                    <td>@money($user->carts_cost_of_sales ?? 0, 'PHP')</td>
+                                    <td>@money($user->carts_gross_profit ?? 0, 'PHP')</td>
+                                    <td>@money($user->carts_vatable_sales ?? 0, 'PHP')</td>
+                                    <td>@money($user->carts_vat_amount ?? 0, 'PHP')</td>
                                     <td>
                                         <a href="{{ route('reports.salesBySalespersonDetails',[
                                             $user->id, 'filter' => request()->filter, 
