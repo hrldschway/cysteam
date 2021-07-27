@@ -34,6 +34,12 @@ class PayableController extends Controller
         return view('payable.history', compact('payable', 'payableTransaction', 'disbursements'));
     }
 
+    public function setDueDate( Payable $payable, PayableTransaction $payableTransaction )
+    {
+        return view('payable.due_date', compact('payable', 'payableTransaction'));
+    }
+
+
     public function exportPayableTransaction(Request $request)
     {
         return new PayableTransactionExport($request);
