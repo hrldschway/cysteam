@@ -117,69 +117,65 @@ class ReportController extends Controller
      */
     public function salesByItem(Request $request)
     {
-        $totalReceiptItems = ReceiptItem::selectRaw("
-                sum(receipt_items.quantity * receipt_items.size_quantity) as quantity, 
-                sum(receipt_items.cost_of_sales) as cost_of_sales, 
-                sum(receipt_items.gross_profit) as gross_profit, 
-                count(distinct(receipt_items.item_id)) as items")
-            ->join('receipts', 'receipts.id', '=', 'receipt_items.receipt_id')
-            ->where('receipts.is_first_receipt', true);
+        $totalCartItems = CartItem::selectRaw("
+                sum(quantity) as quantity, 
+                sum(cost_of_sales) as cost_of_sales, 
+                sum(gross_profit) as gross_profit, 
+                count(distinct(item_id)) as items");
         
-        $totalReceiptItems = filterByDate($totalReceiptItems, 'receipt_items.created_at')->first();
+        $totalCartItems = filterByDate($totalCartItems)->first();
 
-        $receiptItems = ReceiptItem::select('receipt_items.item_id as item_id')
-            ->selectRaw("sum(receipt_items.quantity * receipt_items.size_quantity) as quantity, 
-                sum(receipt_items.cost_of_sales) as cost_of_sales, 
-                sum(receipt_items.gross_profit) as gross_profit, 
-                sum(receipt_items.discount) as itemDiscount")
-            ->join('items', 'items.id', '=', 'receipt_items.item_id')
-            ->join('receipts', 'receipts.id', '=', 'receipt_items.receipt_id')
-            ->where('receipts.is_first_receipt', true)
-            ->where(function($query) use($request) {
+        $cartItems = CartItem::with('item')
+            ->select('item_id as item_id')
+            ->selectRaw("sum(quantity) as quantity, 
+                sum(cost_of_sales) as cost_of_sales, 
+                sum(gross_profit) as gross_profit, 
+                sum(discount) as item_discount,
+                avg(price) as price
+            ")->whereHas('item', function($query) use($request) {
                 $query->where('items.name', 'LIKE', '%' . $request->searchQuery . '%');
             });
 
-        $receiptItems = filterByDate($receiptItems, 'receipt_items.created_at')
+        $cartItems = filterByDate($cartItems, 'created_at')
             ->groupBy('item_id')->orderByDesc('quantity')->paginate();
 
-        $receiptItems->appends([
+        $cartItems->appends([
             'filter' => $request->filter, 'start' => $request->start,
             'end' => $request->end, 'searchQuery' => $request->searchQuery
         ]);
 
-        return view('reports.sales_by_item', compact('totalReceiptItems', 'receiptItems'));
+        return view('reports.sales_by_item', compact('totalCartItems', 'cartItems'));
     }
 
     public function salesByItemDetails(Request $request, Item $item)
     {
-        $totalReceiptItems = ReceiptItem::selectRaw("sum(receipt_items.quantity * receipt_items.size_quantity) as quantity,
-                sum(receipt_items.cost_of_sales) as cost_of_sales, 
-                sum(receipt_items.gross_profit) as gross_profit")
-            ->join('receipts', 'receipts.id', '=', 'receipt_items.receipt_id')
-            ->where('receipt_items.item_id', $item->id);
+        $totalCartItems = CartItem::selectRaw("
+                sum(quantity) as quantity,
+                sum(cost_of_sales) as cost_of_sales, 
+                sum(gross_profit) as gross_profit")
+            ->where('item_id', $item->id);
 
-        $totalReceiptItems = filterByDate($totalReceiptItems, 'receipt_items.created_at')->first();
+        $totalCartItems = filterByDate($totalCartItems, 'created_at')->first();
 
-        $receiptItems = ReceiptItem::with('item', 'receipt', 'receipt.customer')->select('receipt_items.*')
-            ->join('receipts', 'receipts.id', '=', 'receipt_items.receipt_id')
-            ->join('customers', 'customers.id', '=', 'receipts.customer_id')
-            ->where('receipt_items.item_id', $item->id)
-            ->where('receipts.is_first_receipt', true)
+        $cartItems = CartItem::with('item', 'cart', 'cart.customer')->select('*')
+            ->join('carts', 'carts.id', '=', 'cart_items.cart_id')
+            ->join('customers', 'customers.id', '=', 'carts.customer_id')
+            ->where('item_id', $item->id)
             ->when($request->searchQuery, function($query) use($request) {
-                $query->where('receipt_items.quantity', $request->searchQuery)
-                    ->orWhere('receipts.reference_number', 'LIKE', '%' . $request->searchQuery . '%')
+                $query->where('quantity', $request->searchQuery)
+                    ->orWhere('carts.reference_number', 'LIKE', '%' . $request->searchQuery . '%')
                     ->orWhere('customers.company', 'LIKE', '%' . $request->searchQuery . '%');
             });
 
-        $receiptItems = filterByDate($receiptItems, 'receipt_items.created_at')
-            ->orderByDesc('quantity')->paginate();
+        $cartItems = filterByDate($cartItems, 'cart_items.created_at')
+            ->orderByDesc('cart_items.quantity')->paginate();
 
-        $receiptItems->appends([
+        $cartItems->appends([
             'filter' => $request->filter, 'start' => $request->start,
             'end' => $request->end, 'searchQuery' => $request->searchQuery
         ]);
 
-        return view('reports.details.sales_by_item_details', compact('totalReceiptItems', 'receiptItems'));
+        return view('reports.details.sales_by_item_details', compact('totalCartItems', 'cartItems'));
     }
 
     /**
