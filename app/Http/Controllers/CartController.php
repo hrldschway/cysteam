@@ -21,7 +21,6 @@ use App\Traits\GeneralInventorable;
 use App\Traits\Receiptable;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
-use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
 use AttributeAccessor;
@@ -537,10 +536,8 @@ class CartController extends Controller
     }
 
     public function generateCartReceipt(Cart $cart) {
-        $response = $this->generateReceipt($cart);
+        $response = json_decode($this->generateReceipt($cart)->content(), true);
 
-        if($response instanceof RedirectResponse) {
-            return $response;
-        }
+        return redirect()->route('cart.details', $cart->id)->with([$response['type'], $response['message']]);
     }
 }

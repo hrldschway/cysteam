@@ -2,7 +2,6 @@
 
 namespace App\Exports;
 
-use App\Models\Cart;
 use App\Models\Expense;
 use Illuminate\Contracts\Support\Responsable;
 use Maatwebsite\Excel\Concerns\Exportable;
@@ -38,10 +37,10 @@ class ExpensesExport implements FromQuery, Responsable, WithHeadings, WithMappin
     public function query()
     {
         return Expense::when($this->request->filter == 'today', function ($query) {
-                $query->whereDate('date_expense', Carbon::today());
+                $query->whereDate('created_at', Carbon::today());
             })->when($this->request->filter == 'range', function ($query) {
-                $query->whereDate('date_expense', '>=' , $this->request->start)
-                ->whereDate('date_expense', '<=' , $this->request->end);
+                $query->whereDate('created_at', '>=' , $this->request->start)
+                ->whereDate('created_at', '<=' , $this->request->end);
             })->orderByDesc('created_at');
     }
 
@@ -58,13 +57,10 @@ class ExpensesExport implements FromQuery, Responsable, WithHeadings, WithMappin
             'Type Of Expense',
             'Expense Category',
             'Particular',
-            'Payee',
+            'Supplier',
             'Reference',
             'Amount',
-            'Tax Amount',
-            'Withholding Tax',
-            'Tin Number',
-            'Date Expense'
+            'Date Created'
         ];
     }
 
@@ -78,16 +74,12 @@ class ExpensesExport implements FromQuery, Responsable, WithHeadings, WithMappin
         return [
             $expense->user->name,
             $expense->trucking ? $expense->trucking->name : '',
-            $expense->type_of_expense,
             $expense->expense_category,
             $expense->particulars,
-            $expense->payee,
+            $expense->supplier ? $expense->supplier->name : $expense->payee,
             $expense->reference,
             $expense->amount,
-            $expense->tax_amount,
-            $expense->withholding_tax,
-            $expense->tin_number,
-            $expense->date_expense
+            Carbon::parse($expense->created_at)->format('F j, Y')
         ];
     }
 }

@@ -119,7 +119,7 @@
                     </a>
                     @else
                     <a href="{{ route('bookings.checkout', $booking->id) }}"
-                        class="btn btn-primary font-weight-bolder m-2">
+                        class="btn btn-primary m-2">
                         <i class="icon-xl la la-shopping-cart"></i> Checkout
                     </a>
                     @endif

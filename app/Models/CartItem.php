@@ -7,7 +7,7 @@ use BenSampo\Enum\Traits\CastsEnums;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Carbon;
-use AttributeAccessor;
+use App\Helpers\AttributeAccessorHelper as AttributeAccessor;
 
 class CartItem extends Model
 {
@@ -53,7 +53,7 @@ class CartItem extends Model
         if($this->is_item_discount_percentage) {
             $discountRate = $this->item_discount;
         } else {
-            $discountRate = ($this->item_discount / $this->price_with_tax) * 100;
+            $discountRate = (AttributeAccessor::divnum($this->item_discount, $this->price_with_tax)) * 100;
         }
         
         return $discountRate;
@@ -77,7 +77,7 @@ class CartItem extends Model
 
     public function getUnitGrossProfitAttribute()
     {
-        return ($this->gross_profit / $this->quantity);
+        return AttributeAccessor::divnum($this->gross_profit, $this->quantity);
     }
 
     public function getTotalSizeQuantityAttribute()
@@ -93,6 +93,17 @@ class CartItem extends Model
     public function getQuantityAttribute($value)
     {
         return AttributeAccessor::format_quantity($value);
+    }
+
+    public function getDiscountDisplayAttribute()
+    {
+        $discount = AttributeAccessor::format_quantity($this->item_discount);
+
+        if($this->is_item_discount_percentage) {
+            $discount = AttributeAccessor::format_quantity($this->item_discount) . '%';
+        }
+
+        return $discount;
     }
 
     public function item()
@@ -131,26 +142,11 @@ class CartItem extends Model
         return $this->morphMany(Comment::class, 'commentable');
     }
 
-    // To do: remove other filter
     public function scopeFilterByDate($query, $filter = null)
     {
         switch($filter) {
             case "today":
                 $query->whereDate('created_at', Carbon::now());
-                break;
-            case "yesterday":
-                $query->whereDate('created_at', Carbon::yesterday());
-                break;
-            case "last7days":
-                $query->whereDate('created_at', '>=', Carbon::now()->subDays(7));
-                break;
-            case "thismonth":
-                $query->whereMonth('created_at', Carbon::now()->month)
-                      ->whereYear('created_at', Carbon::now()->year);
-                break;
-            case "lastmonth":
-                $query->whereMonth('created_at', Carbon::now()->subMonth(1)->month)
-                      ->whereYear('created_at', Carbon::now()->subMonth(1)->year);
                 break;
             case "range":
                 $query->whereDate('created_at', '>=' , request()->start)
@@ -192,5 +188,10 @@ class CartItem extends Model
     public function receiptItems()
     {
         return $this->hasMany(ReceiptItem::class);
+    }
+
+    public function adjustmentRequestItems()
+    {
+        return $this->morphMany(AdjustmentRequestItem::class, 'item');
     }
 }

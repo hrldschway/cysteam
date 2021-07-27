@@ -110,6 +110,50 @@
 
                                         <tr>
                                             <td style="width: 25%;">
+                                                <span class="text-muted"> Principal</span>
+                                            </td>
+                                            <td>
+                                                @if ($supplier->is_principal == 1)
+                                                    Yes
+                                                @else
+                                                    No
+                                                @endif
+                                            </td>
+                                        </tr>
+
+                                        <tr>
+                                            <td style="width: 25%;">
+                                                <span class="text-muted"> Withholding Tax</span>
+                                            </td>
+                                            <td>
+                                                {{ $supplier->withholding_tax }}
+                                            </td>
+                                        </tr>
+
+                                        <tr>
+                                            <td style="width: 25%;">
+                                                <span class="text-muted"> Vat Type</span>
+                                            </td>
+                                            <td>
+                                                {{ $supplier->vat_type }}
+                                            </td>
+                                        </tr>
+
+                                        <tr>
+                                            <td style="width: 25%;">
+                                                <span class="text-muted"> Vatable</span>
+                                            </td>
+                                            <td>
+                                                @if ($supplier->is_vatable == 1)
+                                                    Yes
+                                                @else
+                                                    No
+                                                @endif
+                                            </td>
+                                        </tr>
+
+                                        <tr>
+                                            <td style="width: 25%;">
                                                 <span class="text-muted"> Documents: </span>
                                             </td>
                                             <td>
@@ -136,7 +180,7 @@
                     </div>
                     <div class="card-toolbar">
                         <!--begin::Button-->
-                        <a href="{{ route('supplierDiscounts.index', $supplier->id) }}" class="btn btn-sm btn-primary font-weight-bolder">
+                        <a href="{{ route('supplierDiscounts.index', $supplier->id) }}" class="btn btn-sm btn-primary">
                             Manage Discount
                         </a> 
                     </div>

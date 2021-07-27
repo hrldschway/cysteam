@@ -1,5 +1,10 @@
 <?php
 
+use App\Enums\CompanyDetailType;
+use App\Models\CompanyDetail;
+use Carbon\Carbon;
+use Illuminate\Support\Str;
+
 if(!function_exists('getTax')) {
     function getTax() {
         return floatval(env('TAX')) ? floatval(env('TAX')) : 0;
@@ -13,7 +18,10 @@ if(!function_exists('getBaseValueWithTax')) {
 }
 
 if(!function_exists('applyTax')) {
-    function applyTax($value = 0) {
+    function applyTax($value = 0, $isRounded = false) {
+        if($isRounded) {
+            return round($value * getBaseValueWithTax(), 2);
+        }
         return $value * getBaseValueWithTax();
     }
 }
@@ -41,5 +49,35 @@ if(!function_exists('convertNumberStringsToDecimal')) {
         }
 
         return $numberStrings;
+    }
+}
+
+if(!function_exists('companyDetails')) {
+    function companyDetails($companyDetailKey) {
+        $companyDetailKey = Str::upper($companyDetailKey);
+        $companyDetail = CompanyDetail::where('type', CompanyDetailType::getValue($companyDetailKey))
+            ->first();
+
+        return object_get($companyDetail, 'content', null);
+    }
+}
+
+if(!function_exists('isValidDate')) {
+    function isValidDate($date, $format = 'Y-m-d') {
+        $d = DateTime::createFromFormat($format, $date);
+        return $d && $d->format($format) === $date;
+    }
+};
+
+if(!function_exists('filterByDate')) {
+    function filterByDate($query, $columnName = 'created_at') {
+        if(isValidDate(request()->start) && isValidDate(request()->end)) {
+            $query->whereDate($columnName, '>=', request()->start)
+                ->whereDate($columnName, '<=', request()->end);
+        } else {
+            $query->whereDate($columnName, Carbon::today());
+        }
+
+        return $query;
     }
 }

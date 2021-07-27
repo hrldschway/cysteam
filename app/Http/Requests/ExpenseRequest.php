@@ -27,35 +27,13 @@ class ExpenseRequest extends FormRequest
     public function rules()
     {
         return [
-            'user_id' => ['required', 'exists:users,id'],
-            'particulars' => ['required'],
+            'employee_id' => ['required', 'exists:employees,id'],
+            'supplier_id' => ['bail', 'required', 'exists:suppliers,id'],
             'reference' => ['required'],
+            'particulars' => ['required'],
             // 'payee' => ['required'],
-            'amount' => ['required', 'numeric'],
-            'date_expense' => ['required', 'date'],
-            'expense_category' => [
-                'nullable', 
-                new EnumValue(ExpenseCategory::class)
-            ],
+            // 'amount' => ['required', 'numeric'],
             'trucking_id' => ['bail', 'nullable', 'exists:truckings,id'],
-            'type_of_expense' => ['bail', 'required', new EnumValue(TypeOfExpense::class)],
-            'withholding_tax' => ['bail', 'nullable', 'numeric'],
-            'tin_number' => ['bail', 'nullable', 'min:9', 'max:12'],
-            'is_recurring' => ['bail', 'nullable', 'boolean'],
-            'recurring_date' => ['bail', 'nullable'],
-            'recurring_end_at' => ['bail', 'nullable', 'date'],
-            'vendor_id' => ['bail', 'required', 'exists:vendors,id'],
-            'chart_of_account_id' => ['bail', 'required', 'exists:chart_of_accounts,id']
         ];
-    }
-
-    protected function getValidatorInstance() 
-    {
-        $validator = parent::getValidatorInstance();
-        $validator->sometimes('recurring_date', 'required', function($input) {
-            return $input->is_recurring == 1;
-        });
-
-        return $validator;
     }
 }

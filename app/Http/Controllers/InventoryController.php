@@ -302,6 +302,29 @@ class InventoryController extends Controller
         return view('inventory.valuation_details', compact('item'));
     }
 
+    public function attachWarehouseForm(Inventory $inventory)
+    {
+        $warehouses = Warehouse::select('id', 'name')->orderBy('name')->get();
+
+        return view('inventory.attach.warehouse', compact('inventory', 'warehouses'));
+    }
+
+    public function attachWarehouseStore(Request $request, Inventory $inventory)
+    {
+        $inventory->warehouse_id = $request->warehouse_id;
+        $inventory->save();
+
+        return redirect()->route('inventories.show', $inventory->id)->withStatus('Warehouse was attached!');
+    }
+
+    public function detachWarehouse(Inventory $inventory)
+    {
+        $inventory->warehouse_id = null;
+        $inventory->save();
+        
+        return redirect()->route('inventories.show', $inventory->id)->withStatus('Warehouse was detached!');
+    }
+
     public function export() {
         return new InventoriesExport();
     }

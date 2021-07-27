@@ -33,7 +33,6 @@ class ExpenseFactory extends Factory
             'reference' => $this->faker->sentence(1, true),
             'payee' => $this->faker->unique()->name,
             'amount' => $this->faker->numberBetween(500, 100000),
-            'date_expense' => $this->faker->date
         ];
     }
 }

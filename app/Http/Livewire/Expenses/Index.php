@@ -3,8 +3,6 @@
 namespace App\Http\Livewire\Expenses;
 
 use App\Models\Expense;
-use App\Enums\ExpenseCategory;
-use App\Models\ChartOfAccount;
 use Livewire\Component;
 use Livewire\WithPagination;
 
@@ -18,27 +16,21 @@ class Index extends Component
         'page' => ['except' => 1],
         'search' => ['except' => ''],
         'sortBy' => ['except' => 'all'],
-        'expenseCategory'
     ];
 
     public $search;
 
     public $sortBy = 'all';
 
-    public $expenseCategory;
+    public $startDate;
 
-    public $expenseCategories;
+    public $endDate;
+
+    public $filter;
 
     public function updateSearch()
     {
         $this->resetPage();
-    }
-
-    public function confirmDelete($expenseId)
-    {
-        session()->flash('status', 'Expense was deleted!');
-
-        Expense::find($expenseId)->delete();
     }
 
     public function confirm($expenseId)
@@ -48,20 +40,20 @@ class Index extends Component
 
     public function mount()
     {
-        $this->expenseCategories = ChartOfAccount::all();
+        $this->filter = request()->filter;
+        $this->startDate = request()->start ? request()->start : date('Y-m-d');
+        $this->endDate = request()->end ? request()->end : date('Y-m-d');
     }
 
     public function render()
     {
         $expenses = Expense::searchExpenses($this->search)
-        ->when($this->expenseCategory && $this->expenseCategory != 'all', function($query) {
-            $query->whereHas('chartOfAccount', function ($query) {
-                    $query->where('name', $this->expenseCategory);
-            });
-        })->when($this->sortBy == 'desc' || $this->sortBy == 'asc', function($query) {
-            $query->orderBy('date_expense', $this->sortBy);
-        })->orderByDesc('id')->paginate();
-
+        ->whereDate('created_at', '>=', $this->startDate)
+        ->whereDate('created_at', '<=', $this->endDate)
+        ->when($this->sortBy == 'desc' || $this->sortBy == 'asc', function($query) {
+            $query->orderBy('created_at', $this->sortBy);
+        })
+        ->orderByDesc('id')->paginate();
 
         return view('livewire.expenses.index', compact('expenses'));
     }

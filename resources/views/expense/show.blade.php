@@ -6,13 +6,18 @@
     <li class="breadcrumb-item">
         <a href="{{ route('expenses.index') }}" class="text-primary">Expenses</a>
     </li>
+    @if ($expense->trucking)
+        <li class="breadcrumb-item">
+            <a href="{{ route('truckings.show', $expense->trucking) }}" class="text-primary">Trucking Details</a>
+        </li>
+    @endif
     <li class="breadcrumb-item">
         <a class="text-muted">Expense Details</a>
     </li>
 @endsection
 
 @section('content')<!--begin::Card-->
-<div class="card card-custom mb-10">
+<div class="card card-custom mb-10 row">
     <div class="card-header flex-wrap">
         <div class="card-title">
             <h3 class="card-label">
@@ -20,20 +25,13 @@
             </h3>
         </div>
         <div class="card-toolbar">
-            <!--begin::Button-->
-            {{-- <a href="{{ route('expenses.edit', $expense->id) }}" class="btn btn-primary font-weight-bolder m-2">
-                <i class="icon-xl la la-pencil" text-success mr-5></i> 
-            </a>  --}}
-
-            <form class="d-inline" action="{{ route('expenses.destroy', $expense->id)}}" method="post">
-                @csrf
-                @method('DELETE')
-                <button class="btn btn-danger font-weight-bolder m-2"
-                    type="submit">
-                    <i class="icon-xl la la-trash"></i>
-                </button>
-            </form>
-            <!--end::Button-->
+			@if (!$expense->is_submitted && $expense->amount > 0)
+				<a href="{{ route('expenses.submit', $expense->id) }}" class="btn btn-primary btn-submit-expense">
+					<i class="icon-xl la la-send" text-success mr-5></i> Submit
+				</a>
+			@elseif ($expense->is_submitted && $expense->amount > 0)
+				<button class="btn btn-light" disabled>Submitted</button>
+			@endif
         </div>
     </div>
     <div class="card-body">
@@ -45,7 +43,7 @@
                         <tbody>
                             <tr>
                                 <td style="width: 25%;">
-                                    <span class="text-muted">Employee</span>
+                                    <span class="text-muted">User</span>
                                 </td>
                                 <td>
                                     <a href="{{ route('users.show', $expense->user->id) }}">{{ $expense->user->name }}</a> 
@@ -54,130 +52,54 @@
 
                             <tr>
                                 <td style="width: 25%;">
-                                    <span class="text-muted">Type of Expense</span>
+                                    <span class="text-muted">Employee</span>
                                 </td>
                                 <td>
-                                    {{ $expense->type_of_expense }} 
+                                    <a href="{{ route('employees.show', $expense->employee->id) }}">{{ $expense->employee->first_name . ' ' . $expense->employee->last_name }}</a> 
                                 </td>
                             </tr>
 
                             <tr>
                                 <td style="width: 25%;">
-                                    <span class="text-muted">Expense Category</span>
+                                    <span class="text-muted">Supplier</span>
                                 </td>
                                 <td>
-                                    {{ $expense->expense_category }} 
-                                </td>
-                            </tr>
-
-                            <tr>
-                                <td style="width: 25%;">
-                                    <span class="text-muted">Operating Expense</span>
-                                </td>
-                                <td>
-                                    {{ $expense->operating_expense }} 
-                                </td>
-                            </tr>
-
-                            <tr>
-                                <td style="width: 25%;">
-                                    <span class="text-muted">Vendor</span>
-                                </td>
-                                <td>
-                                    @if ($expense->vendor)
-                                        <a href="{{ route('vendors.show', $expense->vendor->id) }}">
-                                            {{ $expense->vendor->name }}
+                                    @if ($expense->supplier)
+                                        <a href="{{ route('suppliers.show', $expense->supplier->id) }}">
+                                            {{ $expense->supplier->name }}
                                         </a>
+                                    @elseif ($expense->payee)
+                                        {{ $expense->payee }}
                                     @else
-                                        No vendor attached!
+                                        No supplier attached!
                                     @endif
                                 </td>
                             </tr>
 
-                            {{-- <tr>
+                            <tr>
                                 <td style="width: 25%;">
-                                    <span class="text-muted">Payee</span>
+                                    <span class="text-muted">Reference</span>
                                 </td>
                                 <td>
-                                    {{ $expense->payee }} 
+                                    {{ $expense->reference }} 
                                 </td>
-                            </tr> --}}
+                            </tr>
+
+                            <tr>
+                                <td style="width: 25%;">
+                                    <span class="text-muted">Particulars</span>
+                                </td>
+                                <td>
+                                    {{ $expense->particulars }} 
+                                </td>
+                            </tr>
 
                             <tr>
                                 <td style="width: 25%;">
                                     <span class="text-muted">Amount</span>
                                 </td>
                                 <td>
-                                    {{ $expense->amount }} 
-                                </td>
-                            </tr>
-
-                            <tr>
-                                <td style="width: 25%;">
-                                    <span class="text-muted">Tax Amount</span>
-                                </td>
-                                <td>
-                                    {{ $expense->tax_amount }} 
-                                </td>
-                            </tr>
-
-                            <tr>
-                                <td style="width: 25%;">
-                                    <span class="text-muted">Withholding Tax</span>
-                                </td>
-                                <td>
-                                    {{ $expense->withholding_tax }} 
-                                </td>
-                            </tr>
-
-                            <tr>
-                                <td style="width: 25%;">
-                                    <span class="text-muted">Tin Number</span>
-                                </td>
-                                <td>
-                                    {{ $expense->tin_number }} 
-                                </td>
-                            </tr>
-
-                            <tr>
-                                <td style="width: 25%;">
-                                    <span class="text-muted">Date Expense</span>
-                                </td>
-                                <td>
-                                    {{ Carbon\Carbon::parse($expense->date_expense)->format('F j, Y') }}
-                                </td>
-                            </tr>
-
-                            <tr>
-                                <td style="width: 25%;">
-                                    <span class="text-muted">Is Recurring</span>
-                                </td>
-                                <td>
-                                    @if ($expense->is_recurring == 1)
-                                        Yes
-                                    @else
-                                        No
-                                    @endif
-                                </td>
-                            </tr>
-
-                            <tr>
-                                <td style="width: 25%;">
-                                    <span class="text-muted">Recurring Date</span>
-                                </td>
-                                <td>
-                                    {{ $expense->recurring_date }} 
-                                </td>
-                            </tr>
-
-                            <tr>
-                                <td style="width: 25%;">
-                                    <span class="text-muted">Recurring End Date</span>
-                                </td>
-                                <td>
-                                    @if ($expense->recurring_end_at)
-                                        {{ Carbon\Carbon::parse($expense->recurring_end_at)->format('F j, Y') }}
-                                    @endif
+                                    @money($expense->amount ?? 0, 'PHP')
                                 </td>
                             </tr>
 
@@ -211,4 +133,31 @@
     </div>
 </div>
 <!--end::Card-->
+
+@livewire('expenses.expense-distribution', ['expenseId' => $expense->id])
+
 @endsection
+
+
+@push('scripts')
+    <script>
+        $(document).ready(function(e) {
+            $('.btn-submit-expense').on('click', function(e) {
+                e.preventDefault();
+                Swal.fire({
+                    title: "Are you sure?",
+                    text: "You won't be able to edit and delete this after it's submitted.",
+                    icon: "warning",
+                    showCancelButton: true,
+                    confirmButtonText: "Yes",
+                    cancelButtonText: "Cancel",
+                    reverseButtons: true
+                }).then(function(result) {
+                    if (result.value) {
+                        location.href = $('.btn-submit-expense').attr('href');
+                    }
+                });
+            });
+        });
+    </script>
+@endpush

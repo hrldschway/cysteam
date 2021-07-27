@@ -10,6 +10,7 @@
     "require": {
         "php": "^7.3",
         "akaunting/money": "^1.2",
+        "alexmg86/laravel-sub-query": "^1.9",
         "barryvdh/laravel-dompdf": "^0.9.0",
         "bensampo/laravel-enum": "^3.0",
         "consoletvs/charts": "7.*",
@@ -18,6 +19,7 @@
         "fruitcake/laravel-cors": "^2.0",
         "guzzlehttp/guzzle": "^7.2",
         "inertiajs/inertia-laravel": "^0.2.11",
+        "kreait/laravel-firebase": "^3.1",
         "kwn/number-to-words": "^1.12",
         "laravel/framework": "^8.0",
         "laravel/jetstream": "^1.1",

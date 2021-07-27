@@ -13,7 +13,6 @@ class ChartOfAccount extends Model
         'parent_id',
         'name',
         'code',
-        'is_payable'
     ];
 
     public function parent()
@@ -32,8 +31,8 @@ class ChartOfAccount extends Model
                     ->OrWhere('code', 'LIKE', '%' . $searchQuery . '%');
     }
 
-    public function expenses()
+    public function expenseDistribution()
     {
-        return $this->hasMany(Expense::class);
+        return $this->hasMany(ExpenseDistribution::class);
     }
 }

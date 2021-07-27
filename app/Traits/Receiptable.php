@@ -3,16 +3,63 @@
 namespace App\Traits;
 
 use App\Enums\UnitOfMeasurement;
+use App\Models\AdjustmentRequest;
 use App\Models\Cart;
 use App\Models\CartItem;
 use App\Models\Receipt;
 use App\Models\ReceiptItem;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\DB;
 
 trait Receiptable
 {
+    protected function generateReceiptFromCart(Cart $cart, $recentlyCreated)
+    {
+        $attributes = array_merge(['cart_id' => $cart->id], collect($cart->getAttributes())->except('id')->toArray());
+        $receipt = new Receipt($attributes);
+        $receipt->sales_discount = $attributes['sales_discount'] ?? 0;
+        $receipt->is_sales_discount_percentage = $attributes['is_sales_discount_percentage'] ?? 0;
+        $receipt->discount = $attributes['discount'] ?? 0;
+        $receipt->delivery_charge = $attributes['delivery_charge'] ?? 0;
+        $receipt->gross_amount = $attributes['gross_amount'] ?? 0;
+        $receipt->vatable_sales = $attributes['vatable_sales'] ?? 0;
+        $receipt->vat_amount = $attributes['vat_amount'] ?? 0;
+        $receipt->total_sales = $attributes['total_sales'] ?? 0;
+        $receipt->gross_profit = $attributes['gross_profit'] ?? 0;
+        $receipt->cost_of_sales = $attributes['cost_of_sales'] ?? 0;
+
+        if($recentlyCreated) {
+            $receipt->is_first_receipt = true;
+        }
+
+        $receipt->save();
+
+        return $receipt;
+    }
+
     protected function generateReceiptItem(CartItem $cartItem, Receipt $receipt, $size = 'piece')
     {
+        if ($cartItem->quantity == 0) {
+            $attributes = array_merge(
+                $cartItem->getAttributes(),
+                [
+                    'receipt_id' => $receipt->id,
+                    'size_quantity' => 0,
+                    'unit_of_measurement' => UnitOfMeasurement::PIECE,
+                    'gross_profit' => 0,
+                    'discount' => 0,
+                    'cost_of_sales' => 0,
+                    'quantity' => 0,
+                    'total_amount' => 0,
+                ]
+            );
+
+            $receiptItem = new ReceiptItem($attributes);
+            $receiptItem->save();
+
+            return;
+        }
+
         if($size == 'piece') {
             $grossProfit = $cartItem->quantity_by_piece * $cartItem->unit_gross_profit;
             $discount = $cartItem->quantity_by_piece * $cartItem->unit_discount;
@@ -31,9 +78,10 @@ trait Receiptable
                         'cost_of_sales' => $costOfSales,
                         'quantity' => $cartItem->quantity_by_piece,
                         'total_amount' => $totalAmount,
+                        'cost' => $cartItem->cost ?? 0,
                     ]
                 );
-
+                
                 $receiptItem = new ReceiptItem($attributes);
                 $receiptItem->save();
             }
@@ -58,25 +106,29 @@ trait Receiptable
                     'total_amount' => $totalAmount,
                 ]
             );
-    
+            
             $receiptItem = new ReceiptItem($attributes);
             $receiptItem->save();
         }
     }
 
-    public function generateReceipt(Cart $cart, $recentlyCreated = false)
+    public function generateReceipt(Cart $cart, $recentlyCreated = false, $receiptableModel = null)
     {
-        if(!$cart->is_updated && !$recentlyCreated) {
-            request()->session()->flash('status', 'Make changes first before generating receipt.');
-            return redirect()->back();
+        if(!$cart->is_updated && !$recentlyCreated && !app()->runningInConsole()
+            && $receiptableModel && get_class($receiptableModel) != AdjustmentRequest::class) {
+            return response()->json([
+                'type' => 'status',
+                'message' => 'Make changes first before generating receipt.',
+            ]);
         }
-
+        
         try {
             DB::beginTransaction();
-
-            $attributes = array_merge(['cart_id' => $cart->id], $cart->getAttributes());
-            $receipt = new Receipt($attributes);
-            $receipt->save();
+            $receipt = $this->generateReceiptFromCart($cart, $recentlyCreated);
+            
+            if($receiptableModel && $receiptableModel instanceof Model) {
+                $receiptableModel->receipt()->save($receipt);
+            }
 
             foreach($cart->cartItems as $cartItem) {
                 if($cartItem->quantity_by_piece) {
@@ -92,15 +144,20 @@ trait Receiptable
             $cart->save();
 
             DB::commit();
-            if(!$recentlyCreated) {
-                request()->session()->flash('status', 'The receipt was generated.');
-                return redirect()->back();
+            if(!$recentlyCreated && !app()->runningInConsole()) {
+                return response()->json([
+                    'type' => 'status', 
+                    'message' => 'The receipt was generated.'
+                ]);
             }
         } catch(\Throwable $th) {
-            if(!$recentlyCreated) {
-                request()->session()->flash('status', 'Something went wrong when generating receipt.');
-                return redirect()->back();
+            if(!$recentlyCreated && !app()->runningInConsole()) {
+                return response()->json([
+                    'type' => 'status', 
+                    'message' => 'Something went wrong when generating receipt.'
+                ]);
             }
+            throw $th;
         }
     }
 }

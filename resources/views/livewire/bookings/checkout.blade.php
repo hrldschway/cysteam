@@ -26,7 +26,7 @@
                                 <th class="text-center">UOM</th>
                                 <th class="text-center">Price</th>
                                 <th class="text-center">Total Price</th>
-                                <th class="text-center">Disc Rate</th>
+                                <th class="text-center">Discount</th>
                                 <th class="text-center">Disc Price</th>
                                 <th class="text-right" style="width: 5%"></th>
                             </tr>
@@ -101,12 +101,24 @@
                                     <td class="text-center align-middle">
                                         @foreach($bookingItem->served_quantity_sizes as $servedQuantitySize)
                                             <span class="form-control border-0 font-weight-bolder">
-                                                {{ $bookingItem->discount_rate }}%
+                                                @if($bookingItem->is_discount_percentage)
+                                                    {{ $bookingItem->discount }}
+                                                @else
+                                                    @money($bookingItem->discount 
+                                                        * $servedQuantitySize->total_quantity 
+                                                        ?? 0, 'PHP')
+                                                @endif
                                             </span>
                                         @endforeach
                                         @if($bookingItem->served_quantity_piece)
                                             <span class="form-control border-0 font-weight-bolder">
-                                                {{ $bookingItem->discount_rate }}%
+                                                @if($bookingItem->is_discount_percentage)
+                                                    {{ $bookingItem->discount }}
+                                                @else
+                                                    @money($bookingItem->discount 
+                                                        * $bookingItem->served_quantity_piece
+                                                        ?? 0, 'PHP')
+                                                @endif
                                             </span>
                                         @endif
                                     </td>
@@ -288,11 +300,9 @@
                                         <div class="form-group row">
                                             <label class="font-weight-bolder col-4 mt-2 text-right">Cash Amount:</label>
                                             <div class="col-7">
-                                                @if($this->cash && $this->cash >= $totalPriceWithSalesDiscount)
-                                                    <input wire:model.debounce.800ms="cash" name="cash" type="text" class="form-control text-right @error('cash') is-invalid  @enderror" placeholder="Enter cash." disabled>
-                                                @else
-                                                    <input wire:model.debounce.800ms="cash" name="cash" type="text" class="form-control text-right @error('cash') is-invalid  @enderror" placeholder="Enter cash.">
-                                                @endif
+                                                <input wire:model.debounce.800ms="cash" name="cash" type="text" 
+                                                    class="form-control text-right @error('cash') is-invalid  @enderror" 
+                                                    placeholder="Enter cash.">
                                                 @error('cash')
                                                     <span class="invalid-feedback d-block" role="alert">
                                                         <strong>{{ $message }}</strong>
@@ -324,9 +334,9 @@
             </div>
             @if(!$booking->cart)
                 <div class="card-footer text-right">
-                    <button wire:loading wire:target="checkout" class="btn btn-success font-weight-bolder px-8 mr-8"> <i class="spinner-border spinner-border-sm mr-2"></i> Checking Out... </button>
+                    <button wire:loading wire:target="checkout" class="btn btn-success px-8 mr-8"> <i class="spinner-border spinner-border-sm mr-2"></i> Checking Out... </button>
                     <button wire:loading.remove wire:target="checkout" wire:click="checkout" 
-                        class="btn btn-success font-weight-bolder px-8 mr-8"
+                        class="btn btn-success px-8 mr-8"
                         @if($isCreditLimitReached) disabled @endif> Check Out </button>
                 </div>
             @endif

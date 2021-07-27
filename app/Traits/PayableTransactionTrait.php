@@ -4,31 +4,57 @@ namespace App\Traits;
 
 use App\Enums\PaymentTerms;
 use App\Models\PayableTransaction;
+use App\Models\Payable;
 use App\Models\Supplier;
 use Carbon\Carbon;
+use Illuminate\Support\Facades\DB;
 
 trait PayableTransactionTrait
 {
-    public function createPayableTransaction($sourceModel, $payableId, $amount, $dueDateAt = null, $remarks = null) 
+    public function createPayableTransaction($sourceModel, $payableId, $amount, $type, $dueDateAt = null, $remarks = null, $referenceId = null)
     {
-        $payableTransaction = new PayableTransaction();
-        $payableTransaction->payable_id = $payableId;
-        $payableTransaction->source_type = get_class($sourceModel);
-        $payableTransaction->source_id = $sourceModel->id;
-        $payableTransaction->due_date_at = $dueDateAt;
+        try {
+            DB::beginTransaction();
+            $payable = Payable::find($payableId);
 
-        if ($payableTransaction->source_type == 'App\Models\PurchaseOrder') {
-            $payableTransaction->due_date_at = $this->getSupplierDueDate($sourceModel->supplier);
+            $payableTransaction = new PayableTransaction();
+            $payableTransaction->payable_id = $payable->id;
+            $payableTransaction->source_type = get_class($sourceModel);
+            $payableTransaction->source_id = $sourceModel->id;
+            $payableTransaction->due_date_at = $dueDateAt;
+    
+            if ($payableTransaction->source_type == 'App\Models\PurchaseOrder') {
+                $payableTransaction->due_date_at = $this->getSupplierDueDate($sourceModel->supplier);
+            }
+    
+            $payableTransaction->amount = $amount;
+            $payableTransaction->balance = $payableTransaction->amount; // Todo: update payable transaction balance
+    
+            if ($payableTransaction->source_type == 'App\Models\Disbursement') {
+                $payableTransaction->balance = 0;
+            }
+    
+            $payableTransaction->type = $type;
+            $payableTransaction->remarks = $remarks;
+            $payableTransaction->reference_id = $referenceId; // PayableTransaction id
+            $payableTransaction->save();
+    
+            $add = PayableTransaction::where('payable_id', $payableTransaction->payable_id)->where('type', 'add')->get();
+            $payment = PayableTransaction::where('payable_id', $payableTransaction->payable_id)->where('type', 'payment')->get();
+            $payableBalance = $add->sum('amount') - $payment->sum('amount');
+    
+            $payable->balance = $payableBalance;
+    
+            if ($payableTransaction->source_type == 'App\Models\Disbursement') {
+                $payable->last_payment = $amount;
+                $payable->last_payment_at = now();
+            }
+    
+            $payable->save();
+            DB::commit();
+        } catch(\Throwable $th) {
+            DB::rollBack();
         }
-
-        $payableTransaction->amount = $amount;
-        $payableTransaction->balance = $payableTransaction->amount;
-        $payableTransaction->remarks = $remarks;
-        $payableTransaction->save();
-
-        $payableTransaction->payable()->update([
-            'balance' => $payableTransaction->payable->balance += $payableTransaction->amount
-        ]);
     }
 
     public function getSupplierDueDate(Supplier $supplier)

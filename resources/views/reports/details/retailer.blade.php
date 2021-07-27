@@ -14,8 +14,8 @@
                                 <span>
                                     <img src="{{ env("COMPANY_RECEIPT_LOGO") }}" class="h-40px">
                                 </span>
-                                <span>{{ env('COMPANY') }}</span>
-                                <span>{{ env('COMPANY_ADDRESS') }}</span>
+                                <span>{{ companyDetails('NAME') }}</span>
+                                <span>{{ companyDetails('ADDRESS') }}</span>
                             </span>
                         </div>
                     </div>

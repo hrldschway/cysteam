@@ -10,7 +10,7 @@
             </div>
         </div>
         <div class="card-toolbar">
-            <a class="btn btn-primary font-weight-bolder" href="{{ route('debts.create') }}">
+            <a class="btn btn-primary" href="{{ route('debts.create') }}">
                 <i class="icon-xl la la-plus"></i> Create Debt
             </a>
         </div>

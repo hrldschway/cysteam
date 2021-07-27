@@ -8,12 +8,12 @@
             </a>
         </li>
         
-        <li class="menu-item">
+        {{-- <li class="menu-item">
             <a href="{{ route('chartOfAccounts.treeView') }}" class="menu-link">
                 <span class="menu-text">Tree View</span>
                 <i class="menu-arrow"></i>
             </a>
-        </li>
+        </li> --}}
     </ul>
 </div>
 <!--end::Header Menu-->

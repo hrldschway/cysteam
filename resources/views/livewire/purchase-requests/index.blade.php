@@ -6,11 +6,20 @@
             </h3>
         </div>
         <div class="card-toolbar">
-            <!--begin::Button-->
-            <a href="{{ route('purchaseRequests.create') }}" class="btn btn-primary font-weight-bolder">
-                <i class="icon-xl la la-plus" text-success mr-5></i> Create Purchase Request
-            </a>
-            <!--end::Button-->
+            <div class="dropdown">
+                <button class="btn btn-secondary dropdown-toggle" type="button" id="dropdownMenuButton" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                    Generate Purchase Request
+                </button>
+                <div class="dropdown-menu" aria-labelledby="dropdownMenuButton">
+                    @foreach(App\Enums\PurchaseRequestDateRange::getValues() as $dateRange)
+                        <form action="{{ route('purchaseRequests.createFromRange', Str::slug($dateRange)) }}" method="POST">
+                            @csrf
+                            <input type="submit" value="{{ $dateRange }}" class="dropdown-item">
+                        </form>
+                    @endforeach
+                    <a class="dropdown-item" href="{{ route('purchaseRequests.create') }}">Create Purchase Request</a>
+                </div>
+            </div>
         </div>
     </div>
 
@@ -128,23 +137,25 @@
                                         </td>
 
                                         <td class="text-right">
-                                            <div class="d-inline-flex">
-                                                <a href="{{ route('purchaseRequests.show', $purchaseRequest->id) }}"
-                                                    class="btn btn-sm btn-clean btn-icon">
-                                                    <i class="la la-eye"></i>
-                                                </a>
-
-                                                @if($purchaseRequest->state != App\Enums\PurchaseRequestState::APPROVED())
-                                                    <a href="{{ route('purchaseRequests.edit', $purchaseRequest->id) }}"
+                                            @if($purchaseRequest->state != App\Enums\PurchaseRequestState::GENERATING)
+                                                <div class="d-inline-flex">
+                                                    <a href="{{ route('purchaseRequests.show', $purchaseRequest->id) }}"
                                                         class="btn btn-sm btn-clean btn-icon">
-                                                        <i class="la la-edit"></i>
+                                                        <i class="la la-eye"></i>
                                                     </a>
 
-                                                    <button wire:click="confirm({{ $purchaseRequest->id }})" class="btn btn-sm btn-clean btn-icon" type="submit">
-                                                        <i class="la la-trash"></i>
-                                                    </button>
-                                                @endif
-                                            </div>
+                                                    @if($purchaseRequest->state != App\Enums\PurchaseRequestState::APPROVED())
+                                                        <a href="{{ route('purchaseRequests.edit', $purchaseRequest->id) }}"
+                                                            class="btn btn-sm btn-clean btn-icon">
+                                                            <i class="la la-edit"></i>
+                                                        </a>
+
+                                                        <button wire:click="confirm({{ $purchaseRequest->id }})" class="btn btn-sm btn-clean btn-icon" type="submit">
+                                                            <i class="la la-trash"></i>
+                                                        </button>
+                                                    @endif
+                                                </div>
+                                            @endif
                                         </td>
                                     </tr>
                                 @endforeach

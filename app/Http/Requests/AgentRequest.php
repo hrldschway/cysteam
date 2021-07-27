@@ -17,7 +17,7 @@ class AgentRequest extends FormRequest
     {
         return [
             'trucking_id' => ['bail', 'required', 'exists:truckings,id'],
-            'user_id' => ['bail', 'required', 'exists:users,id'],
+            'employee_id' => ['bail', 'required', 'exists:employees,id'],
             'job_description' => [
                 'bail',
                 'required',

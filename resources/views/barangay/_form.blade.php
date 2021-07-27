@@ -24,7 +24,7 @@
     </div>
 
     <a href="{{ route('municipalities.create', [request()->from, 
-    'municipalityId' => isset($barangay) && $barangay->municipality_id ? $barangay->municipality_id : request()->municipalityId]) }}" class="btn-sm btn-light font-weight-bolder">
+    'municipalityId' => isset($barangay) && $barangay->municipality_id ? $barangay->municipality_id : request()->municipalityId]) }}" class="btn-sm btn-light">
         <i class="icon-xl la la-plus"></i>
     </a>
 </div>

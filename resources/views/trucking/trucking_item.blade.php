@@ -8,7 +8,7 @@
         <div class="card-toolbar">
             @if ($trucking->is_closed != 1 && !$isTruckingItemFinalized)
             <a href="{{ route('truckingItems.create', $trucking->id) }}"
-                class="ml-3 btn btn-primary font-weight-bolder">
+                class="ml-3 btn btn-primary">
                 <i class="icon-xl la la-plus" text-success mr-5></i>Add Item
             </a>
             @endif

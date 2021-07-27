@@ -13,8 +13,8 @@
 
 @section('content')
 <h1>Transaction Histories</h1>
-<div class="card-toolbar text-right font-weight-bolder m-2 offset-md-4 d-flex justify-content-end">
-    <a href="{{ route('medias.show', ['customers', $collection->customer->id]) }}" class="btn btn-white font-weight-bolder no-printme m-1">
+<div class="card-toolbar text-right m-2 offset-md-4 d-flex justify-content-end">
+    <a href="{{ route('medias.show', ['customers', $collection->customer->id]) }}" class="btn btn-white no-printme m-1">
         View Documents
     </a>
 </div>
@@ -40,11 +40,11 @@
                                                     <span> Cart </span>
                                                     <br>
                                                     @if ($collectionTransaction->source->si_number)
-                                                        <span class="text-muted"> SI No.: {{ $collection->collect->si_number }} </span>
+                                                        <span class="text-info"> SI No.: {{ $collectionTransaction->source->si_number }} </span>
                                                     @elseif ($collectionTransaction->source->dr_number)
-                                                        <span class="text-muted"> DR No.: {{ $collection->collect->dr_number }} </span>
+                                                        <span class="text-info"> DR No.: {{ $collectionTransaction->source->dr_number }} </span>
                                                     @else
-                                                        <span class="text-muted"> Ref No.: {{ $collectionTransaction->source->reference_number }} </span>
+                                                        <span class="text-info"> Ref No.: {{ $collectionTransaction->source->reference_number }} </span>
                                                     @endif
                                                 </a>
                                                 @break

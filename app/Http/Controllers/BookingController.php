@@ -167,6 +167,8 @@ class BookingController extends Controller
         $bookingItems = $booking->bookingItems->pluck('item_id');
         
         $suppliers = Supplier::query();
+
+        $suppliers->where('is_principal', true);
         
         $suppliers->select('id', 'name as text')
             ->where('name', 'LIKE', '%' . $request->search . '%');

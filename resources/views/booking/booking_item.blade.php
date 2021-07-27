@@ -8,7 +8,7 @@
         <div class="card-toolbar">
             @if(!$booking->cart)
             <a href="{{ route('bookingItems.create', $booking->id) }}"
-                class="btn btn-primary font-weight-bolder d-flex">
+                class="btn btn-primary d-flex">
                 <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24"
                     stroke="currentColor">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
@@ -33,7 +33,7 @@
                                 <th>UOM</th>
                                 <th>Price</th>
                                 <th>Total Price</th>
-                                <th>Disc Rate</th>
+                                <th>Discount</th>
                                 <th>Disc Total Price</th>
                                 <th></th>
                             </tr>
@@ -123,15 +123,27 @@
 
                                 <td class="text-center">
                                     @foreach($bookingItem->sizes as $size)
-                                    <span class="text-dark-75 line-height-sm d-block pt-3 pb-3">
-                                        {{ $bookingItem->discount_rate }}%
-                                    </span>
+                                        <span class="text-dark-75 line-height-sm d-block pt-3 pb-3">
+                                            @if($bookingItem->is_discount_percentage)
+                                                {{ $bookingItem->discount }}
+                                            @else
+                                                @money($bookingItem->discount 
+                                                    * $size->total_quantity 
+                                                    ?? 0, 'PHP')
+                                            @endif
+                                        </span>
                                     @endforeach
 
                                     @if($bookingItem->quantity_by_piece)
-                                    <span class="text-dark-75 line-height-sm d-block pt-3 pb-3">
-                                        {{ $bookingItem->discount_rate }}%
-                                    </span>
+                                        <span class="text-dark-75 line-height-sm d-block pt-3 pb-3">
+                                            @if($bookingItem->is_discount_percentage)
+                                                {{ $bookingItem->discount }}
+                                            @else
+                                                @money($bookingItem->discount 
+                                                    * $bookingItem->quantity_by_piece 
+                                                    ?? 0, 'PHP')
+                                            @endif
+                                        </span>
                                     @endif
                                 </td>
 
