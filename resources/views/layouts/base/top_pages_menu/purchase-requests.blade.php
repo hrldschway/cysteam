@@ -7,10 +7,21 @@
                 <i class="menu-arrow"></i>
             </a>
         </li>
-        
+        <li class="menu-item">
+                <i class="la la-arrow-right menu-arrow text-xl"></i>
+        </li>
         <li class="menu-item">
             <a href="{{ route('purchaseOrders.index') }}" class="menu-link">
                 <span class="menu-text">Purchase Order</span>
+                <i class="menu-arrow"></i>
+            </a>
+        </li>
+        <li class="menu-item">
+            <i class="la la-arrow-right menu-arrow text-xl"></i>
+        </li>
+        <li class="menu-item">
+            <a href="{{ route('receiptEntries.index') }}" class="menu-link">
+                <span class="menu-text">Receipt Entry</span>
                 <i class="menu-arrow"></i>
             </a>
         </li>
