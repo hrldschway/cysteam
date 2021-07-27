@@ -6,10 +6,10 @@ use BenSampo\Enum\Enum;
 
 /**
  * @method static static EXPENSE()
- * @method static static PAYABLE()
+ * @method static static PURCHASE_ORDER()
  */
 final class ChartOfAccountModule extends Enum
 {
     const EXPENSE =   'Expense';
-    const PAYABLE =   'Payable';
+    const PURCHASE_ORDER =   'Purchase Order';
 }

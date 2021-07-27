@@ -205,6 +205,17 @@
                                         </tr>
                                         @endisset
 
+                                        @isset($purchaseOrder->chartOfAccount)
+                                            <tr>
+                                                <td style="width: 25%;">
+                                                    <span class="text-muted"> Chart Of Account </span>
+                                                </td>
+                                                <td>
+                                                    <a href="{{ route('chartOfAccounts.show', $purchaseOrder->chartOfAccount->id) }}">{{ $purchaseOrder->chartOfAccount->name }}</a>
+                                                </td>
+                                            </tr>
+                                        @endisset
+
                                         <tr>
                                             <td style="width: 25%;">
                                                 <span class="text-muted"> Created at</span>
