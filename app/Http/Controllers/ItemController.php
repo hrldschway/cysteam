@@ -5,8 +5,9 @@ namespace App\Http\Controllers;
 use App\Enums\CostingMethod;
 use App\Enums\UnitOfMeasurement;
 use App\Exports\ItemsExport;
-use App\Imports\ItemsImport;
 use App\Http\Requests\ItemRequest;
+use App\Imports\ItemsImport;
+use App\Imports\BeginningInventory;
 use App\Models\Brand;
 use App\Models\Category;
 use App\Models\Item;
@@ -14,7 +15,6 @@ use App\Models\Label;
 use App\Models\Manufacturer;
 use App\Models\Section;
 use App\Models\Size;
-use App\Models\Supplier;
 use App\Models\SupplierItem;
 use App\Traits\AttachTrait;
 use Illuminate\Http\Request;
@@ -326,5 +326,24 @@ class ItemController extends Controller
         (new ItemsImport)->import($request->file('file'));
 
         return redirect()->route('items.index')->withStatus('Items was imported!');
+    }
+
+    public function importBeginningInventoryForm()
+    {
+        return view('item.import-beginning-inventory');
+    }
+
+    public function importBeginningInventory(Request $request)
+    {
+        Validator::make(
+            $request->all(),
+            ['file' => ['bail', 'required', 'mimes:xlsx']],
+            ['file.mimes' => 'Please upload an excel file.']
+        )->validate();
+
+        (new BeginningInventory)->import($request->file('file'));
+
+        return redirect()->route('items.index')
+            ->withStatus('The beginning inventory was generated.');
     }
 }
