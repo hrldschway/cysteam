@@ -53,6 +53,7 @@ class CustomerReport extends Component
                     })->when($this->selectedSupplier != 0, function ($query) {
                         $query->where('supplier_items.supplier_id', $this->selectedSupplier);
                     })->groupBy('cart_items.cart_id', 'customers.id', 'customers.company', 'customers.personnel_name', 'customers.extension_name')
+                    ->orderBy('customers.company')
                     ->paginate();
 
         return view('livewire.reports.customer-report', compact('suppliers', 'customers'));
