@@ -10,7 +10,7 @@
         <div class="card card-custom bgi-no-repeat gutter-b" style="background-position: right top; background-size: 30% auto; background-image: url({{ asset('metronic/media/svg/shapes/abstract-1.svg')  }})">
             <div class="card-body">
                 <span class="card-title font-weight-bolder text-dark-75 font-size-h3 mb-0 mt-0 d-block">
-                    {{ AttributeAccessor::format_quantity($totalReceiptItems->quantity) }}
+                    {{ number_format($totalCartItems->quantity, 2) }}
                 </span>
                 <span class="font-weight-bold text-muted  font-size-sm">
                     Quantity
@@ -24,7 +24,7 @@
         <div class="card card-custom bgi-no-repeat gutter-b" style="background-position: right top; background-size: 30% auto; background-image: url({{ asset('metronic/media/svg/shapes/abstract-1.svg')  }})">
             <div class="card-body">
                 <span class="card-title font-weight-bolder text-dark-75 font-size-h3 mb-0 mt-0 d-block">
-                    @money($totalReceiptItems->cost_of_sales ?? 0, 'PHP')
+                    @money($totalCartItems->cost_of_sales ?? 0, 'PHP')
                 </span>
                 <span class="font-weight-bold text-muted  font-size-sm">
                     Cost of Sales
@@ -38,7 +38,7 @@
         <div class="card card-custom bgi-no-repeat gutter-b" style="background-position: right top; background-size: 30% auto; background-image: url({{ asset('metronic/media/svg/shapes/abstract-1.svg')  }})">
             <div class="card-body">
                 <span class="card-title font-weight-bolder text-dark-75 font-size-h3 mb-0 mt-0 d-block">
-                    @money($totalReceiptItems->gross_profit ?? 0, 'PHP')
+                    @money($totalCartItems->gross_profit ?? 0, 'PHP')
                 </span>
                 <span class="font-weight-bold text-muted  font-size-sm">
                     Gross Profit
@@ -82,7 +82,7 @@
         <div class="dataTables_wrapper dt-bootstrap4 no-footer">
             <div class="row">
                 <div class="col-md-12 table-responsive">
-                    @if($receiptItems->isNotEmpty())
+                    @if($cartItems->isNotEmpty())
                         <!--begin: Datatable-->
                         <table class="table table-separate table-head-custom table-checkable dataTable no-footer dtr-inline" id="kt_datatable">
                             <thead>
@@ -100,24 +100,24 @@
                             </thead>
 
                             <tbody>
-                                @foreach($receiptItems as $receiptItem)
+                                @foreach($cartItems as $cartItem)
                                     <tr>
                                         <td>
                                             <div class="d-flex align-items-center">
-                                                @if ($receiptItem->item->thumbnails()->isNotEmpty())
-                                                    <img src="{{ $receiptItem->item->thumbnails()->first()->thumbnail_url }}" 
-                                                        class="img-thumbnail text-center"  style="height: 60px" alt="{{ $receiptItem->item->name }} image.">
+                                                @if ($cartItem->item->thumbnails()->isNotEmpty())
+                                                    <img src="{{ $cartItem->item->thumbnails()->first()->thumbnail_url }}" 
+                                                        class="img-thumbnail text-center"  style="height: 60px" alt="{{ $cartItem->item->name }} image.">
                                                 @else
                                                     <div class="symbol symbol-60 symbol-light-success">
                                                         <div class="symbol-label font-size-h5">
-                                                            {{ strToUpper(substr($receiptItem->item->name, 0, 3)) }}
+                                                            {{ strToUpper(substr($cartItem->item->name, 0, 3)) }}
                                                         </div>
                                                     </div>
                                                 @endif
 
                                                 <div class="ml-3">
                                                     <span class="text-dark-75 line-height-md d-block pb-2">
-                                                        <a href="{{ route('items.show', $receiptItem->item->id) }}">{{ $receiptItem->item->name }}</a>
+                                                        <a href="{{ route('items.show', $cartItem->item->id) }}">{{ $cartItem->item->name }}</a>
                                                     </span>
                                                 </div>
                                             </div>
@@ -127,7 +127,9 @@
                                             <div class="d-flex align-items-center">
                                                 <div class="ml-3">
                                                     <span class="text-dark-75 line-height-sm d-block pb-2">
-                                                        <a href="{{ route('reports.receiptDetail', $receiptItem->receipt->id) }}">{{ $receiptItem->receipt->reference_number }}</a>
+                                                        <a href="{{ route('reports.receiptDetail', $cartItem->cart->id) }}">
+                                                            {{ $cartItem->cart->reference_number }}
+                                                        </a>
                                                     </span>
                                                 </div>
                                             </div>
@@ -135,9 +137,9 @@
 
                                         <td>
                                             <div class="d-flex align-items-center">
-                                                @if($receiptItem->receipt->customer)
-                                                <a href="{{ route('customers.show', $receiptItem->receipt->customer->id) }}">
-                                                    {{ $receiptItem->receipt->customer->name }}
+                                                @if($cartItem->cart->customer)
+                                                <a href="{{ route('customers.show', $cartItem->cart->customer->id) }}">
+                                                    {{ $cartItem->cart->customer->name }}
                                                 </a>
                                                 @endif
                                             </div>
@@ -147,7 +149,7 @@
                                             <div class="d-flex align-items-center">
                                                 <div class="ml-3">
                                                     <span class="text-dark-75 line-height-sm d-block pb-2">
-                                                        {{ $receiptItem->total_quantity }}
+                                                        {{ number_format($cartItem->quantity, 2) }}
                                                     </span>
                                                 </div>
                                             </div>
@@ -157,7 +159,7 @@
                                             <div class="d-flex align-items-center">
                                                 <div class="ml-3">
                                                     <span class="text-dark-75 line-height-sm d-block pb-2">
-                                                        @money($receiptItem->item->vatable_price ?? 0, 'PHP') 
+                                                        @money($cartItem->price_with_tax ?? 0, 'PHP') 
                                                     </span>
                                                 </div>
                                             </div>
@@ -167,7 +169,7 @@
                                             <div class="d-flex align-items-center">
                                                 <div class="ml-3">
                                                     <span class="text-dark-75 line-height-sm d-block pb-2">
-                                                        @money($receiptItem->item->vatable_price * $receiptItem->total_quantity ?? 0, 'PHP') 
+                                                        @money($cartItem->gross_amount ?? 0, 'PHP') 
                                                     </span>
                                                 </div>
                                             </div>
@@ -177,7 +179,7 @@
                                             <div class="d-flex align-items-center">
                                                 <div class="ml-3">
                                                     <span class="text-dark-75 line-height-sm d-block pb-2">
-                                                        @money($receiptItem->cost_of_sales ?? 0, 'PHP')
+                                                        @money($cartItem->cost_of_sales ?? 0, 'PHP')
                                                     </span>
                                                 </div>
                                             </div>
@@ -187,7 +189,7 @@
                                             <div class="d-flex align-items-center">
                                                 <div class="ml-3">
                                                     <span class="text-dark-75 line-height-sm d-block pb-2">
-                                                        @money(($receiptItem->discount) * getBaseValueWithTax() ?? 0, 'PHP')
+                                                        @money($cartItem->item_discount ?? 0, 'PHP')
                                                     </span>
                                                 </div>
                                             </div>
@@ -197,7 +199,7 @@
                                             <div class="d-flex align-items-center">
                                                 <div class="ml-3">
                                                     <span class="text-dark-75 line-height-sm d-block pb-2">
-                                                        @money($receiptItem->gross_profit ?? 0, 'PHP')
+                                                        @money($cartItem->gross_profit ?? 0, 'PHP')
                                                     </span>
                                                 </div>
                                             </div>
@@ -208,9 +210,9 @@
                         </table>
                     @endif
 
-                    @if(method_exists($receiptItems, 'links'))
+                    @if(method_exists($cartItems, 'links'))
                         <div class="d-flex justify-content-center">
-                            {{ $receiptItems->links() }}
+                            {{ $cartItems->links() }}
                         </div>
                     @endif
                 </div>
