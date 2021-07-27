@@ -162,4 +162,9 @@ class PurchaseOrder extends Model
     {
         return $this->morphOne(PayableTransaction::class, 'source');
     }
+
+    public function chartOfAccount()
+    {
+        return $this->belongsTo(ChartOfAccount::class);
+    }
 }
