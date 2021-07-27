@@ -157,10 +157,11 @@ class ReportController extends Controller
 
         $totalCartItems = filterByDate($totalCartItems, 'created_at')->first();
 
-        $cartItems = CartItem::with('item', 'cart', 'cart.customer')->select('*')
+        $cartItems = CartItem::with('item', 'cart', 'cart.customer')
+            ->select('cart_items.*')
             ->join('carts', 'carts.id', '=', 'cart_items.cart_id')
             ->join('customers', 'customers.id', '=', 'carts.customer_id')
-            ->where('item_id', $item->id)
+            ->where('cart_items.item_id', $item->id)
             ->when($request->searchQuery, function($query) use($request) {
                 $query->where('quantity', $request->searchQuery)
                     ->orWhere('carts.reference_number', 'LIKE', '%' . $request->searchQuery . '%')
