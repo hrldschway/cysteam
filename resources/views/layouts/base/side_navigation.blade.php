@@ -475,9 +475,9 @@
                                     <span class="menu-text">Bad Orders</span>
                                 </a>
                             </li>
-                            <li class="menu-item menu-item-submenu @route('reports.customerReport') menu-item-active @endroute"
+                            <li class="menu-item menu-item-submenu @route('reports.customersReport') menu-item-active @endroute"
                                 aria-haspopup="true" data-menu-toggle="hover">
-                                <a href="{{ route('reports.customerReport') }}" class="menu-link menu-toggle">
+                                <a href="{{ route('reports.customersReport') }}" class="menu-link menu-toggle">
                                     <i class="menu-bullet menu-bullet-line">
                                         <span></span>
                                     </i>
