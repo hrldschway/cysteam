@@ -18,7 +18,10 @@ if(!function_exists('getBaseValueWithTax')) {
 }
 
 if(!function_exists('applyTax')) {
-    function applyTax($value = 0) {
+    function applyTax($value = 0, $isRounded = false) {
+        if($isRounded) {
+            return round($value * getBaseValueWithTax(), 2);
+        }
         return $value * getBaseValueWithTax();
     }
 }
