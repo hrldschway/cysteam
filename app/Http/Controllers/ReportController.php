@@ -453,16 +453,16 @@ class ReportController extends Controller
 
     public function salesBySalesperson(Request $request, User $user, Cart $cart)
     {
-        $totalUsers = User::selectRaw("sum(receipts.total_sales) as users_total_sales,
-                sum(receipts.vatable_sales) as users_vatable_sales,
-                sum(receipts.vat_amount) as users_vat_amount,
-                sum(receipts.gross_profit) as users_gross_profit,
-                sum(receipts.cost_of_sales) as users_cost_of_sales,
+        $totalUsers = User::selectRaw("sum(carts.total_sales) as users_total_sales,
+                sum(carts.vatable_sales) as carts_vatable_sales,
+                sum(carts.vat_amount) as carts_vat_amount,
+                sum(carts.gross_profit) as carts_gross_profit,
+                sum(carts.cost_of_sales) as carts_cost_of_sales,
+                sum(carts.total_sales) as carts_total_sales,
                 count(distinct(salesman_id)) as users
-            ")->join('receipts', 'users.id', '=', 'receipts.salesman_id')
-            ->where('receipts.is_first_receipt', true);
+            ")->join('carts', 'users.id', '=', 'carts.salesman_id');
             
-        $totalUsers = filterByDate($totalUsers, 'receipts.created_at')->first();
+        $totalUsers = filterByDate($totalUsers, 'carts.created_at')->first();
 
         $users = User::select('users.*')
             ->selectRaw("sum(receipts.total_sales) as total_sales,
