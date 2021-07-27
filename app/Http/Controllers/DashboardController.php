@@ -85,9 +85,8 @@ class DashboardController extends Controller
             $refunds->whereDate('created_at', Carbon::now());
         }
 
-        $receipts = $receipts->get();
+        $receipts = $receipts->where('is_first_receipt', true)->get();
         $topSellingItems = $items->orderByDesc('cart_items_count')->take(5)->get();
-        $topSalespersons = $users->orderByDesc('sales_count')->take(5)->get();
         $expenses = $expenses->sum('amount');
         $refunds = $refunds->sum('amount');
         $lots = Lot::where('expiration_date', '>=', Carbon::now())
@@ -131,6 +130,6 @@ class DashboardController extends Controller
         return view('dashboard.dashboard', compact('topSellingItems', 'grossAmount', 'totalSales', 'costOfSales', 
             'grossProfit', 'expenses', 'vatableSales', 'discount', 'netSales', 'vatAmount', 'cash', 'credit', 
             'lots', 'cartItems', 'newCustomers', 'purchaseRequests', 'purchaseOrders', 'expiredProducts', 'availableProducts', 
-            'receivables', 'productsReturned', 'refunds', 'topSalespersons', 'payables', 'totalItemSold'));
+            'receivables', 'productsReturned', 'refunds', 'payables', 'totalItemSold'));
     }
 }
