@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Enums\CartState;
 use App\Enums\CartPaymentType;
+use App\Exports\CustomersReportExport;
 use App\Exports\DiscountsExport;
 use App\Exports\ExpensesExport;
 use App\Exports\InvoiceExport;
@@ -619,7 +620,7 @@ class ReportController extends Controller
         return view('reports.details.trucking_sales_details', compact('carts', 'trucking'));
     }
 
-    public function customerReport()
+    public function customersReport()
     {
         return view('reports.customer_report');
     }
@@ -672,5 +673,10 @@ class ReportController extends Controller
     public function exportInvoice(Cart $cart)
     {
         return Excel::download(new InvoiceExport($cart), 'Invoice.xlsx');
+    }
+
+    public function exportCustomersReport(Request $request)
+    {
+        return new CustomersReportExport($request);
     }
 }
