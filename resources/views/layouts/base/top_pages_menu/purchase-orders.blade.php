@@ -10,7 +10,7 @@
         <li class="menu-item">
                 <i class="la la-arrow-right menu-arrow text-xl"></i>
         </li>
-        <li class="menu-item">
+        <li class="menu-item  menu-item-active">
             <a href="{{ route('purchaseOrders.index') }}" class="menu-link">
                 <span class="menu-text">Purchase Order</span>
                 <i class="menu-arrow"></i>
