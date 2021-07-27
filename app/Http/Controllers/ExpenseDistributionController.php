@@ -2,7 +2,6 @@
 
 namespace App\Http\Controllers;
 
-use App\Enums\ChartOfAccountModule;
 use App\Http\Requests\ExpenseDistributionRequest;
 use App\Models\ChartOfAccount;
 use App\Models\Expense;
@@ -18,7 +17,7 @@ class ExpenseDistributionController extends Controller
      */
     public function create(Expense $expense)
     {
-        $expenseCategories = ChartOfAccount::where('module', '!=', ChartOfAccountModule::PURCHASE_ORDER)->orWhereNull('module')->get();
+        $expenseCategories = ChartOfAccount::all();
 
         return view('expense_distribution.create', compact('expense', 'expenseCategories'));
     }
