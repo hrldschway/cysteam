@@ -217,6 +217,12 @@
                                                                 <span class="navi-text">Payment History</span>
                                                             </a>
                                                         </li>
+                                                        <li class="navi-item">
+                                                            <a href="{{ route('payables.setDueDate', [$payable->id, $payableTransaction->id]) }}" class="navi-link">
+                                                                <span class="navi-icon"><i class="la la-calendar"></i></span>
+                                                                <span class="navi-text">Set Due Date</span>
+                                                            </a>
+                                                        </li>
                                                     </ul>
                                                 </div>
                                             </div>
