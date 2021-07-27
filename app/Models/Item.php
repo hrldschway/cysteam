@@ -118,7 +118,7 @@ class Item extends Model
 
     public function getRetailValueAttribute()
     {
-        return $this->in_stock * ($this->price);
+        return $this->in_stock * ($this->price_with_tax);
     }
 
     public function getPotentialProfitAttribute()
