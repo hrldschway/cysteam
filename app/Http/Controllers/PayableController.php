@@ -9,6 +9,7 @@ use App\Models\PayableTransaction;
 use Illuminate\Http\Request;
 use App\Http\Resources\PayableTransactionCollection;
 use App\Models\Supplier;
+use Carbon\Carbon;
 
 class PayableController extends Controller
 {
@@ -32,6 +33,19 @@ class PayableController extends Controller
         $disbursements = PayableTransaction::where('reference_id', $payableTransaction->id)->where('source_type', 'App\Models\Disbursement')->get();
 
         return view('payable.history', compact('payable', 'payableTransaction', 'disbursements'));
+    }
+
+    public function setDueDate( Payable $payable, PayableTransaction $payableTransaction )
+    {
+        return view('payable.due_date', compact('payable', 'payableTransaction'));
+    }
+
+    public function storeDueDate(Request $request, Payable $payable, PayableTransaction $payableTransaction)
+    {
+        $payableTransaction->due_date_at = Carbon::createFromFormat('m/d/Y', $request->due_date_at);
+        $payableTransaction->save();
+
+        return redirect()->route('payables.transactions', $payable->id)->withStatus('Due date was set!');
     }
 
     public function exportPayableTransaction(Request $request)
