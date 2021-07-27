@@ -85,7 +85,7 @@ class DashboardController extends Controller
             $refunds->whereDate('created_at', Carbon::now());
         }
 
-        $receipts = $receipts->get();
+        $receipts = $receipts->where('is_first_receipt', true)->get();
         $topSellingItems = $items->orderByDesc('cart_items_count')->take(5)->get();
         $topSalespersons = $users->orderByDesc('sales_count')->take(5)->get();
         $expenses = $expenses->sum('amount');
