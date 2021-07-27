@@ -113,15 +113,15 @@
                 </div>
                 <div class="card-toolbar">
                     @if($booking->cart)
-                    <a href="{{ route('reports.receiptDetail', $booking->cart->id) }}" target="_blank"
-                        data-toggle="tooltip" title="View Receipt" class="btn btn-primary font-weight-bolder">
-                        <i class="icon-xl fas fa-receipt ml-1"></i>
-                    </a>
-                    @else
-                    <a href="{{ route('bookings.checkout', $booking->id) }}"
-                        class="btn btn-primary m-2">
-                        <i class="icon-xl la la-shopping-cart"></i> Checkout
-                    </a>
+                        <a href="{{ route('reports.receiptDetail', $booking->cart->id) }}" target="_blank"
+                            data-toggle="tooltip" title="View Receipt" class="btn btn-primary font-weight-bolder">
+                            <i class="icon-xl fas fa-receipt ml-1"></i>
+                        </a>
+                    @elseif($booking->bookingItems()->exists())
+                        <a href="{{ route('bookings.checkout', $booking->id) }}"
+                            class="btn btn-primary m-2">
+                            <i class="icon-xl la la-shopping-cart"></i> Checkout
+                        </a>
                     @endif
                 </div>
             </div>
