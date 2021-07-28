@@ -48,7 +48,7 @@
                                                     @endif
                                                     <div class="ml-3">
                                                         <a href="{{ route('items.show', $bookingItem->item->id) }}"
-                                                            class="line-height-sm d-block pb-2">
+                                                            class="line-height-sm d-block pb-2" target="_blank">
                                                             {{ $bookingItem->item->name }}
                                                         </a>
                                                         <span class="text-muted font-weight-bold"> #{{ $bookingItem->id }} </span>
@@ -79,7 +79,7 @@
             
                                                 @if($bookingItem->cartItem->quantity_by_piece)
                                                     <span class="text-dark-75 line-height-sm d-block pt-3 pb-3">
-                                                        {{ $bookingItem->quantity_by_piece }} {{ App\Enums\UnitOfMeasurement::PIECE }}
+                                                        {{ $bookingItem->cartItem->quantity_by_piece }} {{ App\Enums\UnitOfMeasurement::PIECE }}
                                                     </span>
                                                 @endif
                                             </td>
