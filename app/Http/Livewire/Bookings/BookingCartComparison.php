@@ -5,30 +5,50 @@ namespace App\Http\Livewire\Bookings;
 use App\Models\Booking;
 use App\Models\BookingItem;
 use Livewire\Component;
+use Livewire\WithPagination;
 
 class BookingCartComparison extends Component
 {
-    public Booking $booking;
+    use WithPagination;
 
-    public function getBookingItems()
+    protected $paginationTheme = 'bootstrap';
+
+    public $bookingId;
+
+    public $search;
+
+    public function getBooking()
     {
-        return $this->booking->bookingItems()->paginate();
+        return Booking::find($this->bookingId);
+    }
+
+    public function getBookingItems(Booking $booking)
+    {
+        return BookingItem::with('item', 'sizes', 'cartItem', 'cartItem.sizes')
+            ->select('booking_items.*', 'items.name')
+            ->join('items', 'items.id', '=', 'booking_items.item_id')
+            ->where('booking_items.booking_id', $booking->id)
+            ->when(trim($this->search), function($query) {
+                $query->where('items.name', 'LIKE', '%' . trim($this->search) . '%');
+            })->orderBy('items.name')->paginate();
+    }
+
+    public function updatedSearch($value)
+    {
+        $this->reset('page');
     }
 
     public function mount($bookingId)
     {
-        $this->booking = Booking::find($bookingId);
+        $this->bookingId = $bookingId;
     }
 
     public function render()
     {
-        // dd(BookingItem::where('booking_id', $this->booking->id)->count());
-        $bookingItems = BookingItem::select('booking_items.*')
-            ->leftJoin('cart_items', 'cart_items.booking_item_id', '=', 'booking_items.id')
-            ->where('booking_items.booking_id', $this->booking->id)->get();
-        
-        dd($bookingItems);
+        $booking = $this->getBooking();
 
-        return view('livewire.bookings.booking-cart-comparison', compact('bookingItems'));
+        $bookingItems = $this->getBookingItems($booking);
+
+        return view('livewire.bookings.booking-cart-comparison', compact('booking', 'bookingItems'));
     }
 }
