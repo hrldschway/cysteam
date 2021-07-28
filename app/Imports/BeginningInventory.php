@@ -60,11 +60,12 @@ class BeginningInventory extends DefaultValueBinder implements ToModel, WithHead
             'section_id' => object_get($section, 'id', null),
         ];
         foreach($row as $key => $value) {
-            if(!in_array($key, array_merge(['id', 'item'], $item->getFillable()))) {
+            if(!in_array($key, array_merge(['item'], $item->getFillable()))) {
                 continue;
             }
             $value ? ($attributes[$key == 'item' ? 'name' : $key] = $value) : null;
         }
+        
         return Item::firstOrCreate($attributes);
     }
 
@@ -88,17 +89,12 @@ class BeginningInventory extends DefaultValueBinder implements ToModel, WithHead
             'item_id' => $item->id,
             'user_id' => auth()->user()->id,
             'warehouse_id' => object_get($warehouse, 'id', null),
-            'purchase_price' => $row['purchase_price'] ?? 0,
+            'purchase_price' => $row['cost'] ?? 0,
             'quantity' => $row['quantity'] ?? 0,
             'state' => InventoryState::PUBLISHED,
         ];
 
         $inventory = Inventory::firstOrNew($attributes);
-        $inventory->item_id = $item->id;
-        $inventory->user_id = auth()->user()->id;
-        $inventory->warehouse_id = object_get($warehouse, 'id', null);
-        $inventory->purchase_price = $row['purchase_price'] ?? 0;
-        $inventory->quantity = $row['quantity'] ?? 0;
         $inventory->state = InventoryState::PUBLISHED;
         $inventory->save();
 
