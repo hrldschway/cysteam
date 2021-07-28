@@ -54,19 +54,23 @@ class BeginningInventory extends DefaultValueBinder implements ToModel, WithHead
 
     private function getItem($category, $section, array $row)
     {
-        $item = new Item();
-        $attributes = [
-            'category_id' => object_get($category, 'id', null), 
-            'section_id' => object_get($section, 'id', null),
+        $attributesToCheck = [
+            'name' => $row['item'],
+            'item_code' => $row['item_code'],
         ];
-        foreach($row as $key => $value) {
-            if(!in_array($key, array_merge(['item'], $item->getFillable()))) {
-                continue;
-            }
-            $value ? ($attributes[$key == 'item' ? 'name' : $key] = $value) : null;
-        }
-        
-        return Item::firstOrCreate($attributes);
+
+        $item = Item::firstOrNew($attributesToCheck);
+        $item->category_id = object_get($category, 'id', null);
+        $item->section_id = object_get($section, 'id', null);
+        $item->name = $row['item'];
+        $item->item_code = $row['item_code'];
+        $item->box_code = $row['box_code'];
+        $item->package_code = $row['package_code'];
+        $item->price = $row['price'];
+        $item->costing_method = $row['costing_method'];
+        $item->save();
+
+        return $item;
     }
 
     private function getWarehouse(array $row)
@@ -87,14 +91,14 @@ class BeginningInventory extends DefaultValueBinder implements ToModel, WithHead
     {
         $attributes = [
             'item_id' => $item->id,
-            'user_id' => auth()->user()->id,
-            'warehouse_id' => object_get($warehouse, 'id', null),
             'purchase_price' => $row['cost'] ?? 0,
             'quantity' => $row['quantity'] ?? 0,
             'state' => InventoryState::PUBLISHED,
         ];
 
         $inventory = Inventory::firstOrNew($attributes);
+        $inventory->user_id = auth()->user()->id;
+        $inventory->warehouse_id = object_get($warehouse, 'id', null);
         $inventory->state = InventoryState::PUBLISHED;
         $inventory->save();
 
