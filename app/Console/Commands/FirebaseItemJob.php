@@ -4,12 +4,17 @@ namespace App\Console\Commands;
 
 use Illuminate\Console\Command;
 use App\Models\Item;
+use Kreait\Firebase\Firestore;
 
 class FirebaseItemJob extends Command
 {
     // Reference: https://firebase-php.readthedocs.io/en/latest/realtime-database.html
-    
+	// https://firebase-php.readthedocs.io/en/stable/cloud-firestore.html
+    // https://cloud.google.com/php/grpc#macos
+	// https://firebase.google.com/docs/firestore/quickstart#php
+
     protected $database;
+	protected $firestore;
 
     /**
      * The name and signature of the console command.
@@ -30,11 +35,13 @@ class FirebaseItemJob extends Command
      *
      * @return void
      */
-    public function __construct()
+    public function __construct(Firestore $firestore)
     {
         parent::__construct();
 
         $this->database = app('firebase.database');
+
+		$this->firestore = $firestore;
     }
 
     /**
@@ -44,28 +51,37 @@ class FirebaseItemJob extends Command
      */
     public function handle()
     {
-        $items = Item::all();
-        $refinedItems = [];
-        foreach ($items as $item) {
-            array_push(
-                $refinedItems,
-                [
-                        "id" => $item->id,
-                        "name" => $item->name,
-                        "item_code" => $item->item_code,
-                        "box_code" => $item->box_code,
-                        "package_code" => $item->package_code,
-                        "price" => $item->price,
-                        "is_prescribed" => $item->is_prescribed,
-                        "created_at" => $item->created_at,
-                        "updated_at" => $item->updated_at,
-                        "category"=> $item->category ?? null
-                    ]
-            );
-        }
-        
-        $this->database->getReference('items')->set($refinedItems);
+		$firestoreDatabase = $this->firestore->database();
 
+		// $items = Item::all()->take(5);
+        // foreach ($items as $item) {
+		// 	$category_id = null;
+		// 	if ($item->category) {
+		// 		$category_id = $item->category->id;
+		// 	}
+
+		// 	$myItem = [
+		// 		"id" => $item->id,
+		// 		"name" => $item->name,
+		// 		"item_code" => $item->item_code,
+		// 		"price" => $item->price,
+		// 		"quantity" => 1,
+		// 		"updated_at" => date($item->updated_at),
+		// 		"category_id"=> $category_id
+		// 	];
+
+		// 	$firestoreDatabase->collection('bestlife')->document('items')->collection($item->id)->document('item')->set($myItem);
+        // }
+
+		// Search collection by id
+		// $itemRef = $firestoreDatabase->collection('bestlife/items/1');
+		
+		// Update document
+		// $itemRef->document('item')->set([
+		// 	"name" => "edit name"
+		// ]);
+		
+		
         return "Items sync to firebase";
     }
 }
