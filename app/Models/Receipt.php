@@ -37,13 +37,25 @@ class Receipt extends Model
         "state",
         "trucking_state",
         "is_paid",
+        "is_first_receipt",
         "si_number",
         "dr_number",
         "po_number",
         "driver_id",
         "receipt_date",
         "due_date_at",
+        "created_at",
+        "updated_at",
     ];
+
+    protected $attributes = [
+        'is_first_receipt' => false,
+    ];
+
+    public function customer()
+    {
+        return $this->belongsTo(Customer::class);
+    }
 
     public function cart()
     {

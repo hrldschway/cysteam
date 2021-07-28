@@ -34,16 +34,7 @@
 
                 <!--begin::Label-->
                 <div class="label label-light label-inline font-weight-bold text-dark-50 py-4 px-3 font-size-base">
-                    @php
-                        if ($filter == 'range') {
-                            $salesmanSales = $topSalesperson->sales()->whereDate('created_at', '>=' , request()->start)
-                                            ->whereDate('created_at', '<=' , request()->end)->get();
-                        } else {
-                            $salesmanSales = $topSalesperson->sales()->whereDate('created_at', Carbon\Carbon::now())->get();
-                        }
-                    
-                        echo money($salesmanSales->sum('gross_profit') ?? 0, 'PHP');
-                    @endphp
+                    @money($topSalesperson->sales_gross_profit_sum ?? 0, 'PHP')
                 </div>
                 <!--end::Label-->
             </div>

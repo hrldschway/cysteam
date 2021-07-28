@@ -58,7 +58,7 @@
     <label for="module" class="col-md-4 col-form-label text-md-right">Module:</label>
 
     <div class="col-md-6">
-        <select name="module" class="form-control clearable-searchable-select" id="module" data-placeholder="Select a module." required>
+        <select name="module" class="form-control clearable-searchable-select @error('module') is-invalid @enderror" id="module" data-placeholder="Select a Module (OPTIONAL)">
             <option value=""></option>
             @foreach ($modules as $module)
                 <option value="{{ $module }}" {{ (isset($chartOfAccount) && $chartOfAccount->module == $module ? 'selected' : null) }}>{{ ucwords($module) }}</option>
@@ -67,7 +67,7 @@
 
         @error('module')
             <span class="invalid-feedback" role="alert">
-                <strong>{{ $message }}</strong>
+                <strong>The chart of account for purchase order already exists!</strong>
             </span>
          @enderror
     </div>

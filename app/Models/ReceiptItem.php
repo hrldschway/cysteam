@@ -26,6 +26,8 @@ class ReceiptItem extends Model
         "discount",
         "total_amount",
         "state",
+        "created_at",
+        "updated_at",
     ];
 
     protected $appends = [

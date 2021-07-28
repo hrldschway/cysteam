@@ -6,6 +6,7 @@ use App\Enums\ChartOfAccountModule;
 use App\Http\Requests\ChartOfAccountRequest;
 use App\Models\ChartOfAccount;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Validator;
 
 class ChartOfAccountController extends Controller
 {
@@ -85,6 +86,8 @@ class ChartOfAccountController extends Controller
      */
     public function store(ChartOfAccountRequest $request)
     {
+        $this->validateModule($request);
+
         $previousCoa = ChartOfAccount::where('parent_id', null)->latest()->first();
         
         $chartOfAccount = new ChartOfAccount($request->validated());
@@ -139,6 +142,8 @@ class ChartOfAccountController extends Controller
      */
     public function update(ChartOfAccountRequest $request, ChartOfAccount $chartOfAccount)
     {
+        $this->validateModule($request);
+
         $chartOfAccount->fill($request->validated())->save();
 
         return redirect()->route('chartOfAccounts.show', $chartOfAccount->id)->withStatus('Chart Of Account was updated!');
@@ -166,6 +171,8 @@ class ChartOfAccountController extends Controller
 
     public function accountTitleStore(ChartOfAccountRequest $request, ChartOfAccount $chartOfAccount)
     {
+        $this->validateModule($request);
+
         $accountTitle = new ChartOfAccount($request->validated());
         $accountTitle->parent_id = $chartOfAccount->id;
         $accountTitle->code = $chartOfAccount->code . '-' . str_pad(1, 2, '0', STR_PAD_LEFT);
@@ -191,6 +198,8 @@ class ChartOfAccountController extends Controller
 
     public function accountTitleUpdate(ChartOfAccountRequest $request, ChartOfAccount $chartOfAccount, ChartOfAccount $accountTitle)
     {
+        $this->validateModule($request);
+
         $accountTitle->fill($request->validated());
         $accountTitle->parent_id = $chartOfAccount->id;
         $accountTitle->save();
@@ -203,5 +212,20 @@ class ChartOfAccountController extends Controller
         $accountTitle->delete();
 
         return redirect()->route('chartOfAccounts.show', $chartOfAccount->id)->withStatus('Account Title was deleted!');
+    }
+
+    public function validateModule($request)
+    {
+        if ($request->module == ChartOfAccountModule::PURCHASE_ORDER) {
+            $chart = ChartOfAccount::where('module', ChartOfAccountModule::PURCHASE_ORDER)->count();
+            
+            if ($chart) {
+                Validator::make($request->all(), [
+                    'module' => ['bail', 'required', $request->_method == 'PUT' 
+                                ? 'unique:chart_of_accounts,module,' . $request->chartOfAccount->id
+                                : 'unique:chart_of_accounts,module'],
+                ])->validate();
+            }
+        }
     }
 }
