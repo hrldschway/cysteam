@@ -48,8 +48,27 @@
         el: '#sales_chart',
         url: "@chart('sales_chart')" + "?start={{ request()->input('start') }}&end={{ request()->input('end') }}",
         hooks: new ChartisanHooks()
-            .colors('#957DAD', '#D291BC', '#BCE5E2', '#F7A8B2', '#90DAD9', '#A09CF3', '#ADEAC3', '#FF6961', '#836853', '#EED8A8', '#BDC6AF')
-            .datasets(['bar', 'line'])
+            .colors('#34eb59')
+            .datasets([
+                {
+                type: 'line',
+                smooth: false,
+                lineStyle: { width: 2 },
+                symbolSize: 7,
+                animationEasing: 'cubicInOut',
+                areaStyle: {
+                        opacity: 0.8,
+                        color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [{
+                            offset: 0,
+                            color: 'rgba(52, 235, 89, .5)'
+                        }, {
+                            offset: 1,
+                            color: 'rgba(52, 235, 89, .5)'
+                        }])
+                    }
+                },
+                'bar',
+            ])
             .axis(true)
             .tooltip()
     });
