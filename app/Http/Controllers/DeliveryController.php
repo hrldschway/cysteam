@@ -37,9 +37,9 @@ class DeliveryController extends Controller
 
     public function show(Request $request, Delivery $delivery)
     {
-        $carts = $delivery->carts()->paginate();
+        $carts = $delivery->carts($request->get('searchQuery'))->paginate();
 
-        $carts->appends(['searchCart' => $request->searchCart]);
+        $carts->appends(['searchQuery' => $request->searchQuery]);
 
         return view('delivery.show', compact('delivery', 'carts'));
     }
