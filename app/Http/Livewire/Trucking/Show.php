@@ -3,11 +3,9 @@
 namespace App\Http\Livewire\Trucking;
 
 use App\Enums\CostingMethod;
-use App\Models\Agent;
 use App\Models\BatchDelivery;
 use App\Models\Item;
 use App\Models\Trucking;
-use App\Models\TruckingItem;
 use App\Traits\AttachTrait;
 use App\Enums\GeneralInventoryType;
 use App\Models\Employee;
