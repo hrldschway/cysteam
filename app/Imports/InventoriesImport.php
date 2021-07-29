@@ -2,16 +2,12 @@
 
 namespace App\Imports;
 
-use App\Enums\CostingMethod;
 use App\Enums\InventoryState;
-use App\Enums\TradeType;
-use App\Models\Brand;
 use App\Models\Inventory;
 use App\Models\Item;
 use App\Models\Lot;
 use App\Models\Warehouse;
 use App\Traits\GeneralInventorable;
-use BenSampo\Enum\Rules\EnumValue;
 use Illuminate\Support\Str;
 use Maatwebsite\Excel\Concerns\Importable;
 use Maatwebsite\Excel\Concerns\ToModel;
@@ -26,23 +22,37 @@ class InventoriesImport implements  ToModel, WithHeadingRow, WithValidation
     private function getItem($itemName)
     {
         $itemName = Str::beforeLast($itemName, ' (');
-
         $item = Item::whereName($itemName)->first();
 
-        if($item) {
-            return $item->id;
-        }
-
-        return null;
+        return $item;
     }
     
     public function getInventory($row)
     {
-        if(array_key_exists('id', $row)) {
-            return Inventory::findOrNew($row['id']);
-        } else {
-            return Inventory::findOrNew($row['item']);
-        }
+        $warehouse = $this->getWarehouse($row['warehouse']);
+
+        $attributesToCheck = [
+            'item_id' => $this->getItem($row['item'])->id,
+            'purchase_price' => $row['purchase_price'],
+            'quantity' => $row['quantity'],
+        ];
+        
+        array_key_exists('id', $row) 
+            ? $attributesToCheck = array_merge($attributesToCheck, ['id' => $row['id']]) 
+            : null;
+
+        $inventory = Inventory::firstOrNew($attributesToCheck);
+        $inventory->user_id        = auth()->user()->id;
+        $inventory->warehouse_id   = object_get($warehouse, 'id', null);
+        $inventory->purchase_date  = $row['purchase_date'];
+        $inventory->state          = InventoryState::PUBLISHED;
+
+        return $inventory;
+    }
+
+    public function getWarehouse($warehouseName)
+    {
+        return $warehouseName ? Warehouse::firstOrCreate(['name' => $warehouseName]) : null;
     }
 
     public function attachLot(Inventory $inventory, $row)
@@ -50,48 +60,25 @@ class InventoriesImport implements  ToModel, WithHeadingRow, WithValidation
         if($row['lot_number'] && $row['lot_expiration_date']) {
             $lot = Lot::firstOrCreate([
                 'lot_number' => $row['lot_number'],
-                'expiration_date' => $row['expiration_date'],
+                'expiration_date' => Date::excelToDateTimeObject($row['lot_expiration_date']),
             ]);
+
+            if($inventory->lots()->where('lots.id', $lot->id)->doesntExist()) {
+                $inventory->lots()->attach($lot);
+            }
         }
-    }
-
-    protected function checkInventoryExistence($inventory)
-    {
-        $inventoryExists = Inventory::where('id', $inventory->id)->exists();
-
-        if($inventoryExists) {
-            return null;
-        }
-
-        return $item;
     }
 
     public function model(array $row)
     {
         $inventory = $this->getInventory($row);
-        $inventory->user_id        = auth()->user()->id;
-        $inventory->item_id        = $this->getItem($row['item']);
-        $inventory->warehouse_id   = $row['warehouse'];
-        $inventory->purchase_price = $row['purchase_price'];
-        $inventory->quantity       = $row['quantity'];
-        $inventory->purchase_date  = $row['purchase_date'];
-        $inventory->state          = InventoryState::PUBLISHED;
         $inventory->save();
+        $this->attachLot($inventory, $row);
+        $this->generateGeneralInventory($inventory);
 
-        if($this->checkInventoryExistence($inventory)) {
-            $this->attachLot($inventory, $row);
-    
-            $this->generateGeneralInventory($inventory);
-        }
-
-        return $this->checkInventoryExistence($inventory);
+        return $inventory;
     }
 
-    /**
-     * Get the validation rules that apply to the row.
-     *
-     * @return array
-     */
     public function rules(): array
     {
         return [
@@ -99,16 +86,23 @@ class InventoriesImport implements  ToModel, WithHeadingRow, WithValidation
                     $itemName = Str::beforeLast($value, ' (');
                     $itemDoesntExist = Item::whereName($itemName)->doesntExist();
                     if ($itemDoesntExist) {
-                        $fail('The ' . $attribute . ' is invalid.');
+                        $fail('The ' . $attribute . ' does not exists. Create the item first.');
                     }
                 },
             ],
-            '*.warehouse'       => ['nullable', 'exists:warehouses,id'],
+            '*.warehouse'       => ['nullable', 'exists:warehouses,name'],
             '*.purchase_price'  => ['nullable', 'numeric'],
             '*.quantity'        => ['nullable', 'numeric'],
             '*.purchase_date'   => ['nullable'],
             '*.lot_number'      => ['nullable'],
-            '*.lot_expirate_date' => ['nullable'],
+            '*.lot_expirate_date' => ['nullable', 'integer'],
+        ];
+    }
+    
+    public function customValidationMessages()
+    {
+        return [
+            "lot_expiration_date.integer" => 'Invalid lot expiration date.',
         ];
     }
 }
