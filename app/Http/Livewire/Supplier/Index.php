@@ -26,6 +26,20 @@ class Index extends Component
         $this->resetPage();
     }
 
+    public function confirm($supplierId)
+    {
+        $this->dispatchBrowserEvent('swal:confirm', ['supplierId' => $supplierId]);
+    }
+
+    public function deleteSupplier(Supplier $supplier)
+    {
+        $supplier->delete();
+
+        session()->flash('status', 'The supplier was deleted.');
+
+        return redirect()->route('suppliers.index');
+    }
+
     public function render()
     {
         $suppliers = Supplier::searchSuppliers($this->search)
