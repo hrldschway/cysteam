@@ -4,11 +4,8 @@ namespace App\Http\Controllers;
 
 use App\Models\Payable;
 use App\Models\PayableTransaction;
-use App\Enums\PayableTransaction as PayableTransactionEnum;
 use App\Http\Requests\DisbursementRequest;
 use App\Models\Disbursement;
-use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Auth;
 use App\Models\Supplier;
 use App\Http\Resources\SupplierResource;
 use App\Traits\PayableTransactionTrait;
@@ -37,14 +34,21 @@ class DisbursementController extends Controller
 			$disbursement->partner_type = $payable->partner_type;
 			$disbursement->user_id = auth()->user()->id;
 
-			if ($amount > $payableTransaction->balance || $request->amount > $payableTransaction->balance) {
+			if ($request->amount > $payableTransaction->balance && $amount == 0) {
 				$disbursement->amount = $payableTransaction->balance;
 
 				$payableTransaction->balance = 0;
 			} else {
-				$disbursement->amount = $request->amount - $amount;
-				
-				$payableTransaction->balance = $payableTransaction->balance - $disbursement->amount;
+				$payment = $request->amount - $amount;
+				$balance = $payableTransaction->balance - $payment;
+
+				if ($balance < 0) {
+					$disbursement->amount = $payableTransaction->balance;
+					$payableTransaction->balance = 0;
+				} else {
+					$disbursement->amount = $payment;
+					$payableTransaction->balance = $balance;
+				}
 			}
 
 			$disbursement->save();
