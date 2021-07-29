@@ -1,26 +1,26 @@
 <div class="card card-custom mb-10">
 
     <div class="card-header flex-wrap">
-        <div class="card-title d-flex justify-content-between w-100">
+        <div class="card-title">
             <h3 class="card-label">
                 Payables
             </h3>
-            <div class="w-50">
-                <div wire:ignore>
-                    <div class="input-group">
-                        <select 
-                        wire:model="selectedPayable" name="filter" id="filter"
-                            class="form-control searchable-select input-group-text" style="width: 70%">
-                            <option value="All">All</option>
-                            @foreach($partnerTypes as $partnerType)
-                                <option value="{{ $partnerType }}">{{ class_basename($partnerType) }}</option>
-                            @endforeach
-                        </select>
-                        <div class="input-group-append">
-                            <span class="input-group-text" type="submit">Filter
-                                <i class="la la-filter"></i>
-                            </span>
-                        </div>
+        </div>
+        <div class="card-toolbar">
+            <div wire:ignore>
+                <div class="input-group">
+                    <select 
+                    wire:model="selectedPayable" name="filter" id="filter"
+                        class="form-control searchable-select">
+                        <option value="All">All</option>
+                        @foreach($partnerTypes as $partnerType)
+                            <option value="{{ $partnerType }}">{{ class_basename($partnerType) }}</option>
+                        @endforeach
+                    </select>
+                    <div class="input-group-append">
+                        <span class="input-group-text" type="submit">Filter
+                            <i class="la la-filter"></i>
+                        </span>
                     </div>
                 </div>
             </div>
