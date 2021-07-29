@@ -142,7 +142,7 @@
                                                         @if ($payableTransaction->source->payableTransaction->source_type == 'App\Models\PurchaseOrder')
                                                             {{ $payableTransaction->source->payableTransaction->source->name }} ({{ $payableTransaction->source->payableTransaction->source->purchase_order_no }})
                                                         @else
-                                                            {{ $payableTransaction->source->particulars }}
+                                                            {{ $payableTransaction->source->payableTransaction->source->particulars }}
                                                         @endif
                                                     </span>
                                                 </span>
