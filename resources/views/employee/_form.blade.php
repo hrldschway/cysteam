@@ -63,7 +63,11 @@
     <label class="col-md-4 col-form-label text-md-right">Birthday:</label>
     <div class="col-md-6">
         <div class="input-group date">
-            <input type="text" class="form-control datepicker" name="birthday" value="{{ old('birthday', isset($employee) ? date('m/d/Y', strtotime($employee->birthday)) : '') }}" placeholder="Select birthday"/>
+            <input type="text" class="form-control datepicker" name="birthday" 
+                @if ($employee->birthday)
+                    value="{{ old('birthday', isset($employee) ? date('m/d/Y', strtotime($employee->birthday)) : '') }}"
+                @endif
+            placeholder="Select birthday"/>
             <div class="input-group-append">
                 <span class="input-group-text">
                     <i class="la la-calendar-check-o"></i>
