@@ -26,56 +26,56 @@ Route::name('api.auth.')->prefix('auth')->group(function () {
 
     Route::group([
       'middleware' => 'auth:api'
-    ], function() {
+    ], function () {
         Route::get('logout', [AuthenticationController::class, 'logout'])->name('logout');
         Route::get('user', [AuthenticationController::class, 'user'])->name('user');
     });
 });
 
-Route::name('api.')->middleware('auth:api')->group( function () {
+Route::name('api.')->middleware('auth:api')->group(function () {
 
     /**
      * Routes for Truckings.
-     * 
+     *
      * @return route
      */
-    Route::name('truckings.')->group(function() {
+    Route::name('truckings.')->group(function () {
         Route::get('truckings', [TruckingController::class, 'index'])->name('index');
     });
 
     /**
      * Routes for Customers.
-     * 
+     *
      * @return route
      */
-    Route::name('customers.')->group(function() {
+    Route::name('customers.')->group(function () {
         Route::get('customers', [CustomerController::class, 'index'])->name('index');
     });
     
     /**
      * Routes for Items.
-     * 
+     *
      * @return route
      */
-    Route::name('items.')->group(function() {
+    Route::name('items.')->group(function () {
         Route::get('items', [ItemController::class, 'index'])->name('index');
     });
         
     /**
      * Routes for Purchase Requests.
-     * 
+     *
      * @return route
      */
-    Route::name('purchaseRequests.')->group(function() {
+    Route::name('purchaseRequests.')->group(function () {
         Route::post('purchase-requests', [PurchaseRequestController::class, 'store'])->name('store');
     });
 
     /**
      * Routes for Expenses
-     * 
+     *
      * @return route
      */
-    Route::name('expenses.')->group(function() {
+    Route::name('expenses.')->group(function () {
         Route::get('expenses', [ExpenseController::class, 'index'])->name('index');
     });
 });
