@@ -51,7 +51,7 @@
     <label for="customer_category_id" class="col-md-4 col-form-label text-md-right">Customer Category:</label>
 
     <div class="col-md-6 d-inline">
-        <select name="customer_category_id" class="form-control searchable-select @error('customer_category_id') is-invalid @enderror" id="customer_category_id">
+        <select name="customer_category_id" class="form-control searchable-select @error('customer_category_id') is-invalid @enderror" id="customer_category_id" data-placeholder="Select customer category">
             <option val=""></option>
             @foreach ($customerCategories as $customerCategory)
                 <option value="{{ $customerCategory->id }}" 
