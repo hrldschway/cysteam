@@ -53,25 +53,25 @@ class FirebaseItemJob extends Command
     {
 		$firestoreDatabase = $this->firestore->database();
 
-		// $items = Item::all()->take(5);
-        // foreach ($items as $item) {
-		// 	$category_id = null;
-		// 	if ($item->category) {
-		// 		$category_id = $item->category->id;
-		// 	}
+		$items = Item::all()->take(5);
+        foreach ($items as $item) {
+			$category_id = null;
+			if ($item->category) {
+				$category_id = $item->category->id;
+			}
 
-		// 	$myItem = [
-		// 		"id" => $item->id,
-		// 		"name" => $item->name,
-		// 		"item_code" => $item->item_code,
-		// 		"price" => $item->price,
-		// 		"quantity" => 1,
-		// 		"updated_at" => date($item->updated_at),
-		// 		"category_id"=> $category_id
-		// 	];
+			$myItem = [
+				"id" => $item->id,
+				"name" => $item->name,
+				"item_code" => $item->item_code,
+				"price" => $item->price,
+				"quantity" => 1,
+				"updated_at" => date($item->updated_at),
+				"category_id"=> $category_id
+			];
 
-		// 	$firestoreDatabase->collection('bestlife')->document('items')->collection($item->id)->document('item')->set($myItem);
-        // }
+			$firestoreDatabase->collection('sprintydigital/bestlife/items')->document($item->id)->set($myItem);
+        }
 
 		// Search collection by id
 		// $itemRef = $firestoreDatabase->collection('bestlife/items/1');
