@@ -19,7 +19,7 @@
                             </a>
                         </li>
                         <li class="navi-item">
-                            <a href="{{ route('expenses.create') }}" class="navi-link">
+                            <a href="{{ route('expenses.create', ['payable' => $payable->id]) }}" class="navi-link">
                                 <span class="navi-icon">
                                     <i class="la la-plus"></i>
                                 </span>
