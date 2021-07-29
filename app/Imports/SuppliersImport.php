@@ -36,13 +36,13 @@ class SuppliersImport implements ToModel, WithHeadingRow, WithValidation
     public function rules(): array
     {
         return [
-            '*.id' => ['bail', 'nullable', 'exists:suppliers,id'],
-            '*.name' => ['bail', 'required'],
-            '*.email' => ['bail', 'required', 'email'],
-            '*.address' => ['bail', 'required'],
-            '*.contacts' => ['bail', 'required'],
-            '*.tin' => ['bail', 'nullable'],
-            '*.mode_of_payment' => ['bail', 'required', new EnumValue(ModeOfPayment::class)],
+            '*.id' => ['nullable', 'exists:suppliers,id'],
+            '*.name' => ['required'],
+            '*.email' => ['nullable', 'email'],
+            '*.address' => ['nullable'],
+            '*.contacts' => ['nullable'],
+            '*.tin' => ['nullable'],
+            '*.mode_of_payment' => ['required', new EnumValue(ModeOfPayment::class)],
         ];
     }
 }
