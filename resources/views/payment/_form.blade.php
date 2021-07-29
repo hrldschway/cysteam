@@ -75,11 +75,20 @@
     <div class="col-md-6 radio-inline">
         @foreach ($paymentTypes as $paymentType)
             <label class="radio">
-                <input type="radio" class="form-check-input" id="payment_type" name="payment_type" value="{{ $paymentType }}"/>
+                <input type="radio" id="payment_type" name="payment_type" class="form-check-input 
+                    @error('payment_type') @enderror" value="{{ $paymentType }}"/>
                 <span></span>
                 {{ $paymentType }}
             </label>
         @endforeach
+    </div>
+    
+    <div class="col-md-6 offset-md-4">
+        @error('payment_type')
+            <span class="invalid-feedback d-block" role="alert">
+                <strong>{{ $message }}</strong>
+            </span>
+        @enderror
     </div>
 </div>
 {{-- Payment Type --}}
