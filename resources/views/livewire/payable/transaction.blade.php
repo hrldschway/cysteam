@@ -78,25 +78,25 @@
 
     <div class="card card-custom mb-10">
         <div class="card-header flex-wrap">
-            <div class="card-title d-flex justify-content-between w-100">
+            <div class="card-title">
                 <h3 class="card-label">
                     Transactions
                 </h3>
-                <div class="w-50">
-                    <div wire:ignore>
-                        <div class="input-group">
-                            <select wire:model="selectedPayableTransaction" name="payableTransaction" id="payableTransaction"
-                                class="form-control searchable-select input-group-text" style="width: 60%"> 
-                                <option value="All">All</option>
-                                <option value="isExpense">Expenses</option>
-                                <option value="isDisbursement">Disbursement</option>
-                                <option value="isPurchaseOrder">Purchase Order</option>
-                            </select>
-                            <div class="input-group-append">
-                                <span class="input-group-text" type="submit">Payable Transaction
-                                    <i class="la la-filter"></i>
-                                </span>
-                            </div>
+            </div>
+            <div class="card-toolbar">
+                <div wire:ignore>
+                    <div class="input-group">
+                        <select wire:model="selectedPayableTransaction" name="payableTransaction" id="payableTransaction"
+                            class="form-control searchable-select input-group-text"> 
+                            <option value="All">All</option>
+                            <option value="isExpense">Expenses</option>
+                            <option value="isDisbursement">Disbursement</option>
+                            <option value="isPurchaseOrder">Purchase Order</option>
+                        </select>
+                        <div class="input-group-append">
+                            <span class="input-group-text" type="submit">Payable Transaction
+                                <i class="la la-filter"></i>
+                            </span>
                         </div>
                     </div>
                 </div>
