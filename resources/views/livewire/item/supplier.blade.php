@@ -43,10 +43,11 @@
                                             </option>
                                         @endforeach
                                     </select>
+                                    <small id="emailHelp" class="form-text text-muted">Only principal suppliers will be displayed here.</small>
                                 </div>
 
                                 @error('selectedSupplier')
-                                    <span class="invalid-feedback" role="alert">
+                                    <span class="invalid-feedback ml-4 d-block" role="alert">
                                         <strong>{{ $message }}</strong>
                                     </span>
                                 @enderror
@@ -92,7 +93,7 @@
                                     wire:model.debounce.1500ms="price">
                             </div>
                             @error('price')
-                                <span class="invalid-feedback ml-4" role="alert">
+                                <span class="invalid-feedback ml-4 d-block" role="alert">
                                     <strong>{{ $message }}</strong>
                                 </span>
                             @enderror
@@ -114,7 +115,7 @@
                                 </div>
                             </div>
                             @error('discountRate')
-                                <span class="invalid-feedback ml-4" role="alert">
+                                <span class="invalid-feedback ml-4 d-block" role="alert">
                                     <strong>{{ $message }}</strong>
                                 </span>
                             @enderror
@@ -136,7 +137,7 @@
                                     placeholder="Enter discount.">
                             </div>
                             @error('discount')
-                                <span class="invalid-feedback ml-4" role="alert">
+                                <span class="invalid-feedback ml-4 d-block" role="alert">
                                     <strong>{{ $message }}</strong>
                                 </span>
                             @enderror
@@ -154,7 +155,7 @@
                             placeholder="Enter remarks.">
                         </textarea>
                         @error('remarks')
-                            <span class="invalid-feedback ml-4" role="alert">
+                            <span class="invalid-feedback ml-4 d-block" role="alert">
                                 <strong>{{ $message }}</strong>
                             </span>
                         @enderror
@@ -173,7 +174,7 @@
                                 <span></span>
                             </label>
                             @error('isDiscountRate')
-                                <span class="invalid-feedback ml-4" role="alert">
+                                <span class="invalid-feedback ml-4 d-block" role="alert">
                                     <strong>{{ $message }}</strong>
                                 </span>
                             @enderror
