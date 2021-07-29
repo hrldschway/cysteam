@@ -83,11 +83,11 @@ class BarangayController extends Controller
      * @param  \App\Models\Barangay  $barangay
      * @return \Illuminate\Http\Response
      */
-    public function update(Request $request, Barangay $barangay)
+    public function update(BarangayRequest $request, Barangay $barangay, Municipality $municipality)
     {
         $barangay->fill($request->validated())->save();
 
-        return redirect()->route('barangays.show', compact('barangay'))->withStatus('The barangay was updated.');
+        return redirect()->route('barangays.show', compact('barangay', 'municipality'))->withStatus('The barangay was updated.');
     }
 
     /**
