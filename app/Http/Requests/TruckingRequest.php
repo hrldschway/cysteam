@@ -34,7 +34,7 @@ class TruckingRequest extends FormRequest
     public function messages()
     {
         return [
-            'end_at.after_or_equal' => 'The end date must be a date after or equal to start at.'
+            'end_at.after_or_equal' => 'The end date must be a date after or equal to start date.'
         ];
     }
 }
