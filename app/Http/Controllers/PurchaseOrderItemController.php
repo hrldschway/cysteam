@@ -12,7 +12,6 @@ use App\Models\Item;
 use App\Models\PurchaseOrder;
 use App\Models\PurchaseOrderItem;
 use App\Http\Requests\PurchaseOrderItemRequest;
-use App\Models\SupplierItem;
 use Illuminate\Http\Request;
 
 class PurchaseOrderItemController extends Controller
@@ -71,57 +70,6 @@ class PurchaseOrderItemController extends Controller
         $comments->appends(['searchComment' => $request->get('searchComment')]);
 
         return view('purchase_order_items.show', compact('purchaseOrder', 'purchaseOrderItem', 'comments'));
-    }
-
-    /**
-     * Show the form for editing the specified resource.
-     *
-     * @param  \App\Models\PurchaseOrder      $purchaseOrder
-     * @param  \App\Models\PurchaseOrderItem  $purchaseOrderItem
-     * @return \Illuminate\Http\Response
-     */
-    public function edit(PurchaseOrder $purchaseOrder, PurchaseOrderItem $purchaseOrderItem)
-    {
-        return view('purchase_order_items.edit', compact('purchaseOrder', 'purchaseOrderItem'));
-    }
-
-    /**
-     * Update the specified resource in storage.
-     *
-     * @param  \Illuminate\Http\Request       $request
-     * @param  \App\Models\PurchaseOrder      $purchaseOrder
-     * @param  \App\Models\PurchaseOrderItem  $purchaseOrderItem
-     * @return \Illuminate\Http\Response
-     */
-    public function update(PurchaseOrderItemRequest $request, PurchaseOrder $purchaseOrder, PurchaseOrderItem $purchaseOrderItem)
-    {
-        $purchaseOrderItem = $purchaseOrderItem->fill($request->validated());
-
-        $purchaseOrderItem->price = $request->discounted_price * $request->quantity;
-
-        $purchaseOrderItem->purchaseOrder()->associate($purchaseOrder)->save();
-
-
-        return redirect()->route('purchaseOrders.show', compact('purchaseOrder'))->withStatus('Purchase order item was updated!');
-    }
-
-    /**
-     * Remove the specified resource from storage.
-     *
-     * @param  \App\Models\PurchaseOrder      $purchaseOrder
-     * @param  \App\Models\PurchaseOrderItem  $purchaseOrderItem
-     * @return \Illuminate\Http\Response
-     */
-    public function destroy(PurchaseOrder $purchaseOrder, PurchaseOrderItem $purchaseOrderItem)
-    {
-        $purchaseOrderItem->delete();
-
-        if(in_array($purchaseOrder->state, array_values(PurchaseRequestState::asArray())) && $purchaseOrder->state != 'Approved') {
-            return redirect()->route('purchaseRequests.show', compact('purchaseOrder'))->withStatus('Purchase request item was removed!');
-
-        }
-
-        return redirect()->route('purchaseOrders.show', compact('purchaseOrder'))->withStatus('Purchase order item was removed!');
     }
 
     /**
