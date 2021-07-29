@@ -26,7 +26,7 @@
                 <th>SI Number</th>
                 <td>{{ $cart->si_number }}&nbsp;</td>
             </tr>
-        @else
+        @elseif ($cart->dr_number)
             <tr>
                 <th>DR Number</th>
                 <td>{{ $cart->dr_number }}&nbsp;</td>
@@ -48,68 +48,35 @@
         </tr>
     </thead>
     <tbody>
-        @foreach($cart->cartItems as $cartItem)
-            @foreach($cartItem->sizes as $size)
+        @foreach($receipt->receiptItems as $receiptItem)
                 <tr>
                     <td>
-                        {{ object_get($cartItem->item, 'item_code', null) }}
+                        {{ object_get($receiptItem->item, 'item_code', null) }}
+                    </td>
+                    <td class="text-left d-flex flex-col text-xl py-0">
+                        <span>{{ object_get($receiptItem->item, 'name', null) }}</span>
                     </td>
                     <td>
-                        <span>{{ object_get($cartItem->item, 'name', null) }}</span>
-                        @foreach($cartItem->inventories as $inventory)
-                            @foreach($inventory->lots as $lot)
-                                <span>({{ object_get($lot, 'lot_number', null) }})</span>
-                            @endforeach
-                        @endforeach
+                        {{ $receiptItem->unit_of_measurement }}
+                    </td>
+                    <td class="text-center  text-xl py-0">
+                        {{ $receiptItem->quantity }}
                     </td>
                     <td>
-                        {{ $size->unit_of_measurement }}
+                        @money($receiptItem->price_with_tax ?? 0 , 'PHP')
                     </td>
                     <td>
-                        {{ object_get($size->pivot, 'total', 1) }}
+                        @if($receiptItem->is_item_discount_percentage)
+                            {{ $receiptItem->discount_display }} 
+                        @else
+                            @money($receiptItem->discount_display 
+                                * $receiptItem->total_quantity ?? 0, 'PHP')
+                        @endif
                     </td>
                     <td>
-                        @money($cartItem->price_with_tax ?? 0 , 'PHP')
-                    </td>
-                    <td>
-                        {{ $cartItem->discount_rate }}%
-                    </td>
-                    <td>
-                        @money($size->total_quantity * $cartItem->unit_price_with_discount ?? 0, 'PHP')
+                        @money($receiptItem->total_quantity * $receiptItem->unit_price_with_discount ?? 0, 'PHP')
                     </td>
                 </tr>
-            @endforeach
-
-            @if($cartItem->quantity_by_piece)
-                <tr>
-                    <td>{{ object_get($cartItem->item, 'item_code', null) }}</td>
-                    <td>
-                        <span>{{ object_get($cartItem->item, 'name', null) }}</span>
-                        @foreach($cartItem->inventories as $inventory)
-                            @foreach($inventory->lots as $lot)
-                                <span>({{ object_get($lot, 'lot_number', null) }})</span>
-                            @endforeach
-                        @endforeach
-                    </td>
-                    <td>
-                        PC
-                    </td>
-                    <td>
-                        {{ $cartItem->quantity_by_piece ?? 0 }}
-                    </td>
-                    <td>
-                        @money($cartItem->price_with_tax ?? 0, 'PHP')
-                    </td>
-                    <td>
-                        {{ $cartItem->discount_rate }}%
-                    </td>
-                    <td>
-                        @money($cartItem->quantity_by_piece 
-                            * $cartItem->unit_price_with_discount 
-                            ?? 0, 'PHP')
-                    </td>
-                </tr>
-            @endif
         @endforeach
     </tbody>
 </table>
@@ -132,7 +99,8 @@
             <td></td>
             <td>Gross Amount</td>
             <td>
-                @money($cart->gross_amount ?? 0, 'PHP')
+                {{-- @money($cart->gross_amount ?? 0, 'PHP') --}}
+                @money($receipt->gross_amount ?? 0, 'PHP')
             </td>
         </tr>
         
@@ -144,7 +112,8 @@
             <td></td>
             <td>Less Discount</td>
             <td>
-                @money($cart->total_discount ?? 0, 'PHP')
+                {{-- @money($cart->total_discount ?? 0, 'PHP') --}}
+                @money($receipt->total_item_discount ?? 0, 'PHP')
             </td>
         </tr>
 
@@ -156,7 +125,8 @@
             <td></td>
             <td>Net Sales</td>
             <td>
-                @money($cart->gross_amount - ($cart->total_discount) ?? 0, 'PHP')
+                {{-- @money($cart->gross_amount - ($cart->total_discount) ?? 0, 'PHP') --}}
+                @money($receipt->gross_amount - ($receipt->total_discount) ?? 0, 'PHP')
             </td>
         </tr>
         
@@ -168,7 +138,8 @@
             <td></td>
             <td>VAT Sale</td>
             <td>
-                @money(object_get($cart, 'vatable_sales', 0), 'PHP')
+                {{-- @money(object_get($cart, 'vatable_sales', 0), 'PHP') --}}
+                @money(object_get($receipt, 'vatable_sales', 0), 'PHP')
             </td>
         </tr>
 
@@ -200,7 +171,8 @@
             <td></td>
             <td>VAT Amount</td>
             <td>
-                @money($cart->vat_amount ?? 0, 'PHP')
+                {{-- @money($cart->vat_amount ?? 0, 'PHP') --}}
+                @money($receipt->vat_amount ?? 0, 'PHP')
             </td>
         </tr>
         
@@ -212,7 +184,8 @@
             <td></td>
             <td>Total Amount</td>
             <td>
-                @money(object_get($cart, 'total_sales', 0), 'PHP')
+                {{-- @money(object_get($cart, 'total_sales', 0), 'PHP') --}}
+                @money(object_get($receipt, 'total_sales', 0), 'PHP')
             </td>
         </tr>
     </tbody>
