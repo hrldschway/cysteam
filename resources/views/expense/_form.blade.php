@@ -51,7 +51,7 @@
             @foreach ($suppliers as $supplier)
                 <option value="{{ $supplier->id }}" 
                     @if((isset($expense) && $expense->supplier_id == $supplier->id)
-                    || (request()->supplierId && request()->supplierId == $supplier->id))
+                    || (object_get($payable, 'partner_id', null) == $supplier->id))
                     selected="selected"
                     @endif>
                     {{ ucwords($supplier->name) }}

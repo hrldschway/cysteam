@@ -31,14 +31,17 @@ class ExpenseController extends Controller
      *
      * @return \Illuminate\Http\Response
      */
-    public function create()
+    public function create($payable = null)
     {
+        $payable = Payable::find($payable);
+
         $employees = Employee::all();
 
         $expenseTypes = TypeOfExpense::getValues();
+
         $suppliers = Supplier::all();
 
-        return view('expense.create', compact('employees', 'expenseTypes', 'suppliers'));
+        return view('expense.create', compact('payable', 'employees', 'expenseTypes', 'suppliers'));
     }
 
     /**
