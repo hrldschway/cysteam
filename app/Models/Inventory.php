@@ -35,7 +35,7 @@ class Inventory extends Model
 
     public function getBrandAttribute()
     {
-        return $this->item->brand;
+        return object_get($this->item, 'brand', null);
     }
 
     public function getAmountAttribute()
