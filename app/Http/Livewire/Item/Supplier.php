@@ -2,11 +2,11 @@
 
 namespace App\Http\Livewire\Item;
 
+use App\Helpers\AttributeAccessorHelper as AttributeAccessor;
 use App\Models\Item;
 use App\Models\Supplier as ModelsSupplier;
 use App\Models\SupplierItem;
 use Livewire\Component;
-use AttributeAccessor;
 
 class Supplier extends Component
 {
@@ -34,35 +34,26 @@ class Supplier extends Component
             'selectedSupplier' => ['required', 'exists:suppliers,id'],
             'price' => ['required', 'numeric', 'min:0'],
             'discountRate' => ['required', 'integer', 'min:0', 'max:100'],
-            'discount' => ['required', 'numeric', 'min:0'],
+            'discount' => ['required', 'numeric', 'min:0', function($attribute, $value, $onFailure) {
+                return $value > $this->price 
+                    ? $onFailure(ucfirst($attribute) . ' must not be greater than the price.')
+                    : null;
+            }],
+            'remarks' => ['nullable'],
             'isDiscountRate' => ['nullable'],
+        ];
+    }
+
+    public function messages()
+    {
+        return [
+            'selectedSupplier.required' => 'The supplier is required.',
         ];
     }
 
     public function updated($propertyName)
     {
         return $this->validateOnly($propertyName);
-    }
-
-    public function updatedPrice($value)
-    {
-        $this->price = floatval($value);
-    }
-
-    public function updatedDiscountRate($value)
-    {
-        $this->discountRate = floatval($value);
-
-        if($this->discountRate < 0) {
-            $this->discountRate = 0;
-        } elseif($this->discountRate > 100) {
-            $this->discountRate = 100;
-        }
-    }
-
-    public function updatedDiscount($value)
-    {
-        $this->discount = floatval($value);
     }
 
     public function submit()
