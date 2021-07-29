@@ -27,7 +27,7 @@ class TruckingRequest extends FormRequest
             'name' => ['bail', 'required'],
             'details' => ['bail', 'nullable'],
             'start_at' => ['bail', 'required', 'date'],
-            'end_at' => ['bail', 'required', 'date']
+            'end_at' => ['bail', 'required', 'date', 'after_or_equal:start_at']
         ];
     }
 }
