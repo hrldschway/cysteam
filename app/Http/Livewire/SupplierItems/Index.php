@@ -43,7 +43,7 @@ class Index extends Component
     {
         $supplier = Supplier::find($this->supplierId);
 
-        $supplierItems = $supplier->supplierItems($this->search)->latest();
+        $supplierItems = $supplier->supplierItems($this->search)->latest()->paginate(15);
 
         return view('livewire.supplier-items.index', compact('supplier', 'supplierItems'));
     }
