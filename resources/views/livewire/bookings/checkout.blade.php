@@ -286,7 +286,7 @@
                                             <div class="col-7">
                                                 <input wire:model.debounce.800ms="cash" name="cash" type="text" 
                                                     class="form-control text-right @error('cash') is-invalid  @enderror" 
-                                                    placeholder="Enter Cheque Amount.">
+                                                    placeholder="Enter cheque amount.">
                                                 @error('cash')
                                                     <span class="invalid-feedback d-block" role="alert">
                                                         <strong>{{ $message }}</strong>
