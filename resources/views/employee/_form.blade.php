@@ -64,9 +64,11 @@
     <div class="col-md-6">
         <div class="input-group date">
             <input type="text" class="form-control datepicker" name="birthday" 
-                @if ($employee->birthday)
-                    value="{{ old('birthday', isset($employee) ? date('m/d/Y', strtotime($employee->birthday)) : '') }}"
-                @endif
+                @isset($employee)
+                    @if ($employee->birthday)
+                        value="{{ old('birthday', isset($employee) ? date('m/d/Y', strtotime($employee->birthday)) : '') }}"
+                    @endif
+                @endisset
             placeholder="Select birthday"/>
             <div class="input-group-append">
                 <span class="input-group-text">
