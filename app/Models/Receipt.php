@@ -52,6 +52,20 @@ class Receipt extends Model
         'is_first_receipt' => false,
     ];
 
+    protected $appends = [
+        'total_discount',
+    ];
+
+    public function getReceiptItemsDiscountAttribute()
+    {
+        return $this->receiptItems()->sum('item_discount');
+    }
+
+    public function getTotalDiscountAttribute()
+    {
+        return $this->discount + $this->total_item_discount;
+    }
+
     public function customer()
     {
         return $this->belongsTo(Customer::class);
