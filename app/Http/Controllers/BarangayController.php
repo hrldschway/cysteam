@@ -71,7 +71,9 @@ class BarangayController extends Controller
      */
     public function edit(Barangay $barangay)
     {
-        return view('barangay.edit', compact('barangay'));
+        $municipalities = Municipality::all('id', 'name');
+
+        return view('barangay.edit', compact('barangay', 'municipalities'));
     }
 
     /**
