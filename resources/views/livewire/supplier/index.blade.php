@@ -162,5 +162,21 @@
         $('#status').on('change', function (e) {
             @this.set('selectedStatus', e.target.value);
         });
+
+        window.addEventListener('swal:confirm', event => {
+            Swal.fire({
+                title: "Are you sure?",
+                text: "Please be sure that there are no important transaction/s remaining!",
+                icon: "warning",
+                showCancelButton: true,
+                confirmButtonText: "Yes, delete supplier!",
+                cancelButtonText: "No, cancel!",
+                reverseButtons: true
+            }).then(function(result) {
+                if (result.value) {
+                    @this.deleteSupplier(event.detail.supplierId);
+                }
+            });
+        });
     </script>
 @endpush
