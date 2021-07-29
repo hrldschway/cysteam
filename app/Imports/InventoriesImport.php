@@ -90,7 +90,7 @@ class InventoriesImport implements  ToModel, WithHeadingRow, WithValidation
                     }
                 },
             ],
-            '*.warehouse'       => ['nullable', 'exists:warehouses,name'],
+            '*.warehouse'       => ['nullable'],
             '*.purchase_price'  => ['nullable', 'numeric'],
             '*.quantity'        => ['nullable', 'numeric'],
             '*.purchase_date'   => ['nullable'],
