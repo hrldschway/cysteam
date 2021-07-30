@@ -195,7 +195,10 @@
     {{-- Lot Items Table --}}
 
     {{-- Shelve Items Table --}}
-    <div class="col-md-12">
+    <div class="col-md-8">
+        @include('inventory.history')
+    </div>
+    <div class="col-md-4">
         <x-items-table 
             :items="$shelves" 
             :modelName="'Shelve'" 
