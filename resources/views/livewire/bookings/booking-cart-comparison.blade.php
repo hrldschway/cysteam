@@ -71,17 +71,11 @@
                                             </td>
 
                                             <td>
-                                                @foreach($bookingItem->cartItem->sizes as $size)
+                                                @foreach($bookingItem->receiptItemSizes as $receiptItemSize)
                                                     <span class="text-dark-75 line-height-sm d-block pt-3 pb-3">
-                                                        {{ $size->pivot->total }} {{ $size->unit_of_measurement }}
+                                                        {{ trimTrailingZeroes($receiptItemSize->quantity) }} {{ $receiptItemSize->unit_of_measurement }}
                                                     </span>
                                                 @endforeach
-            
-                                                @if($bookingItem->cartItem->quantity_by_piece)
-                                                    <span class="text-dark-75 line-height-sm d-block pt-3 pb-3">
-                                                        {{ $bookingItem->cartItem->quantity_by_piece }} {{ App\Enums\UnitOfMeasurement::PIECE }}
-                                                    </span>
-                                                @endif
                                             </td>
                                         </tr>
                                     @endforeach
