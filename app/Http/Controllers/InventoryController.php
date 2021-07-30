@@ -120,6 +120,7 @@ class InventoryController extends Controller
         ])->validate();
         try {
             DB::beginTransaction();
+            $previousPrice = $inventory->purchase_price;
             $inventory->purchase_price = $request->purchase_price;
             $inventory->save();
     
@@ -129,7 +130,7 @@ class InventoryController extends Controller
             $history->source_id = $inventory->id;
             $history->description = object_get($inventory->item, 'name_with_brand', null) 
                 . ' with Inventory #' . $inventory->id . ' purchase price was updated to '
-                . money($inventory->purchase_price, 'PHP') . '.';
+                . money($inventory->purchase_price ?? 0, 'PHP') . ' from ' . money($previousPrice ?? 0, 'PHP') . '.';
             $history->save();
             DB::commit();
             return redirect()->route('inventories.show', $inventory->id)
