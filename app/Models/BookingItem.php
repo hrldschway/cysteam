@@ -244,16 +244,15 @@ class BookingItem extends Model
             $receiptItemSizes->push($receiptItemSize);
         }
 
-        if($this->quantity_by_piece) {
-            $receiptItemSize = $this->receiptItems()->where('unit_of_measurement', UnitOfMeasurement::PIECE)
-                ->where('size_quantity', 1)->first();
+        $receiptItemSize = $this->receiptItems()->where('unit_of_measurement', UnitOfMeasurement::PIECE)
+            ->where('size_quantity', 1)->first();
 
+        if($this->quantity_by_piece || $receiptItemSize) {
             if(!$receiptItemSize) {
                 $receiptItemSize = new ReceiptItem();
                 $receiptItemSize->unit_of_measurement = UnitOfMeasurement::PIECE;
                 $receiptItemSize->quantity = 0;
             }
-
             $receiptItemSizes->push($receiptItemSize);
         }
 
