@@ -81,3 +81,9 @@ if(!function_exists('filterByDate')) {
         return $query;
     }
 }
+
+if(!function_exists('trimTrailingZeroes')) {
+    function trimTrailingZeroes($nbr) {
+        return strpos($nbr,'.')!==false ? rtrim(rtrim($nbr,'0'),'.') : $nbr;
+    }
+}
