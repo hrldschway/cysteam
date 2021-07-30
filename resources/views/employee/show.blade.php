@@ -96,6 +96,17 @@
 
                                     <tr>
                                         <td style="width: 25%;">
+                                            <span class="text-muted"> Age </span>
+                                        </td>
+                                        <td>
+                                            @if ($employee->birthday)
+                                               {{ $employee->birthday = \Carbon\Carbon::parse($employee->birthday)->age }}
+                                            @endif
+                                        </td>
+                                    </tr>
+
+                                    <tr>
+                                        <td style="width: 25%;">
                                             <span class="text-muted"> Contact Number</span>
                                         </td>
                                         <td>
