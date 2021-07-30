@@ -232,6 +232,11 @@
                                 @endforeach
                             </tbody>
                         </table>
+                        @if(method_exists($payableTransactions, 'links'))
+                            <div class="d-flex justify-content-center">
+                                {{ $payableTransactions->links() }}
+                            </div>
+                        @endif
                     </div>
                 </div>
             </div>
