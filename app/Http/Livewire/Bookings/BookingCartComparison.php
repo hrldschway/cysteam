@@ -24,8 +24,7 @@ class BookingCartComparison extends Component
 
     public function getBookingItems(Booking $booking)
     {
-        return BookingItem::with('item', 'sizes', 'cartItem', 'cartItem.sizes')
-            ->select('booking_items.*', 'items.name')
+        return BookingItem::with(['sizes'])->select('booking_items.*', 'items.name')
             ->join('items', 'items.id', '=', 'booking_items.item_id')
             ->where('booking_items.booking_id', $booking->id)
             ->when(trim($this->search), function($query) {
