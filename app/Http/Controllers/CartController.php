@@ -476,7 +476,7 @@ class CartController extends Controller
 
     public function attachSalesman(Cart $cart)
     {
-        $users = User::all('id', 'name');
+        $users = User::all()->except(1);
 
         return view('cart.add.salesman', compact('cart', 'users'));
     }
