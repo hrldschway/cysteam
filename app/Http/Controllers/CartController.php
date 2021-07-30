@@ -476,7 +476,9 @@ class CartController extends Controller
 
     public function attachSalesman(Cart $cart)
     {
-        $users = User::all('id', 'name');
+        $users = User::whereHas('roles', function ($query) {
+            $query->where('name', '!=', 'Super Admin');
+        })->orWhereDoesntHave('roles')->get();
 
         return view('cart.add.salesman', compact('cart', 'users'));
     }
