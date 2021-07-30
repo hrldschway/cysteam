@@ -52,7 +52,9 @@ class SalesmanList extends Component
 
         $salespersons = User::select('id', 'name')->when($this->search, function($query) {
                 $query->where('name', 'LIKE', '%' . $this->search . '%');
-            })->orderBy('name')->get()->except(1);
+            })->whereHas('roles', function ($query) {
+                $query->where('name', '!=', 'Super Admin');
+            })->orWhereDoesntHave('roles')->orderBy('name')->get();
 
         return view('livewire.pos.salesman-list', compact('model', 'salespersons'));
     }
