@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\UnitOfMeasurement;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use AttributeAccessor;
@@ -31,6 +32,7 @@ class BookingItem extends Model
         'served_quantity_sizes',
         'served_quantity_piece',
         'served_quantity_total_price',
+        'receipt_item_sizes',
     ];
 
     protected $attributes = [
@@ -215,5 +217,46 @@ class BookingItem extends Model
     {
         return $this->belongsToMany(TruckingItem::class)
             ->withPivot('quantity')->withTimestamps();
+    }
+
+    public function receiptItems()
+    {
+        return $this->hasMany(ReceiptItem::class)
+            ->whereHas('receipt', function($query) {
+                $query->where('is_first_receipt', true);
+            });
+    }
+
+    public function getReceiptItemSizesAttribute()
+    {
+        $receiptItemSizes = collect();
+
+        foreach($this->sizes as $size) {
+            $receiptItemSize = $this->receiptItems()->where('unit_of_measurement', $size->unit_of_measurement)
+                ->where('size_quantity', $size->quantity)->first();
+
+            if(!$receiptItemSize) {
+                $receiptItemSize = new ReceiptItem();
+                $receiptItemSize->unit_of_measurement = $size->unit_of_measurement;
+                $receiptItemSize->quantity = 0;
+            }
+
+            $receiptItemSizes->push($receiptItemSize);
+        }
+
+        if($this->quantity_by_piece) {
+            $receiptItemSize = $this->receiptItems()->where('unit_of_measurement', UnitOfMeasurement::PIECE)
+                ->where('size_quantity', 1)->first();
+
+            if(!$receiptItemSize) {
+                $receiptItemSize = new ReceiptItem();
+                $receiptItemSize->unit_of_measurement = UnitOfMeasurement::PIECE;
+                $receiptItemSize->quantity = 0;
+            }
+
+            $receiptItemSizes->push($receiptItemSize);
+        }
+
+        return $receiptItemSizes;
     }
 }
