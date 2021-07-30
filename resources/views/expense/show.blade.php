@@ -55,7 +55,11 @@
                                     <span class="text-muted">Employee</span>
                                 </td>
                                 <td>
-                                    <a href="{{ route('employees.show', $expense->employee->id) }}">{{ $expense->employee->first_name . ' ' . $expense->employee->last_name }}</a> 
+                                    @if ($expense->employee)
+                                        <a href="{{ route('employees.show', $expense->employee->id) }}">{{ $expense->employee->first_name . ' ' . $expense->employee->last_name }}</a> 
+                                    @else
+                                        No employee attached!
+                                    @endif
                                 </td>
                             </tr>
 
