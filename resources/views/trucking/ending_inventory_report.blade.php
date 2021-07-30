@@ -135,13 +135,13 @@
                       </tr>
                     </thead>
                     <tbody>
-                        @foreach ($trucking->users as $agent)
+                        @foreach ($trucking->employees as $agent)
                             <tr>
                                 <td class="text-left p-0">
-                                    {{ $agent->name }}
+                                    {{ $agent->first_name . ' ' . $agent->last_name }}
                                 </td>
                                 <td class="text-center p-0">
-                                    Driver
+                                    {{ $agent->pivot->job_description }}
                                 </td>
                             </tr>
                         @endforeach

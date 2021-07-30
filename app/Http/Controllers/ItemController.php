@@ -259,7 +259,9 @@ class ItemController extends Controller
 
     public function attachSizeForm(Item $item)
     {
-        $sizes = Size::all('id', 'name');
+        $attachedSizes = $item->sizes->pluck('id');
+
+        $sizes = Size::whereNotIn('id', $attachedSizes)->get();
 
         return view('item.attach.size', compact('item', 'sizes'));
     }
@@ -268,8 +270,9 @@ class ItemController extends Controller
     {
         $this->attach($request, $item, 'size', 'multiple');
 
-        return redirect()->route('items.show', compact('item'))
-            ->withStatus('The size was attached to the item.');
+        return $request->submit == 'Add Another' 
+            ? redirect()->route('items.attachSizeForm', $item->id)->withStatus('The size was attached to the item.')
+            : redirect()->route('items.show', compact('item'))->withStatus('The size was attached to the item.');
     }
 
     public function detachSize(Item $item, Size $size)

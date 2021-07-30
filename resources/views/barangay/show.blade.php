@@ -46,6 +46,14 @@
                         <tbody>
                             <tr>
                                 <td style="width: 25%;">
+                                    <span class="text-muted">Municipality</span>
+                                </td>
+                                <td>
+                                    {{ $barangay->municipality->name }}
+                                </td>
+                            </tr>
+                            <tr>
+                                <td style="width: 25%;">
                                     <span class="text-muted">Barangay</span>
                                 </td>
                                 <td>

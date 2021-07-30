@@ -6,6 +6,7 @@ use App\Models\Item;
 use App\Models\Pricing;
 use App\Models\PricingItem;
 use Livewire\Component;
+use Illuminate\Support\Str;
 
 class Form extends Component
 {
@@ -33,7 +34,15 @@ class Form extends Component
     {
         return [
             'selectedItem' => ['required', 'exists:items,id'],
-            'discount' => ['nullable', 'numeric', 'min:0'],
+            'discount' => ['nullable', 'numeric', 'min:0', function($attribute, $value, $onFailure) {
+                if($this->isPercentage && $value > 100) {
+                    $onFailure('The ' . $attribute . ' must not be greater than 100%.');
+                } elseif(!$this->isPercentage && $value > $this->itemPrice) {
+                    $onFailure('The ' . $attribute . ' must not be greater than the item price.');
+                } elseif(Str::contains($value, '-')) {
+                    $onFailure('Enter a valid ' . $attribute . '.');
+                }
+            }],
         ];
     }
 

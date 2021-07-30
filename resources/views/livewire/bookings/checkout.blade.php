@@ -281,8 +281,21 @@
                                                 @enderror
                                             </div>
                                         </div>
+                                        <div class="form-group row">
+                                            <label class="font-weight-bolder col-4 mt-2 text-right">Cheque Amount:</label>
+                                            <div class="col-7">
+                                                <input wire:model.debounce.800ms="cash" name="cash" type="text" 
+                                                    class="form-control text-right @error('cash') is-invalid  @enderror" 
+                                                    placeholder="Enter cheque amount.">
+                                                @error('cash')
+                                                    <span class="invalid-feedback d-block" role="alert">
+                                                        <strong>{{ $message }}</strong>
+                                                    </span>
+                                                @enderror
+                                            </div>
+                                        </div>
                                     @endif
-                                    @if($transactionType == App\Enums\CartPaymentType::CASH || $transactionType == App\Enums\CartPaymentType::CHEQUE)
+                                    @if($transactionType == App\Enums\CartPaymentType::CASH)
                                         {{-- @if ($booking->customer->wallet->balance > 0)
                                             <div class="form-group row">
                                                 <div class="col-4"></div>
