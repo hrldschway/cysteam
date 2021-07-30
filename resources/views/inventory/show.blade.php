@@ -20,6 +20,11 @@
                 Inventory Details
             </h3>
         </div>
+        <div class="card-toolbar">
+            <a href="{{ route('inventories.edit', $inventory->id) }}" class="btn btn-primary">
+                <i class="icon-xl la la-pencil" text-success mr-5></i>
+            </a>
+        </div>
     </div>
     <div class="card-body">
         <div class="dataTables_wrapper dt-bootstrap4 no-footer">
