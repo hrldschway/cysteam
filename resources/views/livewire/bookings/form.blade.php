@@ -33,7 +33,8 @@
                             @enderror
                         </div>
 
-                        <a href="{{ route('customers.create', [request()->session()->flash('from', request()->route()->getName())]) }}" class="btn-sm btn-light">
+                        <a href="{{ route('customers.create', ['from' => url()->current(), 
+                            'customerId' => isset($booking) && $booking->customer_id ? $booking->customer_id : request()->customerId]) }}" class="btn-sm btn-light">
                             <i class="icon-xl la la-plus"></i>
                         </a>
                     </div>
