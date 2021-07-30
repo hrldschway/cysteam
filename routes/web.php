@@ -261,6 +261,7 @@ Route::group(['middleware' => ['auth']], function () {
         Route::get('inventories/import', [InventoryController::class, 'importForm'])->middleware('can:viewAny,' . Inventory::class)->name('importForm');
         Route::get('inventories/item/{item}', [InventoryController::class, 'item'])->middleware('can:viewAny,' . Inventory::class)->name('item');
         Route::get('inventories/{inventory}', [InventoryController::class, 'show'])->middleware('can:view,inventory')->name('show');
+        Route::get('inventories/{inventory}/edit', [InventoryController::class, 'edit'])->middleware('can:update,inventory')->name('edit');
         Route::get('inventories/{inventory}/lot/attach', [InventoryController::class, 'attachLotForm'])->middleware('can:update,inventory')->name('attachLotForm');
         Route::get('inventories/{inventory}/shelve/attach', [InventoryController::class, 'attachShelveForm'])->middleware('can:update,inventory')->name('attachShelveForm');
         Route::get('inventories/{inventory}/waybill/attach', [InventoryController::class, 'attachWaybillForm'])->middleware('can:update,inventory')->name('attachWaybillForm');
@@ -273,6 +274,7 @@ Route::group(['middleware' => ['auth']], function () {
         Route::post('inventories/{inventory}/shelve', [InventoryController::class, 'attachShelveStore'])->middleware('can:update,inventory')->name('attachShelveStore');
         Route::post('inventories/{inventory}/waybill', [InventoryController::class, 'attachWaybillStore'])->middleware('can:update,inventory')->name('attachWaybillStore');
 
+        Route::put('inventories/{inventory}', [InventoryController::class, 'update'])->middleware('can:update,inventory')->name('update');
         Route::put('inventories/{inventory}/warehouses/detach', [InventoryController::class, 'attachWarehouseStore'])->middleware('can:update,inventory')->name('attachWarehouseStore');
 
         Route::delete('inventories/{inventory}/lot/{lot}/detach', [InventoryController::class, 'detachLot'])->middleware('can:update,inventory')->name('detachLot');
