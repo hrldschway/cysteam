@@ -117,7 +117,6 @@
             $('#customer').select2({
                 placeholder: 'Select a customer.',
                 width: "100%",
-                allowClear: true,
                 minimumInputLength: 3,
                 ajax: {
                     url: "{{ route('bookings.customers') }}",
@@ -140,6 +139,11 @@
                     }
                 },
             });
+
+            var $newOption = $("<option selected='selected'></option>")
+                .val("{{ $selectedCustomer }}")
+                .text("{{ object_get(App\Models\Customer::find($selectedCustomer), 'name', null) }}");
+            $("#customer").append($newOption).trigger('change');
         }
     </script>
 @endpush
