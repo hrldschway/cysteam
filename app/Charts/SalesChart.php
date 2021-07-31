@@ -96,10 +96,10 @@ class SalesChart extends BaseChart
         }
 
         foreach ($labels as $label) {
-            if (isset($carts[$label]) && $carts[$label]) {
-                $data[] = $carts[$label]->sum('total_sales');
+            if (isset($receipts[$label]) && $receipts[$label]) {
+                $data[] = money($receipts[$label]->sum('total_sales') ?? 0, 'PHP');
             } else {
-                $data[] = 0;
+                $data[] = money(0, 'PHP');
             }
         }
           
