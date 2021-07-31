@@ -6,6 +6,8 @@ use App\Enums\CostingMethod;
 use App\Enums\UnitOfMeasurement;
 use App\Exports\ItemsExport;
 use App\Http\Requests\ItemRequest;
+use App\Http\Resources\CategoryResource;
+use App\Http\Resources\ItemResource;
 use App\Imports\ItemsImport;
 use App\Imports\BeginningInventory;
 use App\Models\Brand;
@@ -19,6 +21,7 @@ use App\Models\SupplierItem;
 use App\Traits\AttachTrait;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
+use Illuminate\Support\Str;
 
 class ItemController extends Controller
 {
@@ -348,5 +351,43 @@ class ItemController extends Controller
 
         return redirect()->route('items.index')
             ->withStatus('The beginning inventory was generated.');
+    }
+
+    public function getRelated($related = 'Brand', Request $request)
+    {
+        $related = Str::title(Str::singular($related));
+        switch ($related) {
+            case class_basename(Brand::class):
+                $relatedModels = Brand::select('id', 'name as text')
+                    ->when(trim($request->search), function($query) use($request) {
+                        $query->where('name', 'LIKE', '%' . trim($request->search) . '%');
+                    })->orderBy('name')->simplePaginate();
+                break;
+            case class_basename(Category::class):
+                $relatedModels = Category::select('id', 'name as text')
+                    ->when(trim($request->search), function($query) use($request) {
+                        $query->where('name', 'LIKE', '%' . trim($request->search) . '%');
+                    })->orderBy('name')->simplePaginate();
+                break;
+            case class_basename(Section::class):
+                $relatedModels = Section::select('id', 'name as text')
+                    ->when(trim($request->search), function($query) use($request) {
+                        $query->where('name', 'LIKE', '%' . trim($request->search) . '%');
+                    })->orderBy('name')->simplePaginate();
+                break;
+            case class_basename(Item::class):
+                $relatedModels = Item::select('id', 'name as text')
+                    ->when(trim($request->search), function($query) use($request) {
+                        $query->where('name', 'LIKE', '%' . trim($request->search) . '%');
+                    })->where('is_promo', false)
+                    ->orderBy('name')->simplePaginate();
+
+                return response()->json(['results' => ItemResource::collection($relatedModels), 
+                    'hasMorePages' => $relatedModels->hasMorePages()]);
+                break;
+        }
+
+        return response()->json(['results' => CategoryResource::collection($relatedModels), 
+            'hasMorePages' => $relatedModels->hasMorePages()]);
     }
 }
