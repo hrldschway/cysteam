@@ -35,7 +35,7 @@ class Inventory extends Model
 
     public function getBrandAttribute()
     {
-        return $this->item->brand;
+        return object_get($this->item, 'brand', null);
     }
 
     public function getAmountAttribute()
@@ -141,6 +141,11 @@ class Inventory extends Model
     public function history()
     {
         return $this->morphOne(History::class, 'source');
+    }
+
+    public function histories()
+    {
+        return $this->morphMany(History::class, 'source');
     }
 
     public function inventoryExpense()

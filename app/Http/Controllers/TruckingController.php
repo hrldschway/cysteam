@@ -2,16 +2,16 @@
 
 namespace App\Http\Controllers;
 
+use App\Enums\JobDescription;
 use App\Http\Requests\TruckingRequest;
-use App\Models\Agent;
 use App\Models\BatchDelivery;
 use App\Models\Cart;
+use App\Models\Employee;
 use App\Models\Trucking;
 use App\Models\TruckingItem;
 use App\Traits\AttachTrait;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
-use Validator;
 
 class TruckingController extends Controller
 {
@@ -119,13 +119,37 @@ class TruckingController extends Controller
         return view('trucking.cartItems', compact('trucking', 'cart', 'cartItems'));
     }
 
-    public function truckingReport(Trucking $trucking, TruckingItem $truckingItem, Agent $agent)
+    public function truckingReport(Trucking $trucking, TruckingItem $truckingItem)
     {
-        return view('trucking.trucking_report', compact('trucking', 'truckingItem', 'agent'));
+        return view('trucking.trucking_report', compact('trucking', 'truckingItem'));
     }
 
     public function endingInventoryReport(Trucking $trucking)
     {
         return view('trucking.ending_inventory_report', compact('trucking'));
+    }
+
+    public function attachEmployeeForm(Trucking $trucking)
+    {
+        $employees = Employee::all();
+
+        if ($trucking->employees) {
+            $employeeIds = $trucking->employees()->pluck('id');
+
+            $employees = Employee::whereNotIn('id', $employeeIds)->get();
+        }
+        
+        $jobDescriptions = JobDescription::getValues();
+
+        return view('trucking.attach_employee.create', compact('trucking', 'employees', 'jobDescriptions'));
+    }
+
+    public function attachEmployeeStore(Request $request, Trucking $trucking)
+    {
+        $employee = Employee::find($request->employee_id);
+
+        $trucking->employees()->attach($employee, ['job_description' => $request->job_description]);
+
+        return redirect()->route('truckings.show', $trucking->id)->withStatus('Agent was added!');
     }
 }

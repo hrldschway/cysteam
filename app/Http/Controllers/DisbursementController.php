@@ -1,0 +1,72 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\Payable;
+use App\Models\PayableTransaction;
+use App\Http\Requests\DisbursementRequest;
+use App\Models\Disbursement;
+use App\Models\Supplier;
+use App\Http\Resources\SupplierResource;
+use App\Traits\PayableTransactionTrait;
+
+class DisbursementController extends Controller
+{
+	use PayableTransactionTrait;
+
+    public function create()
+    {
+        return view('disbursement.create');
+    }
+
+    public function store(DisbursementRequest $request)
+    {
+		$payable = Payable::where('partner_type', $request->partner_type)->where('partner_id', $request->partner_id)->first();
+
+		$payableTransactions = PayableTransaction::whereIn('id', $request->payableTransactions)->get();
+
+		$amount = 0;
+
+		foreach ($payableTransactions as $payableTransaction) {
+			$disbursement = new Disbursement($request->validated());
+			$disbursement->payable_transaction_id = $payableTransaction->id;
+			$disbursement->partner_id = $payable->partner_id;
+			$disbursement->partner_type = $payable->partner_type;
+			$disbursement->user_id = auth()->user()->id;
+
+			if ($request->amount > $payableTransaction->balance && $amount == 0) {
+				$disbursement->amount = $payableTransaction->balance;
+
+				$payableTransaction->balance = 0;
+			} else {
+				$payment = $request->amount - $amount;
+				$balance = $payableTransaction->balance - $payment;
+
+				if ($balance < 0) {
+					$disbursement->amount = $payableTransaction->balance;
+					$payableTransaction->balance = 0;
+				} else {
+					$disbursement->amount = $payment;
+					$payableTransaction->balance = $balance;
+				}
+			}
+
+			$disbursement->save();
+			$payableTransaction->save();
+			
+			$this->createPayableTransaction($disbursement, $payable->id, $disbursement->amount, 'payment', null, $request->remarks, $payableTransaction->id);
+
+			$amount += $disbursement->amount;
+
+			if ($amount == $request->amount) {
+				break;
+			}
+		}
+        
+		return response()->json(['message' => ' Device has been deleted!', 'payableId' => $payable->id]);
+    }
+
+	public function suppliers() {
+		return new SupplierResource(Supplier::all());
+	}
+}

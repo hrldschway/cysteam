@@ -47,10 +47,9 @@ class MunicipalityController extends Controller
 
         $municipality->save();
 
-        // return redirect()->route('municipalities.index')->withStatus('Municipality was added!');
         return $from
-        ? redirect()->route($from)->with(['status' => 'Customer was created.', 'municipalityId' => $municipality->id])
-        : redirect()->route('customers.create')->withStatus('Municipality was added!');
+            ? redirect()->route($from)->with(['status' => 'Customer was created.', 'municipalityId' => $municipality->id])
+            : redirect()->route('municipalities.index')->withStatus('Municipality was added!');
     }
 
     /**

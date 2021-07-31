@@ -4,7 +4,7 @@
             <h3 class="card-label">Receipts</h3>
         </div>
         <div class="card-toolbar">
-            <a href="{{ route('deliveries.attachCartForm', $delivery->id) }}" class="btn btn-primary font-weight-bolder">
+            <a href="{{ route('deliveries.attachCartForm', $delivery->id) }}" class="btn btn-primary">
                 <i class="icon-xl la la-plus" text-success mr-5></i> Attach Receipt
             </a>
         </div>
@@ -16,7 +16,7 @@
                 <form action="{{ route(request()->route()->getName(), request()->route()->parameters()) }}" method="GET">
                     <div class="form-group">
                         <div class="input-group">
-                            <input type="text" class="form-control" name="searchCart" value="{{ request()->searchCart }}" placeholder="Search for..."/>
+                            <input type="text" class="form-control" name="searchQuery" value="{{ request()->searchQuery }}" placeholder="Search for..."/>
 
                             <div class="input-group-append">
                                 <button class="btn btn-secondary" type="submit">Search</button>

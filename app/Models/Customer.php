@@ -76,19 +76,8 @@ class Customer extends Model
         $total = 0;
 
         switch(request()->filter) {
-            case "yesterday":
-                    $total = $this->carts()->whereDate('created_at', Carbon::yesterday())->sum('discount');
-                break;
-            case "last7days":
-                    $total = $this->carts()->whereDate('created_at', '>=', Carbon::now()->subDays(7))->sum('discount');
-                break;
-            case "thismonth":
-                    $total = $this->carts()->whereMonth('created_at', Carbon::now()->month)
-                                        ->whereYear('created_at', Carbon::now()->year)->sum('discount');
-                break;
-            case "lastmonth":
-                    $total = $this->carts()->whereMonth('created_at', Carbon::now()->subMonth(1)->month)
-                    ->whereYear('created_at', Carbon::now()->subMonth(1)->year)->sum('discount');
+            case "today":
+                    $total = $this->carts()->whereDate('created_at', Carbon::now())->sum('discount');
                 break;
             case "range":
                     $total = $this->carts()->whereDate('created_at', '>=' , request()->start)
@@ -172,20 +161,6 @@ class Customer extends Model
         switch($filter) {
             case "today":
                 $query->whereDate('created_at', Carbon::now());
-                break;
-            case "yesterday":
-                $query->where('created_at', Carbon::yesterday());
-                break;
-            case "last7days":
-                $query->whereDate('created_at', '>=', Carbon::now()->subDays(7));
-                break;
-            case "thismonth":
-                $query->whereMonth('created_at', Carbon::now()->month)
-                      ->whereYear('created_at', Carbon::now()->year);
-                break;
-            case "lastmonth":
-                $query->whereMonth('created_at', Carbon::now()->subMonth(1)->month)
-                      ->whereYear('created_at', Carbon::now()->subMonth(1)->year);
                 break;
             case "range":
                 $query->whereDate('created_at', '>=' , request()->start)
@@ -276,6 +251,11 @@ class Customer extends Model
                 ->orWhere('dr_number', 'LIKE', '%' . $search . '%');
     }
 
+    public function receipts()
+    {
+        return $this->hasMany(Receipt::class);
+    }
+
     public function customerCarts()
     {
         return $this->hasMany(Cart::class);
@@ -355,5 +335,10 @@ class Customer extends Model
     public function collection()
     {
         return $this->hasOne(Collection::class);
+    }
+    
+    public function payable()
+    {
+        return $this->morphOne(Payable::class, 'partner');
     }
 }

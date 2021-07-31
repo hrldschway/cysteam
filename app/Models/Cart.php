@@ -213,4 +213,9 @@ class Cart extends Model
     {
         return $this->morphOne(Adjustment::class, 'transaction');
     }
+
+    public function receipts()
+    {
+        return $this->hasMany(Receipt::class);
+    }
 }

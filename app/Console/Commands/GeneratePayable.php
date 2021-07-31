@@ -1,0 +1,60 @@
+<?php
+
+namespace App\Console\Commands;
+
+use App\Models\Payable;
+use App\Models\Supplier;
+use Illuminate\Console\Command;
+
+class GeneratePayable extends Command
+{
+    /**
+     * The name and signature of the console command.
+     *
+     * @var string
+     */
+    protected $signature = 'payables:generate-payable';
+
+    /**
+     * The console command description.
+     *
+     * @var string
+     */
+    protected $description = 'Generate payables from supplier.';
+
+    /**
+     * Create a new command instance.
+     *
+     * @return void
+     */
+    public function __construct()
+    {
+        parent::__construct();
+    }
+
+    /**
+     * Execute the console command.
+     *
+     * @return int
+     */
+    public function handle()
+    {
+        $suppliers = Supplier::whereDoesntHave('payable')->get();
+
+        foreach ($suppliers as $supplier) {
+            $payable = new Payable();
+            $payable->partner_type = get_class($supplier);
+            $payable->partner_id = $supplier->id;
+            $payable->balance = 0;
+            $payable->last_payment = 0;
+            $payable->last_payment_at = null;
+            $payable->save();
+        }
+        
+        if ($suppliers->count()) {
+            $this->info('Generated payables from suppliers.');
+        } else {
+            $this->info('No supplier need to generate payable.');
+        }
+    }
+}

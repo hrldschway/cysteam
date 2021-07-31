@@ -32,19 +32,20 @@ class ExpensesReportChart extends BaseChart
             $endDate = Carbon::createFromFormat('Y-m-d', $request->end);
         }
 
-        $expenses = DB::table('expenses')
-                        ->selectRaw('expense_category, SUM(amount) as amount')
-                        ->whereDate('date_expense', '>=', $startDate)
-                        ->whereDate('date_expense', '<=', $endDate)
-                        ->groupBy('expense_category')
-                        ->get();
+        $charts = DB::table('chart_of_accounts')
+                    ->selectRaw('chart_of_accounts.name, SUM(expense_distributions.amount) as amount')
+                    ->join('expense_distributions', 'expense_distributions.chart_of_account_id', '=', 'chart_of_accounts.id')
+                    ->whereDate('expense_distributions.created_at', '>=', $startDate)
+                    ->whereDate('expense_distributions.created_at', '<=', $endDate)
+                    ->groupBy('chart_of_accounts.name')
+                    ->get();
 
         $labels = [];
         $data = [];
 
-        foreach ($expenses as $expense) {
-            $labels[] = $expense->expense_category;
-            $data[] = $expense->amount;
+        foreach ($charts as $chart) {
+            $labels[] = $chart->name;
+            $data[] = $chart->amount;
         }
 
         return Chartisan::build()

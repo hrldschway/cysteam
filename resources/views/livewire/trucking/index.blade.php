@@ -8,7 +8,7 @@
             </div>
             <div class="card-toolbar">
                 <!--begin::Button-->
-                <a href="{{ route('truckings.create') }}" class="btn btn-primary font-weight-bolder">
+                <a href="{{ route('truckings.create') }}" class="btn btn-primary">
                     <i class="icon-xl la la-plus" text-success mr-5></i>Create Trucking
                 </a>
                 <!--end::Button-->
@@ -32,8 +32,8 @@
                             <select wire:model="selectedStatus" name="status" id="status"
                                 class="form-control searchable-select" style="width: 60%"> 
                                 <option value="All">All</option>
-                                <option value="isClose">Closed</option>
-                                <option value="isOpen">Open</option>
+                                <option value="isClose">Completed</option>
+                                <option value="isOpen">In Progress</option>
                             </select>
                             <div class="input-group-append">
                                 <span class="input-group-text" type="submit">Status

@@ -18,23 +18,11 @@ class Expense extends Model
      * @var array
      */
     protected $fillable = [
-        'user_id',
-        'expense_category',
-        'particulars',
+        'employee_id',
+        'supplier_id',
         'reference',
-        'payee',
-        'amount',
-        'date_expense',
+        'particulars',
         'trucking_id',
-        'type_of_expense',
-        'withholding_tax',
-        'tax_amount',
-        'tin_number',
-        'is_recurring',
-        'recurring_date',
-        'recurring_end_at',
-        'expense_id',
-        'vendor_id'
     ];
 
     /**
@@ -57,13 +45,15 @@ class Expense extends Model
     public function scopeSearchExpenses($query, $searchQuery)
     {
         return $query->where(function ($query) use ($searchQuery) {
-            $query->where('expense_category', 'LIKE', '%' . $searchQuery . '%')
-                ->orWhere('particulars', 'LIKE' , '%' . $searchQuery . '%')
+            $query->where('particulars', 'LIKE' , '%' . $searchQuery . '%')
                 ->orWhere('reference', 'LIKE' , '%' . $searchQuery . '%')
                 ->orWhere('payee', 'LIKE' , '%' . $searchQuery . '%')
                 ->orWhereHas('user', function ($query) use ($searchQuery) {
                     $query->where('name', 'LIKE', '%' . $searchQuery . '%');
-                });
+                })->orWhereHas('employee', function ($query) use ($searchQuery) {
+                    $query->where('first_name', 'LIKE', '%' . $searchQuery . '%')
+                        ->orWhere('last_name', 'LIKE', '%' . $searchQuery . '%');
+                })->orWhere('expense_category', 'LIKE' , '%' . $searchQuery . '%');
         });
     }
 
@@ -92,28 +82,14 @@ class Expense extends Model
     {
         switch($filter) {
             case "today":
-                $query->whereDate('date_expense', Carbon::now());
-                break;
-            case "yesterday":
-                $query->whereDate('date_expense', Carbon::yesterday());
-                break;
-            case "last7days":
-                $query->whereDate('date_expense', '>=', Carbon::now()->subDays(7));
-                break;
-            case "thismonth":
-                $query->whereMonth('date_expense', Carbon::now()->month)
-                      ->whereYear('date_expense', Carbon::now()->year);
-                break;
-            case "lastmonth":
-                $query->whereMonth('date_expense', Carbon::now()->subMonth(1)->month)
-                      ->whereYear('date_expense', Carbon::now()->subMonth(1)->year);
+                $query->whereDate('created_at', Carbon::now());
                 break;
             case "range":
-                $query->whereDate('date_expense', '>=' , request()->start)
-                      ->whereDate('date_expense', '<=' , request()->end);
+                $query->whereDate('created_at', '>=' , request()->start)
+                      ->whereDate('created_at', '<=' , request()->end);
                 break;
             default:
-                $query->whereDate('date_expense', Carbon::now());
+                $query->whereDate('created_at', Carbon::now());
                 break;
         }
     }
@@ -153,8 +129,18 @@ class Expense extends Model
         return $this->belongsTo(Trucking::class);
     }
 
-    public function vendor()
+    public function expenseDistributions()
     {
-        return $this->belongsTo(Vendor::class);
+        return $this->hasMany(ExpenseDistribution::class);
+    }
+
+    public function supplier()
+    {
+        return $this->belongsTo(Supplier::class);
+    }
+
+    public function employee()
+    {
+        return $this->belongsTo(Employee::class);
     }
 }

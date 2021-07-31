@@ -2,7 +2,6 @@
 
 namespace App\Exports;
 
-use App\Models\Cart;
 use App\Models\Expense;
 use Illuminate\Contracts\Support\Responsable;
 use Maatwebsite\Excel\Concerns\Exportable;
@@ -11,8 +10,9 @@ use Maatwebsite\Excel\Concerns\WithHeadings;
 use Maatwebsite\Excel\Concerns\WithMapping;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
+use Maatwebsite\Excel\Concerns\ShouldAutoSize;
 
-class ExpensesExport implements FromQuery, Responsable, WithHeadings, WithMapping
+class ExpensesExport implements FromQuery, Responsable, WithHeadings, WithMapping, ShouldAutoSize
 {
     use Exportable;
 
@@ -38,11 +38,13 @@ class ExpensesExport implements FromQuery, Responsable, WithHeadings, WithMappin
     public function query()
     {
         return Expense::when($this->request->filter == 'today', function ($query) {
-                $query->whereDate('date_expense', Carbon::today());
-            })->when($this->request->filter == 'range', function ($query) {
-                $query->whereDate('date_expense', '>=' , $this->request->start)
-                ->whereDate('date_expense', '<=' , $this->request->end);
-            })->orderByDesc('created_at');
+            $query->whereDate('created_at', Carbon::today());
+        })->when($this->request->filter == 'range', function ($query) {
+            $query->whereDate('created_at', '>=' , $this->request->start)
+                ->whereDate('created_at', '<=' , $this->request->end);
+        })->when($this->request->sortBy == 'desc' || $this->request->sortBy == 'asc', function ($query) {
+            $query->orderBy('created_at', $this->request->sortBy);
+        });
     }
 
     /**
@@ -54,17 +56,13 @@ class ExpensesExport implements FromQuery, Responsable, WithHeadings, WithMappin
     {
         return [
             'User',
+            'Employee',
             'Trucking',
-            'Type Of Expense',
-            'Expense Category',
-            'Particular',
-            'Payee',
+            'Supplier',
+            'Particulars',
             'Reference',
             'Amount',
-            'Tax Amount',
-            'Withholding Tax',
-            'Tin Number',
-            'Date Expense'
+            'Date Created'
         ];
     }
 
@@ -77,17 +75,13 @@ class ExpensesExport implements FromQuery, Responsable, WithHeadings, WithMappin
     {
         return [
             $expense->user->name,
+            $expense->employee->first_name . ' ' . $expense->employee->last_name,
             $expense->trucking ? $expense->trucking->name : '',
-            $expense->type_of_expense,
-            $expense->expense_category,
+            $expense->supplier ? $expense->supplier->name : $expense->payee,
             $expense->particulars,
-            $expense->payee,
             $expense->reference,
             $expense->amount,
-            $expense->tax_amount,
-            $expense->withholding_tax,
-            $expense->tin_number,
-            $expense->date_expense
+            Carbon::parse($expense->created_at)->format('F j, Y')
         ];
     }
 }

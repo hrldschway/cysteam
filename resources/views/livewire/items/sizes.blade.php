@@ -8,7 +8,7 @@
                     </h3>
                 </div>
                 <div class="card-toolbar">
-                    <a href="{{ route('items.attachSizeForm', $item->id) }}" class="btn btn-primary font-weight-bolder float-right">
+                    <a href="{{ route('items.attachSizeForm', $item->id) }}" class="btn btn-primary float-right">
                         <i class="icon-xl la la-plus" text-success mr-5></i> Attach Size
                     </a>
                 </div>
@@ -71,7 +71,7 @@
                                     </td>
 
                                     <td class="text-center">
-                                        {{ $item->quantity }}
+                                        {{ $size->quantity }}
                                     </td>
 
                                     <td class="text-right">

@@ -18,9 +18,6 @@
                                 <li class="menu-item " aria-haspopup="true"><a href="{{ route('reports.salesByItem') }}" class="menu-link "><i
                                             class="menu-bullet menu-bullet-line"><span></span></i><span
                                             class="menu-text">Sales by Item</span></a></li>
-                                <li class="menu-item " aria-haspopup="true"><a href="{{ route('reports.receipts') }}" class="menu-link "><i
-                                            class="menu-bullet menu-bullet-line"><span></span></i><span
-                                            class="menu-text">Receipts</span></a></li>
                                 <li class="menu-item " aria-haspopup="true"><a href="{{ route('reports.salesBySalesperson') }}" class="menu-link "><i
                                             class="menu-bullet menu-bullet-line"><span></span></i><span
                                             class="menu-text">Sales by Salesperson</span></a></li>
@@ -38,7 +35,10 @@
                                             class="menu-text">Discounts</span></a></li> 
                              <li class="menu-item " aria-haspopup="true"><a href="{{ route('reports.taxes') }}" class="menu-link "><i
                                             class="menu-bullet menu-bullet-line"><span></span></i><span
-                                            class="menu-text">Taxes</span></a></li>           
+                                            class="menu-text">Taxes</span></a></li>   
+                            <li class="menu-item " aria-haspopup="true"><a href="{{ route('reports.customersReport') }}" class="menu-link "><i
+                                            class="menu-bullet menu-bullet-line"><span></span></i><span
+                                            class="menu-text">Customers Report</span></a></li>         
                             </ul>
                         </li>
 

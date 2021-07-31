@@ -16,13 +16,14 @@ use App\Models\Supplier;
 use App\Models\Warehouse;
 use App\Traits\HistoryTrait;
 use App\Traits\GeneralInventorable;
+use App\Traits\PayableTransactionTrait;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Validator;
 
 class ReceiptEntryController extends Controller
 {
-    use GeneralInventorable, HistoryTrait;
+    use GeneralInventorable, HistoryTrait, PayableTransactionTrait;
     /**
      * Display a listing of the suppliers with purchase order.
      *
@@ -32,8 +33,8 @@ class ReceiptEntryController extends Controller
     public function index(Request $request)
     {
         $suppliers = Supplier::whereHas('purchaseOrders', function ($query) {
-                            $query->where('state', PurchaseOrderState::IN_PROGRESS);
-                        })->suppliers($request->get('searchSupplier'))->paginate(15);
+            $query->where('state', PurchaseOrderState::IN_PROGRESS);
+        })->searchSuppliers($request->get('searchSupplier'))->paginate(15);
 
         $suppliers->appends(['searchSupplier' => $request->get('searchSupplier')]);
 
@@ -52,8 +53,8 @@ class ReceiptEntryController extends Controller
 
     public function receiptEntry(PurchaseOrder $purchaseOrder)
     {
-        foreach($purchaseOrder->purchaseOrderItems as $purchaseOrderItem) {
-            if($purchaseOrderItem->receiptEntry) {
+        foreach ($purchaseOrder->purchaseOrderItems as $purchaseOrderItem) {
+            if ($purchaseOrderItem->receiptEntry) {
                 $purchaseOrderItem->receiptEntry->balance = ($purchaseOrderItem->original_quantity - $purchaseOrderItem->receiptEntry->received_quantity);
                 $purchaseOrderItem->receiptEntry->cost_per_unit = $purchaseOrderItem->discounted_price;
                 $purchaseOrderItem->receiptEntry->total_cost = ($purchaseOrderItem->receiptEntry->received_quantity * $purchaseOrderItem->receiptEntry->cost_per_unit);
@@ -68,7 +69,7 @@ class ReceiptEntryController extends Controller
                 $receiptEntry->total_cost = ($receiptEntry->cost_per_unit * $receiptEntry->received_quantity);
                 $receiptEntry->save();
 
-                foreach($purchaseOrderItem->sizes as $size) {
+                foreach ($purchaseOrderItem->sizes as $size) {
                     $receiptEntry->sizes()->attach($size, ['total' => 0]);
                 }
             }
@@ -112,12 +113,12 @@ class ReceiptEntryController extends Controller
 
     public function receiptEntryInventoryStore(ReceiptEntry $receiptEntry)
     {
-        foreach($receiptEntry->receiptEntryInventories as $receiptEntryInventory) {
+        foreach ($receiptEntry->receiptEntryInventories as $receiptEntryInventory) {
             $inventory = new Inventory($receiptEntryInventory->getOriginal());
             $inventory->purchase_price = $receiptEntry->cost_per_unit;
             $inventory->save();
 
-            if ($receiptEntryInventory->lot_number && $receiptEntryInventory->lot_expiration_date ) {
+            if ($receiptEntryInventory->lot_number && $receiptEntryInventory->lot_expiration_date) {
                 $lot = new Lot();
                 $lot->lot_number = $receiptEntryInventory->lot_number;
                 $lot->expiration_date = $receiptEntryInventory->lot_expiration_date;
@@ -139,15 +140,17 @@ class ReceiptEntryController extends Controller
             $purchaseOrder = $receiptEntry->purchaseOrderItem->purchaseOrder;
             
             $withGeneralInventoryCount = $purchaseOrder->purchaseOrderItems()
-                ->whereHas('receiptEntry', function($query) { 
-                    $query->whereHas('generalInventory'); 
+                ->whereHas('receiptEntry', function ($query) {
+                    $query->whereHas('generalInventory');
                 })->count();
 
             $purchaseOrderItemsCount = $purchaseOrder->purchaseOrderItems->count();
     
-            if(($purchaseOrderItemsCount - $withGeneralInventoryCount) === 0) {
+            if (($purchaseOrderItemsCount - $withGeneralInventoryCount) === 0) {
                 $purchaseOrder->state = PurchaseOrderState::COMPLETED;
                 $purchaseOrder->save();
+
+                $this->createPayableTransaction($purchaseOrder, $purchaseOrder->supplier->payable->id, $purchaseOrder->total_amount, 'add', $purchaseOrder->due_date_at);
             }
         }
 

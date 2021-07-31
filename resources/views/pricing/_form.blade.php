@@ -90,12 +90,13 @@
             <input type="text" placeholder="Enter sales fixed discount." 
                 class="form-control text-right @error('fixed_discount') is-invalid @enderror" 
                 name="fixed_discount" value="{{ old('fixed_discount', $pricing->fixed_discount ?? null) }}">
+                
+            @error('fixed_discount')
+                <span class="invalid-feedback ml-4" role="alert">
+                    <strong>{{ $message }}</strong>
+                </span>
+            @enderror
         </div>
-        @error('fixed_discount')
-            <span class="invalid-feedback ml-4" role="alert">
-                <strong>{{ $message }}</strong>
-            </span>
-        @enderror
     </div>
 </div>
 {{-- Sales Fixed Discount --}}

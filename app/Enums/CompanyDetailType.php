@@ -6,6 +6,8 @@ use BenSampo\Enum\Enum;
 
 /**
  * @method static static LOGO()
+ * @method static static NAME()
+ * @method static static ABBREVIATION()
  * @method static static ADDRESS()
  * @method static static TEL_NO()
  * @method static static MOBILE_NO()
@@ -14,11 +16,13 @@ use BenSampo\Enum\Enum;
  * @method static static CHECKED_BY()
  * @method static static REQUESTED_BY()
  * @method static static APPROVED_BY()
- *  @method static static FOOT_NOTE()
+ * @method static static FOOT_NOTE()
  */
 final class CompanyDetailType extends Enum
 {
     const LOGO = 'Logo';
+    const NAME = 'Name';
+    const ABBREVIATION = 'Abbreviation';
     const ADDRESS = 'Address';
     const TELEPHONE_NO = 'Telephone No';
     const MOBILE_NO = 'Mobile No';

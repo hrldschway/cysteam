@@ -2,42 +2,64 @@
 
 namespace App\Http\Controllers;
 
-use App\Enums\AccountType;
+use App\Enums\ChartOfAccountModule;
 use App\Enums\PurchaseOrderState;
 use App\Enums\PurchaseOrderItemState;
+use App\Enums\PurchaseRequestDateRange;
 use App\Enums\PurchaseRequestState;
 use App\Models\PurchaseOrder;
 use App\Models\PurchaseRequest;
 use App\Models\PurchaseOrderItem;
 use App\Models\Supplier;
-use App\Traits\AttachTrait;
 use App\Http\Requests\PurchaseRequestRequest;
-use Illuminate\Http\Request;
+use App\Models\ChartOfAccount;
+use App\Traits\AttachTrait;
 use App\Traits\DiscountTrait;
+use App\Traits\PurchaseRequestable;
+use Illuminate\Http\Request;
+use Illuminate\Support\Str;
 
 class PurchaseRequestController extends Controller
 {
-    use AttachTrait, DiscountTrait;
+    use AttachTrait, DiscountTrait, PurchaseRequestable;
 
-    /**
-     * Display a listing of the resource.
-     *
-     * @param  \Illuminate\Http\Request  $request
-     * @return \Illuminate\Http\Response
-     */
-    public function index(Request $request)
+    public function index()
     {
-        return view('purchase_requests.index');
+        $numberOfGenerating = PurchaseRequest::where('state', PurchaseRequestState::GENERATING())->count();
+
+        $numberOfGenerated = PurchaseRequest::where('state', PurchaseRequestState::GENERATED())->count();
+
+        $numberOfReview = PurchaseRequest::where('state', PurchaseRequestState::REVIEW())->count();
+
+        $numberOfInProgress = PurchaseRequest::where('state', PurchaseRequestState::IN_PROGRESS())->count();
+
+        $numberOfRejected = PurchaseRequest::where('state', PurchaseRequestState::REJECTED())->count();
+
+        return view('purchase_requests.index', compact('numberOfGenerating', 'numberOfGenerated', 'numberOfReview', 'numberOfInProgress', 'numberOfRejected'));
     }
 
-    /**
-     * Show the form for creating a new resource.
-     *
-     * @return \Illuminate\Http\Response
-     */
     public function create()
     {
         return view('purchase_requests.create');
+    }
+
+    public function createFromRange($dateRange = null)
+    {
+        $dateRange = Str::title(Str::replace('-', ' ', $dateRange));
+
+        if(!in_array($dateRange, PurchaseRequestDateRange::getValues())) {
+            return redirect()->route('purchaseRequests.index')->with('error', 'Provide a valid date range.');
+        }
+
+        $purchaseRequest = new PurchaseRequest();
+        $purchaseRequest->name = 'From ' . $dateRange . ' ' . date('F j, Y');
+        $purchaseRequest->description = 'Purchase Request from ' . $dateRange . ' ' . date('F j, Y');
+        $purchaseRequest->state = PurchaseRequestState::GENERATING;
+        $purchaseRequest->date_range = $dateRange;
+        $purchaseRequest->user_id = auth()->user() ? auth()->user()->id : null;
+        $purchaseRequest->save();
+
+        return redirect()->route('purchaseRequests.index')->with('status', 'The purchase request requested has been created.');
     }
 
     /**
@@ -128,6 +150,7 @@ class PurchaseRequestController extends Controller
         $itemsBySupplier = $purchaseRequest->purchaseRequestItems->groupBy('supplier_id');
         
         foreach($itemsBySupplier as $itemBySupplier) {
+            $chartOfAccount = ChartOfAccount::where('module', ChartOfAccountModule::PURCHASE_ORDER)->first();
 
             $purchaseOrder = new PurchaseOrder($purchaseRequest->toArray());
 
@@ -141,11 +164,11 @@ class PurchaseRequestController extends Controller
 
             $purchaseOrder->terms = Supplier::find($itemBySupplier->first()->supplier_id)->terms;
 
-            $purchaseOrder->save();
+            if ($chartOfAccount) {
+                $purchaseOrder->chart_of_account_id = $chartOfAccount->id;
+            }
 
-            $purchaseOrder->payable()->create([
-                'account_type' => AccountType::EXPENSES()
-            ]);
+            $purchaseOrder->save();
 
             foreach($itemBySupplier as $purchaseRequestItem) {
 
@@ -164,7 +187,7 @@ class PurchaseRequestController extends Controller
                 }
             }
             
-            $purchaseOrder->purchase_order_no = env('COMPANY_ABBREVIATION') . '-' . str_pad($purchaseOrder->id, 6, '0', STR_PAD_LEFT);
+            $purchaseOrder->purchase_order_no = companyDetails('ABBREVIATION') . '-' . str_pad($purchaseOrder->id, 6, '0', STR_PAD_LEFT);
 
             $purchaseOrder->save();
 

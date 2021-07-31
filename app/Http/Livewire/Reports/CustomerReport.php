@@ -1,0 +1,61 @@
+<?php
+
+namespace App\Http\Livewire\Reports;
+
+use App\Models\Supplier;
+use Illuminate\Support\Facades\DB;
+use Livewire\Component;
+use Livewire\WithPagination;
+
+class CustomerReport extends Component
+{
+    use WithPagination;
+
+    protected $paginationTheme = 'bootstrap';
+
+    public $selectedSupplier = 0;
+    
+    public $filter;
+
+    public $startDate;
+
+    public $endDate;
+
+    public $search;
+
+    public function updatingSearch()
+    {
+        $this->resetPage();
+    }
+
+    public function mount()
+    {
+        $this->filter = request()->filter;
+        $this->startDate = request()->start ? request()->start : date('Y-m-d');
+        $this->endDate = request()->end ? request()->end : date('Y-m-d');
+    }
+
+    public function render()
+    {
+        $suppliers = Supplier::where('is_principal', 1)->get();
+
+        $customers = DB::table('customers')
+                    ->selectRaw('customers.id, customers.company, customers.personnel_name, customers.extension_name, sum(cart_items.price * cart_items.quantity) * 1.12 as total_gross_sales')
+                    ->join('carts', 'carts.customer_id', '=', 'customers.id')
+                    ->join('cart_items', 'cart_items.cart_id', '=', 'carts.id')
+                    ->join('supplier_items', 'supplier_items.item_id', '=', 'cart_items.item_id')
+                    ->whereDate('carts.created_at', '>=', $this->startDate)
+                    ->whereDate('carts.created_at', '<=', $this->endDate)
+                    ->where(function ($query) {
+                        $query->where('personnel_name', 'LIKE', '%' . $this->search . '%')
+                        ->orWhere('company', 'LIKE', '%' . $this->search . '%')
+                        ->orWhere('extension_name', 'LIKE', '%' . $this->search . '%');
+                    })->when($this->selectedSupplier != 0, function ($query) {
+                        $query->where('supplier_items.supplier_id', $this->selectedSupplier);
+                    })->groupBy('cart_items.cart_id', 'customers.id', 'customers.company', 'customers.personnel_name', 'customers.extension_name')
+                    ->orderBy('customers.company')
+                    ->paginate();
+
+        return view('livewire.reports.customer-report', compact('suppliers', 'customers'));
+    }
+}

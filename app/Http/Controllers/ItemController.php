@@ -5,8 +5,9 @@ namespace App\Http\Controllers;
 use App\Enums\CostingMethod;
 use App\Enums\UnitOfMeasurement;
 use App\Exports\ItemsExport;
-use App\Imports\ItemsImport;
 use App\Http\Requests\ItemRequest;
+use App\Imports\ItemsImport;
+use App\Imports\BeginningInventory;
 use App\Models\Brand;
 use App\Models\Category;
 use App\Models\Item;
@@ -14,7 +15,7 @@ use App\Models\Label;
 use App\Models\Manufacturer;
 use App\Models\Section;
 use App\Models\Size;
-use App\Models\Supplier;
+use App\Models\SupplierItem;
 use App\Traits\AttachTrait;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
@@ -258,7 +259,9 @@ class ItemController extends Controller
 
     public function attachSizeForm(Item $item)
     {
-        $sizes = Size::all('id', 'name');
+        $attachedSizes = $item->sizes->pluck('id');
+
+        $sizes = Size::whereNotIn('id', $attachedSizes)->get();
 
         return view('item.attach.size', compact('item', 'sizes'));
     }
@@ -267,8 +270,9 @@ class ItemController extends Controller
     {
         $this->attach($request, $item, 'size', 'multiple');
 
-        return redirect()->route('items.show', compact('item'))
-            ->withStatus('The size was attached to the item.');
+        return $request->submit == 'Add Another' 
+            ? redirect()->route('items.attachSizeForm', $item->id)->withStatus('The size was attached to the item.')
+            : redirect()->route('items.show', compact('item'))->withStatus('The size was attached to the item.');
     }
 
     public function detachSize(Item $item, Size $size)
@@ -277,6 +281,18 @@ class ItemController extends Controller
 
         return redirect()->route('items.show', compact('item'))
             ->withStatus('The size was detached to the item.');
+    }
+
+    public function itemSupplierCreate(Item $item)
+    {
+        return view('item.attach.supplier', compact('item'));
+    }
+
+    public function deleteItemSupplier(Item $item, SupplierItem $supplierItem)
+    {
+        $supplierItem->delete();
+
+        return redirect()->route('items.show', $item->id)->withStatus('Item supplier was deleted!');
     }
 
     /**
@@ -313,5 +329,24 @@ class ItemController extends Controller
         (new ItemsImport)->import($request->file('file'));
 
         return redirect()->route('items.index')->withStatus('Items was imported!');
+    }
+
+    public function importBeginningInventoryForm()
+    {
+        return view('item.import-beginning-inventory');
+    }
+
+    public function importBeginningInventory(Request $request)
+    {
+        Validator::make(
+            $request->all(),
+            ['file' => ['bail', 'required', 'mimes:xlsx']],
+            ['file.mimes' => 'Please upload an excel file.']
+        )->validate();
+
+        (new BeginningInventory)->import($request->file('file'));
+
+        return redirect()->route('items.index')
+            ->withStatus('The beginning inventory was generated.');
     }
 }

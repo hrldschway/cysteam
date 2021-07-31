@@ -12,7 +12,12 @@ class ChartOfAccount extends Model
     protected $fillable = [
         'parent_id',
         'name',
-        'code'
+        'code',
+        'account_type',
+        'financial_statement_classification',
+        'notes_classification',
+        'account_number',
+        'module',
     ];
 
     public function parent()
@@ -29,5 +34,15 @@ class ChartOfAccount extends Model
     {
         return $query->where('name', 'LIKE', '%' . $searchQuery . '%')
                     ->OrWhere('code', 'LIKE', '%' . $searchQuery . '%');
+    }
+
+    public function expenseDistribution()
+    {
+        return $this->hasMany(ExpenseDistribution::class);
+    }
+
+    public function purchaseOrders()
+    {
+        return $this->hasMany(PurchaseOrder::class);
     }
 }

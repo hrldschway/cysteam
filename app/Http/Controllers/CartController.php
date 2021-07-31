@@ -18,6 +18,7 @@ use App\Http\Requests\ItemAdjustmentRequest;
 use App\Traits\ItemAdjustmentTrait;
 use App\Traits\ComputeSaleTrait;
 use App\Traits\GeneralInventorable;
+use App\Traits\Receiptable;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -26,7 +27,7 @@ use AttributeAccessor;
 
 class CartController extends Controller
 {
-    use ItemAdjustmentTrait, ComputeSaleTrait, GeneralInventorable;
+    use ItemAdjustmentTrait, ComputeSaleTrait, GeneralInventorable, Receiptable;
 
     public function index(Request $request)
     {
@@ -63,11 +64,13 @@ class CartController extends Controller
             $pricing && $pricingItem = $pricing->pricingItems()->where('item_id', $cartItem->item_id)->first();
 
             if(isset($pricingItem) && $pricingItem) {
-                $cartItemDiscount = ((object_get($pricingItem, 'discount_rate', 0) / 100) * ( round($cartItem->price * 1.12, 2) )) * $cartItem->quantity;
+                $cartItemDiscount = ((object_get($pricingItem, 'discount_rate', 0) / 100) 
+                    * $cartItem->price_with_tax) * $cartItem->quantity;
             } else {
-                $cartItemDiscount = ((object_get($pricing, 'discount_rate', 0) / 100) * ( round($cartItem->price * 1.12, 2) )) * $cartItem->quantity;
+                $cartItemDiscount = ((object_get($pricing, 'discount_rate', 0) / 100) 
+                    * ($cartItem->price_with_tax)) * $cartItem->quantity;
             }
-            $total_sales += (round($cartItem->price * 1.12, 2) * $cartItem->quantity) - $cartItemDiscount;
+            $total_sales += ($cartItem->price_with_tax * $cartItem->quantity) - $cartItemDiscount;
         }
 
         $payable = ($total_sales + $cart->delivery_charge) - $cart->discount;
@@ -84,7 +87,7 @@ class CartController extends Controller
         if (!$cart->customer) {
             return response()->json(['status' => 'error', 'message' => 'Please add customer to this cart.']);
         }
-        
+
         foreach ($cart->cartItems as $cartItem) {
             if ($cartItem->item->costing_method == CostingMethod::FIFO) {
                 $inventories = $cartItem->item->inventories->sortBy('purchase_date');
@@ -473,7 +476,9 @@ class CartController extends Controller
 
     public function attachSalesman(Cart $cart)
     {
-        $users = User::all('id', 'name');
+        $users = User::whereHas('roles', function ($query) {
+            $query->where('name', '!=', 'Super Admin');
+        })->orWhereDoesntHave('roles')->get();
 
         return view('cart.add.salesman', compact('cart', 'users'));
     }
@@ -530,5 +535,11 @@ class CartController extends Controller
         $cart->fill($request->validated());
 
         $cart->user()->associate($request->user())->save();
+    }
+
+    public function generateCartReceipt(Cart $cart) {
+        $response = json_decode($this->generateReceipt($cart)->content(), true);
+
+        return redirect()->route('cart.details', $cart->id)->with([$response['type'], $response['message']]);
     }
 }

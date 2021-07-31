@@ -155,7 +155,7 @@ class AdjustmentForm extends Component
 
         $this->adjust(request(), $cartItem->inventories, $cartItem);
 
-        $this->computeSales(request(), $cart);
+        $this->recalculateSales( $cart);
 
         session()->flash('status', 'The items was adjusted successfully!');
 

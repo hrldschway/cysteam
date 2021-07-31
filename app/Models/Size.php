@@ -2,7 +2,7 @@
 
 namespace App\Models;
 
-use AttributeAccessor;
+use App\Helpers\AttributeAccessorHelper as AttributeAccessor;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
@@ -63,5 +63,11 @@ class Size extends Model
     public function bookingItems()
     {
         return $this->belongsToMany(BookingItem::class)->withPivot('total')->withTimestamps();
+    }
+
+    public function adjustmentRequestItems()
+    {
+        return $this->belongsToMany(AdjustmentRequestItem::class)
+            ->withPivot('total', 'acquired_quantity')->withTimestamps();
     }
 }

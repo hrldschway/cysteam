@@ -20,6 +20,11 @@
                 Inventory Details
             </h3>
         </div>
+        <div class="card-toolbar">
+            <a href="{{ route('inventories.edit', $inventory->id) }}" class="btn btn-primary">
+                <i class="icon-xl la la-pencil" text-success mr-5></i>
+            </a>
+        </div>
     </div>
     <div class="card-body">
         <div class="dataTables_wrapper dt-bootstrap4 no-footer">
@@ -93,8 +98,29 @@
                                     <span class="text-muted"> Warehouse:</span>
                                 </td>
                                 <td>
-                                    @if ($inventory->warehouse)
-                                        <a href="{{ route('warehouses.show', $inventory->warehouse->id) }}">{{ $inventory->warehouse->name }}</a>
+                                    @if($inventory->warehouse)
+                                        <div class="row justify-content-between">
+                                            <a href="{{ route('warehouses.show', $inventory->warehouse->id) }}"
+                                                class="ml-4 mt-2 btn-link">
+                                                {{ $inventory->warehouse->name }}
+                                            </a>
+
+                                            <div class="mr-4">
+                                                <a href="{{ route('inventories.detachWarehouse', $inventory->id) }}" class="btn-link">
+                                                    <button class="btn btn-sm btn-danger btn-icon" type="submit" data-toggle="tooltip" title='Detach Warehouse'>
+                                                        <i class="la la-trash"></i>
+                                                    </button>
+                                                </a>
+                                            </div>
+                                        </div>
+                                    @else
+                                        <div class="row justify-content-end mr-3">
+                                            <a href="{{ route('inventories.attachWarehouseForm', $inventory->id) }}"
+                                                class="btn btn-sm btn-primary btn-icon" data-toggle="tooltip"
+                                                data-title="Attach Warehouse">
+                                                <i class="la la-plus"></i>
+                                            </a>
+                                        </div>
                                     @endif
                                 </td>
                             </tr>
@@ -174,7 +200,10 @@
     {{-- Lot Items Table --}}
 
     {{-- Shelve Items Table --}}
-    <div class="col-md-12">
+    <div class="col-md-8">
+        @include('inventory.history')
+    </div>
+    <div class="col-md-4">
         <x-items-table 
             :items="$shelves" 
             :modelName="'Shelve'" 

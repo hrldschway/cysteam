@@ -5,20 +5,21 @@
 </div>
 
 <div class="form-group row">
-    <label for="user_id" class="col-md-4 col-form-label text-md-right">Agent:</label>
+    <label for="employee_id" class="col-md-4 col-form-label text-md-right">Agent:</label>
     <div class="col-md-6">
-        <select name="user_id" class="form-control searchable-select @error('user_id') is-invalid @enderror" data-placeholder="Select a customer.">
-            @foreach($users as $user)
-                <option value="{{ $user->id }}" 
-                    @if((request('userId') && request('userId') == $user->id))
+        <select name="employee_id" class="form-control searchable-select @error('employee_id') is-invalid @enderror" data-placeholder="Select an agent.">
+            <option value=""></option>
+            @foreach($employees as $employee)
+                <option value="{{ $employee->id }}" 
+                    @if((request('employeeId') && request('employeeId') == $employee->id))
                         selected="selected"
                     @endif>
-                    {{ $user->name }}
+                    {{ $employee->first_name . ' ' . $employee->last_name }}
                 </option>
             @endforeach
         </select>
 
-        @error('user_id')
+        @error('employee_id')
             <span class="invalid-feedback" role="alert">
                 <strong>{{ $message }}</strong>
             </span>
@@ -30,6 +31,7 @@
     <label for="job_description" class="col-md-4 col-form-label text-md-right">Job Description:</label>
     <div class="col-md-6">
         <select name="job_description" class="form-control searchable-select @error('job_description') is-invalid @enderror" data-placeholder="Select a job description.">
+            <option value=""></option>
             @foreach($jobDescriptions as $jobDescription)
                 <option value="{{ $jobDescription }}">
                     {{ $jobDescription }}

@@ -31,7 +31,7 @@
 
     <div class="col-md-6">
         <div class="input-group date">
-            <input type="text" class="form-control datepicker" name="start_at" value="{{ old('start_at', isset($trucking) ? date('m/d/Y', strtotime($trucking->start_at)) : date('m/d/Y')) }}" readonly placeholder="Select date"/>
+            <input type="text" class="form-control datepicker @error('start_at') is-invalid @enderror" name="start_at" value="{{ old('start_at', isset($trucking) ? date('m/d/Y', strtotime($trucking->start_at)) : date('m/d/Y')) }}" readonly placeholder="Select date"/>
             <div class="input-group-append">
                 <span class="input-group-text">
                     <i class="la la-calendar-check-o"></i>
@@ -52,7 +52,7 @@
 
     <div class="col-md-6">
         <div class="input-group date">
-            <input type="text" class="form-control datepicker" name="end_at" value="{{ old('end_at', isset($trucking) ? date('m/d/Y', strtotime($trucking->end_at)) : date('m/d/Y')) }}" readonly placeholder="Select date"/>
+            <input type="text" class="form-control datepicker @error('end_at') is-invalid @enderror" name="end_at" value="{{ old('end_at', isset($trucking) ? date('m/d/Y', strtotime($trucking->end_at)) : date('m/d/Y')) }}" readonly placeholder="Select date"/>
             <div class="input-group-append">
                 <span class="input-group-text">
                     <i class="la la-calendar-check-o"></i>

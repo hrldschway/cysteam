@@ -22,17 +22,25 @@ class CustomerRequest extends FormRequest
             'customer_category_id' => ['bail', 'nullable', 'exists:customer_categories,id'],
             'municipality_id' => ['bail', 'nullable', 'exists:municipalities,id'],
             'sub_inventory_id' => ['nullable', 'exists:sub_inventories,id'],
-            'company' => ['bail', 'nullable'],
-            'contact_number' => ['bail', 'nullable', 'numeric'],
+            'company' => ['bail', 'required'],
+            'contact_number' => ['bail', 'nullable', 'digits_between:11,13'],
             'credit_limit' => ['bail', 'nullable', 'numeric'],
             'details' => ['bail', 'nullable'],
-            'email' => ['bail', 'nullable'],
+            'email' => ['bail', 'email', 'nullable'],
             'extension_name' => ['bail', 'nullable'],
             'mode_of_payment' => ['bail', 'required'],
-            'personnel_name' => ['bail', 'nullable'],
+            'personnel_name' => ['bail', 'required'],
             'street' => ['bail', 'nullable'],
-            'tin' => ['bail', 'nullable'],
+            'tin' => ['bail', 'nullable', 'digits:9'],
             'payment_terms' => ['bail', 'required', new EnumValue(PaymentTerms::class)]
+        ];
+    }
+
+    public function messages()
+    {
+        return [
+            'contact_number.digits_between' => 'Enter a valid contact number.',
+            'tin.digits' => 'Enter a valid TIN.'
         ];
     }
 

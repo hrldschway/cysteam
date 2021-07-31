@@ -5,6 +5,12 @@
                 Suppliers
             </h3>
         </div>
+        <div class="card-toolbar">
+            <a href="{{ route('items.itemSupplierCreate', $item->id) }}" 
+                class="btn btn-primary float-right">
+                <i class="icon-xl la la-plus"></i> Add Item Supplier
+            </a>
+        </div>
     </div>
     <div class="card-body">
         <div class="dataTables_wrapper dt-bootstrap4 no-footer">
@@ -39,6 +45,13 @@
                                                     class="btn btn-sm btn-clean btn-icon">
                                                     <i class="la la-eye"></i>
                                                 </a>
+
+                                                <form method="POST" class="d-inline" action="{{ route('items.deleteItemSupplier', [$item->id, $supplierItem->id]) }}">
+                                                    @csrf
+
+                                                    <input name="_method" type="hidden" value="DELETE">
+                                                    <button type="submit" class="btn btn-sm btn-clean btn-icon delete_confirm" data-toggle="tooltip" title='Delete'><i class="la la-trash"></i></button>
+                                                </form>
                                             </div>
                                         </td>
                                     </tr>
@@ -54,3 +67,27 @@
         </div>
     </div>
 </div>
+
+@push('scripts')
+    <script>
+        $('.delete_confirm').click(function(event) {
+            var form =  $(this).closest("form");
+            var name = $(this).data("name");
+            event.preventDefault();
+
+            Swal.fire({
+                title: "Are you sure?",
+                text: "Delete item supplier!",
+                icon: "warning",
+                showCancelButton: true,
+                confirmButtonText: "Delete!",
+                cancelButtonText: "Cancel!",
+                reverseButtons: true
+            }).then((willDelete) => {
+                if (willDelete) {
+                    form.submit();
+                }
+            });
+        });
+   </script>
+@endpush

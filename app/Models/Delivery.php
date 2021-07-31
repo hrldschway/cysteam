@@ -66,9 +66,15 @@ class Delivery extends Model
         return $this->getMedia('thumbnails');
     }
 
-    public function carts()
+    public function carts($searchQuery = '')
     {
-        return $this->morphedByMany(Cart::class, 'deliverable')->withTimestamps();
+        return $this->morphedByMany(Cart::class, 'deliverable')->where(function($query) use($searchQuery) {
+            $query->where('reference_number', 'LIKE', '%' . $searchQuery . '%');
+                })->orWhereHas('customer', function($query) use($searchQuery) {
+                        $query->where('company', 'LIKE', '%' . $searchQuery . '%')
+                                ->orWhere('extension_name', 'LIKE', '%' . $searchQuery . '%')
+                                    ->orWhere('personnel_name', 'LIKE', '%' . $searchQuery . '%');
+                    })->withTimestamps();
     }
 
     public function scopeSearchDeliveries($query, $searchQuery = null) {

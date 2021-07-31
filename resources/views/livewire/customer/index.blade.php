@@ -2,11 +2,11 @@
     <div class="row">
         <div class="col-lg-12">
             @if(auth()->user()->isSuperAdmin())
-                <a class="btn btn-primary font-weight-bolder m-2 float-right" href="{{ route('customers.export') }}">
+                <a class="btn btn-primary m-2 float-right" href="{{ route('customers.export') }}">
                     <i class="icon-xl la la-download"></i> Export
                 </a>
 
-                <a class="btn btn-primary font-weight-bolder m-2 float-right" href="{{ route('customers.importForm') }}">
+                <a class="btn btn-primary m-2 float-right" href="{{ route('customers.importForm') }}">
                     <i class="icon-xl la la-upload"></i> Import
                 </a>
             @endif
@@ -21,7 +21,7 @@
                 </h3>
             </div>
             <div class="card-toolbar">
-                <a href="{{ route('customers.create') }}" class="btn btn-primary font-weight-bolder">
+                <a href="{{ route('customers.create') }}" class="btn btn-primary">
                     <i class="icon-xl la la-plus" text-success mr-5></i> Create Customer
                 </a>
             </div>

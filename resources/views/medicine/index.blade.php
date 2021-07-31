@@ -6,11 +6,11 @@
 
 <div class="row">
     <div class="col-lg-12">
-        <a class="btn btn-primary font-weight-bolder m-2 float-right" href="{{ route('items.export') }}">
+        <a class="btn btn-primary m-2 float-right" href="{{ route('items.export') }}">
             <i class="icon-xl la la-download"></i> Export
         </a>
 
-        <a class="btn btn-primary font-weight-bolder m-2 float-right" href="{{ route('items.importForm') }}">
+        <a class="btn btn-primary m-2 float-right" href="{{ route('items.importForm') }}">
             <i class="icon-xl la la-upload"></i> Import
         </a>
     </div>

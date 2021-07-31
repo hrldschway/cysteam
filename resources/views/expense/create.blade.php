@@ -20,14 +20,14 @@
             </div>
 
             <div class="card-body">
-                <form method="POST" action="{{ route('expenses.store', ['truckingId' => request()->truckingId]) }}">
+                <form method="POST" action="{{ route('expenses.store') }}">
                     @csrf
                     @include('expense._form')
 
                     <div class="form-group row mb-0">
                         <div class="col-md-6 offset-md-4 d-flex justify-content-end">
                             <button type="submit" class="btn btn-primary">
-                                Add
+                                Create
                             </button>
                         </div>
                     </div>

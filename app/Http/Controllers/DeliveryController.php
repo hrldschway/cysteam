@@ -28,7 +28,7 @@ class DeliveryController extends Controller
     {
         $customers = Customer::orderBy('company')->get();
 
-        $users = User::whereHas('roles', function($query) {
+        $users = User::whereHas('roles', function ($query) {
             $query->where('name', '!=', 'Super Admin');
         })->orWhereDoesntHave('roles')->get();
 
@@ -37,9 +37,9 @@ class DeliveryController extends Controller
 
     public function show(Request $request, Delivery $delivery)
     {
-        $carts = $delivery->carts()->paginate();
+        $carts = $delivery->carts($request->get('searchQuery'))->paginate();
 
-        $carts->appends(['searchCart' => $request->searchCart]);
+        $carts->appends(['searchQuery' => $request->searchQuery]);
 
         return view('delivery.show', compact('delivery', 'carts'));
     }
@@ -54,7 +54,7 @@ class DeliveryController extends Controller
 
         $delivery->save();
 
-        if($request->hasFile('image')) {
+        if ($request->hasFile('image')) {
             $media = MediaUploader::fromFile($request->file('image'))->upload();
 
             $delivery->attachMedia($media, 'images');
@@ -62,7 +62,7 @@ class DeliveryController extends Controller
             $delivery->attachMedia($media, 'thumbnails');
         }
 
-        if($request->cartId && Cart::where('id', $request->cartId)->exists()) {
+        if ($request->cartId && Cart::where('id', $request->cartId)->exists()) {
             $cart = Cart::find($request->cartId);
 
             $delivery->carts()->attach($cart);
@@ -94,7 +94,7 @@ class DeliveryController extends Controller
         
         $delivery->save();
         
-        if($request->hasFile('image')) {
+        if ($request->hasFile('image')) {
             $media = MediaUploader::fromFile($request->file('image'))->upload();
 
             $delivery->attachMedia($media, 'images');
@@ -144,5 +144,4 @@ class DeliveryController extends Controller
         return redirect()->route('deliveries.show', compact('delivery'))
             ->withStatus('Cart was detached to delivery.');
     }
-
 }

@@ -47,21 +47,12 @@ class Trucking extends Model
 
     public function getValueOfItemsAttribute()
     {
-        $valueOfItems = 0;
-        foreach ($this->truckingItems as $truckingItem) {
-            $valueOfItems += round($truckingItem->price * 1.12, 2);
-        }
-        return $valueOfItems;
+        return $this->truckingItems->sum('price_with_tax');
     }
 
     public function getPotentialProfitAttribute()
     {
         return $this->value_of_items - $this->purchase_price;
-    }
-
-    public function users()
-    {
-        return $this->belongsToMany(User::class, 'agents')->withPivot('job_description');
     }
 
     public function carts()
@@ -82,13 +73,18 @@ class Trucking extends Model
         return $this->belongsToMany(BatchDelivery::class)->withTimestamps();
     }
 
-    public function booking()
+    public function bookings()
     {
-        return $this->hasOne(Booking::class);
+        return $this->hasMany(Booking::class);
     }
 
     public function expenses()
     {
         return $this->hasMany(Expense::class);
+    }
+
+    public function employees()
+    {
+        return $this->belongsToMany(Employee::class)->withPivot('job_description')->withTimestamps();
     }
 }

@@ -7,7 +7,7 @@
         <div class="col m-0">
             <div class="col px-0 py-3 d-flex flex-column justify-content-between sales">
                 <div class="font-size-lg text-muted font-weight-bold">
-                    <a href="{{ route('reports.receipts') }}">Gross Sales</a>
+                    <a href="{{ route('receipts.index') }}">Gross Sales</a>
                 </div>
                 <div class="font-size-h5 font-weight-bolder light-border">@money($grossAmount ?? 0, 'PHP')</div>
             </div>

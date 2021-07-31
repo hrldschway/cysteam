@@ -5,6 +5,8 @@ namespace App\Http\Livewire\Reports\SalesBy;
 use App\Enums\CartState;
 use App\Models\Customer;
 use App\Models\CustomerCategory as CustomerCategoryModel;
+use App\Models\Supplier;
+use App\Models\User;
 use Livewire\WithPagination;
 use Livewire\Component;
 
@@ -24,6 +26,10 @@ class CustomerCategory extends Component
 
     public $filter;
 
+    public $selectedSalesperson = 'All';
+
+    public $selectedPrincipal = 0;
+
     protected function getCustomerCategories()
     {
         $customerCategories = Customer::select('id', 'customer_category_id')
@@ -40,7 +46,19 @@ class CustomerCategory extends Component
                     ->where('state', CartState::COMPLETED)
                     ->whereDate('created_at', '>=', $this->startDate)
                     ->whereDate('created_at', '<=', $this->endDate)
-                    ->sum('gross_profit');
+                    ->when($this->selectedSalesperson != 'All', function ($query) {
+                        $query->whereHas('salesman', function ($query) {
+                            $query->where('name', $this->selectedSalesperson);
+                        });
+                    })->when($this->selectedPrincipal != 0, function ($query) {
+                        $query->whereHas('cartItems', function ($query) {
+                            $query->whereHas('item', function ($query) {
+                                $query->whereHas('supplierItems', function ($query) {
+                                    $query->where('supplier_id', $this->selectedPrincipal);
+                                });
+                            });
+                        });
+                    })->sum('gross_profit');
             }
 
             $categories->push([
@@ -92,8 +110,11 @@ class CustomerCategory extends Component
 
     public function render()
     {
+        $salespersons = User::all()->except(1);
+        $principals = Supplier::whereHas('supplierItems')->get();
+
         $customerCategories = $this->getCustomerCategories();
 
-        return view('livewire.reports.sales-by.customer-category', compact('customerCategories'));
+        return view('livewire.reports.sales-by.customer-category', compact('customerCategories', 'salespersons', 'principals'));
     }
 }

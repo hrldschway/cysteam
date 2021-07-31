@@ -54,7 +54,11 @@ class PaymentController extends Controller
         $payment->user_id = auth()->user()->id;
         $payment->save();
 
-        return redirect()->route('payments.receipt', [$customer->id, $payment->id])->withStatus("Payment was added!");
+        if (request()->redirectTo == 'soa') {
+            return redirect()->route('collections.transactions', $collection->customer->id)->withStatus("Payment was added!");
+        } else {
+            return redirect()->route('payments.receipt', [$customer->id, $payment->id])->withStatus("Payment was added!");
+        }
     }
 
     public function receipt(Customer $customer, Payment $payment)

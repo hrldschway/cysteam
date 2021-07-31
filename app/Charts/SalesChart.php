@@ -4,12 +4,11 @@ declare(strict_types = 1);
 
 namespace App\Charts;
 
+use App\Models\Receipt;
+use Carbon\Carbon;
 use Chartisan\PHP\Chartisan;
 use ConsoleTVs\Charts\BaseChart;
 use Illuminate\Http\Request;
-use Carbon\Carbon;
-use Carbon\CarbonPeriod;
-use App\Models\Cart;
 
 class SalesChart extends BaseChart
 {
@@ -33,59 +32,53 @@ class SalesChart extends BaseChart
      */
     public function handler(Request $request): Chartisan
     {
-        $start = now();
-        $end = now();
-
-        if (!$request->start && !$request->end) {
-            $startDate = Carbon::parse($start)->format('Y-m-d');
-            $endDate = Carbon::parse($end)->format('Y-m-d');
-        }
+        $receipts = Receipt::where('is_first_receipt', true);
 
         if ($request->start && $request->end) {
             $startDate = Carbon::createFromFormat('Y-m-d', $request->start);
             $endDate = Carbon::createFromFormat('Y-m-d', $request->end);
         }
-        
+
         $labels = [];
         $data = [];
 
-        if ($startDate == $endDate) {
-            $carts = Cart::whereDate('created_at', '>=', $startDate)
-                ->whereDate('created_at', '<=', $endDate)
-                ->get()->groupBy(function($date) {
-                return Carbon::parse($date->created_at)->format('H');
-            });
-            
+        if($request->start == $request->end) {
+            $receipts = filterByDate($receipts);
+            $receipts = $receipts->get()
+                ->groupBy(function($date) {
+                    return Carbon::parse($date->created_at)->format('H');
+                });
+
             $labels = ['12:00 AM', '01:00 AM', '02:00 AM', '03:00 AM', '04:00 AM', '05:00 AM',
                     '06:00 AM', '07:00 AM', '08:00 AM', '09:00 AM', '10:00 AM', '11:00 AM',
                     '12:00 PM', '01:00 PM', '02:00 PM', '03:00 PM', '04:00 PM', '05:00 PM',
                     '06:00 PM', '07:00 PM', '08:00 PM', '09:00 PM', '10:00 PM', '11:00 PM'];
 
             $data = [
-                isset($carts['00']) ? $carts['00']->sum('total_sales') : 0,
-                isset($carts['01']) ? $carts['01']->sum('total_sales') : 0,
-                isset($carts['02']) ? $carts['02']->sum('total_sales') : 0,
-                isset($carts['03']) ? $carts['03']->sum('total_sales') : 0,
-                isset($carts['04']) ? $carts['04']->sum('total_sales') : 0,
-                isset($carts['05']) ? $carts['05']->sum('total_sales') : 0,
-                isset($carts['06']) ? $carts['06']->sum('total_sales') : 0,
-                isset($carts['07']) ? $carts['07']->sum('total_sales') : 0,
-                isset($carts['08']) ? $carts['08']->sum('total_sales') : 0,
-                isset($carts['09']) ? $carts['09']->sum('total_sales') : 0,
-                isset($carts['10']) ? $carts['10']->sum('total_sales') : 0,
-                isset($carts['11']) ? $carts['11']->sum('total_sales') : 0,
-                isset($carts['12']) ? $carts['12']->sum('total_sales') : 0,
-                isset($carts['13']) ? $carts['13']->sum('total_sales') : 0,
-                isset($carts['14']) ? $carts['14']->sum('total_sales') : 0,
-                isset($carts['15']) ? $carts['15']->sum('total_sales') : 0,
-                isset($carts['16']) ? $carts['16']->sum('total_sales') : 0,
-                isset($carts['17']) ? $carts['17']->sum('total_sales') : 0,
-                isset($carts['18']) ? $carts['18']->sum('total_sales') : 0,
-                isset($carts['19']) ? $carts['19']->sum('total_sales') : 0,
-                isset($carts['20']) ? $carts['20']->sum('total_sales') : 0,
-                isset($carts['21']) ? $carts['21']->sum('total_sales') : 0,
-                isset($carts['22']) ? $carts['22']->sum('total_sales') : 0,
-                isset($carts['23']) ? $carts['23']->sum('total_sales') : 0,
+                isset($receipts['00']) ? $receipts['00']->sum('total_sales') : 0,
+                isset($receipts['01']) ? $receipts['01']->sum('total_sales') : 0,
+                isset($receipts['02']) ? $receipts['02']->sum('total_sales') : 0,
+                isset($receipts['03']) ? $receipts['03']->sum('total_sales') : 0,
+                isset($receipts['04']) ? $receipts['04']->sum('total_sales') : 0,
+                isset($receipts['05']) ? $receipts['05']->sum('total_sales') : 0,
+                isset($receipts['06']) ? $receipts['06']->sum('total_sales') : 0,
+                isset($receipts['07']) ? $receipts['07']->sum('total_sales') : 0,
+                isset($receipts['08']) ? $receipts['08']->sum('total_sales') : 0,
+                isset($receipts['09']) ? $receipts['09']->sum('total_sales') : 0,
+                isset($receipts['10']) ? $receipts['10']->sum('total_sales') : 0,
+                isset($receipts['11']) ? $receipts['11']->sum('total_sales') : 0,
+                isset($receipts['12']) ? $receipts['12']->sum('total_sales') : 0,
+                isset($receipts['13']) ? $receipts['13']->sum('total_sales') : 0,
+                isset($receipts['14']) ? $receipts['14']->sum('total_sales') : 0,
+                isset($receipts['15']) ? $receipts['15']->sum('total_sales') : 0,
+                isset($receipts['16']) ? $receipts['16']->sum('total_sales') : 0,
+                isset($receipts['17']) ? $receipts['17']->sum('total_sales') : 0,
+                isset($receipts['18']) ? $receipts['18']->sum('total_sales') : 0,
+                isset($receipts['19']) ? $receipts['19']->sum('total_sales') : 0,
+                isset($receipts['20']) ? $receipts['20']->sum('total_sales') : 0,
+                isset($receipts['21']) ? $receipts['21']->sum('total_sales') : 0,
+                isset($receipts['22']) ? $receipts['22']->sum('total_sales') : 0,
+                isset($receipts['23']) ? $receipts['23']->sum('total_sales') : 0,
             ];
             
             return Chartisan::build()
@@ -93,11 +86,9 @@ class SalesChart extends BaseChart
                 ->dataset('Gross Sales', $data);
         }
 
-        $carts = Cart::whereDate('created_at', '>=', $startDate)
-            ->whereDate('created_at', '<=', $endDate)
-            ->get()->groupBy(function($date) {
-                return Carbon::parse($date->created_at)->format('M d');
-            });
+        $receipts = filterByDate($receipts)->get()->groupBy(function($date) {
+            return Carbon::parse($date->created_at)->format('M d');
+        });
 
         while ($startDate->lte($endDate)) {
             $labels[] = $startDate->copy()->format('M d');
@@ -105,13 +96,13 @@ class SalesChart extends BaseChart
         }
 
         foreach ($labels as $label) {
-            if (isset($carts[$label]) && $carts[$label]) {
-                $data[] = $carts[$label]->sum('total_sales');
-            }else{
-                $data[] = 0;
+            if (isset($receipts[$label]) && $receipts[$label]) {
+                $data[] = money($receipts[$label]->sum('total_sales') ?? 0, 'PHP');
+            } else {
+                $data[] = money(0, 'PHP');
             }
         }
-  
+          
         return Chartisan::build()
             ->labels($labels)
             ->dataset('Gross Sales', $data);

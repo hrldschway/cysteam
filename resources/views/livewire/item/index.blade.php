@@ -1,18 +1,18 @@
 <div>
     @if(auth()->user()->isSuperAdmin())
-    <div class="row">
-        <div class="col-lg-12">
-            @if(auth()->user()->isSuperAdmin())
-                <a class="btn btn-primary font-weight-bolder m-2 float-right" href="{{ route('items.export') }}">
+        <div class="row">
+            <div class="col-12 d-flex flex-row-reverse">
+                <a class="btn btn-primary mx-2" href="{{ route('items.export') }}">
                     <i class="icon-xl la la-download"></i> Export
                 </a>
-
-                <a class="btn btn-primary font-weight-bolder m-2 float-right" href="{{ route('items.importForm') }}">
+                <a class="btn btn-primary mx-2" href="{{ route('items.importForm') }}">
                     <i class="icon-xl la la-upload"></i> Import
                 </a>
-            @endif
+                <a class="btn btn-primary mx-2" href="{{ route('items.importBeginningInventoryForm') }}">
+                    <i class="icon-xl la la-upload"></i> Import Beginning Inventory
+                </a>
+            </div>
         </div>
-    </div>
     @endif
 
     <div class="card card-custom mb-10 mt-5">
@@ -24,7 +24,7 @@
             </div>
             <div class="card-toolbar">
                 <!--begin::Button-->
-                <a href="{{ route('items.create') }}" class="btn btn-primary font-weight-bolder">
+                <a href="{{ route('items.create') }}" class="btn btn-primary">
                     <i class="icon-xl la la-plus" text-success mr-5></i> Create Item
                 </a>
                 <!--end::Button-->

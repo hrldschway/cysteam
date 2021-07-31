@@ -4,6 +4,8 @@ namespace App\Models;
 
 use Akaunting\Money\Money;
 use App\Enums\CostingMethod;
+use App\Enums\UnitOfMeasurement;
+use Alexmg86\LaravelSubQuery\Traits\LaravelSubQueryTrait;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Carbon;
@@ -11,7 +13,7 @@ use Optix\Media\HasMedia;
 
 class Item extends Model
 {
-    use HasFactory, HasMedia;
+    use HasFactory, HasMedia, LaravelSubQueryTrait;
 
     /**
      * Set the fillable columns.
@@ -44,6 +46,7 @@ class Item extends Model
     protected $attributes = [
         'costing_method' => CostingMethod::FIFO,
         'reorder_point' => 0,
+        'unit_of_measurement' => UnitOfMeasurement::PIECE,
     ];
 
     /**
@@ -73,20 +76,24 @@ class Item extends Model
         'potential_profit',
         'margin',
         'vatable_price',
+        'price_with_tax',
     ];
 
     public function getNameWithBrandAttribute()
     {
-        $brand = null;
-
-        $this->brand && $brand = ' (' . $this->brand->name . ')';
+        $this->brand ? $brand = ' (' . $this->brand->name . ')' : $brand = null;
 
         return $this->name . $brand;
     }
 
     public function getVatablePriceAttribute()
     {
-        return round($this->price * 1.12, 2);
+        return round(applyTax($this->price), 2);
+    }
+
+    public function getPriceWithTaxAttribute()
+    {
+        return round(applyTax($this->price), 2);
     }
 
     /**
@@ -111,7 +118,7 @@ class Item extends Model
 
     public function getRetailValueAttribute()
     {
-        return $this->in_stock * ($this->price);
+        return $this->in_stock * ($this->price_with_tax);
     }
 
     public function getPotentialProfitAttribute()
@@ -124,15 +131,15 @@ class Item extends Model
         $retailValue = $this->retail_value;
         $itemCost = 0;
         foreach ($this->inventories as $inventory) {
-            $itemCost += $inventory->quantity * ($this->purchase_price/1.12);
+            $itemCost += $inventory->quantity * ($this->purchase_price / getBaseValueWithTax());
         }
         $salesLessCost = $retailValue - $itemCost;
 
         if ($salesLessCost && $retailValue) {
-           return $margin = ($salesLessCost / $retailValue) * 100;
+            return $margin = ($salesLessCost / $retailValue) * 100;
         } else {
-           return $margin = 0;
-        } 
+            return $margin = 0;
+        }
     }
 
     /**
@@ -142,10 +149,6 @@ class Item extends Model
      */
     public function getItemPriceAttribute($value)
     {
-        if (((strpos(request()->route()->getName(), 'index') !== false) || (strpos(request()->route()->getName(), 'show') !== false)) && (request()->route()->getName() != 'pos.index')) {
-            return Money::PHP($value ?? 0)->format();
-        }
-
         return $value;
     }
 
@@ -156,10 +159,6 @@ class Item extends Model
      */
     public function getIsPrescribedAttribute($value)
     {
-        if(!strpos(request()->route()->getName(), 'edit') !== false) {
-            return $value === 1 ? true : false;
-        }
-
         return $value;
     }
 
@@ -172,33 +171,22 @@ class Item extends Model
     {
         $total = 0;
 
-        switch(request()->filter) {
-            case "yesterday":
-                    $total = $this->cartItems()->whereDate('created_at', Carbon::yesterday())->sum('quantity');
-                break;
-            case "last7days":
-                    $total = $this->cartItems()->whereDate('created_at', '>=', Carbon::now()->subDays(7))->sum('quantity');
-                break;
-            case "thismonth":
-                    $total = $this->cartItems()->whereMonth('created_at', Carbon::now()->month)
-                                        ->whereYear('created_at', Carbon::now()->year)->sum('quantity');
-                break;
-            case "lastmonth":
-                    $total = $this->cartItems()->whereMonth('created_at', Carbon::now()->subMonth(1)->month)
-                    ->whereYear('created_at', Carbon::now()->subMonth(1)->year)->sum('quantity');
-                break;
+        switch (request()->filter) {
+            case "today":
+                    $total = $this->cartItems()->whereDate('created_at', Carbon::now())->sum('quantity');
+                 break;
             case "range":
-                    $total = $this->cartItems()->whereDate('created_at', '>=' , request()->start)
-                    ->whereDate('created_at', '<=' , request()->end)->sum('quantity');
+                    $total = $this->cartItems()->whereDate('created_at', '>=', request()->start)
+                    ->whereDate('created_at', '<=', request()->end)->sum('quantity');
                 break;
             default:
-                    $total = $this->cartItems->sum('quantity');
+                    $total = $this->cartItems()->whereDate('created_at', Carbon::now())->sum('quantity');
                 break;
         }
         
         $whole = (int) $total;
         $fraction = $total - $whole;
-        if($fraction == '.0') {
+        if ($fraction == '.0') {
             return $whole;
         }
 
@@ -214,27 +202,16 @@ class Item extends Model
     {
         $total = 0;
 
-        switch(request()->filter) {
-            case "yesterday":
-                    $total = $this->cartItems()->whereDate('created_at', Carbon::yesterday())->sum('cost_of_sales');
-                break;
-            case "last7days":
-                    $total = $this->cartItems()->whereDate('created_at', '>=', Carbon::now()->subDays(7))->sum('cost_of_sales');
-                break;
-            case "thismonth":
-                    $total = $this->cartItems()->whereMonth('created_at', Carbon::now()->month)
-                                        ->whereYear('created_at', Carbon::now()->year)->sum('cost_of_sales');
-                break;
-            case "lastmonth":
-                    $total = $this->cartItems()->whereMonth('created_at', Carbon::now()->subMonth(1)->month)
-                    ->whereYear('created_at', Carbon::now()->subMonth(1)->year)->sum('cost_of_sales');
+        switch (request()->filter) {
+            case "today":
+                    $total = $this->cartItems()->whereDate('created_at', Carbon::now())->sum('cost_of_sales');
                 break;
             case "range":
-                    $total = $this->cartItems()->whereDate('created_at', '>=' , request()->start)
-                    ->whereDate('created_at', '<=' , request()->end)->sum('cost_of_sales');
+                    $total = $this->cartItems()->whereDate('created_at', '>=', request()->start)
+                    ->whereDate('created_at', '<=', request()->end)->sum('cost_of_sales');
                 break;
             default:
-                    $total = $this->cartItems->sum('cost_of_sales');
+                    $total = $this->cartItems()->whereDate('created_at', Carbon::now())->sum('cost_of_sales');
                 break;
         }
 
@@ -251,27 +228,16 @@ class Item extends Model
     {
         $total = 0;
 
-        switch(request()->filter) {
-            case "yesterday":
-                    $total = $this->cartItems()->whereDate('created_at', Carbon::yesterday())->sum('gross_profit');
-                break;
-            case "last7days":
-                    $total = $this->cartItems()->whereDate('created_at', '>=', Carbon::now()->subDays(7))->sum('gross_profit');
-                break;
-            case "thismonth":
-                    $total = $this->cartItems()->whereMonth('created_at', Carbon::now()->month)
-                                        ->whereYear('created_at', Carbon::now()->year)->sum('gross_profit');
-                break;
-            case "lastmonth":
-                    $total = $this->cartItems()->whereMonth('created_at', Carbon::now()->subMonth(1)->month)
-                    ->whereYear('created_at', Carbon::now()->subMonth(1)->year)->sum('gross_profit');
-                break;
+        switch (request()->filter) {
+            case "today":
+                    $total = $this->cartItems()->whereDate('created_at', Carbon::now())->sum('gross_profit');
+                 break;
             case "range":
-                    $total = $this->cartItems()->whereDate('created_at', '>=' , request()->start)
-                    ->whereDate('created_at', '<=' , request()->end)->sum('gross_profit');
+                    $total = $this->cartItems()->whereDate('created_at', '>=', request()->start)
+                    ->whereDate('created_at', '<=', request()->end)->sum('gross_profit');
                 break;
             default:
-                    $total = $this->cartItems->sum('gross_profit');
+                    $total = $this->cartItems()->whereDate('created_at', Carbon::now())->sum('gross_profit');
                 break;
         }
 
@@ -287,27 +253,13 @@ class Item extends Model
      */
     public function scopeFilterByDate($query, $filter = null)
     {
-        switch($filter) {
+        switch ($filter) {
             case "today":
                 $query->whereDate('created_at', Carbon::now());
                 break;
-            case "yesterday":
-                $query->whereDate('created_at', Carbon::yesterday());
-                break;
-            case "last7days":
-                $query->whereDate('created_at', '>=', Carbon::now()->subDays(7));
-                break;
-            case "thismonth":
-                $query->whereMonth('created_at', Carbon::now()->month)
-                      ->whereYear('created_at', Carbon::now()->year);
-                break;
-            case "lastmonth":
-                $query->whereMonth('created_at', Carbon::now()->subMonth(1)->month)
-                      ->whereYear('created_at', Carbon::now()->subMonth(1)->year);
-                break;
             case "range":
-                $query->whereDate('created_at', '>=' , request()->start)
-                      ->whereDate('created_at', '<=' , request()->end);
+                $query->whereDate('created_at', '>=', request()->start)
+                      ->whereDate('created_at', '<=', request()->end);
                 break;
             default:
                 $query->whereDate('created_at', Carbon::now());
@@ -332,15 +284,13 @@ class Item extends Model
 
     public function inventories($searchQuery = '')
     {
-        if(!empty($searchQuery)) {
+        if (!empty($searchQuery)) {
             return $this->hasMany(Inventory::class)
                         ->where('quantity', '>', 0)
                         ->where(function ($query) use ($searchQuery) {
                             $query->wherePurchasePrice($searchQuery)
                                 ->orWhere('quantity', $searchQuery)
-                                // ->orWhere('trade_type', $searchQuery)
                                 ->orWhere('warehouse', $searchQuery);
-                                // ->orWhere('state', $searchQuery);
                         });
         }
 
@@ -379,7 +329,7 @@ class Item extends Model
      *
      * @return void
      */
-    public function supplierItems($searchQuery = '')
+    public function supplierItems()
     {
         return $this->hasMany(SupplierItem::class);
     }
@@ -413,11 +363,11 @@ class Item extends Model
      */
     public function scopeSearchItems($query, $search = '')
     {
-        return $query->where(function($query) use($search) {
-                    $query->where('name', 'LIKE', '%' . $search . '%')
+        return $query->where(function ($query) use ($search) {
+            $query->where('name', 'LIKE', '%' . $search . '%')
                         ->orWhere('generic_name', 'LIKE', '%' . $search . '%')
                         ->orWhere('item_code', 'LIKE', '%' . $search . '%');
-                });
+        });
     }
 
     /**
@@ -476,15 +426,16 @@ class Item extends Model
      * @param  string $query
      * @return void
      */
-    public function scopeHasInventoryQuantity($query) {
-        return $query->whereHas('inventories', function($query) {
+    public function scopeHasInventoryQuantity($query)
+    {
+        return $query->whereHas('inventories', function ($query) {
             $query->where('quantity', '>', 0);
         });
     }
 
     public function expiredInventories($searchQuery = '')
     {
-        if(!empty($searchQuery)) {
+        if (!empty($searchQuery)) {
             return $this->hasMany(ExpiredInventory::class)
                         ->where(function ($query) use ($searchQuery) {
                             $query->wherePurchasePrice($searchQuery)
@@ -549,6 +500,11 @@ class Item extends Model
 
     public function adjustmentRequestItems()
     {
-        return $this->hasMane(AdjustmentRequestItem::class);
+        return $this->hasMany(AdjustmentRequestItem::class);
+    }
+
+    public function receiptItems()
+    {
+        return $this->hasMany(ReceiptItem::class);
     }
 }

@@ -47,7 +47,7 @@ class Index extends Component
                     })
                     ->when($this->selectedStatus == 'isOpen', function($query) {
                         $query->where('is_closed', 0);
-                    })->paginate(15);
+                    })->latest()->paginate(15);
 
         return view('livewire.trucking.index', compact('truckings'));
     }

@@ -22,7 +22,15 @@ class Supplier extends Model
         'contacts',
         'tin',
         'mode_of_payment',
-        'terms'
+        'terms',
+        'is_principal',
+        'withholding_tax',
+        'vat_type',
+        'is_vatable'
+    ];
+
+    protected $attributes = [
+        'withholding_tax' => 0
     ];
 
     /**
@@ -32,7 +40,7 @@ class Supplier extends Model
      * @param  string $searchQuery
      * @return void
      */
-    public function scopeSuppliers($query, $searchQuery = '')
+    public function scopeSearchSuppliers($query, $searchQuery = '')
     {
         return  $query->where(function($query) use($searchQuery) {
                     $query->where('name', 'LIKE', '%' . $searchQuery . '%')
@@ -123,5 +131,15 @@ class Supplier extends Model
     public function adjustment()
     {
         return $this->morphOne(Adjustment::class, 'partner');
+    }
+
+    public function payable()
+    {
+        return $this->morphOne(Payable::class, 'partner');
+    }
+
+    public function expenses()
+    {
+        return $this->hasMany(Expense::class);
     }
 }

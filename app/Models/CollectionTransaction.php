@@ -30,6 +30,11 @@ class CollectionTransaction extends Model
         'due_date_at',
     ];
 
+    public function collection()
+    {
+        return $this->belongsTo(Collection::class);
+    }
+
     public function source()
     {
         return $this->morphTo('source');
@@ -43,5 +48,16 @@ class CollectionTransaction extends Model
     public function reference()
     {
         return $this->belongsTo(CollectionTransaction::class, 'reference_id');
+    }
+
+    public function scopeSearchCollectionTransactions($query, $search = '')
+    {
+        return $query->whereHas('collection', function ($query) use ($search) {
+            $query->whereHas('customer', function ($query) use ($search) {
+                $query->where('personnel_name', 'LIKE', '%' . $search . '%')
+                    ->orWhere('company', 'LIKE', '%' . $search . '%')
+                    ->orWhere('extension_name', 'LIKE', '%' . $search . '%');
+            });
+        });
     }
 }

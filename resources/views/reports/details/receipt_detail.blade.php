@@ -3,7 +3,7 @@
 @section('title', "Receipt's Details")
 
 @section('content')
-    <div class="card-toolbar text-right font-weight-bolder m-2 offset-md-4 d-flex justify-content-end">
+    <div class="card-toolbar text-right m-2 offset-md-4 d-flex justify-content-end">
         <div class="card-toolbar">
             <div class="dropdown dropdown-inline">
                 <a href="#" class="btn btn-white font-weight-bolder no-printme m-1 dropdown-toggle" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">Quick Actions</a>
@@ -80,6 +80,14 @@
                                     <i class="flaticon2-writing"></i>
                                 </span>
                                 <span class="navi-text">Details</span>
+                            </a>
+                        </li>
+                        <li class="navi-item">
+                            <a href="{{ route('reports.exportInvoice', $cart->id) }}" class="navi-link">
+                                <span class="navi-icon">
+                                    <i class="la la-download"></i>
+                                </span>
+                                <span class="navi-text">Export</span>
                             </a>
                         </li>
                         <li class="navi-item">

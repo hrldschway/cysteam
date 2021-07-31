@@ -45,7 +45,7 @@ class PurchaseOrder extends Model
     //     $totalAmount = 0;
 
     //     foreach($this->purchaseOrderItems as $purchaseOrderItem) {
-    //         $totalAmount += object_get($purchaseOrderItem, 'quantity', 0) 
+    //         $totalAmount += object_get($purchaseOrderItem, 'quantity', 0)
     //             * object_get($purchaseOrderItem, 'discounted_price', 0);
     //     }
 
@@ -54,26 +54,26 @@ class PurchaseOrder extends Model
 
     /**
      * Get all purchase orders.
-     * 
+     *
      * @return void
      */
     public function scopePurchaseOrders($query, $state = 'All', $searchQuery = '')
     {
         return $query->when(in_array($state, PurchaseOrderState::getValues()), function ($query) use ($state) {
-                $query->whereState($state);
-            })->where(function ($query) use ($searchQuery) {
-                $query->where('name', 'LIKE', '%' . $searchQuery . '%')
+            $query->whereState($state);
+        })->where(function ($query) use ($searchQuery) {
+            $query->where('name', 'LIKE', '%' . $searchQuery . '%')
                     ->orWhere('purchase_order_no', 'LIKE', '%' . $searchQuery . '%')
                     ->orWhere('description', 'LIKE', '%' . $searchQuery . '%');
-            });
+        });
     }
 
     public function scopeSearchPurchaseOrders($query, $searchQuery = '')
     {
-        return  $query->where(function($query) use($searchQuery) {
-                    $query->where('name', 'LIKE', '%' . $searchQuery . '%')
+        return  $query->where(function ($query) use ($searchQuery) {
+            $query->where('name', 'LIKE', '%' . $searchQuery . '%')
                     ->orWhere('purchase_order_no', 'LIKE', '%' . $searchQuery . '%');
-                });
+        });
     }
 
     /**
@@ -96,7 +96,7 @@ class PurchaseOrder extends Model
 
     /**
      * Get the purchase request that owns the purchase order.
-     * 
+     *
      * @return void
      */
     public function purchaseRequest()
@@ -106,7 +106,7 @@ class PurchaseOrder extends Model
 
     /**
      * Get the supplier that owns the purchase order.
-     * 
+     *
      * @return void
      */
     public function supplier()
@@ -156,5 +156,15 @@ class PurchaseOrder extends Model
     public function adjustment()
     {
         return $this->morphOne(Adjustment::class, 'transaction');
+    }
+
+    public function payableTransaction()
+    {
+        return $this->morphOne(PayableTransaction::class, 'source');
+    }
+
+    public function chartOfAccount()
+    {
+        return $this->belongsTo(ChartOfAccount::class);
     }
 }

@@ -247,5 +247,8 @@ trait ItemAdjustmentTrait
         $cart->refresh();
 
         $this->recalculateSales($cart);
+
+        $cart->is_updated = true;
+        $cart->save();
     }
 }

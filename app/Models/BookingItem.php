@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\UnitOfMeasurement;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use AttributeAccessor;
@@ -18,6 +19,7 @@ class BookingItem extends Model
     ];
 
     protected $appends = [
+        'discount',
         'discount_rate',
         'discount_rate_amount',
         'gross_amount',
@@ -30,6 +32,7 @@ class BookingItem extends Model
         'served_quantity_sizes',
         'served_quantity_piece',
         'served_quantity_total_price',
+        'receipt_item_sizes',
     ];
 
     protected $attributes = [
@@ -48,36 +51,41 @@ class BookingItem extends Model
 
     public function getPriceWithTaxAttribute()
     {
-        return round($this->price * 1.12, 2);
+        return round(applyTax($this->price), 2);
+    }
+
+    public function getUnitDiscountAttribute()
+    {
+        return $this->price_with_tax * ($this->discount_rate / 100);
+    }
+
+    public function getPriceWithDiscountAttribute()
+    {
+        return $this->price_with_tax - $this->unit_discount;
     }
 
     public function getTotalPriceAttribute()
     {
-        return (env('VATABLE') == 1 
-            ? $this->price_with_tax : $this->price) 
-            * ((100 - $this->discount_rate) / 100)
+        return ($this->price_with_tax
+            * ((100 - $this->discount_rate) / 100))
             * $this->quantity;
     }
 
     public function getTotalDiscountAttribute()
     {
-        return round((env('VATABLE') == 1 
-            ? $this->price_with_tax : $this->price) 
+        return round($this->price_with_tax 
             * ($this->discount_rate / 100)
             * $this->served_quantity, 2);
     }
 
     public function getGrossAmountAttribute()
     {
-        return (env('VATABLE') == 1 
-            ? $this->price_with_tax : $this->price) 
-            * $this->served_quantity;
+        return $this->price_with_tax * $this->served_quantity;
     }
 
     public function getServedQuantityTotalPriceAttribute()
     {
-        return round((env('VATABLE') == 1 
-            ? $this->price_with_tax : $this->price) 
+        return round($this->price_with_tax 
             * ((100 - $this->discount_rate) / 100)
             * $this->served_quantity, 2);
     }
@@ -90,6 +98,42 @@ class BookingItem extends Model
     public function getQuantityByPieceAttribute()
     {
         return AttributeAccessor::getPieceQuantity($this->sizes, $this);
+    }
+
+    public function getPricingItemAttribute()
+    {
+        $pricing = $this->booking->customer->pricing;
+            
+        if($pricing) {
+            $pricingItem = $pricing->pricingItems()
+                ->where('item_id', $this->item_id)->first();
+            if(!$pricingItem) {
+                $pricingItem = new PricingItem([
+                    'discount' => $pricing->discount_rate ?? 0,
+                    'is_percentage' => true,
+                ]);
+            }
+        } else {
+            $pricingItem = new PricingItem();
+        }
+
+        return $pricingItem;
+    }
+
+    public function getIsDiscountPercentageAttribute()
+    {
+        return $this->pricingItem->is_percentage;
+    }
+
+    public function getDiscountAttribute()
+    {
+        $discount = AttributeAccessor::format_quantity($this->pricingItem->discount);
+
+        if($this->pricingItem->is_percentage) {
+            $discount = AttributeAccessor::format_quantity($this->pricingItem->discount) . '%';
+        }
+
+        return $discount;
     }
 
     public function getDiscountRateAttribute()
@@ -107,24 +151,17 @@ class BookingItem extends Model
                 if($pricingItem->is_percentage) {
                     $discountRate = $pricingItem->discount;
                 } else {
-                    $discountRate = round(($pricingItem->discount / (env('VATABLE') == 1 ? $this->price_with_tax : $this->price)) * 100, 2);
+                    $discountRate = ($pricingItem->discount / $this->price_with_tax) * 100;
                 }
             }
         }
 
         return $discountRate;
     }
-
-    public function getPriceWithDiscountRateAttribute()
-    {
-        return ((env('VATABLE') ? $this->price_with_tax : $this->price) 
-            * (100 - $this->discount_rate) / 100);
-    }
-
+    
     public function getDiscountRateAmountAttribute()
     {
-        return (env('VATABLE') == 1 
-            ? $this->price_with_tax : $this->price) 
+        return $this->price_with_tax 
             * ($this->discount_rate / 100);
     }
 
@@ -180,5 +217,45 @@ class BookingItem extends Model
     {
         return $this->belongsToMany(TruckingItem::class)
             ->withPivot('quantity')->withTimestamps();
+    }
+
+    public function receiptItems()
+    {
+        return $this->hasMany(ReceiptItem::class)
+            ->whereHas('receipt', function($query) {
+                $query->where('is_first_receipt', true);
+            });
+    }
+
+    public function getReceiptItemSizesAttribute()
+    {
+        $receiptItemSizes = collect();
+
+        foreach($this->sizes as $size) {
+            $receiptItemSize = $this->receiptItems()->where('unit_of_measurement', $size->unit_of_measurement)
+                ->where('size_quantity', $size->quantity)->first();
+
+            if(!$receiptItemSize) {
+                $receiptItemSize = new ReceiptItem();
+                $receiptItemSize->unit_of_measurement = $size->unit_of_measurement;
+                $receiptItemSize->quantity = 0;
+            }
+
+            $receiptItemSizes->push($receiptItemSize);
+        }
+
+        $receiptItemSize = $this->receiptItems()->where('unit_of_measurement', UnitOfMeasurement::PIECE)
+            ->where('size_quantity', 1)->first();
+
+        if($receiptItemSize) {
+            if(!$receiptItemSize) {
+                $receiptItemSize = new ReceiptItem();
+                $receiptItemSize->unit_of_measurement = UnitOfMeasurement::PIECE;
+                $receiptItemSize->quantity = 0;
+            }
+            $receiptItemSizes->push($receiptItemSize);
+        }
+
+        return $receiptItemSizes;
     }
 }

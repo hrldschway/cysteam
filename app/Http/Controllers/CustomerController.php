@@ -83,8 +83,6 @@ class CustomerController extends Controller
      */
     public function store(CustomerRequest $request)
     {
-        $from = $request->session()->get('from');
-
         $customer = new Customer($request->validated());
 
         $customer->credit_limit 
@@ -93,9 +91,10 @@ class CustomerController extends Controller
 
         $customer->save();
 
-        return request()->from
-            ? redirect()->route($from)->with(['status' => 'Customer was created.', 'customerId' => $customer->id])
-            : redirect()->route('customers.index')->withStatus('Customer was added!');
+        if($request->from) {
+            return redirect($request->from . '?customerId=' . $customer->id)->with(['status' => 'Customer was created.']);
+        }
+        return redirect()->route('customers.index')->withStatus('Customer was added!');
     }
     
 

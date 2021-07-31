@@ -6,10 +6,13 @@ use App\Http\Requests\AdjustmentRequest;
 use App\Models\Adjustment;
 use App\Models\Cart;
 use App\Models\Customer;
+use App\Traits\ItemAdjustmentTrait;
 use Illuminate\Http\Request;
 
 class AdjustmentController extends Controller
 {
+    use ItemAdjustmentTrait;
+    
     /**
      * Display a listing of the resource.
      *
@@ -47,17 +50,28 @@ class AdjustmentController extends Controller
         $adjustment->partner_id = $request->partner_id;
 
         if ($request->transaction_type == 'Cart') {
-            $adjustment->transaction_type = 'App\Models\Cart';
+            $adjustment->transaction_type = Cart::class;
         } elseif ($request->transaction_type == 'Purchase Order') {
-            $adjustment->transaction_type = 'App\Models\PurchaseOrder';
+            $adjustment->transaction_type = PurchaseOrder::class;
         }
 
         if ($request->partner_type == 'Customer') {
-            $adjustment->partner_type = 'App\Models\Customer';
+            $adjustment->partner_type = Customer::class;
         } elseif ($request->partner_type == 'Supplier') {
-            $adjustment->partner_type = 'App\Models\Supplier';
+            $adjustment->partner_type = Supplier::class;
+        }
+        $adjustment->save();
+
+        $transaction = $adjustment->transaction;
+
+        if($transaction && get_class($transaction) == Cart::class && $transaction->receipts()->doesntExist()) {
+            $this->recalculateSales($transaction);
+            $this->generateReceipt($transaction, true);
         }
 
+        $receipt = $transaction->receipts()->first();
+        $adjustment->original_amount = $receipt->total_sales;
+        $adjustment->latest_amount = $receipt->total_sales;
         $adjustment->save();
         
         return redirect()->route('adjustments.show', $adjustment->id)->withStatus('Adjustment was added!');
@@ -71,8 +85,7 @@ class AdjustmentController extends Controller
      */
     public function show(Adjustment $adjustment)
     {
-        $adjustmentRequests = $adjustment->adjustmentRequests()
-            ->orderBy('created_at')->paginate();
+        $adjustmentRequests = $adjustment->adjustmentRequests()->paginate();
             
         $inProgress = $adjustment->adjustmentRequests()->where('is_done', 0)->get();
 

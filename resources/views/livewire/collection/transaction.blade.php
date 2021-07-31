@@ -1,9 +1,9 @@
 <div>
     <h1>Statement of Account</h1>
-    <div class="card-toolbar text-right font-weight-bolder m-2 offset-md-4 d-flex justify-content-end">
+    <div class="card-toolbar text-right m-2 offset-md-4 d-flex justify-content-end">
         <div class="card-toolbar">
             <div class="dropdown dropdown-inline">
-                <a href="#" class="btn btn-white font-weight-bolder no-printme m-1 dropdown-toggle" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">Quick Actions</a>
+                <a href="#" class="btn btn-white no-printme m-1 dropdown-toggle" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">Quick Actions</a>
                 <div class="dropdown-menu dropdown-menu-sm dropdown-menu-right" style="width: 350px">
                     <!--begin::Navigation-->
                     <ul class="navi navi-hover">
@@ -205,12 +205,14 @@
                                                                         <span class="navi-text">View Receipt</span>
                                                                     </a>
                                                                 </li>
-                                                                <li class="navi-item">
-                                                                    <a href="{{ route('payments.create', [$collection->id, $collectionTransaction->id]) }}" class="navi-link">
-                                                                        <span class="navi-icon"><i class="la la-credit-card"></i></span>
-                                                                        <span class="navi-text">Make Payment</span>
-                                                                    </a>
-                                                                </li>
+                                                                @if ($collectionTransaction->balance > 0)
+                                                                    <li class="navi-item">
+                                                                        <a href="{{ route('payments.create', [$collection->id, $collectionTransaction->id]) }}" class="navi-link">
+                                                                            <span class="navi-icon"><i class="la la-credit-card"></i></span>
+                                                                            <span class="navi-text">Make Payment</span>
+                                                                        </a>
+                                                                    </li>
+                                                                @endif
                                                                 <li class="navi-item">
                                                                     <a href="{{ route('collections.histories', [$collection->id, $collectionTransaction->id]) }}" class="navi-link">
                                                                         <span class="navi-icon"><i class="la la-history"></i></span>

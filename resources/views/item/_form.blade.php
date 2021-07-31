@@ -89,7 +89,12 @@
                 </span>
             @enderror
         </div>
-        <small id="price-with-tax" class="form-text text-muted d-block">Price with tax: ₱ @isset($item){{ round($item->price * 1.12, 2) }}@endisset</small>
+        <small id="price-with-tax" class="form-text text-muted d-block">
+            Price with tax: ₱ 
+            @isset($item)
+                {{ $item->price_with_tax }}
+            @endisset
+        </small>
     </div>
 </div>
 {{-- Price --}}
@@ -179,7 +184,7 @@
     <a href="{{ route('categories.create', ['from' => url()->current(), 
         'sectionId' => isset($item) && $item->section_id ? $item->section_id : request()->sectionId, 
         'brandId' => isset($item) && $item->brand_id ? $item->brand_id : request()->brandId
-        ]) }}" class="btn-sm btn-light font-weight-bolder">
+        ]) }}" class="btn-sm btn-light">
         <i class="icon-xl la la-plus"></i>
     </a>
 </div>
@@ -212,7 +217,7 @@
 
     <a href="{{ route('sections.create', ['from' => url()->current(), 
         'categoryId' => isset($item) && $item->category_id ? $item->category_id : request()->categoryId, 
-        'brandId' => isset($item) && $item->brand_id ? $item->brand_id : request()->brandId]) }}" class="btn-sm btn-light font-weight-bolder">
+        'brandId' => isset($item) && $item->brand_id ? $item->brand_id : request()->brandId]) }}" class="btn-sm btn-light">
         <i class="icon-xl la la-plus"></i>
     </a>
 </div>
@@ -245,7 +250,7 @@
 
     <a href="{{ route('brands.create', ['from' => url()->current(), 
         'sectionId' => isset($item) && $item->section_id ? $item->section_id : request()->sectionId, 
-        'categoryId' => isset($item) && $item->category_id ? $item->category_id : request()->categoryId]) }}" class="btn-sm btn-light font-weight-bolder">
+        'categoryId' => isset($item) && $item->category_id ? $item->category_id : request()->categoryId]) }}" class="btn-sm btn-light">
         <i class="icon-xl la la-plus"></i>
     </a>
 </div>
@@ -311,7 +316,7 @@
             }
 
             let price = $('#price').val();
-            let priceWithTax = price * 1.12;
+            let priceWithTax = price * "{{ getBaseValueWithTax() }}";
             $('#price-with-tax').text('Price with tax: ₱' + priceWithTax.toFixed(2));
         }
     </script>

@@ -5,13 +5,14 @@
         {{ $chartOfAccount->name }}
     </a>
 </div>
+
 <div class="form-group row">
-    <label for="name" class="col-md-4 col-form-label text-md-right">Name:</label>
+    <label for="account_type" class="col-md-4 col-form-label text-md-right">Account Type:</label>
 
     <div class="col-md-6">
-        <input id="name" type="text" class="form-control @error('name') is-invalid @enderror" name="name" value="{{ old('name', $accountTitle->name ?? null) }}"  placeholder="Name" required autofocus>
+        <input id="account_type" type="text" class="form-control @error('account_type') is-invalid @enderror" name="account_type" value="{{ old('account_type', $accountTitle->account_type ?? null) }}"  placeholder="Account Type" required autofocus>
 
-        @error('name')
+        @error('account_type')
             <span class="invalid-feedback" role="alert">
                 <strong>{{ $message }}</strong>
             </span>
@@ -20,12 +21,73 @@
 </div>
 
 <div class="form-group row">
-    <label for="code" class="col-md-4 col-form-label text-md-right">Code:</label>
+    <label for="financial_statement_classification" class="col-md-4 col-form-label text-md-right">FS Classification:</label>
 
     <div class="col-md-6">
-        <input id="code" type="text" class="form-control @error('code') is-invalid @enderror" name="code" value="{{ old('code', $accountTitle->code ?? null) }}" placeholder="Code" required autofocus>
+        <input id="financial_statement_classification" type="text" class="form-control @error('financial_statement_classification') is-invalid @enderror" name="financial_statement_classification" value="{{ old('financial_statement_classification', $accountTitle->financial_statement_classification ?? null) }}"  placeholder="Financial Statement Classification" required autofocus>
 
-        @error('code')
+        @error('financial_statement_classification')
+            <span class="invalid-feedback" role="alert">
+                <strong>{{ $message }}</strong>
+            </span>
+        @enderror
+    </div>
+</div>
+
+<div class="form-group row">
+    <label for="notes_classification" class="col-md-4 col-form-label text-md-right">Notes Classification:</label>
+
+    <div class="col-md-6">
+        <input id="notes_classification" type="text" class="form-control @error('notes_classification') is-invalid @enderror" name="notes_classification" value="{{ old('notes_classification', $accountTitle->notes_classification ?? null) }}"  placeholder="Notes Classification" required autofocus>
+
+        @error('notes_classification')
+            <span class="invalid-feedback" role="alert">
+                <strong>{{ $message }}</strong>
+            </span>
+        @enderror
+    </div>
+</div>
+
+<div class="form-group row">
+    <label for="account_number" class="col-md-4 col-form-label text-md-right">Account Number:</label>
+
+    <div class="col-md-6">
+        <input id="account_number" type="text" class="form-control @error('account_number') is-invalid @enderror" name="account_number" value="{{ old('account_number', $accountTitle->account_number ?? null) }}"  placeholder="Account Number" required autofocus>
+
+        @error('account_number')
+            <span class="invalid-feedback" role="alert">
+                <strong>{{ $message }}</strong>
+            </span>
+        @enderror
+    </div>
+</div>
+
+<div class="form-group row">
+    <label for="module" class="col-md-4 col-form-label text-md-right">Module:</label>
+
+    <div class="col-md-6">
+        <select name="module" class="form-control clearable-searchable-select @error('module') is-invalid @enderror" id="module" data-placeholder="Select a Module (OPTIONAL)">
+            <option value=""></option>
+            @foreach ($modules as $module)
+                <option value="{{ $module }}" {{ (isset($accountTitle) && $accountTitle->module == $module ? 'selected' : null) }}>{{ ucwords($module) }}</option>
+            @endforeach
+        </select>
+
+        @error('module')
+            <span class="invalid-feedback" role="alert">
+                <strong>The chart of account for purchase order already exists!</strong>
+            </span>
+         @enderror
+    </div>
+</div>
+
+<div class="form-group row">
+    <label for="name" class="col-md-4 col-form-label text-md-right">Description:</label>
+
+    <div class="col-md-6">
+        <input id="name" type="text" class="form-control @error('name') is-invalid @enderror" name="name" value="{{ old('name', $accountTitle->name ?? null) }}"  placeholder="Description" required autofocus>
+
+        @error('name')
             <span class="invalid-feedback" role="alert">
                 <strong>{{ $message }}</strong>
             </span>

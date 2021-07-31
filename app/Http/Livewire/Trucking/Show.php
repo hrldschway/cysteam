@@ -3,13 +3,12 @@
 namespace App\Http\Livewire\Trucking;
 
 use App\Enums\CostingMethod;
-use App\Models\Agent;
 use App\Models\BatchDelivery;
 use App\Models\Item;
 use App\Models\Trucking;
-use App\Models\TruckingItem;
 use App\Traits\AttachTrait;
 use App\Enums\GeneralInventoryType;
+use App\Models\Employee;
 use App\Models\Expense;
 use Livewire\Component;
 use Livewire\WithPagination;
@@ -74,8 +73,10 @@ class Show extends Component
     {
         session()->flash('status', 'Agent was deleted!');
 
-        $agent = Agent::where('trucking_id', $truckingId)->where('user_id', $agentId);
-        $agent->delete();
+        $trucking = Trucking::find($truckingId);
+        $employee = Employee::find($agentId);
+
+        $trucking->employees()->detach($employee);
     }
 
     public function confirmDeleteAgent($truckingId, $agentId)
@@ -191,7 +192,7 @@ class Show extends Component
             $this->truckingCartSales += ($truckingItem->actual_quantity * $item->vatable_price);
         }
 
-        $agents = $trucking->users()->paginate(15, ['*'], 'agents_page');
+        $agents = $trucking->employees()->paginate(15, ['*'], 'agents_page');
 
         $truckingItems = $trucking->truckingItems($this->search)->paginate(15, ['*'], 'trucking_items_page');
 

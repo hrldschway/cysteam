@@ -3,13 +3,27 @@
 namespace App\Providers;
 
 use App\Enums\CartPaymentType;
-use App\Enums\PurchaseRequestState;
-use App\Enums\PurchaseOrderState;
 use App\Enums\PurchaseOrderItemState;
 use App\Enums\StockAdjustmentTransaction;
 use App\Enums\UserRole;
 use App\Models\Cart;
 use App\Models\Label;
+use App\Models\Deduction;
+use App\Models\Customer;
+use App\Models\Payment;
+use App\Models\Debt;
+use App\Models\ExpenseDistribution;
+use App\Models\PurchaseRequestItem;
+use App\Models\Supplier;
+use App\Observers\CartObserver;
+use App\Observers\CustomerObserver;
+use App\Observers\DeductionObserver;
+use App\Observers\DebtObserver;
+use App\Observers\ExpenseDistributionObserver;
+use App\Observers\PaymentObserver;
+use App\Observers\PurchaseRequestItemObserver;
+use App\Observers\SupplierObserver;
+use ConsoleTVs\Charts\Registrar as Charts;
 use Illuminate\Support\Collection;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Pagination\Paginator;
@@ -20,16 +34,6 @@ use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Str;
 use Intervention\Image\Image;
 use Optix\Media\Facades\Conversion;
-use ConsoleTVs\Charts\Registrar as Charts;
-use App\Observers\DeductionObserver;
-use App\Observers\CustomerObserver;
-use App\Models\Deduction;
-use App\Models\Customer;
-use App\Observers\CartObserver;
-use App\Observers\PaymentObserver;
-use App\Observers\DebtObserver;
-use App\Models\Payment;
-use App\Models\Debt;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -135,5 +139,8 @@ class AppServiceProvider extends ServiceProvider
         Cart::observe(CartObserver::class);
         Payment::observe(PaymentObserver::class);
         Debt::observe(DebtObserver::class);
+        PurchaseRequestItem::observe(PurchaseRequestItemObserver::class);
+        Supplier::observe(SupplierObserver::class);
+        ExpenseDistribution::observe(ExpenseDistributionObserver::class);
     }
 }

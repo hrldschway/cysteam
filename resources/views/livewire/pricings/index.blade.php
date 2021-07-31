@@ -10,7 +10,7 @@
         </div>
     </div>
     <div class="col-6">
-        <a href="{{ route('pricings.create') }}" class="btn btn-primary font-weight-bolder float-right">
+        <a href="{{ route('pricings.create') }}" class="btn btn-primary float-right">
             <i class="icon-xl la la-plus" text-success mr-5></i> Create Pricing
         </a>
     </div>
