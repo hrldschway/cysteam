@@ -161,18 +161,9 @@
     <label for="category_id" class="col-md-4 col-form-label text-md-right">Category:</label>
 
     <div class="col-md-6 d-inline">
-        <select name="category_id" class="form-control @error('category_id') is-invalid @enderror" id="category_id" data-placeholder="Select a category.">
-            <option val=""></option>
-            @foreach ($categories as $category)
-                <option value="{{ $category->id }}" 
-                    @if((isset($item) && $item->category_id == $category->id) 
-                        || (request()->categoryId == $category->id))
-                        selected="selected"
-                    @endif>
-                    {{ ucwords($category->name) }}
-                </option>
-            @endforeach
-        </select>
+        <div wire:ignore>
+            <select wire:model="category_id" id="category"></select>
+        </div>
 
         @error('category_id')
             <span class="invalid-feedback" role="alert">
@@ -195,18 +186,9 @@
     <label for="section_id" class="col-md-4 col-form-label text-md-right">Section:</label>
 
     <div class="col-md-6 d-inline">
-        <select name="section_id" class="form-control @error('section_id') is-invalid @enderror" id="section_id" data-placeholder="Select a section.">
-            <option val=""></option>
-            @foreach ($sections as $section)
-                <option value="{{ $section->id }}"
-                    @if((isset($item) && $item->section_id == $section->id)
-                    || (request()->sectionId && request()->sectionId == $section->id))
-                    selected="selected" 
-                    @endif>
-                    {{ ucwords($section->name) }}
-                </option>
-            @endforeach
-        </select>
+        <div wire:ignore>
+            <select wire:model="section_id" id="section"></select>
+        </div>
 
         @error('section_id')
             <span class="invalid-feedback" role="alert">
@@ -228,18 +210,9 @@
     <label for="brand_id" class="col-md-4 col-form-label text-md-right">Brand:</label>
 
     <div class="col-md-6 d-inline">
-        <select name="brand_id" class="form-control @error('brand_id') is-invalid @enderror" id="brand_id">
-            <option val=""></option>
-            @foreach ($brands as $brand)
-                <option value="{{ $brand->id }}" 
-                    @if((isset($item) && $item->brand_id == $brand->id)
-                    || (request()->brandId && request()->brandId == $brand->id))
-                    selected="selected"
-                    @endif>
-                    {{ ucwords($brand->name) }}
-                </option>
-            @endforeach
-        </select>
+        <div wire:ignore>
+            <select wire:model="category_id" id="brand"></select>
+        </div>
 
         @error('brand_id')
             <span class="invalid-feedback" role="alert">
@@ -256,6 +229,7 @@
 </div>
 {{-- Brand --}}
 
+{{-- Months before expiration --}}
 <div class="form-group row">
     <label for="duration_before_expiration" class="col-md-4 col-form-label text-md-right">Months before expiration:</label>
 
@@ -269,40 +243,183 @@
         @enderror
     </div>
 </div>
+{{-- Months before expiration --}}
+
+{{-- Is Promo --}}
+<div class="form-group row">
+    <label for="is_promo" class="col-md-4 col-form-label text-md-right">Is Promo Item:</label>
+    <div class="col-md-6">
+        <div class="form-check form-control border-0">
+            <input wire:model="is_promo" class="form-check-input" type="checkbox" value="" id="flexCheckDefault">
+        </div>
+    </div>
+</div>
+{{-- Is Promo --}}
+
+{{-- Related Items --}}
+{{-- @if($attachRelatedItems) --}}
+    <div class="form-group row">
+        <label for="relatedItems" class="col-md-4 col-form-label text-md-right">Items:</label>
+
+        <div class="col-md-6 d-inline">
+            <div wire:ignore>
+                <select wire:model="relatedItems" id="related-items"></select>
+            </div>
+
+            @error('relatedItems')
+                <span class="invalid-feedback" role="alert">
+                    <strong>{{ $message }}</strong>
+                </span>
+            @enderror
+        </div>
+    </div>
+{{-- @endif --}}
+{{-- Related Items --}}
 
 @push('scripts')
     <script>
         $(document).ready(function() {
+            renderUnitOfMeasurementsSelect();
+            renderCostingMethodsSelect();
+            renderBrandsSelect();
+            renderCategoriesSelect();
+            renderSectionsSelect();
+            renderRelatedItemsSelect();
+        });
+
+        function renderUnitOfMeasurementsSelect()
+        {
             $('#unit_of_measurement').select2({
                 'val': null,
                 placeholder: 'Select a unit of measurement.',
-                width: 'resolve',
-                allowClear: true,
-                dropdownAutoWidth: true,
+                width: '100%',
             });
+        }
 
-            $('#category_id').select2({
-                placeholder: 'Select a category.',
-                width: 'resolve',
-                allowClear: true,
-                dropdownAutoWidth: true,
+        function renderCostingMethodsSelect()
+        {
+            $('#costing_method').select2({
+                'val': null,
+                placeholder: 'Select a costing method.',
+                width: '100%',
             });
-            
-            $('#section_id').select2({
-                placeholder: 'Select a section.',
-                width: 'resolve',
-                allowClear: true,
-                dropdownAutoWidth: true,
-            });
-            
-            $('#brand_id').select2({
+        }
+
+        function renderBrandsSelect()
+        {
+            $('#brand').select2({
                 placeholder: 'Select a brand.',
-                width: 'resolve',
+                width: "100%",
                 allowClear: true,
-                dropdownAutoWidth: true,
-            });
+                minimumInputLength: 3,
+                ajax: {
+                    url: "{{ route('items.related', 'brand') }}",
+                    data: function (params) {
+                        var query = {
+                            search: params.term,
+                            page: params.page || 1
+                        }
 
-        });
+                        return query;
+                    },
+                    processResults: function (data) {
+                        return {
+                            results: data.results,
+                            pagination: {
+                                more: data.hasMorePages,
+                            },
+                        };
+                    }
+                },
+            });
+        }
+        
+        function renderCategoriesSelect(supplierId = null)
+        {
+            $('#category').select2({
+                placeholder: 'Select a category.',
+                width: "100%",
+                allowClear: true,
+                minimumInputLength: 3,
+                ajax: {
+                    url: "{{ route('items.related', 'category') }}",
+                    data: function (params) {
+                        var query = {
+                            search: params.term,
+                            page: params.page || 1
+                        }
+
+                        return query;
+                    },
+                    processResults: function (data) {
+                        return {
+                            results: data.results,
+                            pagination: {
+                                more: data.hasMorePages,
+                            },
+                        };
+                    }
+                },
+            });
+        }
+
+        function renderSectionsSelect()
+        {
+            $('#section').select2({
+                placeholder: 'Select a section.',
+                width: "100%",
+                allowClear: true,
+                minimumInputLength: 3,
+                ajax: {
+                    url: "{{ route('items.related', 'section') }}",
+                    data: function (params) {
+                        var query = {
+                            search: params.term,
+                            page: params.page || 1
+                        }
+
+                        return query;
+                    },
+                    processResults: function (data) {
+                        return {
+                            results: data.results,
+                            pagination: {
+                                more: data.hasMorePages,
+                            },
+                        };
+                    }
+                },
+            });
+        }
+
+        function renderRelatedItemsSelect()
+        {
+            $('#related-items').select2({
+                placeholder: 'Select an item.',
+                width: "100%",
+                minimumInputLength: 3,
+                multiple: true,
+                ajax: {
+                    url: "{{ route('items.related', 'item') }}",
+                    data: function (params) {
+                        var query = {
+                            search: params.term,
+                            page: params.page || 1
+                        }
+
+                        return query;
+                    },
+                    processResults: function (data) {
+                        return {
+                            results: data.results,
+                            pagination: {
+                                more: data.hasMorePages,
+                            },
+                        };
+                    }
+                },
+            });
+        }
     </script>
     <script>
         let validPrice = new RegExp(/^\d*\.?\d*$/);
