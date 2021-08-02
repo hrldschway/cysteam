@@ -4,13 +4,20 @@ namespace App\Http\Livewire\Items;
 
 use App\Enums\CostingMethod;
 use App\Enums\UnitOfMeasurement;
+use App\Models\Item;
 use Livewire\Component;
 
 class Form extends Component
 {
     public $itemId;
 
+    public $costing_method;
+
+    public $brand_id;
+
     public $category_id;
+
+    public $section_id;
 
     public $is_promo = false;
 
@@ -33,7 +40,13 @@ class Form extends Component
 
     public function mount($itemId = null)
     {
+        $item = Item::find($itemId);
+
         $this->itemId = $itemId;
+        $this->costing_method = CostingMethod::getValue('FIFO');
+        $this->brand_id = object_get($item, 'brand_id', request()->brandId);
+        $this->category_id = object_get($item, 'category_id', request()->categoryId);
+        $this->section_id = object_get($item, 'section_id', request()->sectionId);
     }
 
     public function render()
