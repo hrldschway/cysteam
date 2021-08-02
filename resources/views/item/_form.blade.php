@@ -250,31 +250,63 @@
     <label for="is_promo" class="col-md-4 col-form-label text-md-right">Is Promo Item:</label>
     <div class="col-md-6">
         <div class="form-check form-control border-0">
-            <input wire:model="is_promo" class="form-check-input" type="checkbox" value="" id="flexCheckDefault">
+            <input type="hidden" name="is_promo" value="0">
+            <input name="is_promo" id="is_promo" value="{{ old('is_promo', isset($item) ? $item->is_promo : true) }}" 
+                class="form-check-input" type="checkbox">
         </div>
     </div>
 </div>
 {{-- Is Promo --}}
 
-{{-- Related Items --}}
-{{-- @if($attachRelatedItems) --}}
+<div id="isPromoDetails">
+    {{-- Related Items --}}
     <div class="form-group row">
-        <label for="relatedItems" class="col-md-4 col-form-label text-md-right">Items:</label>
+        <label for="items" class="col-md-4 col-form-label text-md-right">Items:</label>
 
         <div class="col-md-6 d-inline">
             <div wire:ignore>
-                <select wire:model="relatedItems" id="related-items"></select>
+                <select name="items[]" id="related-items" multiple="multiple"></select>
             </div>
 
-            @error('relatedItems')
+            @error('items')
                 <span class="invalid-feedback" role="alert">
                     <strong>{{ $message }}</strong>
                 </span>
             @enderror
         </div>
     </div>
-{{-- @endif --}}
-{{-- Related Items --}}
+    {{-- Related Items --}}
+
+    {{-- Description --}}
+    <div class="form-group row">
+        <label for="description" class="col-md-4 col-form-label text-md-right">Description:</label>
+
+        <div class="col-md-6 d-inline">
+            <textarea name="description" class="form-control @error('description') is-invalid @enderror">{{ old('description', isset($item) ? $item->description : null) }}</textarea>
+
+            @error('description')
+                <span class="invalid-feedback" role="alert">
+                    <strong>{{ $message }}</strong>
+                </span>
+            @enderror
+        </div>
+    </div>
+    {{-- Description --}}
+    
+    {{-- Is Available --}}
+    <div class="form-group row">
+        <label for="is_available" class="col-md-4 col-form-label text-md-right">Is Available:</label>
+        <div class="col-md-6">
+            <div class="form-check form-control border-0">
+                <input type="hidden" name="is_available" value="0">
+                <input name="is_available" id="is_available" 
+                    value="{{ old('is_available', isset($item) ? $item->is_available : true) }}" 
+                    class="form-check-input" type="checkbox">
+            </div>
+        </div>
+    </div>
+    {{-- Is Available --}}
+</div>
 
 @push('scripts')
     <script>
@@ -284,7 +316,31 @@
             renderBrandsSelect();
             renderCategoriesSelect();
             renderSectionsSelect();
-            renderRelatedItemsSelect();
+            
+            $("#isPromoDetails").hide();
+            if($('#is_promo').prop('checked')) {
+                $('#isPromoDetails').show();
+                    renderRelatedItemsSelect();
+            }
+            $('#is_promo').click(function() {
+                $('#isPromoDetails').hide();
+                if($(this).prop("checked") == true) {
+                    $('#isPromoDetails').show();
+                    renderRelatedItemsSelect();
+                }
+            });
+
+            $('#category').on('change', function (e) {
+                @this.set('category_id', e.target.value);
+            });
+            
+            $('#brand').on('change', function (e) {
+                @this.set('brand_id', e.target.value);
+            });
+                        
+            $('#section').on('change', function (e) {
+                @this.set('section_id', e.target.value);
+            });
         });
 
         function renderUnitOfMeasurementsSelect()
@@ -332,6 +388,13 @@
                     }
                 },
             });
+            
+            if("{{ App\Models\Brand::find($brand_id) }}") {
+                let $selected = $("<option selected='selected'></option>")
+                .val("{{ $brand_id }}")
+                .text("{{ object_get(App\Models\Brand::find($brand_id), 'name', '') }}");
+                $("#brand").append($selected).trigger('change');
+            }
         }
         
         function renderCategoriesSelect(supplierId = null)
@@ -361,6 +424,13 @@
                     }
                 },
             });
+            
+            if("{{ App\Models\Category::find($category_id) }}") {
+                let $selected = $("<option selected='selected'></option>")
+                    .val("{{ $category_id }}")
+                    .text("{{ object_get(App\Models\Category::find($category_id), 'name', null) }}");
+                $("#category").append($selected).trigger('change');
+            }
         }
 
         function renderSectionsSelect()
@@ -390,6 +460,13 @@
                     }
                 },
             });
+
+            if("{{ App\Models\Section::find($section_id) }}") {
+                let $selected = $("<option selected='selected'></option>")
+                    .val("{{ $section_id }}")
+                    .text("{{ object_get(App\Models\Section::find($section_id), 'name', null) }}");
+                $("#section").append($selected).trigger('change');
+            }
         }
 
         function renderRelatedItemsSelect()
