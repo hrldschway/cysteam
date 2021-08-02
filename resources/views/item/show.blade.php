@@ -192,6 +192,15 @@
 
                                         <tr>
                                             <td style="width: 25%;">
+                                                <span class="text-muted"> Item Type</span>
+                                            </td>
+                                            <td>
+                                                {{ $item->item_type }}
+                                            </td>
+                                        </tr>
+
+                                        <tr>
+                                            <td style="width: 25%;">
                                                 <span class="text-muted"> Month/s to notify before expiration</span>
                                             </td>
                                             <td>
