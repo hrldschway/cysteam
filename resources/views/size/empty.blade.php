@@ -25,8 +25,7 @@
             <div class="">
                 <div class="text-justify">
                     <span class="text-xl">
-                        Inventory refers to all the items, goods, merchandise, and materials held by a business for
-                        selling in the market to earn a profit.
+                        Sizes can be units of measurement. You can use sizes for grouping the items.
                     </span>
                 </div>
                 <div class="d-flex justify-content-end mt-5">
