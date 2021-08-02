@@ -3,6 +3,7 @@
 namespace App\Http\Requests;
 
 use App\Enums\CostingMethod;
+use App\Enums\ItemType;
 use App\Enums\UnitOfMeasurement;
 use BenSampo\Enum\Rules\EnumValue;
 use Illuminate\Foundation\Http\FormRequest;
@@ -36,6 +37,7 @@ class ItemRequest extends FormRequest
             'duration_before_expiration' => ['nullable', 'numeric', 'min:0', function($attribute, $value, $onFailure) {
                 return Str::contains($value, '-') ? $onFailure('The ' . str_replace('_', ' ', $attribute) . ' must be a valid number.') : null;
             }],
+            'item_type' => ['bail', 'required', new EnumValue(ItemType::class)],
         ];
     }
 }
