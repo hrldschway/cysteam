@@ -74,30 +74,39 @@ class ItemController extends Controller
      */
     public function store(ItemRequest $request)
     {
-        DB::transaction(function () use($request) {
+        try {
+            DB::beginTransaction();
             $item = new Item($request->validated());
+            $item->is_available = $item->is_promo ? false : $request->is_available;
             $item->save();
-
+    
             if($item->is_promo) {
                 foreach($request->items as $promoItem) {
                     $item->promoItems()->attach($promoItem);
                 }
-
-                return redirect()->route('items.promoItems', $item->id)
-                    ->withStatus('Select the quantity of the promo items.');
             }
-            
-            if($request->from) {
-                $appendedRequest = '';
-                if($request->warehouseId) {
-                    $appendedRequest .=  '&warehouseId=' . $request->warehouseId;
-                }
-                return redirect($request->from . '?itemId='. $item->id . $appendedRequest)
-                    ->with(['status' => 'Item was added!']);
-            };
-    
-            return redirect()->route('items.index')->withStatus('Item was added!');
-        });
+
+            DB::commit();
+        } catch(\Throwable $th) {
+            DB::rollback();
+            throw $th;
+        }
+
+        if($item->is_promo) {
+            return redirect()->route('items.promoItems', $item->id)
+                ->withStatus('Select the quantity of the promo items.');
+        }
+
+        if($request->from) {
+            $appendedRequest = '';
+            if($request->warehouseId) {
+                $appendedRequest .=  '&warehouseId=' . $request->warehouseId;
+            }
+            return redirect($request->from . '?itemId='. $item->id . $appendedRequest)
+                ->with(['status' => 'Item was added!']);
+        };
+
+        return redirect()->route('items.index')->withStatus('Item was added!');
     }
 
     /**
