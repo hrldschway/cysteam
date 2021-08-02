@@ -398,7 +398,7 @@ class ReportController extends Controller
                          'end' => $request->end,
                          'searchQuery' => $request->searchQuery]);
 
-        return $refunds->isEmpty() ? view('reports.empty_blades.empty_items', compact('refunds')) : view('reports.refunds', compact('refunds', 'filter'));
+        return $refunds->isEmpty() ? view('reports.empty_blades.empty_refunds', compact('refunds')) : view('reports.refunds', compact('refunds', 'filter'));
     }
 
     public function refundShow(Refund $refund)
@@ -433,7 +433,7 @@ class ReportController extends Controller
                 'end' => $request->end,
                 'searchQuery' => $request->searchQuery]);
 
-        return $badOrders->isEmpty() ? view('reports.empty_blades.empty_items', compact('badOrders', 'filter')) : view('reports.bad_order', compact('badOrders', 'filter'));
+        return $badOrders->isEmpty() ? view('reports.empty_blades.empty_refunds', compact('badOrders', 'filter')) : view('reports.bad_order', compact('badOrders', 'filter'));
     }
 
     public function badOrderShow(BadOrder $badOrder)
