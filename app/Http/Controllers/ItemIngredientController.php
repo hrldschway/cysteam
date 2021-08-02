@@ -2,6 +2,10 @@
 
 namespace App\Http\Controllers;
 
+use App\Enums\ItemType;
+use App\Enums\UnitOfMeasurement;
+use App\Http\Requests\ItemIngredientRequest;
+use App\Models\Item;
 use App\Models\ItemIngredient;
 use Illuminate\Http\Request;
 
@@ -14,7 +18,7 @@ class ItemIngredientController extends Controller
      */
     public function index()
     {
-        //
+        return view('item_ingredient.index');
     }
 
     /**
@@ -24,7 +28,15 @@ class ItemIngredientController extends Controller
      */
     public function create()
     {
-        //
+        $items = Item::where('item_type', ItemType::SERVICES)
+                    ->orderBy('name')->get();
+
+        $ingredients = Item::where('item_type', '!=', ItemType::SERVICES)
+                        ->orderBy('name')->get();
+
+        $unitOfMeasurements = UnitOfMeasurement::getValues();
+
+        return view('item_ingredient.create', compact('items', 'unitOfMeasurements', 'ingredients'));
     }
 
     /**
@@ -33,9 +45,16 @@ class ItemIngredientController extends Controller
      * @param  \Illuminate\Http\Request  $request
      * @return \Illuminate\Http\Response
      */
-    public function store(Request $request)
+    public function store(ItemIngredientRequest $request)
     {
-        //
+        $itemIngredient = new ItemIngredient($request->validated());
+        $itemIngredient->save();
+
+        $item = $itemIngredient->ingredient;
+        $item->is_display_pos = false;
+        $item->save();
+
+        return redirect()->route('itemIngredients.show', $itemIngredient->item->id)->withStatus('Item ingredient was added!');
     }
 
     /**
@@ -44,9 +63,9 @@ class ItemIngredientController extends Controller
      * @param  \App\Models\ItemIngredient  $itemIngredient
      * @return \Illuminate\Http\Response
      */
-    public function show(ItemIngredient $itemIngredient)
+    public function show(Item $item)
     {
-        //
+        return view('item_ingredient.show', compact('item'));
     }
 
     /**
@@ -57,7 +76,15 @@ class ItemIngredientController extends Controller
      */
     public function edit(ItemIngredient $itemIngredient)
     {
-        //
+        $items = Item::where('item_type', ItemType::SERVICES)
+                    ->orderBy('name')->get();
+
+        $ingredients = Item::where('item_type', '!=', ItemType::SERVICES)
+                        ->orderBy('name')->get();
+
+        $unitOfMeasurements = UnitOfMeasurement::getValues();
+
+        return view('item_ingredient.edit', compact('itemIngredient', 'items', 'ingredients', 'unitOfMeasurements'));
     }
 
     /**
@@ -67,9 +94,15 @@ class ItemIngredientController extends Controller
      * @param  \App\Models\ItemIngredient  $itemIngredient
      * @return \Illuminate\Http\Response
      */
-    public function update(Request $request, ItemIngredient $itemIngredient)
+    public function update(ItemIngredientRequest $request, ItemIngredient $itemIngredient)
     {
-        //
+        $itemIngredient->fill($request->validated())->save();
+        
+        $item = $itemIngredient->ingredient;
+        $item->is_display_pos = false;
+        $item->save();
+
+        return redirect()->route('itemIngredients.show', $itemIngredient->item->id)->withStatus('Item ingredient was updated!');
     }
 
     /**
@@ -80,6 +113,12 @@ class ItemIngredientController extends Controller
      */
     public function destroy(ItemIngredient $itemIngredient)
     {
-        //
+        $item = $itemIngredient->item;
+
+        $itemIngredient->delete();
+
+        return $item->itemIngredients->count()
+            ?   redirect()->route('itemIngredients.show', $item->id)->withStatus('Item ingredient was deleted!')
+            :   redirect()->route('itemIngredients.index')->withStatus('Item ingredient was deleted!');
     }
 }
