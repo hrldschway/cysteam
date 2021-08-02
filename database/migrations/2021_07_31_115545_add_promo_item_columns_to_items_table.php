@@ -15,7 +15,8 @@ class AddPromoItemColumnsToItemsTable extends Migration
     {
         Schema::table('items', function (Blueprint $table) {
             $table->boolean('is_promo')->default(false)->after('duration_before_expiration');
-            $table->string('description')->nullable()->after('is_promo');
+            $table->boolean('is_available')->default(true)->after('is_promo');
+            $table->string('description')->nullable()->after('is_available');
         });
     }
 
@@ -27,7 +28,7 @@ class AddPromoItemColumnsToItemsTable extends Migration
     public function down()
     {
         Schema::table('items', function (Blueprint $table) {
-            $table->dropColumn(['is_promo', 'description']);
+            $table->dropColumn(['is_promo', 'is_available', 'description']);
         });
     }
 }
