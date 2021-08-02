@@ -35,13 +35,7 @@ class InventoryController extends Controller
     {
         $inventories = Inventory::all();
 
-        return $inventories->isEmpty() ? view('inventory.empty') : view('inventory.index');
-        
-        // if($inventories->isEmpty()){
-        //     return view('inventory.empty');
-        // } else {
-        //     return view('inventory.index');
-        // }       
+        return $inventories->isEmpty() ? view('inventory.empty') : view('inventory.index');    
     }
 
     public function item(Request $request, Item $item)
