@@ -3,6 +3,7 @@
 namespace App\Http\Requests;
 
 use App\Enums\CostingMethod;
+use App\Enums\ItemType;
 use App\Enums\UnitOfMeasurement;
 use BenSampo\Enum\Rules\EnumValue;
 use Illuminate\Foundation\Http\FormRequest;
@@ -40,6 +41,7 @@ class ItemRequest extends FormRequest
             'items' => ['required_if:is_promo,true', 'array'],
             'description' => ['required_if:is_promo,true'],
             'is_available' => ['required', 'boolean'],
+            'item_type' => ['bail', 'required', new EnumValue(ItemType::class)],
         ];
     }
 }

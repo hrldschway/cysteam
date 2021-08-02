@@ -3,6 +3,7 @@
 namespace App\Http\Livewire\Items;
 
 use App\Enums\CostingMethod;
+use App\Enums\ItemType;
 use App\Enums\UnitOfMeasurement;
 use App\Models\Item;
 use Livewire\Component;
@@ -33,6 +34,11 @@ class Form extends Component
         return UnitOfMeasurement::getValues();
     }
 
+    public function getItemTypes()
+    {
+        return ItemType::getValues();
+    }
+
     public function updatedIsPromo($value)
     {
         $value ? $this->attachRelatedItems = true : null;
@@ -53,9 +59,10 @@ class Form extends Component
     {
         $costingMethods = $this->getCostingMethods();
         $unitOfMeasurements = $this->getUnitOfMeasurements();
+        $itemTypes = $this->getItemTypes();
 
         return view('livewire.items.form', compact(
-            'costingMethods', 'unitOfMeasurements'
+            'costingMethods', 'unitOfMeasurements', 'itemTypes'
         ));
     }
 }

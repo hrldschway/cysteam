@@ -57,7 +57,6 @@ use App\Http\Controllers\DebtController;
 use App\Http\Controllers\PaymentController;
 use App\Http\Controllers\ExpiredInventoryController;
 use App\Http\Controllers\ChartOfAccountController;
-use App\Http\Controllers\AgentController;
 use App\Http\Controllers\BarangayController;
 use App\Http\Controllers\TruckingItemController;
 use App\Http\Controllers\InventoryAdjustmentController;
@@ -890,14 +889,6 @@ Route::group(['middleware' => ['auth']], function () {
 
         Route::delete('chart-of-accounts/{chartOfAccount}', [ChartOfAccountController::class, 'destroy'])->name('destroy');
         Route::delete('chart-of-accounts/{chartOfAccount}/account-title/{accountTitle}', [ChartOfAccountController::class, 'deleteAccountTitle'])->name('deleteAccountTitle');
-    });
-
-    Route::name('agents.')->group(function () {
-        Route::get('truckings/{trucking}/agents/create', [AgentController::class, 'create'])->name('create');
-
-        Route::post('truckings/{trucking}/agents', [AgentController::class, 'store'])->name('store');
-
-        Route::delete('truckings/{trucking}/agents/{agent}', [AgentController::class, 'destroy'])->name('destroy');
     });
 
     Route::name('truckingItems.')->group(function () {
