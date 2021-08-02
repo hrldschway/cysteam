@@ -148,7 +148,7 @@
                 {{-- Inventory --}}
 
                 {{-- Items --}}
-                <li class="menu-item menu-item-submenu @route(['items.*', 'sizes.*', 'pricings.*']) menu-item-active menu-item-open @endroute"
+                <li class="menu-item menu-item-submenu @route(['items.*', 'sizes.*', 'pricings.*', 'itemIngredients.*']) menu-item-active menu-item-open @endroute"
                     aria-haspopup="true" data-menu-toggle="hover">
                     <a href="javascript:;" class="menu-link menu-toggle">
                         <span class="menu-text">Items</span>
@@ -178,17 +178,29 @@
                                 <span class="menu-text">Sizes</span>
                             </a>
                         {{-- Sizes --}}
-                         {{-- Pricings --}}
-                         <li class="menu-item menu-item-submenu @route('pricings.*') menu-item-active @endroute"
-                             aria-haspopup="true" data-menu-toggle="hover">
+                        {{-- Pricings --}}
+                        <li class="menu-item menu-item-submenu @route('pricings.*') menu-item-active @endroute"
+                                aria-haspopup="true" data-menu-toggle="hover">
                             <a href="{{ route('pricings.index') }}" class="menu-link menu-toggle">
                                 <i class="menu-bullet menu-bullet-line">
                                     <span></span>
                                 </i>
-                             <span class="menu-text">Pricing</span>
+                                <span class="menu-text">Pricing</span>
                             </a>
                         </li>
-                     {{-- Pricings --}}
+                        {{-- Pricings --}}
+
+                        {{-- Item Ingredients --}}
+                        <li class="menu-item menu-item-submenu @route('itemIngredients.*') menu-item-active @endroute"
+                                aria-haspopup="true" data-menu-toggle="hover">
+                            <a href="{{ route('itemIngredients.index') }}" class="menu-link menu-toggle">
+                                <i class="menu-bullet menu-bullet-line">
+                                    <span></span>
+                                </i>
+                                <span class="menu-text">Item Ingredients</span>
+                            </a>
+                        </li>
+                        {{-- Item Ingredients --}}
                         </ul>
                     </div>
                 </li>
