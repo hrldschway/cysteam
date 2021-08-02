@@ -218,8 +218,14 @@
             </div>
             <!--end::Card-->
         </div>
+    
+        @if($promoItems->isNotEmpty())
+            <div class="col-5">
+                @include('item.related.promo-items')
+            </div>
+        @endif
 
-        <div class="col-12">
+        <div class="@if($promoItems->isNotEmpty()) col-7 @else col-12 @endif">
             @include('item.related.inventories')
         </div>
 
