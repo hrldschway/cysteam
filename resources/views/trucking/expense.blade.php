@@ -89,7 +89,7 @@
                             </tbody>
                         </table>
                         <div class="d-flex justify-content-center">
-                            {{ $agents->links() }}
+                            {{ $expenses->links() }}
                         </div>
                     @endif
                 </div>
