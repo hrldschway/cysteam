@@ -18,6 +18,7 @@ use App\Helpers\AttributeAccessorHelper as AttributeAccessor;
 use App\Models\BadOrder;
 use App\Models\Cart;
 use App\Models\CartItem;
+use App\Models\Customer;
 use App\Models\Expense;
 use App\Models\Item;
 use App\Models\User;
@@ -145,7 +146,7 @@ class ReportController extends Controller
             'end' => $request->end, 'searchQuery' => $request->searchQuery
         ]);
 
-        return view('reports.sales_by_item', compact('totalCartItems', 'cartItems'));
+        return $cartItems->isEmpty() ? view('reports.empty_blades.empty_items', compact('cartItems')) : view('reports.sales_by_item', compact('totalCartItems', 'cartItems'));
     }
 
     public function salesByItemDetails(Request $request, Item $item)
@@ -332,7 +333,7 @@ class ReportController extends Controller
                          'end' => $request->end,
                          'searchQuery' => $request->searchQuery]);
 
-        return view('reports.discounts', compact('totalCustomer', 'totalDiscount', 'carts', 'filter'));
+        return $carts->isEmpty() ? view('reports.empty_blades.empty_items', compact('carts')) : view('reports.discounts', compact('totalCustomer', 'totalDiscount', 'carts', 'filter'));
     }
 
     public function taxes(Request $request)
@@ -364,14 +365,7 @@ class ReportController extends Controller
                         'end' => $request->end,
                         'searchQuery' => $request->searchQuery]);
 
-        return view('reports.taxes', compact(
-            'totalCustomers',
-            'totalTransactions',
-            'totalVatableSales',
-            'totalVatAmount',
-            'carts',
-            'filter'
-        ));
+        return $carts->isEmpty() ? view('reports.empty_blades.empty_items', compact('carts')) : view('reports.taxes', compact('totalCustomers','totalTransactions','totalVatableSales','totalVatAmount','carts','filter'));
     }
 
     public function expenses(Request $request)
@@ -387,7 +381,8 @@ class ReportController extends Controller
 
         $expenses->appends(['filter' => $request->filter, 'searchQuery' => $request->searchQuery]);
         
-        return view('reports.expenses', compact('totalExpenses', 'filter', 'expenses'));
+
+        return $expenses->isEmpty() ? view('reports.empty_blades.empty_items', compact('expenses')) : view('reports.expenses', compact('totalExpenses', 'filter', 'expenses'));
     }
 
     public function refunds(Request $request)
@@ -403,7 +398,7 @@ class ReportController extends Controller
                          'end' => $request->end,
                          'searchQuery' => $request->searchQuery]);
 
-        return view('reports.refunds', compact('refunds', 'filter'));
+        return $refunds->isEmpty() ? view('reports.empty_blades.empty_items', compact('refunds')) : view('reports.refunds', compact('refunds', 'filter'));
     }
 
     public function refundShow(Refund $refund)
@@ -438,7 +433,7 @@ class ReportController extends Controller
                 'end' => $request->end,
                 'searchQuery' => $request->searchQuery]);
 
-        return view('reports.bad_order', compact('badOrders', 'filter'));
+        return $badOrders->isEmpty() ? view('reports.empty_blades.empty_items', compact('badOrders', 'filter')) : view('reports.bad_order', compact('badOrders', 'filter'));
     }
 
     public function badOrderShow(BadOrder $badOrder)
@@ -487,7 +482,7 @@ class ReportController extends Controller
             'end' => $request->end, 'searchQuery' => $request->searchQuery
         ]);
 
-        return view('reports.sales_by_salesperson', compact('users', 'totalUsers', 'topSalespersons'));
+        return $users->isEmpty() ? view('reports.empty_blades.empty_items', compact('users')) : view('reports.sales_by_salesperson', compact('users', 'totalUsers', 'topSalespersons'));
     }
 
     public function salesBySalespersonDetails(Request $request, User $user)
@@ -610,7 +605,8 @@ class ReportController extends Controller
                     })->latest()->paginate();
 
         $truckings->appends(['searchQuery' => $request->searchQuery]);
-        return view('reports.trucking_sales', compact('truckings'));
+
+        return $truckings->isEmpty() ? view('reports.empty_blades.empty_items', compact('truckings')) : view('reports.trucking_sales', compact('truckings'));
     }
 
     public function truckingSalesDetails(Request $request, Trucking $trucking)
