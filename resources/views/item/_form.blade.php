@@ -256,6 +256,29 @@
 </div>
 {{-- Brand --}}
 
+{{-- Item Type --}}
+<div class="form-group row">
+    <label for="item_type" class="col-md-4 col-form-label text-md-right">Item Type:</label>
+
+    <div class="col-md-6">
+        <select name="item_type" class="form-control @error('item_type') is-invalid @enderror" id="item_type">
+            <option value=""></option>
+            @foreach ($itemTypes as $itemType)
+                <option value="{{ $itemType }}" {{ (isset($item) && $item->item_type == $itemType ? 'selected' : null) }}>
+                    {{ ucwords($itemType) }}
+                </option>
+            @endforeach
+        </select>
+
+        @error('item_type')
+            <span class="invalid-feedback ml-4" role="alert">
+                <strong>{{ $message }}</strong>
+            </span>
+        @enderror
+    </div>
+</div>
+{{-- Item Type --}}
+
 <div class="form-group row">
     <label for="duration_before_expiration" class="col-md-4 col-form-label text-md-right">Months before expiration:</label>
 
@@ -297,6 +320,13 @@
             
             $('#brand_id').select2({
                 placeholder: 'Select a brand.',
+                width: 'resolve',
+                allowClear: true,
+                dropdownAutoWidth: true,
+            });
+
+            $('#item_type').select2({
+                placeholder: 'Select an item type.',
                 width: 'resolve',
                 allowClear: true,
                 dropdownAutoWidth: true,
