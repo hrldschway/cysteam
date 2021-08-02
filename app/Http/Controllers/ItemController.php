@@ -36,7 +36,7 @@ class ItemController extends Controller
 
         $items->appends(['searchItem' => $request->get('searchItem')]);
 
-        return view('item.index', compact('items'));
+        return $items->isEmpty() ? view('item.empty') : view('item.index'); 
     }
 
     /**
