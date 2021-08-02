@@ -382,7 +382,7 @@ class ReportController extends Controller
         $expenses->appends(['filter' => $request->filter, 'searchQuery' => $request->searchQuery]);
         
 
-        return $expenses->isEmpty() ? view('reports.empty_blades.empty_items', compact('expenses')) : view('reports.expenses', compact('totalExpenses', 'filter', 'expenses'));
+        return $expenses->isEmpty() ? view('reports.empty_blades.empty_expenses', compact('expenses')) : view('reports.expenses', compact('totalExpenses', 'filter', 'expenses'));
     }
 
     public function refunds(Request $request)
