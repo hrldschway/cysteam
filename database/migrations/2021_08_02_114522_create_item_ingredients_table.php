@@ -16,11 +16,13 @@ class CreateItemIngredientsTable extends Migration
         Schema::create('item_ingredients', function (Blueprint $table) {
             $table->id();
             $table->unsignedBigInteger('item_id');
+            $table->unsignedBigInteger('ingredient_id');
             $table->decimal('quantity', 16, 2);
             $table->string('unit_of_measurement');
             $table->timestamps();
 
             $table->foreign('item_id')->references('id')->on('items')->onDelete('cascade');
+            $table->foreign('ingredient_id')->references('id')->on('items')->onDelete('cascade');
         });
     }
 
