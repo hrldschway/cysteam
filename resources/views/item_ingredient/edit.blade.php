@@ -1,6 +1,6 @@
 @extends('layouts.admin')
 
-@section('title', 'Edit Employee')
+@section('title', 'Edit Item Ingredient')
 
 @section('breadcrumb-items')
     <li class="breadcrumb-item">
