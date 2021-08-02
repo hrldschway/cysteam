@@ -508,4 +508,9 @@ class Item extends Model
     {
         return $this->hasMany(ReceiptItem::class);
     }
+
+    public function itemIngredients()
+    {
+        return $this->hasMany(ItemIngredient::class);
+    }
 }
