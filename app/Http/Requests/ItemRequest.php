@@ -36,6 +36,10 @@ class ItemRequest extends FormRequest
             'duration_before_expiration' => ['nullable', 'numeric', 'min:0', function($attribute, $value, $onFailure) {
                 return Str::contains($value, '-') ? $onFailure('The ' . str_replace('_', ' ', $attribute) . ' must be a valid number.') : null;
             }],
+            'is_promo' => ['nullable', 'boolean'],
+            'items' => ['required_if:is_promo,true', 'array'],
+            'description' => ['required_if:is_promo,true'],
+            'is_available' => ['required', 'boolean'],
         ];
     }
 }
