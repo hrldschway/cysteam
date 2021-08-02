@@ -29,7 +29,7 @@ class EmployeeRequest extends FormRequest
             'last_name' => ['bail', 'required'],
             'gender' => ['bail', 'nullable'],
             'birthday' => ['bail', 'nullable', 'date'],
-            'contact_number' => ['bail', 'nullable'],
+            'contact_number' => ['bail', 'nullable', 'numeric'],
             'address' => ['bail', 'nullable'],
         ];
     }

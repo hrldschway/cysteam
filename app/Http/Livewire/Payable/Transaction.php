@@ -28,7 +28,7 @@ class Transaction extends Component
 
         $payableTransactions = PayableTransaction::where('payable_id', $payable->id)
             ->when($this->selectedPayableTransaction == 'isExpense', function($query){
-                $query->where('source_type', '=', 'App\Models\ExpenseDistribution');
+                $query->where('source_type', '=', 'App\Models\Expense');
             })
             ->when($this->selectedPayableTransaction == 'isPurchaseOrder', function($query){
                 $query->where('source_type', '=', 'App\Models\PurchaseOrder');
@@ -36,7 +36,7 @@ class Transaction extends Component
             ->when($this->selectedPayableTransaction == 'isDisbursement', function($query){
                 $query->where('source_type', '=', 'App\Models\Disbursement');
             })
-            ->orderByDesc('created_at')->get();
+            ->orderByDesc('created_at')->paginate();
 
         return view('livewire.payable.transaction', compact('payable', 'payableTransactions'));
     }

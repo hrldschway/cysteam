@@ -123,6 +123,13 @@ class BookingController extends Controller
         return view('booking.booking_comparison', compact('booking'));
     }
 
+    public function bookingCartComparison(Booking $booking) {
+        return $booking->cart()->doesntExist() 
+        ? redirect()->route('bookings.show', $booking->id)
+            ->withStatus('Checkout the Booking first before viewing the Booking comparison')
+        : view('booking.booking-cart-comparison', compact('booking'));
+    }
+
     public function bookingReport(Booking $booking, BookingItem $bookingItem)
     {
         $totalBookingItems = $booking->bookingItems()->count();

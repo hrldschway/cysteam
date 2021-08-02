@@ -11,9 +11,9 @@
 
                     {{-- Items --}}
                     <div class="form-group row">
-                        <label for="{{ strtolower(preg_replace('/(?<!\ )[A-Z]/', '_$0', lcfirst($modelName))) }}" class="col-md-2 col-form-label text-md-right">{{ preg_replace('/(?<!\ )[A-Z]/', ' $0', $modelName) }}:</label>
+                        <label for="{{ strtolower(preg_replace('/(?<!\ )[A-Z]/', '_$0', lcfirst($modelName))) }}" class="col-md-3 col-form-label text-md-right">{{ preg_replace('/(?<!\ )[A-Z]/', ' $0', $modelName) }}:</label>
 
-                        <div class="col-md-8">
+                        <div class="col-md-7">
                             <select id="items" name="{{ strtolower(preg_replace('/(?<!\ )[A-Z]/', '_$0', lcfirst($modelName))) }}" class="form-control @error(strtolower(preg_replace('/(?<!\ )[A-Z]/', '_$0', lcfirst($modelName)))) is-invalid @enderror" id="{{ strtolower(preg_replace('/(?<!\ )[A-Z]/', '_$0', lcfirst($modelName))) }}">
                                 @foreach ($items as $item)
                                     <option value="{{ $item->id }}" @if(session()->get('active') == $item->id) {{ 'selected' }} @endif>{{ $item->name }}</option>

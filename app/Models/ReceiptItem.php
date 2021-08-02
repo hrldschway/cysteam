@@ -80,4 +80,9 @@ class ReceiptItem extends Model
     {
         return $this->belongsTo(Receipt::class);
     }
+
+    public function bookingItem()
+    {
+        return $this->belongsTo(BookingItem::class);
+    }
 }

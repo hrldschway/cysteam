@@ -14,12 +14,14 @@ class InvoiceExport implements FromView, ShouldAutoSize
     public function __construct($cart)
     {
         $this->cart = $cart;
+        $this->receipt = $cart->receipts()->latest()->first();
     }
 
     public function view(): View
     {
         return view('export.invoice', [
-            'cart' => $this->cart
+            'cart' => $this->cart,
+            'receipt' => $this->receipt
         ]);
     }
 }

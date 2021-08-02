@@ -90,12 +90,6 @@
                             </tbody>
                         </table>
                         {{-- @endif --}}
-    
-                        @if(method_exists($supplierDiscounts, 'links'))
-                        <div class="d-flex justify-content-center">
-                            {{ $supplierDiscounts->links() }}
-                        </div>
-                        @endif
                     </div>
                 </div>
             </div>

@@ -45,6 +45,8 @@ class ExpenseDistributionController extends Controller
     public function destroy(Expense $expense, ExpenseDistribution $expenseDistribution)
     {
         $expenseDistribution->delete();
+        $expense->amount = $expense->expenseDistributions->sum('amount');
+        $expense->save();
 
         return redirect()->route('expenses.show', $expense->id)->withStatus('Expense distribution was deleted!');
     }

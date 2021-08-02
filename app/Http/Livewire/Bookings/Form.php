@@ -88,7 +88,7 @@ class Form extends Component
 
         $booking = $this->getBooking();
 
-        $this->selectedCustomer = object_get($booking, 'customer_id', null);
+        $this->selectedCustomer = object_get($booking, 'customer_id', request()->customerId);
 
         $this->truckingId = object_get($booking, 'trucking_id', null);
     }

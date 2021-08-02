@@ -1,5 +1,5 @@
 <div>
-    @if ($closed == $trucking->truckingItems->count())
+    @if ($endedTruckingItemsCount == $trucking->truckingItems->count())
         <div class="d-flex justify-content-end">
             <a href="{{ route('truckings.endingInventoryReport', $trucking->id) }}" class="btn btn-primary m-2">
                 <i class="icon-xl la la-receipt"></i> Print

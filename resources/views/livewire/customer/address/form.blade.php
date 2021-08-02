@@ -34,9 +34,9 @@
 
         <div class="col-md-6 d-inline">
             <select name="barangay_id" class="form-control @error('barangay_id') is-invalid @enderror" id="barangay_id">
-                <option value="" selected>Select Barangay</option>
+                <option value="" disabled>Select Barangay</option>
                 @foreach ($barangays as $barangay)
-                    <option value="{{ $barangay->id }}" {{ (isset($customer) && $customer->barangay_id == $barangay->id ? 'selected' : null) }}>
+                    <option value="{{ $barangay->id }}" @if((isset($customer) && $customer->barangay_id == $barangay->id)) selected="selected" @endif >
                         {{ $barangay->name }}
                     </option>
                 @endforeach

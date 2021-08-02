@@ -3,7 +3,7 @@
     <label for="municipality_id" class="col-md-4 col-form-label text-md-right">Municipality:</label>
 
     <div class="col-md-6 d-inline">
-        <select name="municipality_id" class="form-control searchable-select @error('municipality_id') is-invalid @enderror" id="municipality_id">
+        <select name="municipality_id" class="form-control searchable-select @error('municipality_id') is-invalid @enderror" id="municipality_id" data-placeholder="Select municipality">
             <option val=""></option>
             @foreach ($municipalities as $municipality)
                 <option value="{{ $municipality->id }}" 

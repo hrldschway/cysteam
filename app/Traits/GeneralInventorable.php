@@ -60,11 +60,12 @@ trait GeneralInventorable
                     $generalInventory->credit = $sourceModel->{$quantity};
                 }
             }
+            $generalInventory->save();
             DB::commit();
-        } catch(Throwable $th) {
+        } catch(\Throwable $th) {
             DB::rollBack();
+            throw $th;
         }
 
-        $generalInventory->save();
     }
 }

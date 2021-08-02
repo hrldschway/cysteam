@@ -2,10 +2,12 @@
 
 namespace App\Exports;
 
+use App\Models\BadOrder;
 use App\Models\Disbursement;
-use App\Models\ExpenseDistribution;
+use App\Models\Expense;
 use App\Models\PayableTransaction;
 use App\Models\PurchaseOrder;
+use App\Models\Refund;
 use Illuminate\Contracts\Support\Responsable;
 use Illuminate\Http\Request;
 use Maatwebsite\Excel\Concerns\Exportable;
@@ -47,6 +49,7 @@ class PayableTransactionExport implements FromQuery, Responsable, WithHeadings, 
         return [
             'Partner',
             'Transaction',
+            'Particulars',
             'Amount',
             'Balance',
             'Due Date',
@@ -67,19 +70,37 @@ class PayableTransactionExport implements FromQuery, Responsable, WithHeadings, 
             case PurchaseOrder::class:
                 $transaction = 'Purchase Order (' . $payableTransaction->id . ')';
                 $partner = $payableTransaction->source->payableTransaction->source->supplier->name;
+                $particulars = $payableTransaction->source->name . '(' . $payableTransaction->source->purchase_order_no .')';
                 break;
-            case ExpenseDistribution::class:
+            case Expense::class:
                 $transaction = 'Expense (' . $payableTransaction->id . ')';
-                $partner = $payableTransaction->source->expense->supplier->name;
+                $partner = $payableTransaction->source->supplier->name;
+                $particulars = $payableTransaction->source->particulars;
                 break;
             case Disbursement::class:
                 $transaction = 'Disbursement (' . $payableTransaction->id . ')';
+                $particulars = $payableTransaction->source->particulars;
+                break;
+            case Refund::class:
+                $transaction = 'Refund (' . $payableTransaction->id . ')';
+                $partner = $payableTransaction->source->cartItem->cart->customer->company 
+                                ? $payableTransaction->source->cartItem->cart->customer->company 
+                                : $payableTransaction->source->cartItem->cart->customer->personnel_name;
+                $particulars = $payableTransaction->source->remarks;
+                break;
+            case BadOrder::class:
+                $transaction = 'Bad Order (' . $payableTransaction->id . ')';
+                $partner = $payableTransaction->source->cartItem->cart->customer->company 
+                                ? $payableTransaction->source->cartItem->cart->customer->company 
+                                : $payableTransaction->source->cartItem->cart->customer->personnel_name;
+                $particulars = $payableTransaction->source->remarks;
                 break;
         }
 
         return [
             $partner,
             $transaction,
+            $particulars,
             $payableTransaction->amount,
             $payableTransaction->balance,
             $payableTransaction->due_date_at,

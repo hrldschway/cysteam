@@ -282,6 +282,7 @@
                                     <th class="text-center">Gross Price</th>
                                     <th class="text-center" title="Discounted Rate" style="width:200px">Disc Rate</th>
                                     <th class="text-center" title="Discounted Price">Price/Disc Price</th>
+                                    <th class="text-center">Total</th>
                                     <th></th>
                                 </tr>
                             </thead>
@@ -378,16 +379,25 @@
                                             @endif
                                         </td>
 
+                                        <td class="text-center">
+                                            @foreach($purchaseOrderItem->sizes as $size)
+                                                <span class="text-dark-75 line-height-sm d-block pt-3 pb-3">
+                                                    @money($discountedPrice * $size->total_quantity ?? 0, 'PHP')
+                                                </span>
+                                            @endforeach
+
+                                            @if($purchaseOrderItem->piece_quantity)
+                                                <span class="text-dark-75 line-height-sm d-block pt-3 pb-3">
+                                                    @money($discountedPrice * $purchaseOrderItem->piece_quantity , 'PHP')
+                                                </span>
+                                            @endif
+                                        </td>
+
                                         <td class="text-right">
                                             <div class="d-inline-flex">
                                                 @if(!$purchaseOrderItem->receiptEntry 
                                                     || ($purchaseOrderItem->receiptEntry 
                                                     && $purchaseOrderItem->receiptEntry->is_saved == false))
-                                                    <a href="{{ route('purchaseOrderItems.edit', [$purchaseOrder->id, $purchaseOrderItem->id]) }}"
-                                                        class="btn btn-sm btn-clean btn-icon">
-                                                        <i class="la la-edit"></i>
-                                                    </a>
-            
                                                     <a class="btn btn-sm btn-clean"
                                                         href="{{ route('purchaseOrderItems.comment', [$purchaseOrder->id, $purchaseOrderItem->id]) }}">
                                                         <i class="la la-clock"></i>
