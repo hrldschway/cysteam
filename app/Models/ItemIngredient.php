@@ -11,11 +11,17 @@ class ItemIngredient extends Model
 
     protected $fillable = [
         'item_id',
+        'ingredient_id',
         'quantity',
         'unit_of_measurement',
     ];
 
     public function item()
+    {
+        return $this->belongsTo(Item::class);
+    }
+
+    public function ingredient()
     {
         return $this->belongsTo(Item::class);
     }
