@@ -20,6 +20,7 @@ use App\Models\Size;
 use App\Models\SupplierItem;
 use App\Traits\AttachTrait;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Str;
 
@@ -73,22 +74,30 @@ class ItemController extends Controller
      */
     public function store(ItemRequest $request)
     {
-        $item = new Item($request->validated());
+        DB::transaction(function () use($request) {
+            $item = new Item($request->validated());
+            $item->save();
 
-        $item->reorder_point = $request->reorder_point ?? 0;
+            if($item->is_promo) {
+                foreach($request->items as $promoItem) {
+                    $item->promoItems()->attach($promoItem);
+                }
 
-        $item->save();
-
-        if($request->from) {
-            $appendedRequest = '';
-            if($request->warehouseId) {
-                $appendedRequest .=  '&warehouseId=' . $request->warehouseId;
+                return redirect()->route('items.promoItems', $item->id)
+                    ->withStatus('Select the quantity of the promo items.');
             }
-            return redirect($request->from . '?itemId='. $item->id . $appendedRequest)
-                ->with(['status' => 'Item was added!']);
-        };
-
-        return redirect()->route('items.index')->withStatus('Item was added!');
+            
+            if($request->from) {
+                $appendedRequest = '';
+                if($request->warehouseId) {
+                    $appendedRequest .=  '&warehouseId=' . $request->warehouseId;
+                }
+                return redirect($request->from . '?itemId='. $item->id . $appendedRequest)
+                    ->with(['status' => 'Item was added!']);
+            };
+    
+            return redirect()->route('items.index')->withStatus('Item was added!');
+        });
     }
 
     /**
@@ -117,7 +126,13 @@ class ItemController extends Controller
 
         $supplierItems->appends(['searchSupplierItem' => $request->get('searchSupplierItem')]);
 
-        return view('item.show', compact('item', 'inventories', 'labels', 'filter', 'manufacturers', 'supplierItems'));
+        $promoItems = $item->promoItems()->when($request->searchPromoItem, function($query) use($request) {
+                $query->where('name', 'LIKE', '%' . $request->searchPromoItem . '%');
+            })->orderBy('name')->paginate(15, ['*'], 'promo_items_page');
+
+        $promoItems->appends(['searchPromoItem' => $request->searchPromoItem]);
+
+        return view('item.show', compact('item', 'inventories', 'labels', 'filter', 'manufacturers', 'supplierItems', 'promoItems'));
     }
 
     /**
@@ -389,5 +404,14 @@ class ItemController extends Controller
 
         return response()->json(['results' => CategoryResource::collection($relatedModels), 
             'hasMorePages' => $relatedModels->hasMorePages()]);
+    }
+
+    public function promoItems(Item $item) {
+        if($item->promoItems()->doesntExist()) {
+            session()->flash('status', 'The selected item is not a promo item.');
+            return redirect()->back();
+        }
+
+        return view('item.attach.promo-items', compact('item'));
     }
 }
