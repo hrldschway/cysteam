@@ -176,6 +176,7 @@ Route::group(['middleware' => ['auth']], function () {
         Route::get('items/import-beginning-inventory', [ItemController::class, 'importBeginningInventoryForm'])->middleware('can:create,' . Item::class)->name('importBeginningInventoryForm');
         Route::get('items/edit/{item}', [ItemController::class, 'edit'])->middleware('can:update,item')->name('edit');
         Route::get('items/{item}', [ItemController::class, 'show'])->middleware('can:view,item')->name('show');
+        Route::get('items/{item}/promo-items', [ItemController::class, 'promoItems'])->middleware('can:view,item')->name('promoItems');
         Route::get('items/{item}/label/attach', [ItemController::class, 'attachLabelForm'])->middleware('can:update,item')->name('attachLabelForm');
         Route::get('items/{item}/manufacturer/attach', [ItemController::class, 'attachManufacturerForm'])->middleware('can:update,item')->name('attachManufacturerForm');
         Route::get('items/{item}/sizes/attach', [ItemController::class, 'attachSizeForm'])->middleware('can:update,item')->name('attachSizeForm');
@@ -190,6 +191,7 @@ Route::group(['middleware' => ['auth']], function () {
         Route::post('items/{item}/size', [ItemController::class, 'attachSizeStore'])->middleware('can:update,item')->name('attachSizeStore');
 
         Route::put('items/{item}', [ItemController::class, 'update'])->middleware('can:update,item')->name('update');
+        Route::put('items/{item}/promo-items', [ItemController::class, 'updatePromoItems'])->middleware('can:update,item')->name('updatePromoItems');
 
         Route::delete('items/{item}', [ItemController::class, 'destroy'])->middleware('can:forceDelete,item')->name('destroy');
         Route::delete('items/{item}/label/{label}/detach', [ItemController::class, 'detachLabel'])->middleware('can:update,item')->name('detachLabel');
