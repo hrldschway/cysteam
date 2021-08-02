@@ -7,7 +7,7 @@
                 </div>
 
                 <div class="card-body">
-                    <form method="POST" wire:submit.prevent="save">
+                    <form method="POST" action="{{ $itemId ? route('items.update', $itemId) : route('items.store') }}">
                         @csrf
                         @include('item._form')
 
