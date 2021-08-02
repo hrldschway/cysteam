@@ -13,5 +13,5 @@ final class ItemType extends Enum
 {
     const GOODS     =   'Goods';
     const RENTAL    =   'Rental';
-    const SERVICES  =   'Service';
+    const SERVICES  =   'Services';
 }
