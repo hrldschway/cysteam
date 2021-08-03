@@ -1,4 +1,4 @@
-<div class="card card-custom mb-10 row">
+<div class="card card-custom mb-10">
     <div class="card-header flex-wrap">
         <div class="card-title">
             <h3 class="card-label">
@@ -6,7 +6,7 @@
             </h3>
         </div>
         <div class="card-toolbar">
-            <a href="{{ route('itemIngredients.create', ['itemId' => $itemId]) }}" class="ml-3 btn btn-primary">
+            <a href="{{ route('itemIngredients.create', $item->id) }}" class="ml-3 btn btn-primary">
                 <i class="icon-xl la la-plus" text-success mr-5></i>Add Item Ingredient
             </a>
         </div>
@@ -80,12 +80,12 @@
                                     <td class="text-right">
                                         <div>    
                                             <div class="d-inline-flex">
-                                                <a href="{{ route('itemIngredients.edit', $itemIngredient->id) }}"
-                                                    class="btn btn-sm btn-clean btn-icon" data-toggle="tooltip" title="Edit Employee">
+                                                <a href="{{ route('itemIngredients.edit', [$item->id, $itemIngredient->id]) }}"
+                                                    class="btn btn-sm btn-clean btn-icon" data-toggle="tooltip" title="Edit Item Ingredient">
                                                     <i class="la la-edit"></i>
                                                 </a>
         
-                                                <form class="d-inline" action="{{ route('itemIngredients.destroy', $itemIngredient->id) }}" method="post">
+                                                <form class="d-inline" action="{{ route('itemIngredients.destroy', [$item->id, $itemIngredient->id]) }}" method="post">
                                                     @csrf
                                                     @method('DELETE')
                                                     <button class="btn btn-sm btn-clean btn-icon" type="submit" data-toggle="tooltip" title='Delete Item Ingredient'>
