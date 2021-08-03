@@ -334,7 +334,7 @@ class InventoryController extends Controller
             $margin = (($total_retail_value - $total_inventory_value) / $total_retail_value) * 100;
         }
 
-        return view('inventory.valuation', compact('items', 'inventories', 'total_inventory_value', 'total_retail_value', 'potential_profit', 'margin'));
+        return $inventories->isEmpty() ? view('inventory.empty_valuation') : view('inventory.valuation', compact('items', 'inventories', 'total_inventory_value', 'total_retail_value', 'potential_profit', 'margin')); 
     }
 
     /**
