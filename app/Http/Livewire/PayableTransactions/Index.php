@@ -36,7 +36,16 @@ class Index extends Component
                 $query->where('source_type', $sourceType);
             })->when(trim($this->search), function($query) {
                 $query->whereHas('payable.partner', function($query) {
-                    $query->where('name', 'LIKE', '%' . trim($this->search) . '%');
+                    switch (get_class($query->getModel())) {
+                        case Supplier::class:
+                            $query->where('name', 'LIKE', '%' . trim($this->search) . '%');
+                            break;
+                        case Customer::class:
+                            $query->where('company', 'LIKE', '%' . trim($this->search) . '%')
+                                ->orWhere('personnel_name', 'LIKE', '%' . trim($this->search) . '%')
+                                ->orWhere('extension_name', 'LIKE', '%' . trim($this->search) . '%');
+                            break;
+                    }
                 });
             })->orderByDesc('due_date_at')->paginate();
 
