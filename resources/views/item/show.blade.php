@@ -228,9 +228,17 @@
             <!--end::Card-->
         </div>
 
-        <div class="col-12">
-            @include('item.related.inventories')
-        </div>
+        @if ($item->item_type == 'Services')
+            <div class="col-12">
+                @livewire('item-ingredients.show', ['itemId' => $item->id])
+            </div>
+        @endif
+
+        @if ($item->item_type != 'Services')
+            <div class="col-12">
+                @include('item.related.inventories')
+            </div>
+        @endif
 
         <div class="col-12">
             @livewire('items.sizes', ['itemId' => $item->id], key(now()))
