@@ -3,6 +3,11 @@
         <div class="card-title">
             <h3 class="card-label">Promo Items</h3>
         </div>
+        <div class="card-toolbar">
+            <a href="{{ route('items.attachPromoItemForm', $item->id) }}" class="btn btn-primary">
+                <i class="icon-xl la la-plus" text-success mr-5></i> Add Promo Item
+            </a>
+        </div>
     </div>
 
     <div class="card-body">
@@ -11,7 +16,8 @@
                 <form action="{{ route(request()->route()->getName(), request()->route()->parameters()) }}" method="GET">
                     <div class="form-group">
                         <div class="input-group">
-                            <input type="text" class="form-control" name="searchPromoItem" value="{{ request()->searchPromoItem }}" placeholder="Search promo item."/>
+                            <input type="text" class="form-control" name="searchPromoItem" 
+                                value="{{ request()->searchPromoItem }}" placeholder="Search promo item."/>
 
                             <div class="input-group-append">
                                 <button class="btn btn-secondary" type="submit">Search</button>
@@ -42,7 +48,8 @@
                                         <td>
                                             <div class="d-flex align-items-center">
                                                 @if ($promoItem->thumbnails()->isNotEmpty())
-                                                    <img src="{{ $promoItem->thumbnails()->first()->thumbnail_url }}" class="img-thumbnail text-center" style="height: 50px" alt="{{ $item->name }} photo.">
+                                                    <img src="{{ $promoItem->thumbnails()->first()->thumbnail_url }}" style="height: 50px"
+                                                        class="img-thumbnail text-center" alt="{{ $item->name }} photo.">
                                                 @else
                                                     <div class="symbol symbol-50 symbol-light-success">
                                                         <div class="symbol-label font-size-h5">
@@ -51,9 +58,9 @@
                                                     </div>
                                                 @endif
                                                 <div class="ml-3">
-                                                    <span class="text-dark-75 line-height-sm d-block pb-2">
+                                                    <a href="{{ route('items.show', $promoItem->id) }}">
                                                         {{ $promoItem->name }}
-                                                    </span>
+                                                    </a>
                                                 </div>
                                             </div>
                                         </td>
@@ -70,6 +77,11 @@
 
                                         <td>
                                             <div class="d-inline-flex">
+                                                <a href="{{ route('items.attachPromoItemForm', [$item, $promoItem->id]) }}"
+                                                    class="btn btn-sm btn-clean btn-icon">
+                                                    <i class="la la-pencil"></i>
+                                                </a>
+
                                                 <a href="{{ route('items.show', $promoItem->id) }}"
                                                     class="btn btn-sm btn-clean btn-icon">
                                                     <i class="la la-eye"></i>
