@@ -83,14 +83,16 @@
                                                     <i class="la la-edit"></i>
                                                 </a>
     
-                                                <form class="d-inline" action="{{ route('inventoryWithdrawals.destroy', $inventoryWithdrawal->id)}}"
-                                                    method="post">
-                                                    @csrf
-                                                    @method('DELETE')
-                                                    <button class="btn btn-sm btn-clean btn-icon" type="submit" data-toggle="tooltip" title='Delete Inventory Withdrawal'>
-                                                        <i class="la la-trash"></i>
-                                                    </button>
-                                                </form>
+                                                @if (!$inventoryWithdrawal->inventoryWithdrawalItems->count())
+                                                    <form class="d-inline" action="{{ route('inventoryWithdrawals.destroy', $inventoryWithdrawal->id)}}"
+                                                        method="post">
+                                                        @csrf
+                                                        @method('DELETE')
+                                                        <button class="btn btn-sm btn-clean btn-icon" type="submit" data-toggle="tooltip" title='Delete Inventory Withdrawal'>
+                                                            <i class="la la-trash"></i>
+                                                        </button>
+                                                    </form>
+                                                @endif
                                             </div>
                                         </td>
                                     </tr>
