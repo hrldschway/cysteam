@@ -5,8 +5,26 @@
                 Payable Transactions
             </h3>
         </div>
-        <div class="card-toolbar">
-            <div wire:ignore>
+        <div class="card-toolbar d-flex flex-column align-items-end">
+            <div class="mt-3" wire:ignore>
+                <div class="input-group">
+                    <select wire:model="dueDateType" id="filterByDueDate"
+                        class="form-control searchable-select">
+                        @foreach($dueDateTypes as $dueDateType)
+                            <option value="{{ $dueDateType }}">
+                                {{ str_replace('_', ' ', Str::title($dueDateType)) }}
+                            </option>
+                        @endforeach
+                    </select>
+                    <div class="input-group-append">
+                        <span class="input-group-text" type="submit">Filter By Due Date
+                            <i class="la la-filter"></i>
+                        </span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="mt-4 mb-2" wire:ignore>
                 <div class="input-group">
                     <select wire:model="sourceType" name="filter" id="filter"
                         class="form-control searchable-select">
@@ -18,7 +36,7 @@
                         @endforeach
                     </select>
                     <div class="input-group-append">
-                        <span class="input-group-text" type="submit">Filter
+                        <span class="input-group-text" type="submit">Filter By Source
                             <i class="la la-filter"></i>
                         </span>
                     </div>
@@ -135,6 +153,10 @@
     <script>
         $('#filter').on('change', function (e) {
             @this.set('sourceType', e.target.value);
+        });
+
+        $('#filterByDueDate').on('change', function (e) {
+            @this.set('dueDateType', e.target.value);
         });
     </script>
 @endpush
