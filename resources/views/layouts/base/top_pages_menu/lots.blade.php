@@ -25,12 +25,12 @@
                 <i class="menu-arrow"></i>
             </a>
         </li>
-        <li class="menu-item @route('lots.expiration') menu-item-active @endroute">
+        {{-- <li class="menu-item @route('lots.expiration') menu-item-active @endroute">
             <a href="{{ route('lots.expiration') }}" class="menu-link">
                 <span class="menu-text text-nowrap">Monitor Items Expiration</span>
                 <i class="menu-arrow"></i>
             </a>
-        </li>
+        </li> --}}
     </ul>
 </div>
 <!--end::Header Menu-->
