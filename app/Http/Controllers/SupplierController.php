@@ -28,9 +28,11 @@ class SupplierController extends Controller
      */
     public function index(Request $request)
     {
-        $totalSuppliers = Supplier::all()->count();
-        
-        return view('supplier.index', compact ('totalSuppliers'));
+        $suppliers = Supplier::all();
+
+        $totalSuppliers = $suppliers->count();
+
+        return $suppliers->isEmpty() ? view('supplier.empty') : view('supplier.index', compact ('totalSuppliers')); 
     }
 
     /**
