@@ -4,10 +4,10 @@
 
 @section('breadcrumb-items')
     <li class="breadcrumb-item">
-        <a href="{{ route('itemIngredients.index') }}" class="text-primary">Item Ingredients</a>
+        <a href="{{ route('items.index') }}" class="text-primary">Items</a>
     </li>
     <li class="breadcrumb-item">
-        <a href="{{ route('itemIngredients.show', $itemIngredient->id) }}" class="text-primary">Item Ingredient Details</a>
+        <a href="{{ route('items.show', $item->id) }}" class="text-primary">Item Details</a>
     </li>
     <li class="breadcrumb-item">
         <a class="text-muted">Edit Item Ingredient</a>
@@ -24,7 +24,7 @@
                     </div>
 
                     <div class="card-body">
-                        <form method="POST" action="{{ route('itemIngredients.update', $itemIngredient->id) }}">
+                        <form method="POST" action="{{ route('itemIngredients.update', [$item->id, $itemIngredient->id]) }}">
                             @csrf
                             @method('PUT')
                             @include('item_ingredient._form')
