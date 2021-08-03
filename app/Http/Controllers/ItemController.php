@@ -83,34 +83,23 @@ class ItemController extends Controller
             $item->reorder_point = $request->reorder_point ? $request->reorder_point : 0;
             $item->is_available = $item->is_promo ? false : $request->is_available;
             $item->save();
-    
-            if($item->is_promo) {
-                foreach($request->items as $promoItem) {
-                    $item->promoItems()->attach($promoItem);
-                }
-            }
-
             DB::commit();
+
+            if($request->from) {
+                $appendedRequest = '';
+                if($request->warehouseId) {
+                    $appendedRequest .=  '&warehouseId=' . $request->warehouseId;
+                }
+                return redirect($request->from . '?itemId='. $item->id . $appendedRequest)
+                    ->with(['status' => 'Item was added!']);
+            };
+
+            return redirect()->route('items.index')->withStatus('Item was added!');
         } catch(\Throwable $th) {
             DB::rollback();
-            throw $th;
+            return redirect()->route('items.index')
+                ->withError('Something went wrong when creating the item!');
         }
-
-        if($item->is_promo) {
-            return redirect()->route('items.promoItems', $item->id)
-                ->withStatus('Select the quantity of the promo items.');
-        }
-
-        if($request->from) {
-            $appendedRequest = '';
-            if($request->warehouseId) {
-                $appendedRequest .=  '&warehouseId=' . $request->warehouseId;
-            }
-            return redirect($request->from . '?itemId='. $item->id . $appendedRequest)
-                ->with(['status' => 'Item was added!']);
-        };
-
-        return redirect()->route('items.index')->withStatus('Item was added!');
     }
 
     /**
@@ -121,8 +110,6 @@ class ItemController extends Controller
      */
     public function show(Request $request, Item $item)
     {
-        $filter = $request->filter;
-
         $inventories = $item->inventories($request->get('searchInventory'))->paginate(15, ['*'], 'inventories_page');
 
         $inventories->appends(['searchInventory' => $request->get('searchInventory')]);
@@ -145,7 +132,7 @@ class ItemController extends Controller
 
         $promoItems->appends(['searchPromoItem' => $request->searchPromoItem]);
 
-        return view('item.show', compact('item', 'inventories', 'labels', 'filter', 'manufacturers', 'supplierItems', 'promoItems'));
+        return view('item.show', compact('item', 'inventories', 'labels', 'manufacturers', 'supplierItems', 'promoItems'));
     }
 
     /**
@@ -183,12 +170,11 @@ class ItemController extends Controller
     public function update(ItemRequest $request, Item $item)
     {
         $item->fill($request->validated());
-
-        $item->reorder_point = $request->reorder_point ?? 0;
-
+        $item->reorder_point = $request->reorder_point ? $request->reorder_point : 0;
         $item->save();
 
-        return redirect()->route('items.show', compact('item'))->withStatus('Item was updated!');
+        return redirect()->route('items.show', compact('item'))
+            ->withStatus('Item was updated!');
     }
 
     /**
@@ -383,7 +369,7 @@ class ItemController extends Controller
             ->withStatus('The beginning inventory was generated.');
     }
 
-    public function getRelated($related = 'Brand', Request $request)
+    public function getRelated(Request $request, $related = 'Brand', $parentId = null)
     {
         $related = Str::title(Str::singular($related));
         switch ($related) {
@@ -406,10 +392,15 @@ class ItemController extends Controller
                     })->orderBy('name')->simplePaginate();
                 break;
             case class_basename(Item::class):
+                $item = Item::find($parentId);
+
+                $attachedPromoItemIds = $item ? $item->promoItems->pluck('id') : [];
+
                 $relatedModels = Item::select('id', 'name as text')
                     ->when(trim($request->search), function($query) use($request) {
                         $query->where('name', 'LIKE', '%' . trim($request->search) . '%');
                     })->where('is_promo', false)
+                    ->whereNotIn('id', $attachedPromoItemIds)
                     ->orderBy('name')->simplePaginate();
 
                 return response()->json(['results' => ItemResource::collection($relatedModels), 
@@ -421,12 +412,34 @@ class ItemController extends Controller
             'hasMorePages' => $relatedModels->hasMorePages()]);
     }
 
-    public function promoItems(Item $item) {
-        if($item->promoItems()->doesntExist()) {
-            session()->flash('status', 'The selected item is not a promo item.');
-            return redirect()->back();
+    public function attachPromoItemForm(Item $item, $promoItemId = null)
+    {
+        $promoItem = $item->promoItems()->where('items.id', $promoItemId)->first();
+
+        return view('item.attach.promo-items', compact('item', 'promoItem'));
+    }
+
+    public function attachPromoItemStore(Request $request, Item $item)
+    {
+        Validator::make($request->all(), [
+            'promo_item_id' => ['required', 'exists:items,id'],
+            'quantity' => ['required', 'numeric', 'min:0'],
+            ], ['promo_item_id.required' => 'The promo item is required.']
+        )->validate();
+
+        $attachedPromoItem = $item->promoItems()->where('items.id', $request->promo_item_id)->first();
+        
+        if($attachedPromoItem) {
+            $item->promoItems()->updateExistingPivot(
+                $request->promo_item_id, ['quantity' => $request->quantity]
+            );
+        } else {
+            $item->promoItems()->attach(
+                $request->promo_item_id, ['quantity' => $request->quantity]
+            );
         }
 
-        return view('item.attach.promo-items', compact('item'));
+        session()->flash('status', 'The promo item was ' . ($attachedPromoItem ? 'updated' : 'attached') . '.');
+        return redirect()->route('items.show', $item->id);
     }
 }
