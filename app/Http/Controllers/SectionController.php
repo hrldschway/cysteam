@@ -19,7 +19,7 @@ class SectionController extends Controller
 
         $sections->appends(['searchSection' => $request->get('searchSection')]);
 
-        return view('section.index', compact('sections'));
+        return $sections->isEmpty() ? view('section.empty') : view('section.index', compact('sections')); 
     }
 
     /**
