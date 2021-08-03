@@ -36,6 +36,9 @@ class Item extends Model
         'category_id',
         'section_id',
         'duration_before_expiration',
+        'is_promo',
+        'description',
+        'is_available',
         'item_type'
     ];
 
@@ -507,5 +510,19 @@ class Item extends Model
     public function receiptItems()
     {
         return $this->hasMany(ReceiptItem::class);
+    }
+
+    public function promoItems()
+    {
+        return $this->belongsToMany(Item::class, 'promo_items', 'item_id', 'promo_id')
+            ->withPivot('quantity')
+            ->withTimestamps();
+    }
+
+    public function items()
+    {
+        return $this->belongsToMany(Item::class, 'promo_items', 'promo_id', 'item_id')
+            ->withPivot('quantity')
+            ->withTimestamps();
     }
 }
