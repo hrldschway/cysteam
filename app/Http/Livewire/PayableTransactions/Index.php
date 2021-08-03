@@ -6,6 +6,7 @@ use App\Enums\PayableTransactionSourceType;
 use App\Models\Customer;
 use App\Models\PayableTransaction;
 use App\Models\Supplier;
+use Carbon\Carbon;
 use Livewire\Component;
 use Livewire\WithPagination;
 
@@ -19,10 +20,21 @@ class Index extends Component
 
     public $sourceType;
 
+    public $dueDateType;
+
     public $queryString = [
         'search' => ['except' => ''],
-        'sourceType' => ['except' => 'All']
+        'sourceType' => ['except' => 'All'],
+        'dueDateType' => ['except' => 'All']
     ];
+
+    private function getDueDateTypes()
+    {
+        return [
+            "All", "current_and_upcoming",
+            "past", "no_due_date",
+        ];
+    }
 
     private function getPayableTransactionSourceTypes()
     {
@@ -49,6 +61,18 @@ class Index extends Component
                             break;
                     }
                 });
+            })->when(in_array(trim($this->dueDateType), $this->getDueDateTypes()), function($query) {
+                switch ($this->dueDateType) {
+                    case 'current_and_upcoming':
+                        $query->whereDate('due_date_at', '>=', Carbon::today());
+                        break;
+                    case 'past':
+                        $query->whereDate('due_date_at', '<', Carbon::today());
+                        break;
+                    case 'no_due_date':
+                        $query->whereNull('due_date_at');
+                        break;
+                }
             })->where('balance', '>', 0)->orderByDesc('due_date_at')->paginate();
 
         return $payableTransactions;
@@ -65,7 +89,9 @@ class Index extends Component
 
         $payableTransactionSourceTypes = $this->getPayableTransactionSourceTypes();
 
+        $dueDateTypes = $this->getDueDateTypes();
+
         return view('livewire.payable-transactions.index', 
-            compact('payableTransactions', 'payableTransactionSourceTypes'));
+            compact('payableTransactions', 'payableTransactionSourceTypes', 'dueDateTypes'));
     }
 }
