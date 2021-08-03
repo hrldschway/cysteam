@@ -2,6 +2,7 @@
 
 namespace App\Http\Livewire\ItemIngredients;
 
+use App\Models\Item;
 use App\Models\ItemIngredient;
 use Livewire\Component;
 use Livewire\WithPagination;
@@ -28,13 +29,15 @@ class Show extends Component
 
     public function render()
     {
-        $itemIngredients = ItemIngredient::where('item_id', $this->itemId)
+        $item = Item::find($this->itemId);
+
+        $itemIngredients = ItemIngredient::where('item_id', $item->id)
                             ->when($this->search, function ($query) {
                                 $query->whereHas('ingredient', function ($query) {
                                     $query->where('name', 'LIKE', '%' . $this->search . '%');
                                 });
-                            })->paginate();
+                            })->paginate(15, ['*'], 'ingredients_page');
 
-        return view('livewire.item-ingredients.show', compact('itemIngredients'));
+        return view('livewire.item-ingredients.show', compact('item', 'itemIngredients'));
     }
 }
