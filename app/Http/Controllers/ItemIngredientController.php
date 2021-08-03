@@ -12,31 +12,20 @@ use Illuminate\Http\Request;
 class ItemIngredientController extends Controller
 {
     /**
-     * Display a listing of the resource.
-     *
-     * @return \Illuminate\Http\Response
-     */
-    public function index()
-    {
-        return view('item_ingredient.index');
-    }
-
-    /**
      * Show the form for creating a new resource.
      *
      * @return \Illuminate\Http\Response
      */
-    public function create()
+    public function create(Item $item)
     {
-        $items = Item::where('item_type', ItemType::SERVICES)
-                    ->orderBy('name')->get();
+        $excludedItems = $item->itemIngredients->pluck('ingredient_id');
 
-        $ingredients = Item::where('item_type', ItemType::GOODS)
-                        ->orderBy('name')->get();
+        $ingredients = Item::where('item_type', ItemType::GOODS)->whereNotIn('id', $excludedItems)
+                    ->orderBy('name')->get();
 
         $unitOfMeasurements = UnitOfMeasurement::getValues();
 
-        return view('item_ingredient.create', compact('items', 'unitOfMeasurements', 'ingredients'));
+        return view('item_ingredient.create', compact('item', 'unitOfMeasurements', 'ingredients'));
     }
 
     /**
@@ -45,27 +34,16 @@ class ItemIngredientController extends Controller
      * @param  \Illuminate\Http\Request  $request
      * @return \Illuminate\Http\Response
      */
-    public function store(ItemIngredientRequest $request)
+    public function store(ItemIngredientRequest $request, Item $item)
     {
         $itemIngredient = new ItemIngredient($request->validated());
         $itemIngredient->save();
 
-        $item = $itemIngredient->ingredient;
-        $item->is_display_pos = false;
-        $item->save();
+        $ingredient = $itemIngredient->ingredient;
+        $ingredient->is_display_pos = false;
+        $ingredient->save();
 
-        return redirect()->route('itemIngredients.show', $itemIngredient->item->id)->withStatus('Item ingredient was added!');
-    }
-
-    /**
-     * Display the specified resource.
-     *
-     * @param  \App\Models\ItemIngredient  $itemIngredient
-     * @return \Illuminate\Http\Response
-     */
-    public function show(Item $item)
-    {
-        return view('item_ingredient.show', compact('item'));
+        return redirect()->route('items.show', $item->id)->withStatus('Item ingredient was added!');
     }
 
     /**
@@ -74,17 +52,11 @@ class ItemIngredientController extends Controller
      * @param  \App\Models\ItemIngredient  $itemIngredient
      * @return \Illuminate\Http\Response
      */
-    public function edit(ItemIngredient $itemIngredient)
+    public function edit(Item $item, ItemIngredient $itemIngredient)
     {
-        $items = Item::where('item_type', ItemType::SERVICES)
-                    ->orderBy('name')->get();
-
-        $ingredients = Item::where('item_type', '!=', ItemType::SERVICES)
-                        ->orderBy('name')->get();
-
         $unitOfMeasurements = UnitOfMeasurement::getValues();
 
-        return view('item_ingredient.edit', compact('itemIngredient', 'items', 'ingredients', 'unitOfMeasurements'));
+        return view('item_ingredient.edit', compact('item', 'itemIngredient','unitOfMeasurements'));
     }
 
     /**
@@ -94,15 +66,15 @@ class ItemIngredientController extends Controller
      * @param  \App\Models\ItemIngredient  $itemIngredient
      * @return \Illuminate\Http\Response
      */
-    public function update(ItemIngredientRequest $request, ItemIngredient $itemIngredient)
+    public function update(ItemIngredientRequest $request, Item $item, ItemIngredient $itemIngredient)
     {
         $itemIngredient->fill($request->validated())->save();
         
-        $item = $itemIngredient->ingredient;
-        $item->is_display_pos = false;
-        $item->save();
+        $ingredient = $itemIngredient->ingredient;
+        $ingredient->is_display_pos = false;
+        $ingredient->save();
 
-        return redirect()->route('itemIngredients.show', $itemIngredient->item->id)->withStatus('Item ingredient was updated!');
+        return redirect()->route('items.show', $item->id)->withStatus('Item ingredient was updated!');
     }
 
     /**
@@ -111,14 +83,12 @@ class ItemIngredientController extends Controller
      * @param  \App\Models\ItemIngredient  $itemIngredient
      * @return \Illuminate\Http\Response
      */
-    public function destroy(ItemIngredient $itemIngredient)
+    public function destroy(Item $item, ItemIngredient $itemIngredient)
     {
         $item = $itemIngredient->item;
 
         $itemIngredient->delete();
 
-        return $item->itemIngredients->count()
-            ?   redirect()->route('itemIngredients.show', $item->id)->withStatus('Item ingredient was deleted!')
-            :   redirect()->route('itemIngredients.index')->withStatus('Item ingredient was deleted!');
+        return redirect()->route('items.show', $item->id)->withStatus('Item ingredient was deleted!');
     }
 }
