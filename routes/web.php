@@ -1067,6 +1067,13 @@ Route::group(['middleware' => ['auth']], function () {
     });
 
     /**
+     * Route for payable transactions.
+     */
+    Route::name('payableTransactions.')->group(function() {
+        Route::get('payable-transactions', [PayableTransactionController::class, 'index'])->name('index');
+    });
+
+    /**
      * Routes or disbursements.
      *
      * @return route
