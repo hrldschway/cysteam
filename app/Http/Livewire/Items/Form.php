@@ -24,6 +24,11 @@ class Form extends Component
 
     public $attachRelatedItems = false;
 
+    private function getItem()
+    {
+        return Item::find($this->itemId);
+    }
+
     private function getCostingMethods()
     {
         return CostingMethod::getValues();
@@ -46,9 +51,8 @@ class Form extends Component
 
     public function mount($itemId = null)
     {
-        $item = Item::find($itemId);
-
         $this->itemId = $itemId;
+        $item = $this->getItem();
         $this->costing_method = CostingMethod::getValue('FIFO');
         $this->brand_id = object_get($item, 'brand_id', request()->brandId);
         $this->category_id = object_get($item, 'category_id', request()->categoryId);
@@ -57,12 +61,13 @@ class Form extends Component
 
     public function render()
     {
+        $item = $this->getItem();
         $costingMethods = $this->getCostingMethods();
         $unitOfMeasurements = $this->getUnitOfMeasurements();
         $itemTypes = $this->getItemTypes();
 
         return view('livewire.items.form', compact(
-            'costingMethods', 'unitOfMeasurements', 'itemTypes'
+            'item', 'costingMethods', 'unitOfMeasurements', 'itemTypes'
         ));
     }
 }
