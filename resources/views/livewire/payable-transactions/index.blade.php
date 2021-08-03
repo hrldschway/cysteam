@@ -45,6 +45,7 @@
                         <th class="text-center">Due Date</th>
                         <th class="text-center">Amount</th>
                         <th class="text-center">Balance</th>
+                        <th></th>
                     </tr>
                 </thead>
 
@@ -95,6 +96,27 @@
 
                             <td class="text-center">
                                 @money($payableTransaction->balance ?? 0, 'PHP')
+                            </td>
+
+                            <td class="text-right">
+                                @if ($payableTransaction->source_type != App\Models\Disbursement::class)
+                                    <div class="dropdown dropdown-inline">
+                                        <a href="#" class="btn btn-clean btn-hover-light-primary btn-sm btn-icon" data-toggle="dropdown" aria-haspopup="true" aria-expanded="true">
+                                            <i class="ki ki-bold-more-ver"></i>
+                                        </a>
+                                        <div class="dropdown-menu dropdown-menu-sm dropdown-menu-right">
+                                            <ul class="navi navi-hover">
+                                                <li class="navi-item">
+                                                    <a href="{{ route('payables.setDueDate', [$payableTransaction->payable_id, $payableTransaction->id]) }}"
+                                                        class="navi-link" target="_blank">
+                                                        <span class="navi-icon"><i class="la la-calendar"></i></span>
+                                                        <span class="navi-text">Set Due Date</span>
+                                                    </a>
+                                                </li>
+                                            </ul>
+                                        </div>
+                                    </div>
+                                @endif
                             </td>
                         </tr>
                     @endforeach
