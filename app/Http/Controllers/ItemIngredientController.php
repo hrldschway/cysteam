@@ -31,7 +31,7 @@ class ItemIngredientController extends Controller
         $items = Item::where('item_type', ItemType::SERVICES)
                     ->orderBy('name')->get();
 
-        $ingredients = Item::where('item_type', '!=', ItemType::SERVICES)
+        $ingredients = Item::where('item_type', ItemType::GOODS)
                         ->orderBy('name')->get();
 
         $unitOfMeasurements = UnitOfMeasurement::getValues();
