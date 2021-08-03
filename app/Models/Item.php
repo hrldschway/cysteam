@@ -511,6 +511,11 @@ class Item extends Model
 
     public function itemIngredients()
     {
-        return $this->hasMany(ItemIngredient::class);
+        return $this->hasMany(ItemIngredient::class, 'item_id');
+    }
+
+    public function ingredients()
+    {
+        return $this->hasMany(ItemIngredient::class, 'ingredient_id');
     }
 }
