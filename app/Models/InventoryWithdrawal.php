@@ -18,4 +18,9 @@ class InventoryWithdrawal extends Model
     {
         return $this->belongsTo(Employee::class);
     }
+
+    public function inventoryWithdrawalItems()
+    {
+        return $this->hasMany(InventoryWithdrawalItem::class);
+    }
 }
