@@ -29,7 +29,7 @@
                     </span>
                 </div>
                 <div class="d-flex justify-content-end mt-5">
-                    <a class="btn btn-primary" href="{{ route('deliveries.create') }}">
+                    <a class="btn btn-primary" href="{{ route('batchDeliveries.create') }}">
                         <i class="icon-xl la la-plus"></i> Create Batch Delivery
                     </a>
                 </div>
