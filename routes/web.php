@@ -83,6 +83,7 @@ use App\Http\Controllers\ExpenseDistributionController;
 use App\Http\Controllers\EmployeeController;
 use App\Http\Controllers\PayableTransactionController;
 use App\Http\Controllers\InventoryWithdrawalController;
+use App\Http\Controllers\InventoryWithdrawalItemController;
 use App\Models\BatchDelivery;
 use App\Models\Booking;
 use App\Models\ChartOfAccount;
@@ -1129,6 +1130,17 @@ Route::group(['middleware' => ['auth']], function () {
         Route::put('inventory-withdrawals/{inventoryWithdrawal}', [InventoryWithdrawalController::class, 'update'])->name('update');
         
         Route::delete('inventory-withdrawals/{inventoryWithdrawal}', [InventoryWithdrawalController::class, 'destroy'])->name('destroy');
+    });
+
+    /**
+     * Routes for inventory withdrawal items
+     * 
+     * @return route
+     */
+    Route::name('inventoryWithdrawalItems.')->group(function () {
+        Route::get('inventory-withdrawals/{inventoryWithdrawal}/inventory-withdrawal-items/create', [InventoryWithdrawalItemController::class, 'create'])->name('create');
+
+        Route::post('inventory-withdrawals/{inventoryWithdrawal}/inventory-withdrawal-items', [InventoryWithdrawalItemController::class, 'store'])->name('store');
     });
 
     /**
