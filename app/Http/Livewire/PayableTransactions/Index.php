@@ -3,7 +3,9 @@
 namespace App\Http\Livewire\PayableTransactions;
 
 use App\Enums\PayableTransactionSourceType;
+use App\Models\Customer;
 use App\Models\PayableTransaction;
+use App\Models\Supplier;
 use Livewire\Component;
 use Livewire\WithPagination;
 
@@ -47,7 +49,7 @@ class Index extends Component
                             break;
                     }
                 });
-            })->orderByDesc('due_date_at')->paginate();
+            })->where('balance', '>', 0)->orderByDesc('due_date_at')->paginate();
 
         return $payableTransactions;
     }
