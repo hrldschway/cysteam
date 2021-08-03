@@ -25,14 +25,16 @@
                 <i class="icon-xl la la-pencil" text-success mr-5></i>
             </a>
 
-            <form class="d-inline" action="{{ route('inventoryWithdrawals.destroy', $inventoryWithdrawal->id)}}" method="post">
-                @csrf
-                @method('DELETE')
-                <button class="btn btn-danger font-weight-bolder m-2"
-                    type="submit">
-                    <i class="icon-xl la la-trash"></i>
-                </button>
-            </form>
+            @if (!$inventoryWithdrawal->inventoryWithdrawalItems->count())
+                <form class="d-inline" action="{{ route('inventoryWithdrawals.destroy', $inventoryWithdrawal->id)}}" method="post">
+                    @csrf
+                    @method('DELETE')
+                    <button class="btn btn-danger font-weight-bolder m-2"
+                        type="submit">
+                        <i class="icon-xl la la-trash"></i>
+                    </button>
+                </form>
+            @endif
             <!--end::Button-->
         </div>
     </div>
@@ -70,6 +72,6 @@
 </div>
 <!--end::Card-->
 
-{{-- @livewire('item-ingredients.show', ['itemId' => $item->id]) --}}
+@livewire('inventory-withdrawals.inventory-withdrawal-item', ['inventoryWithdrawalId' => $inventoryWithdrawal->id])
 
 @endsection
