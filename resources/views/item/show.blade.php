@@ -228,25 +228,26 @@
             <!--end::Card-->
         </div>
     
-        @if($promoItems->isNotEmpty())
-            <div class="col-5">
+        @if($item->is_promo)
+            <div class="col-12">
                 @include('item.related.promo-items')
             </div>
+        @else
+            <div class="col-12">
+                @include('item.related.inventories')
+            </div>
+
+            <div class="col-12">
+                @livewire('items.sizes', ['itemId' => $item->id], key(now()))
+            </div>
+
+            <div class="col-sm-6 table-responsive">
+                @include('item.related.supplier')
+            </div>
+            
+            <div class="col-sm-6 table-responsive">
+                <x-items-table :items="$manufacturers" :modelName="'Manufacturer'" :columns="['name']" :header="['routeText' => 'Attach Manufacturer', 'routeName' => 'items.attachManufacturerForm', 'routeParameters' => $item->id]" :actionLinks="['show', 'destroy']" :detachParameters="[$item->id]"/>
+            </div>
         @endif
-
-        <div class="@if($promoItems->isNotEmpty()) col-7 @else col-12 @endif">
-            @include('item.related.inventories')
-        </div>
-
-        <div class="col-12">
-            @livewire('items.sizes', ['itemId' => $item->id], key(now()))
-        </div>
-
-        <div class="col-sm-6 table-responsive">
-            @include('item.related.supplier')
-        </div>
-        <div class="col-sm-6 table-responsive">
-            <x-items-table :items="$manufacturers" :modelName="'Manufacturer'" :columns="['name']" :header="['routeText' => 'Attach Manufacturer', 'routeName' => 'items.attachManufacturerForm', 'routeParameters' => $item->id]" :actionLinks="['show', 'destroy']" :detachParameters="[$item->id]"/>
-        </div>
     </div>
 @endsection
