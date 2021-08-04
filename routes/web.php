@@ -81,6 +81,7 @@ use App\Http\Controllers\PayableController;
 use App\Http\Controllers\ReceiptController;
 use App\Http\Controllers\ExpenseDistributionController;
 use App\Http\Controllers\EmployeeController;
+use App\Http\Controllers\ItemIngredientController;
 use App\Http\Controllers\PayableTransactionController;
 use App\Http\Controllers\PurchasePlanningController;
 use App\Models\BatchDelivery;
@@ -1103,7 +1104,7 @@ Route::group(['middleware' => ['auth']], function () {
     });
 
     /**
-     * Routes for employee
+     * Routes for employees
      *
      * @return route
      */
@@ -1121,6 +1122,22 @@ Route::group(['middleware' => ['auth']], function () {
         Route::put('employees/{employee}/users', [EmployeeController::class, 'attachUserStore'])->name('attachUserStore');
 
         Route::delete('employees/{employee}', [EmployeeController::class, 'destroy'])->name('destroy');
+    });
+
+    /**
+     * Routes for item ingredients
+     * 
+     * @return route
+     */
+    Route::name('itemIngredients.')->group(function () {
+        Route::get('items/{item}/ingredients/create', [ItemIngredientController::class, 'create'])->name('create');
+        Route::get('items/{item}/ingredients/edit/{itemIngredient}', [ItemIngredientController::class, 'edit'])->name('edit');
+
+        Route::post('items/{item}/ingredients', [ItemIngredientController::class, 'store'])->name('store');
+        
+        Route::put('items/{item}/ingredients/{itemIngredient}', [ItemIngredientController::class, 'update'])->name('update');
+        
+        Route::delete('items/{item}/ingredients/{itemIngredient}', [ItemIngredientController::class, 'destroy'])->name('destroy');
     });
 
     /**

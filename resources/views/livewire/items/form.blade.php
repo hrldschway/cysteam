@@ -7,7 +7,11 @@
                 </div>
 
                 <div class="card-body">
-                    <form method="POST" action="{{ $itemId ? route('items.update', $itemId) : route('items.store') }}">
+                    <form method="POST" action="{{ $itemId ? route('items.update', $itemId) : route('items.store', 
+                    ['from' => request()->from,
+                    'warehouseId' => request()->warehouseId,
+                    'ingredientId' => request()->ingredientId,
+                    'itemId' => request()->itemId]) }}">
                         @csrf
                         @if($item) @method('PUT') @endif
                         @include('item._form')

@@ -512,6 +512,16 @@ class Item extends Model
         return $this->hasMany(ReceiptItem::class);
     }
 
+    public function itemIngredients()
+    {
+        return $this->hasMany(ItemIngredient::class, 'item_id');
+    }
+
+    public function ingredients()
+    {
+        return $this->hasMany(ItemIngredient::class, 'ingredient_id');
+    }
+    
     public function promoItems()
     {
         return $this->belongsToMany(Item::class, 'promo_items', 'item_id', 'promo_id')

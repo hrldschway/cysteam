@@ -90,6 +90,15 @@ class ItemController extends Controller
                 if($request->warehouseId) {
                     $appendedRequest .=  '&warehouseId=' . $request->warehouseId;
                 }
+                if ($request->ingredientId) {
+                    $appendedRequest .=  '&ingredientId=' . $request->ingredientId;
+                }
+                if ($request->itemId) {
+                    $appendedRequest .=  '&ingredientId=' . $item->id;
+    
+                    return redirect($request->from . '?itemId='. $request->itemId . $appendedRequest)
+                    ->with(['status' => 'Ingredient was added!']);
+                }
                 return redirect($request->from . '?itemId='. $item->id . $appendedRequest)
                     ->with(['status' => 'Item was added!']);
             };
