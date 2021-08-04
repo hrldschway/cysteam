@@ -73,7 +73,7 @@ class Index extends Component
                         $query->whereNull('due_date_at');
                         break;
                 }
-            })->where('balance', '>', 0)->orderByDesc('due_date_at')->paginate();
+            })->where('balance', '>', 0)->orderBy('due_date_at')->paginate();
 
         return $payableTransactions;
     }
