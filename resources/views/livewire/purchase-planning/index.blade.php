@@ -88,11 +88,12 @@
                                         <td class="text-right">
                                             <div class="d-inline-flex">
                                                 <a href="{{ route('purchasePlannings.show', $purchasePlanning->id) }}"
-                                                    class="btn btn-sm btn-clean btn-icon" data-toggle="tooltip" title='Employee Details'>
+                                                    class="btn btn-sm btn-clean btn-icon" data-toggle="tooltip">
                                                     <i class="la la-eye"></i>
                                                 </a>
+
                                                 <a href="{{ route('purchasePlannings.edit', $purchasePlanning->id) }}"
-                                                    class="btn btn-sm btn-clean btn-icon" data-toggle="tooltip" title="Edit Employee">
+                                                    class="btn btn-sm btn-clean btn-icon" data-toggle="tooltip">
                                                     <i class="la la-edit"></i>
                                                 </a>
     
@@ -100,7 +101,7 @@
                                                     method="post">
                                                     @csrf
                                                     @method('DELETE')
-                                                    <button class="btn btn-sm btn-clean btn-icon" type="submit" data-toggle="tooltip" title='Delete Employee'>
+                                                    <button class="btn btn-sm btn-clean btn-icon" type="submit" data-toggle="tooltip">
                                                         <i class="la la-trash"></i>
                                                     </button>
                                                 </form>
