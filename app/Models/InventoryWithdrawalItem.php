@@ -24,4 +24,9 @@ class InventoryWithdrawalItem extends Model
     {
         return $this->belongsTo(Item::class);
     }
+
+    public function generalInventory()
+    {
+        return $this->morphOne(GeneralInventory::class, 'source');
+    }
 }
