@@ -25,7 +25,7 @@
             <div class="">
                 <div class="text-justify">
                     <span class="text-xl">                
-                        An inventory ledger is a document or computer record that tracks inventory transactions. The total of all transactions listed in this ledger should match the total for the corresponding account in the general ledger. 
+                        An inventory ledger is a document or computer record that track inventory transactions. The total of all transactions listed in this ledger should match the total for the corresponding account in the general ledger. 
                     </span>
                 </div>
             </div>
