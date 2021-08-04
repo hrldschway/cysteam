@@ -253,17 +253,33 @@ trait ItemAdjustmentTrait
         $cartItemCostOfSales    = 0;
         $cartItemInventoryCount = 0;
         $totalQuantity = $cartItem->quantity * object_get($item, 'pivot.quantity', 0);
+        $cartItemInventoryCount += $totalQuantity;
         switch ($item->costing_method) {
             case CostingMethod::FIFO:
                 foreach($item->inventories->sortBy('purchase_date') as $inventory) {
-                    $cartItemCostOfSales += ($totalQuantity * $inventory->purchase_price);
-                    $cartItemInventoryCount += $totalQuantity;
+                    $remainingQuantity = $totalQuantity - $inventory->quantity;
+
+                    if ($totalQuantity >= $inventory->quantity) {
+                        $occupiedQuantity = $totalQuantity - $remainingQuantity;
+                        $cartItemCostOfSales += ($occupiedQuantity * $inventory->purchase_price);
+
+                        if($remainingQuantity > 0) {
+                            $cartItemCostOfSales += ($remainingQuantity * $inventory->purchase_price);
+                        }
+                        $remainingQuantity = 0;
+                    } else {
+                        $cartItemCostOfSales += ($totalQuantity * $inventory->purchase_price);
+                        break;
+                    }
+
+                    if(!$remainingQuantity) {
+                        break;
+                    }
                 }
                 break;
             case CostingMethod::LIFO:
                 foreach($item->inventories->sortByDesc('purchase_date') as $inventory) {
                     $cartItemCostOfSales += ($totalQuantity * $inventory->purchase_price);
-                    $cartItemInventoryCount += $totalQuantity;
                 }
                 break;
         }
