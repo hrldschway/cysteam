@@ -5,11 +5,13 @@
                 Inventory Withdrawal Items
             </h3>
         </div>
-        <div class="card-toolbar">
-            <a href="{{ route('inventoryWithdrawalItems.create', $inventoryWithdrawal->id) }}" class="ml-3 btn btn-primary">
-                <i class="icon-xl la la-plus" text-success mr-5></i>Add Inventory Withdrawal Item
-            </a>
-        </div>
+        @if (!$inventoryWithdrawal->is_submitted)
+            <div class="card-toolbar">
+                <a href="{{ route('inventoryWithdrawalItems.create', $inventoryWithdrawal->id) }}" class="ml-3 btn btn-primary">
+                    <i class="icon-xl la la-plus" text-success mr-5></i>Add Inventory Withdrawal Item
+                </a>
+            </div>
+        @endif
     </div>
     <div class="card-body">
         <div class="w-100">
@@ -74,19 +76,21 @@
 
                                         <td class="text-right">
                                             <div class="d-inline-flex">
-                                                <a href="{{ route('inventoryWithdrawalItems.edit', [$inventoryWithdrawal->id, $inventoryWithdrawalItem->id]) }}"
-                                                    class="btn btn-sm btn-clean btn-icon" data-toggle="tooltip" title="Edit Inventory Withdrawal Item">
-                                                    <i class="la la-edit"></i>
-                                                </a>
+                                                @if (!$inventoryWithdrawal->is_submitted && !$inventoryWithdrawalItem->generalInventory)
+                                                    <a href="{{ route('inventoryWithdrawalItems.edit', [$inventoryWithdrawal->id, $inventoryWithdrawalItem->id]) }}"
+                                                        class="btn btn-sm btn-clean btn-icon" data-toggle="tooltip" title="Edit Inventory Withdrawal Item">
+                                                        <i class="la la-edit"></i>
+                                                    </a>
 
-                                                <form class="d-inline" action="{{ route('inventoryWithdrawalItems.destroy', [$inventoryWithdrawal->id, $inventoryWithdrawalItem->id])}}"
-                                                    method="post">
-                                                    @csrf
-                                                    @method('DELETE')
-                                                    <button class="btn btn-sm btn-clean btn-icon" type="submit" data-toggle="tooltip" title='Delete Inventory Withdrawal Item'>
-                                                        <i class="la la-trash"></i>
-                                                    </button>
-                                                </form>
+                                                    <form class="d-inline" action="{{ route('inventoryWithdrawalItems.destroy', [$inventoryWithdrawal->id, $inventoryWithdrawalItem->id])}}"
+                                                        method="post">
+                                                        @csrf
+                                                        @method('DELETE')
+                                                        <button class="btn btn-sm btn-clean btn-icon" type="submit" data-toggle="tooltip" title='Delete Inventory Withdrawal Item'>
+                                                            <i class="la la-trash"></i>
+                                                        </button>
+                                                    </form>
+                                                @endif
                                             </div>
                                         </td>
                                     </tr>
