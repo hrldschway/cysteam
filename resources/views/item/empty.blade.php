@@ -25,7 +25,7 @@
             <div class="">
                 <div class="text-justify">
                     <span class="text-xl">
-                        Items can be products or services. You can use items when creating invoices and bills to have the price, tax, etc fields populated.
+                        Items can be products or services. You can use items when creating invoices and bills to have the price, tax, etc. fields populated.
                     </span>
                 </div>
                 <div class="d-flex justify-content-end mt-5">
