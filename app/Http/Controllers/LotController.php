@@ -22,7 +22,7 @@ class LotController extends Controller
 
         $lots->appends(['searchLot' => $request->get('searchLot')]);
         
-        return view('lot.index', compact('lots'));
+        return $lots->isEmpty() ? view('lot.empty') : view('lot.index', compact('lots')); 
     }
 
     /**

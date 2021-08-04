@@ -3,9 +3,12 @@
 namespace App\Http\Controllers;
 
 use App\Enums\CostingMethod;
+use App\Enums\ItemType;
 use App\Enums\UnitOfMeasurement;
 use App\Exports\ItemsExport;
 use App\Http\Requests\ItemRequest;
+use App\Http\Resources\CategoryResource;
+use App\Http\Resources\ItemResource;
 use App\Imports\ItemsImport;
 use App\Imports\BeginningInventory;
 use App\Models\Brand;
@@ -18,7 +21,9 @@ use App\Models\Size;
 use App\Models\SupplierItem;
 use App\Traits\AttachTrait;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
+use Illuminate\Support\Str;
 
 class ItemController extends Controller
 {
@@ -36,7 +41,7 @@ class ItemController extends Controller
 
         $items->appends(['searchItem' => $request->get('searchItem')]);
 
-        return view('item.index', compact('items'));
+        return $items->isEmpty() ? view('item.empty') : view('item.index'); 
     }
 
     /**
@@ -58,8 +63,10 @@ class ItemController extends Controller
         $brands = Brand::all('id', 'name');
 
         $unitOfMeasurements = UnitOfMeasurement::getValues();
+
+        $itemTypes = ItemType::getValues();
         
-        return view('item.create', compact('costingMethods', 'brands', 'categories', 'sections', 'brands', 'unitOfMeasurements'));
+        return view('item.create', compact('costingMethods', 'brands', 'categories', 'sections', 'brands', 'unitOfMeasurements', 'itemTypes'));
     }
 
     /**
@@ -70,22 +77,38 @@ class ItemController extends Controller
      */
     public function store(ItemRequest $request)
     {
-        $item = new Item($request->validated());
+        try {
+            DB::beginTransaction();
+            $item = new Item($request->validated());
+            $item->reorder_point = $request->reorder_point ? $request->reorder_point : 0;
+            $item->is_available = $item->is_promo ? false : $request->is_available;
+            $item->save();
+            DB::commit();
 
-        $item->reorder_point = $request->reorder_point ?? 0;
+            if($request->from) {
+                $appendedRequest = '';
+                if($request->warehouseId) {
+                    $appendedRequest .=  '&warehouseId=' . $request->warehouseId;
+                }
+                if ($request->ingredientId) {
+                    $appendedRequest .=  '&ingredientId=' . $request->ingredientId;
+                }
+                if ($request->itemId) {
+                    $appendedRequest .=  '&ingredientId=' . $item->id;
+    
+                    return redirect($request->from . '?itemId='. $request->itemId . $appendedRequest)
+                    ->with(['status' => 'Ingredient was added!']);
+                }
+                return redirect($request->from . '?itemId='. $item->id . $appendedRequest)
+                    ->with(['status' => 'Item was added!']);
+            };
 
-        $item->save();
-
-        if($request->from) {
-            $appendedRequest = '';
-            if($request->warehouseId) {
-                $appendedRequest .=  '&warehouseId=' . $request->warehouseId;
-            }
-            return redirect($request->from . '?itemId='. $item->id . $appendedRequest)
-                ->with(['status' => 'Item was added!']);
-        };
-
-        return redirect()->route('items.index')->withStatus('Item was added!');
+            return redirect()->route('items.index')->withStatus('Item was added!');
+        } catch(\Throwable $th) {
+            DB::rollback();
+            return redirect()->route('items.index')
+                ->withError('Something went wrong when creating the item!');
+        }
     }
 
     /**
@@ -96,8 +119,6 @@ class ItemController extends Controller
      */
     public function show(Request $request, Item $item)
     {
-        $filter = $request->filter;
-
         $inventories = $item->inventories($request->get('searchInventory'))->paginate(15, ['*'], 'inventories_page');
 
         $inventories->appends(['searchInventory' => $request->get('searchInventory')]);
@@ -114,7 +135,13 @@ class ItemController extends Controller
 
         $supplierItems->appends(['searchSupplierItem' => $request->get('searchSupplierItem')]);
 
-        return view('item.show', compact('item', 'inventories', 'labels', 'filter', 'manufacturers', 'supplierItems'));
+        $promoItems = $item->promoItems()->when($request->searchPromoItem, function($query) use($request) {
+                $query->where('name', 'LIKE', '%' . $request->searchPromoItem . '%');
+            })->orderBy('name')->paginate(15, ['*'], 'promo_items_page');
+
+        $promoItems->appends(['searchPromoItem' => $request->searchPromoItem]);
+
+        return view('item.show', compact('item', 'inventories', 'labels', 'manufacturers', 'supplierItems', 'promoItems'));
     }
 
     /**
@@ -137,7 +164,9 @@ class ItemController extends Controller
 
         $unitOfMeasurements = UnitOfMeasurement::getValues();
 
-        return view('item.edit', compact('item', 'costingMethods', 'brands', 'categories', 'sections', 'brands', 'unitOfMeasurements'));
+        $itemTypes = ItemType::getValues();
+
+        return view('item.edit', compact('item', 'costingMethods', 'brands', 'categories', 'sections', 'brands', 'unitOfMeasurements', 'itemTypes'));
     }
 
     /**
@@ -150,12 +179,11 @@ class ItemController extends Controller
     public function update(ItemRequest $request, Item $item)
     {
         $item->fill($request->validated());
-
-        $item->reorder_point = $request->reorder_point ?? 0;
-
+        $item->reorder_point = $request->reorder_point ? $request->reorder_point : 0;
         $item->save();
 
-        return redirect()->route('items.show', compact('item'))->withStatus('Item was updated!');
+        return redirect()->route('items.show', compact('item'))
+            ->withStatus('Item was updated!');
     }
 
     /**
@@ -348,5 +376,79 @@ class ItemController extends Controller
 
         return redirect()->route('items.index')
             ->withStatus('The beginning inventory was generated.');
+    }
+
+    public function getRelated(Request $request, $related = 'Brand', $parentId = null)
+    {
+        $related = Str::title(Str::singular($related));
+        switch ($related) {
+            case class_basename(Brand::class):
+                $relatedModels = Brand::select('id', 'name as text')
+                    ->when(trim($request->search), function($query) use($request) {
+                        $query->where('name', 'LIKE', '%' . trim($request->search) . '%');
+                    })->orderBy('name')->simplePaginate();
+                break;
+            case class_basename(Category::class):
+                $relatedModels = Category::select('id', 'name as text')
+                    ->when(trim($request->search), function($query) use($request) {
+                        $query->where('name', 'LIKE', '%' . trim($request->search) . '%');
+                    })->orderBy('name')->simplePaginate();
+                break;
+            case class_basename(Section::class):
+                $relatedModels = Section::select('id', 'name as text')
+                    ->when(trim($request->search), function($query) use($request) {
+                        $query->where('name', 'LIKE', '%' . trim($request->search) . '%');
+                    })->orderBy('name')->simplePaginate();
+                break;
+            case class_basename(Item::class):
+                $item = Item::find($parentId);
+
+                $attachedPromoItemIds = $item ? $item->promoItems->pluck('id') : [];
+
+                $relatedModels = Item::select('id', 'name as text')
+                    ->when(trim($request->search), function($query) use($request) {
+                        $query->where('name', 'LIKE', '%' . trim($request->search) . '%');
+                    })->where('is_promo', false)
+                    ->whereNotIn('id', $attachedPromoItemIds)
+                    ->orderBy('name')->simplePaginate();
+
+                return response()->json(['results' => ItemResource::collection($relatedModels), 
+                    'hasMorePages' => $relatedModels->hasMorePages()]);
+                break;
+        }
+
+        return response()->json(['results' => CategoryResource::collection($relatedModels), 
+            'hasMorePages' => $relatedModels->hasMorePages()]);
+    }
+
+    public function attachPromoItemForm(Item $item, $promoItemId = null)
+    {
+        $promoItem = $item->promoItems()->where('items.id', $promoItemId)->first();
+
+        return view('item.attach.promo-items', compact('item', 'promoItem'));
+    }
+
+    public function attachPromoItemStore(Request $request, Item $item)
+    {
+        Validator::make($request->all(), [
+            'promo_item_id' => ['required', 'exists:items,id'],
+            'quantity' => ['required', 'numeric', 'min:0'],
+            ], ['promo_item_id.required' => 'The promo item is required.']
+        )->validate();
+
+        $attachedPromoItem = $item->promoItems()->where('items.id', $request->promo_item_id)->first();
+        
+        if($attachedPromoItem) {
+            $item->promoItems()->updateExistingPivot(
+                $request->promo_item_id, ['quantity' => $request->quantity]
+            );
+        } else {
+            $item->promoItems()->attach(
+                $request->promo_item_id, ['quantity' => $request->quantity]
+            );
+        }
+
+        session()->flash('status', 'The promo item was ' . ($attachedPromoItem ? 'updated' : 'attached') . '.');
+        return redirect()->route('items.show', $item->id);
     }
 }

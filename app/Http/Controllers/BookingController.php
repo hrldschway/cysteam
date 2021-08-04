@@ -31,7 +31,7 @@ class BookingController extends Controller
 
         $totalInprogress = Booking::where('is_done', false)->count();
 
-        return view('booking.index', compact('bookings', 'totalCompleted', 'totalInprogress'));
+        return $bookings->isEmpty() ? view('booking.empty') : view('booking.index', compact('bookings', 'totalCompleted', 'totalInprogress')); 
     }
 
     /**

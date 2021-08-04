@@ -29,7 +29,8 @@ class TruckingController extends Controller
 
         $truckings->appends(['searchTrucking' => $request->get('searchTrucking')]);
 
-        return view('trucking.index', compact('truckings'));
+        return $truckings->isEmpty() ? view('trucking.empty') : view('trucking.index', compact('truckings')); 
+        // return view('trucking.index', compact('truckings'));
     }
 
     public function create(Request $request)

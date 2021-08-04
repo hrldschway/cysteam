@@ -33,7 +33,9 @@ class InventoryController extends Controller
      */
     public function index()
     {
-        return view('inventory.index');
+        $inventories = Inventory::all();
+
+        return $inventories->isEmpty() ? view('inventory.empty') : view('inventory.index');    
     }
 
     public function item(Request $request, Item $item)
@@ -332,7 +334,7 @@ class InventoryController extends Controller
             $margin = (($total_retail_value - $total_inventory_value) / $total_retail_value) * 100;
         }
 
-        return view('inventory.valuation', compact('items', 'inventories', 'total_inventory_value', 'total_retail_value', 'potential_profit', 'margin'));
+        return $inventories->isEmpty() ? view('inventory.empty_valuation') : view('inventory.valuation', compact('items', 'inventories', 'total_inventory_value', 'total_retail_value', 'potential_profit', 'margin')); 
     }
 
     /**

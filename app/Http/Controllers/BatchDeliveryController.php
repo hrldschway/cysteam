@@ -14,7 +14,9 @@ class BatchDeliveryController extends Controller
      */
     public function index()
     {
-        return view('batch_delivery.index');
+        $batchDeliveries = BatchDelivery::all();
+
+        return $batchDeliveries->isEmpty() ? view('batch_delivery.empty') : view('batch_delivery.index');
     }
 
     /**

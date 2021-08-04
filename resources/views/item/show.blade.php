@@ -192,6 +192,15 @@
 
                                         <tr>
                                             <td style="width: 25%;">
+                                                <span class="text-muted"> Item Type</span>
+                                            </td>
+                                            <td>
+                                                {{ $item->item_type }}
+                                            </td>
+                                        </tr>
+
+                                        <tr>
+                                            <td style="width: 25%;">
                                                 <span class="text-muted"> Month/s to notify before expiration</span>
                                             </td>
                                             <td>
@@ -218,20 +227,35 @@
             </div>
             <!--end::Card-->
         </div>
+    
+        @if($item->is_promo)
+            <div class="col-12">
+                @include('item.related.promo-items')
+            </div>
+        @else
+            @if ($item->item_type == 'Services')
+                <div class="col-12">
+                    @livewire('item-ingredients.show', ['itemId' => $item->id])
+                </div>
+            @endif
 
-        <div class="col-12">
-            @include('item.related.inventories')
-        </div>
+            @if ($item->item_type != 'Services')
+                <div class="col-12">
+                    @include('item.related.inventories')
+                </div>
+            @endif
 
-        <div class="col-12">
-            @livewire('items.sizes', ['itemId' => $item->id], key(now()))
-        </div>
+            <div class="col-12">
+                @livewire('items.sizes', ['itemId' => $item->id], key(now()))
+            </div>
 
-        <div class="col-sm-6 table-responsive">
-            @include('item.related.supplier')
-        </div>
-        <div class="col-sm-6 table-responsive">
-            <x-items-table :items="$manufacturers" :modelName="'Manufacturer'" :columns="['name']" :header="['routeText' => 'Attach Manufacturer', 'routeName' => 'items.attachManufacturerForm', 'routeParameters' => $item->id]" :actionLinks="['show', 'destroy']" :detachParameters="[$item->id]"/>
-        </div>
+            <div class="col-sm-6 table-responsive">
+                @include('item.related.supplier')
+            </div>
+            
+            <div class="col-sm-6 table-responsive">
+                <x-items-table :items="$manufacturers" :modelName="'Manufacturer'" :columns="['name']" :header="['routeText' => 'Attach Manufacturer', 'routeName' => 'items.attachManufacturerForm', 'routeParameters' => $item->id]" :actionLinks="['show', 'destroy']" :detachParameters="[$item->id]"/>
+            </div>
+        @endif
     </div>
 @endsection
