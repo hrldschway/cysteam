@@ -210,7 +210,6 @@ trait ItemAdjustmentTrait
 
         $cartItemGrossProfit = $cartItemSales - $cartItemCostOfSales;
         $cartItemCost = $cartItemCostOfSales / $cartItemInventoryCount;
-        
         $cartItem->gross_profit  = $cartItemGrossProfit;
         $cartItem->cost_of_sales = $cartItemCostOfSales;
         $cartItem->discount      = $cartItemDiscount;
@@ -231,10 +230,10 @@ trait ItemAdjustmentTrait
         $cartItemCostOfSales = 0;
         $cartItemInventoryCount = 0;
         if($cartItem->item->is_promo) {
+            $cartItemInventoryCount = $cartItem->quantity;
             foreach($cartItem->item->promoItems as $promoItem) {
                 $processItem = $this->processItem($cartItem, $promoItem);
                 $cartItemCostOfSales += $processItem['cartItemCostOfSales'];
-                $cartItemInventoryCount += $processItem['cartItemInventoryCount'];
             }
         } else {
             foreach ($cartItem->inventories as $inventory) {
@@ -251,9 +250,7 @@ trait ItemAdjustmentTrait
     public function processItem(CartItem $cartItem, Item $item)
     {
         $cartItemCostOfSales    = 0;
-        $cartItemInventoryCount = 0;
         $totalQuantity = $cartItem->quantity * object_get($item, 'pivot.quantity', 0);
-        $cartItemInventoryCount += $totalQuantity;
         switch ($item->costing_method) {
             case CostingMethod::FIFO:
                 foreach($item->inventories->sortBy('purchase_date') as $inventory) {
@@ -283,10 +280,7 @@ trait ItemAdjustmentTrait
                 }
                 break;
         }
-        return [
-            'cartItemCostOfSales' => $cartItemCostOfSales,
-            'cartItemInventoryCount' => $cartItemInventoryCount,
-        ];
+        return ['cartItemCostOfSales' => $cartItemCostOfSales];
     }
 
     public function createCartItemAdjustment(ItemAdjustmentRequest $request, Cart $cart, CartItem $cartItem)
