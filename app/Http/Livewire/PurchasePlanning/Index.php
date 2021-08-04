@@ -12,16 +12,16 @@ class Index extends Component
 
     protected $paginationTheme  = 'bootstrap';
 
-    public $search;
+    public $searchQuery;
 
-    public function updateSearch()
+    public function updateSearchQuery()
     {
         $this->resetPage();
     }
 
     public function render()
     {
-        $purchasePlannings = PurchasePlanning::searchPurchasePlannings($this->search)->orderBy('created_at')->paginate(15);
+        $purchasePlannings = PurchasePlanning::searchPurchasePlannings($this->searchQuery)->orderBy('created_at')->paginate(15);
 
         return view('livewire.purchase-planning.index', compact('purchasePlannings'));
     }
