@@ -17,6 +17,7 @@ class CreateInventoryWithdrawalsTable extends Migration
             $table->id();
             $table->unsignedBigInteger('employee_id');
             $table->text('description')->nullable();
+            $table->boolean('is_submitted')->default(0);
             $table->timestamps();
 
             $table->foreign('employee_id')->references('id')->on('employees')->onDelete('cascade');
