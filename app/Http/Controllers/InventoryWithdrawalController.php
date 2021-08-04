@@ -104,19 +104,9 @@ class InventoryWithdrawalController extends Controller
         if ($inventoryWithdrawal->is_submitted) {
             return redirect()->route('inventoryWithdrawals.show', $inventoryWithdrawal->id)->withStatus('This was already submitted.');
         }
-
-        // $this->createPayableTransaction($expense, $expense->supplier->payable->id, $expense->amount, 'add');
-
-        // $this->withdrawItem($inventoryWithdrawal);
-
         
         $response = json_decode($this->withdrawItem($inventoryWithdrawal)->content(), true);
         
         return redirect()->route('inventoryWithdrawals.show', $inventoryWithdrawal->id)->with($response['type'], $response['message']);
-
-        // $inventoryWithdrawal->is_submitted = 1;
-        // $inventoryWithdrawal->save();
-
-        // return redirect()->route('expenses.show', $expense->id)->withStatus('Success!');
     }
 }
