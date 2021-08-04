@@ -25,7 +25,7 @@
             <div class="">
                 <div class="text-justify">
                     <span class="text-xl">                
-                        The Store Section table contains the physical division of the store into sections. You can register the size of each section and enter the date when stock was last checked. The Section Shelf table contains the break down of each section into shelves (or area).
+                        The Store Section table contains the physical division of the store into sections. You can register the size of each section and enter the date when stock was last checked. The Section Shelf table contains the breakdown of each section into shelves (or area).
                     </span>
                 </div>
                 <div class="d-flex justify-content-end mt-5">
