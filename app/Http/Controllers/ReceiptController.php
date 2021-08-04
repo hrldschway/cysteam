@@ -69,6 +69,6 @@ class ReceiptController extends Controller
             'end' => $request->end,
             'searchQuery' => $request->searchQuery]);
 
-        return view('receipt.index', compact('totalCartsCount', 'totalCustomersCount', 'totalEmployeesCount', 'totalSales', 'carts', 'filter'));
+        return $carts->isEmpty() ? view('receipt.empty', compact('filter')) : view('receipt.index' , compact('totalCartsCount', 'totalCustomersCount', 'totalEmployeesCount', 'totalSales', 'carts', 'filter'));  
     }
 }

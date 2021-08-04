@@ -19,7 +19,9 @@ class ChartOfAccountController extends Controller
      */
     public function index(Request $request)
     {
-        return view('chart_of_account.index');
+        $chartOfAccounts = ChartOfAccount::all();
+
+        return $chartOfAccounts->isEmpty() ? view('chart_of_account.empty') : view('chart_of_account.index'); 
     }
 
     public function treeView(Request $request)

@@ -38,7 +38,9 @@ class ReceiptEntryController extends Controller
 
         $suppliers->appends(['searchSupplier' => $request->get('searchSupplier')]);
 
-        return view('receipt_entry.index', compact('suppliers'));
+        // return view('receipt_entry.index', compact('suppliers'));
+
+        return $suppliers->isEmpty() ? view('receipt_entry.empty') : view('receipt_entry.index', compact('suppliers')); 
     }
 
     public function supplierPurchaseOrder(Request $request, Supplier $supplier)

@@ -20,7 +20,9 @@ class PayableController extends Controller
      */
     public function index(Request $request)
     {
-        return view('payable.index');
+        $payables = Payable::all();
+
+        return $payables->isEmpty() ? view('payable.empty') : view('payable.index');
     }
 
     public function transactions(Payable $payable)

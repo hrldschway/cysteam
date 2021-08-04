@@ -28,7 +28,7 @@ class InventoryAdjustmentController extends Controller
 
         $inventoryAdjustments->appends(['searchInventoryAdjustment' => $request->get('searchInventoryAdjustment')]);
 
-        return view('inventory_adjustment.index', compact('inventoryAdjustments'));
+        return $inventoryAdjustments->isEmpty() ? view('inventory_adjustment.empty') : view('inventory_adjustment.index', compact('inventoryAdjustments'));
     }
 
     /**
