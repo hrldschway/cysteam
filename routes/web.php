@@ -1150,9 +1150,12 @@ Route::group(['middleware' => ['auth']], function () {
         Route::get('purchasePlannings/create', [PurchasePlanningController::class, 'create'])->name('create');
         Route::get('purchasePlannings/edit/{purchasePlanning}', [PurchasePlanningController::class, 'edit'])->name('edit');
         Route::get('purchasePlannings/{purchasePlanning}', [PurchasePlanningController::class, 'show'])->name('show');
+        Route::get('purchasePlannings/{purchasePlanning}/purchase-request/attach', [PurchasePlanningController::class, 'attachPurchaseRequestForm'])->name('attachPurchaseRequestForm');
 
         Route::post('purchasePlannings', [PurchasePlanningController::class, 'store'])->name('store');
         Route::put('purchasePlannings/{purchasePlanning}', [PurchasePlanningController::class, 'update'])->name('update');
+        Route::post('purchasePlannings/{purchasePlanning}/purchase-request', [PurchasePlanningController::class, 'attachPurchaseRequestStore'])->name('attachPurchaseRequestStore');
+        Route::delete('purchasePlannings/{purchasePlanning}/purchase-request/{purchaseRequest}', [PurchasePlanningController::class, 'detachPurchaseRequest'])->name('detachPurchaseRequest');
 
         Route::delete('purchasePlannings/{purchasePlanning}', [PurchasePlanningController::class, 'destroy'])->name('destroy');
     });

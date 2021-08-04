@@ -7,9 +7,12 @@ use App\Models\PurchasePlanning;
 use App\Models\PurchaseRequest;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
+use App\Traits\AttachTrait;
 
 class PurchasePlanningController extends Controller
 {
+    use AttachTrait;
+
     /**
      * Display a listing of the resource.
      *
@@ -56,7 +59,10 @@ class PurchasePlanningController extends Controller
      */
     public function show(PurchasePlanning $purchasePlanning)
     {
-        return view('purchase_planning.show', compact('purchasePlanning'));
+        $purchaseRequests = $purchasePlanning->purchaseRequests()->paginate(15, ['*'], 'purchase_requests_page');
+
+        // dd($purchasePlanning->purchaseRequests->sum('total_amount'));
+        return view('purchase_planning.show', compact('purchasePlanning', 'purchaseRequests'));
     }
 
     /**
@@ -99,5 +105,29 @@ class PurchasePlanningController extends Controller
         $purchasePlanning->delete();
 
         return redirect()->route('purchasePlannings.index')->withStatus('The purchase planning was deleted!');
+    }
+
+    public function attachPurchaseRequestForm(PurchasePlanning $purchasePlanning)
+    {
+        $purchaseRequests = PurchaseRequest::all('id', 'name');
+
+        if ($purchaseRequests->isEmpty()) return redirect()->route('purchaseRequests.create')->withStatus('Create a Purchase Request first!');
+        
+        return view('purchase_planning.attach_purchase_request.create', compact('purchasePlanning', 'purchaseRequests'));
+    }
+
+    public function attachPurchaseRequestStore(Request $request, PurchasePlanning $purchasePlanning)
+    {
+        $this->attach($request, $purchasePlanning, 'purchaseRequest', 'multiple');
+
+        return redirect()->route(($request->submit === 'Add' ? 'purchasePlannings.show' : 'purchasePlannings.attachPurchaseRequestForm'), compact('purchasePlanning'))->withStatus('Purchase Request was attached to the Purchase Planning!');
+    }
+
+    public function detachPurchaseRequest(PurchasePlanning $purchasePlanning, PurchaseRequest $purchaseRequest)
+    {
+        $purchasePlanning->purchaseRequests()->detach($purchaseRequest->id);
+
+        return redirect()->route('purchasePlannings.show', compact('purchasePlanning'))
+            ->withStatus('Purchase Request was detached to the Purchase Planning!');
     }
 }

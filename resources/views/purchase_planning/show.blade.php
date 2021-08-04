@@ -54,7 +54,7 @@
                             </tr>
                             <tr>
                                 <td style="width: 25%;">
-                                    <span class="text-muted">To at:</span>
+                                    <span class="text-muted">To Date:</span>
                                 </td>
                                 <td>
                                     {{ Carbon\Carbon::parse($purchasePlanning->to_at)->format('F j, Y') }}
@@ -68,6 +68,14 @@
                                     {{ $purchasePlanning->description }}
                                 </td>
                             </tr>
+                            <tr>
+                                <td style="width: 25%;">
+                                    <span class="text-muted">Total Amount:</span>
+                                </td>
+                                <td>
+                                    @money($purchasePlanning->purchaseRequests->sum('total_amount') ?? 0, 'PHP')
+                                </td>
+                            </tr>
                         </tbody>
                     </table>
                     <!--end: Datatable-->
@@ -77,5 +85,7 @@
     </div>
 </div>
 <!--end::Customer Category-->
-
+<div class="col-lg-12">
+    @include('purchase_planning.purchase_request')
+</div>
 @endsection
