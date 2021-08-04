@@ -49,7 +49,7 @@
                                     <span class="text-muted">From Date:</span>
                                 </td>
                                 <td>
-                                    {{ $purchasePlanning->from_at }}
+                                    {{ Carbon\Carbon::parse($purchasePlanning->from_at)->format('F j, Y') }}
                                 </td>
                             </tr>
                             <tr>
@@ -57,7 +57,7 @@
                                     <span class="text-muted">To at:</span>
                                 </td>
                                 <td>
-                                    {{ $purchasePlanning->to_at }}
+                                    {{ Carbon\Carbon::parse($purchasePlanning->to_at)->format('F j, Y') }}
                                 </td>
                             </tr>
                             <tr>
