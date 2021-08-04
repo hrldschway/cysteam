@@ -149,6 +149,7 @@ class TruckingController extends Controller
     {
         $employee = Employee::find($request->employee_id);
 
+        // Todo: check if you can attach once 
         $trucking->employees()->attach($employee, ['job_description' => $request->job_description]);
 
         return redirect()->route('truckings.show', $trucking->id)->withStatus('Agent was added!');
