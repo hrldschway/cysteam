@@ -5,10 +5,13 @@ namespace App\Http\Controllers;
 use App\Http\Requests\InventoryWithdrawalRequest;
 use App\Models\Employee;
 use App\Models\InventoryWithdrawal;
+use App\Traits\InventoryWithdrawalItemTrait;
 use Illuminate\Http\Request;
 
 class InventoryWithdrawalController extends Controller
 {
+    use InventoryWithdrawalItemTrait;
+
     /**
      * Display a listing of the resource.
      *
@@ -94,5 +97,26 @@ class InventoryWithdrawalController extends Controller
         $inventoryWithdrawal->delete();
 
         return redirect()->route('inventoryWithdrawals.index')->withStatus('Inventory withdrawal was deleted!');
+    }
+
+    public function submit(InventoryWithdrawal $inventoryWithdrawal)
+    {
+        if ($inventoryWithdrawal->is_submitted) {
+            return redirect()->route('inventoryWithdrawals.show', $inventoryWithdrawal->id)->withStatus('This was already submitted.');
+        }
+
+        // $this->createPayableTransaction($expense, $expense->supplier->payable->id, $expense->amount, 'add');
+
+        // $this->withdrawItem($inventoryWithdrawal);
+
+        
+        $response = json_decode($this->withdrawItem($inventoryWithdrawal)->content(), true);
+        
+        return redirect()->route('inventoryWithdrawals.show', $inventoryWithdrawal->id)->with($response['type'], $response['message']);
+
+        // $inventoryWithdrawal->is_submitted = 1;
+        // $inventoryWithdrawal->save();
+
+        // return redirect()->route('expenses.show', $expense->id)->withStatus('Success!');
     }
 }
