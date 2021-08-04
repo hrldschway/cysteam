@@ -12,75 +12,76 @@
 @endsection
 
 @section('content')
-
-<div class="row">
-    <div class="col-12 d-flex flex-row-reverse">
-        @if (!$inventoryWithdrawal->is_submitted && $inventoryWithdrawal->inventoryWithdrawalItems->isNotEmpty())
-            <a href="{{ route('inventoryWithdrawals.submit', $inventoryWithdrawal->id) }}" class="btn btn-primary btn-submit-expense">
-                <i class="icon-xl la la-send" text-success mr-5></i> Submit
-            </a>
-        @elseif ($inventoryWithdrawal->is_submitted && $inventoryWithdrawal->inventoryWithdrawalItems->isNotEmpty())
-            <button class="btn btn-light" disabled>Submitted</button>
-        @endif
-    </div>
-</div>
-
-<div class="card card-custom mb-10 mt-5 row">
-    <div class="card-header flex-wrap">
-        <div class="card-title">
-            <h3 class="card-label">
-                Inventory Withdrawal Details
-            </h3>
-        </div>
-        
-        <div class="card-toolbar">
-            <a href="{{ route('inventoryWithdrawals.edit', $inventoryWithdrawal->id) }}" class="btn btn-primary font-weight-bolder btn-sm">
-                <i class="icon-xl la la-pencil" text-success mr-5></i>
-            </a>
-
-            @if (!$inventoryWithdrawal->inventoryWithdrawalItems->count())
-                <form class="d-inline" action="{{ route('inventoryWithdrawals.destroy', $inventoryWithdrawal->id)}}" method="post">
-                    @csrf
-                    @method('DELETE')
-                    <button class="btn btn-danger font-weight-bolder m-2"
-                        type="submit">
-                        <i class="icon-xl la la-trash"></i>
-                    </button>
-                </form>
+    <div class="row">
+        <div class="col-12 d-flex flex-row-reverse">
+            @if (!$inventoryWithdrawal->is_submitted && $inventoryWithdrawal->inventoryWithdrawalItems->isNotEmpty())
+                <a href="{{ route('inventoryWithdrawals.submit', $inventoryWithdrawal->id) }}" class="btn btn-primary btn-submit-expense">
+                    <i class="icon-xl la la-send" text-success mr-5></i> Submit
+                </a>
+            @elseif ($inventoryWithdrawal->is_submitted && $inventoryWithdrawal->inventoryWithdrawalItems->isNotEmpty())
+                <button class="btn btn-light" disabled>Submitted</button>
             @endif
         </div>
     </div>
-    <div class="card-body">
-        <div class="dataTables_wrapper dt-bootstrap4 no-footer">
-            <div class="row">
-                <div class="col-sm-12">
-                    <table class="table table-separate table-head-custom table-checkable dataTable no-footer dtr-inline text-left border-bottom">
-                        <tbody>
-                            <tr>
-                                <td style="width: 25%;">
-                                    <span class="text-muted">Employee</span>
-                                </td>
-                                <td>
-                                    <a href="{{ route('employees.show', $inventoryWithdrawal->employee->id) }}">{{ $inventoryWithdrawal->employee->first_name . ' ' . $inventoryWithdrawal->employee->last_name }}</a> 
-                                </td>
-                            </tr>
 
-                            <tr>
-                                <td style="width: 25%;">
-                                    <span class="text-muted">Description</span>
-                                </td>
-                                <td>
-                                    {{ $inventoryWithdrawal->description }}
-                                </td>
-                            </tr>
-                        </tbody>
-                    </table>
+    <div class="card card-custom mb-10 mt-5 row">
+        <div class="card-header flex-wrap">
+            <div class="card-title">
+                <h3 class="card-label">
+                    Inventory Withdrawal Details
+                </h3>
+            </div>
+            
+            <div class="card-toolbar">
+                @if (!$inventoryWithdrawal->is_submitted)
+                    <a href="{{ route('inventoryWithdrawals.edit', $inventoryWithdrawal->id) }}" class="btn btn-primary font-weight-bolder btn-sm">
+                        <i class="icon-xl la la-pencil" text-success mr-5></i>
+                    </a>
+                @endif
+
+                @if (!$inventoryWithdrawal->inventoryWithdrawalItems->count())
+                    <form class="d-inline" action="{{ route('inventoryWithdrawals.destroy', $inventoryWithdrawal->id)}}" method="post">
+                        @csrf
+                        @method('DELETE')
+                        <button class="btn btn-danger font-weight-bolder m-2"
+                            type="submit">
+                            <i class="icon-xl la la-trash"></i>
+                        </button>
+                    </form>
+                @endif
+            </div>
+        </div>
+        <div class="card-body">
+            <div class="dataTables_wrapper dt-bootstrap4 no-footer">
+                <div class="row">
+                    <div class="col-sm-12">
+                        <table class="table table-separate table-head-custom table-checkable dataTable no-footer dtr-inline text-left border-bottom">
+                            <tbody>
+                                <tr>
+                                    <td style="width: 25%;">
+                                        <span class="text-muted">Employee</span>
+                                    </td>
+                                    <td>
+                                        <a href="{{ route('employees.show', $inventoryWithdrawal->employee->id) }}">{{ $inventoryWithdrawal->employee->first_name . ' ' . $inventoryWithdrawal->employee->last_name }}</a> 
+                                    </td>
+                                </tr>
+
+                                <tr>
+                                    <td style="width: 25%;">
+                                        <span class="text-muted">Description</span>
+                                    </td>
+                                    <td>
+                                        {{ $inventoryWithdrawal->description }}
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
                 </div>
             </div>
         </div>
     </div>
-</div>
 
-@livewire('inventory-withdrawals.inventory-withdrawal-item', ['inventoryWithdrawalId' => $inventoryWithdrawal->id])
+    @livewire('inventory-withdrawals.inventory-withdrawal-item', ['inventoryWithdrawalId' => $inventoryWithdrawal->id])
 
 @endsection
