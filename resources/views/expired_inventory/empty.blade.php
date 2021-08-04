@@ -25,7 +25,7 @@
             <div class="">
                 <div class="text-justify">
                     <span class="text-xl">                
-                        You will see the list of expired inventory here. You will monitor your expired inventory by putting an expiration date. 
+                        You will see the list of expired inventories here. You will monitor your expired inventory by putting an expiration date. 
                     </span>
                 </div>
             </div>
