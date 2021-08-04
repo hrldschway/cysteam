@@ -201,7 +201,7 @@ trait ItemAdjustmentTrait
         }
 
         $cartItemGrossAmount = $cartItem->price_with_tax * $cartItem->quantity;
-        $cartItemDiscount = $this->getCartItemUnitDiscount($cartItem) * $cartItem->quantity;;
+        $cartItemDiscount = $this->getCartItemUnitDiscount($cartItem) * $cartItem->quantity;
         $cartItemSales = $cartItemGrossAmount - $cartItemDiscount;
 
         $itemCostDetails = $this->getCartItemCostDetails($cartItem);
