@@ -23,4 +23,9 @@ class PurchasePlanning extends Model
                     ->orWhere('description', 'LIKE', '%' . $search . '%');
         });
     }
+
+    public function purchaseRequests()
+    {
+        return $this->belongsToMany(PurchaseRequest::class)->withTimestamps();
+    }
 }
