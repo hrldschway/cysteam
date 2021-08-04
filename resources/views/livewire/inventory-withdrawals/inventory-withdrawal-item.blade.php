@@ -35,42 +35,61 @@
                                 <tr>
                                     <th width="40%">Item</th>
                                     <th>Quantity</th>
+                                    <th></th>
                                 </tr>
                             </thead>
                             <tbody>
                                 @foreach ($inventoryWithdrawalItems as $inventoryWithdrawalItem)
-                                <tr>
-                                    <td>
-                                        <div class="d-flex align-items-center">                                                
-                                            @if((method_exists($inventoryWithdrawalItem->item, 'thumbnails') && $inventoryWithdrawalItem->item->thumbnails()->isNotEmpty()))
-                                            <img src="{{ $inventoryWithdrawalItem->item->thumbnails()->first()->thumbnail_url }}" class="img-thumbnail text-center" style="height: 50px">
-                                            @else
-                                                <div class="symbol symbol-50 symbol-light-success">
-                                                    <div class="symbol-label font-size-h5">
-                                                        @if($inventoryWithdrawalItem->item)
-                                                            {{ strToUpper(substr($inventoryWithdrawalItem->item->name, 0, 3)) }}
-                                                        @endif
+                                    <tr>
+                                        <td>
+                                            <div class="d-flex align-items-center">                                                
+                                                @if((method_exists($inventoryWithdrawalItem->item, 'thumbnails') && $inventoryWithdrawalItem->item->thumbnails()->isNotEmpty()))
+                                                <img src="{{ $inventoryWithdrawalItem->item->thumbnails()->first()->thumbnail_url }}" class="img-thumbnail text-center" style="height: 50px">
+                                                @else
+                                                    <div class="symbol symbol-50 symbol-light-success">
+                                                        <div class="symbol-label font-size-h5">
+                                                            @if($inventoryWithdrawalItem->item)
+                                                                {{ strToUpper(substr($inventoryWithdrawalItem->item->name, 0, 3)) }}
+                                                            @endif
+                                                        </div>
                                                     </div>
+                                                @endif
+                                                <div class="ml-3">
+                                                    <span class="text-dark-75 line-height-sm d-block pb-2">
+                                                        @if($inventoryWithdrawalItem->item)
+                                                            <a href="{{ route('items.show', $inventoryWithdrawalItem->item->id) }}">
+                                                                {{ $inventoryWithdrawalItem->item->name }}
+                                                            </a>
+                                                        @endif
+                                                    </span>
                                                 </div>
-                                            @endif
-                                            <div class="ml-3">
-                                                <span class="text-dark-75 line-height-sm d-block pb-2">
-                                                    @if($inventoryWithdrawalItem->item)
-                                                        <a href="{{ route('items.show', $inventoryWithdrawalItem->item->id) }}">
-                                                            {{ $inventoryWithdrawalItem->item->name }}
-                                                        </a>
-                                                    @endif
-                                                </span>
                                             </div>
-                                        </div>
-                                    </td>
+                                        </td>
 
-                                    <td>
-                                        <div class="d-flex align-items-center">                                                
-                                            {{ $inventoryWithdrawalItem->quantity }}
-                                        </div>
-                                    </td>
-                                </tr>
+                                        <td>
+                                            <div class="d-flex align-items-center">                                                
+                                                {{ $inventoryWithdrawalItem->quantity }}
+                                            </div>
+                                        </td>
+
+                                        <td class="text-right">
+                                            <div class="d-inline-flex">
+                                                <a href="{{ route('inventoryWithdrawalItems.edit', [$inventoryWithdrawal->id, $inventoryWithdrawalItem->id]) }}"
+                                                    class="btn btn-sm btn-clean btn-icon" data-toggle="tooltip" title="Edit Inventory Withdrawal Item">
+                                                    <i class="la la-edit"></i>
+                                                </a>
+
+                                                <form class="d-inline" action="{{ route('inventoryWithdrawalItems.destroy', [$inventoryWithdrawal->id, $inventoryWithdrawalItem->id])}}"
+                                                    method="post">
+                                                    @csrf
+                                                    @method('DELETE')
+                                                    <button class="btn btn-sm btn-clean btn-icon" type="submit" data-toggle="tooltip" title='Delete Inventory Withdrawal Item'>
+                                                        <i class="la la-trash"></i>
+                                                    </button>
+                                                </form>
+                                            </div>
+                                        </td>
+                                    </tr>
                                 @endforeach
                             </tbody>
                         </table>
