@@ -78,10 +78,13 @@
                                                     class="btn btn-sm btn-clean btn-icon" data-toggle="tooltip" title='Inventory Withdrawal Details'>
                                                     <i class="la la-eye"></i>
                                                 </a>
-                                                <a href="{{ route('inventoryWithdrawals.edit', $inventoryWithdrawal->id) }}"
-                                                    class="btn btn-sm btn-clean btn-icon" data-toggle="tooltip" title="Edit Inventory Withdrawal">
-                                                    <i class="la la-edit"></i>
-                                                </a>
+
+                                                @if (!$inventoryWithdrawal->is_submitted)
+                                                    <a href="{{ route('inventoryWithdrawals.edit', $inventoryWithdrawal->id) }}"
+                                                        class="btn btn-sm btn-clean btn-icon" data-toggle="tooltip" title="Edit Inventory Withdrawal">
+                                                        <i class="la la-edit"></i>
+                                                    </a>
+                                                @endif
     
                                                 @if (!$inventoryWithdrawal->inventoryWithdrawalItems->count())
                                                     <form class="d-inline" action="{{ route('inventoryWithdrawals.destroy', $inventoryWithdrawal->id)}}"
