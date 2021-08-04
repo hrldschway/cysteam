@@ -16,7 +16,7 @@
             <option value=""></option>
             @foreach($items as $item)
                 <option value="{{ $item->id }}" 
-                    @if((isset($inventoryWithdrawalItem->item) && $inventoryWithdrawalItem->item->id == $item->id) 
+                    @if((isset($inventoryWithdrawalItem->item) && $inventoryWithdrawalItem->item_id == $item->id) 
                         || (request()->itemId && request()->itemId == $item->id))
                         selected="selected" 
                     @endif>
