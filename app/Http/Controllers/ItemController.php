@@ -442,4 +442,12 @@ class ItemController extends Controller
         session()->flash('status', 'The promo item was ' . ($attachedPromoItem ? 'updated' : 'attached') . '.');
         return redirect()->route('items.show', $item->id);
     }
+
+    public function detachPromoItem(Item $item, Item $promoItem)
+    {
+        $item->promoItems()->detach($promoItem->id);
+
+        return redirect()->route('items.show', $item->id)
+            ->withStatus('The promo item was detached.');
+    }
 }
