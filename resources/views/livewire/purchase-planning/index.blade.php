@@ -37,6 +37,7 @@
                                     <th>From Date</th>
                                     <th>To Date</th>
                                     <th>Description</th>
+																		<th>Amount</th>
                                     <th ></th>
                                 </tr>
                             </thead>
@@ -73,6 +74,17 @@
                                                 </div>
                                             </div>
                                         </td>
+
+																				<td>
+																					<div class="d-flex align-items-center">
+																							<div class="ml-3">
+																									<span class="text-dark-75 line-height-sm d-block pb-2">
+																										@money($purchasePlanning->purchaseRequests->sum('total_amount') ?? 0, 'PHP')
+																									</span>
+																							</div>
+																					</div>
+																			</td>
+
                                         <td class="text-right">
                                             <div class="d-inline-flex">
                                                 <a href="{{ route('purchasePlannings.show', $purchasePlanning->id) }}"
