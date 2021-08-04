@@ -22,7 +22,7 @@ class EmployeeController extends Controller
 
         $employees->appends(['search' => $request->get('search')]);
 
-        return view('employee.index', compact('employees'));
+        return $employees->isEmpty() ? view('employee.empty') : view('employee.index', compact('employees')); 
     }
 
     /**

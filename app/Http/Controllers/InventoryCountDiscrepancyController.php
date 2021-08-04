@@ -16,7 +16,9 @@ class InventoryCountDiscrepancyController extends Controller
 
     public function index()
     {
-        return view('inventory_count_discrepancy.index');
+        $inventoryCountDiscrepancies = InventoryCountDiscrepancy::all();
+
+        return $inventoryCountDiscrepancies->isEmpty() ? view('inventory_count_discrepancy.empty') : view('inventory_count_discrepancy.index');
     }
 
     public function create()

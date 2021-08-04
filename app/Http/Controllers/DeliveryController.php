@@ -21,7 +21,9 @@ class DeliveryController extends Controller
 
         $totalOverdueDelivery = Delivery::where('delivered_at', '<', Carbon::today())->where('is_delivered', 0)->count();
 
-        return view('delivery.index', compact('totalDeliveredDelivery', 'totalPendingDelivery', 'totalOverdueDelivery'));
+        $deliveries = Delivery::all();
+
+        return $deliveries->isEmpty() ? view('delivery.empty') : view('delivery.index', compact('totalDeliveredDelivery', 'totalPendingDelivery', 'totalOverdueDelivery')); 
     }
 
     public function create()

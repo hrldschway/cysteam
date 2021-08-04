@@ -42,9 +42,4 @@ class BadOrder extends Model
                 break;
         }
     }
-
-    public function creditMemo()
-    {
-        return $this->morphOne(CreditMemo::class, 'source');
-    }
 }

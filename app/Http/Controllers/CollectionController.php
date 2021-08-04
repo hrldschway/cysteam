@@ -16,7 +16,9 @@ class CollectionController extends Controller
 
         $totalReceivables = Collection::sum('balance');
 
-        return view('collection.index', compact('totalCustomers', 'totalReceivables'));
+        $collections = Collection::all();
+
+        return $collections->isEmpty() ? view('collection.empty') : view('collection.index', compact('totalCustomers', 'totalReceivables'));
     }
 
     public function transactions(Customer $customer, Request $request)

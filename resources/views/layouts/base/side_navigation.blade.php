@@ -50,7 +50,7 @@
                 {{-- Bookings --}}
 
                 {{-- Inventory --}}
-                <li class="menu-item menu-item-submenu @route(['inventories.*', 'expiredInventories.*', 'agents.*', 'truckingItems.*', 'inventoryAdjustments.*', 'generalInventories.*', 'endingInventories.*',  'inventoryCountDiscrepancies.*']) menu-item-active menu-item-open @endroute"
+                <li class="menu-item menu-item-submenu @route(['inventories.*', 'expiredInventories.*', 'truckingItems.*', 'inventoryAdjustments.*', 'generalInventories.*', 'endingInventories.*',  'inventoryCountDiscrepancies.*']) menu-item-active menu-item-open @endroute"
                     aria-haspopup="true" data-menu-toggle="hover">
                     <a href="javascript:;" class="menu-link menu-toggle">
                         <span class="menu-text">Inventory</span>
@@ -178,23 +178,23 @@
                                 <span class="menu-text">Sizes</span>
                             </a>
                         {{-- Sizes --}}
-                         {{-- Pricings --}}
-                         <li class="menu-item menu-item-submenu @route('pricings.*') menu-item-active @endroute"
-                             aria-haspopup="true" data-menu-toggle="hover">
+                        {{-- Pricings --}}
+                        <li class="menu-item menu-item-submenu @route('pricings.*') menu-item-active @endroute"
+                                aria-haspopup="true" data-menu-toggle="hover">
                             <a href="{{ route('pricings.index') }}" class="menu-link menu-toggle">
                                 <i class="menu-bullet menu-bullet-line">
                                     <span></span>
                                 </i>
-                             <span class="menu-text">Pricing</span>
+                                <span class="menu-text">Pricing</span>
                             </a>
                         </li>
-                     {{-- Pricings --}}
+                        {{-- Pricings --}}
                         </ul>
                     </div>
                 </li>
                 {{-- Items --}}
                 {{-- Purchases --}}
-                <li class="menu-item menu-item-submenu @route(['purchaseRequests.*', 'purchaseOrders.*', 'purchaseRequestItems.*', 'purchaseOrderItems.*', 'receiptEntries.*', 'expenses.*', 'expenseDistributions.*']) menu-item-active menu-item-open @endroute"
+                <li class="menu-item menu-item-submenu @route(['purchaseRequests.*', 'purchaseOrders.*', 'purchaseRequestItems.*', 'purchaseOrderItems.*', 'receiptEntries.*', 'purchasePlannings.*', 'expenses.*', 'expenseDistributions.*']) menu-item-active menu-item-open @endroute"
                     aria-haspopup="true" data-menu-toggle="hover">
                     <a href="javascript:;" class="menu-link menu-toggle">
                         <span class="menu-text">Purchases</span>
@@ -211,6 +211,16 @@
                                         <span></span>
                                     </i>
                                     <span class="menu-text">Purchase Order</span>
+                                </a>
+                            </li>
+
+                            <li class="menu-item menu-item-submenu @route(['purchaseRequests.*', 'purchaseRequestItems.*', 'purchaseOrders.*', 'purchaseOrderItems.*']) menu-item-active @endroute"
+                                aria-haspopup="true" data-menu-toggle="hover">
+                                <a href="{{ route('purchasePlannings.index') }}" class="menu-link menu-toggle">
+                                    <i class="menu-bullet menu-bullet-line">
+                                        <span></span>
+                                    </i>
+                                    <span class="menu-text">Purchase Planning</span>
                                 </a>
                             </li>
 
@@ -559,7 +569,7 @@
 
                 {{-- Trucking --}}
                 @if(env("TRUCKING"))
-                    <li class="menu-item menu-item-submenu @route(['truckings.*', 'agents.*', 'truckingItems.*']) menu-item-active @endroute"
+                    <li class="menu-item menu-item-submenu @route(['truckings.*', 'truckingItems.*']) menu-item-active @endroute"
                         aria-haspopup="true" data-menu-toggle="hover">
                         <a href="{{ route('truckings.index') }}" class="menu-link menu-toggle">
                             <span class="menu-text">Trucking</span>

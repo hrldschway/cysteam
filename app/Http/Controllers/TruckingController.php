@@ -29,7 +29,8 @@ class TruckingController extends Controller
 
         $truckings->appends(['searchTrucking' => $request->get('searchTrucking')]);
 
-        return view('trucking.index', compact('truckings'));
+        return $truckings->isEmpty() ? view('trucking.empty') : view('trucking.index', compact('truckings')); 
+        // return view('trucking.index', compact('truckings'));
     }
 
     public function create(Request $request)
@@ -148,6 +149,7 @@ class TruckingController extends Controller
     {
         $employee = Employee::find($request->employee_id);
 
+        // Todo: check if you can attach once 
         $trucking->employees()->attach($employee, ['job_description' => $request->job_description]);
 
         return redirect()->route('truckings.show', $trucking->id)->withStatus('Agent was added!');

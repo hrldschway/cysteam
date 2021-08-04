@@ -1,16 +1,13 @@
 @extends('layouts.admin')
 
-@section('title', 'Attach Agent')
+@section('title', 'Create Purchase Planning')
 
 @section('breadcrumb-items')
     <li class="breadcrumb-item">
-        <a href="{{ route('truckings.index') }}" class="text-primary">Truckings</a>
+        <a href="{{ route('purchasePlannings.index') }}" class="text-primary">Purchase Planning</a>
     </li>
     <li class="breadcrumb-item">
-        <a href="{{ route('truckings.show', $trucking->id) }}" class="text-primary">Trucking Details</a>
-    </li>
-    <li class="breadcrumb-item">
-        <a class="text-muted">Attach Agent</a>
+        <a class="text-muted">Create Purchase Planning</a>
     </li>
 @endsection
 
@@ -19,22 +16,21 @@
     <div class="col-md-8">
         <div class="card">
             <div class="card-header">
-                <h3>Attach Agent</h3>
+                <h3>Create Purchase Planning</h3>
             </div>
 
             <div class="card-body">
-                <form method="POST" action="{{ route('agents.store', $trucking->id) }}">
+                <form method="POST" action="{{ route('purchasePlannings.store') }}">
                     @csrf
-                    @include('agent._form')
+                    @include('purchase_planning._form')
 
                     <div class="form-group row mb-0">
                         <div class="col-md-6 offset-md-4 d-flex justify-content-end">
                             <button type="submit" class="btn btn-primary">
-                                Add
+                                Create
                             </button>
                         </div>
                     </div>
-
                 </form>
             </div>
         </div>
