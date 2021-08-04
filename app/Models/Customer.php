@@ -312,11 +312,6 @@ class Customer extends Model
         return $this->belongsTo(Pricing::class);
     }
 
-    public function creditMemos()
-    {
-        return $this->hasMany(CreditMemo::class);
-    }
-
     public function adjustment()
     {
         return $this->morphOne(Adjustment::class, 'partner');
