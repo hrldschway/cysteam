@@ -23,7 +23,9 @@ class ExpenseController extends Controller
      */
     public function index()
     {
-        return view('expense.index');
+        $expenses = Expense::all();
+
+        return $expenses->isEmpty() ? view('expense.empty') : view('expense.index'); 
     }
 
     /**

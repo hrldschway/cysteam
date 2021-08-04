@@ -82,6 +82,8 @@ use App\Http\Controllers\ReceiptController;
 use App\Http\Controllers\ExpenseDistributionController;
 use App\Http\Controllers\EmployeeController;
 use App\Http\Controllers\ItemIngredientController;
+use App\Http\Controllers\PayableTransactionController;
+use App\Http\Controllers\PurchasePlanningController;
 use App\Models\BatchDelivery;
 use App\Models\Booking;
 use App\Models\ChartOfAccount;
@@ -1136,6 +1138,23 @@ Route::group(['middleware' => ['auth']], function () {
         Route::put('items/{item}/ingredients/{itemIngredient}', [ItemIngredientController::class, 'update'])->name('update');
         
         Route::delete('items/{item}/ingredients/{itemIngredient}', [ItemIngredientController::class, 'destroy'])->name('destroy');
+    });
+
+    /**
+     * Routes for purchas planning
+     *
+     * @return route
+     */
+    Route::name('purchasePlannings.')->group(function () {
+        Route::get('purchasePlannings', [PurchasePlanningController::class, 'index'])->name('index');
+        Route::get('purchasePlannings/create', [PurchasePlanningController::class, 'create'])->name('create');
+        Route::get('purchasePlannings/edit/{purchasePlanning}', [PurchasePlanningController::class, 'edit'])->name('edit');
+        Route::get('purchasePlannings/{purchasePlanning}', [PurchasePlanningController::class, 'show'])->name('show');
+
+        Route::post('purchasePlannings', [PurchasePlanningController::class, 'store'])->name('store');
+        Route::put('purchasePlannings/{purchasePlanning}', [PurchasePlanningController::class, 'update'])->name('update');
+
+        Route::delete('purchasePlannings/{purchasePlanning}', [PurchasePlanningController::class, 'destroy'])->name('destroy');
     });
 
     /**

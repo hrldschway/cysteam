@@ -21,7 +21,7 @@ class ExpiredInventoryController extends Controller
 
         $expiredInventories->appends(['searchExpiredInventory' => $request->get('searchExpiredInventory'), 'sort' => $sort]);
 
-        return view('expired_inventory.index', compact('expiredInventories'));
+        return $expiredInventories->isEmpty() ? view('expired_inventory.empty') : view('expired_inventory.index', compact('expiredInventories'));
     }
 
     public function item(Request $request, Item $item)

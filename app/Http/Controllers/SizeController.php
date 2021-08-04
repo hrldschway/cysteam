@@ -15,7 +15,9 @@ class SizeController extends Controller
 
     public function index()
     {
-        return view('size.index');
+        $sizes = Size::all();
+
+        return $sizes->isEmpty() ? view('size.empty') : view('size.index');
     }
 
     public function create()

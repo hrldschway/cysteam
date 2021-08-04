@@ -19,7 +19,7 @@ class BrandController extends Controller
 
         $brands->appends(['searchBrand' => $request->get('searchBrand')]);
 
-        return view('brand.index', compact('brands'));
+        return $brands->isEmpty() ? view('brand.empty') : view('brand.index', compact('brands')); 
     }
 
     /**
