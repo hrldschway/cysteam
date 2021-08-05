@@ -11,21 +11,26 @@ class Index extends Component
     use WithPagination;
 
     protected $paginationTheme = 'bootstrap';
+    
+    public $search;
+
+    public function updatingSearch()
+    {
+        $this->resetPage();
+    }
 
     public function render()
     {
-        // $itemIngredients = ItemIngredient::join('items', 'items.id', '=', 'item_ingredients.item_id')
-        //                         ->select('item_id', 'items.name')
-        //                         ->where(function ($query) {
-        //                             $query->where('items.name', 'LIKE', '%' . $this->search . '%');
-        //                         })
-        //                         ->groupBy('item_id', 'items.name')
-        //                         ->orderBy('items.name')->paginate();
-     
-        $floatingInventories = FloatingInventory::paginate();
-        
-        dd($floatingInventories);
+        $floatingInventories = FloatingInventory::when($this->search, function ($query) {
+                                    $query->whereHas('cart', function ($query) {
+                                        $query->where('reference_number', 'LIKE', '%' . $this->search . '%');
+                                    })->orWhereHas('cartItem', function ($query) {
+                                        $query->whereHas('item', function ($query) {
+                                            $query->where('name', 'LIKE', '%' . $this->search . '%');
+                                        });
+                                    });
+                                })->orderByDesc('created_at')->paginate();
 
-        return view('livewire.floating-inventories.index');
+        return view('livewire.floating-inventories.index', compact('floatingInventories'));
     }
 }
