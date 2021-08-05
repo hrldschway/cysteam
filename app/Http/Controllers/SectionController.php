@@ -92,7 +92,7 @@ class SectionController extends Controller
     {
         $section->fill($request->validated())->save();
 
-        return redirect()->route('section.show', compact('section'))->withStatus('Section was updated!');
+        return redirect()->route('sections.show', compact('section'))->withStatus('Section was updated!');
     }
 
     /**
