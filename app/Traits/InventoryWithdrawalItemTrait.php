@@ -77,7 +77,7 @@ trait InventoryWithdrawalItemTrait
     
                 return response()->json([
                     'type' => 'error',
-                    'message' => 'Failed to submit inventory withdrawal. Please check if the quantity the items are sufficient.'
+                    'message' => 'Failed to submit inventory withdrawal. Please check if the quantity of the items are sufficient.'
                 ]);
     
                 throw $th;
