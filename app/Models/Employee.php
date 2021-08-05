@@ -42,4 +42,9 @@ class Employee extends Model
     {
         return $this->belongsToMany(Trucking::class)->withPivot('job_description')->withTimestamps();
     }
+
+    public function inventoryWithdrawals()
+    {
+        return $this->hasMany(InventoryWithdrawal::class);
+    }
 }

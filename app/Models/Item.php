@@ -512,6 +512,11 @@ class Item extends Model
         return $this->hasMany(ReceiptItem::class);
     }
 
+    public function inventoryWithdrawalItems()
+    {
+        return $this->hasMany(InventoryWithdrawalItem::class);
+    }
+    
     public function itemIngredients()
     {
         return $this->hasMany(ItemIngredient::class, 'item_id');
