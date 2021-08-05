@@ -18,16 +18,17 @@ trait CheckoutTrait
         if ($cartItem->item->item_type == ItemType::GOODS) {
             DB::transaction(function () use ($cart, $cartItem, $quantity) {
                 $inventoryCount = $cartItem->item->inventories->count();
+                
+                $itemQuantity = $quantity;
 
                 if ($inventoryCount) {
                     $inventoryQuantity = $cartItem->item->inventories->sum('quantity');
-                    if ($quantity > $inventoryQuantity) {
-                        $itemQuantity = $quantity - $inventoryQuantity;
-                    } else {
+
+                    if ($quantity <= $inventoryQuantity) {
                         return;
                     }
-                } else {
-                    $itemQuantity = $quantity;
+
+                    $itemQuantity = $quantity - $inventoryQuantity;
                 }
 
                 $floatingInventory = new FloatingInventory();
