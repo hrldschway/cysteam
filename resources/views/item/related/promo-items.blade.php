@@ -77,15 +77,24 @@
 
                                         <td>
                                             <div class="d-inline-flex">
-                                                <a href="{{ route('items.attachPromoItemForm', [$item, $promoItem->id]) }}"
-                                                    class="btn btn-sm btn-clean btn-icon">
-                                                    <i class="la la-pencil"></i>
-                                                </a>
-
                                                 <a href="{{ route('items.show', $promoItem->id) }}"
                                                     class="btn btn-sm btn-clean btn-icon">
                                                     <i class="la la-eye"></i>
                                                 </a>
+
+                                                <a href="{{ route('items.attachPromoItemForm', [$item, $promoItem->id]) }}"
+                                                    class="btn btn-sm btn-clean btn-icon">
+                                                    <i class="la la-pencil"></i>
+                                                </a>
+                                                
+                                                <form class="d-inline" action="{{ route('items.detachPromoItem', 
+                                                    [$item->id, $promoItem->id]) }}" method="post">
+                                                    @csrf
+                                                    @method('DELETE')
+                                                    <button class="btn btn-sm btn-clean btn-icon" type="submit" data-toggle="tooltip" title='Detach Promo Item'>
+                                                        <i class="la la-trash"></i>
+                                                    </button>
+                                                </form>
                                             </div>
                                         </td>
                                     </tr>
