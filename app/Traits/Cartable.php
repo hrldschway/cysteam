@@ -4,8 +4,6 @@ namespace App\Traits;
 
 use App\Enums\CartPaymentType;
 use App\Enums\CartState;
-use App\Enums\CostingMethod;
-use App\Enums\GeneralInventoryType;
 use App\Enums\WalletTransactionType;
 use App\Models\Booking;
 use App\Models\BookingItem;
@@ -18,7 +16,9 @@ use Illuminate\Support\Facades\DB;
 
 trait Cartable
 {
-    use GeneralInventorable, WalletTrait;
+    use CartItemInventorable;
+    use GeneralInventorable;
+    use WalletTrait;
     
     protected function generateReferenceNumber(Booking $booking)
     {
@@ -143,63 +143,20 @@ trait Cartable
         }
     }
 
-    public function assignCartItemInventories($cart)
+    public function assignCartItemsInventories($cart)
     {
         if(get_class($cart) === Cart::class) {
             DB::transaction(function () use ($cart) {
                 $totalCartGrossProfit = 0;
                 $totalCartCostOfSales = 0;
                 foreach ($cart->cartItems as $cartItem) {
-                    if ($cartItem->item->costing_method == CostingMethod::FIFO) {
-                        $inventories = $cartItem->item->inventories->sortBy('purchase_date');
-                    } else {
-                        $inventories = $cartItem->item->inventories->sortByDesc('purchase_date');
-                    }
-                    
-                    if ($cartItem->quantity <= 0) {
-                        return $cartItem->item->name . ' quantity is 0. Consider removing the item.';
-                    }
-    
-                    if ($inventories->sum('quantity') <= 0) {
-                        return $cartItem->item->name . ' is currently out of stock.';
-                    }
-    
-                    $quantity = $cartItem->quantity;
-                    $cartItem->inventories()->detach();
-                    foreach ($inventories as $inventory) {
-                        if ($inventory->quantity >= $quantity) {
-                            $pivotQty = $quantity;
-                            $removeQuantity = $inventory->quantity - $quantity;
-                            $quantity = 0;
-                        } else {
-                            $pivotQty = $inventory->quantity;
-                            $removeQuantity = 0;
-                            $quantity = $quantity - $inventory->quantity;
-                        }
+                    $cartItemCostDetails = $this->assignCartItemInventories($cartItem);
 
-                        $pivotQty > 0 && $cartItem->inventories()->attach($inventory, ["quantity" => $pivotQty]);
-                        $inventory->quantity = $removeQuantity;
-                        $inventory->save();
+                    $totalCartItemCostOfSales = $cartItemCostDetails['cartItemCostOfSales'];
+                    $totalCartItemGrossProfit = $cartItem->bookingItem->served_quantity_total_price 
+                        - $cartItemCostDetails['cartItemCostOfSales'];
+                    $totalCartItemCost = $cartItemCostDetails['cartItemCost'];
 
-                        if ($quantity === 0) {
-                            continue;
-                        }
-                    }
-                    
-                    $this->generateGeneralInventory($cartItem, GeneralInventoryType::getValue('CREDIT'));
-
-                    $totalCartItemGrossProfit = 0;
-                    $totalCartItemCostOfSales = 0;
-                    $totalCartItemCost = 0;
-                    $totalCartItemInventoryCount = 0;
-
-                    foreach($cartItem->inventories as $inventory) {
-                        $totalCartItemCostOfSales += $inventory->pivot->quantity * $inventory->purchase_price;
-                        $totalCartItemInventoryCount += $inventory->pivot->quantity;
-                    }
-
-                    $totalCartItemGrossProfit += $cartItem->bookingItem->served_quantity_total_price - $totalCartItemCostOfSales;
-                    $totalCartItemCost = $totalCartItemCostOfSales / $totalCartItemInventoryCount;
                     $cartItem->gross_profit = $totalCartItemGrossProfit;
                     $cartItem->cost_of_sales = $totalCartItemCostOfSales;
                     $cartItem->cost = $totalCartItemCost;

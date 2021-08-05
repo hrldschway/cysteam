@@ -67,7 +67,7 @@ class Form extends Component
     {
         $item = Item::where('id', $this->selectedItem)->first();
 
-        return $item->inventories->sum('quantity');
+        return object_get($item, 'total_inventory', 0);
     }
 
     protected function rules()

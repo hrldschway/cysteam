@@ -172,7 +172,7 @@
                                             @if($bookingItem->cartItem)
                                             {{ $bookingItem->cartItem->quantity }}
                                             @else
-                                            {{ $bookingItem->item->inventories->sum('quantity') }}
+                                            {{ $bookingItem->item->total_inventory }}
                                             @endif
                                         </span>
                                     </td>
