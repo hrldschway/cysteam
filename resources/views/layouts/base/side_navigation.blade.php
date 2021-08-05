@@ -1,10 +1,10 @@
 <!--begin::Aside-->
 <div class="aside aside-left  aside-fixed  d-flex flex-column flex-row-auto" id="kt_aside">
     <!--begin::Brand-->
-    <div class="brand flex-column-auto " id="kt_brand">
+    <div class="brand flex justify-content-start " id="kt_brand">
         <!--begin::Logo-->
         <a href="{{ route('dashboard') }}" class="brand-logo">
-            <img src="{{ asset('/images/logo/SD/business-system-logo.png') }}" class="w-172px h-45px">
+            <img src="{{ asset('/images/logo/SD/cysteam_left.png') }}" class="w-172px h-45px">
         </a>
         <!--end::Logo-->
     </div>
