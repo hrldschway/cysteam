@@ -17,6 +17,8 @@ use Illuminate\Support\Facades\DB;
 
 trait ItemAdjustmentTrait
 {
+    use CartItemInventorable;
+
     public function adjustCartItem(Request $request, CartItem $cartItem, Float $totalReturnItemQuantity = 0, Int $sizeId = null)
     {
         if ($totalReturnItemQuantity == 0) {
@@ -27,42 +29,9 @@ trait ItemAdjustmentTrait
             $this->updateSizeAndGetQuantity($sizeId, $totalReturnItemQuantity, $cartItem);
         }
 
-        $inventories = $cartItem->inventories;
-        $removeInCartItemQuantity = $totalReturnItemQuantity;
-        foreach ($inventories as $inventory) {
-            $inventoryQuantity = floatval($inventory->pivot->quantity);
-            if ($inventoryQuantity >= $totalReturnItemQuantity) {
-                $remainingQuantity = $inventoryQuantity - $totalReturnItemQuantity;
-
-                if ($remainingQuantity > 0) {
-                    $cartItem->inventories()->updateExistingPivot($inventory->id, ['quantity' => $remainingQuantity]);
-                } else {
-                    $cartItem->inventories()->detach($inventory->id);
-                }
-
-                $this->returnStocksToInventory($inventory, $totalReturnItemQuantity, $request->is_returned);
-
-                $totalReturnItemQuantity = 0;
-            }
-
-            if ($totalReturnItemQuantity > $inventoryQuantity) {
-                $totalReturnItemQuantity -= $inventoryQuantity;
-                $cartItem->inventories()->detach($inventory->id);
-
-                $this->returnStocksToInventory($inventory, $inventoryQuantity, $request->is_returned);
-            }
-            
-            if (!$totalReturnItemQuantity) {
-                $refundAmount = $this->getRefundAmount($cartItem, $removeInCartItemQuantity);
-                event(new ItemAdjustment($cartItem, $request->state, $removeInCartItemQuantity, $refundAmount, $request->notes, $request->is_returned));
-
-                $cartItem->quantity = $cartItem->quantity - $removeInCartItemQuantity;
-                $cartItem->save();
-
-                $cartItem->refresh();
-                break;
-            }
-        }
+        $this->adjustCartItemInventories($cartItem, $totalReturnItemQuantity, $request->is_returned);
+        $refundAmount = $this->getRefundAmount($cartItem, $totalReturnItemQuantity);
+        event(new ItemAdjustment($cartItem, $request->state, $totalReturnItemQuantity, $refundAmount, $request->notes, $request->is_returned));
     }
 
     private function updateSizeAndGetQuantity($sizeId, $quantity, $cartItem)
@@ -80,16 +49,6 @@ trait ItemAdjustmentTrait
         if ($remainingPivotTotal == 0) {
             $cartItem->sizes()->detach($size);
         }
-    }
-
-    private function returnStocksToInventory(Inventory $inventory, $returnQuantity, $isReturned = true)
-    {
-        if (!$isReturned) {
-            return;
-        }
-        
-        $inventory->quantity = $inventory->quantity + $returnQuantity;
-        $inventory->save();
     }
 
     private function getRefundAmount(CartItem $cartItem, $returnQuantity)
@@ -187,6 +146,7 @@ trait ItemAdjustmentTrait
             DB::commit();
         } catch (\Throwable $th) {
             DB::rollback();
+            throw $th;
         }
     }
 
@@ -290,7 +250,7 @@ trait ItemAdjustmentTrait
             'adjust_size_quantity' => convertNumberStringsToDecimal($request->adjust_size_quantity),
             'adjust_pcs_quantity' => getDecimalValue($request->adjust_pcs_quantity),
         ]);
-
+        
         if ($request->sizes) {
             foreach ($request->sizes as $i => $size) {
                 $quantity = $request->adjust_size_quantity[$i];
