@@ -152,4 +152,9 @@ class Inventory extends Model
     {
         return $this->hasOne(InventoryExpense::class);
     }
+
+    public function floatingInventory()
+    {
+        return $this->belongsTo(FloatingInventory::class);
+    }
 }
