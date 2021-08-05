@@ -525,4 +525,17 @@ class Item extends Model
             ->withPivot('quantity')
             ->withTimestamps();
     }
+
+    public function getTotalInventoryAttribute()
+    {
+        $totalInventory = $this->inventories()->sum('quantity');
+        if($this->is_promo) {
+            $promoItemQuantities = [];
+            foreach($this->promoItems as $promoItem) {
+                $promoItemQuantities[] = floor($promoItem->inventories()->sum('quantity') / $promoItem->pivot->quantity);
+            }
+            $totalInventory = min($promoItemQuantities);
+        }
+        return trimTrailingZeroes($totalInventory);
+    }
 }
