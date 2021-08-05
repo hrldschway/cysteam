@@ -86,6 +86,7 @@ use App\Http\Controllers\PayableTransactionController;
 use App\Http\Controllers\InventoryWithdrawalController;
 use App\Http\Controllers\InventoryWithdrawalItemController;
 use App\Http\Controllers\PurchasePlanningController;
+use App\Http\Controllers\FloatingInventoryController;
 use App\Models\BatchDelivery;
 use App\Models\Booking;
 use App\Models\ChartOfAccount;
@@ -1198,6 +1199,15 @@ Route::group(['middleware' => ['auth']], function () {
         Route::delete('purchasePlannings/{purchasePlanning}/purchase-request/{purchaseRequest}', [PurchasePlanningController::class, 'detachPurchaseRequest'])->name('detachPurchaseRequest');
 
         Route::delete('purchasePlannings/{purchasePlanning}', [PurchasePlanningController::class, 'destroy'])->name('destroy');
+    });
+
+    /**
+     * Routes for floating inventory
+     * 
+     * @return route
+     */
+    Route::name('floatingInventories.')->group(function () {
+        Route::get('floating-inventories', [FloatingInventoryController::class, 'index'])->name('index');
     });
 
     /**

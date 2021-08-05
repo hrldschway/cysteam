@@ -50,7 +50,7 @@
                 {{-- Bookings --}}
 
                 {{-- Inventory --}}
-                <li class="menu-item menu-item-submenu @route(['inventories.*', 'expiredInventories.*', 'truckingItems.*', 'inventoryAdjustments.*', 'generalInventories.*', 'endingInventories.*',  'inventoryCountDiscrepancies.*', 'inventoryWithdrawals.*']) menu-item-active menu-item-open @endroute"
+                <li class="menu-item menu-item-submenu @route(['inventories.*', 'expiredInventories.*', 'truckingItems.*', 'inventoryAdjustments.*', 'generalInventories.*', 'endingInventories.*',  'inventoryCountDiscrepancies.*', 'inventoryWithdrawals.*', 'floatingInventories.*']) menu-item-active menu-item-open @endroute"
                     aria-haspopup="true" data-menu-toggle="hover">
                     <a href="javascript:;" class="menu-link menu-toggle">
                         <span class="menu-text">Inventory</span>
@@ -154,6 +154,18 @@
                                 </a>
                             </li>
                             {{-- Request Withdrawal --}}
+
+                            {{-- Floating Inventory --}}
+                            <li class="menu-item menu-item-submenu @route('floatingInventories.*') menu-item-active @endroute"
+                                aria-haspopup="true" data-menu-toggle="hover">
+                                <a href="{{ route('floatingInventories.index') }}" class="menu-link menu-toggle">
+                                    <i class="menu-bullet menu-bullet-line">
+                                        <span></span>
+                                    </i>
+                                    <span class="menu-text">Floating Inventories</span>
+                                </a>
+                            </li>
+                            {{-- Floating Inventory --}}
                         </ul>
                     </div>
                 </li>
