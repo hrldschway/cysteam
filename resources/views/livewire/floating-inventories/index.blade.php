@@ -31,24 +31,20 @@
                             <table class="table table-responsive-md table-separate table-head-custom table-checkable dataTable no-footer dtr-inline">
                                 <thead>
                                     <tr>
-                                        <th>Employee</th>
-                                        <th>Description</th>
-                                        <th></th>
+                                        <th>Cart</th>
+                                        <th>Cart Item</th>
+                                        <th>Quantity</th>
                                     </tr>
                                 </thead>
                                 <tbody>
                                     @foreach ($floatingInventories as $floatingInventory)
-                                    {{-- <tr>
+                                    <tr>
                                         <td>
                                             <div class="d-flex align-items-center">
-                                                <div class="symbol symbol-50 symbol-light-success">
-                                                    <div class="symbol-label font-size-h5">
-                                                        {{ strToUpper(substr($inventoryWithdrawal->employee->first_name, 0, 3)) }}</div>
-                                                </div>
                                                 <div class="ml-3">
                                                     <span class="text-dark-75 line-height-sm d-block pb-2">
-                                                        <a href="{{ route('employees.show', $inventoryWithdrawal->employee->id) }}">
-                                                            {{ $inventoryWithdrawal->employee->first_name . ' ' . $inventoryWithdrawal->employee->last_name }}
+                                                        <a href="{{ route('reports.receiptDetail', $floatingInventory->cart->id) }}">
+                                                            {{ $floatingInventory->cart->reference_number }}
                                                         </a>
                                                     </span>
                                                 </div>
@@ -59,39 +55,22 @@
                                             <div class="d-flex align-items-center">
                                                 <div class="ml-3">
                                                     <span class="text-dark-75 line-height-sm d-block pb-2">
-                                                        {{ $inventoryWithdrawal->description }}
+                                                        {{ $floatingInventory->cartItem->item->name }}
                                                     </span>
                                                 </div>
                                             </div>
                                         </td>
 
-                                        <td class="text-right">
-                                            <div class="d-inline-flex">
-                                                <a href="{{ route('inventoryWithdrawals.show', $inventoryWithdrawal->id) }}"
-                                                    class="btn btn-sm btn-clean btn-icon" data-toggle="tooltip" title='Inventory Withdrawal Details'>
-                                                    <i class="la la-eye"></i>
-                                                </a>
-
-                                                @if (!$inventoryWithdrawal->is_submitted)
-                                                    <a href="{{ route('inventoryWithdrawals.edit', $inventoryWithdrawal->id) }}"
-                                                        class="btn btn-sm btn-clean btn-icon" data-toggle="tooltip" title="Edit Inventory Withdrawal">
-                                                        <i class="la la-edit"></i>
-                                                    </a>
-                                                @endif
-    
-                                                @if (!$inventoryWithdrawal->inventoryWithdrawalItems->count())
-                                                    <form class="d-inline" action="{{ route('inventoryWithdrawals.destroy', $inventoryWithdrawal->id)}}"
-                                                        method="post">
-                                                        @csrf
-                                                        @method('DELETE')
-                                                        <button class="btn btn-sm btn-clean btn-icon" type="submit" data-toggle="tooltip" title='Delete Inventory Withdrawal'>
-                                                            <i class="la la-trash"></i>
-                                                        </button>
-                                                    </form>
-                                                @endif
+                                        <td>
+                                            <div class="d-flex align-items-center">
+                                                <div class="ml-3">
+                                                    <span class="text-dark-75 line-height-sm d-block pb-2">
+                                                        {{ $floatingInventory->quantity }}
+                                                    </span>
+                                                </div>
                                             </div>
                                         </td>
-                                    </tr> --}}
+                                    </tr>
                                     @endforeach
                                 </tbody>
                             </table>
