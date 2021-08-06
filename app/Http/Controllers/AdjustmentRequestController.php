@@ -106,7 +106,7 @@ class AdjustmentRequestController extends Controller
                 IF(brands.name IS NULL, '', 
                 CONCAT(' (', brands.name , ')')))
                 as text")
-            ->join('brands', 'brands.id', '=', 'items.brand_id')
+            ->leftJoin('brands', 'brands.id', '=', 'items.brand_id')
             ->whereIn('items.id', $remainingTransactionItems)
             ->where(function($query) use($request) {
                 $query->where('items.name', 'LIKE', '%' . $request->search . '%')
