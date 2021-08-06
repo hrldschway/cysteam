@@ -14,7 +14,9 @@
                 <a class="btn btn-primary mr-2" href="{{ route('inventories.export') }}">
                     <i class="icon-xl la la-download"></i> Export
                 </a>
+            @endif
 
+            @if (auth()->user()->isSuperAdmin())
                 <a class="btn btn-primary mr-2" href="{{ route('inventories.importForm') }}">
                     <i class="icon-xl la la-upload"></i> Import
                 </a>
