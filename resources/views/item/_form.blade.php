@@ -108,7 +108,7 @@
             <select name="costing_method" class="form-control" id="costing_method">
                 @foreach ($costingMethods as $costingMethod)
                     <option value="{{ $costingMethod }}" 
-                        @if(old('costing_method', $item->costing_method ?? 0) == $costingMethod) selected @endif>
+                        @if(old('costing_method', $item->costing_method ?? null) == $costingMethod) selected @endif>
                         {{ ucwords($costingMethod) }}
                     </option>
                 @endforeach
