@@ -253,7 +253,7 @@ class BookingController extends Controller
 
     public function items(Request $request, Booking $booking)
     {
-        $bookingItems = $booking->bookingItems->pluck('item_id');
+        $bookingItems = $booking->bookingItems->pluck('item_id')->toArray();
         $supplier = Supplier::find($request->selectedSupplier);
         $category = Category::find($request->selectedCategory);
 
@@ -263,19 +263,18 @@ class BookingController extends Controller
                     ->whereHas('inventories', function($query) {
                         $query->where('quantity', '>=', 'promo_items.quantity');
                     });
-            })->pluck('id');
+            })->pluck('id')->toArray();
+
+        $notPromoItems = Item::where('is_promo', false)->withCount('inventories')
+            ->having('inventories_count', '>', 0)->pluck('id')->toArray();
 
         $items = Item::select('id', 'name as text')
-            ->where('is_promo', false)
-            ->orWhereIn('id', $availablePromoItems)
-            ->withCount('inventories')
-            ->having('inventories_count', '>', 0)
+            ->whereIn('id', array_merge($availablePromoItems, $notPromoItems))
             ->where('name', 'LIKE', '%' . $request->search . '%');
 
         if($booking->trucking) {
             $itemIds = $booking->trucking->truckingItems
                 ->pluck('item_id')->diff($bookingItems);
-
             $items->whereIn('id', $itemIds)
                 ->when($supplier && !$category, function($query) use($supplier) { 
                     $query->whereHas('supplierItems', function($query) use($supplier) {
@@ -302,7 +301,6 @@ class BookingController extends Controller
         }
         
         $items = $items->orderBy('name')->simplePaginate(5);
-
         return response()->json([
             'results' => ItemResource::collection($items), 
             'hasMorePages' => $items->hasMorePages()
