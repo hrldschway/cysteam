@@ -10,7 +10,7 @@
             </div>
         </div>
         <div class="card-toolbar">
-            @if(auth()->user()->isSuperAdmin())
+            @if(auth()->user()->isSuperAdmin() || auth()->user()->isManager())
                 <a class="btn btn-primary mr-2" href="{{ route('inventories.export') }}">
                     <i class="icon-xl la la-download"></i> Export
                 </a>
@@ -19,11 +19,11 @@
                     <i class="icon-xl la la-upload"></i> Import
                 </a>
             @endif
-            
+
             <a class="btn btn-primary" href="{{ route('inventories.create') }}">
                 <i class="icon-xl la la-plus"></i> Create Inventory
             </a>
-            
+
         </div>
     </div>
     <div class="card-header flex-wrap">
