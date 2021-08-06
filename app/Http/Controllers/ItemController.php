@@ -432,7 +432,7 @@ class ItemController extends Controller
     {
         Validator::make($request->all(), [
             'promo_item_id' => ['required', 'exists:items,id'],
-            'quantity' => ['required', 'numeric', 'min:0'],
+            'quantity' => ['required', 'numeric', 'gt:0'],
             ], ['promo_item_id.required' => 'The promo item is required.']
         )->validate();
 
@@ -446,6 +446,11 @@ class ItemController extends Controller
             $item->promoItems()->attach(
                 $request->promo_item_id, ['quantity' => $request->quantity]
             );
+        }
+
+        if(!$item->is_available) {
+            $item->is_available = true;
+            $item->save();
         }
 
         session()->flash('status', 'The promo item was ' . ($attachedPromoItem ? 'updated' : 'attached') . '.');

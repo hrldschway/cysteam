@@ -51,6 +51,7 @@ class Item extends Model
         'costing_method' => CostingMethod::FIFO,
         'reorder_point' => 0,
         'unit_of_measurement' => UnitOfMeasurement::PIECE,
+        'is_available' => true,
     ];
 
     /**
