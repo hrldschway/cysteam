@@ -34,7 +34,16 @@ class ApplyItemAdjustment
                             $this->createPayableTransaction($refund, $customer->payable->id, $refund->amount, 'add', null, $refund->remarks);
                         }
 
-                        $this->generateGeneralInventory($refund, GeneralInventoryType::DEBIT);
+                        $cartItem = $refund->cartItem;
+                        if($cartItem->item->is_promo) {
+                            foreach($cartItem->item->promoItems as $promoItem) {
+                                $totalQuantity = $event->quantity * $promoItem->pivot->quantity;
+                                $this->generateGeneralInventory($refund, GeneralInventoryType::DEBIT, 
+                                    $totalQuantity, $promoItem->id);
+                            }
+                        } else {
+                            $this->generateGeneralInventory($refund, GeneralInventoryType::DEBIT);
+                        }
                     break;
     
                 case CartItemState::BAD_ORDER:
@@ -53,13 +62,22 @@ class ApplyItemAdjustment
                         }
     
                         if($event->isReturned) {
-                            $this->generateGeneralInventory($badOrder, GeneralInventoryType::DEBIT);
+                            $cartItem = $badOrder->cartItem;
+                            if($cartItem->item->is_promo) {
+                                foreach($cartItem->item->promoItems as $promoItem) {
+                                    $totalQuantity = $event->quantity * $promoItem->pivot->quantity;
+                                    $this->generateGeneralInventory($badOrder, GeneralInventoryType::DEBIT, $totalQuantity, $promoItem->id);
+                                }
+                            } else {
+                                $this->generateGeneralInventory($badOrder, GeneralInventoryType::DEBIT);
+                            }
                         }
                     break;
             }
             DB::commit();
         } catch(\Throwable $th) {
             DB::rollBack();
+            throw $th;
         }
     }
 }
