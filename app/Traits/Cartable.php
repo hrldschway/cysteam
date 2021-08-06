@@ -19,7 +19,7 @@ trait Cartable
     use CartItemInventorable;
     use GeneralInventorable;
     use WalletTrait;
-    
+
     protected function generateReferenceNumber(Booking $booking)
     {
         $cartId = object_get($booking->cart, 'id', false);
@@ -34,7 +34,7 @@ trait Cartable
     {
         $cash = round($cash, 2);
 
-        $isInsufficient = (round($cash, 2) - round($booking->sales_discount_price, 2) < 0) 
+        $isInsufficient = (round($cash, 2) - round($booking->sales_discount_price, 2) < 0)
             ? true : false;
 
         if($transactionType == CartPaymentType::CASH && $isInsufficient) {
@@ -48,12 +48,12 @@ trait Cartable
         $cart->trucking_id = $booking->trucking_id;
         $cart->salesman_id = $booking->salesman_id;
         $cart->booking_id = $booking->id;
-        $cart->payment_type = ($transactionType == CartPaymentType::CASH 
-            || $transactionType == CartPaymentType::CHEQUE) 
+        $cart->payment_type = ($transactionType == CartPaymentType::CASH
+            || $transactionType == CartPaymentType::CHEQUE)
             ? CartPaymentType::CASH : $transactionType;
         $cart->cash = $cash;
-        $cart->change = ($transactionType == CartPaymentType::CASH 
-            || $transactionType == CartPaymentType::CHEQUE) 
+        $cart->change = ($transactionType == CartPaymentType::CASH
+            || $transactionType == CartPaymentType::CHEQUE)
             ? $cash - $booking->sales_discount_price : null;
         $cart->total_item_discount = $booking->item_discount_amount;
         $cart->discount = $booking->sales_discount_amount;
@@ -85,8 +85,12 @@ trait Cartable
             $cart->due_date_at = $booking->due_date_at;
         }
 
+        if ($booking->receipt_date) {
+            $cart->receipt_date = $booking->receipt_date;
+        }
+
         $cart->save();
-        
+
         $this->convertBookingItemToCartItem($booking, $cart);
         $booking->is_done = true;
         $booking->save();
@@ -102,7 +106,7 @@ trait Cartable
     private function getPricingItem(Booking $booking, BookingItem $bookingItem)
     {
         $pricing = $booking->customer->pricing;
-            
+
         if($booking->customer->pricing) {
             $pricingItem = $pricing->pricingItems()
                 ->where('item_id', $bookingItem->item_id)->first();
@@ -153,7 +157,7 @@ trait Cartable
                     $cartItemCostDetails = $this->assignCartItemInventories($cartItem);
 
                     $totalCartItemCostOfSales = $cartItemCostDetails['cartItemCostOfSales'];
-                    $totalCartItemGrossProfit = $cartItem->bookingItem->served_quantity_total_price 
+                    $totalCartItemGrossProfit = $cartItem->bookingItem->served_quantity_total_price
                         - $cartItemCostDetails['cartItemCostOfSales'];
                     $totalCartItemCost = $cartItemCostDetails['cartItemCost'];
 
