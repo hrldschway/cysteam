@@ -8,12 +8,13 @@ use App\Enums\UnitOfMeasurement;
 use Alexmg86\LaravelSubQuery\Traits\LaravelSubQueryTrait;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Carbon;
 use Optix\Media\HasMedia;
 
 class Item extends Model
 {
-    use HasFactory, HasMedia, LaravelSubQueryTrait;
+    use HasFactory, HasMedia, LaravelSubQueryTrait, SoftDeletes;
 
     /**
      * Set the fillable columns.
@@ -187,7 +188,7 @@ class Item extends Model
                     $total = $this->cartItems()->whereDate('created_at', Carbon::now())->sum('quantity');
                 break;
         }
-        
+
         $whole = (int) $total;
         $fraction = $total - $whole;
         if ($fraction == '.0') {
@@ -451,7 +452,7 @@ class Item extends Model
         return $this->hasMany(ExpiredInventory::class)
             ->orderBy('purchase_date');
     }
-    
+
     public function truckingItems()
     {
         return $this->hasMany(TruckingItem::class);
@@ -476,7 +477,7 @@ class Item extends Model
     {
         return $this->hasMany(InventoryCountDiscrepancy::class);
     }
-    
+
     public function receiptEntry()
     {
         return $this->hasOne(ReceiptEntry::class);
@@ -516,7 +517,7 @@ class Item extends Model
     {
         return $this->hasMany(InventoryWithdrawalItem::class);
     }
-    
+
     public function itemIngredients()
     {
         return $this->hasMany(ItemIngredient::class, 'item_id');
@@ -526,7 +527,7 @@ class Item extends Model
     {
         return $this->hasMany(ItemIngredient::class, 'ingredient_id');
     }
-    
+
     public function promoItems()
     {
         return $this->belongsToMany(Item::class, 'promo_items', 'item_id', 'promo_id')
