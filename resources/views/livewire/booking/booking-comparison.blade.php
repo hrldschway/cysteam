@@ -186,7 +186,7 @@
                                         <i class="fa fa-check text-success"></i>
                                         @else
                                         <span class="text-danger text-nowrap">
-                                            {{ $bookingItem->item->inventories->sum('quantity') }} remaining!
+                                            {{ $bookingItem->item->total_inventory }} remaining!
                                         </span>
                                         @endif
                                         @endif
