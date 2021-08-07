@@ -5,10 +5,11 @@ namespace App\Models;
 use App\Helpers\AttributeAccessorHelper as AttributeAccessor;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\SoftDeletes;
 
 class Size extends Model
 {
-    use HasFactory;
+    use HasFactory, SoftDeletes;
 
     protected $fillable = [
         'name',
@@ -31,7 +32,7 @@ class Size extends Model
     }
 
     public function getTotalQuantityAttribute() {
-        return AttributeAccessor::format_quantity($this->quantity 
+        return AttributeAccessor::format_quantity($this->quantity
             * object_get($this->pivot, 'total', object_get($this, 'pivot_total', 1)));
     }
 
@@ -44,22 +45,22 @@ class Size extends Model
     {
         return $this->belongsToMany(CartItem::class)->withPivot('total')->withTimestamps();
     }
-    
+
     public function purchaseRequestItems()
     {
         return $this->belongsToMany(PurchaseRequestItem::class)->withPivot('total')->withTimestamps();
     }
-    
+
     public function receiptEntries()
     {
         return $this->belongsToMany(ReceiptEntry::class)->withPivot('total')->withTimestamps();
     }
-    
+
     public function truckingItems()
     {
         return $this->belongsToMany(TruckingItem::class)->withPivot('total')->withTimestamps();
     }
-    
+
     public function bookingItems()
     {
         return $this->belongsToMany(BookingItem::class)->withPivot('total')->withTimestamps();
