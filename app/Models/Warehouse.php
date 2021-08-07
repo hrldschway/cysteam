@@ -5,10 +5,11 @@ namespace App\Models;
 use App\Enums\AdjustmentType;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\SoftDeletes;
 
 class Warehouse extends Model
 {
-    use HasFactory;
+    use HasFactory, SoftDeletes;
 
     protected $fillable =['name'];
 
@@ -23,13 +24,13 @@ class Warehouse extends Model
             $badStocks = $inventory->item->inventoryAdjustments()->where('adjustment_type', AdjustmentType::BADSTOCK)->sum('quantity');
             $quantity += $badStocks;
         }
-        
+
         return $quantity;
     }
 
     /**
      * Get the inventories that belongs to warehouse
-     * 
+     *
      * @return void
      */
     public function inventories($searchQuery = '')
