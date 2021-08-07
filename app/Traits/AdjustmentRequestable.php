@@ -10,7 +10,6 @@ use App\Models\AdjustmentRequestItem;
 use App\Models\Cart;
 use App\Models\CartItem;
 use App\Models\Size;
-use App\Traits\CartItemInventorable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\DB;
 
@@ -39,13 +38,15 @@ trait AdjustmentRequestable {
 
         if(get_class($transactionItem) === CartItem::class) {
             $this->adjustCartItemInventories($transactionItem, $totalReturnQuantity, $adjustmentRequestItem->is_returned);
-            if($transactionItem->item->is_promo) {
-                foreach($transactionItem->item->promoItems as $promoItem) {
-                    $totalQuantity = $promoItem->pivot->quantity * $totalReturnQuantity;
-                    $this->generateGeneralInventory($adjustmentRequestItem, GeneralInventoryType::DEBIT, $totalQuantity, $promoItem->id);
+            if($adjustmentRequestItem->is_returned) {
+                if($transactionItem->item->is_promo) {
+                    foreach($transactionItem->item->promoItems as $promoItem) {
+                        $totalQuantity = $promoItem->pivot->quantity * $totalReturnQuantity;
+                        $this->generateGeneralInventory($adjustmentRequestItem, GeneralInventoryType::DEBIT, $totalQuantity, $promoItem->id);
+                    }
+                } else {
+                    $this->generateGeneralInventory($adjustmentRequestItem, GeneralInventoryType::DEBIT, $totalReturnQuantity, $transactionItem->item->id);
                 }
-            } else {
-                $this->generateGeneralInventory($adjustmentRequestItem, GeneralInventoryType::DEBIT, $totalReturnQuantity, $transactionItem->item->id);
             }
         } else {
             foreach($transactionItem->inventories as $inventory) {
