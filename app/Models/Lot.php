@@ -4,10 +4,11 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\SoftDeletes;
 
 class Lot extends Model
 {
-    use HasFactory;
+    use HasFactory, SoftDeletes;
 
     /**
     * Set the fillable columns.
@@ -36,7 +37,7 @@ class Lot extends Model
 
     /**
      * Accessor for expiration date attribute.
-     * 
+     *
      * @return void
      */
     public function getExpirationDateAttribute($value)
@@ -50,7 +51,7 @@ class Lot extends Model
 
     /**
      * The inventories that belong to the lot.
-     * 
+     *
      * @return void
      */
     public function inventories($searchQuery = '')
@@ -67,7 +68,7 @@ class Lot extends Model
 
     /**
      * Local scope for searching lot.
-     * 
+     *
      * @param  $query
      * @param  string $searchQuery
      * @return void
