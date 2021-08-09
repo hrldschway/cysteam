@@ -4,7 +4,7 @@
 
 @section('breadcrumb-items')
     <li class="breadcrumb-item">
-        <a href="{{ route('pettyCashes.index') }}" class="text-primary">Petty Cashes</a>
+        <a href="{{ route('pettyCashes.index') }}" class="text-primary">Petty Cash</a>
     </li>
     <li class="breadcrumb-item">
         <a class="text-muted">Petty Cash Details</a>
@@ -20,19 +20,21 @@
             </h3>
         </div>
 
-        <div class="card-toolbar">
-            <a href="{{ route('pettyCashes.edit', $pettyCash->id) }}" class="btn btn-primary font-weight-bolder m-2">
-                <i class="icon-xl la la-pencil" text-success mr-5></i>
-            </a>
+        @if ($pettyCash->disbursements->isEmpty())
+            <div class="card-toolbar">
+                <a href="{{ route('pettyCashes.edit', $pettyCash->id) }}" class="btn btn-primary font-weight-bolder m-2">
+                    <i class="icon-xl la la-pencil" text-success mr-5></i>
+                </a>
 
-            <form class="d-inline" action="{{ route('pettyCashes.destroy', $pettyCash->id)}}" method="post">
-                @csrf
-                @method('DELETE')
-                <button class="btn btn-danger font-weight-bolder m-2" type="submit">
-                    <i class="icon-xl la la-trash"></i>
-                </button>
-            </form>
-        </div>
+                <form class="d-inline" action="{{ route('pettyCashes.destroy', $pettyCash->id)}}" method="post">
+                    @csrf
+                    @method('DELETE')
+                    <button class="btn btn-danger font-weight-bolder m-2" type="submit">
+                        <i class="icon-xl la la-trash"></i>
+                    </button>
+                </form>
+            </div>
+        @endif
     </div>
     <div class="card-body">
         <div class="dataTables_wrapper dt-bootstrap4 no-footer">
@@ -84,4 +86,7 @@
         </div>
     </div>
 </div>
+
+    @livewire('petty-cashes.show', ['pettyCashId' => $pettyCash->id])
+
 @endsection
