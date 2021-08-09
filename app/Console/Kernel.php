@@ -37,6 +37,7 @@ class Kernel extends ConsoleKernel
         $schedule->command('item-ending-inventories:generate')->cron('00 19-22 * * *');
         $schedule->command('generate:purchase-request')->everyTwoMinutes();
         $schedule->command('validate:pos-carts')->everyTwoMinutes();
+        $schedule->command('complete:pos-carts')->everyTwoMinutes();
 
 		if (env('APP_ENABLED') == 1)
 		{
