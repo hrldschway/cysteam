@@ -8,6 +8,7 @@ use App\Http\Requests\DisbursementRequest;
 use App\Models\Disbursement;
 use App\Models\Supplier;
 use App\Http\Resources\SupplierResource;
+use App\Models\PettyCash;
 use App\Traits\PayableTransactionTrait;
 
 class DisbursementController extends Controller
@@ -16,7 +17,9 @@ class DisbursementController extends Controller
 
     public function create()
     {
-        return view('disbursement.create');
+        $pettyCashes = PettyCash::all();
+
+        return view('disbursement.create', compact('pettyCashes'));
     }
 
     public function store(DisbursementRequest $request)
@@ -53,7 +56,16 @@ class DisbursementController extends Controller
 
 			$disbursement->save();
 			$payableTransaction->save();
-			
+
+            $pettyCash = PettyCash::find($request->petty_cash);
+
+            if ($pettyCash) {
+                $pettyCash->disbursements()->attach($disbursement);
+
+                $pettyCash->running_balance = $pettyCash->disbursements->sum('amount');
+                $pettyCash->save();
+            }
+
 			$this->createPayableTransaction($disbursement, $payable->id, $disbursement->amount, 'payment', null, $request->remarks, $payableTransaction->id);
 
 			$amount += $disbursement->amount;
@@ -62,7 +74,7 @@ class DisbursementController extends Controller
 				break;
 			}
 		}
-        
+
 		return response()->json(['message' => ' Device has been deleted!', 'payableId' => $payable->id]);
     }
 
