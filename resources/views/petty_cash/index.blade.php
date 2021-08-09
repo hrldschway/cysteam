@@ -1,10 +1,10 @@
 @extends('layouts.admin')
 
-@section('title', 'Petty Cashes')
+@section('title', 'Petty Cash')
 
 @section('breadcrumb-items')
     <li class="breadcrumb-item">
-        <a class="text-muted">Petty Cashes</a>
+        <a class="text-muted">Petty Cash</a>
     </li>
 @endsection
 @section('showDateFilter', true)

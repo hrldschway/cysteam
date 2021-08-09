@@ -335,7 +335,7 @@
                                     <i class="menu-bullet menu-bullet-line">
                                         <span></span>
                                     </i>
-                                    <span class="menu-text">Petty Cashes</span>
+                                    <span class="menu-text">Petty Cash</span>
                                 </a>
                             </li>
                         </ul>
