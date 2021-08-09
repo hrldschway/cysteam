@@ -3,6 +3,7 @@
 namespace App\Console\Commands;
 
 use App\Enums\CartModule;
+use App\Enums\CartState;
 use App\Enums\PosState;
 use App\Models\Cart;
 use App\Traits\ValidatePosCart;
@@ -44,7 +45,9 @@ class ValidatePosCarts extends Command
     public function handle()
     {
         $carts = Cart::where('module', CartModule::POS_APP)
-            ->where('pos_state', PosState::VALIDATION)->get();
+            ->where('state', CartState::DRAFT)
+            ->where('pos_state', PosState::VALIDATION)
+            ->get();
 
         if(count($carts) == 0) {
             $this->info('No cart needed to validate.');
