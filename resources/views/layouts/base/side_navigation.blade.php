@@ -298,7 +298,7 @@
                 {{-- Collection --}}
 
                 {{-- Payable --}}
-                <li class="menu-item menu-item-submenu @route(['payables.*', 'disbursements.*']) menu-item-active menu-item-open @endroute"
+                <li class="menu-item menu-item-submenu @route(['payables.*', 'disbursements.*', 'pettyCashes.*']) menu-item-active menu-item-open @endroute"
                     aria-haspopup="true" data-menu-toggle="hover">
                     <a href="javascript:;" class="menu-link menu-toggle">
                         <span class="menu-text">Payables</span>
@@ -318,7 +318,7 @@
                                     <span class="menu-text">Payables</span>
                                 </a>
                             </li>
-                            
+
                             <li class="menu-item menu-item-submenu @route('disbursements.*') menu-item-active @endroute"
                                 aria-haspopup="true" data-menu-toggle="hover">
                                 <a href="{{ route('disbursements.create') }}" class="menu-link menu-toggle">
@@ -326,6 +326,16 @@
                                         <span></span>
                                     </i>
                                     <span class="menu-text">Create Disbursement</span>
+                                </a>
+                            </li>
+
+                            <li class="menu-item menu-item-submenu @route('pettyCashes.*') menu-item-active @endroute"
+                                aria-haspopup="true" data-menu-toggle="hover">
+                                <a href="{{ route('pettyCashes.index') }}" class="menu-link menu-toggle">
+                                    <i class="menu-bullet menu-bullet-line">
+                                        <span></span>
+                                    </i>
+                                    <span class="menu-text">Petty Cashes</span>
                                 </a>
                             </li>
                         </ul>
@@ -434,7 +444,7 @@
                             </li>
 
                             {{-- Sales By Customer Category --}}
-                            <li class="menu-item menu-item-submenu @route('reports.salesByCustomerCategory') 
+                            <li class="menu-item menu-item-submenu @route('reports.salesByCustomerCategory')
                                 menu-item-active @endroute" aria-haspopup="true" data-menu-toggle="hover">
                                 <a href="{{ route('reports.salesByCustomerCategory') }}" class="menu-link menu-toggle">
                                     <i class="menu-bullet menu-bullet-line">
