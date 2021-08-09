@@ -87,6 +87,7 @@ use App\Http\Controllers\InventoryWithdrawalController;
 use App\Http\Controllers\InventoryWithdrawalItemController;
 use App\Http\Controllers\PurchasePlanningController;
 use App\Http\Controllers\FloatingInventoryController;
+use App\Http\Controllers\PettyCashController;
 use App\Models\BatchDelivery;
 use App\Models\Booking;
 use App\Models\ChartOfAccount;
@@ -435,7 +436,7 @@ Route::group(['middleware' => ['auth']], function () {
 
         Route::post('sizes', [SizeController::class, 'store'])->name('store');
         Route::post('sizes/{size}/attach-item', [SizeController::class, 'attachItemStore'])->name('attachItemStore');
-        
+
         Route::put('sizes/{size}', [SizeController::class, 'update'])->name('update');
 
         Route::delete('sizes/{size}', [SizeController::class, 'destroy'])->middleware('can:forceDelete,size')->name('destroy');
@@ -1017,7 +1018,7 @@ Route::group(['middleware' => ['auth']], function () {
         Route::get('adjustments/{adjustment}', [AdjustmentController::class, 'show'])->name('show');
 
         Route::post('customers/{customer}/adjustments', [AdjustmentController::class, 'store'])->name('store');
-        
+
         Route::delete('adjustments/{adjustment}', [AdjustmentController::class, 'destroy'])->name('destroy');
     });
 
@@ -1029,7 +1030,7 @@ Route::group(['middleware' => ['auth']], function () {
         Route::get('adjustments/{adjustment}/adjustment-requests/{adjustmentRequest}', [AdjustmentRequestController::class, 'show'])->name('show');
 
         Route::post('adjustments/{adjustment}/adjustment-requests', [AdjustmentRequestController::class, 'store'])->name('store');
-        
+
         Route::put('adjustments/{adjustment}/adjustment-requests/{adjustmentRequest}', [AdjustmentRequestController::class, 'completeAdjustmentRequest'])->name('completeAdjustmentRequest');
 
         Route::delete('adjustments/{adjustment}/adjustment-requests/{adjustmentRequest}', [AdjustmentRequestController::class, 'destroy'])->name('destroy');
@@ -1132,7 +1133,7 @@ Route::group(['middleware' => ['auth']], function () {
 
     /**
      * Routes for inventory withdrawals
-     * 
+     *
      * @return route
      */
     Route::name('inventoryWithdrawals.')->group(function () {
@@ -1143,15 +1144,15 @@ Route::group(['middleware' => ['auth']], function () {
         Route::get('inventory-withdrawals/{inventoryWithdrawal}/submit', [InventoryWithdrawalController::class, 'submit'])->name('submit');
 
         Route::post('inventory-withdrawals', [InventoryWithdrawalController::class, 'store'])->name('store');
-        
+
         Route::put('inventory-withdrawals/{inventoryWithdrawal}', [InventoryWithdrawalController::class, 'update'])->name('update');
-        
+
         Route::delete('inventory-withdrawals/{inventoryWithdrawal}', [InventoryWithdrawalController::class, 'destroy'])->name('destroy');
     });
 
     /**
      * Routes for inventory withdrawal items
-     * 
+     *
      * @return route
      */
     Route::name('inventoryWithdrawalItems.')->group(function () {
@@ -1159,15 +1160,15 @@ Route::group(['middleware' => ['auth']], function () {
         Route::get('inventory-withdrawals/{inventoryWithdrawal}/inventory-withdrawal-items/edit/{inventoryWithdrawalItem}', [InventoryWithdrawalItemController::class, 'edit'])->name('edit');
 
         Route::post('inventory-withdrawals/{inventoryWithdrawal}/inventory-withdrawal-items', [InventoryWithdrawalItemController::class, 'store'])->name('store');
-        
+
         Route::put('inventory-withdrawals/{inventoryWithdrawal}/inventory-withdrawal-items/{inventoryWithdrawalItem}', [InventoryWithdrawalItemController::class, 'update'])->name('update');
-        
+
         Route::delete('inventory-withdrawals/{inventoryWithdrawal}/inventory-withdrawal-items/{inventoryWithdrawalItem}', [InventoryWithdrawalItemController::class, 'destroy'])->name('destroy');
     });
 
     /**
      * Routes for item ingredients
-     * 
+     *
      * @return route
      */
     Route::name('itemIngredients.')->group(function () {
@@ -1175,9 +1176,9 @@ Route::group(['middleware' => ['auth']], function () {
         Route::get('items/{item}/ingredients/edit/{itemIngredient}', [ItemIngredientController::class, 'edit'])->name('edit');
 
         Route::post('items/{item}/ingredients', [ItemIngredientController::class, 'store'])->name('store');
-        
+
         Route::put('items/{item}/ingredients/{itemIngredient}', [ItemIngredientController::class, 'update'])->name('update');
-        
+
         Route::delete('items/{item}/ingredients/{itemIngredient}', [ItemIngredientController::class, 'destroy'])->name('destroy');
     });
 
@@ -1203,11 +1204,29 @@ Route::group(['middleware' => ['auth']], function () {
 
     /**
      * Routes for floating inventory
-     * 
+     *
      * @return route
      */
     Route::name('floatingInventories.')->group(function () {
         Route::get('floating-inventories', [FloatingInventoryController::class, 'index'])->name('index');
+    });
+
+    /**
+     * Routes for petty cash
+     *
+     * @return route
+     */
+    Route::name('pettyCashes.')->group(function () {
+        Route::get('petty-cashes', [PettyCashController::class, 'index'])->name('index');
+        Route::get('petty-cashes/create', [PettyCashController::class, 'create'])->name('create');
+        Route::get('petty-cashes/edit/{pettyCash}', [PettyCashController::class, 'edit'])->name('edit');
+        Route::get('petty-cashes/{pettyCash}', [PettyCashController::class, 'show'])->name('show');
+
+        Route::post('petty-cashes', [PettyCashController::class, 'store'])->name('store');
+
+        Route::put('petty-cashes/{pettyCash}', [PettyCashController::class, 'update'])->name('update');
+
+        Route::delete('petty-cashes/{pettyCash}', [PettyCashController::class, 'destroy'])->name('destroy');
     });
 
     /**
