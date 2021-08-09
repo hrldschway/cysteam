@@ -48,4 +48,9 @@ class Employee extends Model
     {
         return $this->hasMany(InventoryWithdrawal::class);
     }
+
+    public function pettyCashes()
+    {
+        return $this->hasMany(PettyCash::class);
+    }
 }
