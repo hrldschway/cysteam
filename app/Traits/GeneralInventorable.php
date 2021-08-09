@@ -35,7 +35,7 @@ trait GeneralInventorable
 
             $selectedGeneralInventory && $generalInventory = $selectedGeneralInventory;
 
-            $generalInventory->user_id = auth()->user()->id;
+            $generalInventory->user_id = object_get(auth()->user(), 'id', 0);
 
             $generalInventory->item_id = object_get($sourceModel->item, 'id', null);
             if(in_array(get_class($sourceModel), $itemAdjustmentTypes) && !$itemId) {
