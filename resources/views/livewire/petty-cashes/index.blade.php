@@ -22,7 +22,7 @@
         <div class="card-header flex-wrap">
             <div class="card-title">
                 <h3 class="card-label">
-                    Petty Cashes
+                    Petty Cash
                 </h3>
             </div>
             <div class="card-toolbar">
@@ -109,6 +109,22 @@
                                                 <a href="{{ route('pettyCashes.show', $pettyCash->id) }}" class="btn btn-sm btn-clean btn-icon">
                                                     <i class="la la-eye"></i>
                                                 </a>
+
+                                                @if ($pettyCash->disbursements->isEmpty())
+                                                    <a href="{{ route('pettyCashes.edit', $pettyCash->id) }}"
+                                                        class="btn btn-sm btn-clean btn-icon" title="Edit details">
+                                                        <i class="la la-edit"></i>
+                                                    </a>
+
+                                                    <form class="d-inline" action="{{ route('pettyCashes.destroy', $pettyCash->id)}}"
+                                                        method="post">
+                                                        @csrf
+                                                        @method('DELETE')
+                                                        <button class="btn btn-sm btn-clean btn-icon" type="submit">
+                                                            <i class="la la-trash"></i>
+                                                        </button>
+                                                    </form>
+                                                @endif
                                             </div>
                                         </td>
                                     </tr>
