@@ -1079,6 +1079,9 @@ Route::group(['middleware' => ['auth']], function () {
      */
     Route::name('payableTransactions.')->group(function() {
         Route::get('payable-transactions', [PayableTransactionController::class, 'index'])->name('index');
+        Route::get('payables/{payable}/transactions/{payableTransaction}/attach/petty-cash', [PayableTransactionController::class, 'attachPettyCash'])->name('attachPettyCash');
+
+        Route::post('payables/{payable}/transactions/{payableTransaction}/attach', [PayableTransactionController::class, 'attachPettyCashStore'])->name('attachPettyCashStore');
     });
 
     /**
@@ -1221,6 +1224,7 @@ Route::group(['middleware' => ['auth']], function () {
         Route::get('petty-cashes/create', [PettyCashController::class, 'create'])->name('create');
         Route::get('petty-cashes/edit/{pettyCash}', [PettyCashController::class, 'edit'])->name('edit');
         Route::get('petty-cashes/{pettyCash}', [PettyCashController::class, 'show'])->name('show');
+        Route::get('petty-cashes/{pettyCash}/disbursements/{disbursement}', [PettyCashController::class, 'detachDisbursement'])->name('detachDisbursement');
 
         Route::post('petty-cashes', [PettyCashController::class, 'store'])->name('store');
 
