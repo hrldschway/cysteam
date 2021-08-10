@@ -18,6 +18,21 @@ class PettyCash extends Model
         'check_number',
     ];
 
+    protected $appends = [
+        'final_balance',
+        'difference'
+    ];
+
+    public function getFinalBalanceAttribute()
+    {
+        return $this->disbursements->sum('amount');
+    }
+
+    public function getDifferenceAttribute()
+    {
+        return $this->budget_amount - $this->final_balance;
+    }
+
     public function employee()
     {
         return $this->belongsTo(Employee::class);
