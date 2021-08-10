@@ -116,7 +116,7 @@
                                     <th>Amount</th>
                                     <th>Balance</th>
                                     <th>Due Date At</th>
-                                    <th>Created At</th>
+                                    <th>Remarks</th>
                                     <th></th>
                                 </tr>
                             </thead>
@@ -200,7 +200,7 @@
                                     </td>
                                     <td>
                                         @if ($payableTransaction->created_at)
-                                            {{ Carbon\Carbon::parse($payableTransaction->created_at)->format('F j, Y') }}
+                                            {{ $payableTransaction->remarks }}
                                         @endif
                                     </td>
                                     <td class="text-right">
@@ -221,6 +221,28 @@
                                                             <a href="{{ route('payables.setDueDate', [$payable->id, $payableTransaction->id]) }}" class="navi-link">
                                                                 <span class="navi-icon"><i class="la la-calendar"></i></span>
                                                                 <span class="navi-text">Set Due Date</span>
+                                                            </a>
+                                                        </li>
+                                                        <li class="navi-item">
+                                                            <a href="{{ route('payables.addRemarks', [$payable->id, $payableTransaction->id]) }}" class="navi-link">
+                                                                <span class="navi-icon"><i class="la la-pen"></i></span>
+                                                                <span class="navi-text">Remarks</span>
+                                                            </a>
+                                                        </li>
+                                                    </ul>
+                                                </div>
+                                            </div>
+                                            @else
+                                            <div class="dropdown dropdown-inline">
+                                                <a href="#" class="btn btn-clean btn-hover-light-primary btn-sm btn-icon" data-toggle="dropdown" aria-haspopup="true" aria-expanded="true">
+                                                    <i class="ki ki-bold-more-ver"></i>
+                                                </a>
+                                                <div class="dropdown-menu dropdown-menu-sm dropdown-menu-right" style="">
+                                                    <ul class="navi navi-hover">
+                                                        <li class="navi-item">
+                                                            <a href="{{ route('payables.addRemarks', [$payable->id, $payableTransaction->id]) }}" class="navi-link">
+                                                                <span class="navi-icon"><i class="la la-pen"></i></span>
+                                                                <span class="navi-text">Remarks</span>
                                                             </a>
                                                         </li>
                                                     </ul>
