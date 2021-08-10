@@ -76,7 +76,7 @@
                                     <span class="text-muted">Final Balance</span>
                                 </td>
                                 <td>
-                                    @money($finalBalance, 'PHP')
+                                    @money($pettyCash->final_balance, 'PHP')
                                 </td>
                             </tr>
 
@@ -85,7 +85,7 @@
                                     <span class="text-muted">Difference</span>
                                 </td>
                                 <td>
-                                    @money($difference, 'PHP')
+                                    @money($pettyCash->difference, 'PHP')
                                 </td>
                             </tr>
 
