@@ -28,7 +28,9 @@ class PettyCashController extends Controller
     {
         $employees = Employee::all();
 
-        return view('petty_cash.create', compact('employees'));
+        $modeOfPayments = collect(['Cash', 'Check', 'Online']);
+
+        return view('petty_cash.create', compact('employees', 'modeOfPayments'));
     }
 
     /**
@@ -53,7 +55,10 @@ class PettyCashController extends Controller
      */
     public function show(PettyCash $pettyCash)
     {
-        return view('petty_cash.show', compact('pettyCash'));
+        $finalBalance = $pettyCash->disbursements->sum('amount');
+        $difference = $pettyCash->budget_amount - $finalBalance;
+
+        return view('petty_cash.show', compact('pettyCash', 'finalBalance', 'difference'));
     }
 
     /**
@@ -66,7 +71,9 @@ class PettyCashController extends Controller
     {
         $employees = Employee::all();
 
-        return view('petty_cash.edit', compact('pettyCash', 'employees'));
+        $modeOfPayments = collect(['Cash', 'Check', 'Online']);
+
+        return view('petty_cash.edit', compact('pettyCash', 'employees', 'modeOfPayments'));
     }
 
     /**
