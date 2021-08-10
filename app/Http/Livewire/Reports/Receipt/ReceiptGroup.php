@@ -15,7 +15,7 @@ class ReceiptGroup extends Component
 
     protected $paginationTheme = 'bootstrap';
 
-    
+
     public $search;
     public $page = 1;
 
@@ -41,11 +41,11 @@ class ReceiptGroup extends Component
     {
         if ($this->summary != 0) {
             $cart = Cart::find($this->cartId);
-            
+
             if ($cart) {
                 $cartItems = $cart->cartItems()->whereHas('item', function ($query) {
                     $query->where('name', 'LIKE', '%' . $this->search . '%');
-                })->paginate(); 
+                })->paginate();
                 foreach ($cartItems as $cartItem) {
                     $this->receiptNumber = $cartItem->cart->reference_number;
                 }
@@ -69,13 +69,14 @@ class ReceiptGroup extends Component
                     ->leftJoin('warehouses', 'warehouses.id', '=', 'inventories.warehouse_id')
                     ->whereIn('cart_items.cart_id', $this->cartIds)
                     ->groupBy('items.id', 'items.name', 'warehouses.name')
+                    ->orderBy('items.name')
                     ->get();
 
             $receipts = [];
         } else {
             $items = [];
             $cartItems = [];
-            
+
             if (!empty($this->search)) {
                 $carts = Cart::where(function ($query) {
                     $query->where('reference_number', 'LIKE', '%' . $this->search . '%')
@@ -85,10 +86,10 @@ class ReceiptGroup extends Component
             } else {
                 $carts = [];
             }
-            
+
             $receipts = Cart::query()->whereIn('id', $this->selectedReceipts)->where('state', '!=', CartState::DRAFT)->paginate();
         }
-        
+
         return view('livewire.reports.receipt.receipt-group', compact('carts', 'items', 'cartItems', 'receipts'));
     }
 
