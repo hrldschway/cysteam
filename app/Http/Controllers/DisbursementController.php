@@ -17,7 +17,10 @@ class DisbursementController extends Controller
 
     public function create()
     {
-        $pettyCashes = PettyCash::all();
+        $pettyCashes = PettyCash::all()
+                            ->filter(function ($query) {
+                                return $query->difference > 0;
+                            });
 
         return view('disbursement.create', compact('pettyCashes'));
     }
