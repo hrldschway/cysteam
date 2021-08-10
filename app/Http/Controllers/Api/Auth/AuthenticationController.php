@@ -22,10 +22,10 @@ class AuthenticationController extends Controller
      */
     public function login(Request $request) {
         $validator = Validator::make($request->all(), [
-            'email' => ['required', 'string', 'email'],
-            'password' => ['required', 'string'],
-            'business_code' => ['required', 'in:' . env('BUSINESS_CODE')],
-            'device_id' => ['required'],
+            'email' => ['bail', 'required', 'string', 'email'],
+            'password' => ['bail', 'required', 'string'],
+            'business_code' => ['bail', 'required', 'size:6', 'in:' . env('BUSINESS_CODE')],
+            'device_id' => ['bail', 'required'],
         ]);
 
         if ($validator->fails()) {
