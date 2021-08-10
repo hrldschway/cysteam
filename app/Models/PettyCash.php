@@ -12,8 +12,10 @@ class PettyCash extends Model
     protected $fillable = [
         'employee_id',
         'budget_amount',
-        'running_balance',
         'description',
+        'mode_of_payment',
+        'bank_name',
+        'check_number',
     ];
 
     public function employee()
