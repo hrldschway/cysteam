@@ -23,6 +23,7 @@ class Expense extends Model
         'reference',
         'particulars',
         'trucking_id',
+        'expense_at',
     ];
 
     /**
