@@ -116,7 +116,7 @@
                                     <th>Amount</th>
                                     <th>Balance</th>
                                     <th>Due Date At</th>
-                                    <th>Created At</th>
+                                    <th>Remarks</th>
                                     <th></th>
                                 </tr>
                             </thead>
@@ -200,7 +200,7 @@
                                     </td>
                                     <td>
                                         @if ($payableTransaction->created_at)
-                                            {{ Carbon\Carbon::parse($payableTransaction->created_at)->format('F j, Y') }}
+                                            {{ $payableTransaction->remarks }}
                                         @endif
                                     </td>
                                     <td class="text-right">
@@ -240,6 +240,13 @@
                                                             </a>
                                                         </li>
                                                     @endif
+
+                                                    <li class="navi-item">
+                                                        <a href="{{ route('payables.addRemarks', [$payable->id, $payableTransaction->id]) }}" class="navi-link">
+                                                            <span class="navi-icon"><i class="la la-pen"></i></span>
+                                                            <span class="navi-text">Remarks</span>
+                                                        </a>
+                                                    </li>
                                                 </ul>
                                             </div>
                                         </div>

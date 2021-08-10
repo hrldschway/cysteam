@@ -63,6 +63,7 @@
                                     <th>Particulars</th>
                                     <th>Supplier</th>
                                     <th>Amount</th>
+                                    <th>Expense Date</th>
                                     <th class="text-right"></th>
                                 </tr>
                             </thead>
@@ -127,6 +128,12 @@
                                         <td>
                                             <span class="text-dark-75 line-height-sm d-block pb-2">
                                                 @money($expense->amount ?? 0, 'PHP')
+                                            </span>
+                                        </td>
+
+                                        <td>
+                                            <span class="text-dark-75 line-height-sm d-block pb-2">
+                                                {{ Carbon\Carbon::parse($expense->expense_at)->format('F j, Y') }}
                                             </span>
                                         </td>
     
