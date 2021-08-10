@@ -51,7 +51,6 @@
                                     <th>Employee</th>
                                     <th>Description</th>
                                     <th>Budget Amount</th>
-                                    <th>Running Balance</th>
                                     <th class="text-right"></th>
                                 </tr>
                             </thead>
@@ -92,14 +91,6 @@
                                             <div class="d-flex align-items-center">
                                                 <span class="text-dark-75 line-height-sm d-block pb-2">
                                                     @money($pettyCash->budget_amount ?? 0, 'PHP')
-                                                </span>
-                                            </div>
-                                        </td>
-
-                                        <td>
-                                            <div class="d-flex align-items-center">
-                                                <span class="text-dark-75 line-height-sm d-block pb-2">
-                                                    @money($pettyCash->running_balance ?? 0, 'PHP')
                                                 </span>
                                             </div>
                                         </td>
