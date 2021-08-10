@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api\Auth;
 
 use App\Models\User;
 use App\Http\Controllers\Controller;
+use App\Http\Resources\UserResource;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Http\Exceptions\HttpResponseException;
@@ -21,8 +22,10 @@ class AuthenticationController extends Controller
      */
     public function login(Request $request) {
         $validator = Validator::make($request->all(), [
-            'email' => 'required|string|email',
-            'password' => 'required|string'
+            'email' => ['required', 'string', 'email'],
+            'password' => ['required', 'string'],
+            'business_code' => ['required', 'in:' . env('BUSINESS_CODE')],
+            'device_id' => ['required'],
         ]);
 
         if ($validator->fails()) {
@@ -41,7 +44,7 @@ class AuthenticationController extends Controller
         return response()->json([
             'access_token' => $accessToken,
             'token_type' => 'Bearer',
-            'user' => $request->user()
+            'user' => new UserResource($request->user()),
         ], 200);
     }
 
