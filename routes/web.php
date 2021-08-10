@@ -1071,6 +1071,9 @@ Route::group(['middleware' => ['auth']], function () {
 
         Route::get('payables/{payable}/transactions/{payableTransaction}/set-due-date', [PayableController::class, 'setDueDate'])->name('setDueDate');
         Route::put('payables/{payable}/transactions/{payableTransaction}/set-due-date', [PayableController::class, 'storeDueDate'])->name('storeDueDate');
+
+        Route::get('payables/{payable}/transactions/{payableTransaction}/remarks', [PayableController::class, 'addRemarks'])->name('addRemarks');
+        Route::put('payables/{payable}/transactions/{payableTransaction}/remarks', [PayableController::class, 'storeRemarks'])->name('storeRemarks');
     });
 
     /**
