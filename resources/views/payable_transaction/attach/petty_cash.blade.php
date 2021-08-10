@@ -30,7 +30,7 @@
                             <label for="petty_cash" class="col-md-4 col-form-label text-md-right">Petty Cash:</label>
 
                             <div class="col-md-6">
-                                <select name="petty_cash" class="form-control searchable-select" id="petty_cash" data-placeholder="Select warehouse" required>
+                                <select name="petty_cash" class="form-control searchable-select" id="petty_cash" data-placeholder="Select petty cash" required>
                                     <option value=""></option>
                                     @foreach ($pettyCashes as $pettyCash)
                                         <option value="{{ $pettyCash->id }}">
