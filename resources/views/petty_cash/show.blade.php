@@ -73,12 +73,50 @@
 
                             <tr>
                                 <td style="width: 25%;">
-                                    <span class="text-muted">Running Balance</span>
+                                    <span class="text-muted">Final Balance</span>
                                 </td>
                                 <td>
-                                    @money($pettyCash->running_balance ?? 0, 'PHP')
+                                    @money($finalBalance, 'PHP')
                                 </td>
                             </tr>
+
+                            <tr>
+                                <td style="width: 25%;">
+                                    <span class="text-muted">Difference</span>
+                                </td>
+                                <td>
+                                    @money($difference, 'PHP')
+                                </td>
+                            </tr>
+
+                            <tr>
+                                <td style="width: 25%;">
+                                    <span class="text-muted">Mode of Payment</span>
+                                </td>
+                                <td>
+                                    {{ $pettyCash->mode_of_payment }}
+                                </td>
+                            </tr>
+
+                            @if ($pettyCash->mode_of_payment == 'Check')
+                                <tr>
+                                    <td style="width: 25%;">
+                                        <span class="text-muted">Bank</span>
+                                    </td>
+                                    <td>
+                                        {{ $pettyCash->bank_name }}
+                                    </td>
+                                </tr>
+
+                                <tr>
+                                    <td style="width: 25%;">
+                                        <span class="text-muted">Check Number</span>
+                                    </td>
+                                    <td>
+                                        {{ $pettyCash->check_number }}
+                                    </td>
+                                </tr>
+                            @endif
                         </tbody>
                     </table>
                 </div>
