@@ -27,13 +27,12 @@ class ExpenseRequest extends FormRequest
     public function rules()
     {
         return [
-            'employee_id' => ['required', 'exists:employees,id'],
+            'employee_id' => ['nullable', 'exists:employees,id'],
             'supplier_id' => ['bail', 'required', 'exists:suppliers,id'],
             'reference' => ['required'],
             'particulars' => ['required'],
-            // 'payee' => ['required'],
-            // 'amount' => ['required', 'numeric'],
             'trucking_id' => ['bail', 'nullable', 'exists:truckings,id'],
+            'expense_at' => ['bail', 'date', 'required'],
         ];
     }
 }
