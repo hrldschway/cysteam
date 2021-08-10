@@ -28,6 +28,7 @@
                                         <th>Item Name</th>
                                         <th>Warehouse</th>
                                         <th>Quantity</th>
+                                        <th>UOM</th>
                                     </tr>
                                 </thead>
                                 <tbody>
@@ -45,6 +46,7 @@
                                                     </div>
                                                 </div>
                                             </td>
+
                                             <td class="text-center">
                                                 <div class="d-flex align-items-center">
                                                     <div class="ml-3">
@@ -54,22 +56,45 @@
                                                                     {{ $inventory->warehouse->name }}
                                                                 </span>
                                                             @else
-                                                            <span class="text-dark-75 line-height-sm d-block pb-2">
-                                                                No warehouse
-                                                            </span>
+                                                                <span class="text-dark-75 line-height-sm d-block pb-2">
+                                                                    No warehouse
+                                                                </span>
                                                             @endif
                                                         @endforeach
                                                     </div>
                                                 </div>
                                             </td>
+
                                             <td class="text-center">
                                                 <div class="d-flex align-items-center">
                                                     <div class="ml-3">
-                                                        @foreach ($cartItem->inventories as $inventory)
+                                                        @foreach($cartItem->sizes as $size)
                                                             <span class="text-dark-75 line-height-sm d-block pb-2">
-                                                                {{ round($inventory->pivot->quantity, 2) }}
+                                                                {{ $size->pivot->total }}
                                                             </span>
                                                         @endforeach
+                                                        @if($cartItem->quantity_by_piece)
+                                                            <span class="text-dark-75 line-height-sm d-block pb-2">
+                                                                {{ $cartItem->quantity_by_piece }}
+                                                            </span>
+                                                        @endif
+                                                    </div>
+                                                </div>
+                                            </td>
+
+                                            <td class="text-center">
+                                                <div class="d-flex align-items-center">
+                                                    <div class="ml-3">
+                                                        @foreach($cartItem->sizes as $size)
+                                                            <span class="text-dark-75 line-height-sm d-block pb-2">
+                                                                {{ $size->unit_of_measurement }}
+                                                            </span>
+                                                        @endforeach
+                                                        @if($cartItem->quantity_by_piece)
+                                                            <span class="text-dark-75 line-height-sm d-block pb-2">
+                                                                PC
+                                                            </span>
+                                                        @endif
                                                     </div>
                                                 </div>
                                             </td>
@@ -104,7 +129,7 @@
                 </button>
             </div>
         </div>
-    
+
         <div class="card-body">
             <div class="dataTables_wrapper dt-bootstrap4 no-footer">
                 <div class="row">
