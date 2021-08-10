@@ -17,8 +17,10 @@ class CreatePettyCashesTable extends Migration
             $table->id();
             $table->unsignedBigInteger('employee_id');
             $table->decimal('budget_amount', 16, 2);
-            $table->decimal('running_balance', 16, 2)->nullable();
             $table->string('description');
+            $table->string('mode_of_payment')->nullable();
+            $table->string('bank_name')->nullable();
+            $table->string('check_number')->nullable();
             $table->timestamps();
 
             $table->foreign('employee_id')->references('id')->on('employees')->onDelete('cascade');
