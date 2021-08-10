@@ -7,7 +7,7 @@
             </button>
         </div>
     @endif
-    
+
     @if ($items)
         @include('reports.details.receipt_group_summary')
     @else
@@ -15,7 +15,7 @@
             <div class="card-body">
                 <div class="input-group">
                     <input wire:model="search" type="text" class="form-control" placeholder="Search by typing by reference number, SI or DR number"/>
-    
+
                     <div class="input-group-append">
                         <span class="input-group-text" type="submit">Search</span>
                     </div>
@@ -31,7 +31,7 @@
                                         <th class="text-center">DR/SI No.</th>
                                     </tr>
                                 </thead>
-        
+
                                 <tbody>
                                     @foreach($carts as $cart)
                                         <tr>
@@ -46,14 +46,14 @@
                                                     </div>
                                                 </div>
                                             </td>
-        
+
                                             <td class="text-center">
                                                 <div class="d-flex align-items-center">
                                                     <div class="ml-3">
                                                         <span class="text-dark-75 line-height-sm d-block pb-2">
-                                                                {{ $cart->customer->company }} 
+                                                                {{ $cart->customer->company }}
                                                                 @if (!empty($cart->customer->personnel_name))
-                                                                    - ({{ $cart->customer->personnel_name }}) 
+                                                                    - ({{ $cart->customer->personnel_name }})
                                                                 @elseif (!empty($cart->customer->extension_name))
                                                                     - ({{ $cart->customer->extension_name }})
                                                                 @endif
@@ -62,7 +62,7 @@
                                                     </div>
                                                 </div>
                                             </td>
-        
+
                                             <td class="text-center">
                                                 <span class="text-dark-75 line-height-sm d-block pb-2">
                                                     @if ($cart->dr_number)
@@ -85,7 +85,7 @@
                                 </tbody>
                             </table>
                             <!--end: Datatable-->
-        
+
                             @if(method_exists($carts, 'links'))
                                 <div class="d-flex justify-content-center">
                                     {{ $carts->links() }}
@@ -126,7 +126,7 @@
                                             <th></th>
                                         </tr>
                                     </thead>
-            
+
                                     <tbody>
                                         @foreach($receipts as $cart)
                                             <tr>
@@ -141,14 +141,14 @@
                                                         </div>
                                                     </div>
                                                 </td>
-            
+
                                                 <td class="text-center">
                                                     <div class="d-flex align-items-center">
                                                         <div class="ml-3">
                                                             <span class="text-dark-75 line-height-sm d-block pb-2">
-                                                                    {{ $cart->customer->company }} 
+                                                                    {{ $cart->customer->company }}
                                                                     @if (!empty($cart->customer->personnel_name))
-                                                                        - ({{ $cart->customer->personnel_name }}) 
+                                                                        - ({{ $cart->customer->personnel_name }})
                                                                     @elseif (!empty($cart->customer->extension_name))
                                                                         - ({{ $cart->customer->extension_name }})
                                                                     @endif
@@ -157,7 +157,7 @@
                                                         </div>
                                                     </div>
                                                 </td>
-            
+
                                                 <td class="text-center">
                                                     <span class="text-dark-75 line-height-sm d-block pb-2">
                                                         @if ($cart->dr_number)
@@ -175,7 +175,7 @@
                                                         @endif
                                                     </span>
                                                 </td>
-        
+
                                                 <td class="text-center">
                                                     <a href="{{ route('reports.receiptDetail', $cart->id) }}" class="btn btn-sm btn-clean btn-icon" title="View details" target="_blank">
                                                         <i class="la la-eye"></i>
@@ -186,10 +186,10 @@
                                     </tbody>
                                 </table>
                                 <!--end: Datatable-->
-            
-                                @if(method_exists($carts, 'links'))
+
+                                @if(method_exists($receipts, 'links'))
                                     <div class="d-flex justify-content-center">
-                                        {{ $carts->links() }}
+                                        {{ $receipts->links() }}
                                     </div>
                                 @endif
                             </div>
