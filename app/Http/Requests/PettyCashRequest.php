@@ -27,6 +27,19 @@ class PettyCashRequest extends FormRequest
             'employee_id' => ['bail', 'required', 'exists:employees,id'],
             'budget_amount' => ['bail', 'required', 'numeric', 'min:0.1'],
             'description' => ['bail', 'required'],
+            'mode_of_payment' => ['bail', 'required'],
+            'bank_name' => ['bail', 'nullable'],
+            'check_number' => ['bail', 'nullable'],
         ];
+    }
+
+    protected function getValidatorInstance()
+    {
+        $validator = parent::getValidatorInstance();
+        $validator->sometimes(['bank_name', 'check_number'], 'required', function($input) {
+            return $input->mode_of_payment == 'Check';
+        });
+
+        return $validator;
     }
 }
