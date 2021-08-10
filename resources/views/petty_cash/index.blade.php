@@ -7,7 +7,6 @@
         <a class="text-muted">Petty Cash</a>
     </li>
 @endsection
-@section('showDateFilter', true)
 
 @section('content')
 
