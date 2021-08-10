@@ -55,10 +55,7 @@ class PettyCashController extends Controller
      */
     public function show(PettyCash $pettyCash)
     {
-        $finalBalance = $pettyCash->disbursements->sum('amount');
-        $difference = $pettyCash->budget_amount - $finalBalance;
-
-        return view('petty_cash.show', compact('pettyCash', 'finalBalance', 'difference'));
+        return view('petty_cash.show', compact('pettyCash'));
     }
 
     /**
