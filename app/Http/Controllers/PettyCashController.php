@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\PettyCashRequest;
+use App\Models\Disbursement;
 use App\Models\Employee;
 use App\Models\PettyCash;
 use Illuminate\Http\Request;
@@ -98,5 +99,12 @@ class PettyCashController extends Controller
         $pettyCash->delete();
 
         return redirect()->route('pettyCashes.index')->withStatus('Petty cash was deleted!');
+    }
+
+    public function detachDisbursement(PettyCash $pettyCash, Disbursement $disbursement)
+    {
+        $pettyCash->disbursements()->detach($disbursement);
+
+        return redirect()->route('pettyCashes.show', $pettyCash->id)->withStatus('Disbursement was detached!');
     }
 }
