@@ -61,9 +61,6 @@ class DisbursementController extends Controller
 
             if ($pettyCash) {
                 $pettyCash->disbursements()->attach($disbursement);
-
-                $pettyCash->running_balance = $pettyCash->disbursements->sum('amount');
-                $pettyCash->save();
             }
 
 			$this->createPayableTransaction($disbursement, $payable->id, $disbursement->amount, 'payment', null, $request->remarks, $payableTransaction->id);
