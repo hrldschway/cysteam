@@ -52,6 +52,7 @@
                                     <th>Description</th>
                                     <th>Budget Amount</th>
                                     <th>Final Balance</th>
+                                    <th>Difference</th>
                                     <th class="text-right"></th>
                                 </tr>
                             </thead>
@@ -100,6 +101,14 @@
                                             <div class="d-flex align-items-center">
                                                 <span class="text-dark-75 line-height-sm d-block pb-2">
                                                     @money($pettyCash->final_balance ?? 0, 'PHP')
+                                                </span>
+                                            </div>
+                                        </td>
+
+                                        <td>
+                                            <div class="d-flex align-items-center">
+                                                <span class="text-dark-75 line-height-sm d-block pb-2">
+                                                    @money($pettyCash->difference ?? 0, 'PHP')
                                                 </span>
                                             </div>
                                         </td>
