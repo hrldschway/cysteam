@@ -186,12 +186,6 @@
                                     </tbody>
                                 </table>
                                 <!--end: Datatable-->
-
-                                @if(method_exists($receipts, 'links'))
-                                    <div class="d-flex justify-content-center">
-                                        {{ $receipts->links() }}
-                                    </div>
-                                @endif
                             </div>
                         </div>
                     </div>
