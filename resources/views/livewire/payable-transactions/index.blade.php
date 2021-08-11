@@ -59,10 +59,12 @@
                 <thead>
                     <tr>
                         <th class="text-left">Partner</th>
-                        <th class="text-center">Source</th>
-                        <th class="text-center">Due Date</th>
-                        <th class="text-center">Amount</th>
-                        <th class="text-center">Balance</th>
+                        <th class="text-left">Transaction</th>
+                        <th class="text-left">Particulars</th>
+                        <th class="text-left">Amount</th>
+                        <th class="text-left">Balance</th>
+                        <th class="text-left">Due Date</th>
+                        <th class="text-left">Remarks</th>
                         <th></th>
                     </tr>
                 </thead>
@@ -79,7 +81,7 @@
                                         {{ $payableTransaction->payable->partner->name }}
                                     </a>
                             </td>
-                            <td class="text-center">
+                            <td>
                                 @switch($payableTransaction->source_type)
                                     @case(App\Models\Expense::class)
                                         <a href="{{ route('expenses.show', $payableTransaction->source_id) }}"
@@ -102,18 +104,46 @@
                                 @endswitch
                             </td>
 
-                            <td class="text-center">
+                            <td>
+                                @switch($payableTransaction->source_type)
+                                    @case(App\Models\BadOrder::class)
+                                        {{ $payableTransaction->source->remarks }}
+                                        @break
+                                    @case(App\Models\Refund::class)
+                                        {{ $payableTransaction->source->remarks }}
+                                        @break
+                                    @case(App\Models\Expense::class)
+                                        {{ $payableTransaction->source->particulars }}
+                                        @break
+                                    @case(App\Models\Disbursement::class)
+                                        {{ $payableTransaction->source->particulars }}
+                                        @break
+                                    @case(App\Models\PurchaseOrder::class)
+                                        {{ $payableTransaction->source->name }} ({{ $payableTransaction->source->purchase_order_no }})
+                                        @break
+                                    @default
+                                        {{ $payableTransaction->source->particulars }}
+                                @endswitch
+                            </td>
+
+                            <td>
+                                @money($payableTransaction->amount ?? 0, 'PHP')
+                            </td>
+
+                            <td>
+                                @money($payableTransaction->balance ?? 0, 'PHP')
+                            </td>
+
+                            <td>
                                 @if($payableTransaction->due_date_at)
                                     {{ Carbon\Carbon::parse($payableTransaction->due_date_at)->format('F j, Y') }}
                                 @endif
                             </td>
 
-                            <td class="text-center">
-                                @money($payableTransaction->amount ?? 0, 'PHP')
-                            </td>
-
-                            <td class="text-center">
-                                @money($payableTransaction->balance ?? 0, 'PHP')
+                            <td>
+                                @if ($payableTransaction->created_at)
+                                    {{ $payableTransaction->remarks }}
+                                @endif
                             </td>
 
                             <td class="text-right">
@@ -129,6 +159,12 @@
                                                         class="navi-link" target="_blank">
                                                         <span class="navi-icon"><i class="la la-calendar"></i></span>
                                                         <span class="navi-text">Set Due Date</span>
+                                                    </a>
+                                                </li>
+                                                <li class="navi-item">
+                                                    <a href="{{ route('payables.addRemarks', [$payableTransaction->payable_id, $payableTransaction->id]) }}" class="navi-link">
+                                                        <span class="navi-icon"><i class="la la-pen"></i></span>
+                                                        <span class="navi-text">Remarks</span>
                                                     </a>
                                                 </li>
                                             </ul>
