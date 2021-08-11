@@ -555,4 +555,10 @@ class Item extends Model
         }
         return trimTrailingZeroes($totalInventory);
     }
+
+    public function scopeWithWhereHas($query, $relation, $constraint)
+    {
+        return $query->whereHas($relation, $constraint)
+                    ->with([$relation => $constraint]);
+    }
 }
