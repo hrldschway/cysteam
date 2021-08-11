@@ -123,7 +123,7 @@
                         <option value=""></option>
                         @foreach ($pettyCashes as $pettyCash)
                             <option value="{{ $pettyCash->id }}">
-                                {{ $pettyCash->description }}
+                                {{ $pettyCash->description }} (Remaining Amount: @money($pettyCash->difference ?? 0, 'PHP'))
                             </option>
                         @endforeach
                     </select>
