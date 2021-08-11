@@ -17,10 +17,7 @@ class DisbursementController extends Controller
 
     public function create()
     {
-        $pettyCashes = PettyCash::all()
-                            ->filter(function ($query) {
-                                return $query->difference > 0;
-                            });
+        $pettyCashes = PettyCash::where('is_finished', false)->get();
 
         return view('disbursement.create', compact('pettyCashes'));
     }
@@ -64,6 +61,10 @@ class DisbursementController extends Controller
 
             if ($pettyCash) {
                 $pettyCash->disbursements()->attach($disbursement);
+                if ($pettyCash->difference <= 0) {
+                    $pettyCash->is_finished = true;
+                    $pettyCash->save();
+                }
             }
 
 			$this->createPayableTransaction($disbursement, $payable->id, $disbursement->amount, 'payment', null, $request->remarks, $payableTransaction->id);

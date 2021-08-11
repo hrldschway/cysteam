@@ -16,10 +16,7 @@ class PayableTransactionController extends Controller
 
     public function attachPettyCash(Payable $payable, PayableTransaction $payableTransaction)
     {
-        $pettyCashes = PettyCash::all()
-                            ->filter(function ($query) {
-                                return $query->difference > 0;
-                            });
+        $pettyCashes = PettyCash::where('is_finished', false)->get();
 
         return view('payable_transaction.attach.petty_cash', compact('payable', 'payableTransaction', 'pettyCashes'));
     }
@@ -29,6 +26,11 @@ class PayableTransactionController extends Controller
         $pettyCash = PettyCash::find($request->petty_cash);
 
         $pettyCash->disbursements()->attach($payableTransaction->source->id);
+
+        if ($pettyCash->difference <= 0) {
+            $pettyCash->is_finished = true;
+            $pettyCash->save();
+        }
 
         return redirect()->route('payables.transactions', $payable->id)->withStatus('Petty cash was attached!');
     }
