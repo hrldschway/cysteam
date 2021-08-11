@@ -4,8 +4,7 @@ namespace App\Http\Livewire\Reports\Receipt;
 
 use App\Enums\CartState;
 use App\Models\Cart;
-use App\Models\CartItem;
-use Illuminate\Support\Facades\DB;
+use App\Models\Item;
 use Livewire\Component;
 use Livewire\WithPagination;
 
@@ -14,7 +13,6 @@ class ReceiptGroup extends Component
     use WithPagination;
 
     protected $paginationTheme = 'bootstrap';
-
 
     public $search;
     public $page = 1;
@@ -36,21 +34,22 @@ class ReceiptGroup extends Component
         $this->resetPage();
     }
 
-
     public function render()
     {
         if ($this->summary != 0) {
             $cart = Cart::find($this->cartId);
 
             if ($cart) {
-                $cartItems = $cart->cartItems()->whereHas('item', function ($query) {
+                $receiptItems = $cart->receipts()->latest()->first()
+                ->receiptItems()->whereHas('item', function ($query) {
                     $query->where('name', 'LIKE', '%' . $this->search . '%');
-                })->paginate(15, ['*'], 'cart_items_page');
-                foreach ($cartItems as $cartItem) {
-                    $this->receiptNumber = $cartItem->cart->reference_number;
+                })->paginate(15, ['*'], 'receipt_items_page');
+
+                foreach ($receiptItems as $receiptItem) {
+                    $this->receiptNumber = $receiptItem->receipt->reference_number;
                 }
             } else {
-                $cartItems = [];
+                $receiptItems = [];
             }
 
             $carts = Cart::query()->whereIn('id', $this->selectedReceipts)->get();
@@ -61,21 +60,25 @@ class ReceiptGroup extends Component
                 $this->cartIds[] = $cart->id;
             }
 
-            $items = DB::table('cart_items')
-                    ->selectRaw('items.id, items.name, warehouses.name as warehouse, sum(cart_item_inventory.quantity) as quantity')
-                    ->leftJoin('items', 'items.id', '=', 'cart_items.item_id')
-                    ->leftJoin('cart_item_inventory', 'cart_item_inventory.cart_item_id', '=', 'cart_items.id')
-                    ->leftJoin('inventories', 'inventories.id', '=', 'cart_item_inventory.inventory_id')
-                    ->leftJoin('warehouses', 'warehouses.id', '=', 'inventories.warehouse_id')
-                    ->whereIn('cart_items.cart_id', $this->cartIds)
-                    ->groupBy('items.id', 'items.name', 'warehouses.name')
-                    ->orderBy('items.name')
-                    ->get();
+            $selectedCarts = Cart::whereIn('id', $this->cartIds)->get();
+            $receiptItemIds = [];
+
+            foreach ($selectedCarts as $selectedCart) {
+                $receipt = $selectedCart->receipts()->latest()->first();
+
+                foreach ($receipt->receiptItems as $receiptItem) {
+                    $receiptItemIds[] = $receiptItem->id;
+                }
+            }
+
+            $items = Item::withWhereHas('receiptItems', fn ($query) =>
+                        $query->whereIn('id', $receiptItemIds)
+                    )->get();
 
             $receipts = [];
         } else {
             $items = [];
-            $cartItems = [];
+            $receiptItems = [];
 
             if (!empty($this->search)) {
                 $carts = Cart::where(function ($query) {
@@ -87,10 +90,10 @@ class ReceiptGroup extends Component
                 $carts = [];
             }
 
-            $receipts = Cart::query()->whereIn('id', $this->selectedReceipts)->where('state', '!=', CartState::DRAFT)->paginate(15, ['*'], 'receipts_page');
+            $receipts = Cart::query()->whereIn('id', $this->selectedReceipts)->where('state', '!=', CartState::DRAFT)->get();
         }
 
-        return view('livewire.reports.receipt.receipt-group', compact('carts', 'items', 'cartItems', 'receipts'));
+        return view('livewire.reports.receipt.receipt-group', compact('carts', 'items', 'receiptItems', 'receipts'));
     }
 
     public function receiptGroupSummary()
@@ -105,15 +108,18 @@ class ReceiptGroup extends Component
         $this->summary = 0;
         $this->page = 1;
         $this->search = '';
+        $this->cartId = 0;
     }
 
     public function receipt($cartId)
     {
         $this->cartId = $cartId;
+        $this->page = 1;
     }
 
     public function closeReceipt()
     {
         $this->cartId = 0;
+        $this->page = 1;
     }
 }
