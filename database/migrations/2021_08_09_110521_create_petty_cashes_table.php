@@ -21,6 +21,7 @@ class CreatePettyCashesTable extends Migration
             $table->string('mode_of_payment')->nullable();
             $table->string('bank_name')->nullable();
             $table->string('check_number')->nullable();
+            $table->boolean('is_finished')->default(0);
             $table->timestamps();
 
             $table->foreign('employee_id')->references('id')->on('employees')->onDelete('cascade');
