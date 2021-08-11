@@ -105,6 +105,11 @@ class PettyCashController extends Controller
     {
         $pettyCash->disbursements()->detach($disbursement);
 
+        if ($pettyCash->difference <= 0 || $pettyCash->is_finished == true) {
+            $pettyCash->is_finished = false;
+            $pettyCash->save();
+        }
+
         return redirect()->route('pettyCashes.show', $pettyCash->id)->withStatus('Disbursement was detached!');
     }
 }
