@@ -20,6 +20,11 @@
                 Inventory Details
             </h3>
         </div>
+        <div class="card-toolbar">
+            <a href="{{ route('inventories.edit', $inventory->id) }}" class="btn btn-primary">
+                <i class="icon-xl la la-pencil" text-success mr-5></i>
+            </a>
+        </div>
     </div>
     <div class="card-body">
         <div class="dataTables_wrapper dt-bootstrap4 no-footer">
@@ -195,7 +200,10 @@
     {{-- Lot Items Table --}}
 
     {{-- Shelve Items Table --}}
-    <div class="col-md-12">
+    <div class="col-md-8">
+        @include('inventory.history')
+    </div>
+    <div class="col-md-4">
         <x-items-table 
             :items="$shelves" 
             :modelName="'Shelve'" 

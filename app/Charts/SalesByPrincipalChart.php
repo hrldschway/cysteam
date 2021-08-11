@@ -37,6 +37,7 @@ class SalesByPrincipalChart extends BaseChart
                         ->selectRaw('suppliers.id, suppliers.name, SUM(cart_items.gross_profit) as total_sales')
                         ->join('supplier_items', 'supplier_items.supplier_id', '=', 'suppliers.id')
                         ->join('cart_items', 'cart_items.item_id', '=', 'supplier_items.item_id')
+                        ->where('suppliers.is_principal', true)
                         ->whereDate('cart_items.created_at', '>=', $startDate)
                         ->whereDate('cart_items.created_at', '<=', $endDate)
                         ->groupBy('suppliers.id', 'suppliers.name')->get();

@@ -10,7 +10,9 @@ class PricingController extends Controller
 {
     public function index()
     {
-        return view('pricing.index');
+        $pricings = Pricing::all();
+
+        return $pricings->isEmpty() ? view('pricing.empty') : view('pricing.index'); 
     }
 
     public function create()

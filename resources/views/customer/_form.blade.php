@@ -19,7 +19,7 @@
     <label for="company" class="col-md-4 col-form-label text-md-right">Company:</label>
 
     <div class="col-md-6">
-        <input id="company" type="text" class="form-control @error('company') is-invalid @enderror" name="company" value="{{ old('company', $customer->company ?? null) }}" placeholder="Company (OPTIONAL)" autofocus>
+        <input id="company" type="text" class="form-control @error('company') is-invalid @enderror" name="company" value="{{ old('company', $customer->company ?? null) }}" placeholder="Company" autofocus>
 
         @error('company')
             <span class="invalid-feedback" role="alert">
@@ -51,7 +51,7 @@
     <label for="customer_category_id" class="col-md-4 col-form-label text-md-right">Customer Category:</label>
 
     <div class="col-md-6 d-inline">
-        <select name="customer_category_id" class="form-control searchable-select @error('customer_category_id') is-invalid @enderror" id="customer_category_id">
+        <select name="customer_category_id" class="form-control searchable-select @error('customer_category_id') is-invalid @enderror" id="customer_category_id" data-placeholder="Select customer category">
             <option val=""></option>
             @foreach ($customerCategories as $customerCategory)
                 <option value="{{ $customerCategory->id }}" 
@@ -145,7 +145,7 @@
     <label for="tin" class="col-md-4 col-form-label text-md-right">TIN:</label>
 
     <div class="col-md-6">
-        <input id="tin" type="text" class="form-control @error('address') is-invalid @enderror" name="tin" value="{{ old('tin', $customer->tin ?? null) }}"  placeholder="TIN (OPTIONAL)" autofocus>
+        <input id="tin" type="text" class="form-control @error('tin') is-invalid @enderror" name="tin" value="{{ old('tin', $customer->tin ?? null) }}"  placeholder="TIN (OPTIONAL)" autofocus>
 
         @error('tin')
             <span class="invalid-feedback" role="alert">

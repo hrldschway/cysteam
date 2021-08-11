@@ -24,7 +24,7 @@ class ManufacturerController extends Controller
 
         $manufacturers->appends(['searchManufacturer' => $request->get('searchManufacturer')]);
 
-        return view('manufacturer.index', compact('manufacturers'));
+        return $manufacturers->isEmpty() ? view('manufacturer.empty') : view('manufacturer.index', compact('manufacturers'));
     }
 
     /**

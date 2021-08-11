@@ -194,4 +194,9 @@ class CartItem extends Model
     {
         return $this->morphMany(AdjustmentRequestItem::class, 'item');
     }
+
+    public function floatingInventory()
+    {
+        return $this->hasOne(FloatingInventory::class);
+    }
 }

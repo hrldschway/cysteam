@@ -27,7 +27,14 @@ class TruckingRequest extends FormRequest
             'name' => ['bail', 'required'],
             'details' => ['bail', 'nullable'],
             'start_at' => ['bail', 'required', 'date'],
-            'end_at' => ['bail', 'required', 'date']
+            'end_at' => ['bail', 'required', 'date', 'after_or_equal:start_at']
+        ];
+    }
+
+    public function messages()
+    {
+        return [
+            'end_at.after_or_equal' => 'The end date must be a date after or equal to start date.'
         ];
     }
 }

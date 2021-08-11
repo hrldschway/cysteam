@@ -3,6 +3,7 @@
 namespace App\Traits;
 
 use App\Enums\CartItemState;
+use App\Enums\CostingMethod;
 use App\Events\CartItems\ItemAdjustment;
 use App\Http\Requests\ItemAdjustmentRequest;
 use App\Models\Cart;
@@ -10,11 +11,14 @@ use App\Models\CartItem;
 use App\Models\CartItemSize;
 use App\Models\Size;
 use App\Models\Inventory;
+use App\Models\Item;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
 trait ItemAdjustmentTrait
 {
+    use CartItemInventorable;
+
     public function adjustCartItem(Request $request, CartItem $cartItem, Float $totalReturnItemQuantity = 0, Int $sizeId = null)
     {
         if ($totalReturnItemQuantity == 0) {
@@ -25,42 +29,9 @@ trait ItemAdjustmentTrait
             $this->updateSizeAndGetQuantity($sizeId, $totalReturnItemQuantity, $cartItem);
         }
 
-        $inventories = $cartItem->inventories;
-        $removeInCartItemQuantity = $totalReturnItemQuantity;
-        foreach ($inventories as $inventory) {
-            $inventoryQuantity = floatval($inventory->pivot->quantity);
-            if ($inventoryQuantity >= $totalReturnItemQuantity) {
-                $remainingQuantity = $inventoryQuantity - $totalReturnItemQuantity;
-
-                if ($remainingQuantity > 0) {
-                    $cartItem->inventories()->updateExistingPivot($inventory->id, ['quantity' => $remainingQuantity]);
-                } else {
-                    $cartItem->inventories()->detach($inventory->id);
-                }
-
-                $this->returnStocksToInventory($inventory, $totalReturnItemQuantity, $request->is_returned);
-
-                $totalReturnItemQuantity = 0;
-            }
-
-            if ($totalReturnItemQuantity > $inventoryQuantity) {
-                $totalReturnItemQuantity -= $inventoryQuantity;
-                $cartItem->inventories()->detach($inventory->id);
-
-                $this->returnStocksToInventory($inventory, $inventoryQuantity, $request->is_returned);
-            }
-            
-            if (!$totalReturnItemQuantity) {
-                $refundAmount = $this->getRefundAmount($cartItem, $removeInCartItemQuantity);
-                event(new ItemAdjustment($cartItem, $request->state, $removeInCartItemQuantity, $refundAmount, $request->notes, $request->is_returned));
-
-                $cartItem->quantity = $cartItem->quantity - $removeInCartItemQuantity;
-                $cartItem->save();
-
-                $cartItem->refresh();
-                break;
-            }
-        }
+        $this->adjustCartItemInventories($cartItem, $totalReturnItemQuantity, $request->is_returned);
+        $refundAmount = $this->getRefundAmount($cartItem, $totalReturnItemQuantity);
+        event(new ItemAdjustment($cartItem, $request->state, $totalReturnItemQuantity, $refundAmount, $request->notes, $request->is_returned));
     }
 
     private function updateSizeAndGetQuantity($sizeId, $quantity, $cartItem)
@@ -78,16 +49,6 @@ trait ItemAdjustmentTrait
         if ($remainingPivotTotal == 0) {
             $cartItem->sizes()->detach($size);
         }
-    }
-
-    private function returnStocksToInventory(Inventory $inventory, $returnQuantity, $isReturned = true)
-    {
-        if (!$isReturned) {
-            return;
-        }
-        
-        $inventory->quantity = $inventory->quantity + $returnQuantity;
-        $inventory->save();
     }
 
     private function getRefundAmount(CartItem $cartItem, $returnQuantity)
@@ -157,47 +118,15 @@ trait ItemAdjustmentTrait
             DB::beginTransaction();
             $cartGrossAmount = 0;
             $cartItemsDiscount = 0;
-            $cartSales = 0;
             $cartCostOfSales = 0;
             $cartGrossProfit = 0;
 
             foreach ($cart->cartItems as $cartItem) {
-                if ($cartItem->quantity == 0) {
-                    $cartItem->gross_profit  = 0;
-                    $cartItem->cost_of_sales = 0;
-                    $cartItem->discount      = 0;
-                    $cartItem->cost          = 0;
-                    $cartItem->save();
-
-                    continue;
-                }
-
-                $cartItemGrossAmount = $cartItem->price_with_tax * $cartItem->quantity;
-                $cartGrossAmount += $cartItemGrossAmount;
-                $cartItemDiscount = $this->getCartItemUnitDiscount($cartItem) * $cartItem->quantity;
-                $cartItemsDiscount += $cartItemDiscount;
-                $cartItemSales = $cartItemGrossAmount - $cartItemDiscount;
-                $cartSales += $cartItemSales;
-
-                $cartItemCostOfSales = 0;
-                $cartItemInventoryCount = 0;
-        
-                foreach ($cartItem->inventories as $inventory) {
-                    $cartItemCostOfSales += ($inventory->pivot->quantity * $inventory->purchase_price);
-                    $cartItemInventoryCount += $inventory->pivot->quantity;
-                }
-        
-                $cartItemGrossProfit = $cartItemSales - $cartItemCostOfSales;
-                $cartItemCost = $cartItemCostOfSales / $cartItemInventoryCount;
-                
-                $cartGrossProfit += $cartItemGrossProfit;
-                $cartCostOfSales += $cartItemCostOfSales;
-
-                $cartItem->gross_profit  = $cartItemGrossProfit;
-                $cartItem->cost_of_sales = $cartItemCostOfSales;
-                $cartItem->discount = $cartItemDiscount;
-                $cartItem->cost     = $cartItemCost;
-                $cartItem->save();
+                $cartItemDetails = $this->processCartItem($cartItem);
+                $cartGrossAmount   += $cartItemDetails['cartItemGrossAmount'];
+                $cartItemsDiscount += $cartItemDetails['cartItemDiscount'];
+                $cartCostOfSales   += $cartItemDetails['cartItemCostOfSales'];
+                $cartGrossProfit   += $cartItemDetails['cartItemGrossProfit'];
             }
 
             $cartVatAmount = getVatAmount($cartGrossAmount - $cartItemsDiscount);
@@ -217,7 +146,101 @@ trait ItemAdjustmentTrait
             DB::commit();
         } catch (\Throwable $th) {
             DB::rollback();
+            throw $th;
         }
+    }
+
+    public function processCartItem(CartItem $cartItem)
+    {
+        if ($cartItem->quantity == 0) {
+            $cartItem->gross_profit  = 0;
+            $cartItem->cost_of_sales = 0;
+            $cartItem->discount      = 0;
+            $cartItem->cost          = 0;
+            $cartItem->save();
+        }
+
+        $cartItemGrossAmount = $cartItem->price_with_tax * $cartItem->quantity;
+        $cartItemDiscount = $this->getCartItemUnitDiscount($cartItem) * $cartItem->quantity;
+        $cartItemSales = $cartItemGrossAmount - $cartItemDiscount;
+
+        $itemCostDetails = $this->getCartItemCostDetails($cartItem);
+        $cartItemCostOfSales = $itemCostDetails['cartItemCostOfSales'];
+        $cartItemInventoryCount = $itemCostDetails['cartItemInventoryCount'];
+
+        $cartItemGrossProfit = $cartItemSales - $cartItemCostOfSales;
+        $cartItemCost = $cartItemCostOfSales / $cartItemInventoryCount;
+        $cartItem->gross_profit  = $cartItemGrossProfit;
+        $cartItem->cost_of_sales = $cartItemCostOfSales;
+        $cartItem->discount      = $cartItemDiscount;
+        $cartItem->cost          = $cartItemCost;
+        $cartItem->save();
+
+        return [
+            'cartItemGrossAmount' => $cartItemGrossAmount,
+            'cartItemDiscount'    => $cartItemDiscount,
+            'cartItemSales'       => $cartItemSales,
+            'cartItemCostOfSales' => $cartItemCostOfSales,
+            'cartItemGrossProfit' => $cartItemGrossProfit,
+        ];
+    }
+
+    public function getCartItemCostDetails(CartItem $cartItem)
+    {
+        $cartItemCostOfSales = 0;
+        $cartItemInventoryCount = 0;
+        if($cartItem->item->is_promo) {
+            $cartItemInventoryCount = $cartItem->quantity;
+            foreach($cartItem->item->promoItems as $promoItem) {
+                $processItem = $this->processItem($cartItem, $promoItem);
+                $cartItemCostOfSales += $processItem['cartItemCostOfSales'];
+            }
+        } else {
+            foreach ($cartItem->inventories as $inventory) {
+                $cartItemCostOfSales += ($inventory->pivot->quantity * $inventory->purchase_price);
+                $cartItemInventoryCount += $inventory->pivot->quantity;
+            }    
+        }
+        return [
+            'cartItemCostOfSales'    => $cartItemCostOfSales,
+            'cartItemInventoryCount' => $cartItemInventoryCount,
+        ];
+    }
+
+    public function processItem(CartItem $cartItem, Item $item)
+    {
+        $cartItemCostOfSales    = 0;
+        $totalQuantity = $cartItem->quantity * object_get($item, 'pivot.quantity', 0);
+        switch ($item->costing_method) {
+            case CostingMethod::FIFO:
+                foreach($item->inventories->sortBy('purchase_date') as $inventory) {
+                    $remainingQuantity = $totalQuantity - $inventory->quantity;
+
+                    if ($totalQuantity >= $inventory->quantity) {
+                        $occupiedQuantity = $totalQuantity - $remainingQuantity;
+                        $cartItemCostOfSales += ($occupiedQuantity * $inventory->purchase_price);
+
+                        if($remainingQuantity > 0) {
+                            $cartItemCostOfSales += ($remainingQuantity * $inventory->purchase_price);
+                        }
+                        $remainingQuantity = 0;
+                    } else {
+                        $cartItemCostOfSales += ($totalQuantity * $inventory->purchase_price);
+                        break;
+                    }
+
+                    if(!$remainingQuantity) {
+                        break;
+                    }
+                }
+                break;
+            case CostingMethod::LIFO:
+                foreach($item->inventories->sortByDesc('purchase_date') as $inventory) {
+                    $cartItemCostOfSales += ($totalQuantity * $inventory->purchase_price);
+                }
+                break;
+        }
+        return ['cartItemCostOfSales' => $cartItemCostOfSales];
     }
 
     public function createCartItemAdjustment(ItemAdjustmentRequest $request, Cart $cart, CartItem $cartItem)
@@ -227,7 +250,7 @@ trait ItemAdjustmentTrait
             'adjust_size_quantity' => convertNumberStringsToDecimal($request->adjust_size_quantity),
             'adjust_pcs_quantity' => getDecimalValue($request->adjust_pcs_quantity),
         ]);
-
+        
         if ($request->sizes) {
             foreach ($request->sizes as $i => $size) {
                 $quantity = $request->adjust_size_quantity[$i];

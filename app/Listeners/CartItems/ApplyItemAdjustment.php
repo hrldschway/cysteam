@@ -6,12 +6,9 @@ use App\Enums\CartItemState;
 use App\Enums\GeneralInventoryType;
 use App\Events\CartItems\ItemAdjustment;
 use App\Models\BadOrder;
-use App\Models\CreditMemo;
 use App\Models\Refund;
 use App\Traits\GeneralInventorable;
 use App\Traits\PayableTransactionTrait;
-use Illuminate\Contracts\Queue\ShouldQueue;
-use Illuminate\Queue\InteractsWithQueue;
 use Illuminate\Support\Facades\DB;
 
 class ApplyItemAdjustment

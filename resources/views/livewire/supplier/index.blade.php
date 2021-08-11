@@ -134,10 +134,11 @@
                                             class="btn btn-sm btn-clean btn-icon">
                                             <i class="la la-edit"></i>
                                         </a>
-
+                                        @if(auth()->user()->isSuperAdmin())
                                         <button wire:click="confirm({{ $supplier->id }})" class="btn btn-sm btn-clean btn-icon" type="submit">
                                             <i class="la la-trash"></i>
                                         </button>
+                                        @endif
                                     </div>
                                 </td>
                             </tr>
@@ -161,6 +162,22 @@
     <script>
         $('#status').on('change', function (e) {
             @this.set('selectedStatus', e.target.value);
+        });
+
+        window.addEventListener('swal:confirm', event => {
+            Swal.fire({
+                title: "Are you sure?",
+                text: "Please be sure that there are no important transaction/s remaining!",
+                icon: "warning",
+                showCancelButton: true,
+                confirmButtonText: "Yes, delete supplier!",
+                cancelButtonText: "No, cancel!",
+                reverseButtons: true
+            }).then(function(result) {
+                if (result.value) {
+                    @this.deleteSupplier(event.detail.supplierId);
+                }
+            });
         });
     </script>
 @endpush

@@ -71,7 +71,7 @@
                                     </td>
 
                                     <td class="text-center">
-                                        {{ $item->quantity }}
+                                        {{ $size->quantity }}
                                     </td>
 
                                     <td class="text-right">

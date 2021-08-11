@@ -101,4 +101,9 @@ class PurchaseRequest extends Model
     {
         return $this->belongsTo(User::class);
     }
+
+    public function purchasePlannings()
+    {
+        return $this->belongsToMany(PurchasePlanning::class)->withTimestamps();
+    }
 }

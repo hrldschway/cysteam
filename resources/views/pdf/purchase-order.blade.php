@@ -351,7 +351,7 @@
                                             }
                                         }
                                         foreach ($purchaseOrderItem->sizes as $size) {
-                                            echo "₱" . round($discountedPrice * $size->quantity, 2);
+                                            echo "₱" . round($discountedPrice * $size->total_quantity, 2);
                                         }
 
                                         if ($purchaseOrderItem->piece_quantity) {
@@ -360,7 +360,7 @@
                                     @endphp
                                 @else
                                     @foreach($purchaseOrderItem->sizes as $size)
-                                        @money($purchaseOrderItem->discounted_price * $size->quantity ?? 0, 'PHP')
+                                        @money($purchaseOrderItem->discounted_price * $size->total_quantity ?? 0, 'PHP')
                                     @endforeach
 
                                     @if($purchaseOrderItem->piece_quantity)
@@ -374,14 +374,7 @@
                         <td colspan="8" class="total-price">
                             <span>
                                 <strong>Total: </strong>
-                                {{-- &#8369;{{ number_format($purchaseOrder->purchaseOrderItems->sum('price'), 2) }} --}}
-                                @php
-                                    $total = 0;
-                                    foreach ($purchaseOrder->purchaseOrderItems as $purchaseOrderItem) {
-                                        $total += ($purchaseOrderItem->discounted_price * $purchaseOrderItem->quantity);
-                                    }
-                                @endphp
-                                @money($total ?? 0, 'PHP')
+                                @money($purchaseOrder->total_amount ?? 0, 'PHP')
                             </span>
                         </td>
                     </tr>

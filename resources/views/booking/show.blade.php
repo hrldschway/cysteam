@@ -17,6 +17,11 @@
         <a href="{{ route('bookings.bookingReport', $booking->id) }}" class="btn btn-primary m-2">
             <i class="icon-xl la la-eye"></i> View Booking Report
         </a>
+        @if($booking->cart()->exists())
+            <a href="{{ route('bookings.bookingCartComparison', $booking->id) }}" class="btn btn-primary m-2">
+                <i class="icon-xl la la-eye"></i> View Booking to Cart Comparison
+            </a>
+        @endif
     </div>
     <div class="card card-custom mb-10">
         <div class="card-header flex-wrap">

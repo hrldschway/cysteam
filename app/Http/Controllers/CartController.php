@@ -15,6 +15,7 @@ use App\Models\User;
 use App\Models\Size;
 use App\Http\Requests\CartRequest;
 use App\Http\Requests\ItemAdjustmentRequest;
+use App\Traits\CartItemInventorable;
 use App\Traits\ItemAdjustmentTrait;
 use App\Traits\ComputeSaleTrait;
 use App\Traits\GeneralInventorable;
@@ -27,7 +28,11 @@ use AttributeAccessor;
 
 class CartController extends Controller
 {
-    use ItemAdjustmentTrait, ComputeSaleTrait, GeneralInventorable, Receiptable;
+    use CartItemInventorable;
+    use ComputeSaleTrait;
+    use GeneralInventorable;
+    use ItemAdjustmentTrait;
+    use Receiptable;
 
     public function index(Request $request)
     {
@@ -476,7 +481,9 @@ class CartController extends Controller
 
     public function attachSalesman(Cart $cart)
     {
-        $users = User::all('id', 'name');
+        $users = User::whereHas('roles', function ($query) {
+            $query->where('name', '!=', 'Super Admin');
+        })->orWhereDoesntHave('roles')->get();
 
         return view('cart.add.salesman', compact('cart', 'users'));
     }

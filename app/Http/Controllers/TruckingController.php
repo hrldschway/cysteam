@@ -4,7 +4,6 @@ namespace App\Http\Controllers;
 
 use App\Enums\JobDescription;
 use App\Http\Requests\TruckingRequest;
-use App\Models\Agent;
 use App\Models\BatchDelivery;
 use App\Models\Cart;
 use App\Models\Employee;
@@ -13,7 +12,6 @@ use App\Models\TruckingItem;
 use App\Traits\AttachTrait;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
-use Validator;
 
 class TruckingController extends Controller
 {
@@ -31,7 +29,8 @@ class TruckingController extends Controller
 
         $truckings->appends(['searchTrucking' => $request->get('searchTrucking')]);
 
-        return view('trucking.index', compact('truckings'));
+        return $truckings->isEmpty() ? view('trucking.empty') : view('trucking.index', compact('truckings')); 
+        // return view('trucking.index', compact('truckings'));
     }
 
     public function create(Request $request)
@@ -121,9 +120,9 @@ class TruckingController extends Controller
         return view('trucking.cartItems', compact('trucking', 'cart', 'cartItems'));
     }
 
-    public function truckingReport(Trucking $trucking, TruckingItem $truckingItem, Agent $agent)
+    public function truckingReport(Trucking $trucking, TruckingItem $truckingItem)
     {
-        return view('trucking.trucking_report', compact('trucking', 'truckingItem', 'agent'));
+        return view('trucking.trucking_report', compact('trucking', 'truckingItem'));
     }
 
     public function endingInventoryReport(Trucking $trucking)
@@ -150,6 +149,7 @@ class TruckingController extends Controller
     {
         $employee = Employee::find($request->employee_id);
 
+        // Todo: check if you can attach once 
         $trucking->employees()->attach($employee, ['job_description' => $request->job_description]);
 
         return redirect()->route('truckings.show', $trucking->id)->withStatus('Agent was added!');

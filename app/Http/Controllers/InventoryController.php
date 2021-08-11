@@ -2,22 +2,25 @@
 
 namespace App\Http\Controllers;
 
+use App\Enums\InventoryState;
+use App\Enums\TradeType;
 use App\Exports\InventoriesExport;
+use App\Http\Requests\InventoryRequest;
 use App\Imports\InventoriesImport;
 use App\Models\Inventory;
 use App\Models\Lot;
 use App\Models\Item;
 use App\Models\Shelve;
 use App\Models\Waybill;
-use App\Enums\InventoryState;
-use App\Enums\TradeType;
-use App\Http\Requests\InventoryRequest;
+use App\Models\History;
 use App\Models\Warehouse;
 use App\Traits\AttachTrait;
 use App\Traits\GeneralInventorable;
 use App\Traits\HistoryTrait;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
+use Illuminate\Support\Str;
 
 class InventoryController extends Controller
 {
@@ -30,7 +33,9 @@ class InventoryController extends Controller
      */
     public function index()
     {
-        return view('inventory.index');
+        $inventories = Inventory::all();
+
+        return $inventories->isEmpty() ? view('inventory.empty') : view('inventory.index');    
     }
 
     public function item(Request $request, Item $item)
@@ -97,6 +102,47 @@ class InventoryController extends Controller
             : redirect()->route('inventories.show', $inventory->id)->withStatus('Inventory was created!');
     }
 
+    public function edit(Inventory $inventory)
+    {
+        return view('inventory.edit', compact('inventory'));
+    }
+
+    public function update(Request $request, Inventory $inventory)
+    {
+        Validator::make($request->all(), [
+            'purchase_price' => ['required', 'min:0', 'numeric', function($attribute, $value, $onFailure) use($inventory) {
+                $inventory->purchase_price == $value 
+                    ? $onFailure('The purchase price was not changed.') 
+                    : null; 
+
+                Str::contains($value, '-') 
+                    ? $onFailure('Enter a valid ' . str_replace('_', ' ', $attribute) . '.') 
+                    : null;
+            }],
+        ])->validate();
+        try {
+            DB::beginTransaction();
+            $previousPrice = $inventory->purchase_price;
+            $inventory->purchase_price = $request->purchase_price;
+            $inventory->save();
+    
+            $history = new History();
+            $history->user_id = auth()->user()->id;
+            $history->source_type = Inventory::class;
+            $history->source_id = $inventory->id;
+            $history->description = object_get($inventory->item, 'name_with_brand', null) 
+                . ' with Inventory #' . $inventory->id . ' purchase price was updated to '
+                . money($inventory->purchase_price ?? 0, 'PHP') . ' from ' . money($previousPrice ?? 0, 'PHP') . '.';
+            $history->save();
+            DB::commit();
+            return redirect()->route('inventories.show', $inventory->id)
+                ->withStatus('The inventory purchase price was updated.');
+        } catch(\Throwable $th) {
+            DB::rollBack();
+            throw $th;
+        }
+    }
+
     /**
      * Display the specified inventory.
      *
@@ -114,7 +160,9 @@ class InventoryController extends Controller
         
         $lots = $inventory->lots;
 
-        return view('inventory.show', compact('inventory', 'waybills', 'shelves', 'lots'));
+        $histories = $inventory->histories()->orderByDesc('id')->paginate(15, ['*'], 'history_page');
+
+        return view('inventory.show', compact('inventory', 'waybills', 'shelves', 'lots', 'histories'));
     }
 
     /**
@@ -286,7 +334,7 @@ class InventoryController extends Controller
             $margin = (($total_retail_value - $total_inventory_value) / $total_retail_value) * 100;
         }
 
-        return view('inventory.valuation', compact('items', 'inventories', 'total_inventory_value', 'total_retail_value', 'potential_profit', 'margin'));
+        return $inventories->isEmpty() ? view('inventory.empty_valuation') : view('inventory.valuation', compact('items', 'inventories', 'total_inventory_value', 'total_retail_value', 'potential_profit', 'margin')); 
     }
 
     /**

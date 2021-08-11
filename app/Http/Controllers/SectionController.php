@@ -19,7 +19,7 @@ class SectionController extends Controller
 
         $sections->appends(['searchSection' => $request->get('searchSection')]);
 
-        return view('section.index', compact('sections'));
+        return $sections->isEmpty() ? view('section.empty') : view('section.index', compact('sections')); 
     }
 
     /**
@@ -92,7 +92,7 @@ class SectionController extends Controller
     {
         $section->fill($request->validated())->save();
 
-        return redirect()->route('section.show', compact('section'))->withStatus('Section was updated!');
+        return redirect()->route('sections.show', compact('section'))->withStatus('Section was updated!');
     }
 
     /**

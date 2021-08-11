@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\AdjustmentType;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
@@ -19,7 +20,7 @@ class Warehouse extends Model
         $quantity = 0;
 
         foreach ($inventories as $inventory) {
-            $badStocks = $inventory->item->inventoryAdjustments->sum('quantity');
+            $badStocks = $inventory->item->inventoryAdjustments()->where('adjustment_type', AdjustmentType::BADSTOCK)->sum('quantity');
             $quantity += $badStocks;
         }
         

@@ -49,7 +49,7 @@ class DashboardController extends Controller
     {
         $this->redirectToLandingPage();
 
-        $receipts = Receipt::where('state', CartState::COMPLETED);
+        $receipts = Receipt::where('is_first_receipt', true);
         $items = Item::withCount('cartItems');
         $users = User::withCount('sales');
         $expenses = Expense::query();

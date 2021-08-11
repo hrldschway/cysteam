@@ -18,7 +18,9 @@ class EndingInventoryController extends Controller
 {
     public function index()
     {
-        return view('endingInventory.index');
+        $endingInventories = EndingInventory::all();
+
+        return $endingInventories->isEmpty() ? view('endingInventory.empty') : view('endingInventory.index');
     }
 
     public function create()

@@ -3,9 +3,11 @@
 namespace App\Http\Requests;
 
 use App\Enums\CostingMethod;
+use App\Enums\ItemType;
 use App\Enums\UnitOfMeasurement;
 use BenSampo\Enum\Rules\EnumValue;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Support\Str;
 
 class ItemRequest extends FormRequest
 {
@@ -17,20 +19,27 @@ class ItemRequest extends FormRequest
     public function rules()
     {
         return [
-            'category_id' => ['bail', 'nullable', 'exists:categories,id'],
-            'brand_id' => ['bail', 'nullable', 'exists:brands,id'],
-            'section_id' => ['bail', 'nullable', 'exists:sections,id'],
-            'name' => ['bail', 'required'],
-            'item_code' => ['bail', 'nullable', 'unique:items' . ($this->isMethod('put') ? ',item_code,' . $this->item->id : null)],
-            'box_code' => ['bail', 'nullable', 'unique:items' . ($this->isMethod('put') ? ',box_code,' . $this->item->id : null)],
-            'package_code' => ['bail', 'nullable', 'unique:items' . ($this->isMethod('put') ? ',package_code,' . $this->item->id : null)],
-            'generic_name' => ['bail', 'nullable'],
-            'effects' => ['bail', 'nullable'],
-            'price' => ['bail', 'required', 'numeric'],
-            'costing_method' => ['bail', 'required', new EnumValue(CostingMethod::class)],
-            'reorder_point' => ['bail', 'nullable'],
-            'unit_of_measurement' => ['bail', 'nullable', new EnumValue(UnitOfMeasurement::class)],
-            'duration_before_expiration' => ['bail', 'nullable', 'numeric'],
+            'category_id' => ['nullable', 'exists:categories,id'],
+            'brand_id' => ['nullable', 'exists:brands,id'],
+            'section_id' => ['nullable', 'exists:sections,id'],
+            'name' => ['required'],
+            'item_code' => ['nullable', 'unique:items' . ($this->isMethod('put') ? ',item_code,' . $this->item->id : null)],
+            'box_code' => ['nullable', 'unique:items' . ($this->isMethod('put') ? ',box_code,' . $this->item->id : null)],
+            'package_code' => ['nullable', 'unique:items' . ($this->isMethod('put') ? ',package_code,' . $this->item->id : null)],
+            'generic_name' => ['nullable'],
+            'effects' => ['nullable'],
+            'price' => ['required', 'numeric'],
+            'costing_method' => ['required', new EnumValue(CostingMethod::class)],
+            'reorder_point' => ['nullable', 'numeric', 'min:0', function($attribute, $value, $onFailure) {
+                return Str::contains($value, '-') ? $onFailure('The ' . str_replace('_', ' ', $attribute) . ' must be a valid number.') : null;
+            }],
+            'unit_of_measurement' => ['nullable', new EnumValue(UnitOfMeasurement::class)],
+            'duration_before_expiration' => ['nullable', 'numeric', 'min:0', function($attribute, $value, $onFailure) {
+                return Str::contains($value, '-') ? $onFailure('The ' . str_replace('_', ' ', $attribute) . ' must be a valid number.') : null;
+            }],
+            'item_type' => ['bail', 'required', new EnumValue(ItemType::class)],
+            'is_promo' => ['nullable', 'boolean'],
+            'is_available' => ['required', 'boolean'],
         ];
     }
 }
