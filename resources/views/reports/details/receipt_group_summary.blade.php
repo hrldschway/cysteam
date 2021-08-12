@@ -126,7 +126,7 @@
                                     <th>Item Name</th>
                                     <th>Warehouse</th>
                                     <th class="text-center">Quantity</th>
-                                    <th>UOM</th>
+                                    <th class="text-center">UOM</th>
                                 </tr>
                             </thead>
                             <tbody>
@@ -135,17 +135,17 @@
                                         <td class="text-left">
                                             <div class="ml-3">
                                                 <span class="text-dark-75 line-height-sm d-block pb-2">
-                                                    {{ $item->name }}
+                                                    {{ $item['name'] }}
                                                 </span>
                                             </div>
                                         </td>
 
                                         <td class="text-left">
                                             <div class="ml-3">
-                                                @foreach ($item->inventories as $inventory)
-                                                    @if (!empty($inventory->warehouse))
+                                                @foreach ($item['warehouses'] as $key => $warehouse)
+                                                    @if (!is_null($warehouse['warehouse']))
                                                         <span class="text-dark-75 line-height-sm d-block pb-2">
-                                                            {{ $inventory->warehouse->name }}
+                                                            {{ $warehouse['warehouse'] }}
                                                         </span>
                                                     @else
                                                         <span class="text-dark-75 line-height-sm d-block pb-2">
@@ -158,9 +158,9 @@
 
                                         <td class="text-center">
                                             <div class="ml-3">
-                                                @foreach ($item->receiptItems as $receiptItem)
+                                                @foreach ($item['quantities'] as $key => $quantity)
                                                     <span class="text-dark-75 line-height-sm d-block pb-2">
-                                                        {{ $receiptItem->quantity }}
+                                                        {{ $quantity }}
                                                     </span>
                                                 @endforeach
                                             </div>
@@ -168,9 +168,9 @@
 
                                         <td class="text-center">
                                             <div class="ml-3">
-                                                @foreach ($item->receiptItems as $receiptItem)
+                                                @foreach ($item['measurements'] as $key => $measurement)
                                                     <span class="text-dark-75 line-height-sm d-block pb-2">
-                                                        {{ $receiptItem->unit_of_measurement }}
+                                                        {{ $measurement }}
                                                     </span>
                                                 @endforeach
                                             </div>
