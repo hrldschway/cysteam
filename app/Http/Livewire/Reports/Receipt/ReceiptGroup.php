@@ -4,7 +4,8 @@ namespace App\Http\Livewire\Reports\Receipt;
 
 use App\Enums\CartState;
 use App\Models\Cart;
-use App\Models\Item;
+use App\Models\ReceiptItem;
+use Illuminate\Support\Facades\DB;
 use Livewire\Component;
 use Livewire\WithPagination;
 
@@ -71,9 +72,38 @@ class ReceiptGroup extends Component
                 }
             }
 
-            $items = Item::withWhereHas('receiptItems', fn ($query) =>
-                        $query->whereIn('id', $receiptItemIds)
-                    )->get();
+            $itemsFromReceipt = ReceiptItem::select('receipt_items.item_id', 'items.id', 'items.name', 'receipt_items.unit_of_measurement', DB::raw('SUM(receipt_items.quantity) as quantity'))
+                        ->leftJoin('items', 'items.id', '=', 'receipt_items.item_id')
+                        ->whereIn('receipt_items.id', $receiptItemIds)
+                        ->groupBy('receipt_items.item_id', 'items.name', 'items.id', 'receipt_items.unit_of_measurement')
+                        ->get();
+
+            $groupedItems = $itemsFromReceipt->groupBy(function ($query) {
+                            return $query->item->name;
+                        }, $preserveKeys = true);
+
+
+            $items = [];
+            foreach ($groupedItems as $name => $collectedItems) {
+                $quantities = [];
+                $measurements  = [];
+                foreach ($collectedItems as $item) {
+                    $quantities[] = $item->quantity;
+                    $measurements[] = $item->unit_of_measurement;
+
+                    $warehouses = [];
+                    foreach ($item->item->inventories as $inventory) {
+                        $warehouses[] = ['warehouse' => $inventory->warehouse ? $inventory->warehouse->name : null];
+                    }
+
+                    $items[$name] = [
+                        'name' => $name,
+                        'warehouses' => $warehouses,
+                        'quantities' => $quantities,
+                        'measurements' => $measurements
+                    ];
+                }
+            }
 
             $receipts = [];
         } else {
