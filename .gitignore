@@ -13,3 +13,5 @@ yarn-error.log
 .vscode/extensions.json
 .vscode
 .vscode/*
+app.yaml
+go-pear.phar
