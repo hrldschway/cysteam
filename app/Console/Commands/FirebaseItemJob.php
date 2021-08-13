@@ -74,58 +74,12 @@ class FirebaseItemJob extends Command
 
 		// Search collection by id
 		// $itemRef = $firestoreDatabase->collection('bestlife/items/1');
-		
+
 		// Update document
 		// $itemRef->document('item')->set([
 		// 	"name" => "edit name"
 		// ]);
 
-		// $itemRef = $firestoreDatabase->collection('sprintydigital/bestlife/counters');
-
-		// $checkout = [
-		// 	"customer_id" => 1,
-		// 	"items" => [
-		// 			[
-		// 					"item_id" => 1,
-		// 					"price" => 10,
-		// 					"quantity" => 5
-		// 			],
-		// 			[
-		// 					"item_id" => 2,
-		// 					"price" => 11,
-		// 					"quantity" => 15
-		// 			]
-		// 	],
-		// 	"sales" => [
-		// 			"gross_amount" => 100,
-		// 			"discounts" => [
-		// 					[
-		// 							"discount" => 5,
-		// 							"discount_from" => "15%",
-		// 							"discount_id" => 1
-		// 					],
-		// 					[
-		// 							"discount" => 5,
-		// 							"discount_from" => "Senior Citizen",
-		// 							"discount_id" => 2
-		// 					]
-		// 			],
-		// 			"vat_amount" => 90,
-		// 			"total_amount" => 90
-		// 	],
-		// 	"payment" => [
-		// 			"payment_type" => "cash",
-		// 			"amount" => 1000,
-		// 			"change" => 50
-		// 	],
-		// 	"state" => "pick up",
-		// 	"created_at" => now()
-		// ];
-
-		// $userId = 1;
-		// $itemRef->document("$userId/transactions/cart1")->set($checkout);
-		// $itemRef->document("$userId/transactions/cart2")->set($checkout);
-		
 		return "Items sync to firebase";
 	}
 }
