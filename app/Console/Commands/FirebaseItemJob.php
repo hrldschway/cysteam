@@ -64,7 +64,7 @@ class FirebaseItemJob extends Command
 				"id" => $item->id,
 				"name" => $item->name,
 				"item_code" => $item->item_code,
-				"price" => $item->price,
+				"price" => $item->price_with_tax,
 				"quantity" => 1,
 				"updated_at" => date($item->updated_at),
 				"category_id"=> $category_id
