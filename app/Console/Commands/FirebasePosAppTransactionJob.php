@@ -9,8 +9,6 @@ use App\Enums\CartState;
 use App\Models\Cart;
 use App\Models\CartItem;
 use Illuminate\Console\Command;
-use App\Models\Item;
-use Illuminate\Support\Facades\Auth;
 use Kreait\Firebase\Firestore;
 
 class FirebasePosAppTransactionJob extends Command
@@ -57,12 +55,11 @@ class FirebasePosAppTransactionJob extends Command
      * @return int
      */
     public function handle()
-    { 
+    {
         $firestoreDatabase = $this->firestore->database();
         $userId = 1; // Todo: get counter id
         $transactions = $firestoreDatabase->collection("sprintydigital/bestlife/counters/$userId/transactions");
-        $query = $transactions->where('state', '=', 'pick up');
-        // $query = $transactions->where('state', '=', 'completed'); // get documents with pic up state only
+        $query = $transactions->where('state', '=', 'pick up'); // get documents with pic up state only
         $snapshot = $query->documents();
 
         foreach ($snapshot as $document) {
@@ -78,8 +75,8 @@ class FirebasePosAppTransactionJob extends Command
                     $salesDiscount += $discount['discount'];
 
                     $newCart->discount = $salesDiscount;
-                    $newCart->sales_discount = $discount['sales_discount'];
-                    $newCart->is_sales_discount_percentage = $discount['is_percentage'];
+                    $newCart->sales_discount = $discount['sales_discount'] ?? 0;
+                    $newCart->is_sales_discount_percentage = $discount['is_percentage'] ?? 0;
                 }
 
                 $newCart->payment_type = ucfirst($cart['payment']['payment_type']);
@@ -104,20 +101,19 @@ class FirebasePosAppTransactionJob extends Command
 
 								$newCart->save();
 
-                // foreach ($cart['items'] as $item) {
-								//   $cartItem = new CartItem();
-								//   $cartItem->cart_id = $newCart->id;
-								//   $cartItem->item_id = $item['id'];
-								//   $cartItem->quantity = $item['quantity'];
-								//   $cartItem->price = $item['price'];
-								//   // $cartItem->save();
-								// }
+                foreach ($cart['items'] as $item) {
+								  $cartItem = new CartItem();
+								  $cartItem->cart_id = $newCart->id;
+								  $cartItem->item_id = $item['id'];
+								  $cartItem->quantity = $item['quantity'];
+								  $cartItem->price = $item['price'];
+								  $cartItem->save();
+								}
 
-								// Todo: recreate this document to carts and cart_items table
 								// mark as completed so this document will not be pick up by this command
-								// $cart['state'] = CartState::COMPLETED;
-								// $itemRef = $firestoreDatabase->collection("sprintydigital/bestlife/counters/$userId/transactions");
-								// $itemRef->document($document->id())->set($cart);
+								$cart['state'] = CartState::COMPLETED;
+								$itemRef = $firestoreDatabase->collection("sprintydigital/bestlife/counters/$userId/transactions");
+								$itemRef->document($document->id())->set($cart);
             }
         }
 
