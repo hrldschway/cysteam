@@ -7,6 +7,7 @@ use App\Console\Commands\LowStocksMonitoring;
 use App\Console\Commands\FirebaseItemJob;
 use App\Console\Commands\FirebaseCustomerJob;
 use App\Console\Commands\FirebaseCategoryob;
+use App\Console\Commands\FirebasePosAppTransactionJob;
 use App\Console\Commands\GeneratePurchaseRequest;
 use App\Console\Commands\ValidatePosCarts;
 use Illuminate\Console\Scheduling\Schedule;
@@ -38,6 +39,7 @@ class Kernel extends ConsoleKernel
         $schedule->command('item-ending-inventories:generate')->cron('00 19-22 * * *');
         $schedule->command(GeneratePurchaseRequest::class)->everyTwoMinutes();
         $schedule->command(ValidatePosCarts::class)->everyTwoMinutes();
+        $schedule->command(FirebasePosAppTransactionJob::class)->everyMinute();
 
 		if (env('APP_ENABLED') == 1)
 		{
