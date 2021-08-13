@@ -18,7 +18,7 @@ class BookingComparison extends Component
         $booking = Booking::find($this->bookingId);
         
         foreach($booking->bookingItems as $bookingItem) {
-            $servedQuantity = $bookingItem->item->inventories->sum('quantity');
+            $servedQuantity = $bookingItem->item->total_inventory;
             if($bookingItem->cartItem) {
                 $bookingItem->served_quantity = $bookingItem->cartItem->quantity;
             } else {

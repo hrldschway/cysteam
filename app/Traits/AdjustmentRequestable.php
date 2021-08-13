@@ -8,13 +8,15 @@ use App\Enums\GeneralInventoryType;
 use App\Models\AdjustmentRequest;
 use App\Models\AdjustmentRequestItem;
 use App\Models\Cart;
-use App\Models\Inventory;
+use App\Models\CartItem;
 use App\Models\Size;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\DB;
 
 trait AdjustmentRequestable {
-    use ItemAdjustmentTrait, Receiptable;
+    use CartItemInventorable;
+    use ItemAdjustmentTrait;
+    use Receiptable;
 
     private function updateSizeAndGetQuantity(Model $transactionItem, Size $size, $deductedTotal = 0)
     {
@@ -29,47 +31,49 @@ trait AdjustmentRequestable {
         }
     }
 
-    private function returnStocksToInventory(Inventory $inventory, $returnQuantity, $isReturned = true)
-    {
-        if (!$isReturned) {
-            return;
-        }
-        
-        $inventory->quantity = $inventory->quantity += $returnQuantity;
-        $inventory->save();
-
-        $this->generateGeneralInventory($inventory, GeneralInventoryType::DEBIT, $returnQuantity);
-    }
-
     private function returnAdjustmentRequestItemAcquiredQuantity(Model $transactionItem, AdjustmentRequestItem $adjustmentRequestItem)
     {
         $totalReturnQuantity = $adjustmentRequestItem->acquired_quantity;
         $removeTransactionItemQuantity = $totalReturnQuantity;
 
-        foreach($transactionItem->inventories as $inventory) {
-            $inventoryQuantity = $inventory->pivot->quantity;
-            if($inventoryQuantity >= $totalReturnQuantity) {
-                $remainingQuantity = $inventoryQuantity - $totalReturnQuantity;
-                if($remainingQuantity > 0) {
-                    $transactionItem->inventories()->updateExistingPivot($inventory->id, ['quantity' => $remainingQuantity]);
+        if(get_class($transactionItem) === CartItem::class) {
+            $this->adjustCartItemInventories($transactionItem, $totalReturnQuantity, $adjustmentRequestItem->is_returned);
+            if($adjustmentRequestItem->is_returned) {
+                if($transactionItem->item->is_promo) {
+                    foreach($transactionItem->item->promoItems as $promoItem) {
+                        $totalQuantity = $promoItem->pivot->quantity * $totalReturnQuantity;
+                        $this->generateGeneralInventory($adjustmentRequestItem, GeneralInventoryType::DEBIT, $totalQuantity, $promoItem->id);
+                    }
                 } else {
-                    $transactionItem->inventories()->detach($inventory->id);
+                    $this->generateGeneralInventory($adjustmentRequestItem, GeneralInventoryType::DEBIT, $totalReturnQuantity, $transactionItem->item->id);
                 }
-                $this->returnStocksToInventory($inventory, $totalReturnQuantity, $adjustmentRequestItem->is_returned);
-                $totalReturnQuantity = 0;
             }
-
-            if ($totalReturnQuantity > $inventoryQuantity) {
-                $totalReturnQuantity -= $inventoryQuantity;
-                $transactionItem->inventories()->detach($inventory->id);
-                $this->returnStocksToInventory($inventory, $inventoryQuantity, $adjustmentRequestItem->is_returned);
-            }
-
-            if (!$totalReturnQuantity) {
-                $transactionItem->quantity -= $removeTransactionItemQuantity;
-                $transactionItem->save();
-                $transactionItem->refresh();
-                break;
+        } else {
+            foreach($transactionItem->inventories as $inventory) {
+                $inventoryQuantity = $inventory->pivot->quantity;
+                if($inventoryQuantity >= $totalReturnQuantity) {
+                    $remainingQuantity = $inventoryQuantity - $totalReturnQuantity;
+                    if($remainingQuantity > 0) {
+                        $transactionItem->inventories()->updateExistingPivot($inventory->id, ['quantity' => $remainingQuantity]);
+                    } else {
+                        $transactionItem->inventories()->detach($inventory->id);
+                    }
+                    $this->returnStocksToInventory($inventory, $totalReturnQuantity, $adjustmentRequestItem->is_returned);
+                    $totalReturnQuantity = 0;
+                }
+    
+                if ($totalReturnQuantity > $inventoryQuantity) {
+                    $totalReturnQuantity -= $inventoryQuantity;
+                    $transactionItem->inventories()->detach($inventory->id);
+                    $this->returnStocksToInventory($inventory, $inventoryQuantity, $adjustmentRequestItem->is_returned);
+                }
+    
+                if (!$totalReturnQuantity) {
+                    $transactionItem->quantity -= $removeTransactionItemQuantity;
+                    $transactionItem->save();
+                    $transactionItem->refresh();
+                    break;
+                }
             }
         }
     }

@@ -5,12 +5,12 @@ namespace App\Traits;
 use App\Enums\CartItemState;
 use App\Enums\CostingMethod;
 use App\Events\CartItems\ItemAdjustment;
+use App\Helpers\AttributeAccessorHelper as AttributeAccessor;
 use App\Http\Requests\ItemAdjustmentRequest;
 use App\Models\Cart;
 use App\Models\CartItem;
 use App\Models\CartItemSize;
 use App\Models\Size;
-use App\Models\Inventory;
 use App\Models\Item;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -40,7 +40,7 @@ trait ItemAdjustmentTrait
 
         $size = Size::find($cartItemSize->size_id);
 
-        $deductedTotal = ceil($quantity / $size->quantity);
+        $deductedTotal = ceil(AttributeAccessor::divnum($quantity, $size->quantity));
 
         $remainingPivotTotal = $cartItemSize->total - $deductedTotal;
 
@@ -78,7 +78,7 @@ trait ItemAdjustmentTrait
     private function getCartItemUnitDiscount(CartItem $cartItem)
     {
         if ($cartItem->is_item_discount_percentage) {
-            $unitDiscount = $cartItem->price_with_tax * ($cartItem->item_discount / 100);
+            $unitDiscount = $cartItem->price_with_tax * (AttributeAccessor::divnum($cartItem->item_discount, 100));
         } else {
             $unitDiscount = $cartItem->item_discount;
         }
@@ -91,9 +91,9 @@ trait ItemAdjustmentTrait
         $cart = $cartItem->cart;
 
         if ($cart->is_sales_discount_percentage) {
-            $unitSalesDiscount = $cartItem->unit_price_with_discount * ($cart->sales_discount / 100);
+            $unitSalesDiscount = $cartItem->unit_price_with_discount * (AttributeAccessor::divnum($cart->sales_discount, 100));
         } else {
-            $unitSalesDiscount = $cart->discount / $cart->quantity;
+            $unitSalesDiscount = AttributeAccessor::divnum($cart->discount, $cart->quantity);
         }
 
         return $unitSalesDiscount;
@@ -104,7 +104,7 @@ trait ItemAdjustmentTrait
         $totalCartGrossAmount = $this->getTotalCartGrossAmount($cart);
 
         if ($cart->is_sales_discount_percentage) {
-            $salesDiscount = $totalCartGrossAmount * ($cart->sales_discount / 100);
+            $salesDiscount = $totalCartGrossAmount * (AttributeAccessor::divnum($cart->sales_discount, 100));
         } else {
             $salesDiscount = $cart->sales_discount;
         }
@@ -169,7 +169,7 @@ trait ItemAdjustmentTrait
         $cartItemInventoryCount = $itemCostDetails['cartItemInventoryCount'];
 
         $cartItemGrossProfit = $cartItemSales - $cartItemCostOfSales;
-        $cartItemCost = $cartItemCostOfSales / $cartItemInventoryCount;
+        $cartItemCost = AttributeAccessor::divnum($cartItemCostOfSales, $cartItemInventoryCount);
         $cartItem->gross_profit  = $cartItemGrossProfit;
         $cartItem->cost_of_sales = $cartItemCostOfSales;
         $cartItem->discount      = $cartItemDiscount;

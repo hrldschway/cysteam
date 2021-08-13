@@ -4,10 +4,11 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\SoftDeletes;
 
 class Trucking extends Model
 {
-    use HasFactory;
+    use HasFactory, SoftDeletes;
 
     protected $fillable = [
         'name',
@@ -22,7 +23,7 @@ class Trucking extends Model
         'potential_profit',
         'purchase_price'
     ];
-    
+
     public function scopeSearchTruckings($query, $searchQuery = '')
     {
         return $query->where('name', 'LIKE', '%' . $searchQuery . '%');
@@ -34,8 +35,8 @@ class Trucking extends Model
     }
 
     public function getPurchasePriceAttribute()
-    {   
-        $purchasePrice = 0;  
+    {
+        $purchasePrice = 0;
 
         foreach ($this->truckingItems as $truckingItem) {
             $item = $truckingItem->item;

@@ -4,6 +4,7 @@ namespace App\Http\Livewire\PayableTransactions;
 
 use App\Enums\PayableTransactionSourceType;
 use App\Models\Customer;
+use App\Models\Disbursement;
 use App\Models\PayableTransaction;
 use App\Models\Supplier;
 use Carbon\Carbon;
@@ -73,8 +74,10 @@ class Index extends Component
                         $query->whereNull('due_date_at');
                         break;
                 }
-            })->where('balance', '>', 0)->orderBy('due_date_at')->paginate();
-
+            })->when($sourceType != Disbursement::class, function($query) {
+                $query->where('balance', '>', 0);
+            })->orderBy('due_date_at')->paginate();
+            
         return $payableTransactions;
     }
 

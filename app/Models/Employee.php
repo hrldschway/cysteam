@@ -4,10 +4,11 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\SoftDeletes;
 
 class Employee extends Model
 {
-    use HasFactory;
+    use HasFactory, SoftDeletes;
 
     protected $fillable = [
         'first_name',
@@ -32,12 +33,12 @@ class Employee extends Model
     {
         return $this->hasMany(Expense::class);
     }
-    
+
     public function user()
     {
         return $this->belongsTo(User::class);
     }
-    
+
     public function truckings()
     {
         return $this->belongsToMany(Trucking::class)->withPivot('job_description')->withTimestamps();
@@ -46,5 +47,10 @@ class Employee extends Model
     public function inventoryWithdrawals()
     {
         return $this->hasMany(InventoryWithdrawal::class);
+    }
+
+    public function pettyCashes()
+    {
+        return $this->hasMany(PettyCash::class);
     }
 }

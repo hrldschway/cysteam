@@ -4,10 +4,11 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\SoftDeletes;
 
 class PayableTransaction extends Model
 {
-    use HasFactory;
+    use HasFactory, SoftDeletes;
 
     protected $fillable = [
         'payable_id',
@@ -28,7 +29,7 @@ class PayableTransaction extends Model
         return preg_replace('/(?<!\ )[A-Z]/', ' $0', class_basename($this->source_type));
     }
 
-    public function payable() 
+    public function payable()
     {
         return $this->belongsTo(Payable::class);
     }

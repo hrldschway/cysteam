@@ -18,4 +18,9 @@ class Wallet extends Model
     {
         return $this->hasMany(WalletTransaction::class);
     }
+
+    public function salesDiscount()
+    {
+        return $this->morphOne(SalesDiscount::class, 'source');
+    }
 }

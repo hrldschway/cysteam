@@ -5,11 +5,12 @@ namespace App\Models;
 use App\Enums\PurchaseOrderState;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\SoftDeletes;
 use Optix\Media\HasMedia;
 
 class PurchaseOrder extends Model
 {
-    use HasFactory,HasMedia;
+    use HasFactory,HasMedia, SoftDeletes;
 
     /**
      * Set the fillable columns.
