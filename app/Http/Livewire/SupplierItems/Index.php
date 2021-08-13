@@ -17,7 +17,7 @@ class Index extends Component
 
     public $supplierId;
 
-    public function updateSearch()
+    public function updatingSearch()
     {
         $this->resetPage();
     }

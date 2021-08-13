@@ -69,7 +69,7 @@ class DashboardController extends Controller
                     $query->whereDate('created_at', '>=', $request->start)
                         ->whereDate('created_at', '<=', $request->end);
                 }]);
-            $expenses->whereDate('created_at', '>=', $request->start)
+            $expenses->whereDate('expense_at', '>=', $request->start)
                 ->whereDate('created_at', '<=', $request->end);
             $refunds->whereDate('created_at', '>=' , request()->start)
                 ->whereDate('created_at', '<=' , request()->end);
@@ -81,7 +81,7 @@ class DashboardController extends Controller
             $users->whereHas('sales', function($query) {
                 $query->whereDate('created_at', Carbon::now());
             });
-            $expenses->whereDate('created_at', Carbon::now());
+            $expenses->whereDate('expense_at', Carbon::now());
             $refunds->whereDate('created_at', Carbon::now());
         }
 

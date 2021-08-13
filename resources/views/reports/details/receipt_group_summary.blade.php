@@ -6,7 +6,7 @@
     @endforeach
 </div>
 
-@if ($cartItems)
+@if ($receiptItems)
     <div class="col-md-12 no-printme">
         <div class="card card-custom mb-10">
             <div class="card-header flex-wrap">
@@ -28,48 +28,59 @@
                                         <th>Item Name</th>
                                         <th>Warehouse</th>
                                         <th>Quantity</th>
+                                        <th>UOM</th>
                                     </tr>
                                 </thead>
                                 <tbody>
                                 <h5>
                                     Receipt No.: {{ $receiptNumber }}
                                 </h5>
-                                    @foreach ($cartItems as $cartItem)
+                                    @foreach ($receiptItems as $receiptItem)
                                         <tr>
                                             <td class="text-center">
                                                 <div class="d-flex align-items-center">
                                                     <div class="ml-3">
                                                         <span class="text-dark-75 line-height-sm d-block pb-2">
-                                                            {{ $cartItem->item->name }}
+                                                            {{ $receiptItem->item->name }}
                                                         </span>
                                                     </div>
                                                 </div>
                                             </td>
+
                                             <td class="text-center">
                                                 <div class="d-flex align-items-center">
                                                     <div class="ml-3">
-                                                        @foreach ($cartItem->inventories as $inventory)
+                                                        @foreach ($receiptItem->item->inventories as $inventory)
                                                             @if (!empty($inventory->warehouse))
                                                                 <span class="text-dark-75 line-height-sm d-block pb-2">
                                                                     {{ $inventory->warehouse->name }}
                                                                 </span>
                                                             @else
-                                                            <span class="text-dark-75 line-height-sm d-block pb-2">
-                                                                No warehouse
-                                                            </span>
+                                                                <span class="text-dark-75 line-height-sm d-block pb-2">
+                                                                    No warehouse
+                                                                </span>
                                                             @endif
                                                         @endforeach
                                                     </div>
                                                 </div>
                                             </td>
+
                                             <td class="text-center">
                                                 <div class="d-flex align-items-center">
                                                     <div class="ml-3">
-                                                        @foreach ($cartItem->inventories as $inventory)
-                                                            <span class="text-dark-75 line-height-sm d-block pb-2">
-                                                                {{ round($inventory->pivot->quantity, 2) }}
-                                                            </span>
-                                                        @endforeach
+                                                        <span class="text-dark-75 line-height-sm d-block pb-2">
+                                                            {{ $receiptItem->quantity }}
+                                                        </span>
+                                                    </div>
+                                                </div>
+                                            </td>
+
+                                            <td class="text-center">
+                                                <div class="d-flex align-items-center">
+                                                    <div class="ml-3">
+                                                        <span class="text-dark-75 line-height-sm d-block pb-2">
+                                                            {{ $receiptItem->unit_of_measurement }}
+                                                        </span>
                                                     </div>
                                                 </div>
                                             </td>
@@ -77,9 +88,9 @@
                                     @endforeach
                                 </tbody>
                             </table>
-                            @if(method_exists($cartItems, 'links'))
+                            @if(method_exists($receiptItems, 'links'))
                                 <div class="d-flex justify-content-center">
-                                    {{ $cartItems->links() }}
+                                    {{ $receiptItems->links() }}
                                 </div>
                             @endif
                         </div>
@@ -104,7 +115,7 @@
                 </button>
             </div>
         </div>
-    
+
         <div class="card-body">
             <div class="dataTables_wrapper dt-bootstrap4 no-footer">
                 <div class="row">
@@ -115,6 +126,7 @@
                                     <th>Item Name</th>
                                     <th>Warehouse</th>
                                     <th class="text-center">Quantity</th>
+                                    <th class="text-center">UOM</th>
                                 </tr>
                             </thead>
                             <tbody>
@@ -123,26 +135,44 @@
                                         <td class="text-left">
                                             <div class="ml-3">
                                                 <span class="text-dark-75 line-height-sm d-block pb-2">
-                                                    {{ $item->name }}
+                                                    {{ $item['name'] }}
                                                 </span>
                                             </div>
                                         </td>
+
                                         <td class="text-left">
                                             <div class="ml-3">
-                                                <span class="text-dark-75 line-height-sm d-block pb-2">
-                                                    @if (!empty($item->warehouse))
-                                                        {{ $item->warehouse }}
+                                                @foreach ($item['warehouses'] as $key => $warehouse)
+                                                    @if (!is_null($warehouse['warehouse']))
+                                                        <span class="text-dark-75 line-height-sm d-block pb-2">
+                                                            {{ $warehouse['warehouse'] }}
+                                                        </span>
                                                     @else
-                                                        No warehouse
+                                                        <span class="text-dark-75 line-height-sm d-block pb-2">
+                                                            No warehouse
+                                                        </span>
                                                     @endif
-                                                </span>
+                                                @endforeach
                                             </div>
                                         </td>
+
                                         <td class="text-center">
                                             <div class="ml-3">
-                                                <span class="text-dark-75 line-height-sm d-block pb-2">
-                                                    {{ round($item->quantity, 2) }}
-                                                </span>
+                                                @foreach ($item['quantities'] as $key => $quantity)
+                                                    <span class="text-dark-75 line-height-sm d-block pb-2">
+                                                        {{ $quantity }}
+                                                    </span>
+                                                @endforeach
+                                            </div>
+                                        </td>
+
+                                        <td class="text-center">
+                                            <div class="ml-3">
+                                                @foreach ($item['measurements'] as $key => $measurement)
+                                                    <span class="text-dark-75 line-height-sm d-block pb-2">
+                                                        {{ $measurement }}
+                                                    </span>
+                                                @endforeach
                                             </div>
                                         </td>
                                     </tr>

@@ -182,7 +182,7 @@
                         <!--begin::Button-->
                         <a href="{{ route('supplierDiscounts.index', $supplier->id) }}" class="btn btn-sm btn-primary">
                             Manage Discount
-                        </a> 
+                        </a>
                     </div>
                 </div>
                 <div class="card-body">
@@ -214,7 +214,7 @@
                                                 </td>
                                             </tr>
                                         @endforeach
-                                        
+
                                     </tbody>
                                 </table>
                                 <!--end: Datatable-->
@@ -232,4 +232,5 @@
     </div>
 
     @livewire('supplier-items.index', ['supplierId' => $supplier->id])
+    @livewire('supplier.purchase-orders', ['supplierId' => $supplier->id])
 @endsection

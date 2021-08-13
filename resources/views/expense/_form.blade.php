@@ -104,3 +104,23 @@
     </div>
 </div>
 {{-- Particulars --}}
+<div class="form-group row">
+    <label class="col-md-4 col-form-label text-md-right">Expense Date:</label>
+
+    <div class="col-md-6">
+        <div class="input-group date">
+            <input type="text" class="form-control datepicker @error('expense_at') is-invalid @enderror" name="expense_at" value="{{ old('expense_at', isset($expense) ? date('m/d/Y', strtotime($expense->expense_at)) : date('m/d/Y')) }}" readonly placeholder="Select date"/>
+            <div class="input-group-append">
+                <span class="input-group-text">
+                    <i class="la la-calendar-check-o"></i>
+                </span>
+            </div>
+            
+            @error('expense_at')
+                <span class="invalid-feedback" role="alert">
+                    <strong>{{ $message }}</strong>
+                </span>
+            @enderror
+        </div>
+    </div>
+</div>

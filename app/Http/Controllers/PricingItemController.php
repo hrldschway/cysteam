@@ -56,7 +56,7 @@ class PricingItemController extends Controller
 
         return redirect()->route('pricings.show', $pricing->id)->withStatus('The pricing item was deleted.');
     }
-    
+
     public function fetchItemPrice(Request $request)
     {
         $item = Item::whereId($request->item)->first();
@@ -71,18 +71,18 @@ class PricingItemController extends Controller
 
         return ['original' => $original, 'formatted' => $price];
     }
-    
+
     public function items(Request $request, Pricing $pricing)
     {
         $pricingItems = $pricing->pricingItems->pluck('item_id');
 
         $items = Item::query();
 
-        $items->join('brands', 'brands.id', '=', 'items.brand_id')
+        $items->leftJoin('brands', 'brands.id', '=', 'items.brand_id')
             ->selectRaw('items.id as id')
             ->selectRaw("CONCAT(
-                IFNULL(items.name, ''), 
-                IF(brands.name IS NULL, '', 
+                IFNULL(items.name, ''),
+                IF(brands.name IS NULL, '',
                 CONCAT(' (', brands.name , ')')))
                 as text")
             ->whereNotIn('items.id', $pricingItems)
@@ -92,7 +92,7 @@ class PricingItemController extends Controller
         $items = $items->orderBy('items.name')->simplePaginate(5);
 
         return response()->json([
-            'results' => ItemResource::collection($items), 
+            'results' => ItemResource::collection($items),
             'hasMorePages' => $items->hasMorePages()
         ]);
     }

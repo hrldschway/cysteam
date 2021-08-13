@@ -105,6 +105,15 @@
                                 </td>
                             </tr>
 
+                            <tr>
+                                <td style="width: 25%;">
+                                    <span class="text-muted">Expense Date</span>
+                                </td>
+                                <td>
+                                    {{ Carbon\Carbon::parse($expense->expense_at)->format('F j, Y') }}
+                                </td>
+                            </tr>
+
                             @if ($expense->trucking_id)
                                 <tr>
                                     <td style="width: 25%;">
