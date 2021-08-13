@@ -3,6 +3,7 @@
 namespace App\Traits;
 
 use App\Enums\PosState;
+use App\Enums\CartState;
 use App\Models\Cart;
 
 trait CompletePosCart {
@@ -12,6 +13,7 @@ trait CompletePosCart {
     {
         $this->generateReceipt($cart, true);
         $cart->pos_state = PosState::COMPLETED;
+				$cart->state = CartState::COMPLETED;
         $cart->save();
     }
 }
