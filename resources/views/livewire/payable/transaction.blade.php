@@ -10,7 +10,7 @@
                             <span class="text-primary text-uppercase font-weight-bold font-size-sm">Select Action:</span>
                         </li>
                         <li class="navi-item">
-                            <a href="{{ route('payables.exportPayableTransaction', ['payableId' => $payable->id]) }}" 
+                            <a href="{{ route('payables.exportPayableTransaction', ['payableId' => $payable->id]) }}"
                                 class="navi-link">
                                 <span class="navi-icon">
                                     <i class="la la-download"></i>
@@ -45,7 +45,7 @@
                                     <td style="width: 25%;">
                                         <span class="text-muted"> Partner</span>
                                     </td>
-                                    <td> 
+                                    <td>
                                         @if($payable->partner_type == App\Models\Supplier::class)
                                             <a target="_blank" href="{{ route('suppliers.show', $payable->partner->id) }}">
                                         @elseif($payable->partner_type == App\Models\Customer::class)
@@ -87,7 +87,7 @@
                 <div wire:ignore>
                     <div class="input-group">
                         <select wire:model="selectedPayableTransaction" name="payableTransaction" id="payableTransaction"
-                            class="form-control searchable-select input-group-text"> 
+                            class="form-control searchable-select input-group-text">
                             <option value="All">All</option>
                             <option value="isExpense">Expenses</option>
                             <option value="isDisbursement">Disbursement</option>
@@ -102,7 +102,7 @@
                 </div>
             </div>
         </div>
-    
+
         <div class="card-body">
             <div class="dataTables_wrapper dt-bootstrap4 no-footer">
                 <div class="row">
@@ -123,7 +123,7 @@
                             <tbody>
                                 @foreach ( $payableTransactions as $payableTransaction )
                                 <tr>
-                                    <td> 
+                                    <td>
                                         @switch($payableTransaction->source_type)
                                             @case(App\Models\PurchaseOrder::class)
                                                 <a href="{{ route('purchaseOrders.show', $payableTransaction->source->id) }}">
@@ -137,7 +137,7 @@
                                                 @break
                                             @case(App\Models\Disbursement::class)
                                                 <span> Disbursement </span><br>
-                                                <span class="text-muted"> Payment to: 
+                                                <span class="text-muted"> Payment to:
                                                     <span class="text-info">
                                                         @if ($payableTransaction->source->payableTransaction->source_type == 'App\Models\PurchaseOrder')
                                                             {{ $payableTransaction->source->payableTransaction->source->name }} ({{ $payableTransaction->source->payableTransaction->source->purchase_order_no }})
@@ -204,13 +204,13 @@
                                         @endif
                                     </td>
                                     <td class="text-right">
-                                        @if ($payableTransaction->source_type != 'App\Models\Disbursement')
-                                            <div class="dropdown dropdown-inline">
-                                                <a href="#" class="btn btn-clean btn-hover-light-primary btn-sm btn-icon" data-toggle="dropdown" aria-haspopup="true" aria-expanded="true">
-                                                    <i class="ki ki-bold-more-ver"></i>
-                                                </a>
-                                                <div class="dropdown-menu dropdown-menu-sm dropdown-menu-right" style="">
-                                                    <ul class="navi navi-hover">
+                                        <div class="dropdown dropdown-inline">
+                                            <a href="#" class="btn btn-clean btn-hover-light-primary btn-sm btn-icon" data-toggle="dropdown" aria-haspopup="true" aria-expanded="true">
+                                                <i class="ki ki-bold-more-ver"></i>
+                                            </a>
+                                            <div class="dropdown-menu dropdown-menu-sm dropdown-menu-right" style="">
+                                                <ul class="navi navi-hover">
+                                                    @if ($payableTransaction->source_type != 'App\Models\Disbursement')
                                                         <li class="navi-item">
                                                             <a href="{{ route('payables.histories', [$payable->id, $payableTransaction->id]) }}" class="navi-link">
                                                                 <span class="navi-icon"><i class="la la-history"></i></span>
@@ -223,32 +223,33 @@
                                                                 <span class="navi-text">Set Due Date</span>
                                                             </a>
                                                         </li>
+                                                    @endif
+
+                                                    @if ($payableTransaction->source_type == 'App\Models\Disbursement' && $payableTransaction->source->pettyCashes->isEmpty())
                                                         <li class="navi-item">
-                                                            <a href="{{ route('payables.addRemarks', [$payable->id, $payableTransaction->id]) }}" class="navi-link">
-                                                                <span class="navi-icon"><i class="la la-pen"></i></span>
-                                                                <span class="navi-text">Remarks</span>
+                                                            <a href="{{ route('payableTransactions.attachPettyCash', [$payable->id, $payableTransaction->id]) }}" class="navi-link">
+                                                                <span class="navi-icon"><i class="las la-paperclip"></i></i></span>
+                                                                <span class="navi-text">Attach Petty Cash</span>
                                                             </a>
                                                         </li>
-                                                    </ul>
-                                                </div>
-                                            </div>
-                                            @else
-                                            <div class="dropdown dropdown-inline">
-                                                <a href="#" class="btn btn-clean btn-hover-light-primary btn-sm btn-icon" data-toggle="dropdown" aria-haspopup="true" aria-expanded="true">
-                                                    <i class="ki ki-bold-more-ver"></i>
-                                                </a>
-                                                <div class="dropdown-menu dropdown-menu-sm dropdown-menu-right" style="">
-                                                    <ul class="navi navi-hover">
+                                                    @elseif ($payableTransaction->source_type == 'App\Models\Disbursement' && $payableTransaction->source->pettyCashes->isNotEmpty())
                                                         <li class="navi-item">
-                                                            <a href="{{ route('payables.addRemarks', [$payable->id, $payableTransaction->id]) }}" class="navi-link">
-                                                                <span class="navi-icon"><i class="la la-pen"></i></span>
-                                                                <span class="navi-text">Remarks</span>
+                                                            <a href="{{ route('pettyCashes.show', $payableTransaction->source->pettyCashes->first()->id) }}" class="navi-link">
+                                                                <span class="navi-icon"><i class="las la-eye"></i></i></span>
+                                                                <span class="navi-text">View Petty Cash</span>
                                                             </a>
                                                         </li>
-                                                    </ul>
-                                                </div>
+                                                    @endif
+
+                                                    <li class="navi-item">
+                                                        <a href="{{ route('payables.addRemarks', [$payable->id, $payableTransaction->id]) }}" class="navi-link">
+                                                            <span class="navi-icon"><i class="la la-pen"></i></span>
+                                                            <span class="navi-text">Remarks</span>
+                                                        </a>
+                                                    </li>
+                                                </ul>
                                             </div>
-                                        @endif
+                                        </div>
                                     </td>
                                 </tr>
                                 @endforeach

@@ -22,7 +22,8 @@ class DisbursementRequest extends FormRequest
             'mode_of_payment' => ['bail', 'required'],
             'check_number' => ['bail', 'nullable'],
             'reference' => ['bail', 'nullable'],
-			'payableTransactions' => ['required']
+			'payableTransactions' => ['required'],
+            'petty_cash' => ['bail', 'nullable', 'exists:petty_cashes,id']
         ];
     }
 }
