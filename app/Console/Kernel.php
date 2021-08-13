@@ -2,6 +2,7 @@
 
 namespace App\Console;
 
+use App\Console\Commands\CompleteReadyPosCarts;
 use App\Console\Commands\ItemExpiration;
 use App\Console\Commands\LowStocksMonitoring;
 use App\Console\Commands\FirebaseItemJob;
@@ -39,6 +40,7 @@ class Kernel extends ConsoleKernel
         $schedule->command('item-ending-inventories:generate')->cron('00 19-22 * * *');
         $schedule->command(GeneratePurchaseRequest::class)->everyTwoMinutes();
         $schedule->command(ValidatePosCarts::class)->everyTwoMinutes();
+        $schedule->command(CompleteReadyPosCarts::class)->everyTwoMinutes();
         $schedule->command(FirebasePosAppTransactionJob::class)->everyMinute();
 
 		if (env('APP_ENABLED') == 1)
