@@ -53,7 +53,7 @@ class FirebaseItemJob extends Command
 	{
 		$firestoreDatabase = $this->firestore->database();
 
-		$items = Item::all()->take(5);
+		$items = Item::all();
 		foreach ($items as $item) {
 			$category_id = null;
 			if ($item->category) {
