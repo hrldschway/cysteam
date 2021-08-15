@@ -19,7 +19,7 @@ class WarehouseController extends Controller
 
         $warehouses->appends(['searchWarehouse' => $request->get('searchWarehouse')]);
 
-        return view('warehouse.index', compact('warehouses'));
+        return $warehouses->isEmpty() ? view('warehouse.empty') : view('warehouse.index', compact('warehouses'));
     }
 
     /**

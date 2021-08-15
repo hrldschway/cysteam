@@ -4,12 +4,14 @@ namespace App\Exports;
 
 use App\Models\Inventory;
 use Illuminate\Contracts\Support\Responsable;
+use Illuminate\Support\Facades\DB;
 use Maatwebsite\Excel\Concerns\Exportable;
 use Maatwebsite\Excel\Concerns\FromQuery;
+use Maatwebsite\Excel\Concerns\ShouldAutoSize;
 use Maatwebsite\Excel\Concerns\WithHeadings;
 use Maatwebsite\Excel\Concerns\WithMapping;
 
-class InventoriesExport implements FromQuery, Responsable, WithHeadings, WithMapping
+class InventoriesExport implements FromQuery, Responsable, WithHeadings, WithMapping, ShouldAutoSize
 {
     use Exportable;
 
@@ -27,9 +29,10 @@ class InventoriesExport implements FromQuery, Responsable, WithHeadings, WithMap
 
     public function query()
     {
-        return Inventory::select('inventories.*')
+        return Inventory::select(DB::raw('items.id, inventories.item_id, SUM(quantity) as quantity'))
             ->join('items', 'items.id', '=', 'inventories.item_id')
-            ->orderBy('items.name');
+            ->groupBy('items.id', 'inventories.item_id')
+            ->orderBy('items.id');
     }
 
     public function headings(): array
@@ -37,12 +40,7 @@ class InventoriesExport implements FromQuery, Responsable, WithHeadings, WithMap
         return [
             'ID',
             'Item',
-            'Warehouse',
-            'Purchase Price',
             'Quantity',
-            'Purchase Date',
-            'Lot Number',
-            'Lot Expiration Date',
         ];
     }
 
@@ -51,12 +49,7 @@ class InventoriesExport implements FromQuery, Responsable, WithHeadings, WithMap
         return [
             $inventory->id,
             $inventory->item ? $inventory->item->name_with_brand : null,
-            $inventory->warehouse ? $inventory->warehouse->name : null,
-            $inventory->purchase_price ? $inventory->purchase_price : '0',
             $inventory->quantity ? $inventory->quantity : '0',
-            $inventory->purchase_date ? date('m/d/Y', strtotime($inventory->purchase_date)) : null,
-            $inventory->lot ? $item->lot->lot_number : null,
-            $inventory->lot ? date('m/d/Y', strtotime($item->lot->expiration_date)) : null,
         ];
     }
 }

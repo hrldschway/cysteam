@@ -19,7 +19,9 @@ class WaybillController extends Controller
      */
     public function index()
     {
-        return view('waybill.index');
+        $waybills = Waybill::all();
+
+        return $waybills->isEmpty() ? view('waybill.empty') : view('waybill.index'); 
     }
 
     /**

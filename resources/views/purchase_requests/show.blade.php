@@ -148,6 +148,22 @@
                                     </tr>
                                     {{-- State --}}
 
+                                    @if ($purchaseRequest->purchasePlannings->isNotEmpty())
+                                        @php
+                                            $purchasePlanning = $purchaseRequest->purchasePlannings()->first();
+                                        @endphp
+                                        <tr>
+                                            <td style="width: 25%;">
+                                                <span class="text-muted"> Purchase Planning</span>
+                                            </td>
+                                            <td>
+                                                <a href="{{ route('purchasePlannings.show', $purchasePlanning->id) }}">
+                                                    {{ $purchasePlanning->description }} ({{ Carbon\Carbon::parse($purchasePlanning->from_at)->format('F j, Y') . ' - ' . Carbon\Carbon::parse($purchasePlanning->to_at)->format('F j, Y') }})
+                                                </a>
+                                            </td>
+                                        </tr>
+                                    @endif
+
                                 </tbody>
 
                             </table>

@@ -69,7 +69,9 @@
             </div>
             {{-- Gross Profit --}}
         </div>
-    
+
+        @include('reports.charts.sales_chart')
+
         <div class="d-flex justify-content-end">
             <a class="btn btn-primary m-2 float-right" href="
             {{ route('reports.exportSalesByItem', 

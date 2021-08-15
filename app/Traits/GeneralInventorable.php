@@ -15,7 +15,7 @@ use Illuminate\Support\Facades\DB;
 
 trait GeneralInventorable
 {
-    public function generateGeneralInventory($sourceModel, $type = GeneralInventoryType::DEBIT, $quantity = 'quantity')
+    public function generateGeneralInventory($sourceModel, $type = GeneralInventoryType::DEBIT, $quantity = 'quantity', $itemId = null)
     {
         try {
             DB::beginTransaction();
@@ -28,16 +28,20 @@ trait GeneralInventorable
             $generalInventory = new GeneralInventory();
 
             $selectedGeneralInventory = $sourceModel->generalInventory()
-                ->whereNotNull(strtolower($type))->first();
+                ->whereNotNull(strtolower($type))
+                ->when($itemId, function($query) use($itemId) {
+                    $query->where('item_id', $itemId);
+                })->first();
 
             $selectedGeneralInventory && $generalInventory = $selectedGeneralInventory;
 
-            $generalInventory->user_id = auth()->user()->id;
+            $generalInventory->user_id = object_get(auth()->user(), 'id', 0);
 
-            if(in_array(get_class($sourceModel), $itemAdjustmentTypes)) {
+            $generalInventory->item_id = object_get($sourceModel->item, 'id', null);
+            if(in_array(get_class($sourceModel), $itemAdjustmentTypes) && !$itemId) {
                 $generalInventory->item_id = $sourceModel->cartItem->item->id;
-            } else {
-                $generalInventory->item_id = $sourceModel->item->id;
+            } elseif($itemId) {
+                $generalInventory->item_id = $itemId;
             }
             
             $generalInventory->source_type = get_class($sourceModel);

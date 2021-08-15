@@ -2,20 +2,14 @@
 <div class="form-group row">
     <label for="name" class="col-md-4 col-form-label text-md-right">Name:</label>
     <div class="col-md-6">
-        {{-- @if(request()->route()->getName() == 'items.create') --}}
-            <input id="name" type="text" class="form-control @error('name') is-invalid @enderror" name="name" value="{{ old('name', $item->name ?? null) }}" placeholder="Name" required autofocus>
-
-            @error('name')
-                <span class="invalid-feedback mr-2" role="alert">
-                    <strong>{{ $message }}</strong>
-                </span>
-            @enderror
-        {{-- @else
-            <div class="input-group">
-                <div class="input-group-text form-control">{{ $item->name }}</div>
-                <input type="hidden" name="name" value="{{ $item->name }}">
-            </div>
-        @endif --}}
+        <input id="name" type="text" class="form-control @error('name') is-invalid @enderror" 
+            name="name" value="{{ old('name', $item->name ?? null) }}" 
+            placeholder="Name" required>
+        @error('name')
+            <span class="invalid-feedback mr-2" role="alert">
+                <strong>{{ $message }}</strong>
+            </span>
+        @enderror
     </div>
 </div>
 {{-- Name --}}
@@ -25,7 +19,9 @@
     <label for="item_code" class="col-md-4 col-form-label text-md-right">Item Code:</label>
 
     <div class="col-md-6">
-        <input id="item_code" type="text" class="form-control @error('item_code') is-invalid @enderror" name="item_code" value="{{ old('item_code', $item->item_code ?? null) }}" placeholder="Item Code" autofocus>
+        <input id="item_code" type="text" class="form-control @error('item_code') is-invalid @enderror" 
+            name="item_code" value="{{ old('item_code', $item->item_code ?? null) }}" 
+            placeholder="Item Code">
 
         @error('item_code')
             <span class="invalid-feedback mr-2" role="alert">
@@ -41,7 +37,9 @@
     <label for="box_code" class="col-md-4 col-form-label text-md-right">Box Code:</label>
 
     <div class="col-md-6">
-        <input id="box_code" type="text" class="form-control @error('box_code') is-invalid @enderror" name="box_code" value="{{ old('box_code', $item->box_code ?? null) }}" placeholder="Box Code" autofocus>
+        <input id="box_code" type="text" class="form-control @error('box_code') is-invalid @enderror" 
+            name="box_code" value="{{ old('box_code', $item->box_code ?? null) }}" 
+            placeholder="Box Code" autofocus>
 
         @error('box_code')
             <span class="invalid-feedback mr-2" role="alert">
@@ -57,7 +55,9 @@
     <label for="package_code" class="col-md-4 col-form-label text-md-right">Package Code:</label>
 
     <div class="col-md-6">
-        <input id="package_code" type="text" class="form-control @error('package_code') is-invalid @enderror" name="package_code" value="{{ old('package_code', $item->package_code ?? null) }}" placeholder="Package Code" autofocus>
+        <input id="package_code" type="text" class="form-control @error('package_code') is-invalid @enderror" 
+            name="package_code" value="{{ old('package_code', $item->package_code ?? null) }}" 
+            placeholder="Package Code">
 
         @error('package_code')
             <span class="invalid-feedback mr-2" role="alert">
@@ -75,8 +75,8 @@
     <div class="col-md-6">
         <div class="input-group">
             <input id="price" type="text" class="form-control @error('price') is-invalid @enderror" 
-                name="price" value="{{ old('price', $item->price ?? null) }}" placeholder="Item Price" 
-                oninput="validatePrice(this);" required>
+                name="price" value="{{ old('price', $item->price ?? null) }}"
+                placeholder="Item Price" oninput="validatePrice(this);" required>
             <div class="input-group-append">
                 <span class="input-group-text" data-toggle="tooltip" title="Input Price without Tax">
                     <i class="fa fa-question-circle text-primary"></i>
@@ -104,11 +104,16 @@
     <label for="costing_method" class="col-md-4 col-form-label text-md-right">Costing Method:</label>
 
     <div class="col-md-6">
-        <select name="costing_method" class="form-control" id="costing_method">
-            @foreach ($costingMethods as $costingMethod)
-                <option value="{{ $costingMethod }}" {{ (isset($item) && $item->costing_method == $costingMethod ? 'selected' : null) }}>{{ ucwords($costingMethod) }}</option>
-            @endforeach
-        </select>
+        <div wire:ignore>
+            <select name="costing_method" class="form-control" id="costing_method">
+                @foreach ($costingMethods as $costingMethod)
+                    <option value="{{ $costingMethod }}" 
+                        @if(old('costing_method', $item->costing_method ?? null) == $costingMethod) selected @endif>
+                        {{ ucwords($costingMethod) }}
+                    </option>
+                @endforeach
+            </select>
+        </div>
 
         @error('costing_method')
             <span class="invalid-feedback ml-4" role="alert">
@@ -120,12 +125,17 @@
 {{-- Costing Method --}}
 
 {{-- Reorder Point --}}
-<div class="form-group row">
+<div class="form-group row" id="reorder-point-form">
     <label for="reorder_point" class="col-md-4 col-form-label text-md-right">Reorder Point:</label>
 
     <div class="col-md-6">
-        <input id="reorder_point" type="text" class="form-control @error('reorder_point') is-invalid @enderror" name="reorder_point" value="{{ old('reorder_point', $item->reorder_point ?? null) }}" placeholder="Reorder Point">
-        <small class="form-text text-muted d-block font-italic">A reorder point is the unit quantity that triggers the purchase of a particular stock item.</small>
+        <input id="reorder_point" type="text" class="form-control @error('reorder_point') is-invalid @enderror" 
+            name="reorder_point" value="{{ old('reorder_point', $item->reorder_point ?? null) }}" 
+            placeholder="Reorder Point">
+        <small class="form-text text-muted d-block font-italic">
+            A reorder point is the unit quantity that triggers the purchase of a particular stock item.
+        </small>
+        
         @error('reorder_point')
             <span class="invalid-feedback mr-2" role="alert">
                 <strong>{{ $message }}</strong>
@@ -143,7 +153,11 @@
         <select name="unit_of_measurement" class="form-control @error('unit_of_measurement') is-invalid @enderror" id="unit_of_measurement">
             <option val=""></option>
             @foreach ($unitOfMeasurements as $unitOfMeasurement)
-                <option value="{{ $unitOfMeasurement }}" {{ (isset($item) && $item->unit_of_measurement == $unitOfMeasurement ? 'selected' : null) }}>{{ str_replace('_', ' ', App\Enums\UnitOfMeasurement::getKey($unitOfMeasurement)) }} - ({{ ucwords($unitOfMeasurement) }})</option>
+                <option value="{{ $unitOfMeasurement }}" @if(old('unit_of_measurement', 
+                    $item->unit_of_measurement ?? null) == $unitOfMeasurement) selected @endif>
+                    {{ str_replace('_', ' ', App\Enums\UnitOfMeasurement::getKey($unitOfMeasurement)) }} 
+                    - ({{ ucwords($unitOfMeasurement) }})
+                </option>
             @endforeach
         </select>
 
@@ -161,18 +175,10 @@
     <label for="category_id" class="col-md-4 col-form-label text-md-right">Category:</label>
 
     <div class="col-md-6 d-inline">
-        <select name="category_id" class="form-control @error('category_id') is-invalid @enderror" id="category_id" data-placeholder="Select a category.">
-            <option val=""></option>
-            @foreach ($categories as $category)
-                <option value="{{ $category->id }}" 
-                    @if((isset($item) && $item->category_id == $category->id) 
-                        || (request()->categoryId == $category->id))
-                        selected="selected"
-                    @endif>
-                    {{ ucwords($category->name) }}
-                </option>
-            @endforeach
-        </select>
+        <div wire:ignore>
+            <select wire:model="category_id" id="category" name="category_id" 
+                value="{{ old('category_id', $item->category_id ?? null) }}"></select>
+        </div>
 
         @error('category_id')
             <span class="invalid-feedback" role="alert">
@@ -181,7 +187,7 @@
         @enderror
     </div>
 
-    <a href="{{ route('categories.create', ['from' => url()->current(), 
+    <a href="{{ route('categories.create', ['from' => isset($item) && $item ? route('items.edit', $item->id) : route('items.create'), 
         'sectionId' => isset($item) && $item->section_id ? $item->section_id : request()->sectionId, 
         'brandId' => isset($item) && $item->brand_id ? $item->brand_id : request()->brandId
         ]) }}" class="btn-sm btn-light">
@@ -195,17 +201,8 @@
     <label for="section_id" class="col-md-4 col-form-label text-md-right">Section:</label>
 
     <div class="col-md-6 d-inline">
-        <select name="section_id" class="form-control @error('section_id') is-invalid @enderror" id="section_id" data-placeholder="Select a section.">
-            <option val=""></option>
-            @foreach ($sections as $section)
-                <option value="{{ $section->id }}"
-                    @if((isset($item) && $item->section_id == $section->id)
-                    || (request()->sectionId && request()->sectionId == $section->id))
-                    selected="selected" 
-                    @endif>
-                    {{ ucwords($section->name) }}
-                </option>
-            @endforeach
+        <select wire:model="section_id" id="section" name="section_id"
+            value="{{ old('section_id', $item->section_id ?? null) }}">
         </select>
 
         @error('section_id')
@@ -215,7 +212,7 @@
         @enderror
     </div>
 
-    <a href="{{ route('sections.create', ['from' => url()->current(), 
+    <a href="{{ route('sections.create', ['from' => isset($item) && $item ? route('items.edit', $item->id) : route('items.create'), 
         'categoryId' => isset($item) && $item->category_id ? $item->category_id : request()->categoryId, 
         'brandId' => isset($item) && $item->brand_id ? $item->brand_id : request()->brandId]) }}" class="btn-sm btn-light">
         <i class="icon-xl la la-plus"></i>
@@ -228,18 +225,10 @@
     <label for="brand_id" class="col-md-4 col-form-label text-md-right">Brand:</label>
 
     <div class="col-md-6 d-inline">
-        <select name="brand_id" class="form-control @error('brand_id') is-invalid @enderror" id="brand_id">
-            <option val=""></option>
-            @foreach ($brands as $brand)
-                <option value="{{ $brand->id }}" 
-                    @if((isset($item) && $item->brand_id == $brand->id)
-                    || (request()->brandId && request()->brandId == $brand->id))
-                    selected="selected"
-                    @endif>
-                    {{ ucwords($brand->name) }}
-                </option>
-            @endforeach
-        </select>
+        <div wire:ignore>
+            <select wire:model="brand_id" id="brand" name="brand_id"
+                value="{{ old('brand_id', $item->brand_id ?? null) }}"></select>
+        </div>
 
         @error('brand_id')
             <span class="invalid-feedback" role="alert">
@@ -248,7 +237,7 @@
         @enderror
     </div>
 
-    <a href="{{ route('brands.create', ['from' => url()->current(), 
+    <a href="{{ route('brands.create', ['from' => isset($item) && $item ? route('items.edit', $item->id) : route('items.create'), 
         'sectionId' => isset($item) && $item->section_id ? $item->section_id : request()->sectionId, 
         'categoryId' => isset($item) && $item->category_id ? $item->category_id : request()->categoryId]) }}" class="btn-sm btn-light">
         <i class="icon-xl la la-plus"></i>
@@ -256,11 +245,39 @@
 </div>
 {{-- Brand --}}
 
+{{-- Item Type --}}
+<div class="form-group row">
+    <label for="item_type" class="col-md-4 col-form-label text-md-right">Item Type:</label>
+
+    <div class="col-md-6">
+        <select name="item_type" class="form-control @error('item_type') is-invalid @enderror" id="item_type">
+            <option value=""></option>
+            @foreach ($itemTypes as $itemType)
+                <option value="{{ $itemType }}" 
+                    {{ (old('item_type', $item->item_type ?? null) == $itemType 
+                    ? 'selected' : null) }}>
+                    {{ ucwords($itemType) }}
+                </option>
+            @endforeach
+        </select>
+
+        @error('item_type')
+            <span class="invalid-feedback ml-4" role="alert">
+                <strong>{{ $message }}</strong>
+            </span>
+        @enderror
+    </div>
+</div>
+{{-- Item Type --}}
+
+{{-- Months before expiration --}}
 <div class="form-group row">
     <label for="duration_before_expiration" class="col-md-4 col-form-label text-md-right">Months before expiration:</label>
 
     <div class="col-md-6">
-        <input id="duration_before_expiration" type="text" class="form-control @error('duration_before_expiration') is-invalid @enderror" name="duration_before_expiration" value="{{ old('duration_before_expiration', $item->duration_before_expiration ?? null) }}" placeholder="Month/s to notify before expiration">
+        <input id="duration_before_expiration" type="text" class="form-control @error('duration_before_expiration') is-invalid @enderror" 
+            name="duration_before_expiration" value="{{ old('duration_before_expiration', $item->duration_before_expiration ?? null) }}" 
+            placeholder="Month/s to notify before expiration">
 
         @error('duration_before_expiration')
             <span class="invalid-feedback mr-2" role="alert">
@@ -269,40 +286,199 @@
         @enderror
     </div>
 </div>
+{{-- Months before expiration --}}
+
+{{-- Is Promo --}}
+<div class="form-group row">
+    <label for="is_promo" class="col-md-4 col-form-label text-md-right">Is Promo Item:</label>
+    <div class="col-md-6">
+        <div class="form-check form-control border-0">
+            <input type="hidden" name="is_promo" value="0">
+            <input name="is_promo" id="is_promo" value="1" class="form-check-input" type="checkbox"
+                @if(old('is_promo', $item->is_promo ?? false)) checked @endif>
+        </div>
+    </div>
+</div>
+{{-- Is Promo --}}
+
+{{-- Is Available --}}
+<div id="is-available-form" class="form-group row">
+    <label for="is_available" class="col-md-4 col-form-label text-md-right">Is Available:</label>
+    <div class="col-md-6">
+        <div class="form-check form-control border-0">
+            <input type="hidden" name="is_available" value="0">
+            <input name="is_available" id="is_available" value="1" type="checkbox" class="form-check-input"
+                @if(old('is_available', $item->is_available ?? true)) checked @endif>
+        </div>
+    </div>
+</div>
+{{-- Is Available --}}
 
 @push('scripts')
     <script>
         $(document).ready(function() {
+            renderUnitOfMeasurementsSelect();
+            renderCostingMethodsSelect();
+            renderBrandsSelect();
+            renderCategoriesSelect();
+            renderSectionsSelect();
+            renderItemTypesSelect();
+            checkIsPromoItem();
+        });
+
+        function renderUnitOfMeasurementsSelect()
+        {
             $('#unit_of_measurement').select2({
                 'val': null,
                 placeholder: 'Select a unit of measurement.',
-                width: 'resolve',
-                allowClear: true,
-                dropdownAutoWidth: true,
+                width: '100%',
             });
+        }
 
-            $('#category_id').select2({
-                placeholder: 'Select a category.',
-                width: 'resolve',
-                allowClear: true,
-                dropdownAutoWidth: true,
+        function renderCostingMethodsSelect()
+        {
+            $('#costing_method').select2({
+                'val': null,
+                placeholder: 'Select a costing method.',
+                width: '100%',
             });
-            
-            $('#section_id').select2({
-                placeholder: 'Select a section.',
-                width: 'resolve',
-                allowClear: true,
-                dropdownAutoWidth: true,
-            });
-            
-            $('#brand_id').select2({
+        }
+
+        function renderBrandsSelect()
+        {
+            $('#brand').select2({
                 placeholder: 'Select a brand.',
+                width: "100%",
+                allowClear: true,
+                minimumInputLength: 3,
+                ajax: {
+                    url: "{{ route('items.related', 'brand') }}",
+                    data: function (params) {
+                        var query = {
+                            search: params.term,
+                            page: params.page || 1
+                        }
+
+                        return query;
+                    },
+                    processResults: function (data) {
+                        return {
+                            results: data.results,
+                            pagination: {
+                                more: data.hasMorePages,
+                            },
+                        };
+                    }
+                },
+            });
+
+            if("{{ $selectedBrand = App\Models\Brand::find(isset($item) && $item->brand_id ? $item->brand_id : request()->brandId) }}") {
+                let $selected = $("<option selected='selected'></option>")
+                .val("{{ object_get($selectedBrand, 'id', null) }}")
+                .text("{{ object_get($selectedBrand, 'name', null) }}");
+                $("#brand").append($selected).trigger('change');
+            }
+        }
+        
+        function renderCategoriesSelect(supplierId = null)
+        {
+            $('#category').select2({
+                placeholder: 'Select a category.',
+                width: "100%",
+                allowClear: true,
+                minimumInputLength: 3,
+                ajax: {
+                    url: "{{ route('items.related', 'category') }}",
+                    data: function (params) {
+                        var query = {
+                            search: params.term,
+                            page: params.page || 1
+                        }
+
+                        return query;
+                    },
+                    processResults: function (data) {
+                        return {
+                            results: data.results,
+                            pagination: {
+                                more: data.hasMorePages,
+                            },
+                        };
+                    }
+                },
+            });
+            
+            if("{{ $selectedCategory = App\Models\Category::find(isset($item) ? $item->category_id : request()->categoryId) }}") {
+                let $selected = $("<option selected='selected'></option>")
+                    .val("{{ object_get($selectedCategory, 'id', null) }}")
+                    .text("{{ object_get($selectedCategory, 'name', null) }}");
+                $("#category").append($selected).trigger('change');
+            }
+        }
+
+        function renderSectionsSelect()
+        {
+            $('#section').select2({
+                placeholder: 'Select a section.',
+                width: "100%",
+                allowClear: true,
+                minimumInputLength: 3,
+                ajax: {
+                    url: "{{ route('items.related', 'section') }}",
+                    data: function (params) {
+                        var query = {
+                            search: params.term,
+                            page: params.page || 1
+                        }
+
+                        return query;
+                    },
+                    processResults: function (data) {
+                        return {
+                            results: data.results,
+                            pagination: {
+                                more: data.hasMorePages,
+                            },
+                        };
+                    }
+                },
+            });
+
+            if("{{ $selectedSection = App\Models\Section::find(isset($item) ? $item->section_id : request()->sectionId) }}") {
+                let $selected = $("<option selected='selected'></option>")
+                    .val("{{ object_get($selectedSection, 'id', request()->sectionId) }}")
+                    .text("{{ object_get($selectedSection, 'name', request()->sectionId) }}");
+                $("#section").append($selected).trigger('change');
+            }
+        }
+
+        function renderItemTypesSelect()
+        {
+            $('#item_type').select2({
+                placeholder: 'Select an item type.',
                 width: 'resolve',
                 allowClear: true,
                 dropdownAutoWidth: true,
             });
+        }
 
-        });
+        function checkIsPromoItem()
+        {       
+            if($('#is_promo').prop('checked')) {
+                $('#is-available-form').hide();
+                $('#reorder-point-form').hide();
+            }
+            
+            $('#is_promo').click(function() {
+                $('#is-available-form').show();
+                $('#reorder-point-form').show();
+                if($(this).prop("checked") == true) {
+                    $('#is-available-form').hide();
+                    $('#reorder-point-form').hide();
+                    $('#is-available').prop('checked', false);
+                }
+            });
+        }
     </script>
     <script>
         let validPrice = new RegExp(/^\d*\.?\d*$/);

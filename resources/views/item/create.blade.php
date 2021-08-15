@@ -20,8 +20,11 @@
                 </div>
 
                 <div class="card-body">
-                    <form method="POST" action="{{ route('items.store', ['from' => request()->from, 'warehouseId' => request()->warehouseId]) }}">
+                    <form method="POST" action="{{ route('items.store', ['from' => request()->from,
+                        'warehouseId' => request()->warehouseId, 'itemId' => request()->itemId,
+                        'ingredientId' => request()->ingredientId]) }}">
                         @csrf
+
                         @include('item._form')
 
                         <div class="form-group row mb-0">
@@ -31,7 +34,6 @@
                                 </button>
                             </div>
                         </div>
-
                     </form>
                 </div>
             </div>

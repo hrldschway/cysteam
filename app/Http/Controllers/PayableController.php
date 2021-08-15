@@ -20,7 +20,9 @@ class PayableController extends Controller
      */
     public function index(Request $request)
     {
-        return view('payable.index');
+        $payables = Payable::all();
+
+        return $payables->isEmpty() ? view('payable.empty') : view('payable.index');
     }
 
     public function transactions(Payable $payable)
@@ -46,6 +48,19 @@ class PayableController extends Controller
         $payableTransaction->save();
 
         return redirect()->route('payables.transactions', $payable->id)->withStatus('Due date was set!');
+    }
+
+    public function addRemarks(Payable $payable, PayableTransaction $payableTransaction)
+    {
+        return view('payable.remarks', compact('payable', 'payableTransaction'));
+    }
+
+    public function storeRemarks(Request $request, Payable $payable, PayableTransaction $payableTransaction)
+    {
+        $payableTransaction->remarks = ($request->remarks);
+        $payableTransaction->save();
+
+        return redirect()->route('payables.transactions', $payable->id)->withStatus('Remarks was added!');
     }
 
     public function exportPayableTransaction(Request $request)

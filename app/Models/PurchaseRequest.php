@@ -7,10 +7,11 @@ use App\Models\Comment;
 use App\Models\PurchaseRequestItem;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\SoftDeletes;
 
 class PurchaseRequest extends Model
 {
-    use HasFactory;
+    use HasFactory, SoftDeletes;
 
     /**
      * Set the fillable columns.
@@ -32,7 +33,7 @@ class PurchaseRequest extends Model
         $totalAmount = 0;
 
         foreach($this->purchaseRequestItems as $purchaseRequestItem) {
-            $totalAmount += object_get($purchaseRequestItem, 'quantity', 0) 
+            $totalAmount += object_get($purchaseRequestItem, 'quantity', 0)
                 * object_get($purchaseRequestItem, 'discounted_price', 0);
         }
 
@@ -41,7 +42,7 @@ class PurchaseRequest extends Model
 
     /**
      * Get all purchase requests.
-     * 
+     *
      * @return void
      */
     public function scopePurchaseRequests($query, $state = 'All', $searchQuery = '')
@@ -74,7 +75,7 @@ class PurchaseRequest extends Model
 
     /**
      * Get all of the purchase request's comments.
-     * 
+     *
      * @return void
      */
     public function comments()
@@ -84,7 +85,7 @@ class PurchaseRequest extends Model
 
     /**
      * Get the purchase orders for the purchase request.
-     * 
+     *
      * @return void
      */
     public function purchaseOrders()
@@ -94,11 +95,16 @@ class PurchaseRequest extends Model
 
     /**
      * Get the user that owns the purchase request.
-     * 
+     *
      * @return void
      */
     public function user()
     {
         return $this->belongsTo(User::class);
+    }
+
+    public function purchasePlannings()
+    {
+        return $this->belongsToMany(PurchasePlanning::class)->withTimestamps();
     }
 }

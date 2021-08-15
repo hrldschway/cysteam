@@ -57,7 +57,6 @@ use App\Http\Controllers\DebtController;
 use App\Http\Controllers\PaymentController;
 use App\Http\Controllers\ExpiredInventoryController;
 use App\Http\Controllers\ChartOfAccountController;
-use App\Http\Controllers\AgentController;
 use App\Http\Controllers\BarangayController;
 use App\Http\Controllers\TruckingItemController;
 use App\Http\Controllers\InventoryAdjustmentController;
@@ -82,7 +81,13 @@ use App\Http\Controllers\PayableController;
 use App\Http\Controllers\ReceiptController;
 use App\Http\Controllers\ExpenseDistributionController;
 use App\Http\Controllers\EmployeeController;
+use App\Http\Controllers\ItemIngredientController;
 use App\Http\Controllers\PayableTransactionController;
+use App\Http\Controllers\InventoryWithdrawalController;
+use App\Http\Controllers\InventoryWithdrawalItemController;
+use App\Http\Controllers\PurchasePlanningController;
+use App\Http\Controllers\FloatingInventoryController;
+use App\Http\Controllers\PettyCashController;
 use App\Models\BatchDelivery;
 use App\Models\Booking;
 use App\Models\ChartOfAccount;
@@ -171,10 +176,13 @@ Route::group(['middleware' => ['auth']], function () {
         Route::get('items', [ItemController::class, 'index'])->middleware('can:viewAny,' . Item::class)->name('index');
         Route::get('items/create', [ItemController::class, 'create'])->middleware('can:create,' . Item::class)->name('create');
         Route::get('items/export', [ItemController::class, 'export'])->middleware('can:viewAny,' . Item::class)->name('export');
+        Route::get('items/related/{relatedModel?}/{parentId?}', [ItemController::class, 'getRelated'])->middleware('can:create,' . Item::class)->name('related');
         Route::get('items/import', [ItemController::class, 'importForm'])->middleware('can:viewAny,' . Item::class)->name('importForm');
         Route::get('items/import-beginning-inventory', [ItemController::class, 'importBeginningInventoryForm'])->middleware('can:create,' . Item::class)->name('importBeginningInventoryForm');
         Route::get('items/edit/{item}', [ItemController::class, 'edit'])->middleware('can:update,item')->name('edit');
         Route::get('items/{item}', [ItemController::class, 'show'])->middleware('can:view,item')->name('show');
+        Route::get('items/{item}/attach-promo-items/{promoItemId?}', [ItemController::class, 'attachPromoItemForm'])->name('attachPromoItemForm');
+        Route::get('items/{item}/promo-items', [ItemController::class, 'promoItems'])->middleware('can:view,item')->name('promoItems');
         Route::get('items/{item}/label/attach', [ItemController::class, 'attachLabelForm'])->middleware('can:update,item')->name('attachLabelForm');
         Route::get('items/{item}/manufacturer/attach', [ItemController::class, 'attachManufacturerForm'])->middleware('can:update,item')->name('attachManufacturerForm');
         Route::get('items/{item}/sizes/attach', [ItemController::class, 'attachSizeForm'])->middleware('can:update,item')->name('attachSizeForm');
@@ -189,12 +197,15 @@ Route::group(['middleware' => ['auth']], function () {
         Route::post('items/{item}/size', [ItemController::class, 'attachSizeStore'])->middleware('can:update,item')->name('attachSizeStore');
 
         Route::put('items/{item}', [ItemController::class, 'update'])->middleware('can:update,item')->name('update');
+        Route::put('items/{item}/attach-promo-items', [ItemController::class, 'attachPromoItemStore'])->middleware('can:update,item')->name('attachPromoItemStore');
 
         Route::delete('items/{item}', [ItemController::class, 'destroy'])->middleware('can:forceDelete,item')->name('destroy');
         Route::delete('items/{item}/label/{label}/detach', [ItemController::class, 'detachLabel'])->middleware('can:update,item')->name('detachLabel');
         Route::delete('items/{item}/manufacturer/{manufacturer}/detach', [ItemController::class, 'detachManufacturer'])->middleware('can:update,item')->name('detachManufacturer');
         Route::delete('items/{item}/size/{size}/detach', [ItemController::class, 'detachSize'])->middleware('can:update,item')->name('detachSize');
         Route::delete('items/{item}/item-supplier/{supplierItem}', [ItemController::class, 'deleteItemSupplier'])->name('deleteItemSupplier');
+        Route::delete('items/{item}/promo-items/{promoItem}/detach', [ItemController::class, 'detachPromoItem'])
+            ->middleware('can:update,item')->name('detachPromoItem');
     });
 
     /**
@@ -425,7 +436,7 @@ Route::group(['middleware' => ['auth']], function () {
 
         Route::post('sizes', [SizeController::class, 'store'])->name('store');
         Route::post('sizes/{size}/attach-item', [SizeController::class, 'attachItemStore'])->name('attachItemStore');
-        
+
         Route::put('sizes/{size}', [SizeController::class, 'update'])->name('update');
 
         Route::delete('sizes/{size}', [SizeController::class, 'destroy'])->middleware('can:forceDelete,size')->name('destroy');
@@ -889,14 +900,6 @@ Route::group(['middleware' => ['auth']], function () {
         Route::delete('chart-of-accounts/{chartOfAccount}/account-title/{accountTitle}', [ChartOfAccountController::class, 'deleteAccountTitle'])->name('deleteAccountTitle');
     });
 
-    Route::name('agents.')->group(function () {
-        Route::get('truckings/{trucking}/agents/create', [AgentController::class, 'create'])->name('create');
-
-        Route::post('truckings/{trucking}/agents', [AgentController::class, 'store'])->name('store');
-
-        Route::delete('truckings/{trucking}/agents/{agent}', [AgentController::class, 'destroy'])->name('destroy');
-    });
-
     Route::name('truckingItems.')->group(function () {
         Route::get('truckings/{trucking}/trucking-items/create', [TruckingItemController::class, 'create'])->name('create');
         Route::get('truckings/{trucking}/trucking-items/edit/{truckingItem}', [TruckingItemController::class, 'edit'])->name('edit');
@@ -1015,7 +1018,7 @@ Route::group(['middleware' => ['auth']], function () {
         Route::get('adjustments/{adjustment}', [AdjustmentController::class, 'show'])->name('show');
 
         Route::post('customers/{customer}/adjustments', [AdjustmentController::class, 'store'])->name('store');
-        
+
         Route::delete('adjustments/{adjustment}', [AdjustmentController::class, 'destroy'])->name('destroy');
     });
 
@@ -1027,7 +1030,7 @@ Route::group(['middleware' => ['auth']], function () {
         Route::get('adjustments/{adjustment}/adjustment-requests/{adjustmentRequest}', [AdjustmentRequestController::class, 'show'])->name('show');
 
         Route::post('adjustments/{adjustment}/adjustment-requests', [AdjustmentRequestController::class, 'store'])->name('store');
-        
+
         Route::put('adjustments/{adjustment}/adjustment-requests/{adjustmentRequest}', [AdjustmentRequestController::class, 'completeAdjustmentRequest'])->name('completeAdjustmentRequest');
 
         Route::delete('adjustments/{adjustment}/adjustment-requests/{adjustmentRequest}', [AdjustmentRequestController::class, 'destroy'])->name('destroy');
@@ -1069,6 +1072,19 @@ Route::group(['middleware' => ['auth']], function () {
 
         Route::get('payables/{payable}/transactions/{payableTransaction}/set-due-date', [PayableController::class, 'setDueDate'])->name('setDueDate');
         Route::put('payables/{payable}/transactions/{payableTransaction}/set-due-date', [PayableController::class, 'storeDueDate'])->name('storeDueDate');
+
+        Route::get('payables/{payable}/transactions/{payableTransaction}/remarks', [PayableController::class, 'addRemarks'])->name('addRemarks');
+        Route::put('payables/{payable}/transactions/{payableTransaction}/remarks', [PayableController::class, 'storeRemarks'])->name('storeRemarks');
+    });
+
+    /**
+     * Route for payable transactions.
+     */
+    Route::name('payableTransactions.')->group(function() {
+        Route::get('payable-transactions', [PayableTransactionController::class, 'index'])->name('index');
+        Route::get('payables/{payable}/transactions/{payableTransaction}/attach/petty-cash', [PayableTransactionController::class, 'attachPettyCash'])->name('attachPettyCash');
+
+        Route::post('payables/{payable}/transactions/{payableTransaction}/attach', [PayableTransactionController::class, 'attachPettyCashStore'])->name('attachPettyCashStore');
     });
 
     /**
@@ -1100,7 +1116,7 @@ Route::group(['middleware' => ['auth']], function () {
     });
 
     /**
-     * Routes for employee
+     * Routes for employees
      *
      * @return route
      */
@@ -1118,6 +1134,106 @@ Route::group(['middleware' => ['auth']], function () {
         Route::put('employees/{employee}/users', [EmployeeController::class, 'attachUserStore'])->name('attachUserStore');
 
         Route::delete('employees/{employee}', [EmployeeController::class, 'destroy'])->name('destroy');
+    });
+
+
+    /**
+     * Routes for inventory withdrawals
+     *
+     * @return route
+     */
+    Route::name('inventoryWithdrawals.')->group(function () {
+        Route::get('inventory-withdrawals', [InventoryWithdrawalController::class, 'index'])->name('index');
+        Route::get('inventory-withdrawals/create', [InventoryWithdrawalController::class, 'create'])->name('create');
+        Route::get('inventory-withdrawals/edit/{inventoryWithdrawal}', [InventoryWithdrawalController::class, 'edit'])->name('edit');
+        Route::get('inventory-withdrawals/{inventoryWithdrawal}', [InventoryWithdrawalController::class, 'show'])->name('show');
+        Route::get('inventory-withdrawals/{inventoryWithdrawal}/submit', [InventoryWithdrawalController::class, 'submit'])->name('submit');
+
+        Route::post('inventory-withdrawals', [InventoryWithdrawalController::class, 'store'])->name('store');
+
+        Route::put('inventory-withdrawals/{inventoryWithdrawal}', [InventoryWithdrawalController::class, 'update'])->name('update');
+
+        Route::delete('inventory-withdrawals/{inventoryWithdrawal}', [InventoryWithdrawalController::class, 'destroy'])->name('destroy');
+    });
+
+    /**
+     * Routes for inventory withdrawal items
+     *
+     * @return route
+     */
+    Route::name('inventoryWithdrawalItems.')->group(function () {
+        Route::get('inventory-withdrawals/{inventoryWithdrawal}/inventory-withdrawal-items/create', [InventoryWithdrawalItemController::class, 'create'])->name('create');
+        Route::get('inventory-withdrawals/{inventoryWithdrawal}/inventory-withdrawal-items/edit/{inventoryWithdrawalItem}', [InventoryWithdrawalItemController::class, 'edit'])->name('edit');
+
+        Route::post('inventory-withdrawals/{inventoryWithdrawal}/inventory-withdrawal-items', [InventoryWithdrawalItemController::class, 'store'])->name('store');
+
+        Route::put('inventory-withdrawals/{inventoryWithdrawal}/inventory-withdrawal-items/{inventoryWithdrawalItem}', [InventoryWithdrawalItemController::class, 'update'])->name('update');
+
+        Route::delete('inventory-withdrawals/{inventoryWithdrawal}/inventory-withdrawal-items/{inventoryWithdrawalItem}', [InventoryWithdrawalItemController::class, 'destroy'])->name('destroy');
+    });
+
+    /**
+     * Routes for item ingredients
+     *
+     * @return route
+     */
+    Route::name('itemIngredients.')->group(function () {
+        Route::get('items/{item}/ingredients/create', [ItemIngredientController::class, 'create'])->name('create');
+        Route::get('items/{item}/ingredients/edit/{itemIngredient}', [ItemIngredientController::class, 'edit'])->name('edit');
+
+        Route::post('items/{item}/ingredients', [ItemIngredientController::class, 'store'])->name('store');
+
+        Route::put('items/{item}/ingredients/{itemIngredient}', [ItemIngredientController::class, 'update'])->name('update');
+
+        Route::delete('items/{item}/ingredients/{itemIngredient}', [ItemIngredientController::class, 'destroy'])->name('destroy');
+    });
+
+    /**
+     * Routes for purchas planning
+     *
+     * @return route
+     */
+    Route::name('purchasePlannings.')->group(function () {
+        Route::get('purchasePlannings', [PurchasePlanningController::class, 'index'])->name('index');
+        Route::get('purchasePlannings/create', [PurchasePlanningController::class, 'create'])->name('create');
+        Route::get('purchasePlannings/edit/{purchasePlanning}', [PurchasePlanningController::class, 'edit'])->name('edit');
+        Route::get('purchasePlannings/{purchasePlanning}', [PurchasePlanningController::class, 'show'])->name('show');
+        Route::get('purchasePlannings/{purchasePlanning}/purchase-request/attach', [PurchasePlanningController::class, 'attachPurchaseRequestForm'])->name('attachPurchaseRequestForm');
+
+        Route::post('purchasePlannings', [PurchasePlanningController::class, 'store'])->name('store');
+        Route::put('purchasePlannings/{purchasePlanning}', [PurchasePlanningController::class, 'update'])->name('update');
+        Route::post('purchasePlannings/{purchasePlanning}/purchase-request', [PurchasePlanningController::class, 'attachPurchaseRequestStore'])->name('attachPurchaseRequestStore');
+        Route::delete('purchasePlannings/{purchasePlanning}/purchase-request/{purchaseRequest}', [PurchasePlanningController::class, 'detachPurchaseRequest'])->name('detachPurchaseRequest');
+
+        Route::delete('purchasePlannings/{purchasePlanning}', [PurchasePlanningController::class, 'destroy'])->name('destroy');
+    });
+
+    /**
+     * Routes for floating inventory
+     *
+     * @return route
+     */
+    Route::name('floatingInventories.')->group(function () {
+        Route::get('floating-inventories', [FloatingInventoryController::class, 'index'])->name('index');
+    });
+
+    /**
+     * Routes for petty cash
+     *
+     * @return route
+     */
+    Route::name('pettyCashes.')->group(function () {
+        Route::get('petty-cashes', [PettyCashController::class, 'index'])->name('index');
+        Route::get('petty-cashes/create', [PettyCashController::class, 'create'])->name('create');
+        Route::get('petty-cashes/edit/{pettyCash}', [PettyCashController::class, 'edit'])->name('edit');
+        Route::get('petty-cashes/{pettyCash}', [PettyCashController::class, 'show'])->name('show');
+        Route::get('petty-cashes/{pettyCash}/disbursements/{disbursement}', [PettyCashController::class, 'detachDisbursement'])->name('detachDisbursement');
+
+        Route::post('petty-cashes', [PettyCashController::class, 'store'])->name('store');
+
+        Route::put('petty-cashes/{pettyCash}', [PettyCashController::class, 'update'])->name('update');
+
+        Route::delete('petty-cashes/{pettyCash}', [PettyCashController::class, 'destroy'])->name('destroy');
     });
 
     /**

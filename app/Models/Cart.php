@@ -218,4 +218,9 @@ class Cart extends Model
     {
         return $this->hasMany(Receipt::class);
     }
+
+    public function floatingInventories()
+    {
+        return $this->hasMany(FloatingInventory::class);
+    }
 }

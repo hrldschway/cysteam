@@ -4,12 +4,13 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\SoftDeletes;
 use Optix\Media\HasMedia;
 use Illuminate\Support\Carbon;
 
 class Customer extends Model
 {
-    use HasFactory, HasMedia;
+    use HasFactory, HasMedia, SoftDeletes;
 
     /**
      * Set the fillable columns.
@@ -52,13 +53,13 @@ class Customer extends Model
 
     public function getNameAttribute()
     {
-        $appendedName = $this->personnel_name 
-            ? ' (' . $this->personnel_name . ')' 
+        $appendedName = $this->personnel_name
+            ? ' (' . $this->personnel_name . ')'
             : null;
-        
+
         if(env('DISTRIBUTOR_POS') == 1) {
             $appendedName = $this->extension_name
-                ? ' (' . $this->extension_name . ')' 
+                ? ' (' . $this->extension_name . ')'
                 : null;
         }
 
@@ -260,7 +261,7 @@ class Customer extends Model
     {
         return $this->hasMany(Cart::class);
     }
-    
+
     /**
      * Get the collections of the customer.
      *
@@ -306,15 +307,10 @@ class Customer extends Model
     {
         return $this->belongsTo(Barangay::class);
     }
-    
+
     public function pricing()
     {
         return $this->belongsTo(Pricing::class);
-    }
-
-    public function creditMemos()
-    {
-        return $this->hasMany(CreditMemo::class);
     }
 
     public function adjustment()
@@ -336,7 +332,7 @@ class Customer extends Model
     {
         return $this->hasOne(Collection::class);
     }
-    
+
     public function payable()
     {
         return $this->morphOne(Payable::class, 'partner');

@@ -13,9 +13,11 @@ use App\Models\PurchaseOrderItem;
 use App\Models\Supplier;
 use App\Http\Requests\PurchaseRequestRequest;
 use App\Models\ChartOfAccount;
+use App\Models\PurchasePlanning;
 use App\Traits\AttachTrait;
 use App\Traits\DiscountTrait;
 use App\Traits\PurchaseRequestable;
+use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
 
@@ -25,6 +27,8 @@ class PurchaseRequestController extends Controller
 
     public function index()
     {
+        $purchaseRequests = PurchaseRequest::all();
+
         $numberOfGenerating = PurchaseRequest::where('state', PurchaseRequestState::GENERATING())->count();
 
         $numberOfGenerated = PurchaseRequest::where('state', PurchaseRequestState::GENERATED())->count();
@@ -35,12 +39,14 @@ class PurchaseRequestController extends Controller
 
         $numberOfRejected = PurchaseRequest::where('state', PurchaseRequestState::REJECTED())->count();
 
-        return view('purchase_requests.index', compact('numberOfGenerating', 'numberOfGenerated', 'numberOfReview', 'numberOfInProgress', 'numberOfRejected'));
+        return $purchaseRequests->isEmpty() ? view('purchase_requests.empty') : view('purchase_requests.index', compact('numberOfGenerating', 'numberOfGenerated', 'numberOfReview', 'numberOfInProgress', 'numberOfRejected')); 
     }
 
     public function create()
     {
-        return view('purchase_requests.create');
+        $purchasePlannings = PurchasePlanning::where('to_at', '>=', Carbon::today())->get();
+
+        return view('purchase_requests.create', compact('purchasePlannings'));
     }
 
     public function createFromRange($dateRange = null)
@@ -76,6 +82,12 @@ class PurchaseRequestController extends Controller
 
         $purchaseRequest->save();
 
+        if ($request->purchase_planning_id) {
+            $purchasePlanning = PurchasePlanning::find($request->purchase_planning_id);
+
+            $purchasePlanning->purchaseRequests()->attach($purchaseRequest);
+        }
+
         return redirect()->route('purchaseRequests.show', $purchaseRequest)->withStatus('Purchase request was added!');
     }
 
@@ -103,7 +115,9 @@ class PurchaseRequestController extends Controller
      */
     public function edit(PurchaseRequest $purchaseRequest)
     {
-        return view('purchase_requests.edit', compact('purchaseRequest'));
+        $purchasePlannings = PurchasePlanning::where('to_at', '>=', Carbon::today())->get();
+
+        return view('purchase_requests.edit', compact('purchaseRequest', 'purchasePlannings'));
     }
 
     /**
@@ -115,7 +129,19 @@ class PurchaseRequestController extends Controller
      */
     public function update(PurchaseRequestRequest $request, PurchaseRequest $purchaseRequest)
     {
+        if ($purchaseRequest->purchasePlannings->isNotEmpty()) {
+            $planning = $purchaseRequest->purchasePlannings()->first();
+
+            $purchaseRequest->purchasePlannings()->detach($planning);
+        }
+
         $purchaseRequest->fill($request->validated())->save();
+
+        if ($request->purchase_planning_id) {
+            $purchasePlanning = PurchasePlanning::find($request->purchase_planning_id);
+
+            $purchasePlanning->purchaseRequests()->attach($purchaseRequest);
+        }
 
         return redirect()->route('purchaseRequests.show', compact('purchaseRequest'))->withStatus("Purchase request was updated!");
     }

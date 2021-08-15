@@ -6,17 +6,29 @@ use App\Enums\CartItemState;
 use App\Enums\GeneralInventoryType;
 use App\Events\CartItems\ItemAdjustment;
 use App\Models\BadOrder;
-use App\Models\CreditMemo;
+use App\Models\CartItem;
 use App\Models\Refund;
 use App\Traits\GeneralInventorable;
 use App\Traits\PayableTransactionTrait;
-use Illuminate\Contracts\Queue\ShouldQueue;
-use Illuminate\Queue\InteractsWithQueue;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\DB;
 
 class ApplyItemAdjustment
 {
     use GeneralInventorable, PayableTransactionTrait;
+
+    private function generateCartItemGeneralInventories(Model $sourceModel, CartItem $cartItem, $returnQuantity = null)
+    {
+        $cartItem = $sourceModel->cartItem;
+        if($cartItem->item->is_promo) {
+            foreach($cartItem->item->promoItems as $promoItem) {
+                $totalQuantity = $returnQuantity * $promoItem->pivot->quantity;
+                $this->generateGeneralInventory($sourceModel, GeneralInventoryType::DEBIT, $totalQuantity, $promoItem->id);
+            }
+        } else {
+            $this->generateGeneralInventory($sourceModel, GeneralInventoryType::DEBIT);
+        }
+    }
 
     public function handle(ItemAdjustment $event)
     {
@@ -37,7 +49,7 @@ class ApplyItemAdjustment
                             $this->createPayableTransaction($refund, $customer->payable->id, $refund->amount, 'add', null, $refund->remarks);
                         }
 
-                        $this->generateGeneralInventory($refund, GeneralInventoryType::DEBIT);
+                        $this->generateCartItemGeneralInventories($refund, $refund->cartItem, $event->quantity);
                     break;
     
                 case CartItemState::BAD_ORDER:
@@ -56,13 +68,14 @@ class ApplyItemAdjustment
                         }
     
                         if($event->isReturned) {
-                            $this->generateGeneralInventory($badOrder, GeneralInventoryType::DEBIT);
+                            $this->generateCartItemGeneralInventories($badOrder, $badOrder->cartItem, $event->quantity);
                         }
                     break;
             }
             DB::commit();
         } catch(\Throwable $th) {
             DB::rollBack();
+            throw $th;
         }
     }
 }

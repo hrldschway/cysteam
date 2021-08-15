@@ -23,7 +23,9 @@ class ExpenseController extends Controller
      */
     public function index()
     {
-        return view('expense.index');
+        $expenses = Expense::all();
+
+        return $expenses->isEmpty() ? view('expense.empty') : view('expense.index'); 
     }
 
     /**
@@ -54,6 +56,9 @@ class ExpenseController extends Controller
     {
         $expense = new Expense($request->validated());
         $expense->user_id = auth()->user()->id;
+
+        $expense->expense_at = Carbon::createFromFormat('m/d/Y', $request->expense_at);
+
         $expense->save();
 
         return redirect()->route('expenses.show', $expense->id)->withStatus('Expense was added!');
@@ -108,6 +113,8 @@ class ExpenseController extends Controller
     {
         $expense->fill($request->validated());
         
+        $expense->expense_at = Carbon::createFromFormat('m/d/Y', $request->expense_at);
+
         $expense->save();
 
         return request()->truckingId
