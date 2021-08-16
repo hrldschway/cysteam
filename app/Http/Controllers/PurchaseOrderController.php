@@ -229,4 +229,12 @@ class PurchaseOrderController extends Controller
 
         return redirect()->route('purchaseOrders.show', $purchaseOrder->id)->withStatus('Due date was attached.');
     }
+
+    public function cancel(PurchaseOrder $purchaseOrder)
+    {
+      $purchaseOrder->state = PurchaseOrderState::CANCELED;
+      $purchaseOrder->save();
+
+      return redirect()->route('purchaseOrders.show', $purchaseOrder->id)->withStatus('Purchase Order was canceled!');
+    }
 }
