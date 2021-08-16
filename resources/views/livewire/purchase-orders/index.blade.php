@@ -22,14 +22,14 @@
             <div class="col-md-6">
                 <div wire:ignore>
                     <div class="input-group">
-                        <select wire:model="selectedState" name="state" id="state" class="form-control searchable-select" style="width: 72%">
+                        <select wire:model="selectedState" name="state" id="state" class="form-control searchable-select">
                             <option value="all">All</option>
                             @foreach($purchaseOrderStates as $purchaseOrderState)
                                 <option value="{{ $purchaseOrderState }}">{{ $purchaseOrderState }}</option>
                             @endforeach
                         </select>
                         <div class="input-group-append">
-                            <span class="input-group-text" type="submit">Status<i class="la la-filter"></i></span>
+                            <span class="input-group-text" type="submit"><i class="la la-filter"></i></span>
                         </div>
                     </div>
                 </div>
@@ -156,6 +156,13 @@
                                                         <span class="navi-text">Set Due Date</span>
                                                     </a>
                                                 </li>
+
+                                                <li class="navi-item">
+                                                  <a href="{{ route('purchaseOrders.cancel', $purchaseOrder->id) }}" class="navi-link">
+                                                      <span class="navi-icon"><i class="las la-window-close"></i></span>
+                                                      <span class="navi-text">Cancel Purchase Order</span>
+                                                  </a>
+                                              </li>
                                               @endif
                                           </ul>
                                       </div>
