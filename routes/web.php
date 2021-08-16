@@ -604,6 +604,7 @@ Route::group(['middleware' => ['auth']], function () {
         Route::get('purchase-orders/{purchaseOrder}', [PurchaseOrderController::class, 'show'])->middleware('can:view,purchaseOrder')->name('show');
         Route::get('purchase-orders/{purchaseOrder}/print', [PurchaseOrderController::class, 'print'])->middleware('can:view,purchaseOrder')->name('print');
         Route::get('purchase-orders/{purchaseOrder}/refresh-discounts', [PurchaseOrderController::class, 'refreshDiscounts'])->name('refreshDiscounts');
+        Route::get('purchase-orders/{purchaseOrder}/purchase-order-report', [PurchaseOrderController::class, 'purchaseOrderReport'])->name('purchaseOrderReport');
 
         Route::post('purchase-orders', [PurchaseOrderController::class, 'store'])->middleware('can:update,' . PurchaseOrder::class)->name('store');
         Route::post('purchase-orders/in-progress/{purchaseOrder}', [PurchaseOrderController::class, 'inProgress'])->middleware('can:setToInProgress,purchaseOrder')->name('inProgress');
