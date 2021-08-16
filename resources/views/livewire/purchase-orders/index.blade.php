@@ -46,9 +46,10 @@
                             <tr>
                                 <th>Name</th>
                                 <th>Supplier</th>
-                                <th>Purchase Order No.</th>
+                                {{-- <th>Purchase Order No.</th> --}}
                                 <th>Total Amount</th>
                                 <th>Terms</th>
+                                <th>Due Date</th>
                                 <th>State</th>
                                 <th style="width: 13%;"></th>
                             </tr>
@@ -69,11 +70,13 @@
                                                 {{ $purchaseOrder->name }}
                                             </span>
                                             <span class="text-muted font-weight-bold">
-                                                #{{ $purchaseOrder->id }}
+                                                {{-- #{{ $purchaseOrder->id }} --}}
+                                                {{ $purchaseOrder->purchase_order_no }}
                                             </span>
                                         </div>
                                     </div>
                                 </td>
+
                                 <td>
                                     @if ($purchaseOrder->supplier)
                                     <div class="ml-3">
@@ -85,15 +88,7 @@
                                     </div>
                                     @endif
                                 </td>
-                                <td>
-                                    <div class="d-flex align-items-center">
-                                        <div class="ml-3">
-                                            <span class="text-dark-75 line-height-sm d-block pb-2">
-                                                {{ $purchaseOrder->purchase_order_no }}
-                                            </span>
-                                        </div>
-                                    </div>
-                                </td>
+
                                 <td>
                                     <div class="d-flex align-items-center">
                                         <div class="ml-3">
@@ -103,6 +98,7 @@
                                         </div>
                                     </div>
                                 </td>
+
                                 <td>
                                     <div class="d-flex align-items-center">
                                         <div class="ml-3">
@@ -112,6 +108,22 @@
                                         </div>
                                     </div>
                                 </td>
+
+                                <td>
+                                    <div class="d-flex align-items-center">
+
+                                      <div class="ml-3">
+                                          <span class="text-dark-75 line-height-sm d-block pb-2">
+                                              @if ($purchaseOrder->due_date_at)
+                                                {{ date_format($purchaseOrder->due_date_at, 'F j, Y')  }}
+                                              @else
+                                                  Due date not set!
+                                              @endif
+                                          </span>
+                                      </div>
+                                    </div>
+                                </td>
+
                                 <td>
                                     <div class="d-flex align-items-center">
 
@@ -122,12 +134,33 @@
                                         </div>
                                     </div>
                                 </td>
+
                                 <td class="text-right">
-                                    <a href="{{ route('purchaseOrders.show', $purchaseOrder->id) }}"
-                                        class="btn btn-sm btn-clean btn-icon">
-                                        <i class="la la-eye"></i>
-                                    </a>
-                                </td>
+                                  <div class="dropdown dropdown-inline">
+                                      <a href="#" class="btn btn-clean btn-hover-light-primary btn-sm btn-icon" data-toggle="dropdown" aria-haspopup="true" aria-expanded="true">
+                                          <i class="ki ki-bold-more-ver"></i>
+                                      </a>
+                                      <div class="dropdown-menu dropdown-menu-sm dropdown-menu-right" style="">
+                                          <ul class="navi navi-hover">
+                                              <li class="navi-item">
+                                                <a href="{{ route('purchaseOrders.show', $purchaseOrder->id) }}" class="navi-link">
+                                                    <span class="navi-icon"><i class="las la-eye"></i></i></span>
+                                                    <span class="navi-text">View Purchase Order</span>
+                                                </a>
+                                              </li>
+
+                                              @if ($purchaseOrder->state == 'In Progress' && $purchaseOrder->purchaseOrderItems()->whereHas('inventories')->count() <= 0)
+                                                <li class="navi-item">
+                                                    <a href="{{ route('purchaseOrders.setDueDate', $purchaseOrder->id) }}" class="navi-link">
+                                                        <span class="navi-icon"><i class="la la-calendar"></i></span>
+                                                        <span class="navi-text">Set Due Date</span>
+                                                    </a>
+                                                </li>
+                                              @endif
+                                          </ul>
+                                      </div>
+                                  </div>
+                              </td>
                             </tr>
                             @endforeach
                         </tbody>
