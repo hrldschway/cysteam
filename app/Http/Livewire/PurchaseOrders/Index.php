@@ -19,6 +19,12 @@ class Index extends Component
 
     public $purchaseOrderStates;
 
+    public $startDate;
+
+    public $endDate;
+
+    public $filter;
+
     public function updateSearchQuery()
     {
         $this->resetPage();
@@ -27,11 +33,16 @@ class Index extends Component
     public function mount()
     {
         $this->purchaseOrderStates = PurchaseOrderState::getValues();
+        $this->filter = request()->filter;
+        $this->startDate = request()->start ? request()->start : date('Y-m-d');
+        $this->endDate = request()->end ? request()->end : date('Y-m-d');
     }
 
     public function render()
     {
         $purchaseOrders = PurchaseOrder::purchaseOrders($this->selectedState, $this->searchQuery)
+            ->whereDate('created_at', '>=', $this->startDate)
+            ->whereDate('created_at', '<=', $this->endDate)
             ->orderByDesc('created_at')->orderBy('state')->paginate();
 
         return view('livewire.purchase-orders.index', compact('purchaseOrders'));
