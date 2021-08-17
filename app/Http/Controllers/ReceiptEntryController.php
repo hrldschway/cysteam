@@ -133,30 +133,38 @@ class ReceiptEntryController extends Controller
         }
 
         if ($receiptEntry->received_quantity == $receiptEntry->receiptEntryInventories->sum('quantity')) {
+						// quantity with more than 0 is allowed to store in general inventory
             $this->generateGeneralInventory($receiptEntry, GeneralInventoryType::getValue('DEBIT'), $receiptEntry->received_quantity);
 
             $purchaseOrderItem = $receiptEntry->purchaseOrderItem;
             $purchaseOrderItem->state = PurchaseOrderItemState::COMPLETED;
             $purchaseOrderItem->save();
 
-            $purchaseOrder = $receiptEntry->purchaseOrderItem->purchaseOrder;
-            
-            $withGeneralInventoryCount = $purchaseOrder->purchaseOrderItems()
-                ->whereHas('receiptEntry', function ($query) {
-                    $query->whereHas('generalInventory');
-                })->count();
-
-            $purchaseOrderItemsCount = $purchaseOrder->purchaseOrderItems->count();
-    
-            if (($purchaseOrderItemsCount - $withGeneralInventoryCount) === 0) {
-                $purchaseOrder->state = PurchaseOrderState::COMPLETED;
-                $purchaseOrder->save();
-
-                $this->createPayableTransaction($purchaseOrder, $purchaseOrder->supplier->payable->id, $purchaseOrder->total_amount, 'add', $purchaseOrder->due_date_at);
-            }
+						return redirect()->route('receiptEntries.receiptEntry', $receiptEntry->purchaseOrderItem->purchaseOrder->id)
+            ->withStatus('Receipt entry was saved to inventory!');
         }
 
-        return redirect()->route('receiptEntries.receiptEntry', $receiptEntry->purchaseOrderItem->purchaseOrder->id)
-            ->withStatus('Receipt entry was saved to inventory!');
+        // warning message na walang na pasok
     }
+
+		public function completeReceiptEntry()
+		{
+			// Check lahat ng item ng PO kung completed na then we can mark PO as Completed
+			
+			// $purchaseOrder = $receiptEntry->purchaseOrderItem->purchaseOrder;
+            
+			// $withGeneralInventoryCount = $purchaseOrder->purchaseOrderItems()
+			// 		->whereHas('receiptEntry', function ($query) {
+			// 				$query->whereHas('generalInventory');
+			// 		})->count();
+
+			// $purchaseOrderItemsCount = $purchaseOrder->purchaseOrderItems->count();
+
+			// if (($purchaseOrderItemsCount - $withGeneralInventoryCount) === 0) {
+			// 		$purchaseOrder->state = PurchaseOrderState::COMPLETED;
+			// 		$purchaseOrder->save();
+
+			// 		$this->createPayableTransaction($purchaseOrder, $purchaseOrder->supplier->payable->id, $purchaseOrder->total_amount, 'add', $purchaseOrder->due_date_at);
+			// }
+		}
 }
