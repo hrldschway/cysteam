@@ -107,7 +107,6 @@
                                     </div>
                                     @endif
                                 </td>
-
                                 <td>
                                     <div class="d-flex align-items-center">
                                         <div class="ml-3">

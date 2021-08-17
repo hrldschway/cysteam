@@ -28,7 +28,7 @@ class ExpenseRequest extends FormRequest
     {
         return [
             'employee_id' => ['nullable', 'exists:employees,id'],
-            'supplier_id' => ['bail', 'required', 'exists:suppliers,id'],
+            'supplier_id' => ['bail', $this->isMethod('post') ? ['required', 'exists:suppliers,id'] : 'nullable'],
             'reference' => ['required'],
             'particulars' => ['required'],
             'trucking_id' => ['bail', 'nullable', 'exists:truckings,id'],
