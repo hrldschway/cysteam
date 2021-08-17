@@ -1,3 +1,6 @@
+@if($errors->any())
+    {{ implode('', $errors->all('<div>:message</div>')) }}
+@endif
 <div class="form-group row">
     <label for="terms" class="col-md-4 col-form-label text-md-right">Payment Term:</label>
 
