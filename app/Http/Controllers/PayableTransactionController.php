@@ -2,13 +2,18 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Disbursement;
 use App\Models\Payable;
 use App\Models\PayableTransaction;
 use App\Models\PettyCash;
+use App\Traits\PayableTransactionTrait;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 
 class PayableTransactionController extends Controller
 {
+  use PayableTransactionTrait;
+
     public function index()
     {
         return view('payable_transaction.index');
@@ -33,5 +38,37 @@ class PayableTransactionController extends Controller
         }
 
         return redirect()->route('payables.transactions', $payable->id)->withStatus('Petty cash was attached!');
+    }
+
+    public function cancel(Payable $payable, PayableTransaction $payableTransaction)
+    {
+      DB::transaction(function () use ($payable, $payableTransaction) {
+        $disbursement = new Disbursement();
+        $disbursement->partner_type = $payable->partner_type;
+        $disbursement->partner_id = $payable->partner_id;
+        $disbursement->user_id = auth()->user()->id;
+        $disbursement->payable_transaction_id = $payableTransaction->id;
+
+        if ($payableTransaction->source_type == App\Models\BadOrder::class || $payableTransaction->source_type == App\Models\Refund::class) {
+          $disbursement->particulars = 'To cancel ' . $payableTransaction->source->remarks;
+
+        } elseif ($payableTransaction->source_type == App\Models\PurchaseOrder::class) {
+          $disbursement->particulars = 'To cancel ' . $payableTransaction->source->name . ($payableTransaction->source->purchase_order_no);
+
+        } else {
+          $disbursement->particulars = 'To cancel ' . $payableTransaction->source->particulars;
+        }
+
+        $disbursement->amount = $payableTransaction->balance ? $payableTransaction->balance : $payableTransaction->amount;
+        $disbursement->save();
+
+        $payableTransaction->balance = 0;
+        $payableTransaction->remarks = $payableTransaction->remarks ? $payableTransaction->remarks . ' (Canceled)' : 'Canceled';
+        $payableTransaction->save();
+
+        $this->createPayableTransaction($disbursement, $payable->id, $disbursement->amount, 'cancel', null, $disbursement->particulars, $payableTransaction->id);
+      });
+
+      return redirect()->route('payables.transactions', $payable->id)->withStatus('Transaction was canceled!');
     }
 }
