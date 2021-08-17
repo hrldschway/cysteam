@@ -177,11 +177,13 @@
                                                 </li>
 
                                                 <li class="navi-item">
-                                                  <a href="{{ route('purchaseOrders.cancel', $purchaseOrder->id) }}" class="navi-link">
-                                                      <span class="navi-icon"><i class="las la-window-close"></i></span>
+                                                    <a wire:click="confirm({{ $purchaseOrder->id }})" class="navi-link" type="submit">
+                                                      <span class="navi-icon">
+                                                        <i class="las la-window-close"></i>
+                                                      </span>
                                                       <span class="navi-text">Cancel Purchase Order</span>
-                                                  </a>
-                                              </li>
+                                                    </a>
+                                                </li>
                                               @endif
                                           </ul>
                                       </div>
@@ -278,5 +280,22 @@
             document.getElementById('closeDateFilter').style.display = "none";
           });
         })
+    </script>
+    <script>
+        window.addEventListener('swal:confirm', event => {
+            Swal.fire({
+                title: "Are you sure?",
+                text: "Cancel Purchase Order!",
+                icon: "warning",
+                showCancelButton: true,
+                confirmButtonText: "Confirm!",
+                cancelButtonText: "Cancel!",
+                reverseButtons: true
+            }).then(function(result) {
+                if (result.value) {
+                    @this.confirmCancel(event.detail.purchaseOrderId);
+                }
+            });
+        });
     </script>
 @endpush
