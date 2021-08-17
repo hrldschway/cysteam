@@ -29,7 +29,7 @@
                             @endforeach
                         </select>
                         <div class="input-group-append">
-                            <span class="input-group-text" type="submit">Status<i class="la la-filter"></i></span>
+                            <span class="input-group-text" type="submit">State<i class="la la-filter"></i></span>
                         </div>
                     </div>
                 </div>
@@ -46,9 +46,9 @@
                             <tr>
                                 <th>Name</th>
                                 <th>Supplier</th>
-                                <th>Purchase Order No.</th>
-                                <th>Total Amount</th>
+                                <th>Amount</th>
                                 <th>Terms</th>
+																<th>Due Date</th>
                                 <th>State</th>
                                 <th style="width: 13%;"></th>
                             </tr>
@@ -69,7 +69,7 @@
                                                 {{ $purchaseOrder->name }}
                                             </span>
                                             <span class="text-muted font-weight-bold">
-                                                #{{ $purchaseOrder->id }}
+                                                #{{ $purchaseOrder->purchase_order_no }}
                                             </span>
                                         </div>
                                     </div>
@@ -84,15 +84,6 @@
                                         </span>
                                     </div>
                                     @endif
-                                </td>
-                                <td>
-                                    <div class="d-flex align-items-center">
-                                        <div class="ml-3">
-                                            <span class="text-dark-75 line-height-sm d-block pb-2">
-                                                {{ $purchaseOrder->purchase_order_no }}
-                                            </span>
-                                        </div>
-                                    </div>
                                 </td>
                                 <td>
                                     <div class="d-flex align-items-center">
@@ -112,6 +103,15 @@
                                         </div>
                                     </div>
                                 </td>
+																<td>
+																	<div class="d-flex align-items-center">
+																			<div class="ml-3">
+																					<span class="text-dark-75 line-height-sm d-block pb-2">
+																							{{ $purchaseOrder->due_date_at }}
+																					</span>
+																			</div>
+																	</div>
+															</td>
                                 <td>
                                     <div class="d-flex align-items-center">
 
