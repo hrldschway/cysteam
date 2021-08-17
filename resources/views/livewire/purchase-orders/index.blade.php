@@ -5,6 +5,27 @@
                 Purchase Order
             </h3>
         </div>
+        <div class="card-toolbar">
+          <div wire:ignore class="d-flex align-items-center">
+              <a class="btn btn-sm font-weight-bold" id="kt_dashboard_daterangepicker" data-toggle="tooltip"
+                  title="Select dashboard daterange" data-placement="left">
+                  <span class="text-muted font-size-base font-weight-bold"
+                      id="kt_dashboard_daterangepicker_title">Custom Date</span>
+                  <span class="text-primary font-size-base font-weight-bolder" id="kt_dashboard_daterangepicker_date">
+                      @if(request()->start)
+                        {{ date('M j', strtotime(request()->start)) . ' - ' }}
+                      @endif
+                      @if(request()->end)
+                        {{ date('M j', strtotime(request()->end)) }}
+                      @endif
+                  </span>
+              </a>
+
+              <button wire:click="close" id="closeDateFilter" class="mt-1" style="display:none;">
+                <span><i class="las la-times-circle"></i></span>
+            </button>
+          </div>
+      </div>
     </div>
 
     <div class="card-body">
@@ -12,7 +33,7 @@
             <div class="col-md-6">
                 <div class="form-group">
                     <div class="input-group">
-                        <input wire:model="searchQuery" type="text" class="form-control" placeholder="Search for..." />
+                        <input wire:model="searchQuery" type="text" class="form-control" placeholder="Search for..."/>
                         <div class="input-group-append">
                             <button class="btn btn-secondary" type="submit">Search</button>
                         </div>
@@ -22,39 +43,18 @@
             <div class="col-md-6">
                 <div wire:ignore>
                     <div class="input-group">
-                        <select wire:model="selectedState" name="state" id="state" class="form-control searchable-select" style="width: 72%">
+                        <select wire:model="selectedState" name="state" id="state" class="form-control searchable-select">
                             <option value="all">All</option>
                             @foreach($purchaseOrderStates as $purchaseOrderState)
                                 <option value="{{ $purchaseOrderState }}">{{ $purchaseOrderState }}</option>
                             @endforeach
                         </select>
                         <div class="input-group-append">
-                            <span class="input-group-text" type="submit">Status<i class="la la-filter"></i></span>
+                            <span class="input-group-text" type="submit"><i class="la la-filter"></i></span>
                         </div>
                     </div>
                 </div>
             </div>
-            <div class="col-md-6">
-              <div wire:ignore>
-                  <a class="btn btn-sm font-weight-bold mb-2" id="kt_dashboard_daterangepicker" data-toggle="tooltip"
-                      title="Select dashboard daterange" data-placement="left">
-                      <span class="text-muted font-size-base font-weight-bold"
-                          id="kt_dashboard_daterangepicker_title">Custom Date</span>
-                      <span class="text-primary font-size-base font-weight-bolder" id="kt_dashboard_daterangepicker_date">
-                          @if(request()->start)
-                            {{ date('M j', strtotime(request()->start)) . ' - ' }}
-                          @endif
-                          @if(request()->end)
-                            {{ date('M j', strtotime(request()->end)) }}
-                          @endif
-                      </span>
-                  </a>
-
-                  <button wire:click="close" id="closeDateFilter">
-                      <span><i class="las la-times-circle"></i></span>
-                  </button>
-              </div>
-          </div>
         </div>
 
         <div class="dataTables_wrapper dt-bootstrap4 no-footer">
@@ -67,7 +67,6 @@
                             <tr>
                                 <th>Name</th>
                                 <th>Supplier</th>
-                                {{-- <th>Purchase Order No.</th> --}}
                                 <th>Total Amount</th>
                                 <th>Terms</th>
                                 <th>Due Date</th>
@@ -91,7 +90,6 @@
                                                 {{ $purchaseOrder->name }}
                                             </span>
                                             <span class="text-muted font-weight-bold">
-                                                {{-- #{{ $purchaseOrder->id }} --}}
                                                 {{ $purchaseOrder->purchase_order_no }}
                                             </span>
                                         </div>
@@ -259,15 +257,18 @@
             @this.set('startDateRange', startDate.format('YYYY-MM-DD'));
             @this.set('endDateRange', endDate.format('YYYY-MM-DD'));
 
+            document.getElementById('closeDateFilter').style.display = "block";
+
             if (!startDate) {
                 @this.set('endDateRange', start.format('YYYY-MM-DD'));
             }
           });
 
           $(document).on('click', '#closeDateFilter', function (e) {
-            console.log("WTF!");
             $('#kt_dashboard_daterangepicker_date').html('');
             $('#kt_dashboard_daterangepicker_date').html('Custom Date');
+
+            document.getElementById('closeDateFilter').style.display = "none";
           });
         })
     </script>
