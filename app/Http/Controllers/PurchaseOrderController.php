@@ -10,6 +10,7 @@ use App\Models\CompanyDetail;
 use App\Models\PurchaseOrder;
 use App\Traits\AttachTrait;
 use App\Http\Requests\PurchaseOrderRequest;
+use App\Models\PurchaseOrderItem;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use PDF;
@@ -228,5 +229,10 @@ class PurchaseOrderController extends Controller
         $purchaseOrder->save();
 
         return redirect()->route('purchaseOrders.show', $purchaseOrder->id)->withStatus('Due date was attached.');
+    }
+
+    public function purchaseOrderReport(PurchaseOrder $purchaseOrder, PurchaseOrderItem $purchaseOrderItem)
+    {
+        return view('purchase_orders.purchaseOrderReport', compact('purchaseOrder', 'purchaseOrderItem'));
     }
 }

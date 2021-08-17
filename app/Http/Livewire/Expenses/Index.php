@@ -48,10 +48,10 @@ class Index extends Component
     public function render()
     {
         $expenses = Expense::searchExpenses($this->search)
-        ->whereDate('created_at', '>=', $this->startDate)
-        ->whereDate('created_at', '<=', $this->endDate)
+        ->whereDate('expense_at', '>=', $this->startDate)
+        ->whereDate('expense_at', '<=', $this->endDate)
         ->when($this->sortBy == 'desc' || $this->sortBy == 'asc', function($query) {
-            $query->orderBy('created_at', $this->sortBy);
+            $query->orderBy('expense_at', $this->sortBy);
         })
         ->orderByDesc('id')->paginate();
 
