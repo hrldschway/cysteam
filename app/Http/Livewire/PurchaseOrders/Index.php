@@ -23,34 +23,34 @@ class Index extends Component
 
     public $endDateRange;
 
-    public function updateSearchQuery()
+    public function updatingSearchQuery()
     {
-        $this->resetPage();
+      $this->resetPage();
     }
 
     public function close()
     {
-      $this->startDateRange = date('Y-m-d');
-      $this->endDateRange = date('Y-m-d');
+      $this->startDateRange = null;
+      $this->endDateRange = null;
     }
 
     public function mount()
     {
-        $this->purchaseOrderStates = PurchaseOrderState::getValues();
+      $this->purchaseOrderStates = PurchaseOrderState::getValues();
 
-        $this->startDateRange = request()->start ? request()->start : date('Y-m-d');
-        $this->endDateRange = request()->end ? request()->end : date('Y-m-d');
+      $this->startDateRange = request()->start;
+      $this->endDateRange = request()->end;
     }
 
     public function render()
     {
-        $purchaseOrders = PurchaseOrder::purchaseOrders($this->selectedState, $this->searchQuery)
-            ->when($this->startDateRange != date('Y-m-d') && $this->endDateRange != date('Y-m-d'), function ($query) {
-              $query->whereDate('due_date_at', '>=', $this->startDateRange)
-              ->whereDate('due_date_at', '<=', $this->endDateRange);
-            })
-            ->orderByDesc('created_at')->orderBy('state')->paginate();
+      $purchaseOrders = PurchaseOrder::purchaseOrders($this->selectedState, $this->searchQuery)
+          ->when($this->startDateRange && $this->endDateRange, function ($query) {
+            $query->whereDate('due_date_at', '>=', $this->startDateRange)
+            ->whereDate('due_date_at', '<=', $this->endDateRange);
+          })
+          ->orderByDesc('created_at')->orderBy('state')->paginate();
 
-        return view('livewire.purchase-orders.index', compact('purchaseOrders'));
+      return view('livewire.purchase-orders.index', compact('purchaseOrders'));
     }
 }
