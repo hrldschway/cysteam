@@ -16,6 +16,7 @@ use App\Models\ChartOfAccount;
 use App\Models\PurchasePlanning;
 use App\Traits\AttachTrait;
 use App\Traits\DiscountTrait;
+use App\Traits\PayableTransactionTrait;
 use App\Traits\PurchaseRequestable;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
@@ -23,7 +24,7 @@ use Illuminate\Support\Str;
 
 class PurchaseRequestController extends Controller
 {
-    use AttachTrait, DiscountTrait, PurchaseRequestable;
+    use AttachTrait, DiscountTrait, PurchaseRequestable, PayableTransactionTrait;
 
     public function index()
     {
@@ -39,7 +40,7 @@ class PurchaseRequestController extends Controller
 
         $numberOfRejected = PurchaseRequest::where('state', PurchaseRequestState::REJECTED())->count();
 
-        return $purchaseRequests->isEmpty() ? view('purchase_requests.empty') : view('purchase_requests.index', compact('numberOfGenerating', 'numberOfGenerated', 'numberOfReview', 'numberOfInProgress', 'numberOfRejected')); 
+        return $purchaseRequests->isEmpty() ? view('purchase_requests.empty') : view('purchase_requests.index', compact('numberOfGenerating', 'numberOfGenerated', 'numberOfReview', 'numberOfInProgress', 'numberOfRejected'));
     }
 
     public function create()
@@ -174,7 +175,7 @@ class PurchaseRequestController extends Controller
         $companyAbbreviation = env('COMPANY_ABBREVIATION');
 
         $itemsBySupplier = $purchaseRequest->purchaseRequestItems->groupBy('supplier_id');
-        
+
         foreach($itemsBySupplier as $itemBySupplier) {
             $chartOfAccount = ChartOfAccount::where('module', ChartOfAccountModule::PURCHASE_ORDER)->first();
 
@@ -188,7 +189,11 @@ class PurchaseRequestController extends Controller
 
             $purchaseOrder->purchase_order_no = env('COMPANY_ABBREVIATION') . '-' . str_pad($purchaseRequest->id, 6, '0', STR_PAD_LEFT);
 
-            $purchaseOrder->terms = Supplier::find($itemBySupplier->first()->supplier_id)->terms;
+            $supplier = Supplier::find($itemBySupplier->first()->supplier_id);
+
+            $purchaseOrder->terms = $supplier->terms;
+
+            $purchaseOrder->due_date_at = $this->getSupplierDueDate($supplier);
 
             if ($chartOfAccount) {
                 $purchaseOrder->chart_of_account_id = $chartOfAccount->id;
@@ -212,7 +217,7 @@ class PurchaseRequestController extends Controller
                     $purchaseOrderItem->sizes()->attach($size, ['total' => object_get($size->pivot, 'total', 1)]);
                 }
             }
-            
+
             $purchaseOrder->purchase_order_no = companyDetails('ABBREVIATION') . '-' . str_pad($purchaseOrder->id, 6, '0', STR_PAD_LEFT);
 
             $purchaseOrder->save();

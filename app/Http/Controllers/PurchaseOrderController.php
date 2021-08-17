@@ -10,6 +10,7 @@ use App\Models\CompanyDetail;
 use App\Models\PurchaseOrder;
 use App\Traits\AttachTrait;
 use App\Http\Requests\PurchaseOrderRequest;
+use App\Models\PurchaseOrderItem;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use PDF;
@@ -56,7 +57,7 @@ class PurchaseOrderController extends Controller
         $purchaseOrder->due_date_at = Carbon::createFromFormat('m/d/Y', $request->due_date_at);
         $purchaseOrder->expected_delivery_at = Carbon::createFromFormat('m/d/Y', $request->expected_delivery_at);
 
-        if($purchaseOrder->mode_of_payment == PurchaseOrderModeOfPayment::CASH()) {
+        if ($purchaseOrder->mode_of_payment == PurchaseOrderModeOfPayment::CASH()) {
             $purchaseOrder->bank = null;
             $purchaseOrder->check_number = null;
         }
@@ -110,8 +111,8 @@ class PurchaseOrderController extends Controller
         $approvedBy = CompanyDetail::where('type', CompanyDetailType::APPROVED_BY())->first();
         $footNote = CompanyDetail::where('type', CompanyDetailType::FOOT_NOTE())->first();
 
-        $pdf = PDF::loadView('pdf.purchase-order', 
-            compact('purchaseOrder', 'companyLogo', 'companyAddress', 
+        $pdf = PDF::loadView('pdf.purchase-order',
+            compact('purchaseOrder', 'companyLogo', 'companyAddress',
             'companyTelNo', 'companyMobileNo', 'companyEmailAddress',
             'preparedBy', 'checkedBy', 'requestedBy', 'approvedBy', 'footNote'
         ));
@@ -164,8 +165,7 @@ class PurchaseOrderController extends Controller
 
     public function applySalesDiscount(PurchaseOrder $purchaseOrder)
     {
-        if ($purchaseOrder->is_discounts_applied)
-        {
+        if ($purchaseOrder->is_discounts_applied) {
             return [
                 "status" => "error"
             ];
@@ -173,20 +173,17 @@ class PurchaseOrderController extends Controller
 
         $totalSales = 0;
         $totalDiscount = 0;
-        foreach ($purchaseOrder->purchaseOrderItems as $purchaseOrderItem)
-        {
+        foreach ($purchaseOrder->purchaseOrderItems as $purchaseOrderItem) {
             $totalSales += round($purchaseOrderItem->quantity * $purchaseOrderItem->discounted_price, 2);
         }
 
-        foreach ($purchaseOrder->supplier->supplierDiscounts as $supplierDiscount)
-        {
+        foreach ($purchaseOrder->supplier->supplierDiscounts as $supplierDiscount) {
             $newItemDiscount = 0;
-            if ($supplierDiscount->is_percentage)
-            {
+            if ($supplierDiscount->is_percentage) {
                 $newItemDiscount = round($totalSales * ($supplierDiscount->discount/100), 2);
                 $totalDiscount += $newItemDiscount;
                 $totalSales = round($totalSales - ($totalSales * ($supplierDiscount->discount/100)), 2);
-            }else{
+            } else {
                 $newItemDiscount = round($totalSales - $supplierDiscount->discount, 2);
                 $totalSales = $newItemDiscount;
                 $totalDiscount += $newItemDiscount;
@@ -195,8 +192,7 @@ class PurchaseOrderController extends Controller
 
         $newDiscountPerTotalItem = $totalDiscount/$purchaseOrder->purchaseOrderItems->count();
 
-        foreach ($purchaseOrder->purchaseOrderItems as $purchaseOrderItem)
-        {
+        foreach ($purchaseOrder->purchaseOrderItems as $purchaseOrderItem) {
             $purchaseOrderItem->discounted_price = $purchaseOrderItem->discounted_price - round($newDiscountPerTotalItem / $purchaseOrderItem->quantity, 2);
             $purchaseOrderItem->save();
         }
@@ -211,10 +207,28 @@ class PurchaseOrderController extends Controller
         ];
     }
 
-    public function refreshDiscounts(PurchaseOrder $purchaseOrder) {
+    public function refreshDiscounts(PurchaseOrder $purchaseOrder)
+    {
         $this->calculatePurchaseDiscounts($purchaseOrder);
 
         return redirect()->route('purchaseOrders.show', $purchaseOrder->id)->withStatus('Refresh Discount successful!');
     }
 
+    public function setDueDate(PurchaseOrder $purchaseOrder)
+    {
+        return view('purchase_orders.attach.due_date', compact('purchaseOrder'));
+    }
+
+    public function storeDueDate(Request $request, PurchaseOrder $purchaseOrder)
+    {
+        $purchaseOrder->due_date_at = Carbon::createFromFormat('m/d/Y', $request->due_date_at);
+        $purchaseOrder->save();
+
+        return redirect()->route('purchaseOrders.show', $purchaseOrder->id)->withStatus('Due date was attached.');
+    }
+
+    public function purchaseOrderReport(PurchaseOrder $purchaseOrder, PurchaseOrderItem $purchaseOrderItem)
+    {
+        return view('purchase_orders.purchaseOrderReport', compact('purchaseOrder', 'purchaseOrderItem'));
+    }
 }

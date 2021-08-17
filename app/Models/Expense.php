@@ -83,14 +83,14 @@ class Expense extends Model
     {
         switch($filter) {
             case "today":
-                $query->whereDate('created_at', Carbon::now());
+                $query->whereDate('expense_at', Carbon::now());
                 break;
             case "range":
-                $query->whereDate('created_at', '>=' , request()->start)
-                      ->whereDate('created_at', '<=' , request()->end);
+                $query->whereDate('expense_at', '>=' , request()->start)
+                      ->whereDate('expense_at', '<=' , request()->end);
                 break;
             default:
-                $query->whereDate('created_at', Carbon::now());
+                $query->whereDate('expense_at', Carbon::now());
                 break;
         }
     }

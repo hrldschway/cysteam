@@ -12,7 +12,7 @@
 @endsection
 
 @section('content')
-    <div class="row mb-2">
+    {{-- <div class="row mb-2">
         <div class="col-md-12 d-flex flex-row-reverse">
             <a href="{{ route('receiptEntries.receiptEntry', $purchaseOrder->id) }}"
                 class="btn btn-primary" target="_blank">
@@ -30,6 +30,58 @@
                 Print P.O
             </a>
         </div>
+    </div> --}}
+    <div class="card-toolbar text-right m-2 offset-md-4 d-flex justify-content-end">
+        <div class="card-toolbar">
+            <div class="dropdown dropdown-inline">
+                <a href="#" class="btn btn-white font-weight-bolder no-printme m-1 dropdown-toggle" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">Quick Actions</a>
+                <div class="dropdown-menu dropdown-menu-sm dropdown-menu-right" style="width: 350px">
+                    <ul class="navi navi-hover">
+                        <li class="navi-header pb-1">
+                            <span class="text-primary text-uppercase font-weight-bold font-size-sm">Select Action:</span>
+                        </li>
+
+                        <li class="navi-item">
+                            <a href="{{ route('receiptEntries.receiptEntry', $purchaseOrder->id) }}" class="navi-link">
+                                <span class="navi-icon">
+                                    <i class="flaticon-clipboard"></i>
+                                </span>
+                                <span class="navi-text">Receipt Entry</span>
+                            </a>
+                        </li>
+
+                        <li class="navi-item">
+                            <a href="{{ route('medias.show', ['purchaseOrders', $purchaseOrder->id]) }}" class="navi-link">
+                                <span class="navi-icon">
+                                    <i class="la la-plus"></i>
+                                </span>
+                                <span class="navi-text">Attach Sales Invoice</span>
+                            </a>
+                        </li>
+
+                        <li class="navi-item">
+                            <a href="{{ route('purchaseOrders.print', $purchaseOrder) }}" class="navi-link">
+                                <span class="navi-icon">
+                                    <i class="la la-print"></i>
+                                </span>
+                                <span class="navi-text">Print P.O</span>
+                            </a>
+                        </li>
+                        @if ($purchaseOrder->state == App\Enums\PurchaseOrderState::COMPLETED())    
+                            <li class="navi-item">
+                                <a href="{{ route('purchaseOrders.purchaseOrderReport', $purchaseOrder->id) }}" class="navi-link">
+                                    <span class="navi-icon">
+                                        <i class="la la-print"></i>
+                                    </span>
+                                    <span class="navi-text">Purchase Order Report</span>
+                                </a>
+                            </li>
+                        @endif
+                    </ul>
+                </div>
+            </div>
+        </div>
+
     </div>
 
     <div class="row">
