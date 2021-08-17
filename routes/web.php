@@ -328,6 +328,7 @@ Route::group(['middleware' => ['auth']], function () {
         Route::get('collections/{collection}/collection-transactions/{collectionTransaction}/histories', [CollectionController::class, 'histories'])->middleware('can:viewAny,' . Customer::class)->name('histories');
         Route::get('collections/{collection}/collection-transactions/{collectionTransaction}/payments', [CollectionTransactionController::class, 'payments'])->name('payments');
         Route::get('collections/{collection}/type/{type}/export', [CollectionTransactionController::class, 'export'])->name('export');
+        Route::get('collections/customers/{customer}/transactions/cancel/{collectionTransaction}', [CollectionTransactionController::class, 'cancel'])->name('cancel');
     });
 
     /**
@@ -604,11 +605,16 @@ Route::group(['middleware' => ['auth']], function () {
         Route::get('purchase-orders/{purchaseOrder}', [PurchaseOrderController::class, 'show'])->middleware('can:view,purchaseOrder')->name('show');
         Route::get('purchase-orders/{purchaseOrder}/print', [PurchaseOrderController::class, 'print'])->middleware('can:view,purchaseOrder')->name('print');
         Route::get('purchase-orders/{purchaseOrder}/refresh-discounts', [PurchaseOrderController::class, 'refreshDiscounts'])->name('refreshDiscounts');
+        Route::get('purchase-orders/{purchaseOrder}/purchase-order-report', [PurchaseOrderController::class, 'purchaseOrderReport'])->name('purchaseOrderReport');
+
+        Route::get('purchase-orders/{purchaseOrder}/set/due-date', [PurchaseOrderController::class, 'setDueDate'])->name('setDueDate');
 
         Route::post('purchase-orders', [PurchaseOrderController::class, 'store'])->middleware('can:update,' . PurchaseOrder::class)->name('store');
         Route::post('purchase-orders/in-progress/{purchaseOrder}', [PurchaseOrderController::class, 'inProgress'])->middleware('can:setToInProgress,purchaseOrder')->name('inProgress');
         Route::post('purchase-orders/{purchaseOrder}/apply-sales-discount', [PurchaseOrderController::class, 'applySalesDiscount'])->name('applySalesDiscount');
+
         Route::put('purchase-orders/{purchaseOrder}', [PurchaseOrderController::class, 'update'])->middleware('can:update,purchaseOrder')->name('update');
+        Route::put('purchase-orders/{purchaseOrder}/set', [PurchaseOrderController::class, 'storeDueDate'])->name('storeDueDate');
 
         Route::delete('purchase-orders/{purchaseOrder}', [PurchaseOrderController::class, 'destroy'])->middleware('can:forceDelete,purchaseOrder')->name('destroy');
     });
@@ -955,6 +961,7 @@ Route::group(['middleware' => ['auth']], function () {
         Route::get('bookings/{booking}/categories', [BookingController::class, 'categories'])->name('categories');
         Route::get('bookings/{booking}/items', [BookingController::class, 'items'])->name('items');
         Route::get('bookings/{booking}/suppliers', [BookingController::class, 'suppliers'])->name('suppliers');
+        Route::get('bookings/{booking}/convert/quotation-to-booking', [BookingController::class, 'quotationToBooking'])->name('quotationToBooking');
 
         Route::post('bookings', [BookingController::class, 'store'])->name('store');
 

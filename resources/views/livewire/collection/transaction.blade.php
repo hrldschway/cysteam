@@ -11,7 +11,7 @@
                             <span class="text-primary text-uppercase font-weight-bold font-size-sm">Select Action:</span>
                         </li>
                         <li class="navi-item">
-                            <a href="{{ route('collections.export', [$collection->id, $selectedFilter]) }}" 
+                            <a href="{{ route('collections.export', [$collection->id, $selectedFilter]) }}"
                                 class="navi-link">
                                 <span class="navi-icon">
                                     <i class="la la-download"></i>
@@ -94,7 +94,7 @@
                 <div class="col-md-8">
                     <div wire:ignore>
                         <div class="input-group">
-                            <select 
+                            <select
                             wire:model="selectedFilter" name="filter" id="filter"
                                 class="form-control searchable-select" style="width: 70%">
                                 <option value="All">All</option>
@@ -109,11 +109,11 @@
                         </div>
                     </div>
                 </div>
-            </div> 
+            </div>
         </div>
-    
+
         <div class="card-body">
-    
+
             <div class="dataTables_wrapper dt-bootstrap4 no-footer">
                 <div class="row">
                     <div class="col-md-12">
@@ -150,7 +150,15 @@
                                                     @break
                                                 @case("App\Models\Payment")
                                                     <span>Payment</span><br>
-                                                    <span class="text-muted"> Payment to: 
+                                                    <span class="text-muted"> Payment to:
+                                                        @if ($collectionTransaction->reference)
+                                                            <a href="{{ route('collections.histories', [$collection->id, $collectionTransaction->reference->id]) }}">{{ $collectionTransaction->reference->id }}</a>
+                                                        @endif
+                                                    </span>
+                                                    @break
+                                                @case("App\Models\CancelTransaction")
+                                                    <span>Cancel</span><br>
+                                                    <span class="text-muted"> Cancel:
                                                         @if ($collectionTransaction->reference)
                                                             <a href="{{ route('collections.histories', [$collection->id, $collectionTransaction->reference->id]) }}">{{ $collectionTransaction->reference->id }}</a>
                                                         @endif
@@ -159,7 +167,7 @@
                                                 @default
                                             @endswitch
                                         </td>
-                                        <td> 
+                                        <td>
                                             @switch($collectionTransaction->source_type)
                                                 @case("App\Models\Cart")
                                                     @money($collectionTransaction->amount ?? 0, 'PHP')
@@ -168,6 +176,9 @@
                                                     @money($collectionTransaction->amount ?? 0, 'PHP')
                                                     @break
                                                 @case("App\Models\Payment")
+                                                    -@money($collectionTransaction->amount ?? 0, 'PHP')
+                                                    @break
+                                                @case("App\Models\CancelTransaction")
                                                     -@money($collectionTransaction->amount ?? 0, 'PHP')
                                                     @break
                                                 @default
@@ -184,7 +195,7 @@
                                                 @default
                                             @endswitch
                                         </td>
-                                        <td> 
+                                        <td>
                                             @if ($collectionTransaction->due_date_at)
                                                 {{ Carbon\Carbon::parse($collectionTransaction->due_date_at)->format('F j, Y') }}
                                             @endif
@@ -225,6 +236,14 @@
                                                                         <span class="navi-text">Set Due Date</span>
                                                                     </a>
                                                                 </li>
+                                                                @if ($collectionTransaction->balance > 0)
+                                                                  <li class="navi-item">
+                                                                      <a href="{{ route('collections.cancel', [$collection->customer->id, $collectionTransaction->id]) }}" class="navi-link">
+                                                                          <span class="navi-icon"><i class="las la-times-circle"></i></span>
+                                                                          <span class="navi-text">Cancel Transaction</span>
+                                                                      </a>
+                                                                  </li>
+                                                                @endif
                                                             </ul>
                                                         </div>
                                                     </div>

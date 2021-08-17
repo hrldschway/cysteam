@@ -10,6 +10,7 @@ use App\Models\CompanyDetail;
 use App\Models\PurchaseOrder;
 use App\Traits\AttachTrait;
 use App\Http\Requests\PurchaseOrderRequest;
+use App\Models\PurchaseOrderItem;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use PDF;
@@ -110,22 +111,11 @@ class PurchaseOrderController extends Controller
         $approvedBy = CompanyDetail::where('type', CompanyDetailType::APPROVED_BY())->first();
         $footNote = CompanyDetail::where('type', CompanyDetailType::FOOT_NOTE())->first();
 
-        $pdf = PDF::loadView(
-            'pdf.purchase-order',
-            compact(
-                'purchaseOrder',
-                'companyLogo',
-                'companyAddress',
-                'companyTelNo',
-                'companyMobileNo',
-                'companyEmailAddress',
-                'preparedBy',
-                'checkedBy',
-                'requestedBy',
-                'approvedBy',
-                'footNote'
-            )
-        );
+        $pdf = PDF::loadView('pdf.purchase-order',
+            compact('purchaseOrder', 'companyLogo', 'companyAddress',
+            'companyTelNo', 'companyMobileNo', 'companyEmailAddress',
+            'preparedBy', 'checkedBy', 'requestedBy', 'approvedBy', 'footNote'
+        ));
 
         return $pdf->stream($purchaseOrder->purchase_order_no . '-purchase-order.pdf');
     }
@@ -222,5 +212,23 @@ class PurchaseOrderController extends Controller
         $this->calculatePurchaseDiscounts($purchaseOrder);
 
         return redirect()->route('purchaseOrders.show', $purchaseOrder->id)->withStatus('Refresh Discount successful!');
+    }
+
+    public function setDueDate(PurchaseOrder $purchaseOrder)
+    {
+        return view('purchase_orders.attach.due_date', compact('purchaseOrder'));
+    }
+
+    public function storeDueDate(Request $request, PurchaseOrder $purchaseOrder)
+    {
+        $purchaseOrder->due_date_at = Carbon::createFromFormat('m/d/Y', $request->due_date_at);
+        $purchaseOrder->save();
+
+        return redirect()->route('purchaseOrders.show', $purchaseOrder->id)->withStatus('Due date was attached.');
+    }
+
+    public function purchaseOrderReport(PurchaseOrder $purchaseOrder, PurchaseOrderItem $purchaseOrderItem)
+    {
+        return view('purchase_orders.purchaseOrderReport', compact('purchaseOrder', 'purchaseOrderItem'));
     }
 }

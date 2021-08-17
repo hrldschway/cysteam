@@ -35,8 +35,9 @@ class ExpensesReportChart extends BaseChart
         $charts = DB::table('chart_of_accounts')
                     ->selectRaw('chart_of_accounts.name, SUM(expense_distributions.amount) as amount')
                     ->join('expense_distributions', 'expense_distributions.chart_of_account_id', '=', 'chart_of_accounts.id')
-                    ->whereDate('expense_distributions.created_at', '>=', $startDate)
-                    ->whereDate('expense_distributions.created_at', '<=', $endDate)
+                    ->join('expenses', 'expenses.id', '=', 'expense_distributions.expense_id')
+                    ->whereDate('expenses.expense_at', '>=', $startDate)
+                    ->whereDate('expenses.expense_at', '<=', $endDate)
                     ->groupBy('chart_of_accounts.name')
                     ->get();
 

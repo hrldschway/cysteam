@@ -15,7 +15,14 @@
     <!--begin::Card-->
     <div class="d-flex justify-content-end">
         <a href="{{ route('bookings.bookingReport', $booking->id) }}" class="btn btn-primary m-2">
-            <i class="icon-xl la la-eye"></i> View Booking Report
+            <i class="icon-xl la la-eye"></i>
+            @if ($booking->booking_module == 'Booking')
+                View Booking Report
+            @elseif ($booking->booking_module == 'Quotation')
+                Print Quotation
+            @else
+                View Booking Report
+            @endif 
         </a>
         @if($booking->cart()->exists())
             <a href="{{ route('bookings.bookingCartComparison', $booking->id) }}" class="btn btn-primary m-2">
@@ -147,11 +154,21 @@
         </div>
     </div>
     <!--end::Card-->
+    @if ($booking->booking_module == 'Booking') 
+        <div class="d-flex justify-content-end">
+            <a href="{{ route('bookings.booking', $booking->id) }}" class="btn btn-primary mx-2 mb-4">
+                Show Booking Comparison
+            </a>
+        </div>
+    @endif
+
+    @if ($booking->booking_module == 'Quotation')
     <div class="d-flex justify-content-end">
-        <a href="{{ route('bookings.booking', $booking->id) }}" class="btn btn-primary mx-2 mb-4">
-            Show Booking Comparison
+        <a href="{{ route('bookings.quotationToBooking', $booking->id) }}" class="btn btn-primary mx-2 mb-4">
+            Convert Quotation to Booking
         </a>
     </div>
+    @endif
 
     @include('booking.booking_item')
 
