@@ -24,6 +24,7 @@ class PurchaseOrderRequest extends FormRequest
             'bank' => ['bail', 'nullable', 'required_if:mode_of_payment,==,' . PurchaseOrderModeOfPayment::CHECK()],
             'check_number' => ['bail', 'nullable', 'required_if:mode_of_payment,==,' . PurchaseOrderModeOfPayment::CHECK()],
             'due_date_at' => ['bail', 'required', 'date'],
+						'account_type' => ['bail', 'required', new EnumValue(AccountType::class)],
             'is_paid' => ['bail', 'nullable'],
             'expected_delivery_at' => ['bail', 'nullable', 'date']
         ];

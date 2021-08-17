@@ -46,9 +46,8 @@
                             <tr>
                                 <th>Name</th>
                                 <th>Supplier</th>
-                                <th>Amount</th>
-                                <th>Terms</th>
-																<th>Due Date</th>
+                                <th>Purchase Order No.</th>
+                                <th>Total Amount</th>
                                 <th>State</th>
                                 <th style="width: 13%;"></th>
                             </tr>
@@ -69,7 +68,7 @@
                                                 {{ $purchaseOrder->name }}
                                             </span>
                                             <span class="text-muted font-weight-bold">
-                                                #{{ $purchaseOrder->purchase_order_no }}
+                                                #{{ $purchaseOrder->id }}
                                             </span>
                                         </div>
                                     </div>
@@ -85,6 +84,15 @@
                                     </div>
                                     @endif
                                 </td>
+																<td>
+																	<div class="d-flex align-items-center">
+																			<div class="ml-3">
+																					<span class="text-dark-75 line-height-sm d-block pb-2">
+																							{{ $purchaseOrder->purchase_order_no }}
+																					</span>
+																			</div>
+																	</div>
+															</td>
                                 <td>
                                     <div class="d-flex align-items-center">
                                         <div class="ml-3">
@@ -103,15 +111,6 @@
                                         </div>
                                     </div>
                                 </td>
-																<td>
-																	<div class="d-flex align-items-center">
-																			<div class="ml-3">
-																					<span class="text-dark-75 line-height-sm d-block pb-2">
-																							{{ $purchaseOrder->due_date_at }}
-																					</span>
-																			</div>
-																	</div>
-															</td>
                                 <td>
                                     <div class="d-flex align-items-center">
 

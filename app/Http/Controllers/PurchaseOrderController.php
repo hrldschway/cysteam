@@ -63,8 +63,6 @@ class PurchaseOrderController extends Controller
 
         $purchaseOrder->save();
 
-				
-
         return redirect()->route('purchaseOrders.show', compact('purchaseOrder'))->withStatus('Purchase order was updated.');
     }
 
