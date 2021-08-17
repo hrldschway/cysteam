@@ -22,34 +22,35 @@ trait PayableTransactionTrait
             $payableTransaction->source_type = get_class($sourceModel);
             $payableTransaction->source_id = $sourceModel->id;
             $payableTransaction->due_date_at = $dueDateAt;
-    
+
             if ($payableTransaction->source_type == 'App\Models\PurchaseOrder') {
                 $payableTransaction->due_date_at = $this->getSupplierDueDate($sourceModel->supplier);
             }
-    
+
             $payableTransaction->amount = $amount;
             $payableTransaction->balance = $payableTransaction->amount; // Todo: update payable transaction balance
-    
+
             if ($payableTransaction->source_type == 'App\Models\Disbursement') {
                 $payableTransaction->balance = 0;
             }
-    
+
             $payableTransaction->type = $type;
             $payableTransaction->remarks = $remarks;
             $payableTransaction->reference_id = $referenceId; // PayableTransaction id
             $payableTransaction->save();
-    
+
             $add = PayableTransaction::where('payable_id', $payableTransaction->payable_id)->where('type', 'add')->get();
             $payment = PayableTransaction::where('payable_id', $payableTransaction->payable_id)->where('type', 'payment')->get();
-            $payableBalance = $add->sum('amount') - $payment->sum('amount');
-    
+            $cancel = PayableTransaction::where('payable_id', $payableTransaction->payable_id)->where('type', 'cancel')->get();
+            $payableBalance = $add->sum('amount') - ($payment->sum('amount') + $cancel->sum('amount'));
+
             $payable->balance = $payableBalance;
-    
+
             if ($payableTransaction->source_type == 'App\Models\Disbursement') {
                 $payable->last_payment = $amount;
                 $payable->last_payment_at = now();
             }
-    
+
             $payable->save();
             DB::commit();
         } catch(\Throwable $th) {
@@ -65,35 +66,35 @@ trait PayableTransactionTrait
             case PaymentTerms::EOM:
                 $dueDate = Carbon::now()->endOfMonth()->toDateString();
                 break;
-            
+
             case PaymentTerms::NET_7:
                 $dueDate = Carbon::now()->addDays(7)->toDateString();
                 break;
-               
+
             case PaymentTerms::NET_10:
                 $dueDate = Carbon::now()->addDays(10)->toDateString();
                 break;
-             
+
             case PaymentTerms::NET_14:
                 $dueDate = Carbon::now()->addDays(14)->toDateString();
                 break;
-            
+
             case PaymentTerms::NET_15:
                 $dueDate = Carbon::now()->addDays(15)->toDateString();
                 break;
-        
+
             case PaymentTerms::NET_20:
                 $dueDate = Carbon::now()->addDays(20)->toDateString();
                 break;
-            
+
             case PaymentTerms::NET_30:
                 $dueDate = Carbon::now()->addDays(30)->toDateString();
                 break;
-            
+
             case PaymentTerms::NET_60:
                 $dueDate = Carbon::now()->addDays(60)->toDateString();
                 break;
-        
+
             case PaymentTerms::NET_90:
                 $dueDate = Carbon::now()->addDays(90)->toDateString();
                 break;
