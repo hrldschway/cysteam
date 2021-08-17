@@ -67,6 +67,13 @@ trait CollectionTrait
                     $collectionTransaction->balance = $amount;
                     $collectionTransaction->due_date_at = $due_date_at;
                     break;
+
+                case 'App\Models\CancelTransaction':
+                  $collectionTransaction->reference_id = $model->source_id;
+                  $updateCollectionTransaction = CollectionTransaction::find($model->source_id);
+                  $updateCollectionTransaction->balance = 0;
+                  $updateCollectionTransaction->save();
+                  break;
             }
 
             $collectionTransaction->save();
@@ -74,7 +81,8 @@ trait CollectionTrait
             // Get total count
             $add = CollectionTransaction::where('collection_id', $collection->id)->where('type', CollectionTransactionType::ADD)->get();
             $payment = CollectionTransaction::where('collection_id', $collection->id)->where('type', CollectionTransactionType::PAYMENT)->get();
-            $collection->balance = $add->sum('amount') - $payment->sum('amount');
+            $cancel = CollectionTransaction::where('collection_id', $collection->id)->where('type', CollectionTransactionType::CANCEL)->get();
+            $collection->balance = $add->sum('amount') - ($payment->sum('amount') + $cancel->sum('amount'));
 
             $collection->update();
 
@@ -121,7 +129,7 @@ trait CollectionTrait
         if ($due_date_at !== null) {
             $cart->save();
         }
-        
+
         return $due_date_at;
     }
 }

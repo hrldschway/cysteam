@@ -61,4 +61,9 @@ class CollectionTransaction extends Model
             });
         });
     }
+
+    public function cancelTransaction()
+    {
+        return $this->morphOne(CancelTransaction::class, 'source');
+    }
 }
