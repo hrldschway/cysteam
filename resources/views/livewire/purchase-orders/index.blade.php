@@ -5,6 +5,27 @@
                 Purchase Order
             </h3>
         </div>
+        <div class="card-toolbar">
+          <div wire:ignore class="d-flex align-items-center">
+              <a class="btn btn-sm font-weight-bold" id="kt_dashboard_daterangepicker" data-toggle="tooltip"
+                  title="Select dashboard daterange" data-placement="left">
+                  <span class="text-muted font-size-base font-weight-bold"
+                      id="kt_dashboard_daterangepicker_title">Custom Date</span>
+                  <span class="text-primary font-size-base font-weight-bolder" id="kt_dashboard_daterangepicker_date">
+                      @if(request()->start)
+                        {{ date('M j', strtotime(request()->start)) . ' - ' }}
+                      @endif
+                      @if(request()->end)
+                        {{ date('M j', strtotime(request()->end)) }}
+                      @endif
+                  </span>
+              </a>
+
+              <button wire:click="close" id="closeDateFilter" class="mt-1" style="display:none;">
+                <span><i class="las la-times-circle"></i></span>
+            </button>
+          </div>
+      </div>
     </div>
 
     <div class="card-body">
@@ -12,7 +33,7 @@
             <div class="col-md-6">
                 <div class="form-group">
                     <div class="input-group">
-                        <input wire:model="searchQuery" type="text" class="form-control" placeholder="Search for..." />
+                        <input wire:model="searchQuery" type="text" class="form-control" placeholder="Search for..."/>
                         <div class="input-group-append">
                             <button class="btn btn-secondary" type="submit">Search</button>
                         </div>
@@ -46,7 +67,6 @@
                             <tr>
                                 <th>Name</th>
                                 <th>Supplier</th>
-                                {{-- <th>Purchase Order No.</th> --}}
                                 <th>Total Amount</th>
                                 <th>Terms</th>
                                 <th>Due Date</th>
@@ -70,7 +90,6 @@
                                                 {{ $purchaseOrder->name }}
                                             </span>
                                             <span class="text-muted font-weight-bold">
-                                                {{-- #{{ $purchaseOrder->id }} --}}
                                                 {{ $purchaseOrder->purchase_order_no }}
                                             </span>
                                         </div>
@@ -188,7 +207,76 @@
 @push('scripts')
     <script>
         $('#state').on('change', function (e) {
-            @this.set('selectedState', e.target.value);
+          @this.set('selectedState', e.target.value);
         });
+    </script>
+    <script>
+      $(function () {
+          var start = moment("{{ request()->start ?? now() }}");
+          var end = moment("{{ request()->end ?? now() }}");
+          var startDate = "";
+          var endDate = "";
+
+          function cb(start, end, label) {
+              var title = '';
+              var range = '';
+
+              if ((end - start) < 100 || label == 'Today') {
+                  title = 'Today:';
+                  range = start.format('MMM D');
+              } else {
+                  range = start.format('MMM D') + ' - ' + end.format('MMM D');
+              }
+
+              $('#kt_dashboard_daterangepicker_date').html(range);
+              $('#kt_dashboard_daterangepicker_title').html(title);
+          }
+
+          $('#kt_dashboard_daterangepicker').daterangepicker({
+            startDate: start,
+            endDate: end,
+            opens: 'left',
+            buttonClasses: ['btn btn-default'],
+            applyClass: 'btn-small btn-primary',
+            cancelClass: 'btn-small',
+            format: 'YYYY-MM-DD',
+            separator: ' to ',
+            locale: {
+                applyLabel: 'Submit',
+                fromLabel: 'From',
+                toLabel: 'To',
+                customRangeLabel: 'Custom Range',
+                monthNames: ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August',
+                    'September', 'October', 'November', 'December'
+                ],
+                firstDay: 1
+            }
+          },
+          function (start, end, label) {
+              console.log("Callback has been called!");
+              startDate = start;
+              endDate = end;
+
+              cb(start, end, '');
+          });
+
+          $(document).on('click', '.daterangepicker .applyBtn', function (e) {
+            @this.set('startDateRange', startDate.format('YYYY-MM-DD'));
+            @this.set('endDateRange', endDate.format('YYYY-MM-DD'));
+
+            document.getElementById('closeDateFilter').style.display = "block";
+
+            if (!startDate) {
+                @this.set('endDateRange', start.format('YYYY-MM-DD'));
+            }
+          });
+
+          $(document).on('click', '#closeDateFilter', function (e) {
+            $('#kt_dashboard_daterangepicker_date').html('');
+            $('#kt_dashboard_daterangepicker_date').html('Custom Date');
+
+            document.getElementById('closeDateFilter').style.display = "none";
+          });
+        })
     </script>
 @endpush

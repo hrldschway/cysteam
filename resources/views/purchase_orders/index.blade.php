@@ -7,7 +7,6 @@
         <a class="text-muted">Purchase Orders</a>
     </li>
 @endsection
-@section('showDateFilter', true)
 
 @section('content')
     <div class="row">
