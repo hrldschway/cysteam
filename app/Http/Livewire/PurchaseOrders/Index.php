@@ -23,6 +23,8 @@ class Index extends Component
 
     public $endDateRange;
 
+    public $selectedTerm;
+
     public function updatingSearchQuery()
     {
       $this->resetPage();
@@ -32,6 +34,11 @@ class Index extends Component
     {
       $this->startDateRange = null;
       $this->endDateRange = null;
+    }
+
+    public function updatedSelectedTerm()
+    {
+      $this->resetPage();
     }
 
     public function mount()
@@ -48,9 +55,17 @@ class Index extends Component
           ->when($this->startDateRange && $this->endDateRange, function ($query) {
             $query->whereDate('due_date_at', '>=', $this->startDateRange)
             ->whereDate('due_date_at', '<=', $this->endDateRange);
-          })
-          ->orderByDesc('created_at')->orderBy('state')->paginate();
+          })->when($this->selectedTerm && $this->selectedTerm != 'All', function ($query) {
+            $query->where('terms', $this->selectedTerm);
+          })->orderByDesc('created_at')->orderBy('state')->paginate();
 
-      return view('livewire.purchase-orders.index', compact('purchaseOrders'));
+      $purchaseOrderTerms = PurchaseOrder::select('terms')->groupBy('terms')->get();
+
+      $terms = [];
+      foreach ($purchaseOrderTerms as $purchaseOrderTerm) {
+        $terms[] = $purchaseOrderTerm->terms;
+      }
+
+      return view('livewire.purchase-orders.index', compact('purchaseOrders', 'terms'));
     }
 }
