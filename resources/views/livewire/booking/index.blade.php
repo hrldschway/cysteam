@@ -35,7 +35,11 @@
             </div>
             <div class="card-toolbar">
                 <!--begin::Button-->
-                <a href="{{ route('bookings.create') }}" class="btn btn-primary">
+                <a href="{{ route('bookings.create', ['bookingModule' => 'quotation']) }}" class="btn btn-primary mr-5">
+                    <i class="icon-xl la la-plus" text-success mr-5></i>Create Quotation
+                </a>
+
+                <a href="{{ route('bookings.create', ['bookingModule' => 'booking']) }}" class="btn btn-primary">
                     <i class="icon-xl la la-plus" text-success mr-5></i>Create Booking
                 </a>
                 <!--end::Button-->
@@ -99,6 +103,9 @@
                                                     class="line-height-sm pb-2">
                                                     {{ object_get($booking->customer, 'name', null) }}
                                                     <span class="text-muted font-weight-bold"> #{{ $booking->id }} </span>
+                                                    @if ($booking->booking_module == 'Quotation')
+                                                        <label class="font-weight-bolder label label-sm label-light-success label-inline p-2 min-w-45px">Quotation</label>
+                                                    @endif
                                                 </a>
                                                 <span class="d-block text-muted">{{ Carbon\Carbon::parse($booking->created_at)->format('F j, Y h:i:s A')}}</span>
     

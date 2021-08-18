@@ -18,7 +18,11 @@
         <div class="card-body">
             <!-- begin: Invoice-->
             <div class="printme">
-                <h1 class="text-center mb-10" style="font-weight: 600; letter-spacing: 2px">BOOKING OVERVIEW</h1>
+                @if ($booking->booking_module == 'Quotation')
+                    <h1 class="text-center mb-10" style="font-weight: 600; letter-spacing: 2px">QUOTATION OVERVIEW</h1>
+                @else
+                    <h1 class="text-center mb-10" style="font-weight: 600; letter-spacing: 2px"> BOOKING OVERVIEW</h1>
+                @endif
             </div>
             <div class="d-flex justify-content-between mt-2" style="height: 4rem; width: 100%">
                 <div class=" d-flex justify-content-between border border-dark rounded-md p-3 mr-2" style="width: 50% !important">
@@ -46,7 +50,7 @@
             </div>    
 
             <div class="d-flex justify-content-between mt-4">
-                <span class="text-xl font-medium mx-2">Booking Items</span>
+                <span class="text-xl font-medium mx-2">Items</span>
                 <div>
                     <span class="text-xl font-medium text-muted ">No. of Items: </span>
                     <span class="font-bold text-xl mx-2">{{ $totalBookingItems }}</span>
@@ -60,6 +64,7 @@
                         <th class="text-center">Quantity</th>
                         <th class="text-center">UOM</th>
                         <th class="text-center">Price</th>
+                        <th class="text-center">Discount</th>
                         <th class="text-right">Total Price</th>
                     </tr>
                     </thead>
@@ -79,8 +84,19 @@
                                     <td class="text-center text-xl p-0">
                                         @money($bookingItem->price_with_tax * $size->quantity ?? 0, 'PHP')
                                     </td>
+                                    <td class="text-center text-xl p-0">
+                                        @if($bookingItem->is_discount_percentage)
+                                            {{ $bookingItem->discount }}
+                                        @else
+                                            @money($bookingItem->discount 
+                                                * $size->total_quantity 
+                                                ?? 0, 'PHP')
+                                        @endif
+                                    </td>
                                     <td class="text-right text-xl p-0">
-                                        @money($bookingItem->price_with_tax * $size->total_quantity ?? 0, 'PHP')
+                                        @money(($bookingItem->price_with_tax
+                                        * (100 - $bookingItem->discount_rate) / 100)
+                                        * $size->total_quantity ?? 0, 'PHP')
                                     </td>
                                 </tr>
                             @endforeach
@@ -99,8 +115,19 @@
                                     <td class="text-center text-xl p-0">
                                         @money($bookingItem->price_with_tax ?? 0, 'PHP')
                                     </td>
+                                    <td>
+                                        @if($bookingItem->is_discount_percentage)
+                                            {{ $bookingItem->discount }}
+                                        @else
+                                            @money($bookingItem->discount 
+                                                * $bookingItem->quantity_by_piece 
+                                                ?? 0, 'PHP')
+                                        @endif
+                                    </td>
                                     <td class="text-right text-xl p-0">
-                                        @money($bookingItem->price_with_tax * $bookingItem->quantity_by_piece ?? 0, 'PHP')
+                                        @money(($bookingItem->price_with_tax
+                                        * (100 - $bookingItem->discount_rate) / 100)
+                                        * $bookingItem->quantity_by_piece ?? 0, 'PHP')
                                     </td>
                                 </tr>
                             @endif
@@ -110,7 +137,7 @@
             </div>
             <!-- end: Invoice-->
             <div class="text-center mt-4 text-muted">
-                Note: Discount is not applied
+                Note: Discount is applied
             </div>
         </div>
     </div>

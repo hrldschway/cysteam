@@ -8,7 +8,11 @@
                     @else
                         Create
                     @endif
-                    Booking
+                    @if ($bookingModule == 'Booking' || (isset($booking) && $booking->booking_module == 'Booking'))
+                        Booking
+                    @else
+                        Quotation
+                    @endif
                 </h3>
             </div>
 
@@ -39,17 +43,19 @@
                         </a>
                     </div>
                     {{-- Customer --}}
-
+                    
                     {{-- Use Trucking --}}
-                    <div class="form-group row">
-                        <label for="customer" class="col-md-4 col-form-label text-md-right">Use Trucking:</label>
-                        <div class="col-md-6">
-                            <label class="mt-3 checkbox checkbox-outline checkbox-outline-2x checkbox-primary">
-                                <input wire:model="useTrucking" type="checkbox"/>
-                                <span class="mr-1"></span>
-                            </label>
+                    @if ($bookingModule == 'Booking' || (isset($booking) && $booking->booking_module == 'Booking'))
+                        <div class="form-group row">
+                            <label for="customer" class="col-md-4 col-form-label text-md-right">Use Trucking:</label>
+                            <div class="col-md-6">
+                                <label class="mt-3 checkbox checkbox-outline checkbox-outline-2x checkbox-primary">
+                                    <input wire:model="useTrucking" type="checkbox"/>
+                                    <span class="mr-1"></span>
+                                </label>
+                            </div>
                         </div>
-                    </div>
+                    @endif
                     {{-- Use Trucking --}}
 
                     @if($useTrucking)
