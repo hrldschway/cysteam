@@ -3,8 +3,10 @@
 namespace App\Http\Livewire\PayableTransactions;
 
 use App\Enums\PayableTransactionSourceType;
+use App\Enums\PaymentTerms;
 use App\Models\Customer;
 use App\Models\Disbursement;
+use App\Models\Payable;
 use App\Models\PayableTransaction;
 use App\Models\Supplier;
 use Carbon\Carbon;
@@ -22,6 +24,8 @@ class Index extends Component
     public $sourceType;
 
     public $dueDateType;
+
+    public $isPurchaseOrderCod = true;
 
     public $queryString = [
         'search' => ['except' => ''],
@@ -76,8 +80,20 @@ class Index extends Component
                 }
             })->when($sourceType != Disbursement::class, function($query) {
                 $query->where('balance', '>', 0);
-            })->orderBy('due_date_at')->paginate();
-            
+            })
+            // ->when($this->isPurchaseOrderCod == true, function ($query) {
+            //   $query->whereHas('payable.partner', function ($query) {
+            //     if (get_class($query->getModel()) == Supplier::class) {
+            //       // $query->whereHas('purchaseOrders', function ($query) {
+            //       //   //
+            //       // })
+
+            //       $query->select('id');
+            //     }
+            //   });
+            // })
+            ->orderBy('due_date_at')->paginate();
+
         return $payableTransactions;
     }
 
@@ -85,16 +101,39 @@ class Index extends Component
     {
         $this->reset('page');
     }
-    
+
+    public function include($value)
+    {
+      // if ($value == false) {
+      //   $this->isPurchaseOrderCod = true;
+      // } else {
+      //   $this->isPurchaseOrderCod = false;
+      // }
+
+      // $payable = Payable::where('partner_type', Supplier::class)->count();
+      //   dd($payable);
+
+      $pt = PayableTransaction::with('payable', 'payable.partner')
+            ->whereHas('payable.partner', function ($query) {
+              if (get_class($query->getModel()) == Supplier::class) {
+                $query->whereHas('purchaseOrders');
+              }
+          })->count();
+
+
+      dd($pt);
+    }
+
     public function render()
     {
         $payableTransactions = $this->getPayableTransactions();
+        // dd($payableTransactions);
 
         $payableTransactionSourceTypes = $this->getPayableTransactionSourceTypes();
 
         $dueDateTypes = $this->getDueDateTypes();
 
-        return view('livewire.payable-transactions.index', 
+        return view('livewire.payable-transactions.index',
             compact('payableTransactions', 'payableTransactionSourceTypes', 'dueDateTypes'));
     }
 }
