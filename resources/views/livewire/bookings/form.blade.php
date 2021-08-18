@@ -8,10 +8,10 @@
                     @else
                         Create
                     @endif
-                    @if ($bookingModule == 'Quotation')
-                        Quotation
-                    @else
+                    @if ($bookingModule == 'Booking' || (isset($booking) && $booking->booking_module == 'Booking'))
                         Booking
+                    @else
+                        Quotation
                     @endif
                 </h3>
             </div>
