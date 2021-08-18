@@ -25,6 +25,19 @@
             </div>
 
             <div class="mt-4 mb-2" wire:ignore>
+              <div>
+                  <div class="input-group">
+                    @if ($isPurchaseOrderCod == false)
+                      <button wire:click="include(true)" class="btn btn-secondary type="submit">
+                          Include Purchase order with COD
+                      </button>
+                    @else
+                      <button wire:click="include(false)" class="btn btn-primary type="submit">
+                          Exclude Purchase order with COD
+                      </button>
+                    @endif
+                  </div>
+              </div>
                 <div class="input-group">
                     <select wire:model="sourceType" name="filter" id="filter"
                         class="form-control searchable-select">
@@ -183,7 +196,7 @@
             @endif
         </div>
     </div>
-</div>   
+</div>
 
 @push('scripts')
     <script>
