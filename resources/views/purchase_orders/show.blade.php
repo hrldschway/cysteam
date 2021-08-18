@@ -32,7 +32,7 @@
         </div>
     </div> --}}
     <div class="card-toolbar text-right m-2 offset-md-4 d-flex justify-content-end">
-        @if ($purchaseOrder->state != 'Canceled')
+        @if ($purchaseOrder->state != 'Cancelled')
           <div class="card-toolbar">
               <div class="dropdown dropdown-inline">
                   <a href="#" class="btn btn-white font-weight-bolder no-printme m-1 dropdown-toggle" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">Quick Actions</a>
@@ -94,7 +94,7 @@
                             Purchase Order Details
                         </h3>
                     </div>
-                    @if ($purchaseOrder->state != 'Canceled')
+                    @if ($purchaseOrder->state != 'Cancelled')
                       <div class="card-toolbar">
                           <a href="{{ route('purchaseOrders.edit', $purchaseOrder->id) }}"
                               class="btn btn-primary font-weight-bolder btn-sm m-2">
@@ -449,7 +449,7 @@
 
                                         <td class="text-right">
                                             <div class="d-inline-flex">
-                                                @if($purchaseOrder->state != 'Canceled' && !$purchaseOrderItem->receiptEntry
+                                                @if($purchaseOrder->state != 'Cancelled' && !$purchaseOrderItem->receiptEntry
                                                     || ($purchaseOrderItem->receiptEntry
                                                     && $purchaseOrderItem->receiptEntry->is_saved == false))
                                                     <a class="btn btn-sm btn-clean"

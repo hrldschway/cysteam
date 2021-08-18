@@ -233,7 +233,7 @@ class PurchaseOrderController extends Controller
 
     public function cancel(PurchaseOrder $purchaseOrder)
     {
-        $purchaseOrder->state = PurchaseOrderState::CANCELED;
+        $purchaseOrder->state = PurchaseOrderState::CANCELLED;
         $purchaseOrder->save();
 
         return redirect()->route('purchaseOrders.show', $purchaseOrder->id)->withStatus('Purchase Order was canceled!');
