@@ -77,6 +77,7 @@ use App\Http\Controllers\SummaryReportController;
 use App\Http\Controllers\DeductionController;
 use App\Http\Controllers\CollectionTransactionController;
 use App\Http\Controllers\DisbursementController;
+use App\Http\Controllers\EmployeeBenefitTypeController;
 use App\Http\Controllers\PayableController;
 use App\Http\Controllers\ReceiptController;
 use App\Http\Controllers\ExpenseDistributionController;
@@ -1244,6 +1245,24 @@ Route::group(['middleware' => ['auth']], function () {
         Route::put('petty-cashes/{pettyCash}', [PettyCashController::class, 'update'])->name('update');
 
         Route::delete('petty-cashes/{pettyCash}', [PettyCashController::class, 'destroy'])->name('destroy');
+    });
+
+    /**
+     * Routes for employee benefit type
+     *
+     * @return route
+     */
+    Route::name('employeeBenefitTypes.')->group(function () {
+        Route::get('employee-benefit-types', [EmployeeBenefitTypeController::class, 'index'])->name('index');
+        Route::get('employee-benefit-types/create', [EmployeeBenefitTypeController::class, 'create'])->name('create');
+        Route::get('employee-benefit-types/edit/{employeeBenefitType}', [EmployeeBenefitTypeController::class, 'edit'])->name('edit');
+        Route::get('employee-benefit-types/{employeeBenefitType}', [EmployeeBenefitTypeController::class, 'show'])->name('show');
+
+        Route::post('employee-benefit-types', [EmployeeBenefitTypeController::class, 'store'])->name('store');
+
+        Route::put('employee-benefit-types/{employeeBenefitType}', [EmployeeBenefitTypeController::class, 'update'])->name('update');
+
+        Route::delete('employee-benefit-types/{employeeBenefitType}', [EmployeeBenefitTypeController::class, 'destroy'])->name('destroy');
     });
 
     /**
