@@ -30,7 +30,7 @@ trait PayableTransactionTrait
             $payableTransaction->amount = $amount;
             $payableTransaction->balance = $payableTransaction->amount; // Todo: update payable transaction balance
 
-            if ($payableTransaction->source_type == 'App\Models\Disbursement') {
+            if ($payableTransaction->source_type == 'App\Models\Disbursement' || $payableTransaction->source_type == 'App\Models\CancelTransaction') {
                 $payableTransaction->balance = 0;
             }
 
