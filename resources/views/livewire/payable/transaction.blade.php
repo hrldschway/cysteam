@@ -157,6 +157,18 @@
                                                     <span> Refund </span>
                                                 </a>
                                                 @break
+                                            @case(App\Models\CancelTransaction::class)
+                                                <span> Cancel </span><br>
+                                                <span class="text-muted"> To cancel:
+                                                    <span class="text-info">
+                                                        @if ($payableTransaction->reference->source_type == 'App\Models\PurchaseOrder')
+                                                            {{ $payableTransaction->reference->source->name }} ({{ $payableTransaction->reference->source->purchase_order_no }})
+                                                        @else
+                                                            {{ $payableTransaction->reference->source->particulars }}
+                                                        @endif
+                                                    </span>
+                                                </span>
+                                                @break
                                             @default
                                         @endswitch
                                     </td>
@@ -184,7 +196,7 @@
                                     </td>
 
                                     <td>
-                                        @if ($payableTransaction->source_type != 'App\Models\Disbursement')
+                                        @if ($payableTransaction->source_type != 'App\Models\Disbursement' && $payableTransaction->source_type != 'App\Models\CancelTransaction')
                                           @money($payableTransaction->amount ?? 0, 'PHP')
                                         @else
                                           -@money($payableTransaction->amount ?? 0, 'PHP')
@@ -192,7 +204,7 @@
                                     </td>
 
                                     <td>
-                                        @if ($payableTransaction->source_type != 'App\Models\Disbursement')
+                                        @if ($payableTransaction->source_type != 'App\Models\Disbursement' && $payableTransaction->source_type != 'App\Models\CancelTransaction')
                                           @money($payableTransaction->balance ?? 0, 'PHP')
                                         @endif
                                     </td>
