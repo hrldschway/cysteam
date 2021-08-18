@@ -8,10 +8,10 @@
                     @else
                         Create
                     @endif
-                    @if ($bookingModule == 'Booking')
-                        Booking
-                    @else
+                    @if ($bookingModule == 'Quotation')
                         Quotation
+                    @else
+                        Booking
                     @endif
                 </h3>
             </div>
@@ -45,7 +45,7 @@
                     {{-- Customer --}}
                     
                     {{-- Use Trucking --}}
-                    @if ($bookingModule == 'Booking')
+                    @if ($bookingModule == 'Booking' || (isset($booking) && $booking->booking_module == 'Booking'))
                         <div class="form-group row">
                             <label for="customer" class="col-md-4 col-form-label text-md-right">Use Trucking:</label>
                             <div class="col-md-6">
