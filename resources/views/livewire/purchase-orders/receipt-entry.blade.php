@@ -8,7 +8,7 @@
                     </h3>
                 </div>
 
-                @if($isCompleted)
+                @if($isCompleted && $purchaseOrder->state == App\Enums\PurchaseOrderState::IN_PROGRESS)
                     <div class="card-toolbar">
                         <a href="{{ route('receiptEntries.completePurchaseOrder', $purchaseOrder->id) }}"
                             class="btn btn-primary">
