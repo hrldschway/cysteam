@@ -54,12 +54,12 @@
                 <div class="d-flex align-items-center">
                     <div class="ml-3">
                         <span class="text-dark-75 line-height-sm d-block pb-1">
-                                {{ $purchaseOrderItem->receiptEntry->item->name }}
+                                {{ $purchaseOrderItem->item->name }}
                             </a>
                         </span>
-                        @if($purchaseOrderItem->receiptEntry->item->brand)
+                        @if($purchaseOrderItem->item->brand)
                             <span class="label label-sm label-light-gray label-inline text-truncate">
-                                {{ object_get($purchaseOrderItem->receiptEntry->item->brand, 'name', null) }}
+                                {{ object_get($purchaseOrderItem->item->brand, 'name', null) }}
                             </span>
                         @endif
                     </div>
