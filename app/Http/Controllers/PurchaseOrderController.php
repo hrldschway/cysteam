@@ -98,28 +98,6 @@ class PurchaseOrderController extends Controller
         return redirect()->route('purchaseOrders.show', compact('purchaseOrder'))->withStatus('Purchase order was set to In Progress.');
     }
 
-    public function print(PurchaseOrder $purchaseOrder)
-    {
-        $companyLogo = CompanyDetail::where('type', CompanyDetailType::LOGO())->first();
-        $companyAddress = CompanyDetail::where('type', CompanyDetailType::ADDRESS())->first();
-        $companyTelNo = CompanyDetail::where('type', CompanyDetailType::TELEPHONE_NO())->first();
-        $companyMobileNo = CompanyDetail::where('type', CompanyDetailType::MOBILE_NO())->first();
-        $companyEmailAddress = CompanyDetail::where('type', CompanyDetailType::EMAIL())->first();
-        $preparedBy = CompanyDetail::where('type', CompanyDetailType::PREPARED_BY())->first();
-        $checkedBy = CompanyDetail::where('type', CompanyDetailType::CHECKED_BY())->first();
-        $requestedBy = CompanyDetail::where('type', CompanyDetailType::REQUESTED_BY())->first();
-        $approvedBy = CompanyDetail::where('type', CompanyDetailType::APPROVED_BY())->first();
-        $footNote = CompanyDetail::where('type', CompanyDetailType::FOOT_NOTE())->first();
-
-        $pdf = PDF::loadView('pdf.purchase-order',
-            compact('purchaseOrder', 'companyLogo', 'companyAddress',
-            'companyTelNo', 'companyMobileNo', 'companyEmailAddress',
-            'preparedBy', 'checkedBy', 'requestedBy', 'approvedBy', 'footNote'
-        ));
-
-        return $pdf->stream($purchaseOrder->purchase_order_no . '-purchase-order.pdf');
-    }
-
     public function dues(Request $request)
     {
         $purchaseOrders = PurchaseOrder::purchaseOrders('All', $request->get('searchPurchaseOrder'))
@@ -230,5 +208,23 @@ class PurchaseOrderController extends Controller
     public function purchaseOrderReport(PurchaseOrder $purchaseOrder, PurchaseOrderItem $purchaseOrderItem)
     {
         return view('purchase_orders.purchaseOrderReport', compact('purchaseOrder', 'purchaseOrderItem'));
+    }
+
+    public function purchaseOrderPrint(PurchaseOrder $purchaseOrder, PurchaseOrderItem $purchaseOrderItem)
+    {
+        $companyLogo = CompanyDetail::where('type', CompanyDetailType::LOGO())->first();
+        $companyAddress = CompanyDetail::where('type', CompanyDetailType::ADDRESS())->first();
+        $companyTelNo = CompanyDetail::where('type', CompanyDetailType::TELEPHONE_NO())->first();
+        $companyMobileNo = CompanyDetail::where('type', CompanyDetailType::MOBILE_NO())->first();
+        $companyEmailAddress = CompanyDetail::where('type', CompanyDetailType::EMAIL())->first();
+        $preparedBy = CompanyDetail::where('type', CompanyDetailType::PREPARED_BY())->first();
+        $checkedBy = CompanyDetail::where('type', CompanyDetailType::CHECKED_BY())->first();
+        $requestedBy = CompanyDetail::where('type', CompanyDetailType::REQUESTED_BY())->first();
+        $approvedBy = CompanyDetail::where('type', CompanyDetailType::APPROVED_BY())->first();
+        $footNote = CompanyDetail::where('type', CompanyDetailType::FOOT_NOTE())->first();
+
+        return view('purchase_orders.purchaseOrderPrint', compact('purchaseOrder', 'purchaseOrderItem', 'companyLogo',
+                'companyAddress', 'companyTelNo', 'companyMobileNo', 'companyEmailAddress', 'preparedBy', 'checkedBy',
+                'requestedBy', 'approvedBy', 'footNote'));
     }
 }
