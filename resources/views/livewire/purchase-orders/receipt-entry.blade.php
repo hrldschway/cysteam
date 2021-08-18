@@ -7,6 +7,15 @@
                         Purchase Order Info
                     </h3>
                 </div>
+
+                @if($isCompleted && $purchaseOrder->state == App\Enums\PurchaseOrderState::IN_PROGRESS)
+                    <div class="card-toolbar">
+                        <a href="{{ route('receiptEntries.completePurchaseOrder', $purchaseOrder->id) }}"
+                            class="btn btn-primary">
+                            <i class="icon-xl la la-send" text-success mr-5></i> Submit
+                        </a>
+                    </div>
+                @endif
             </div>
             <div class="card-body">
                 <div class="dataTables_wrapper dt-bootstrap4 no-footer">
@@ -50,9 +59,9 @@
                                                 <span class="text-muted"> Invoice No</span>
                                             </td>
                                             <td>
-                                                <input wire:change="setInvoiceNumber($event.target.value)" 
-                                                    name="invoiceNumber" value="{{ $purchaseOrder->invoice_number }}" 
-                                                    type="text" class="form-control 
+                                                <input wire:change="setInvoiceNumber($event.target.value)"
+                                                    name="invoiceNumber" value="{{ $purchaseOrder->invoice_number }}"
+                                                    type="text" class="form-control
                                                     @if($invoiceNumberStatusMessage) border-success @endif">
 
                                                 @if($invoiceNumberStatusMessage)
@@ -79,7 +88,7 @@
                 {{ $messageStatus }}
             </div>
         @endif
-        
+
         <div class="card card-custom gutter-b">
             <div class="card-header flex-wrap">
                 <div class="card-title">
@@ -115,9 +124,9 @@
                             </thead>
                             <!--end::Cart Header-->
                             <tbody>
-                                @foreach($receiptEntries as $receiptEntry)           
-                                    @livewire('receipt-entries.single-receipt-entry', 
-                                        ['receiptEntry' => $receiptEntry->id], 
+                                @foreach($receiptEntries as $receiptEntry)
+                                    @livewire('receipt-entries.single-receipt-entry',
+                                        ['receiptEntry' => $receiptEntry->id],
                                         key(now() . '-receipt-entry-' . $receiptEntry->id))
                                 @endforeach
                             </tbody>

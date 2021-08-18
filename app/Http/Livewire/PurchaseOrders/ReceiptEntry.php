@@ -2,6 +2,7 @@
 
 namespace App\Http\Livewire\PurchaseOrders;
 
+use App\Enums\PurchaseOrderItemState;
 use App\Models\PurchaseOrder;
 use App\Models\ReceiptEntry as ReceiptEntryModel;
 use App\Traits\GeneralInventorable;
@@ -78,7 +79,7 @@ class ReceiptEntry extends Component
 
         if($purchaseOrder->invoice_number && ($purchaseOrder->invoice_number != $value)) {
             $this->invoiceNumberStatusMessage = 'The purchase order invoice number was updated.';
-        }        
+        }
 
         if(empty($value)) {
             $this->invoiceNumberStatusMessage = 'The invoice number was removed to purchase order.';
@@ -100,7 +101,7 @@ class ReceiptEntry extends Component
         $purchaseOrder = $this->getPurchaseOrder();
 
         $this->isFinalizable = $purchaseOrder->purchaseOrderItems()
-            ->whereHas('receiptEntry', function($query) { 
+            ->whereHas('receiptEntry', function($query) {
                 $query->where('is_saved', '!=', true); }
             )->doesntExist() && !$purchaseOrder->is_finalized;
     }
@@ -114,11 +115,17 @@ class ReceiptEntry extends Component
 
         $refresh;
     }
-    
+
     public function saveReceiptEntry(ReceiptEntryModel $receiptEntry)
     {
         $receiptEntry->is_saved = true;
         $receiptEntry->save();
+
+        if($receiptEntry->received_quantity == 0) {
+            $purchaseOrderItem = $receiptEntry->purchaseOrderItem;
+            $purchaseOrderItem->state = PurchaseOrderItemState::COMPLETED;
+            $purchaseOrderItem->save();
+        }
 
         $this->messageStatus = 'The receipt entry was saved.';
     }
@@ -137,13 +144,16 @@ class ReceiptEntry extends Component
         $isReadyForInventory = $this->isReadyForInventory($purchaseOrder);
 
         $purchaseOrderItems = $purchaseOrder->purchaseOrderItems()->paginate();
-        
+
         $receiptEntries = $this->getReceiptEntries($purchaseOrderItems);
 
         $this->checkIsFinalizable();
 
+		    $isCompleted = $purchaseOrder->purchaseOrderItems()
+			     ->where('state', PurchaseOrderItemState::IN_PROGRESS)->doesntExist();
+
         return view('livewire.purchase-orders.receipt-entry', compact(
-                'purchaseOrder', 'purchaseOrderItems',
+                'isCompleted', 'purchaseOrder', 'purchaseOrderItems',
                 'receiptEntries', 'isReadyForInventory',
             )
         );
