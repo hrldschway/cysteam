@@ -60,15 +60,6 @@
                         </li>
 
                         <li class="navi-item">
-                            <a href="{{ route('purchaseOrders.print', $purchaseOrder) }}" class="navi-link">
-                                <span class="navi-icon">
-                                    <i class="la la-print"></i>
-                                </span>
-                                <span class="navi-text">Print P.O</span>
-                            </a>
-                        </li>
-
-                        <li class="navi-item">
                             <a href="{{ route('purchaseOrders.purchaseOrderPrint', $purchaseOrder) }}" class="navi-link">
                                 <span class="navi-icon">
                                     <i class="la la-print"></i>
