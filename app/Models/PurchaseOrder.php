@@ -168,4 +168,9 @@ class PurchaseOrder extends Model
     {
         return $this->belongsTo(ChartOfAccount::class);
     }
+
+    public function receiptEntries()
+    {
+        return $this->hasManyThrough(ReceiptEntry::class, PurchaseOrderItem::class);
+    }
 }
