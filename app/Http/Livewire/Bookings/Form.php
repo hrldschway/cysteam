@@ -96,7 +96,11 @@ class Form extends Component
 
         $this->selectedCustomer = object_get($booking, 'customer_id', request()->customerId);
 
-        $this->bookingModule = ucwords(request()->bookingModule) ?? 'Booking';
+        if($booking) {
+            $this->bookingModule = $booking->booking_module;
+        } else {
+            $this->bookingModule = request()->bookingModule ? ucwords(request()->bookingModule) : 'Booking';
+        }
 
         $this->truckingId = object_get($booking, 'trucking_id', null);
     }
