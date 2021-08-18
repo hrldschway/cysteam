@@ -81,6 +81,7 @@ use App\Http\Controllers\PayableController;
 use App\Http\Controllers\ReceiptController;
 use App\Http\Controllers\ExpenseDistributionController;
 use App\Http\Controllers\EmployeeController;
+use App\Http\Controllers\EmployeeRateController;
 use App\Http\Controllers\ItemIngredientController;
 use App\Http\Controllers\PayableTransactionController;
 use App\Http\Controllers\InventoryWithdrawalController;
@@ -1252,16 +1253,16 @@ Route::group(['middleware' => ['auth']], function () {
      * @return route
      */
     Route::name('employeeRates.')->group(function () {
-        Route::get('employee-rates', [EmployeeRate::class, 'index'])->name('index');
-        Route::get('employee-rates/create', [EmployeeRate::class, 'create'])->name('create');
-        Route::get('employee-rates/edit/{employeeRate}', [EmployeeRate::class, 'edit'])->name('edit');
-        Route::get('employee-rates/{employeeRate}', [EmployeeRate::class, 'show'])->name('show');
+        Route::get('employee-rates', [EmployeeRateController::class, 'index'])->name('index');
+        Route::get('employee-rates/create', [EmployeeRateController::class, 'create'])->name('create');
+        Route::get('employee-rates/edit/{employeeRate}', [EmployeeRateController::class, 'edit'])->name('edit');
+        Route::get('employee-rates/{employeeRate}', [EmployeeRateController::class, 'show'])->name('show');
 
-        Route::post('employee-rates', [EmployeeRate::class, 'store'])->name('store');
+        Route::post('employee-rates', [EmployeeRateController::class, 'store'])->name('store');
 
-        Route::put('employee-rates/{employeeRate}', [EmployeeRate::class, 'update'])->name('update');
+        Route::put('employee-rates/{employeeRate}', [EmployeeRateController::class, 'update'])->name('update');
 
-        Route::delete('employee-rates/{employeeRate}', [EmployeeRate::class, 'destroy'])->name('destroy');
+        Route::delete('employee-rates/{employeeRate}', [EmployeeRateController::class, 'destroy'])->name('destroy');
     });
 
     /**
