@@ -606,6 +606,7 @@ Route::group(['middleware' => ['auth']], function () {
         Route::get('purchase-orders/{purchaseOrder}/print', [PurchaseOrderController::class, 'print'])->middleware('can:view,purchaseOrder')->name('print');
         Route::get('purchase-orders/{purchaseOrder}/refresh-discounts', [PurchaseOrderController::class, 'refreshDiscounts'])->name('refreshDiscounts');
         Route::get('purchase-orders/{purchaseOrder}/purchase-order-report', [PurchaseOrderController::class, 'purchaseOrderReport'])->name('purchaseOrderReport');
+        Route::get('purchase-orders/{purchaseOrder}/purchase-order-print', [PurchaseOrderController::class, 'purchaseOrderPrint'])->name('purchaseOrderPrint');
 
         Route::get('purchase-orders/{purchaseOrder}/set/due-date', [PurchaseOrderController::class, 'setDueDate'])->name('setDueDate');
 
