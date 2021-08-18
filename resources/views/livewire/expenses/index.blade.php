@@ -138,13 +138,26 @@
                                         </td>
     
                                         <td class="text-right">
-                                            <div class="d-inline-flex">
-                                                <a href="{{ route('expenses.show', $expense->id) }}" class="btn btn-sm btn-clean btn-icon">
-                                                    <i class="la la-eye"></i>
+                                            <div class="dropdown dropdown-inline">
+                                                <a href="#" class="btn btn-clean btn-hover-light-primary btn-sm btn-icon" data-toggle="dropdown" aria-haspopup="true" aria-expanded="true">
+                                                    <i class="ki ki-bold-more-ver"></i>
                                                 </a>
-                                                {{-- <a href="{{ route('expenses.edit', $expense->id) }}" class="btn btn-sm btn-clean btn-icon">
-                                                    <i class="la la-edit"></i>
-                                                </a> --}}
+                                                <div class="dropdown-menu dropdown-menu-sm dropdown-menu-right" style="">
+                                                    <ul class="navi navi-hover">
+                                                        <li class="navi-item">
+                                                            <a href="{{ route('expenses.show', $expense->id) }}" class="navi-link">
+                                                                <span class="navi-icon"><i class="la la-eye"></i></span>
+                                                                <span class="navi-text">View Expense Details</span>
+                                                            </a>
+                                                        </li>
+                                                        <li class="navi-item">
+                                                            <a href="{{ route('expenses.edit', $expense->id) }}" class="navi-link">
+                                                                <span class="navi-icon"><i class="la la-pencil"></i></span>
+                                                                <span class="navi-text">Edit Expense</span>
+                                                            </a>
+                                                        </li>
+                                                    </ul>
+                                                </div>
                                             </div>
                                         </td>
                                     </tr>

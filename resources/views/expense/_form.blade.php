@@ -42,6 +42,7 @@
 {{-- Employee --}}
 
 {{-- Supplier --}}
+@route('expenses.create')
 <div class="form-group row">
     <label for="supplier_id" class="col-md-4 col-form-label text-md-right">Supplier:</label>
 
@@ -71,6 +72,7 @@
         <i class="icon-xl la la-plus"></i>
     </a>
 </div>
+@endroute
 {{-- Supplier --}}
 
 {{-- Reference --}}

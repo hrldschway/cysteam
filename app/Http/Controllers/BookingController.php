@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Enums\BookingModule;
 use App\Http\Requests\BookingRequest;
 use App\Http\Resources\CategoryResource;
 use App\Http\Resources\CustomerResource;
@@ -305,5 +306,13 @@ class BookingController extends Controller
             'results' => ItemResource::collection($items), 
             'hasMorePages' => $items->hasMorePages()
         ]);
+    }
+    public function quotationToBooking(Booking $booking)
+    {
+        $booking->booking_module = BookingModule::BOOKING;
+        
+        $booking->save();
+
+        return redirect()->route('bookings.show', $booking->id)->withStatus('Quotation is converted to booking');
     }
 }

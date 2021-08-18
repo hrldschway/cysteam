@@ -90,16 +90,17 @@ class ExpenseController extends Controller
      * @param  \App\Models\Expense  $expense
      * @return \Illuminate\Http\Response
      */
-    public function edit(Expense $expense)
+    public function edit(Expense $expense, $payable = null)
     {
-        $users = User::whereHas('roles', function ($query) {
-            $query->where('name', '!=', 'Super Admin'); // Todo: use enum
-        })->orWhereDoesntHave('roles')
-        ->get();
+        $payable = Payable::find($payable);
+
+        $employees = Employee::all();
 
         $expenseTypes = TypeOfExpense::getValues();
 
-        return view('expense.edit', compact('expense', 'users', 'expenseTypes'));
+        $suppliers = Supplier::all();
+
+        return view('expense.edit', compact('expense', 'payable', 'expenseTypes', 'employees', 'suppliers'));
     }
 
     /**
