@@ -76,6 +76,7 @@ use App\Http\Controllers\AdjustmentRequestItemController;
 use App\Http\Controllers\SummaryReportController;
 use App\Http\Controllers\DeductionController;
 use App\Http\Controllers\CollectionTransactionController;
+use App\Http\Controllers\DepartmentController;
 use App\Http\Controllers\DisbursementController;
 use App\Http\Controllers\EmployeeBenefitController;
 use App\Http\Controllers\EmployeeBenefitTypeController;
@@ -1288,6 +1289,24 @@ Route::group(['middleware' => ['auth']], function () {
     });
 
      /**
+     * Routes for employee benefit
+     *
+     * @return route
+     */
+    Route::name('departments.')->group(function () {
+        Route::get('department', [DepartmentController::class, 'index'])->name('index');
+        Route::get('department/create', [DepartmentController::class, 'create'])->name('create');
+        Route::get('department/edit/{department}', [DepartmentController::class, 'edit'])->name('edit');
+        Route::get('department/{department}', [DepartmentController::class, 'show'])->name('show');
+
+        Route::post('department', [DepartmentController::class, 'store'])->name('store');
+
+        Route::put('department/{department}', [DepartmentController::class, 'update'])->name('update');
+
+        Route::delete('department/{department}', [DepartmentController::class, 'destroy'])->name('destroy');
+    });
+
+    /**
      * Routes for employee benefit
      *
      * @return route
