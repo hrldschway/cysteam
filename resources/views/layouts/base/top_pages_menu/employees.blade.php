@@ -28,6 +28,13 @@
                 <i class="menu-arrow"></i>
             </a>
         </li>
+
+        <li class="menu-item">
+            <a href="{{ route('departments.index') }}" class="menu-link">
+                <span class="menu-text">Department</span>
+                <i class="menu-arrow"></i>
+            </a>
+        </li>
     </ul>
 </div>
 <!--end::Header Menu-->
