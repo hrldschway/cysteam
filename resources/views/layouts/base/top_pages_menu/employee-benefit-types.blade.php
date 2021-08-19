@@ -21,6 +21,13 @@
                 <i class="menu-arrow"></i>
             </a>
         </li>
+
+        <li class="menu-item">
+            <a href="{{ route('employeeBenefits.index') }}" class="menu-link">
+                <span class="menu-text">Employee Benefit</span>
+                <i class="menu-arrow"></i>
+            </a>
+        </li>
     </ul>
 </div>
 <!--end::Header Menu-->
