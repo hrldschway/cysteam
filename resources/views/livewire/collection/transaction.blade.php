@@ -238,9 +238,11 @@
                                                                 </li>
                                                                 @if ($collectionTransaction->balance > 0)
                                                                   <li class="navi-item">
-                                                                      <a href="{{ route('collections.cancel', [$collection->customer->id, $collectionTransaction->id]) }}" class="navi-link">
-                                                                          <span class="navi-icon"><i class="las la-times-circle"></i></span>
-                                                                          <span class="navi-text">Cancel Transaction</span>
+                                                                      <a wire:click="confirm('{{ $collection->customer->id }}', '{{ $collectionTransaction->id }}')" class="navi-link" type="submit">
+                                                                        <span class="navi-icon">
+                                                                          <i class="las la-window-close"></i>
+                                                                        </span>
+                                                                        <span class="navi-text">Cancel Transaction</span>
                                                                       </a>
                                                                   </li>
                                                                 @endif
@@ -277,9 +279,11 @@
                                                                 </li>
                                                                 @if ($collectionTransaction->balance > 0)
                                                                   <li class="navi-item">
-                                                                      <a href="{{ route('collections.cancel', [$collection->customer->id, $collectionTransaction->id]) }}" class="navi-link">
-                                                                          <span class="navi-icon"><i class="las la-times-circle"></i></span>
-                                                                          <span class="navi-text">Cancel Transaction</span>
+                                                                      <a wire:click="confirm('{{ $collection->customer->id }}', '{{ $collectionTransaction->id }}')" class="navi-link" type="submit">
+                                                                        <span class="navi-icon">
+                                                                          <i class="las la-window-close"></i>
+                                                                        </span>
+                                                                        <span class="navi-text">Cancel Transaction</span>
                                                                       </a>
                                                                   </li>
                                                                 @endif
@@ -331,4 +335,23 @@
             @this.set('selectedFilter', e.target.value);
         });
     </script>
+
+    <script>
+      window.addEventListener('swal:confirm', event => {
+          Swal.fire({
+              title: "Are you sure?",
+              text: "Cancel Transaction!",
+              icon: "warning",
+              showCancelButton: true,
+              confirmButtonText: "Confirm!",
+              cancelButtonText: "Cancel!",
+              reverseButtons: true
+          }).then(function(result) {
+              if (result.value) {
+                  @this.confirmCancel(event.detail.customerId, event.detail.collectionTransactionId);
+              }
+          });
+      });
+    </script>
+
 @endpush
