@@ -14,7 +14,7 @@ class Index extends Component
 
     public $search;
 
-    public function updateSearch()
+    public function updatingSearch()
     {
         $this->resetPage();
     }
