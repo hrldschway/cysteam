@@ -22,11 +22,9 @@ class Index extends Component
 
     public $sortBy = 'all';
 
-    public $startDate;
+    public $startDateRange;
 
-    public $endDate;
-
-    public $filter;
+    public $endDateRange;
 
     public function updateSearch()
     {
@@ -38,22 +36,15 @@ class Index extends Component
         $this->dispatchBrowserEvent('swal:confirm', ['expenseId' => $expenseId]);
     }
 
-    public function mount()
-    {
-        $this->filter = request()->filter;
-        $this->startDate = request()->start ? request()->start : date('Y-m-d');
-        $this->endDate = request()->end ? request()->end : date('Y-m-d');
-    }
-
     public function render()
     {
         $expenses = Expense::searchExpenses($this->search)
-        ->whereDate('expense_at', '>=', $this->startDate)
-        ->whereDate('expense_at', '<=', $this->endDate)
-        ->when($this->sortBy == 'desc' || $this->sortBy == 'asc', function($query) {
-            $query->orderBy('expense_at', $this->sortBy);
-        })
-        ->orderByDesc('id')->paginate();
+            ->when($this->startDateRange && $this->endDateRange, function($query) {
+                $query->whereDate('expense_at', '>=', $this->startDateRange)
+                    ->whereDate('expense_at', '<=', $this->endDateRange);
+            })->when($this->sortBy == 'desc' || $this->sortBy == 'asc', function($query) {
+                $query->orderBy('expense_at', $this->sortBy);
+            })->orderByDesc('id')->paginate();
 
         return view('livewire.expenses.index', compact('expenses'));
     }
