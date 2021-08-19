@@ -37,13 +37,11 @@ class ExpensesExport implements FromQuery, Responsable, WithHeadings, WithMappin
      */
     public function query()
     {
-        return Expense::when($this->request->filter == 'today', function ($query) {
-            $query->whereDate('created_at', Carbon::today());
-        })->when($this->request->filter == 'range', function ($query) {
-            $query->whereDate('created_at', '>=' , $this->request->start)
-                ->whereDate('created_at', '<=' , $this->request->end);
+        return Expense::when($this->request->start && $this->request->end, function($query) {
+            $query->whereDate('expense_at', '>=', $this->request->start)
+                ->whereDate('expense_at', '<=', $this->request->end);
         })->when($this->request->sortBy == 'desc' || $this->request->sortBy == 'asc', function ($query) {
-            $query->orderBy('created_at', $this->request->sortBy);
+            $query->orderBy('expense_at', $this->request->sortBy);
         });
     }
 
@@ -75,7 +73,8 @@ class ExpensesExport implements FromQuery, Responsable, WithHeadings, WithMappin
     {
         return [
             $expense->user->name,
-            $expense->employee->first_name . ' ' . $expense->employee->last_name,
+            // $expense->employee->first_name . ' ' . $expense->employee->last_name,
+            $expense->employee ? $expense->employee->first_name . ' ' . $expense->employee->last_name : null, 
             $expense->trucking ? $expense->trucking->name : '',
             $expense->supplier ? $expense->supplier->name : $expense->payee,
             $expense->particulars,
