@@ -157,7 +157,7 @@
                                                     </span>
                                                     @break
                                                 @case("App\Models\CancelTransaction")
-                                                    <span>Cancel</span><br>
+                                                    <span>Cancelled</span><br>
                                                     <span class="text-muted"> Cancelled:
                                                         @if ($collectionTransaction->reference)
                                                             <a href="{{ route('collections.histories', [$collection->id, $collectionTransaction->reference->id]) }}">{{ $collectionTransaction->reference->id }}</a>
