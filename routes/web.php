@@ -82,6 +82,7 @@ use App\Http\Controllers\PayableController;
 use App\Http\Controllers\ReceiptController;
 use App\Http\Controllers\ExpenseDistributionController;
 use App\Http\Controllers\EmployeeController;
+use App\Http\Controllers\EmployeeRateController;
 use App\Http\Controllers\ItemIngredientController;
 use App\Http\Controllers\PayableTransactionController;
 use App\Http\Controllers\InventoryWithdrawalController;
@@ -95,6 +96,7 @@ use App\Models\ChartOfAccount;
 use App\Models\CollectionTransaction;
 use App\Models\Debt;
 use App\Models\Delivery;
+use App\Models\EmployeeRate;
 use App\Models\ExpiredInventory;
 use App\Models\GeneralInventory;
 use App\Models\InventoryAdjustment;
@@ -1263,6 +1265,23 @@ Route::group(['middleware' => ['auth']], function () {
         Route::put('employee-benefit-types/{employeeBenefitType}', [EmployeeBenefitTypeController::class, 'update'])->name('update');
 
         Route::delete('employee-benefit-types/{employeeBenefitType}', [EmployeeBenefitTypeController::class, 'destroy'])->name('destroy');
+    });
+    
+    /** Routes for employee Rates
+     *
+     * @return route
+     */
+    Route::name('employeeRates.')->group(function () {
+        Route::get('employee-rates', [EmployeeRateController::class, 'index'])->name('index');
+        Route::get('employee-rates/create', [EmployeeRateController::class, 'create'])->name('create');
+        Route::get('employee-rates/edit/{employeeRate}', [EmployeeRateController::class, 'edit'])->name('edit');
+        Route::get('employee-rates/{employeeRate}', [EmployeeRateController::class, 'show'])->name('show');
+
+        Route::post('employee-rates', [EmployeeRateController::class, 'store'])->name('store');
+
+        Route::put('employee-rates/{employeeRate}', [EmployeeRateController::class, 'update'])->name('update');
+
+        Route::delete('employee-rates/{employeeRate}', [EmployeeRateController::class, 'destroy'])->name('destroy');
     });
 
     /**
