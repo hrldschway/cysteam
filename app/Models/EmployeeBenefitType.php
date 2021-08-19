@@ -21,4 +21,9 @@ class EmployeeBenefitType extends Model
                     ->orWhere('description', 'LIKE', '%' . $search . '%');
         });
     }
+
+    public function employeeBenefit()
+    {
+        return $this->hasMany(EmployeeBenefit::class);
+    }
 }
