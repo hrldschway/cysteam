@@ -158,8 +158,8 @@
                                                 </a>
                                                 @break
                                             @case(App\Models\CancelTransaction::class)
-                                                <span> Cancel </span><br>
-                                                <span class="text-muted"> To cancel:
+                                                <span> Cancelled </span><br>
+                                                <span class="text-muted"> Cancelled:
                                                     <span class="text-info">
                                                         @if ($payableTransaction->reference->source_type == 'App\Models\PurchaseOrder')
                                                             {{ $payableTransaction->reference->source->name }} ({{ $payableTransaction->reference->source->purchase_order_no }})
@@ -269,9 +269,11 @@
 
                                                     @if ($payableTransaction->balance > 0)
                                                       <li class="navi-item">
-                                                          <a href="{{ route('payableTransactions.cancel', [$payable->id, $payableTransaction->id]) }}" class="navi-link">
-                                                              <span class="navi-icon"><i class="las la-times-circle"></i></span>
-                                                              <span class="navi-text">Cancel Transaction</span>
+                                                          <a wire:click="confirm('{{ $payable->id }}', '{{ $payableTransaction->id }}')" class="navi-link" type="submit">
+                                                            <span class="navi-icon">
+                                                              <i class="las la-window-close"></i>
+                                                            </span>
+                                                            <span class="navi-text">Cancel Transaction</span>
                                                           </a>
                                                       </li>
                                                     @endif
@@ -297,9 +299,27 @@
 </div>
 
 @push('scripts')
-<script>
-    $('#payableTransaction').on('change', function (e) {
-        @this.set('selectedPayableTransaction', e.target.value);
+  <script>
+      $('#payableTransaction').on('change', function (e) {
+          @this.set('selectedPayableTransaction', e.target.value);
+      });
+  </script>
+
+  <script>
+    window.addEventListener('swal:confirm', event => {
+        Swal.fire({
+            title: "Are you sure?",
+            text: "Cancel Transaction!",
+            icon: "warning",
+            showCancelButton: true,
+            confirmButtonText: "Confirm!",
+            cancelButtonText: "Cancel!",
+            reverseButtons: true
+        }).then(function(result) {
+            if (result.value) {
+                @this.confirmCancel(event.detail.payableId, event.detail.payableTransactionId);
+            }
+        });
     });
-</script>
+  </script>
 @endpush
