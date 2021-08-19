@@ -725,6 +725,8 @@ Route::group(['middleware' => ['auth']], function () {
         Route::get('cart/{cart}/generate-receipt', [CartController::class, 'generateCartReceipt'])
             ->name('generateReceipt');
 
+        Route::get('cart/{cart}/salesman/detach', [CartController::class, 'detachSalesman'])->name('detachSalesman');
+
         Route::put('cart/{cart}/salesInvoiceNumber', [CartController::class, 'storeSalesInvoice'])->name('storeSalesInvoice');
         Route::put('cart/{cart}/driver', [CartController::class, 'storeDriver'])->name('storeDriver');
         Route::put('cart/{cart}/deliveryReceiptNumber', [CartController::class, 'storeDeliveryReceiptNumber'])->name('storeDeliveryReceiptNumber');
