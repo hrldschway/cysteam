@@ -4,12 +4,15 @@ namespace App\Http\Livewire\PayableTransactions;
 
 use App\Enums\PayableTransactionSourceType;
 use App\Enums\PaymentTerms;
+use App\Enums\PurchaseOrderState;
 use App\Models\Customer;
 use App\Models\Disbursement;
 use App\Models\Payable;
 use App\Models\PayableTransaction;
+use App\Models\PurchaseOrder;
 use App\Models\Supplier;
 use Carbon\Carbon;
+use Illuminate\Support\Facades\DB;
 use Livewire\Component;
 use Livewire\WithPagination;
 
@@ -25,7 +28,7 @@ class Index extends Component
 
     public $dueDateType;
 
-    public $isPurchaseOrderCod = true;
+    public $isPurchaseOrderCod = false;
 
     public $queryString = [
         'search' => ['except' => ''],
@@ -82,15 +85,12 @@ class Index extends Component
                 $query->where('balance', '>', 0);
             })
             // ->when($this->isPurchaseOrderCod == true, function ($query) {
-            //   $query->whereHas('payable.partner', function ($query) {
-            //     if (get_class($query->getModel()) == Supplier::class) {
-            //       // $query->whereHas('purchaseOrders', function ($query) {
-            //       //   //
-            //       // })
-
-            //       $query->select('id');
-            //     }
-            //   });
+            //     $query->join('payables', 'payables.id', '=', 'payable_transactions.payable_id')
+            //       ->select('payables.partner_id', 'purchase_orders.id')
+            //       ->join('suppliers', 'suppliers.id', '=', 'payables.partner_id')
+            //       ->join('purchase_orders', 'purchase_orders.supplier_id', '=', 'suppliers.id')
+            //       ->where('purchase_orders.terms', PaymentTerms::COD)
+            //       ->where('purchase_orders.state', PurchaseOrderState::IN_PROGRESS);
             // })
             ->orderBy('due_date_at')->paginate();
 
@@ -104,24 +104,26 @@ class Index extends Component
 
     public function include($value)
     {
-      // if ($value == false) {
-      //   $this->isPurchaseOrderCod = true;
-      // } else {
-      //   $this->isPurchaseOrderCod = false;
-      // }
+      dd($this->getPayableTransactions());
+      if ($value == false) {
+        $this->isPurchaseOrderCod = true;
+      } else {
+        $this->isPurchaseOrderCod = false;
+      }
+
 
       // $payable = Payable::where('partner_type', Supplier::class)->count();
       //   dd($payable);
 
-      $pt = PayableTransaction::with('payable', 'payable.partner')
-            ->whereHas('payable.partner', function ($query) {
-              if (get_class($query->getModel()) == Supplier::class) {
-                $query->whereHas('purchaseOrders');
-              }
-          })->count();
+      // $pt = Payable::where('partner_type', Supplier::class)
+      //         ->select('payables.partner_id', 'purchase_orders.id')
+      //         ->join('suppliers', 'suppliers.id', '=', 'payables.partner_id')
+      //         ->join('purchase_orders', 'purchase_orders.supplier_id', '=', 'suppliers.id')
+      //         ->where('purchase_orders.terms', PaymentTerms::COD)
+      //         ->where('purchase_orders.state', PurchaseOrderState::IN_PROGRESS)
+      // ->get();
 
-
-      dd($pt);
+      // dd($pt);
     }
 
     public function render()
