@@ -76,7 +76,7 @@ class EmployeeBenefitTypeController extends Controller
      * @param  \App\Models\EmployeeBenefitType  $employeeBenefitType
      * @return \Illuminate\Http\Response
      */
-    public function update(Request $request, EmployeeBenefitType $employeeBenefitType)
+    public function update(EmployeeBenefitTypeRequest $request, EmployeeBenefitType $employeeBenefitType)
     {
         $employeeBenefitType->fill($request->validated());
 
