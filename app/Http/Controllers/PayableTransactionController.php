@@ -43,6 +43,7 @@ class PayableTransactionController extends Controller
     {
       if ($payableTransaction->balance > 0) {
         $cancelTransaction = new CancelTransaction();
+        $cancelTransaction->user_id = auth()->user()->id;
         $cancelTransaction->source_id = $payableTransaction->id;
         $cancelTransaction->source_type = get_class($payableTransaction);
         $cancelTransaction->save();

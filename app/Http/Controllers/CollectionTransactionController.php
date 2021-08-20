@@ -32,6 +32,7 @@ class CollectionTransactionController extends Controller
     {
       if ($collectionTransaction->balance > 0) {
         $cancelTransaction = new CancelTransaction();
+        $cancelTransaction->user_id = auth()->user()->id;
         $cancelTransaction->source_id = $collectionTransaction->id;
         $cancelTransaction->source_type = get_class($collectionTransaction);
         $cancelTransaction->save();
