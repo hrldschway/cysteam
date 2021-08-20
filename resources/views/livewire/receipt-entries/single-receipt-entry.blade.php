@@ -76,7 +76,7 @@
 
     {{-- Received Quantity --}}
     <td class="align-middle">
-        @if ($receiptEntry->is_saved != 1)
+        {{-- @if ($receiptEntry->is_saved != 1) --}}
             @foreach($purchaseOrderItem->sizes as $size)
                 <span class="text-dark-75 line-height-sm d-block pt-3 pb-3">
                     <input wire:model="sizes.{{ $size->id }}.total"
@@ -128,7 +128,7 @@
                     @endif
                 </span>
             @endif
-        @else
+        {{-- @else
             <div class="text-center">
                 @foreach($receiptEntry->sizes as $size)
                     <span class="text-dark-75 line-height-sm d-block pt-3 pb-3">
@@ -146,7 +146,7 @@
                     </span>
                 @endif
             </div>
-        @endif
+        @endif --}}
     </td>
     {{-- Received Quantity --}}
 
@@ -217,20 +217,38 @@
     {{-- Actions --}}
     <td class="align-middle">
         <div class="d-inline-flex align-items-center">
-            @if($receiptEntry->purchaseOrderItem->state != App\Enums\PurchaseOrderItemState::COMPLETED)
-                @if($receiptEntry->is_saved != 1)
-                    <a href="{{ route('supplierItems.edit', ['from' => url()->current(), 'purchaseOrderId' => $purchaseOrder->id, $purchaseOrderItem->supplierItem->supplier->id, $purchaseOrderItem->supplierItem->id]) }}"
-                        class="btn btn-sm btn-clean btn-icon" title="Edit Item Price">
-                        <i class="la la-edit"></i>
-                    </a>
-                    <button wire:click="confirm('{{ $receiptEntry->id }}')"
-                        type="submit" value="Save" class="flex-fill">
-                        <i class="fas fa-lock-open"></i>
-                    </button>
-                @endif
+          {{-- @if($receiptEntry->purchaseOrderItem->state != App\Enums\PurchaseOrderItemState::COMPLETED)
+            @if($receiptEntry->is_saved != 1)
+                <a href="{{ route('supplierItems.edit', ['from' => url()->current(), 'purchaseOrderId' => $purchaseOrder->id, $purchaseOrderItem->supplierItem->supplier->id, $purchaseOrderItem->supplierItem->id]) }}"
+                    class="btn btn-sm btn-clean btn-icon" title="Edit Item Price">
+                    <i class="la la-edit"></i>
+                </a>
+                <button wire:click="confirm('{{ $receiptEntry->id }}')"
+                    type="submit" value="Save" class="flex-fill">
+                    <i class="fas fa-lock-open"></i>
+                </button>
+            @endif
 
+            @if($purchaseOrder->is_finalized)
+                <i class="fas fa-lock mr-3"></i>
+                @if($receiptEntry->received_quantity
+                    > $purchaseOrderItem->inventories->sum('quantity'))
+                    <a href="{{ route('receiptEntries.inventory',
+                        $receiptEntry->id) }}">
+                        <button class="btn btn-success text-nowrap">
+                            To Inventory
+                        </button>
+                    </a>
+                @endif
+            @endif
+        @endif --}}
+
+
+
+
+            @if($receiptEntry->purchaseOrderItem->state != App\Enums\PurchaseOrderItemState::COMPLETED)
                 @if($purchaseOrder->is_finalized)
-                    <i class="fas fa-lock mr-3"></i>
+                    {{-- <i class="fas fa-lock mr-3"></i> --}}
                     @if($receiptEntry->received_quantity
                         > $purchaseOrderItem->inventories->sum('quantity'))
                         <a href="{{ route('receiptEntries.inventory',
@@ -240,6 +258,21 @@
                             </button>
                         </a>
                     @endif
+                @else
+                    {{-- @if($receiptEntry->is_saved != 1) --}}
+                        <a href="{{ route('supplierItems.edit', ['from' => url()->current(), 'purchaseOrderId' => $purchaseOrder->id, $purchaseOrderItem->supplierItem->supplier->id, $purchaseOrderItem->supplierItem->id]) }}"
+                          class="btn btn-sm btn-clean btn-icon" title="Edit Item Price">
+                            <i class="la la-edit"></i>
+                        </a>
+                    {{-- @endif --}}
+
+                  <button wire:click="saveReceiptEntry" type="submit" value="Save" class="flex-fill mt-1">
+                      @if ($receiptEntry->is_saved == 1)
+                        <i class="far fa-check-square"></i>
+                      @else
+                        <i class="far fa-square"></i>
+                      @endif
+                  </button>
                 @endif
             @endif
         </div>
