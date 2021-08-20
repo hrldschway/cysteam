@@ -53,6 +53,17 @@
                                         </td>
                                     </tr>
 
+                                    <tr>
+                                      <td style="width: 25%;">
+                                          <span class="text-muted"> Supplier</span>
+                                      </td>
+                                      <td>
+                                        <a href="{{ route('suppliers.show', $purchaseOrder->supplier->id) }}">
+                                          {{ $purchaseOrder->supplier->name }}
+                                        </a>
+                                      </td>
+                                  </tr>
+
                                     @if($purchaseOrder->purchaseOrderItems->first()->receiptEntry->is_saved)
                                         <tr>
                                             <td style="width: 25%;">
@@ -102,6 +113,14 @@
                             Finalize Receipt Entries
                         </a>
                     </div>
+                @else
+                    @if (!$purchaseOrder->is_finalized)
+                      <div class="card-toolbar">
+                          <a href="{{ route('receiptEntries.receiptEntryAddItem', $purchaseOrder->id) }}" class="btn btn-primary">
+                              <i class="icon-xl la la-plus" text-success mr-5></i> Add Item
+                          </a>
+                      </div>
+                    @endif
                 @endif
             </div>
             <!--begin::Body-->
