@@ -164,4 +164,9 @@ class ReceiptEntryController extends Controller
       }
 		  return redirect()->route('receiptEntries.receiptEntry', $purchaseOrder->id)->withError('The purchase order was not completed.');
 	}
+
+  public function receiptEntryAddItem(PurchaseOrder $purchaseOrder)
+  {
+    return view('receipt_entry.add_item.create', compact('purchaseOrder'));
+  }
 }
