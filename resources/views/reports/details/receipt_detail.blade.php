@@ -52,6 +52,15 @@
                                     <span class="navi-text">Attach Salesman</span>
                                 </a>
                             </li>
+                        @else
+                            <li class="navi-item">
+                                <a href="{{ route('cart.detachSalesman', $cart->id) }}" class="navi-link">
+                                    <span class="navi-icon">
+                                        <i class="fas fa-user-alt-slash"></i>
+                                    </span>
+                                    <span class="navi-text">Detach Salesman</span>
+                                </a>
+                            </li>
                         @endif
 
                         @if ($cart->deliveries->isEmpty())
@@ -123,5 +132,5 @@
     </div>
 
     @include('reports.details.distributor')
-    
+
 @endsection

@@ -34,7 +34,7 @@
     <label for="pay_type" class="col-md-4 col-form-label text-md-right">Pay Type:</label>
 
     <div class="col-md-6">
-        <select name="pay_type" class="form-control searchable-select" id="pay_type" data-placeholder="Select a employee type.">
+        <select name="pay_type" class="form-control searchable-select" id="pay_type" data-placeholder="Select a pay type.">
             @foreach ($payTypes as $payType)
                 <option value="{{ $payType }}" {{ (isset($employeeRate) && $employeeRate->pay_type == $payType ? 'selected' : null) }}>{{ ucwords($payType) }}</option>
             @endforeach

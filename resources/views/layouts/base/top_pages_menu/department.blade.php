@@ -1,0 +1,40 @@
+<!--begin::Header Menu-->
+<div id="kt_header_menu" class="header-menu header-menu-mobile header-menu-layout-default">
+    <ul class="menu-nav">
+        <li class="menu-item">
+            <a href="{{ route('employees.index') }}" class="menu-link">
+                <span class="menu-text">Employee</span>
+                <i class="menu-arrow"></i>
+            </a>
+        </li>
+        
+        <li class="menu-item">
+            <a href="{{ route('employeeRates.index') }}" class="menu-link">
+                <span class="menu-text">Employee Rate</span>
+                <i class="menu-arrow"></i>
+            </a>
+        </li>
+
+        <li class="menu-item">
+            <a href="{{ route('employeeBenefitTypes.index') }}" class="menu-link">
+                <span class="menu-text">Employee Benefit Type</span>
+                <i class="menu-arrow"></i>
+            </a>
+        </li>
+
+        <li class="menu-item">
+            <a href="{{ route('employeeBenefits.index') }}" class="menu-link">
+                <span class="menu-text">Employee Benefit</span>
+                <i class="menu-arrow"></i>
+            </a>
+        </li>
+
+        <li class="menu-item menu-item-active">
+            <a href="{{ route('departments.index') }}" class="menu-link">
+                <span class="menu-text">Department</span>
+                <i class="menu-arrow"></i>
+            </a>
+        </li>
+    </ul>
+</div>
+<!--end::Header Menu-->

@@ -76,7 +76,10 @@ use App\Http\Controllers\AdjustmentRequestItemController;
 use App\Http\Controllers\SummaryReportController;
 use App\Http\Controllers\DeductionController;
 use App\Http\Controllers\CollectionTransactionController;
+use App\Http\Controllers\DepartmentController;
 use App\Http\Controllers\DisbursementController;
+use App\Http\Controllers\EmployeeBenefitController;
+use App\Http\Controllers\EmployeeBenefitTypeController;
 use App\Http\Controllers\PayableController;
 use App\Http\Controllers\ReceiptController;
 use App\Http\Controllers\ExpenseDistributionController;
@@ -723,6 +726,8 @@ Route::group(['middleware' => ['auth']], function () {
         Route::get('cart/{cart}/generate-receipt', [CartController::class, 'generateCartReceipt'])
             ->name('generateReceipt');
 
+        Route::get('cart/{cart}/salesman/detach', [CartController::class, 'detachSalesman'])->name('detachSalesman');
+
         Route::put('cart/{cart}/salesInvoiceNumber', [CartController::class, 'storeSalesInvoice'])->name('storeSalesInvoice');
         Route::put('cart/{cart}/driver', [CartController::class, 'storeDriver'])->name('storeDriver');
         Route::put('cart/{cart}/deliveryReceiptNumber', [CartController::class, 'storeDeliveryReceiptNumber'])->name('storeDeliveryReceiptNumber');
@@ -1249,7 +1254,24 @@ Route::group(['middleware' => ['auth']], function () {
     });
 
     /**
-     * Routes for petty cash
+     * Routes for employee benefit type
+     *
+     * @return route
+     */
+    Route::name('employeeBenefitTypes.')->group(function () {
+        Route::get('employee-benefit-types', [EmployeeBenefitTypeController::class, 'index'])->name('index');
+        Route::get('employee-benefit-types/create', [EmployeeBenefitTypeController::class, 'create'])->name('create');
+        Route::get('employee-benefit-types/edit/{employeeBenefitType}', [EmployeeBenefiTypetController::class, 'edit'])->name('edit');
+        Route::get('employee-benefit-types/{employeeBenefitType}', [EmployeeBenefitTypeController::class, 'show'])->name('show');
+
+        Route::post('employee-benefit-types', [EmployeeBenefitTypeController::class, 'store'])->name('store');
+
+        Route::put('employee-benefit-types/{employeeBenefitType}', [EmployeeBenefitTypeController::class, 'update'])->name('update');
+
+        Route::delete('employee-benefit-types/{employeeBenefitType}', [EmployeeBenefitTypeController::class, 'destroy'])->name('destroy');
+    });
+
+    /** Routes for employee Rates
      *
      * @return route
      */
@@ -1264,6 +1286,42 @@ Route::group(['middleware' => ['auth']], function () {
         Route::put('employee-rates/{employeeRate}', [EmployeeRateController::class, 'update'])->name('update');
 
         Route::delete('employee-rates/{employeeRate}', [EmployeeRateController::class, 'destroy'])->name('destroy');
+    });
+
+     /**
+     * Routes for employee benefit
+     *
+     * @return route
+     */
+    Route::name('departments.')->group(function () {
+        Route::get('department', [DepartmentController::class, 'index'])->name('index');
+        Route::get('department/create', [DepartmentController::class, 'create'])->name('create');
+        Route::get('department/edit/{department}', [DepartmentController::class, 'edit'])->name('edit');
+        Route::get('department/{department}', [DepartmentController::class, 'show'])->name('show');
+
+        Route::post('department', [DepartmentController::class, 'store'])->name('store');
+
+        Route::put('department/{department}', [DepartmentController::class, 'update'])->name('update');
+
+        Route::delete('department/{department}', [DepartmentController::class, 'destroy'])->name('destroy');
+    });
+
+    /**
+     * Routes for employee benefit
+     *
+     * @return route
+     */
+    Route::name('employeeBenefits.')->group(function () {
+        Route::get('employee-benefit', [EmployeeBenefitController::class, 'index'])->name('index');
+        Route::get('employee-benefit/create', [EmployeeBenefitController::class, 'create'])->name('create');
+        Route::get('employee-benefit/edit/{employeeBenefit}', [EmployeeBenefitController::class, 'edit'])->name('edit');
+        Route::get('employee-benefit/{employeeBenefit}', [EmployeeBenefitController::class, 'show'])->name('show');
+
+        Route::post('employee-benefit', [EmployeeBenefitController::class, 'store'])->name('store');
+
+        Route::put('employee-benefit/{employeeBenefit}', [EmployeeBenefitController::class, 'update'])->name('update');
+
+        Route::delete('employee-benefit/{employeeBenefit}', [EmployeeBenefitController::class, 'destroy'])->name('destroy');
     });
 
     /**
