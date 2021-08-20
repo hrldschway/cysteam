@@ -94,7 +94,7 @@ class EmployeeBenefitController extends Controller
     {
         $employeeBenefit->fill($request->validated())->save();
 
-        return redirect()->route('employeeBenefits.show', compact('employeeBenefit','employee', 'employeeBenefitType'))->withStatus('The barangay was updated.');
+        return redirect()->route('employeeBenefits.show', compact('employeeBenefit','employee', 'employeeBenefitType'))->withStatus('The Employee benefits was updated.');
     }
 
     /**
