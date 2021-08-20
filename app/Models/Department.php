@@ -39,9 +39,4 @@ class Department extends Model
     {
         return $this->hasOne(EmployeeJob::class);
     }
-
-    public function scopeSearchDepartmentEmployees($query, $searchQuery = '')
-    {
-        return $query->where('first_name', 'LIKE', '%' . $searchQuery . '%');
-    }
 }
