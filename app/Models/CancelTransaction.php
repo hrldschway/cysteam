@@ -18,4 +18,9 @@ class CancelTransaction extends Model
     {
         return $this->morphTo('source');
     }
+
+    public function user()
+    {
+      return $this->belongsTo(User::class);
+    }
 }
