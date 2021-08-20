@@ -84,6 +84,7 @@ use App\Http\Controllers\PayableController;
 use App\Http\Controllers\ReceiptController;
 use App\Http\Controllers\ExpenseDistributionController;
 use App\Http\Controllers\EmployeeController;
+use App\Http\Controllers\EmployeeJobController;
 use App\Http\Controllers\EmployeeRateController;
 use App\Http\Controllers\ItemIngredientController;
 use App\Http\Controllers\PayableTransactionController;
@@ -1289,7 +1290,7 @@ Route::group(['middleware' => ['auth']], function () {
     });
 
      /**
-     * Routes for employee benefit
+     * Routes for department
      *
      * @return route
      */
@@ -1322,6 +1323,24 @@ Route::group(['middleware' => ['auth']], function () {
         Route::put('employee-benefit/{employeeBenefit}', [EmployeeBenefitController::class, 'update'])->name('update');
 
         Route::delete('employee-benefit/{employeeBenefit}', [EmployeeBenefitController::class, 'destroy'])->name('destroy');
+    });
+
+    /**
+     * Routes for employee job
+     *
+     * @return route
+     */
+    Route::name('employeeJobs.')->group(function () {
+        Route::get('employee-job', [EmployeeJobController::class, 'index'])->name('index');
+        Route::get('employees/{employee}/employee-job/create', [EmployeeJobController::class, 'create'])->name('create');
+        Route::get('employees/{employee}/employee-job/edit/{employeeJob}', [EmployeeJobController::class, 'edit'])->name('edit');
+        Route::get('employees/{employee}/employee-job/{employeeJob}', [EmployeeJobController::class, 'show'])->name('show');
+
+        Route::post('employees/{employee}/employee-job', [EmployeeJobController::class, 'store'])->name('store');
+
+        Route::put('employees/{employee}/employee-job/{employeeJob}', [EmployeeJobController::class, 'update'])->name('update');
+
+        Route::delete('employees/{employee}/employee-job/{employeeJob}', [EmployeeJobController::class, 'destroy'])->name('destroy');
     });
 
     /**
