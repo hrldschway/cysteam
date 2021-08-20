@@ -19,4 +19,9 @@ class Department extends Model
             $query->where('name', 'LIKE', '%' . $search . '%');
         });
     }
+
+    public function employeeJob()
+    {
+        return $this->hasOne(EmployeeJob::class);
+    }
 }

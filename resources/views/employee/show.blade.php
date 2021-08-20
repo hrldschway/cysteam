@@ -172,5 +172,6 @@
     </div>
 </div>
 <!--end::Card-->
-@endsection
+@include('employee.job')
 
+@endsection
