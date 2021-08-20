@@ -66,7 +66,7 @@
                                     <i class="menu-bullet menu-bullet-line">
                                         <span></span>
                                     </i>
-                                    <span class="menu-text">Inventory Index</span>
+                                    <span class="menu-text">Overview</span>
                                 </a>
                             </li>
                             {{-- Inventory Index --}}
@@ -188,7 +188,7 @@
                                     <i class="menu-bullet menu-bullet-line">
                                         <span></span>
                                     </i>
-                                    <span class="menu-text">Item</span>
+                                    <span class="menu-text">Overview</span>
                                 </a>
                             </li>
                             {{-- Item --}}
@@ -279,7 +279,7 @@
                                     <i class="menu-bullet menu-bullet-line">
                                         <span></span>
                                     </i>
-                                    <span class="menu-text">Collections</span>
+                                    <span class="menu-text">Overview</span>
                                 </a>
                             </li>
 
@@ -315,7 +315,7 @@
                                     <i class="menu-bullet menu-bullet-line">
                                         <span></span>
                                     </i>
-                                    <span class="menu-text">Payables</span>
+                                    <span class="menu-text">Overview</span>
                                 </a>
                             </li>
 
@@ -360,7 +360,7 @@
                                     <i class="menu-bullet menu-bullet-line">
                                         <span></span>
                                     </i>
-                                    <span class="menu-text">Deliveries</span>
+                                    <span class="menu-text">Overview</span>
                                 </a>
                             </li>
 

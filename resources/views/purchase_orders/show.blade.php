@@ -4,7 +4,7 @@
 
 @section('breadcrumb-items')
 <li class="breadcrumb-item">
-    <a href="{{ route('purchaseOrders.index') }}" class="text-primary">Purchase Orders</a>
+    <a href="{{ route('purchaseOrders.index') }}" class="text-primary">Overview</a>
 </li>
 <li class="breadcrumb-item">
     <a class="text-muted">Purchase Order Details</a>
@@ -12,25 +12,6 @@
 @endsection
 
 @section('content')
-    {{-- <div class="row mb-2">
-        <div class="col-md-12 d-flex flex-row-reverse">
-            <a href="{{ route('receiptEntries.receiptEntry', $purchaseOrder->id) }}"
-                class="btn btn-primary" target="_blank">
-                <i class="flaticon-clipboard"></i>
-                Receipt Entry
-            </a>
-            <a href="{{ route('medias.show', ['purchaseOrders', $purchaseOrder->id]) }}"
-                class="btn btn-primary mr-2" target="_blank">
-                <i class="la la-plus"></i>
-                Attach Sales Invoice
-            </a>
-            <a href="{{ route('purchaseOrders.print', $purchaseOrder) }}"
-                class="btn btn-primary mr-2" target="_blank">
-                <i class="la la-print"></i>
-                Print P.O
-            </a>
-        </div>
-    </div> --}}
     <div class="card-toolbar text-right m-2 offset-md-4 d-flex justify-content-end">
         <div class="card-toolbar">
             <div class="dropdown dropdown-inline">

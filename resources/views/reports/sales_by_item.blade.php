@@ -4,7 +4,7 @@
 
 @section('breadcrumb-items')
 <li class="breadcrumb-item">
-    <a class="">Sales by Item</a>
+    <a class="">Overview</a>
 </li>
 @endsection
 @section('showDateFilter', true)

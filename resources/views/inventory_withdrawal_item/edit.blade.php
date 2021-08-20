@@ -4,7 +4,7 @@
 
 @section('breadcrumb-items')
     <li class="breadcrumb-item">
-        <a href="{{ route('inventoryWithdrawals.index') }}" class="text-primary">Inventory Withdrawals</a>
+        <a href="{{ route('inventoryWithdrawals.index') }}" class="text-primary">Overview</a>
     </li>
     <li class="breadcrumb-item">
         <a href="{{ route('inventoryWithdrawals.show', $inventoryWithdrawal->id) }}" class="text-primary">Inventory Withdrawal Details</a>
