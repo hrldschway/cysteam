@@ -13,6 +13,21 @@ class Department extends Model
         'name',
     ];
 
+    protected $appends = [
+        'employee_count'
+    ];
+
+    public function getEmployeeCountAttribute()
+    {
+        $employeeCount = Employee::whereHas('employeeJob', function ($query) {
+            $query->whereHas('department', function ($query) {
+                $query->where('id', $this->id);
+            });
+        })->count();
+
+        return $employeeCount;
+    }
+
     public function scopeSearchDepartments($query, $search = '')
     {
         $query->where(function ($query) use ($search) {

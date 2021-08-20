@@ -40,6 +40,7 @@
                             <thead>
                                 <tr>
                                     <th>Department Name</th>
+                                    <th class="text-center">Number of Employee</th>
                                     <th></th>
                                 </tr>
                             </thead>
@@ -57,6 +58,14 @@
                                                     {{ $department->name }}
                                                 </span>
                                             </div>
+                                        </div>
+                                    </td>
+
+                                    <td>
+                                        <div class="text-center">
+                                            <span class="text-dark-75 line-height-sm d-block pb-2">
+                                                {{ $department->employee_count }}
+                                            </span>
                                         </div>
                                     </td>
 
