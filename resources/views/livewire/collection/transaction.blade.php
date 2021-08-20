@@ -158,7 +158,7 @@
                                                     @break
                                                 @case("App\Models\CancelTransaction")
                                                     <span>Cancel</span><br>
-                                                    <span class="text-muted"> Cancel:
+                                                    <span class="text-muted"> Cancelled:
                                                         @if ($collectionTransaction->reference)
                                                             <a href="{{ route('collections.histories', [$collection->id, $collectionTransaction->reference->id]) }}">{{ $collectionTransaction->reference->id }}</a>
                                                         @endif
@@ -230,12 +230,16 @@
                                                                         <span class="navi-text">History</span>
                                                                     </a>
                                                                 </li>
-                                                                <li class="navi-item">
-                                                                    <a href="{{ route('cart.setDueDate', [$collectionTransaction->source_id, $collectionTransaction->id]) }}" class="navi-link">
-                                                                        <span class="navi-icon"><i class="la la-calendar"></i></span>
-                                                                        <span class="navi-text">Set Due Date</span>
-                                                                    </a>
-                                                                </li>
+
+                                                                @if ($collectionTransaction->balance > 0)
+                                                                  <li class="navi-item">
+                                                                      <a href="{{ route('cart.setDueDate', [$collectionTransaction->source_id, $collectionTransaction->id]) }}" class="navi-link">
+                                                                          <span class="navi-icon"><i class="la la-calendar"></i></span>
+                                                                          <span class="navi-text">Set Due Date</span>
+                                                                      </a>
+                                                                  </li>
+                                                                @endif
+
                                                                 @if ($collectionTransaction->balance > 0)
                                                                   <li class="navi-item">
                                                                       <a href="{{ route('collections.cancel', [$collection->customer->id, $collectionTransaction->id]) }}" class="navi-link">
@@ -268,13 +272,16 @@
                                                                         <span class="navi-text">View Details</span>
                                                                     </a>
                                                                 </li>
-                                                                <li class="navi-item">
-                                                                    {{-- Todo: set due date of CollectionTransaction --}}
-                                                                    <a href="" class="navi-link">
-                                                                        <span class="navi-icon"><i class="la la-calendar"></i></span>
-                                                                        <span class="navi-text">Set Due Date</span>
-                                                                    </a>
-                                                                </li>
+
+                                                                @if ($collectionTransaction->balance > 0)
+                                                                  <li class="navi-item">
+                                                                      {{-- Todo: set due date of CollectionTransaction --}}
+                                                                      <a href="" class="navi-link">
+                                                                          <span class="navi-icon"><i class="la la-calendar"></i></span>
+                                                                          <span class="navi-text">Set Due Date</span>
+                                                                      </a>
+                                                                  </li>
+                                                                @endif
                                                             </ul>
                                                         </div>
                                                     </div>

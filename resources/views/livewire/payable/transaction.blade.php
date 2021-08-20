@@ -158,7 +158,7 @@
                                                 </a>
                                                 @break
                                             @case(App\Models\CancelTransaction::class)
-                                                <span> Cancelled </span><br>
+                                                <span> Cancel </span><br>
                                                 <span class="text-muted"> Cancelled:
                                                     <span class="text-info">
                                                         @if ($payableTransaction->reference->source_type == 'App\Models\PurchaseOrder')
@@ -236,12 +236,15 @@
                                                                 <span class="navi-text">Payment History</span>
                                                             </a>
                                                         </li>
-                                                        <li class="navi-item">
-                                                            <a href="{{ route('payables.setDueDate', [$payable->id, $payableTransaction->id]) }}" class="navi-link">
-                                                                <span class="navi-icon"><i class="la la-calendar"></i></span>
-                                                                <span class="navi-text">Set Due Date</span>
-                                                            </a>
-                                                        </li>
+
+                                                        @if ($payableTransaction->balance > 0)
+                                                          <li class="navi-item">
+                                                              <a href="{{ route('payables.setDueDate', [$payable->id, $payableTransaction->id]) }}" class="navi-link">
+                                                                  <span class="navi-icon"><i class="la la-calendar"></i></span>
+                                                                  <span class="navi-text">Set Due Date</span>
+                                                              </a>
+                                                          </li>
+                                                        @endif
                                                     @endif
 
                                                     @if ($payableTransaction->source_type == 'App\Models\Disbursement' && $payableTransaction->source->pettyCashes->isEmpty())
