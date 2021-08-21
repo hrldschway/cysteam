@@ -4,11 +4,6 @@
       <div class="card card-custom gutter-b example example-compact">
           <div class="card-header">
               <h3 class="card-title">
-                  {{-- @if($purchaseOrderItemId)
-                      Edit
-                  @else
-                      Create
-                  @endif  --}}
                   Add Purchase Order Item
               </h3>
           </div>
@@ -19,7 +14,6 @@
                   @csrf
 
                   {{-- Item --}}
-                  {{-- @if(!$purchaseOrderItemId) --}}
                       <div class="form-group row">
                           <label for="item_id" class="col-md-4 col-form-label text-md-right">Item:</label>
 
@@ -28,11 +22,7 @@
                                   <select wire:model="selectedItem" class="form-control @error('item_id') is-invalid @enderror" id="item">
                                       <option value=""></option>
                                       @foreach ($items as $item)
-                                          <option value="{{ $item->id }}"
-                                              {{-- @if($purchaseOrderItemId == $item->id)
-                                                  selected
-                                              @endif --}}
-                                              >
+                                          <option value="{{ $item->id }}">
                                               {{ ucwords($item->name) }}
                                           </option>
                                       @endforeach
@@ -46,15 +36,6 @@
                               @enderror
                           </div>
                       </div>
-                  {{-- @else
-                      <div class="form-group row">
-                          <label for="item_id" class="col-md-4 col-form-label text-md-right">Item:</label>
-                          <label for="item_id" class="col-md-6 col-form-label text-right pr-7">
-                              {{ object_get($purchaseOrderItem->item, 'name', null) }}
-                          </label>
-                          <input type="hidden" id="item_id" value="{{ $purchaseOrderItem->item_id }}"/>
-                      </div>
-                  @endif --}}
                   {{-- Item --}}
 
                   {{-- Supplier --}}
@@ -62,15 +43,9 @@
                       <label for="supplier_id" class="col-md-4 col-form-label text-md-right">Supplier with Price:</label>
                       <div class="col-md-6">
                           <select wire:model="selectedSupplier" class="form-control" id="supplier">
-                              <option value=""
-                              {{-- @if($selectedItem || object_get($purchaseOrderItem, 'item_id', false)) disabled @endif --}}
-                              >Select a supplier.</option>
+                              <option value="">Select a supplier.</option>
                               @foreach ($supplierItems as $supplierItem)
-                                  <option value="{{ $supplierItem->supplier_id }}"
-                                      {{-- @if(object_get($purchaseOrderItem, 'supplier_id', 0) == $supplierItem->id)
-                                          selected
-                                      @endif --}}
-                                      >
+                                  <option value="{{ $supplierItem->supplier_id }}">
                                       {{ ucwords(object_get($supplierItem->supplier, 'name', null)) }}
                                       - @money($supplierItem->price, 'PHP')
                                   </option>
@@ -86,56 +61,12 @@
                   </div>
                   {{-- Supplier --}}
 
-                  {{-- Discount Rate --}}
-                  {{-- @if($isDiscountRate)
-                      <div class="form-group row">
-                          <label for="discount_rate" class="col-md-4 col-form-label text-md-right">Discount Rate:</label>
-
-                          <div class="col-md-6">
-                              <span class="form-control border-0 text-right">
-                                  {{ $discountRate ?? 0 }}%
-                              </span>
-                          </div>
-                      </div>
-                  @endif --}}
-                  {{-- Discount Rate --}}
-
-                  {{-- Discount --}}
-                  {{-- @if(!$isDiscountRate)
-                      <div class="form-group row">
-                          <label for="discount" class="col-md-4 col-form-label text-md-right">Discount:</label>
-
-                          <div class="col-md-6">
-                              <span class="form-control border-0 text-right">
-                                  @money($discount ?? 0, 'PHP')
-                              </span>
-                          </div>
-                      </div>
-                  @endif --}}
-                  {{-- Discount --}}
-
-                  {{-- Discounted Price --}}
-                  {{-- <div class="form-group row">
-                      <label for="discounted_price" class="col-md-4 col-form-label text-right">
-                          Discounted Price:
-                      </label>
-
-                      <div class="col-md-6">
-                          <span class="form-control border-0 text-right">
-                              @money($discountedPrice ?? 0, 'PHP')
-                          </span>
-                      </div>
-                  </div> --}}
-                  {{-- Discounted Price --}}
-
                   {{-- Sizes --}}
                   <div class="form-group row">
                       <label for="size" class="col-md-4 col-form-label text-md-right">Select Sizes:</label>
                       <div class="col-md-6">
                           <select class="form-control" id="selectedSize">
-                              <option value="" disabled selected
-                              {{-- @if(($selectedItem && $selectedSupplier) || object_get($purchaseOrderItem, 'item_id', false)) disabled @endif --}}
-                              >Select a size.</option>
+                              <option value="" disabled selected>Select a size.</option>
                               @foreach ($sizes as $size)
                                   <option value="{{ $size->id }}">
                                       {{ ucwords(object_get($size, 'name', null)) }}
@@ -267,13 +198,8 @@
 
                   <div class="form-group row mb-0">
                       <div class="col-md-6 offset-md-4 d-flex justify-content-end">
-                          <button type="submit" class="btn btn-primary"
-                              @if($totalQuantity == 0) disabled @endif>
-                              {{-- @if($purchaseOrderItemId)
-                                  Update --}}
-                              {{-- @else --}}
-                                  Create
-                              {{-- @endif --}}
+                          <button type="submit" class="btn btn-primary" @if($totalQuantity == 0) disabled @endif>
+                              Create
                           </button>
                       </div>
                   </div>
