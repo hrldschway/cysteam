@@ -235,9 +235,9 @@
                       <i class="la la-edit"></i>
                   </a>
 
-                  <button wire:click="saveReceiptEntry" type="submit" value="Save" class="flex-fill mt-1">
+                  <button wire:click="saveReceiptEntry" type="submit" value="Save" class="flex-fill mt-1 mr-3">
                       @if ($receiptEntry->is_saved == 1)
-                        <i class="far fa-check-square"></i>
+                        <i class="far fa-check-square text-success"></i>
                       @else
                         <i class="far fa-square"></i>
                       @endif
