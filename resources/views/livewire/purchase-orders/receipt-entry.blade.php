@@ -100,6 +100,12 @@
             </div>
         @endif
 
+        @if (!$purchaseOrder->is_finalized)
+          <span class="text-muted ml-3">
+              Refresh page once in a while to get the updated value total cost and received quantity
+          </span>
+        @endif
+
         <div class="card card-custom gutter-b">
             <div class="card-header flex-wrap">
                 <div class="card-title">
@@ -107,20 +113,18 @@
                         Purchase Order Items
                     </h3>
                 </div>
-                @if($isFinalizable)
-                    <div class="card-toolbar">
-                        <a wire:click="finalizeReceiptEntries" class="btn btn-primary m-2">
+                @if (!$purchaseOrder->is_finalized)
+                  <div class="card-toolbar">
+                      <a href="{{ route('receiptEntries.receiptEntryAddItem', $purchaseOrder->id) }}" class="btn btn-primary">
+                          <i class="icon-md la la-plus" text-success mr-5></i> Add Item
+                      </a>
+
+                      @if($isFinalizable)
+                        <a wire:click="confirm" class="btn btn-primary ml-2">
                             Finalize Receipt Entries
                         </a>
-                    </div>
-                @else
-                    @if (!$purchaseOrder->is_finalized)
-                      <div class="card-toolbar">
-                          <a href="{{ route('receiptEntries.receiptEntryAddItem', $purchaseOrder->id) }}" class="btn btn-primary">
-                              <i class="icon-xl la la-plus" text-success mr-5></i> Add Item
-                          </a>
-                      </div>
-                    @endif
+                      @endif
+                  </div>
                 @endif
             </div>
             <!--begin::Body-->
@@ -174,12 +178,12 @@
             text: "You won't be able to revert this!",
             icon: "warning",
             showCancelButton: true,
-            confirmButtonText: "Yes, save receipt entry!",
+            confirmButtonText: "Yes, finalize receipt entries!",
             cancelButtonText: "No, cancel!",
             reverseButtons: true
         }).then(function (result) {
             if (result.value) {
-                @this.saveReceiptEntry(event.detail.receiptEntryId);
+                @this.finalizeReceiptEntries();
             }
         });
     });
