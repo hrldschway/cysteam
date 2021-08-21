@@ -39,6 +39,7 @@
                             class="table table-responsive-md table-separate table-head-custom table-checkable dataTable no-footer dtr-inline">
                             <thead>
                                 <tr>
+                                    <th>Name</th>
                                     <th>Employee Type</th>
                                     <th>Salary Rate</th>
                                     <th>Pay Type</th>
@@ -52,13 +53,21 @@
                                         <div class="d-flex align-items-center">
                                             <div class="symbol symbol-50 symbol-light-success">
                                                 <div class="symbol-label font-size-h5">
-                                                    {{ strToUpper(substr($employeeRate->employee_type, 0, 3)) }}</div>
+                                                    {{ strToUpper(substr($employeeRate->name, 0, 3)) }}</div>
                                             </div>
                                             <div class="ml-3">
                                                 <span class="text-dark-75 line-height-sm d-block pb-2">
-                                                    {{ $employeeRate->employee_type }}
+                                                    {{ $employeeRate->name }}
                                                 </span>
                                             </div>
+                                        </div>
+                                    </td>
+
+                                    <td>
+                                        <div class="ml-3">
+                                            <span class="text-dark-75 line-height-sm d-block pb-2">
+                                                {{ $employeeRate->employee_type }}
+                                            </span>
                                         </div>
                                     </td>
 
