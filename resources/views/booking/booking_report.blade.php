@@ -115,7 +115,7 @@
                                     <td class="text-center text-xl p-0">
                                         @money($bookingItem->price_with_tax ?? 0, 'PHP')
                                     </td>
-                                    <td>
+                                    <td class="text-center text-xl p-0">
                                         @if($bookingItem->is_discount_percentage)
                                             {{ $bookingItem->discount }}
                                         @else

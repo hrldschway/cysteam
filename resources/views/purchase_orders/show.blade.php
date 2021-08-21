@@ -60,13 +60,14 @@
                         </li>
 
                         <li class="navi-item">
-                            <a href="{{ route('purchaseOrders.print', $purchaseOrder) }}" class="navi-link">
+                            <a href="{{ route('purchaseOrders.purchaseOrderPrint', $purchaseOrder) }}" class="navi-link">
                                 <span class="navi-icon">
                                     <i class="la la-print"></i>
                                 </span>
                                 <span class="navi-text">Print P.O</span>
                             </a>
                         </li>
+
                         @if ($purchaseOrder->state == App\Enums\PurchaseOrderState::COMPLETED())    
                             <li class="navi-item">
                                 <a href="{{ route('purchaseOrders.purchaseOrderReport', $purchaseOrder->id) }}" class="navi-link">

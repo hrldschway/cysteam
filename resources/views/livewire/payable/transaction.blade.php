@@ -157,21 +157,34 @@
                                                     <span> Refund </span>
                                                 </a>
                                                 @break
+                                            @case(App\Models\CancelTransaction::class)
+                                                <span> Cancel </span><br>
+                                                <span class="text-muted"> Cancelled:
+                                                    <span class="text-info">
+                                                        @if ($payableTransaction->reference->source_type == 'App\Models\PurchaseOrder')
+                                                            {{ $payableTransaction->reference->source->name }} ({{ $payableTransaction->reference->source->purchase_order_no }})
+                                                        @else
+                                                            {{ $payableTransaction->reference->source->particulars }}
+                                                        @endif
+                                                    </span>
+                                                </span>
+                                                @break
                                             @default
                                         @endswitch
                                     </td>
+
                                     <td>
                                         @switch($payableTransaction->source_type)
                                             @case(App\Models\BadOrder::class)
                                                 {{ $payableTransaction->source->remarks }}
                                                 @break
-											@case(App\Models\Refund::class)
+											                      @case(App\Models\Refund::class)
                                                 {{ $payableTransaction->source->remarks }}
                                                 @break
                                             @case(App\Models\Expense::class)
                                                 {{ $payableTransaction->source->particulars }}
                                                 @break
-											@case(App\Models\Disbursement::class)
+                                            @case(App\Models\Disbursement::class)
                                                 {{ $payableTransaction->source->particulars }}
                                                 @break
                                             @case(App\Models\PurchaseOrder::class)
@@ -181,29 +194,35 @@
                                                 {{ $payableTransaction->source->particulars }}
                                         @endswitch
                                     </td>
+
                                     <td>
-										@if ($payableTransaction->source_type != 'App\Models\Disbursement')
-											@money($payableTransaction->amount ?? 0, 'PHP')
-										@else
-											-@money($payableTransaction->amount ?? 0, 'PHP')
-										@endif
+                                        @if ($payableTransaction->source_type != 'App\Models\Disbursement' && $payableTransaction->source_type != 'App\Models\CancelTransaction')
+                                          @money($payableTransaction->amount ?? 0, 'PHP')
+                                        @else
+                                          -@money($payableTransaction->amount ?? 0, 'PHP')
+                                        @endif
                                     </td>
+
                                     <td>
-										@if ($payableTransaction->source_type != 'App\Models\Disbursement')
-											@money($payableTransaction->balance ?? 0, 'PHP')
-										@endif
+                                        @if ($payableTransaction->source_type != 'App\Models\Disbursement' && $payableTransaction->source_type != 'App\Models\CancelTransaction')
+                                          @money($payableTransaction->balance ?? 0, 'PHP')
+                                        @endif
                                     </td>
+
                                     <td>
                                         @if ($payableTransaction->due_date_at)
                                             {{ Carbon\Carbon::parse($payableTransaction->due_date_at)->format('F j, Y') }}
                                         @endif
                                     </td>
+
                                     <td>
                                         @if ($payableTransaction->created_at)
                                             {{ $payableTransaction->remarks }}
                                         @endif
                                     </td>
+
                                     <td class="text-right">
+                                      @if ($payableTransaction->type != 'cancel')
                                         <div class="dropdown dropdown-inline">
                                             <a href="#" class="btn btn-clean btn-hover-light-primary btn-sm btn-icon" data-toggle="dropdown" aria-haspopup="true" aria-expanded="true">
                                                 <i class="ki ki-bold-more-ver"></i>
@@ -217,12 +236,15 @@
                                                                 <span class="navi-text">Payment History</span>
                                                             </a>
                                                         </li>
-                                                        <li class="navi-item">
-                                                            <a href="{{ route('payables.setDueDate', [$payable->id, $payableTransaction->id]) }}" class="navi-link">
-                                                                <span class="navi-icon"><i class="la la-calendar"></i></span>
-                                                                <span class="navi-text">Set Due Date</span>
-                                                            </a>
-                                                        </li>
+
+                                                        @if ($payableTransaction->balance > 0)
+                                                          <li class="navi-item">
+                                                              <a href="{{ route('payables.setDueDate', [$payable->id, $payableTransaction->id]) }}" class="navi-link">
+                                                                  <span class="navi-icon"><i class="la la-calendar"></i></span>
+                                                                  <span class="navi-text">Set Due Date</span>
+                                                              </a>
+                                                          </li>
+                                                        @endif
                                                     @endif
 
                                                     @if ($payableTransaction->source_type == 'App\Models\Disbursement' && $payableTransaction->source->pettyCashes->isEmpty())
@@ -247,9 +269,21 @@
                                                             <span class="navi-text">Remarks</span>
                                                         </a>
                                                     </li>
+
+                                                    @if ($payableTransaction->balance > 0)
+                                                      <li class="navi-item">
+                                                          <a wire:click="confirm('{{ $payable->id }}', '{{ $payableTransaction->id }}')" class="navi-link" type="submit">
+                                                            <span class="navi-icon">
+                                                              <i class="las la-window-close"></i>
+                                                            </span>
+                                                            <span class="navi-text">Cancel Transaction</span>
+                                                          </a>
+                                                      </li>
+                                                    @endif
                                                 </ul>
                                             </div>
-                                        </div>
+                                          </div>
+                                        @endif
                                     </td>
                                 </tr>
                                 @endforeach
@@ -268,9 +302,27 @@
 </div>
 
 @push('scripts')
-<script>
-    $('#payableTransaction').on('change', function (e) {
-        @this.set('selectedPayableTransaction', e.target.value);
+  <script>
+      $('#payableTransaction').on('change', function (e) {
+          @this.set('selectedPayableTransaction', e.target.value);
+      });
+  </script>
+
+  <script>
+    window.addEventListener('swal:confirm', event => {
+        Swal.fire({
+            title: "Are you sure?",
+            text: "Cancel Transaction!",
+            icon: "warning",
+            showCancelButton: true,
+            confirmButtonText: "Confirm!",
+            cancelButtonText: "Cancel!",
+            reverseButtons: true
+        }).then(function(result) {
+            if (result.value) {
+                @this.confirmCancel(event.detail.payableId, event.detail.payableTransactionId);
+            }
+        });
     });
-</script>
+  </script>
 @endpush

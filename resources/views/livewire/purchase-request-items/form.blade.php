@@ -3,12 +3,12 @@
         <!--begin::Card-->
         <div class="card card-custom gutter-b example example-compact">
             <div class="card-header">
-                <h3 class="card-title"> 
+                <h3 class="card-title">
                     @if($purchaseRequestItemId)
                         Edit
                     @else
                         Create
-                    @endif 
+                    @endif
                     Purchase Request Item
                 </h3>
             </div>
@@ -28,7 +28,7 @@
                                     <select wire:model="selectedItem" class="form-control @error('item_id') is-invalid @enderror" id="item">
                                         <option value=""></option>
                                         @foreach ($items as $item)
-                                            <option value="{{ $item->id }}" 
+                                            <option value="{{ $item->id }}"
                                                 @if($purchaseRequestItemId == $item->id)
                                                     selected
                                                 @endif>
@@ -63,11 +63,11 @@
                             <select wire:model="selectedSupplier" class="form-control" id="supplier">
                                 <option value="" @if($selectedItem || object_get($purchaseRequestItem, 'item_id', false)) disabled @endif>Select a supplier.</option>
                                 @foreach ($supplierItems as $supplierItem)
-                                    <option value="{{ $supplierItem->supplier_id }}" 
+                                    <option value="{{ $supplierItem->supplier_id }}"
                                         @if(object_get($purchaseRequestItem, 'supplier_id', 0) == $supplierItem->id)
                                             selected
                                         @endif>
-                                        {{ ucwords(object_get($supplierItem->supplier, 'name', null)) }} 
+                                        {{ ucwords(object_get($supplierItem->supplier, 'name', null)) }}
                                         - @money($supplierItem->price, 'PHP')
                                     </option>
                                 @endforeach
@@ -123,7 +123,7 @@
                         </div>
                     </div> --}}
                     {{-- Discounted Price --}}
-                    
+
                     {{-- Sizes --}}
                     <div class="form-group row">
                         <label for="size" class="col-md-4 col-form-label text-md-right">Select Sizes:</label>
@@ -179,11 +179,11 @@
                                                 <span class="mr-2 font-weight-bolder">
                                                     <input wire:change="manualSelectedSize($event.target.value, {{ $selectedSize['id'] }})"
                                                         wire:model="selectedSizes.{{ $selectedSize['id'] }}.total"
-                                                        type="text" style="width: 30px;" class="text-center" 
+                                                        type="text" style="width: 30px;" class="text-center"
                                                         data-element="input">
                                                 </span>
-                                                <a wire:click="increaseSelectedSize({{ $selectedSize['id'] }})" 
-                                                    class="btn btn-xs btn-light-success btn-icon" 
+                                                <a wire:click="increaseSelectedSize({{ $selectedSize['id'] }})"
+                                                    class="btn btn-xs btn-light-success btn-icon"
                                                     data-element="button" data-item="1">
                                                     <div wire:loading wire:target="increaseSelectedSize({{ $selectedSize['id'] }})">
                                                         <i class="spinner-border spinner-border-sm"></i>
@@ -194,7 +194,7 @@
                                                 </a>
                                             </td>
                                             <td class="text-right align-middle font-weight-bolder">
-                                                <a wire:click="detachSize({{ $selectedSize['id'] }})" 
+                                                <a wire:click="detachSize({{ $selectedSize['id'] }})"
                                                     class="btn btn-xs btn-light-danger btn-icon mr-2">
                                                     <div wire:loading wire:target="detachSize({{ $selectedSize['id'] }})">
                                                         <i class="spinner-border spinner-border-sm"></i>
@@ -206,7 +206,7 @@
                                             </td>
                                         </tr>
                                     @endforeach
-                                    
+
                                     <tr class="item-wrapper" style="border-bottom: 0">
                                         <td class="align-middle">
                                             <div class="d-inline-flex flex-column">
@@ -225,11 +225,11 @@
                                             <span class="mr-2 font-weight-bolder">
                                                 <input wire:change="manualSelectedSize($event.target.value, 'piece')"
                                                     wire:model="quantityByPiece"
-                                                    type="text" style="width: 30px;" class="text-center" 
+                                                    type="text" style="width: 30px;" class="text-center"
                                                     data-element="input">
                                             </span>
-                                            <a wire:click="increaseSelectedSize('piece')" 
-                                                class="btn btn-xs btn-light-success btn-icon" 
+                                            <a wire:click="increaseSelectedSize('piece')"
+                                                class="btn btn-xs btn-light-success btn-icon"
                                                 data-element="button" data-item="1">
                                                 <div wire:loading wire:target="increaseSelectedSize('piece')">
                                                     <i class="spinner-border spinner-border-sm"></i>

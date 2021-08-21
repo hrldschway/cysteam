@@ -131,9 +131,9 @@ class Show extends Component
                 } else {
                     $inventories = $truckingItem->item->inventories->sortByDesc('purchase_date');
                 }
-    
+
                 $quantity = $truckingItem->quantity;
-    
+
                 foreach ($inventories as $inventory) {
                     if ($inventory->quantity >= $quantity) {
                         $pivotQty = $quantity;
@@ -144,27 +144,29 @@ class Show extends Component
                         $removeQuantity = 0;
                         $quantity = $quantity - $inventory->quantity;
                     }
-    
+
                     if ($pivotQty > 0) {
                         $truckingItem->inventories()->attach($inventory, ["quantity" => $pivotQty]);
                     }
-                    
+
                     $inventory->quantity = $removeQuantity;
                     $inventory->save();
-    
+
                     if ($quantity === 0) {
                         continue;
                     }
                 }
-                
+
                 $this->generateGeneralInventory($truckingItem, GeneralInventoryType::getValue('CREDIT'));
-                
+
                 $trucking->is_closed = 1;
                 $trucking->save();
 
                 $this->statusMessage = 'The trucking items has been finalized.';
             }
         }
+
+        return redirect()->route('truckings.show', $trucking->id);
     }
 
     public function mount($truckingId)
@@ -175,7 +177,7 @@ class Show extends Component
     public function render()
     {
         $trucking = Trucking::find($this->truckingId);
-        
+
         if($trucking->truckingItems->isNotEmpty()) {
             $count = 0;
             foreach ($trucking->truckingItems as $truckingItem) {

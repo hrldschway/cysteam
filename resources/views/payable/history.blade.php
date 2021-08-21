@@ -107,7 +107,7 @@
                                 <tr>
                                     <td>-@money($disbursement->amount ?? 0, 'PHP')</td>
                                     <td>{{ $disbursement->created_at }}</td>
-									<td>{{ $disbursement->source->user->name }}</td>
+									                  <td>{{ $disbursement->source->user->name }}</td>
                                 </tr>
                             @endforeach
                         </tbody>

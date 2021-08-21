@@ -20,7 +20,7 @@
 </div>
 
 <div class="card card-custom mb-10">
-    
+
     <div class="card-body">
         <div class="dataTables_wrapper dt-bootstrap4 no-footer">
             <div class="row">
@@ -90,12 +90,14 @@
                 Histories
             </h3>
         </div>
-        <div class="card-toolbar">
-            <!--begin::Button-->
-            <a href="{{ route('payments.create', [$collection->id, $collectionTransaction->id]) }}"  class="btn btn-sm btn-primary" title="Make payment">
-                <i class="la la-money-bill"></i> Make payment
-            </a>
-        </div> 
+
+        @if ($collectionTransaction->balance > 0)
+          <div class="card-toolbar">
+              <a href="{{ route('payments.create', [$collection->id, $collectionTransaction->id]) }}"  class="btn btn-sm btn-primary" title="Make payment">
+                  <i class="la la-money-bill"></i> Make payment
+              </a>
+          </div>
+        @endif
     </div>
 
     <div class="card-body">
@@ -108,7 +110,7 @@
                             <tr>
                                 <th>Amount</th>
                                 <th>Payment At</th>
-                                <th></th>
+                                <th>User</th>
                             </tr>
                         </thead>
 
@@ -117,6 +119,7 @@
                                 <tr>
                                     <td>-@money($history->amount ?? 0, 'PHP')</td>
                                     <td>{{ $history->created_at }}</td>
+									                  <td>{{ $history->source->user->name }}</td>
                                 </tr>
                             @endforeach
                         </tbody>
