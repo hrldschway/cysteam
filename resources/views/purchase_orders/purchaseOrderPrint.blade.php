@@ -170,11 +170,11 @@
                           foreach ($purchaseOrderItem->supplierItem->supplierItemDiscounts as $supplierItemDiscount) {
                               if ($supplierItemDiscount->is_percentage) {
                                   $discountedPrice = $discountedPrice - ($discountedPrice * ($supplierItemDiscount->discount / 100));
-                                  echo "Less $supplierItemDiscount->discount%: &nbsp; &nbsp; &nbsp; ₱" . $discountedPrice ." <br>";
+                                  echo "Less $supplierItemDiscount->discount%: &nbsp; &nbsp; &nbsp; ₱" . number_format($discountedPrice, 4) ." <br>";
                               }else{
                                   $discountedPrice = $discountedPrice - $supplierItemDiscount->discount;
                                   echo "Less $supplierItemDiscount->discount: &nbsp; &nbsp; &nbsp; ₱"
-                                  . $discountedPrice;
+                                  . number_format($discountedPrice, 4);
                               }
                           }
                       }
