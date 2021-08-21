@@ -44,89 +44,154 @@
             <th class="text-left">Item </th>
             <th class="text-center">Unit Of Measurement</th>
             <th class="text-center">Ordered Quantity</th>
-            <th class="text-right">Received Quantity</th>
+            <th class="text-center">Received Quantity</th>
+            <th class="text-center">Price</th>
+            <th class="text-center">Total</th>
           </tr>
         </thead>
         <tbody>
             @foreach ($purchaseOrder->purchaseOrderItems as $purchaseOrderItem)
             <tr>
-            <td class="align-middle">
-                <div class="d-flex align-items-center">
-                    <div class="ml-3">
-                        <span class="text-dark-75 line-height-sm d-block pb-1">
-                                {{ $purchaseOrderItem->item->name }}
-                            </a>
-                        </span>
-                        @if($purchaseOrderItem->item->brand)
-                            <span class="label label-sm label-light-gray label-inline text-truncate">
-                                {{ object_get($purchaseOrderItem->item->brand, 'name', null) }}
-                            </span>
-                        @endif
-                    </div>
-                </div>
-            </td>
-            <td class="align-middle">
-                <div class="text-center">
-                    @foreach($purchaseOrderItem->sizes as $size)
+              <td class="align-middle">
+                  <div class="d-flex align-items-center">
+                      <div class="ml-3">
+                          <span class="text-dark-75 line-height-sm d-block pb-1">
+                                  {{ $purchaseOrderItem->item->name }}
+                              </a>
+                          </span>
+                          @if($purchaseOrderItem->item->brand)
+                              <span class="label label-sm label-light-gray label-inline text-truncate">
+                                  {{ object_get($purchaseOrderItem->item->brand, 'name', null) }}
+                              </span>
+                          @endif
+                      </div>
+                  </div>
+              </td>
+
+              <td class="align-middle">
+                  <div class="text-center">
+                      @foreach($purchaseOrderItem->sizes as $size)
+                          <span class="text-dark-75 line-height-sm d-block pt-3 pb-3">
+                              <span class="form-control border-0 flex-fill">
+                                  {{ $size->unit_of_measurement }}
+                              </span>
+                          </span>
+                      @endforeach
+
+                      @if($purchaseOrderItem->piece_quantity)
+                          <span class="text-dark-75 line-height-sm d-block pt-3 pb-3">
+                              <span class="form-control border-0 flex-fill">
+                                  PC
+                              </span>
+                          </span>
+                      @endif
+                  </div>
+              </td>
+
+              <td class="align-middle">
+                  <div class="text-center">
+                      @foreach($purchaseOrderItem->sizes as $size)
+                          <span class="text-dark-75 line-height-sm d-block pt-3 pb-3">
+                              <span class="form-control border-0 flex-fill">
+                                  {{ $size->pivot->total }}
+                              </span>
+                          </span>
+                      @endforeach
+
+                      @if($purchaseOrderItem->piece_quantity)
+                          <span class="text-dark-75 line-height-sm d-block pt-3 pb-3">
+                              <span class="form-control border-0 flex-fill">
+                                  {{ $purchaseOrderItem->piece_quantity }}
+                              </span>
+                          </span>
+                      @endif
+                  </div>
+              </td>
+
+              <td>
+                  <div class="text-center">
+                      @foreach($purchaseOrderItem->receiptEntry->sizes as $size)
+                          <span class="text-dark-75 line-height-sm d-block pt-3 pb-3">
+                              <span class="form-control border-0 flex-fill">
+                                  {{ object_get($size->pivot, 'total', 0) }}
+                              </span>
+                          </span>
+                      @endforeach
+
+                      @if($purchaseOrderItem->receiptEntry->piece_quantity)
+                          <span class="text-dark-75 line-height-sm d-block pt-3 pb-3">
+                              <span class="form-control border-0 flex-fill">
+                                  {{ $purchaseOrderItem->receiptEntry->piece_quantity }}
+                              </span>
+                          </span>
+                      @endif
+                  </div>
+              </td>
+
+              <td>
+                  @php
+                      $discountedPrice = $purchaseOrderItem->price;
+                      if (isset($purchaseOrderItem->supplierItem->supplierItemDiscounts)) {
+                          foreach ($purchaseOrderItem->supplierItem->supplierItemDiscounts as $supplierItemDiscount) {
+                              if ($supplierItemDiscount->is_percentage) {
+                                  $discountedPrice = $discountedPrice - ($discountedPrice * ($supplierItemDiscount->discount / 100));
+                              }else{
+                                  $discountedPrice = $discountedPrice - $supplierItemDiscount->discount;
+                              }
+                          }
+                      }
+                  @endphp
+
+                  <div class="text-right">
+                      @foreach($purchaseOrderItem->sizes as $size)
                         <span class="text-dark-75 line-height-sm d-block pt-3 pb-3">
                             <span class="form-control border-0 flex-fill">
-                                {{ $size->unit_of_measurement }}
+                              @money($discountedPrice * $size->quantity ?? 0, 'PHP')
                             </span>
                         </span>
-                    @endforeach
-        
-                    @if($purchaseOrderItem->piece_quantity)
+                      @endforeach
+
+                      @if($purchaseOrderItem->piece_quantity)
                         <span class="text-dark-75 line-height-sm d-block pt-3 pb-3">
                             <span class="form-control border-0 flex-fill">
-                                PC
+                              @money($discountedPrice * $purchaseOrderItem->piece_quantity , 'PHP')
                             </span>
                         </span>
-                    @endif
-                </div>
-            </td>
-            <td class="align-middle">
-                <div class="text-center">
-                    @foreach($purchaseOrderItem->sizes as $size)
-                        <span class="text-dark-75 line-height-sm d-block pt-3 pb-3">
-                            <span class="form-control border-0 flex-fill">
-                                {{ $size->pivot->total }}
-                            </span>
-                        </span>
-                    @endforeach
-                    
-                    @if($purchaseOrderItem->piece_quantity)
-                        <span class="text-dark-75 line-height-sm d-block pt-3 pb-3">
-                            <span class="form-control border-0 flex-fill">
-                                {{ $purchaseOrderItem->piece_quantity }}
-                            </span>
-                        </span>
-                    @endif
-                </div>
-            </td>
-            <td>
-                <div class="text-center">
-                    @foreach($purchaseOrderItem->receiptEntry->sizes as $size)
-                        <span class="text-dark-75 line-height-sm d-block pt-3 pb-3">
-                            <span class="form-control border-0 flex-fill">
-                                {{ object_get($size->pivot, 'total', 0) }}
-                            </span>
-                        </span>
-                    @endforeach
-    
-                    @if($purchaseOrderItem->receiptEntry->piece_quantity)
-                        <span class="text-dark-75 line-height-sm d-block pt-3 pb-3">
-                            <span class="form-control border-0 flex-fill">
-                                {{ $purchaseOrderItem->receiptEntry->piece_quantity }}
-                            </span>
-                        </span>
-                    @endif
-                </div>
-            </td>
+                      @endif
+                  </div>
+              </td>
+
+              <td>
+                  <div class="text-right">
+                      @foreach($purchaseOrderItem->sizes as $size)
+                          <span class="text-dark-75 line-height-sm d-block pt-3 pb-3">
+                              <span class="form-control border-0 flex-fill">
+                                @money($discountedPrice * $size->total_quantity ?? 0, 'PHP')
+                              </span>
+                          </span>
+                      @endforeach
+
+                      @if($purchaseOrderItem->piece_quantity)
+                          <span class="text-dark-75 line-height-sm d-block pt-3 pb-3">
+                              <span class="form-control border-0 flex-fill">
+                                @money($discountedPrice * $purchaseOrderItem->piece_quantity , 'PHP')
+                              </span>
+                          </span>
+                      @endif
+                  </div>
+              </td>
             </tr>
             @endforeach
         </tbody>
       </table>
     </div>
+
+      <div class="d-flex justify-content-end align-items-center mt-5 mr-10">
+          <div class="d-flex p-2">
+              <h4 class="text-xl font-weight-bold">Total:</h4>
+              <h4 class="text-xl ml-5">@money($purchaseOrder->total_amount ?? 0, 'PHP')</h4>
+          </div>
+      </div>
     <!-- end: Invoice-->
   </div>
 </div>
