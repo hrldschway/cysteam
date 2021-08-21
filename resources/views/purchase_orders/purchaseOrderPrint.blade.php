@@ -122,7 +122,7 @@
                       </span>
                   @endif
               </td>
-              
+
               <td>
                   @foreach($purchaseOrderItem->sizes as $size)
                   <span class="text-dark-75 line-height-sm d-block">
@@ -156,11 +156,13 @@
                     </div>
                   </div>
               </td>
+
               <td class="text-center">
                   <span class="text-dark-75 line-height-sm d-block pt-3 pb-3">
                       @money($purchaseOrderItem->price ?? 0, 'PHP')
                   </span>
               </td>
+
               <td class="text-center">
                   @php
                       $discountedPrice = $purchaseOrderItem->price;
@@ -168,26 +170,29 @@
                           foreach ($purchaseOrderItem->supplierItem->supplierItemDiscounts as $supplierItemDiscount) {
                               if ($supplierItemDiscount->is_percentage) {
                                   $discountedPrice = $discountedPrice - ($discountedPrice * ($supplierItemDiscount->discount / 100));
-                                  echo "Less $supplierItemDiscount->discount%: &nbsp; &nbsp; &nbsp; ₱" . number_format($discountedPrice, 4) ." <br>";
+                                  echo "Less $supplierItemDiscount->discount%: &nbsp; &nbsp; &nbsp; ₱" . $discountedPrice ." <br>";
                               }else{
                                   $discountedPrice = $discountedPrice - $supplierItemDiscount->discount;
                                   echo "Less $supplierItemDiscount->discount: &nbsp; &nbsp; &nbsp; ₱"
-                                  . number_format($discountedPrice, 4);
+                                  . $discountedPrice;
                               }
                           }
                       }
                   @endphp
               </td>
+
               <td class="text-center">
                   <span class="text-dark-75 line-height-sm d-block pt-3 pb-3">
                       @money( $purchaseOrderItem->discount ?? 0, 'PHP')
                   </span>
               </td>
+
               <td class="text-center">
                   <span class="text-dark-75 line-height-sm d-block pt-3 pb-3">
                       @money($purchaseOrderItem->discounted_price ?? 0, 'PHP')
                   </span>
               </td>
+
               <td class="text-center">
                   <span class="text-dark-75 line-height-sm d-block pt-3 pb-3">
                       @if (isset($purchaseOrderItem->supplierItem->supplierItemDiscounts))
@@ -201,7 +206,7 @@
                               }
                           }
                           foreach ($purchaseOrderItem->sizes as $size) {
-                              echo "₱" . round($discountedPrice * $size->total_quantity, 2);
+                              echo "₱" . round($discountedPrice * $size->total_quantity, 2) . " <br>";
                           }
 
                           if ($purchaseOrderItem->piece_quantity) {
@@ -210,7 +215,7 @@
                       @endphp
                       @else
                           @foreach($purchaseOrderItem->sizes as $size)
-                              @money($purchaseOrderItem->discounted_price * $size->total_quantity ?? 0, 'PHP')
+                              @money($purchaseOrderItem->discounted_price * $size->total_quantity ?? 0, 'PHP') <br>
                           @endforeach
 
                           @if($purchaseOrderItem->piece_quantity)
