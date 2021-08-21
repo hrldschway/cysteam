@@ -166,7 +166,7 @@
                       @foreach($purchaseOrderItem->sizes as $size)
                           <span class="text-dark-75 line-height-sm d-block pt-3 pb-3">
                               <span class="form-control border-0 flex-fill">
-                                @money($discountedPrice * $size->total_quantity ?? 0, 'PHP')
+                                @money(($purchaseOrderItem->receiptEntry->discounted_unit_price * $size->total_quantity) ?? 0, 'PHP')
                               </span>
                           </span>
                       @endforeach
@@ -174,7 +174,7 @@
                       @if($purchaseOrderItem->piece_quantity)
                           <span class="text-dark-75 line-height-sm d-block pt-3 pb-3">
                               <span class="form-control border-0 flex-fill">
-                                @money($discountedPrice * $purchaseOrderItem->piece_quantity , 'PHP')
+                                @money($purchaseOrderItem->receiptEntry->discounted_unit_price * $purchaseOrderItem->receiptEntry->piece_quantity ?? 0, 'PHP')
                               </span>
                           </span>
                       @endif
