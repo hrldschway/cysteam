@@ -53,6 +53,17 @@
                                         </td>
                                     </tr>
 
+                                    <tr>
+                                      <td style="width: 25%;">
+                                          <span class="text-muted"> Supplier</span>
+                                      </td>
+                                      <td>
+                                        <a href="{{ route('suppliers.show', $purchaseOrder->supplier->id) }}">
+                                          {{ $purchaseOrder->supplier->name }}
+                                        </a>
+                                      </td>
+                                  </tr>
+
                                     @if($purchaseOrder->purchaseOrderItems->first()->receiptEntry->is_saved)
                                         <tr>
                                             <td style="width: 25%;">
@@ -89,6 +100,12 @@
             </div>
         @endif
 
+        @if (!$purchaseOrder->is_finalized)
+          <span class="text-muted ml-3">
+              Refresh page once in a while to get the updated value total cost, received quantity, and to finalize receipt entries.
+          </span>
+        @endif
+
         <div class="card card-custom gutter-b">
             <div class="card-header flex-wrap">
                 <div class="card-title">
@@ -96,12 +113,18 @@
                         Purchase Order Items
                     </h3>
                 </div>
-                @if($isFinalizable)
-                    <div class="card-toolbar">
-                        <a wire:click="finalizeReceiptEntries" class="btn btn-primary m-2">
+                @if (!$purchaseOrder->is_finalized)
+                  <div class="card-toolbar">
+                      <a href="{{ route('receiptEntries.receiptEntryAddItem', $purchaseOrder->id) }}" class="btn btn-primary">
+                          <i class="icon-md la la-plus" text-success mr-5></i> Add Item
+                      </a>
+
+                      @if($isFinalizable)
+                        <a wire:click="confirm" class="btn btn-primary ml-2">
                             Finalize Receipt Entries
                         </a>
-                    </div>
+                      @endif
+                  </div>
                 @endif
             </div>
             <!--begin::Body-->
@@ -155,12 +178,12 @@
             text: "You won't be able to revert this!",
             icon: "warning",
             showCancelButton: true,
-            confirmButtonText: "Yes, save receipt entry!",
+            confirmButtonText: "Yes, finalize receipt entries!",
             cancelButtonText: "No, cancel!",
             reverseButtons: true
         }).then(function (result) {
             if (result.value) {
-                @this.saveReceiptEntry(event.detail.receiptEntryId);
+                @this.finalizeReceiptEntries();
             }
         });
     });
