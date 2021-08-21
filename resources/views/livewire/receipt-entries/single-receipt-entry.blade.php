@@ -273,6 +273,34 @@
                         <i class="far fa-square"></i>
                       @endif
                   </button>
+
+
+
+                  {{-- <div>
+                      @foreach($purchaseOrderItem->sizes as $size)
+                          <span class="text-dark-75 line-height-sm d-block pt-3 pb-3">
+                              <button wire:model="sizes.{{ $size->id }}.total" wire:click="saveReceiptEntry" type="submit" value="Save" class="flex-fill mt-1">
+                                  @if ($receiptEntry->is_saved == 1)
+                                    <i class="far fa-check-square"></i>
+                                  @else
+                                    <i class="far fa-square"></i>
+                                  @endif
+                              </button>
+                          </span>
+                      @endforeach
+
+                      @if($purchaseOrderItem->piece_quantity)
+                          <span class="text-dark-75 line-height-sm d-block pt-3 pb-3">
+                              <button wire:model="sizes.piece.total" wire:click="saveReceiptEntry" type="submit" value="Save" class="flex-fill mt-1">
+                                  @if ($receiptEntry->is_saved == 1)
+                                    <i class="far fa-check-square"></i>
+                                  @else
+                                    <i class="far fa-square"></i>
+                                  @endif
+                              </button>
+                          </span>
+                      @endif
+                  </div> --}}
                 @endif
             @endif
         </div>
