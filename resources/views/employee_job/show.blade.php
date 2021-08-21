@@ -99,7 +99,7 @@
                                             <span class="text-muted"> Employee Rate</span>
                                         </td>
                                         <td>
-                                            {{ $employeeJob->employeeRate->employee_type }}  
+                                            {{ $employeeJob->employeeRate->name }}  
                                         </td>
                                     </tr>
 
