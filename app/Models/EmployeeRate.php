@@ -10,6 +10,7 @@ class EmployeeRate extends Model
     use HasFactory;
 
     protected $fillable = [
+        'name',
         'employee_type',
         'salary_rate',
         'pay_type',
@@ -19,6 +20,7 @@ class EmployeeRate extends Model
     {
         $query->where(function ($query) use ($search) {
             $query->where('employee_type', 'LIKE', '%' . $search . '%')
+                    ->orWhere('name', 'LIKE', '%' . $search . '%')
                     ->orWhere('salary_rate', 'LIKE', '%' . $search . '%')
                     ->orWhere('pay_type', 'LIKE', '%' . $search . '%');
         });
