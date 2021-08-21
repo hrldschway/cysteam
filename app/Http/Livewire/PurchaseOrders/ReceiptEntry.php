@@ -113,7 +113,12 @@ class ReceiptEntry extends Component
         $purchaseOrder->is_finalized = true;
         $purchaseOrder->save();
 
-        $refresh;
+        return redirect()->route('receiptEntries.receiptEntry', $purchaseOrder->id)->withStatus('Receipt entries were finalized!');
+    }
+
+    public function confirm()
+    {
+        $this->dispatchBrowserEvent('swal:confirm');
     }
 
     public function saveReceiptEntry(ReceiptEntryModel $receiptEntry)
