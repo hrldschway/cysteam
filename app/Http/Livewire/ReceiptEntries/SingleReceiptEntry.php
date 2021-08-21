@@ -18,9 +18,7 @@ class SingleReceiptEntry extends Component
 
     public $sizeStatusMessage;
 
-    public $receivedPieceQuantity;
-
-    public $receivedSizeQuantity;
+    public $receivedQuantity;
 
     public $sizeId;
 
@@ -98,92 +96,21 @@ class SingleReceiptEntry extends Component
         $this->dispatchBrowserEvent('swal:confirm', ['receiptEntryId' => $receiptEntryId]);
     }
 
-    // public function setSizeTotal($total, $sizeId = 'piece')
-    // {
-    //     empty($total) && $total = 0;
-
-    //     $receiptEntry = ReceiptEntry::find($this->receiptEntryId);
-
-    //     $selectedSize = $receiptEntry->sizes()->where('sizes.id', $sizeId)->first();
-
-    //     $this->validateSizeQuantity($sizeId, $total);
-
-    //     if(empty($this->sizeErrorMessage[$sizeId])) {
-    //         if($selectedSize) {
-    //             if($selectedSize->pivot->total > $total) {
-    //                 $receiptEntry->received_quantity -= $selectedSize->quantity
-    //                     * ($selectedSize->pivot->total - $total);
-    //             } elseif($selectedSize->pivot->total < $total) {
-    //                 $receiptEntry->received_quantity += $selectedSize->quantity
-    //                     * ($total - $selectedSize->pivot->total);
-    //             }
-    //             $receiptEntry->balance = $receiptEntry->purchaseOrderItem->original_quantity
-    //                 - $receiptEntry->received_quantity;
-    //             $receiptEntry->save();
-
-    //             $selectedSize->pivot->total = $total;
-    //             $selectedSize->pivot->save();
-    //         } elseif($sizeId = 'piece') {
-    //             $receiptEntry->received_quantity = $receiptEntry->total_size_quantity + $total;
-    //             $receiptEntry->balance = $receiptEntry->purchaseOrderItem->original_quantity
-    //                 - $receiptEntry->received_quantity;
-    //             $receiptEntry->save();
-    //         }
-
-    //         $receiptEntry->purchaseOrderItem->quantity = $receiptEntry->received_quantity;
-    //         $receiptEntry->purchaseOrderItem->save();
-    //     }
-    // }
-
     public function setSizeTotal($total, $sizeId = 'piece')
     {
         empty($total) && $total = 0;
 
         $receiptEntry = ReceiptEntry::find($this->receiptEntryId);
 
-        // $selectedSize = $receiptEntry->sizes()->where('sizes.id', $sizeId)->first();
-
         $this->validateSizeQuantity($sizeId, $total);
 
-        if ($sizeId == 'piece') {
-          $this->receivedPieceQuantity = $total;
-        } else {
-          $this->receivedSizeQuantity = $total;
-        }
-
-        // $this->receivedQuantity = $total;
+        $this->receivedQuantity = $total;
 
         $this->sizeId = $sizeId;
 
         $receiptEntry->is_saved = false;
 
         $receiptEntry->save();
-
-        // if(empty($this->sizeErrorMessage[$sizeId])) {
-        //     if($selectedSize) {
-        //         if($selectedSize->pivot->total > $total) {
-        //             $receiptEntry->received_quantity -= $selectedSize->quantity
-        //                 * ($selectedSize->pivot->total - $total);
-        //         } elseif($selectedSize->pivot->total < $total) {
-        //             $receiptEntry->received_quantity += $selectedSize->quantity
-        //                 * ($total - $selectedSize->pivot->total);
-        //         }
-        //         $receiptEntry->balance = $receiptEntry->purchaseOrderItem->original_quantity
-        //             - $receiptEntry->received_quantity;
-        //         $receiptEntry->save();
-
-        //         $selectedSize->pivot->total = $total;
-        //         $selectedSize->pivot->save();
-        //     } elseif($sizeId = 'piece') {
-        //         $receiptEntry->received_quantity = $receiptEntry->total_size_quantity + $total;
-        //         $receiptEntry->balance = $receiptEntry->purchaseOrderItem->original_quantity
-        //             - $receiptEntry->received_quantity;
-        //         $receiptEntry->save();
-        //     }
-
-        //     $receiptEntry->purchaseOrderItem->quantity = $receiptEntry->received_quantity;
-        //     $receiptEntry->purchaseOrderItem->save();
-        // }
     }
 
     public function saveReceiptEntry()
@@ -192,34 +119,26 @@ class SingleReceiptEntry extends Component
 
         $selectedSize = $receiptEntry->sizes()->where('sizes.id', $this->sizeId)->first();
 
-        if ($this->sizeId == 'piece') {
-          $this->validateSizeQuantity($this->sizeId, $this->receivedPieceQuantity);
-        } else {
-          $this->validateSizeQuantity($this->sizeId, $this->receivedSizeQuantity);
-        }
-
-        // $this->validateSizeQuantity($this->sizeId, $this->receivedQuantity);
+        $this->validateSizeQuantity($this->sizeId, $this->receivedQuantity);
 
         if(empty($this->sizeErrorMessage[$this->sizeId])) {
             if($selectedSize) {
-                if($selectedSize->pivot->total > $this->receivedSizeQuantity) {
+                if($selectedSize->pivot->total > $this->receivedQuantity) {
                     $receiptEntry->received_quantity -= $selectedSize->quantity
-                        * ($selectedSize->pivot->total - $this->receivedSizeQuantity);
-                } elseif($selectedSize->pivot->total < $this->receivedSizeQuantity) {
+                        * ($selectedSize->pivot->total - $this->receivedQuantity);
+                } elseif($selectedSize->pivot->total < $this->receivedQuantity) {
                     $receiptEntry->received_quantity += $selectedSize->quantity
-                        * ($this->receivedSizeQuantity - $selectedSize->pivot->total);
+                        * ($this->receivedQuantity - $selectedSize->pivot->total);
                 }
                 $receiptEntry->balance = $receiptEntry->purchaseOrderItem->original_quantity
                     - $receiptEntry->received_quantity;
-                // $receiptEntry->save();
 
-                $selectedSize->pivot->total = $this->receivedSizeQuantity;
+                $selectedSize->pivot->total = $this->receivedQuantity;
                 $selectedSize->pivot->save();
             } elseif($this->sizeId = 'piece') {
-                $receiptEntry->received_quantity = $receiptEntry->total_size_quantity + $this->receivedPieceQuantity;
+                $receiptEntry->received_quantity = $receiptEntry->total_size_quantity + $this->receivedQuantity;
                 $receiptEntry->balance = $receiptEntry->purchaseOrderItem->original_quantity
                     - $receiptEntry->received_quantity;
-                // $receiptEntry->save();
             }
 
             $receiptEntry->purchaseOrderItem->quantity = $receiptEntry->received_quantity;
@@ -229,6 +148,8 @@ class SingleReceiptEntry extends Component
       $receiptEntry->is_saved = true;
 
       $receiptEntry->save();
+
+      return redirect()->route('receiptEntries.receiptEntry', $receiptEntry->purchaseOrderItem->purchaseOrder->id);
     }
 
     public function mount($receiptEntry)
