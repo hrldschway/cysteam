@@ -49,6 +49,15 @@
                                 <tbody>
                                     <tr>
                                         <td style="width: 25%;">
+                                            <span class="text-muted"> Name</span>
+                                        </td>
+                                        <td>
+                                            {{ $employeeRate->name }}
+                                        </td>
+                                    </tr>
+
+                                    <tr>
+                                        <td style="width: 25%;">
                                             <span class="text-muted"> Employee Type</span>
                                         </td>
                                         <td>

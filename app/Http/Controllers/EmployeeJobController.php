@@ -38,7 +38,7 @@ class EmployeeJobController extends Controller
 
         $departments = Department::all('id', 'name');
 
-        $employeeRates = EmployeeRate::all('id', 'employee_type');
+        $employeeRates = EmployeeRate::all('id', 'name');
 
         $employeeStatus = EmployeeStatus::getValues();
 
@@ -83,7 +83,7 @@ class EmployeeJobController extends Controller
     {
         $departments = Department::all('id', 'name');
 
-        $employeeRates = EmployeeRate::all('id', 'employee_type');
+        $employeeRates = EmployeeRate::all('id', 'name');
 
         $employeeStatus = EmployeeStatus::getValues();
 

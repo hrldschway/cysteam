@@ -25,7 +25,6 @@
                             class="table table-responsive-md table-separate table-head-custom table-checkable dataTable no-footer dtr-inline">
                             <thead>
                                 <tr>
-                                    <th>Full Name</th>
                                     <th>Id Number</th>
                                     <th>Date Joined</th>
                                     <th>Department</th>
@@ -38,7 +37,7 @@
                             <tbody>
                                 <tr>
                                     <td>
-                                        <div class="ml-3">
+                                        <div>
                                             <span class="text-dark-75 line-height-sm d-block pb-2">
                                                 {{ $employeeJob->id_number }}
                                             </span>
@@ -46,7 +45,7 @@
                                     </td>
 
                                     <td>
-                                        <div class="ml-3">
+                                        <div>
                                             <span class="text-dark-75 line-height-sm d-block pb-2">
                                                 {{ Carbon\Carbon::parse($employeeJob->date_of_joining)->format('F j, Y') }}
                                             </span>
@@ -54,7 +53,7 @@
                                     </td>
 
                                     <td>
-                                        <div class="ml-3">
+                                        <div>
                                             <span class="text-dark-75 line-height-sm d-block pb-2">
                                                {{ $employeeJob->department->name}}
                                             </span>
@@ -62,7 +61,7 @@
                                     </td>
 
                                     <td>
-                                        <div class="ml-3">
+                                        <div>
                                             <span class="text-dark-75 line-height-sm d-block pb-2">
                                                {{ $employeeJob->employee_status}}
                                             </span>
@@ -70,15 +69,15 @@
                                     </td>
 
                                     <td>
-                                        <div class="ml-3">
+                                        <div>
                                             <span class="text-dark-75 line-height-sm d-block pb-2">
-                                               {{ $employeeJob->employeeRate->employee_type}}
+                                               {{ $employeeJob->employeeRate->name}}
                                             </span>
                                         </div>
                                     </td>
 
                                     <td>
-                                        <div class="ml-3">
+                                        <div>
                                             <span class="text-dark-75 line-height-sm d-block pb-2">
                                                {{ $employeeJob->designation}}
                                             </span>
