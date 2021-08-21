@@ -153,42 +153,37 @@
 
     {{-- Cost Per Unit --}}
     <td class="align-middle" style="width: 16%;">
-        @foreach($receiptEntry->sizes as $size)
+        @php
+          $discountedPrice = $purchaseOrderItem->price;
+          if (isset($purchaseOrderItem->supplierItem->supplierItemDiscounts)) {
+              foreach ($purchaseOrderItem->supplierItem->supplierItemDiscounts as $supplierItemDiscount) {
+                  if ($supplierItemDiscount->is_percentage) {
+                      $discountedPrice = $discountedPrice - ($discountedPrice * ($supplierItemDiscount->discount / 100));
+                  }else{
+                      $discountedPrice = $discountedPrice - $supplierItemDiscount->discount;
+                  }
+              }
+          }
+        @endphp
+
+        @foreach($purchaseOrderItem->sizes as $size)
             <span class="text-dark-75 line-height-sm d-block pt-3 pb-3">
-                <span class="form-control border-0 text-right">
-                    <div class="d-inline-flex">
-                        @php
-                            $currentSize = $purchaseOrderItem->sizes()->where('sizes.id', $size->id)->first()
-                        @endphp
-
-                        ₱{{ number_format($receiptEntry->cost_per_unit * $size->quantity, 4) }}
-
-                        {{-- <a href="{{ route('supplierItemDiscounts.index', [
-                            $purchaseOrderItem->supplierItem->supplier->id,
-                            $purchaseOrderItem->supplierItem->id]) }}"
-                            class="ml-2" target="_blank">
-                            <i class="la la-edit"></i>
-                        </a> --}}
-                    </div>
-                </span>
-            </span>
+              <span class="form-control border-0 text-right">
+                  <div class="d-inline-flex">
+                      @money($discountedPrice * $size->quantity ?? 0, 'PHP')
+                  </div>
+              </span>
+          </span>
         @endforeach
 
         @if($purchaseOrderItem->piece_quantity)
             <span class="text-dark-75 line-height-sm d-block pt-3 pb-3">
-                <span class="form-control border-0 flex-fill text-right">
-                    <div class="d-inline-flex">
-                        ₱{{ number_format($receiptEntry->cost_per_unit, 4) }}
-
-                        {{-- <a href="{{ route('supplierItemDiscounts.index', [
-                            $purchaseOrderItem->supplierItem->supplier->id,
-                            $purchaseOrderItem->supplierItem->id]) }}"
-                            class="ml-2" target="_blank">
-                            <i class="la la-edit"></i>
-                        </a> --}}
-                    </div>
-                </span>
-            </span>
+              <span class="form-control border-0 flex-fill text-right">
+                  <div class="d-inline-flex">
+                    @money($discountedPrice * $purchaseOrderItem->piece_quantity , 'PHP')
+                  </div>
+              </span>
+          </span>
         @endif
     </td>
     {{-- Cost Per Unit --}}
