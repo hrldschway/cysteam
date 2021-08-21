@@ -113,6 +113,13 @@ class ReceiptEntry extends Component
         $purchaseOrder->is_finalized = true;
         $purchaseOrder->save();
 
+		foreach($purchaseOrder->purchaseOrderItems as $purchaseOrderItem) {
+			if(intval($purchaseOrderItem->receiptEntry->received_quantity) === 0) {
+				$purchaseOrderItem->state = PurchaseOrderItemState::COMPLETED;
+				$purchaseOrderItem->save();
+			}
+		}
+
         return redirect()->route('receiptEntries.receiptEntry', $purchaseOrder->id);
     }
 
@@ -131,7 +138,7 @@ class ReceiptEntry extends Component
             $purchaseOrderItem->state = PurchaseOrderItemState::COMPLETED;
             $purchaseOrderItem->save();
         }
-
+		
         $this->messageStatus = 'The receipt entry was saved.';
     }
 
