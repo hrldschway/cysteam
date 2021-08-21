@@ -102,7 +102,7 @@
 
         @if (!$purchaseOrder->is_finalized)
           <span class="text-muted ml-3">
-              Refresh page once in a while to get the updated value total cost and received quantity
+              Refresh page once in a while to get the updated value total cost, received quantity, and to finalize receipt entries.
           </span>
         @endif
 
