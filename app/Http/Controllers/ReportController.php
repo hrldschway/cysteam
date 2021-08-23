@@ -179,7 +179,7 @@ class ReportController extends Controller
             'end' => $request->end, 'searchQuery' => $request->searchQuery
         ]);
 
-        return view('reports.details.sales_by_item_details', compact('totalCartItems', 'cartItems'));
+        return view('reports.details.sales_by_item_details', compact('totalCartItems', 'cartItems', 'item'));
     }
 
     /**
