@@ -225,18 +225,30 @@
                         </a>
                     @endif
                 @else
-                  <a href="{{ route('supplierItems.edit', ['from' => url()->current(), 'purchaseOrderId' => $purchaseOrder->id, $purchaseOrderItem->supplierItem->supplier->id, $purchaseOrderItem->supplierItem->id]) }}"
-                    class="btn btn-sm btn-clean btn-icon" title="Edit Item Price">
-                      <i class="la la-edit"></i>
-                  </a>
-
                   <button wire:click="saveReceiptEntry" type="submit" value="Save" class="flex-fill mt-1 mr-3">
                       @if ($receiptEntry->is_saved == 1)
-                        <i class="far fa-check-square text-success"></i>
+                         <i class="las la-check text-muted"></i>
                       @else
-                        <i class="far fa-square"></i>
+                        <i class="las la-check text-success"></i>
                       @endif
                   </button>
+
+
+                  <div class="dropdown dropdown-inline">
+                      <a href="#" class="btn btn-clean btn-hover-light-primary btn-sm btn-icon" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                          <i class="ki ki-bold-more-ver"></i>
+                      </a>
+                      <div class="dropdown-menu dropdown-menu-sm dropdown-menu-right" style="">
+                          <ul class="navi navi-hover">
+                              <li class="navi-item">
+                                  <a href="{{ route('supplierItems.edit', ['from' => url()->current(), 'purchaseOrderId' => $purchaseOrder->id, $purchaseOrderItem->supplierItem->supplier->id, $purchaseOrderItem->supplierItem->id]) }}" class="navi-link">
+                                      <span class="navi-icon"><i class="la la-edit"></i></span>
+                                      <span class="navi-text">Edit Item Price</span>
+                                  </a>
+                              </li>
+                          </ul>
+                      </div>
+                  </div>
                 @endif
             @endif
         </div>
