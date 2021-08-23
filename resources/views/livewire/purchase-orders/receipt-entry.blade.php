@@ -119,11 +119,9 @@
                           <i class="icon-md la la-plus" text-success mr-5></i> Add Item
                       </a>
 
-                      @if($isFinalizable)
-                        <a wire:click="confirm" class="btn btn-primary ml-2">
-                            Finalize Receipt Entries
-                        </a>
-                      @endif
+                      <a wire:click="confirm" class="btn btn-primary ml-2">
+                          Finalize Receipt Entries
+                      </a>
                   </div>
                 @else
                   <div class="card-toolbar">
@@ -180,12 +178,12 @@
     window.addEventListener('swal:confirm', event => {
         console.log(event);
         Swal.fire({
-            title: "Are you sure?",
+            title: "Finalize Receipt Entries?",
             text: "You won't be able to revert this!",
             icon: "warning",
             showCancelButton: true,
-            confirmButtonText: "Yes, finalize receipt entries!",
-            cancelButtonText: "No, cancel!",
+            confirmButtonText: "Yes!",
+            cancelButtonText: "No!",
             reverseButtons: true
         }).then(function (result) {
             if (result.value) {
