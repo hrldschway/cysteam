@@ -15,6 +15,12 @@
                             <i class="icon-xl la la-send" text-success mr-5></i> Submit
                         </a>
                     </div>
+                @elseif ($purchaseOrder->state == App\Enums\PurchaseOrderState::COMPLETED)
+                    <div class="card-toolbar">
+                        <button class="btn btn-secondary" disabled style="cursor: not-allowed">
+                          <i class="icon-xl la la-send" text-secondary mr-5></i> Submit
+                        </button>
+                    </div>
                 @endif
             </div>
             <div class="card-body">
@@ -100,12 +106,6 @@
             </div>
         @endif
 
-        @if (!$purchaseOrder->is_finalized)
-          <span class="text-muted ml-3">
-              Refresh page once in a while to get the updated value total cost, received quantity, and to finalize receipt entries.
-          </span>
-        @endif
-
         <div class="card card-custom gutter-b">
             <div class="card-header flex-wrap">
                 <div class="card-title">
@@ -124,6 +124,12 @@
                             Finalize Receipt Entries
                         </a>
                       @endif
+                  </div>
+                @else
+                  <div class="card-toolbar">
+                    <button class="btn btn-secondary ml-2" disabled  style="cursor: not-allowed">
+                      Finalize Receipt Entries
+                    </button>
                   </div>
                 @endif
             </div>
