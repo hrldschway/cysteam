@@ -100,12 +100,6 @@
             </div>
         @endif
 
-        @if (!$purchaseOrder->is_finalized)
-          <span class="text-muted ml-3">
-              Refresh page once in a while to get the updated value total cost, received quantity, and to finalize receipt entries.
-          </span>
-        @endif
-
         <div class="card card-custom gutter-b">
             <div class="card-header flex-wrap">
                 <div class="card-title">
@@ -124,6 +118,12 @@
                             Finalize Receipt Entries
                         </a>
                       @endif
+                  </div>
+                @else
+                  <div class="card-toolbar">
+                    <button class="btn btn-secondary ml-2" disabled>
+                      Finalize Receipt Entries
+                    </button>
                   </div>
                 @endif
             </div>
