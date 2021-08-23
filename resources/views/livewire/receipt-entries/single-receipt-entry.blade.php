@@ -227,9 +227,13 @@
                 @else
                   <button wire:click="saveReceiptEntry" type="submit" value="Save" class="flex-fill mt-1 mr-3">
                       @if ($receiptEntry->is_saved == 1)
-                         <i class="las la-check text-muted"></i>
+                         <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-muted" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9" d="M5 13l4 4L19 7" />
+                          </svg>
                       @else
-                        <i class="las la-check text-success"></i>
+                          <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-success" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9" d="M5 13l4 4L19 7" />
+                          </svg>
                       @endif
                   </button>
 
