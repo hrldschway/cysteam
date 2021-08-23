@@ -110,15 +110,15 @@
             @foreach ($purchaseOrder->purchaseOrderItems as $purchaseOrderItem)
             <tr>
               <td class="text-center">
-                  @foreach($purchaseOrderItem->sizes as $size)
+                  @foreach($purchaseOrderItem->receiptEntry->sizes as $size)
                       <span class="text-dark-75 line-height-sm d-block pt-3 pb-3">
-                          {{ $size->pivot->total }}
+                        {{ object_get($size->pivot, 'total', 0) }}
                       </span>
                   @endforeach
 
-                  @if($purchaseOrderItem->piece_quantity)
+                  @if($purchaseOrderItem->receiptEntry->piece_quantity)
                       <span class="text-dark-75 line-height-sm d-block pt-3 pb-3">
-                          {{ $purchaseOrderItem->piece_quantity }}
+                        {{ $purchaseOrderItem->receiptEntry->piece_quantity }}
                       </span>
                   @endif
               </td>
@@ -194,35 +194,18 @@
               </td>
 
               <td class="text-center">
-                  <span class="text-dark-75 line-height-sm d-block pt-3 pb-3">
-                      @if (isset($purchaseOrderItem->supplierItem->supplierItemDiscounts))
-                      @php
-                          $discountedPrice = $purchaseOrderItem->price;
-                          foreach ($purchaseOrderItem->supplierItem->supplierItemDiscounts as $supplierItemDiscount) {
-                              if ($supplierItemDiscount->is_percentage) {
-                                  $discountedPrice = $discountedPrice - ($discountedPrice * ($supplierItemDiscount->discount / 100));
-                              }else{
-                                  $discountedPrice = $discountedPrice - $supplierItemDiscount->discount;
-                              }
-                          }
-                          foreach ($purchaseOrderItem->sizes as $size) {
-                              echo "₱" . round($discountedPrice * $size->total_quantity, 2) . " <br>";
-                          }
 
-                          if ($purchaseOrderItem->piece_quantity) {
-                              echo "₱" . round($discountedPrice * $purchaseOrderItem->piece_quantity, 2);
-                          }
-                      @endphp
-                      @else
-                          @foreach($purchaseOrderItem->sizes as $size)
-                              @money($purchaseOrderItem->discounted_price * $size->total_quantity ?? 0, 'PHP') <br>
-                          @endforeach
+                  @foreach($purchaseOrderItem->receiptEntry->sizes as $size)
+                      <span class="text-dark-75 line-height-sm d-block pt-3 pb-3">
+                        @money(($purchaseOrderItem->receiptEntry->discounted_unit_price * $size->total_quantity) ?? 0, 'PHP')
+                      </span>
+                  @endforeach
 
-                          @if($purchaseOrderItem->piece_quantity)
-                              @money($purchaseOrderItem->discounted_price * $purchaseOrderItem->piece_quantity , 'PHP')
-                          @endif
-                      @endif
-                  </span>
+                  @if($purchaseOrderItem->receiptEntry->piece_quantity)
+                      <span class="text-dark-75 line-height-sm d-block pt-3 pb-3">
+                        @money($purchaseOrderItem->receiptEntry->discounted_unit_price * $purchaseOrderItem->receiptEntry->piece_quantity ?? 0, 'PHP')
+                      </span>
+                  @endif
               </td>
             </tr>
             @endforeach
