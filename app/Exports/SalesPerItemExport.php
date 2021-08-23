@@ -9,8 +9,9 @@ use Maatwebsite\Excel\Concerns\FromQuery;
 use Maatwebsite\Excel\Concerns\WithHeadings;
 use Maatwebsite\Excel\Concerns\WithMapping;
 use Illuminate\Http\Request;
+use Maatwebsite\Excel\Concerns\ShouldAutoSize;
 
-class SalesPerItemExport implements FromQuery, Responsable, WithMapping, WithHeadings
+class SalesPerItemExport implements FromQuery, Responsable, WithMapping, WithHeadings, ShouldAutoSize
 {
     use Exportable;
 
@@ -36,11 +37,18 @@ class SalesPerItemExport implements FromQuery, Responsable, WithMapping, WithHea
 
     public function query()
     {
-        return CartItem::select('item_id', 'cart_id', 'cart.customer')
-            ->select('cart_items.*')
-            ->join('carts', 'carts.id', '=', 'cart_items.cart_id')
-            ->join('customers', 'customers.id', '=', 'carts.customer_id')
-            ->where('cart_items.item_id', 'item.id');
+        return CartItem::with('item', 'cart', 'cart.customer')
+        ->select('cart_items.*')
+        ->join('carts', 'carts.id', '=', 'cart_items.cart_id')
+        ->join('customers', 'customers.id', '=', 'carts.customer_id')
+        ->where('cart_items.item_id', $this->request->item)
+        ->when($this->request->filter == 'range', function ($query) {
+            $query->whereDate('cart_items.created_at', '>=' , $this->request->start)
+            ->whereDate('cart_items.created_at', '<=' , $this->request->end);
+        })->when($this->request->filter == 'today', function ($query) {
+            $query->whereDate('cart_items.created_at', now());
+        })->orderByDesc('cart_items.quantity');
+
     }
 
     /**
@@ -68,16 +76,18 @@ class SalesPerItemExport implements FromQuery, Responsable, WithMapping, WithHea
      *
      * @return array
      */
-    public function map($item): array
+    public function map($cartItem): array
     {
         return [
-            $item->item->name,
-            $item->quantity,
-            $item->item->vatable_price,
-            $item->item->vatable_price * $item->quantity,
-            $item->cost_of_sales,
-            $item->itemDiscount,
-            $item->gross_profit
+            $cartItem->item->name,
+            $cartItem->cart->reference_number,
+            $cartItem->cart->customer->name,
+            $cartItem->quantity,
+            $cartItem->price_with_tax,
+            $cartItem->gross_amount,
+            $cartItem->cost_of_sales,
+            $cartItem->discount,
+            $cartItem->gross_profit,
         ];
     }
 }
