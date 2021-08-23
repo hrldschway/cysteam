@@ -50,7 +50,7 @@
 </div>
 
 <div class="d-flex justify-content-end">
-    <a class="btn btn-primary m-2 float-right" href=" {{ route('reports.exportSalesPerItem') }}">
+    <a class="btn btn-primary m-2 float-right" href=" {{ route('reports.exportSalesPerItem', ['item' => $item->id, 'filter' => request()->filter, 'start' => request()->start, 'end' => request()->end]) }}">
         <i class="icon-xl la la-download"></i> Export
     </a>
 </div>
