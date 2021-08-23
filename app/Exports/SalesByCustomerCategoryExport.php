@@ -10,11 +10,12 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
 use Maatwebsite\Excel\Concerns\Exportable;
 use Maatwebsite\Excel\Concerns\FromCollection;
+use Maatwebsite\Excel\Concerns\ShouldAutoSize;
 use Maatwebsite\Excel\Concerns\WithHeadings;
 use Maatwebsite\Excel\Concerns\WithMapping;
 use Throwable;
 
-class SalesByCustomerCategoryExport implements FromCollection, Responsable, WithHeadings, WithMapping
+class SalesByCustomerCategoryExport implements FromCollection, Responsable, WithHeadings, WithMapping, ShouldAutoSize
 {
     use Exportable;
 

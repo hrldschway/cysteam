@@ -9,8 +9,9 @@ use Maatwebsite\Excel\Concerns\FromQuery;
 use Maatwebsite\Excel\Concerns\WithHeadings;
 use Maatwebsite\Excel\Concerns\WithMapping;
 use Illuminate\Http\Request;
+use Maatwebsite\Excel\Concerns\ShouldAutoSize;
 
-class SalesByItemExport implements FromQuery, Responsable, WithHeadings, WithMapping
+class SalesByItemExport implements FromQuery, Responsable, WithHeadings, WithMapping, ShouldAutoSize
 {
     use Exportable;
 
