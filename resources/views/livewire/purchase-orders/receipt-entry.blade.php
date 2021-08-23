@@ -15,6 +15,12 @@
                             <i class="icon-xl la la-send" text-success mr-5></i> Submit
                         </a>
                     </div>
+                @elseif ($purchaseOrder->state == App\Enums\PurchaseOrderState::COMPLETED)
+                    <div class="card-toolbar">
+                        <button class="btn btn-secondary" disabled style="cursor: not-allowed">
+                          <i class="icon-xl la la-send" text-secondary mr-5></i> Submit
+                        </button>
+                    </div>
                 @endif
             </div>
             <div class="card-body">
@@ -121,7 +127,7 @@
                   </div>
                 @else
                   <div class="card-toolbar">
-                    <button class="btn btn-secondary ml-2" disabled>
+                    <button class="btn btn-secondary ml-2" disabled  style="cursor: not-allowed">
                       Finalize Receipt Entries
                     </button>
                   </div>
