@@ -73,6 +73,7 @@ use App\Http\Controllers\ToolController;
 use App\Http\Controllers\AdjustmentController;
 use App\Http\Controllers\AdjustmentRequestController;
 use App\Http\Controllers\AdjustmentRequestItemController;
+use App\Http\Controllers\ClaimTypeController;
 use App\Http\Controllers\SummaryReportController;
 use App\Http\Controllers\DeductionController;
 use App\Http\Controllers\CollectionTransactionController;
@@ -1325,6 +1326,24 @@ Route::group(['middleware' => ['auth']], function () {
         Route::put('employee-benefit/{employeeBenefit}', [EmployeeBenefitController::class, 'update'])->name('update');
 
         Route::delete('employee-benefit/{employeeBenefit}', [EmployeeBenefitController::class, 'destroy'])->name('destroy');
+    });
+
+    /**
+     * Routes for claim type
+     *
+     * @return route
+     */
+    Route::name('claimTypes.')->group(function () {
+        Route::get('claim-types', [ClaimTypeController::class, 'index'])->name('index');
+        Route::get('claim-types/create', [ClaimTypeController::class, 'create'])->name('create');
+        Route::get('claim-types/edit/{claimType}', [ClaimTypeController::class, 'edit'])->name('edit');
+        Route::get('claim-types/{claimType}', [ClaimTypeController::class, 'show'])->name('show');
+
+        Route::post('claim-types', [ClaimTypeController::class, 'store'])->name('store');
+
+        Route::put('claim-types/{claimType}', [ClaimTypeController::class, 'update'])->name('update');
+
+        Route::delete('claim-types/{claimType}', [ClaimTypeController::class, 'destroy'])->name('destroy');
     });
 
     /**
