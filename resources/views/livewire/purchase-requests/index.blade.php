@@ -2,7 +2,7 @@
     <div class="card-header flex-wrap">
         <div class="card-title">
             <h3 class="card-label">
-                Purchase Requests
+                Purchase Request
             </h3>
         </div>
         <div class="card-toolbar">

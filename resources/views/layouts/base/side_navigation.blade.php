@@ -66,7 +66,7 @@
                                     <i class="menu-bullet menu-bullet-line">
                                         <span></span>
                                     </i>
-                                    <span class="menu-text">Inventory Index</span>
+                                    <span class="menu-text">Overview</span>
                                 </a>
                             </li>
                             {{-- Inventory Index --}}
@@ -102,7 +102,7 @@
                                     <i class="menu-bullet menu-bullet-line">
                                         <span></span>
                                     </i>
-                                    <span class="menu-text">General Inventories</span>
+                                    <span class="menu-text">General Inventory</span>
                                 </a>
                             </li>
                             {{-- General Inventories --}}
@@ -114,7 +114,7 @@
                                     <i class="menu-bullet menu-bullet-line">
                                         <span></span>
                                     </i>
-                                    <span class="menu-text">Ending Inventories</span>
+                                    <span class="menu-text">Ending Inventory</span>
                                 </a>
                             </li>
                             {{-- Ending Inventories --}}
@@ -126,7 +126,7 @@
                                     <i class="menu-bullet menu-bullet-line">
                                         <span></span>
                                     </i>
-                                    <span class="menu-text">Inventory Adjustments</span>
+                                    <span class="menu-text">Inventory Adjustment</span>
                                 </a>
                             </li>
                             {{-- Inventory Adjustment --}}
@@ -138,7 +138,7 @@
                                     <i class="menu-bullet menu-bullet-line">
                                         <span></span>
                                     </i>
-                                    <span class="menu-text">Inventory Count Discrepancies</span>
+                                    <span class="menu-text">Inventory Count Discrepancy</span>
                                 </a>
                             </li>
                             {{-- Inventory Count Discrepancy --}}
@@ -150,7 +150,7 @@
                                     <i class="menu-bullet menu-bullet-line">
                                         <span></span>
                                     </i>
-                                    <span class="menu-text">Request Withdrawals</span>
+                                    <span class="menu-text">Request Withdrawal</span>
                                 </a>
                             </li>
                             {{-- Request Withdrawal --}}
@@ -162,7 +162,7 @@
                                     <i class="menu-bullet menu-bullet-line">
                                         <span></span>
                                     </i>
-                                    <span class="menu-text">Floating Inventories</span>
+                                    <span class="menu-text">Floating Inventory</span>
                                 </a>
                             </li>
                             {{-- Floating Inventory --}}
@@ -188,7 +188,7 @@
                                     <i class="menu-bullet menu-bullet-line">
                                         <span></span>
                                     </i>
-                                    <span class="menu-text">Item</span>
+                                    <span class="menu-text">Overview</span>
                                 </a>
                             </li>
                             {{-- Item --}}
@@ -279,7 +279,7 @@
                                     <i class="menu-bullet menu-bullet-line">
                                         <span></span>
                                     </i>
-                                    <span class="menu-text">Collections</span>
+                                    <span class="menu-text">Overview</span>
                                 </a>
                             </li>
 
@@ -315,7 +315,7 @@
                                     <i class="menu-bullet menu-bullet-line">
                                         <span></span>
                                     </i>
-                                    <span class="menu-text">Payables</span>
+                                    <span class="menu-text">Overview</span>
                                 </a>
                             </li>
 
@@ -360,7 +360,7 @@
                                     <i class="menu-bullet menu-bullet-line">
                                         <span></span>
                                     </i>
-                                    <span class="menu-text">Deliveries</span>
+                                    <span class="menu-text">Overview</span>
                                 </a>
                             </li>
 

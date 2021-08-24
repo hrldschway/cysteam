@@ -1,13 +1,10 @@
 @extends('layouts.admin')
 
-@section('title', 'Create Barangay')
+@section('title', 'Barangay')
 
 @section('breadcrumb-items')
     <li class="breadcrumb-item">
-        <a href="{{ route('municipalities.index') }}" class="text-primary">Municipality</a>
-    </li>
-    <li class="breadcrumb-item">
-        <a class="text-muted">Barangay</a>
+        <a class="text-muted">Overview</a>
     </li>
 @endsection
 

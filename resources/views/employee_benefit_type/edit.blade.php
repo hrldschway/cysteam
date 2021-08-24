@@ -4,7 +4,7 @@
 
 @section('breadcrumb-items')
     <li class="breadcrumb-item">
-        <a href="{{ route('employeeBenefitTypes.index') }}" class="text-primary">Employee Benefit Type</a>
+        <a href="{{ route('employeeBenefitTypes.index') }}" class="text-primary">Overview</a>
     </li>
     <li class="breadcrumb-item">
         <a href="{{ route('employeeBenefitTypes.show', $employeeBenefitType->id) }}" class="text-primary">Employee Benefit Type Details</a>

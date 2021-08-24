@@ -4,7 +4,7 @@
 
 @section('breadcrumb-items')
     <li class="breadcrumb-item">
-        <a href="{{ route('warehouses.index') }}" class="text-primary">Warehouses</a>
+        <a href="{{ route('warehouses.index') }}" class="text-primary">Overview</a>
     </li>
     <li class="breadcrumb-item">
         <a class="text-muted">Create Warehouse</a>

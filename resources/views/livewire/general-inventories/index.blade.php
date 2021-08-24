@@ -2,7 +2,7 @@
     <div class="card-header flex-wrap">
         <div class="card-title my-10">
             <h3 class="card-label">
-                General Inventories
+                General Inventory
             </h3>
         </div>
       

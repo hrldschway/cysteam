@@ -4,7 +4,7 @@
 
 @section('breadcrumb-items')
     <li class="breadcrumb-item">
-        <a href="{{ route('expenses.index') }}" class="text-primary">Expenses</a>
+        <a href="{{ route('expenses.index') }}" class="text-primary">Overview</a>
     </li>
     @if ($expense->trucking)
         <li class="breadcrumb-item">
