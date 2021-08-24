@@ -4,7 +4,7 @@
 
 @section('breadcrumb-items')
     <li class="breadcrumb-item">
-        <a href="{{ route('sizes.index') }}" class="text-primary">Sizes</a>
+        <a href="{{ route('sizes.index') }}" class="text-primary">Overview</a>
     </li>
     <li class="breadcrumb-item">
         <a href="{{ route('sizes.show', $size->id) }}" class="text-primary">
