@@ -55,6 +55,15 @@
                                             {{ $department->name }}
                                         </td>
                                     </tr>
+
+                                    <tr>
+                                        <td style="width: 25%;">
+                                            <span class="text-muted"> Number of Employee</span>
+                                        </td>
+                                        <td>
+                                            {{ $department->employee_count }}
+                                        </td>
+                                    </tr>
                                 </tbody>
 
                             </table>
@@ -67,4 +76,5 @@
     </div>
 </div>
 <!--end::Card-->
+@livewire('department.employee', ['departmentId' => $department->id])
 @endsection

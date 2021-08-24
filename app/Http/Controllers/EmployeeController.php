@@ -72,7 +72,9 @@ class EmployeeController extends Controller
      */
     public function show(Employee $employee)
     {
-        return view('employee.show', compact('employee'));
+        $employeeJob = $employee->employeeJob;
+        
+        return view('employee.show', compact('employee', 'employeeJob'));
     }
 
     /**

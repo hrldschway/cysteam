@@ -49,13 +49,22 @@ class TruckingItem extends Model
     {
         $soldQuantity = 0;
 
-        foreach($this->bookingItems as $bookingItem) {
-            $cartItem = $bookingItem->cartItem;
-            if($cartItem) {
-                $soldQuantity += $cartItem->quantity;
+        if ($this->bookingItems->count() > 0) {
+            $carts = $this->trucking->carts;
+
+            foreach ($carts as $cart) {
+              $receipt = $cart->receipts()->whereHas('receiptItems', function ($query) {
+                $query->where('item_id', $this->item_id);
+              })->latest()->first();
+
+              if ($receipt) {
+                $receiptItem = $receipt->receiptItems()->where('item_id', $this->item_id)->first();
+
+                $soldQuantity += $receiptItem->total_quantity;
+              }
             }
         }
-        
+
         return $soldQuantity;
     }
 
@@ -97,12 +106,12 @@ class TruckingItem extends Model
     {
         return $this->belongsToMany(Inventory::class)->withPivot('inventory_id', 'quantity')->withTimestamps();
     }
-    
+
     public function generalInventory()
     {
         return $this->morphOne(GeneralInventory::class, 'source');
     }
-    
+
     public function sizes()
     {
         return $this->belongsToMany(Size::class)

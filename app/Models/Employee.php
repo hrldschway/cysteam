@@ -67,4 +67,14 @@ class Employee extends Model
     {
         return $this->hasMany(EmployeeBenefit::class);
     }
+
+    public function employeeJob()
+    {
+        return $this->hasOne(EmployeeJob::class);
+    }
+
+    public function department()
+    {
+        return $this->belongsTo(Department::class);
+    }
 }

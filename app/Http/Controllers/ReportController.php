@@ -13,6 +13,7 @@ use App\Exports\SalesByCustomerCategoryExport;
 use App\Exports\SalesByItemExport;
 use App\Exports\SalesByPrincipalExport;
 use App\Exports\SalesBySalespersonExport;
+use App\Exports\SalesPerItemExport;
 use App\Exports\TaxesExport;
 use App\Helpers\AttributeAccessorHelper as AttributeAccessor;
 use App\Models\BadOrder;
@@ -178,7 +179,7 @@ class ReportController extends Controller
             'end' => $request->end, 'searchQuery' => $request->searchQuery
         ]);
 
-        return view('reports.details.sales_by_item_details', compact('totalCartItems', 'cartItems'));
+        return view('reports.details.sales_by_item_details', compact('totalCartItems', 'cartItems', 'item'));
     }
 
     /**
@@ -685,5 +686,10 @@ class ReportController extends Controller
     public function exportCustomersReport(Request $request)
     {
         return new CustomersReportExport($request);
+    }
+
+    public function exportSalesPerItem(Request $request)
+    {
+        return new SalesPerItemExport($request);
     }
 }

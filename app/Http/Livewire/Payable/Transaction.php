@@ -17,13 +17,23 @@ class Transaction extends Component
 
     public $selectedPayableTransaction;
 
+    public function confirmCancel($payableId, $payableTransactionId)
+    {
+      return redirect()->route('payableTransactions.cancel', [$payableId, $payableTransactionId]);
+    }
+
+    public function confirm($payableId, $payableTransactionId)
+    {
+        $this->dispatchBrowserEvent('swal:confirm', ['payableId' => $payableId, 'payableTransactionId' => $payableTransactionId]);
+    }
+
     public function mount($payableId)
     {
         $this->payableId = $payableId;
     }
 
     public function render()
-    {   
+    {
         $payable = Payable::find($this->payableId);
 
         $payableTransactions = PayableTransaction::where('payable_id', $payable->id)

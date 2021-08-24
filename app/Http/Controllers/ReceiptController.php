@@ -6,6 +6,7 @@ use Illuminate\Http\Request;
 use App\Enums\CartState;
 use App\Models\Cart;
 use App\Models\CartItem;
+use Carbon\Carbon;
 
 class ReceiptController extends Controller
 {
@@ -25,8 +26,13 @@ class ReceiptController extends Controller
                             ->orWhere('extension_name', 'LIKE', '%' . $request->searchQuery . "%")
                             ->orWhere('personnel_name', 'LIKE', '%' . $request->searchQuery . "%");
                     });
-            })->whereNotNull('si_number')
-            ->filterByDate($filter)->orderByDesc('id')->paginate();
+                    })->whereNotNull('si_number')
+                    ->when($filter == 'today', function ($query) {
+                        $query->whereDate('created_at', Carbon::now());
+                    })->when($filter == 'range', function ($query) {
+                        $query->whereDate('created_at', '>=' , request()->start)
+                            ->whereDate('created_at', '<=' , request()->end);
+                    })->orderByDesc('id')->paginate();
         }else if ($request->receipt_type  == "dr"){
             $carts = Cart::whereState(CartState::COMPLETED)->where(function ($query) use ($request) {
                 $query->where('reference_number', 'LIKE', '%' . $request->searchQuery . '%')
@@ -39,8 +45,13 @@ class ReceiptController extends Controller
                             ->orWhere('extension_name', 'LIKE', '%' . $request->searchQuery . "%")
                             ->orWhere('personnel_name', 'LIKE', '%' . $request->searchQuery . "%");
                     });
-            })->whereNotNull('dr_number')
-            ->filterByDate($filter)->orderByDesc('id')->paginate();
+                    })->whereNotNull('dr_number')
+                    ->when($filter == 'today', function ($query) {
+                        $query->whereDate('created_at', Carbon::now());
+                    })->when($filter == 'range', function ($query) {
+                        $query->whereDate('created_at', '>=' , request()->start)
+                            ->whereDate('created_at', '<=' , request()->end);
+                    })->orderByDesc('id')->paginate();
         }else{
             $carts = Cart::whereState(CartState::COMPLETED)->where(function ($query) use ($request) {
                 $query->where('reference_number', 'LIKE', '%' . $request->searchQuery . '%')
@@ -54,10 +65,22 @@ class ReceiptController extends Controller
                             ->orWhere('extension_name', 'LIKE', '%' . $request->searchQuery . "%")
                             ->orWhere('personnel_name', 'LIKE', '%' . $request->searchQuery . "%");
                     });
-            })->filterByDate($filter)->orderByDesc('id')->paginate();
+                    })->when($filter == 'today', function ($query) {
+                        $query->whereDate('created_at', Carbon::now());
+                    })->when($filter == 'range', function ($query) {
+                        $query->whereDate('created_at', '>=' , request()->start)
+                            ->whereDate('created_at', '<=' , request()->end);
+                    })->orderByDesc('id')->paginate();
         }
 
-        $totalCarts = Cart::where('state', CartState::COMPLETED)->filterByDate($filter)->get();
+        $totalCarts = Cart::where('state', CartState::COMPLETED)
+                ->when($filter == 'today', function ($query) {
+                    $query->whereDate('created_at', Carbon::now());
+                })->when($filter == 'range', function ($query) {
+                    $query->whereDate('created_at', '>=' , request()->start)
+                        ->whereDate('created_at', '<=' , request()->end);
+                })->get();
+
         $totalCartsCount = $totalCarts->count();
         $totalCustomersCount = $totalCarts->unique('customer_id')->count();
         $totalEmployeesCount = $totalCarts->unique('salesman_id')->count();

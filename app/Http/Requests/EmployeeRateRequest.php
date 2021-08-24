@@ -27,6 +27,7 @@ class EmployeeRateRequest extends FormRequest
     public function rules()
     {
         return [
+            'name' => ['bail', 'required'],
             'employee_type' => ['bail', 'required'],
             'salary_rate' => ['bail', 'required', 'numeric'],
             'pay_type' => ['bail', 'required']
