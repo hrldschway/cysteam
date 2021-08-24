@@ -4,7 +4,7 @@
 
 @section('breadcrumb-items')
     <li class="breadcrumb-item">
-        <a href="{{ route('claimTypes.index') }}" class="text-primary">Overview</a>
+        <a class="text-muted">Overview</a>
     </li>
 @endsection
 
