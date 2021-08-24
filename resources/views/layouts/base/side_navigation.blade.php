@@ -576,7 +576,7 @@
 
                 {{-- Accounting --}}
                 @if(env("ACCOUNTING"))
-                    <li class="menu-item menu-item-submenu @route('chartOfAccounts.*', 'claimTypes.*') menu-item-active menu-item-open @endroute"
+                    <li class="menu-item menu-item-submenu @route('chartOfAccounts.*', 'claimTypes.*', 'claims.*') menu-item-active menu-item-open @endroute"
                         aria-haspopup="true" data-menu-toggle="hover">
                         <a href="javascript:;" class="menu-link menu-toggle">
                             <span class="menu-text">Accounting</span>
@@ -608,6 +608,21 @@
                                             <span></span>
                                         </i>
                                         <span class="menu-text">Claim Type</span>
+                                    </a>
+                                </li>
+                            </ul>
+                        </div>
+
+                        <div class="menu-submenu ">
+                            <ul class="menu-subnav">
+                                <i class="menu-arrow"></i>
+                                <li class="menu-item menu-item-submenu @route('claims.*') menu-item-active @endroute"
+                                    aria-haspopup="true" data-menu-toggle="hover">
+                                    <a href="{{ route('claims.index') }}" class="menu-link menu-toggle">
+                                        <i class="menu-bullet menu-bullet-line">
+                                            <span></span>
+                                        </i>
+                                        <span class="menu-text">Claims</span>
                                     </a>
                                 </li>
                             </ul>
