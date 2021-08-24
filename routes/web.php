@@ -73,6 +73,7 @@ use App\Http\Controllers\ToolController;
 use App\Http\Controllers\AdjustmentController;
 use App\Http\Controllers\AdjustmentRequestController;
 use App\Http\Controllers\AdjustmentRequestItemController;
+use App\Http\Controllers\ClaimController;
 use App\Http\Controllers\ClaimTypeController;
 use App\Http\Controllers\SummaryReportController;
 use App\Http\Controllers\DeductionController;
@@ -1329,6 +1330,24 @@ Route::group(['middleware' => ['auth']], function () {
     });
 
     /**
+     * Routes for employee job
+     *
+     * @return route
+     */
+    Route::name('employeeJobs.')->group(function () {
+        Route::get('employee-job', [EmployeeJobController::class, 'index'])->name('index');
+        Route::get('employees/{employee}/employee-job/create', [EmployeeJobController::class, 'create'])->name('create');
+        Route::get('employees/{employee}/employee-job/edit/{employeeJob}', [EmployeeJobController::class, 'edit'])->name('edit');
+        Route::get('employees/{employee}/employee-job/{employeeJob}', [EmployeeJobController::class, 'show'])->name('show');
+
+        Route::post('employees/{employee}/employee-job', [EmployeeJobController::class, 'store'])->name('store');
+
+        Route::put('employees/{employee}/employee-job/{employeeJob}', [EmployeeJobController::class, 'update'])->name('update');
+
+        Route::delete('employees/{employee}/employee-job/{employeeJob}', [EmployeeJobController::class, 'destroy'])->name('destroy');
+    });
+
+     /**
      * Routes for claim type
      *
      * @return route
@@ -1346,22 +1365,22 @@ Route::group(['middleware' => ['auth']], function () {
         Route::delete('claim-types/{claimType}', [ClaimTypeController::class, 'destroy'])->name('destroy');
     });
 
-    /**
-     * Routes for employee job
+     /**
+     * Routes for claim type
      *
      * @return route
      */
-    Route::name('employeeJobs.')->group(function () {
-        Route::get('employee-job', [EmployeeJobController::class, 'index'])->name('index');
-        Route::get('employees/{employee}/employee-job/create', [EmployeeJobController::class, 'create'])->name('create');
-        Route::get('employees/{employee}/employee-job/edit/{employeeJob}', [EmployeeJobController::class, 'edit'])->name('edit');
-        Route::get('employees/{employee}/employee-job/{employeeJob}', [EmployeeJobController::class, 'show'])->name('show');
+    Route::name('claims.')->group(function () {
+        Route::get('claims', [ClaimController::class, 'index'])->name('index');
+        Route::get('claims/create', [ClaimController::class, 'create'])->name('create');
+        Route::get('claims/edit/{claim}', [ClaimController::class, 'edit'])->name('edit');
+        Route::get('claims/{claim}', [ClaimController::class, 'show'])->name('show');
 
-        Route::post('employees/{employee}/employee-job', [EmployeeJobController::class, 'store'])->name('store');
+        Route::post('claims', [ClaimController::class, 'store'])->name('store');
 
-        Route::put('employees/{employee}/employee-job/{employeeJob}', [EmployeeJobController::class, 'update'])->name('update');
+        Route::put('claims/{claim}', [ClaimController::class, 'update'])->name('update');
 
-        Route::delete('employees/{employee}/employee-job/{employeeJob}', [EmployeeJobController::class, 'destroy'])->name('destroy');
+        Route::delete('claims/{claim}', [ClaimController::class, 'destroy'])->name('destroy');
     });
 
     /**
