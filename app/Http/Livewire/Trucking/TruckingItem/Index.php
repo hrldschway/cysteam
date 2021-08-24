@@ -27,12 +27,12 @@ class Index extends Component
         $endingQuantity = abs($truckingItem->ending_inventory);
 
         $this->generateGeneralInventory($truckingItem, GeneralInventoryType::DEBIT());
-        
+
         $this->return($truckingItem->quantity, $truckingItem->inventories);
 
         return redirect()->route('truckings.endingInventory', ['trucking' => $this->truckingId, 'page' => $page]);
     }
-    
+
     public function confirm($truckingItemId, $page)
     {
         $this->dispatchBrowserEvent('swal:confirm', ['truckingItemId' => $truckingItemId, 'page' => $page]);
@@ -46,13 +46,11 @@ class Index extends Component
     public function render(TruckingItem $truckingItem)
     {
         $trucking = Trucking::find($this->truckingId);
-        $trucking->is_closed = 1;
-        $trucking->save();
 
         $truckingItems = $trucking->truckingItems()->paginate();
 
         $endedTruckingItemsCount = $trucking->truckingItems()->where('is_ended', true)->count();
-        
+
         return view('livewire.trucking.trucking-item.index', compact('trucking', 'truckingItems', 'truckingItem', 'endedTruckingItemsCount'));
     }
 }

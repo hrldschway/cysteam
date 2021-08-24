@@ -25,7 +25,7 @@
                                         {{ $trucking->name }}
                                     </td>
                                 </tr>
-        
+
                                 <tr>
                                     <td style="width: 25%;">
                                         <span class="text-muted">Details</span>
@@ -34,7 +34,7 @@
                                         {{ $trucking->details }}
                                     </td>
                                 </tr>
-        
+
                                 <tr>
                                     <td style="width: 25%;">
                                         <span class="text-muted">Start Date</span>
@@ -43,7 +43,7 @@
                                         {{ Carbon\Carbon::parse($trucking->start_at)->format('F j, Y') }}
                                     </td>
                                 </tr>
-        
+
                                 <tr>
                                     <td style="width: 25%;">
                                         <span class="text-muted">End Date</span>
@@ -52,7 +52,7 @@
                                         {{ Carbon\Carbon::parse($trucking->end_at)->format('F j, Y') }}
                                     </td>
                                 </tr>
-        
+
                             </tbody>
                         </table>
                         <!--end: Datatable-->
@@ -61,7 +61,7 @@
             </div>
         </div>
     </div>
-    
+
     <div class="card card-custom gutter-b">
         <div class="card-header pt-5 pl-5">
             <h3 class="card-title align-items-start flex-column mb-2"> Trucking Ending Inventory</h3>
@@ -101,17 +101,19 @@
                                             </div>
                                         </div>
                                     </td>
+
                                     <td class="align-middle">
                                         <div class="text-center">
                                             <span>{{ $truckingItem->quantity }}</span>
                                         </div>
                                     </td>
+
                                     <td class="align-middle font-weight-bolder d-flex-inline" id="scroll">
                                         @if ($truckingItem->is_ended != 1)
-                                            @livewire('trucking.trucking-item.trucking-item-data', 
+                                            @livewire('trucking.trucking-item.trucking-item-data',
                                                 ['truckingItemId' => $truckingItem->id,
                                                 'columnName' => 'ending_inventory',
-                                                'value' => $truckingItem->ending_inventory, 
+                                                'value' => !is_null($truckingItem->ending_inventory) ? $truckingItem->ending_inventory : 0,
                                                 'truckingId' => $trucking->id,
                                                 'page' => request()->page],
                                                 key('truckingItem-' . $truckingItem->id . '-ending_inventory'))
@@ -121,6 +123,7 @@
                                             </div>
                                         @endif
                                     </td>
+
                                     <td class="align-middle font-weight-bolder d-flex-inline">
                                         <div class="text-center">
                                             <span>{{ $truckingItem->actual_quantity }}</span>
@@ -132,13 +135,13 @@
                                             {{ $truckingItem->cart_sold_quantity }}
                                         </div>
                                     </td>
-    
+
                                     <td class="align-middle font-weight-bolder d-flex-inline">
                                         <div class="text-center">
                                             {{ $truckingItem->remaining }}
                                         </div>
                                     </td>
-    
+
                                     <td class="align-middle font-weight-bolder d-flex-inline">
                                         <div class="text-center">
                                             {{ $truckingItem->oversold }}
