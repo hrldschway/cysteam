@@ -79,4 +79,6 @@
           </div>
       </div>
   </div>
+
+  @livewire('bad-orders.bad-order-items.bad-order-items', ['badOrderId' => $badOrder->id])
 @endsection
