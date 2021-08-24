@@ -3,8 +3,14 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\BadOrderRequest;
+use App\Http\Resources\CategoryResource;
+use App\Http\Resources\ItemResource;
+use App\Http\Resources\SupplierResource;
 use App\Models\BadOrder;
+use App\Models\Category;
 use App\Models\Customer;
+use App\Models\Item;
+use App\Models\Supplier;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 
@@ -98,5 +104,87 @@ class BadOrderController extends Controller
         $badOrder->delete();
 
         return redirect()->route('badOrders.index')->withStatus('Bad Order was deleted!');
+    }
+
+    public function suppliers(Request $request, BadOrder $badOrder)
+    {
+        $badOrderItems = $badOrder->badOrderItems->pluck('item_id');
+
+        $suppliers = Supplier::query();
+
+        $suppliers->where('is_principal', true);
+
+        $suppliers->select('id', 'name as text')
+            ->where('name', 'LIKE', '%' . $request->search . '%');
+
+        $suppliers = $suppliers->orderBy('name')->simplePaginate(5);
+
+        return response()->json(['results' => SupplierResource::collection($suppliers),
+            'hasMorePages' => $suppliers->hasMorePages()]);
+    }
+
+    public function categories(Request $request, BadOrder $badOrder)
+    {
+        $supplier = Supplier::find($request->selectedSupplier);
+
+        $categories = Category::query();
+
+        $categories->select('id', 'name as text')
+            ->where('name', 'LIKE', '%' . $request->search . '%');
+
+        if($supplier) {
+          $categoryIds = collect();
+
+          foreach($supplier->supplierItems as $supplierItem) {
+              $categoryIds->push($supplierItem->item->category_id);
+          }
+
+          $categories->whereIn('id', $categoryIds->unique());
+        }
+
+        $categories = $categories->orderBy('name')->simplePaginate(5);
+
+        return response()->json(['results' => CategoryResource::collection($categories),
+            'hasMorePages' => $categories->hasMorePages()]);
+    }
+
+    public function items(Request $request, BadOrder $badOrder)
+    {
+        $badOrderItems = $badOrder->badOrderItems->pluck('item_id')->toArray();
+        $supplier = Supplier::find($request->selectedSupplier);
+        $category = Category::find($request->selectedCategory);
+
+        $availablePromoItems = Item::with('promoItems.inventories')->where('is_promo', true)
+            ->whereHas('promoItems', function($query) {
+                $query->where('promo_items.quantity', '>', 0)
+                    ->whereHas('inventories', function($query) {
+                        $query->where('quantity', '>=', 'promo_items.quantity');
+                    });
+            })->pluck('id')->toArray();
+
+        $notPromoItems = Item::where('is_promo', false)->withCount('inventories')
+            ->having('inventories_count', '>', 0)->pluck('id')->toArray();
+
+        $items = Item::select('id', 'name as text')
+            ->whereIn('id', array_merge($availablePromoItems, $notPromoItems))
+            ->where('name', 'LIKE', '%' . $request->search . '%');
+
+        $items->whereNotIn('id', $badOrderItems)
+            ->when($supplier && !$category, function($query) use($supplier, $badOrderItems) {
+                $supplierItems = $supplier->supplierItems()
+                    ->pluck('item_id')->diff($badOrderItems);
+                $query->whereIn('id', $supplierItems);
+            })->when($category && !$supplier, function($query) use($category) {
+                $query->where('category_id', $category->id);
+            })->when($category && $supplier, function($query) use($category, $supplier) {
+                $supplierItemIds = $supplier->supplierItems->pluck('item_id');
+                $query->whereIn('id', $supplierItemIds)->where('category_id', $category->id);
+            });
+
+        $items = $items->orderBy('name')->simplePaginate(5);
+        return response()->json([
+            'results' => ItemResource::collection($items),
+            'hasMorePages' => $items->hasMorePages()
+        ]);
     }
 }
