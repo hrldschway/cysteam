@@ -143,4 +143,9 @@ class Supplier extends Model
     {
         return $this->hasMany(Expense::class);
     }
+
+    public function claim()
+    {
+        return $this->morphOne(Claim::class, 'partner');
+    }
 }
