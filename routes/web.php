@@ -73,6 +73,7 @@ use App\Http\Controllers\ToolController;
 use App\Http\Controllers\AdjustmentController;
 use App\Http\Controllers\AdjustmentRequestController;
 use App\Http\Controllers\AdjustmentRequestItemController;
+use App\Http\Controllers\BadOrderController;
 use App\Http\Controllers\SummaryReportController;
 use App\Http\Controllers\DeductionController;
 use App\Http\Controllers\CollectionTransactionController;
@@ -1343,6 +1344,24 @@ Route::group(['middleware' => ['auth']], function () {
         Route::put('employees/{employee}/employee-job/{employeeJob}', [EmployeeJobController::class, 'update'])->name('update');
 
         Route::delete('employees/{employee}/employee-job/{employeeJob}', [EmployeeJobController::class, 'destroy'])->name('destroy');
+    });
+
+    /**
+     * Routes for manual bad order
+     *
+     * @return route
+     */
+    Route::name('badOrders.')->group(function () {
+        Route::get('bad-orders', [BadOrderController::class, 'index'])->name('index');
+        Route::get('bad-orders/create', [BadOrderController::class, 'create'])->name('create');
+        Route::get('bad-orders/edit/{badOrder}', [BadOrderController::class, 'edit'])->name('edit');
+        Route::get('bad-orders/{badOrder}', [BadOrderController::class, 'show'])->name('show');
+
+        Route::post('bad-orders', [BadOrderController::class, 'store'])->name('store');
+
+        Route::put('bad-orders/{badOrder}', [BadOrderController::class, 'update'])->name('update');
+
+        Route::delete('bad-orders/{badOrder}', [BadOrderController::class, 'destroy'])->name('destroy');
     });
 
     /**
