@@ -15,13 +15,14 @@ class BadOrder extends Model
         'quantity',
         'amount',
         'is_returned',
+        'customer_id',
     ];
 
     public function cartItem()
     {
         return $this->belongsTo(CartItem::class);
     }
-    
+
     public function generalInventory()
     {
         return $this->morphOne(GeneralInventory::class, 'source');
@@ -41,5 +42,15 @@ class BadOrder extends Model
                 $query->whereDate('created_at', Carbon::now());
                 break;
         }
+    }
+
+    public function customer()
+    {
+        return $this->belongsTo(Customer::class);
+    }
+
+    public function badOrderItems()
+    {
+        return $this->hasMany(BadOrderItem::class);
     }
 }
