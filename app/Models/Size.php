@@ -71,4 +71,9 @@ class Size extends Model
         return $this->belongsToMany(AdjustmentRequestItem::class)
             ->withPivot('total', 'acquired_quantity')->withTimestamps();
     }
+
+    public function badOrderItems()
+    {
+        return $this->belongsToMany(BadOrderItem::class)->withPivot('total')->withTimestamps();
+    }
 }
