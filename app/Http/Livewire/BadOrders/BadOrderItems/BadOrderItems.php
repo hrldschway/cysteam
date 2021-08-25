@@ -13,6 +13,13 @@ class BadOrderItems extends Component
     protected $paginationTheme = 'bootstrap';
 
     public $badOrderId;
+    
+    public $search;
+
+    public function updatingSearch()
+    {
+        $this->resetPage();
+    }
 
     public function mount($badOrderId)
     {
@@ -23,7 +30,10 @@ class BadOrderItems extends Component
     {
         $badOrder = BadOrder::find($this->badOrderId);
 
-        $badOrderItems = $badOrder->badOrderItems()->paginate();
+        $badOrderItems = $badOrder->badOrderItems()
+                            ->whereHas('item', function ($query) {
+                                $query->searchItems($this->search);
+                            })->paginate();
 
         return view('livewire.bad-orders.bad-order-items.bad-order-items', compact('badOrder', 'badOrderItems'));
     }
