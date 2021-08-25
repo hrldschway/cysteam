@@ -203,9 +203,14 @@ class Form extends Component
         !$badOrderItem && $badOrderItem = new BadOrderItem();
         $badOrderItem->bad_order_id = $this->badOrderId;
         $this->selectedItem && $badOrderItem->item_id = $this->selectedItem;
-        $badOrderItem->amount = $this->price * $this->totalQuantity;
         $badOrderItem->quantity = $this->totalQuantity;
+        $badOrderItem->price = $this->price;
+        $badOrderItem->amount = $this->price * $this->totalQuantity;
         $badOrderItem->save();
+
+        $badOrder = $badOrderItem->badOrder;
+        $badOrder->amount = $badOrder->badOrderItems->sum('amount');
+        $badOrder->save();
 
         foreach($this->selectedSizes as $selectedSize) {
             $currentSize = Size::find($selectedSize['id']);
