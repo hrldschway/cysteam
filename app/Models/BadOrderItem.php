@@ -37,7 +37,7 @@ class BadOrderItem extends Model
 
     public function getPriceWithTaxAttribute()
     {
-        return round(applyTax($this->item->price), 2);
+        return round(applyTax($this->price), 2);
     }
 
     public function getUnitDiscountAttribute()
