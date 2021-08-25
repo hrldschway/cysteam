@@ -53,13 +53,40 @@
                                       </tr>
 
                                       <tr>
-                                          <td style="width: 25%;">
-                                              <span class="text-muted"> Amount</span>
-                                          </td>
-                                          <td>
-                                              @money($badOrder->amount ?? 0, 'PHP')
-                                          </td>
-                                      </tr>
+                                        <td style="width: 25%;">
+                                            <span class="text-muted">Sales Discount Amount</span>
+                                        </td>
+                                        <td>
+                                            @money($badOrder->sales_discount_amount ?? 0, 'PHP')
+                                        </td>
+                                    </tr>
+    
+                                    <tr>
+                                        <td style="width: 25%;">
+                                            <span class="text-muted">Total Item Discount Amount</span>
+                                        </td>
+                                        <td>
+                                            @money($badOrder->item_discount_amount ?? 0, 'PHP')
+                                        </td>
+                                    </tr>
+    
+                                    <tr>
+                                        <td style="width: 25%;">
+                                            <span class="text-muted">Estimated Total Amount</span>
+                                        </td>
+                                        <td>
+                                            @money($badOrder->total_amount ?? 0, 'PHP')
+                                        </td>
+                                    </tr>
+
+                                    <tr>
+                                        <td style="width: 25%;">
+                                            <span class="text-muted">No. of Item/s</span>
+                                        </td>
+                                        <td>
+                                            {{ $totalBadOrderItems }}
+                                        </td>
+                                    </tr>
 
                                       <tr>
                                           <td style="width: 25%;">
