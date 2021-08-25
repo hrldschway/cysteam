@@ -25,7 +25,6 @@ class ClaimRequest extends FormRequest
     {
         return [
             'partner_id' => ['bail', 'required'],
-            'partner_type' => ['bail', 'required'],
             'claim_type_id' => ['bail', 'required'],
             'amount' => ['bail', 'numeric', 'required']
         ];
