@@ -1373,6 +1373,7 @@ Route::group(['middleware' => ['auth']], function () {
     Route::name('claims.')->group(function () {
         Route::get('claims', [ClaimController::class, 'index'])->name('index');
         Route::get('claims/create', [ClaimController::class, 'create'])->name('create');
+        Route::get('claims/partners', [ClaimController::class, 'getPartners'])->name('getPartners');
         Route::get('claims/edit/{claim}', [ClaimController::class, 'edit'])->name('edit');
         Route::get('claims/{claim}', [ClaimController::class, 'show'])->name('show');
 
