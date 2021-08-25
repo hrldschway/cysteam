@@ -3,12 +3,12 @@
     <label for="" class="col-md-4 col-form-label text-md-right">Partner:</label>
     <div class="col-md-6">
         <select id="partner" name="partner_id" class="form-control 
-            @error('partner_id') is-invalid @enderror">
-            @if($partner)
-                <option value="{{ old('partner_id', $partner->id_with_class ?? null) }}" >
-                    {{ $partner->text }}
+            @error('partner_id') is-invalid @enderror" data-placeholder="Select Partner">
+            {{-- @if($partner) --}}
+                <option value="" >
+                    {{-- {{ $partner->text }} --}}
                 </option>
-            @endif
+            {{-- @endif --}}
         </select>
         @error('partner_id')
             <span class="invalid-feedback" role="alert">

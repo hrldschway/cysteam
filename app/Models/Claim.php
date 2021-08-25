@@ -14,6 +14,7 @@ class Claim extends Model
         'partner_id',
         'claim_type_id',
         'amount',
+        'is_submitted'
     ];
 
     public function scopeSearchClaims($query, $search = '')
