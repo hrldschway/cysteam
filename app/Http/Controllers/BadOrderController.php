@@ -61,7 +61,9 @@ class BadOrderController extends Controller
      */
     public function show(BadOrder $badOrder)
     {
-        return view('bad_order.show', compact('badOrder'));
+        $totalBadOrderItems = $badOrder->badOrderItems()->count();
+
+        return view('bad_order.show', compact('badOrder', 'totalBadOrderItems'));
     }
 
     /**
