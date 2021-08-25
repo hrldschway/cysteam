@@ -8,11 +8,37 @@ use App\Models\TruckingItem;
 use Livewire\Component;
 use App\Traits\GeneralInventorable;
 use App\Traits\TruckingItemEndingInventoryTrait;
+use Livewire\WithPagination;
 
 class Index extends Component
 {
     use GeneralInventorable, TruckingItemEndingInventoryTrait;
 
+    use WithPagination;
+
+    protected $paginationTheme = 'bootstrap';
+
+    protected $queryString = [
+        'search' => ['except' => ''],
+        'filterBy',
+        'sortBy',
+        'page' => ['except' => ''],
+    ];
+
+    public $search;
+
+    public $sortBy = 'quantity-desc';
+
+    public $sort;
+
+    public $order;
+
+    public $filterBy;
+
+    public function updateSearch()
+    {
+        $this->resetPage();
+    }
 
     public $truckingId;
 
@@ -45,9 +71,23 @@ class Index extends Component
 
     public function render(TruckingItem $truckingItem)
     {
+        $sortBy = $this->sortBy;
+
+        $arr = explode('-', $sortBy);
+
+        $this->order = $arr[0];
+
+        $this->sort = $arr[1];
+
         $trucking = Trucking::find($this->truckingId);
 
-        $truckingItems = $trucking->truckingItems()->paginate();
+        $truckingItems = $trucking->truckingItems()->searchTruckingItems($this->search)
+            ->when($this->order == 'quantity', function ($query) {
+                $query->orderBy('quantity', $this->sort);
+            })->when($this->order == 'item', function ($query) {
+                $query->join('items', 'items.id', '=', 'trucking_items.item_id')
+                    ->orderBy('items.name', $this->sort);
+            })->paginate();
 
         $endedTruckingItemsCount = $trucking->truckingItems()->where('is_ended', true)->count();
 
