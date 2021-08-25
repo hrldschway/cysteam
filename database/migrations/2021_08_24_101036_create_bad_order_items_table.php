@@ -17,8 +17,9 @@ class CreateBadOrderItemsTable extends Migration
             $table->id();
             $table->unsignedBigInteger('bad_order_id');
             $table->unsignedBigInteger('item_id');
-            $table->unsignedInteger('quantity');
-            $table->decimal('amount')->nullable();
+            $table->decimal('quantity', 16, 2);
+            $table->decimal('price', 16, 2);
+            $table->decimal('amount', 16, 2)->nullable();
             $table->timestamps();
 
             $table->foreign('bad_order_id')->references('id')->on('bad_orders')->onDelete('cascade');
