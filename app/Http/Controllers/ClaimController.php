@@ -26,11 +26,11 @@ class ClaimController extends Controller
      *
      * @return \Illuminate\Http\Response
      */
-    public function create(Customer $customer, Supplier $supplier)
+    public function create(Request $request)
     {
         $claimTypes = ClaimType::all('id', 'title');
-
-        return view('claim.create', compact('customer', 'supplier', 'claimTypes'));
+    
+        return view('claim.create', compact('claimTypes'));
     }
 
     /**
@@ -43,13 +43,6 @@ class ClaimController extends Controller
     {
         $claim = new Claim($request->validated());
 
-        $claim->partner_id = $request->partner_id;
-
-        if ($request->partner_type == 'Customer') {
-            $claim->partner_type = Customer::class;
-        } elseif ($request->partner_type == 'Supplier') {
-            $claim->partner_type = Supplier::class;
-        }
         $claim->save();
 
         return redirect()->route('claims.show', $claim->id)->withStatus('Claim was added!');
@@ -116,4 +109,48 @@ class ClaimController extends Controller
 
         return redirect()->route('claims.index')->withStatus('Claims was deleted!');
     }
+
+    public function getPartners(Request $request)
+    {
+        $suppliers = Supplier::select('id', 'name')
+            ->where('name', 'LIKE', '%' . $request->search . '%')
+            ->orderBy('name')->get();
+
+        $partners = collect();
+
+        foreach($suppliers as $supplier) {
+            $partners->push([
+                'id' => $supplier->id . '-' . get_class($supplier),
+				'partner_id' => $supplier->id,
+				'partner_type' => get_class($supplier),
+                'text' => $supplier->name . ' (' . class_basename($supplier) . ')',
+				'tin' => $supplier->tin,
+				'withholding_tax' => $supplier->withholding_tax,
+				'vat_type' => $supplier->vat_type,
+            ]);
+        }
+
+        $customers = Customer::select('id', 'company', 'extension_name')
+            ->where('company', 'LIKE', '%' . $request->search . '%')
+            ->orWhere('extension_name', 'LIKE', '%' . $request->search . '%')
+            ->orderBy('company')->get();
+
+        foreach($customers as $customer) {
+            $partners->push([
+                'id' => $customer->id . '-' . get_class($customer),
+                'partner_id' => $customer->id,
+                'partner_type' => get_class($customer),
+                'text' => $customer->company . ' (' . class_basename($customer) . ')',
+                'extension_name' => $customer->extension_name, 
+            ]);
+        }
+
+        $partners = $partners->paginate(10000);
+
+        return response()->json([
+            'results' => $partners->items(),
+            'hasMorePages' => $partners->hasMorePages(),
+        ]);
+    }
+
 }
