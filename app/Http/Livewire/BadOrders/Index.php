@@ -21,7 +21,12 @@ class Index extends Component
 
     public function render()
     {
-        $badOrders = BadOrder::paginate();
+        $badOrders = BadOrder::when($this->search, function ($query) {
+            $query->whereHas('customer', function ($query) {
+                $query->searchCustomers($this->search);
+            });
+        })->paginate();
+
 
         return view('livewire.bad-orders.index', compact('badOrders'));
     }
