@@ -18,6 +18,23 @@
       </div>
   </div>
   <div class="card-body">
+    <div class="row justify-content-end">
+        <div class="w-100">
+            <form action="" method="GET">
+                <div class="form-group">
+                    <div class="input-group">
+                        <input wire:model="search" type="text" class="form-control" name="search"
+                            value="{{ request()->get('search') }}" placeholder="Search for..."
+                         />
+                        <div class="input-group-append">
+                            <button class="btn btn-secondary" type="submit">Search</button>
+                        </div>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+    
       <div class="dataTables_wrapper dt-bootstrap4 no-footer">
           <div class="row">
               <div class="col-md-12">
@@ -164,21 +181,20 @@
                               </td>
 
                               <td class="text-right">
-                                  {{-- <div class="d-inline-flex">
-                                      <a href="{{ route('bookingItems.edit', [$booking->id, $badOrderItem->id]) }}"
+                                  <div class="d-inline-flex">
+                                      <a href="{{ route('badOrderItems.edit', [$badOrder->id, $badOrderItem->id]) }}"
                                           class="btn btn-sm btn-clean btn-icon">
                                           <i class="la la-edit"></i>
                                       </a>
 
-                                    <form class="d-inline" action="{{ route('bookingItems.destroy',
-                                                    [$booking->id, $bookingItem->id]) }}" method="post">
+                                    <form class="d-inline" action="{{ route('badOrderItems.destroy', [$badOrder->id, $badOrderItem->id]) }}" method="post">
                                         @csrf
                                         @method('DELETE')
                                         <button class="btn btn-sm btn-clean btn-icon" type="submit">
                                             <i class="la la-trash"></i>
                                         </button>
                                     </form>
-                                  </div> --}}
+                                  </div>
                               </td>
                           </tr>
                           @endforeach
