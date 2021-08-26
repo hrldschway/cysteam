@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Enums\WalletTransactionType;
 use App\Http\Requests\BadOrderRequest;
 use App\Http\Resources\CategoryResource;
 use App\Http\Resources\ItemResource;
@@ -11,11 +12,14 @@ use App\Models\Category;
 use App\Models\Customer;
 use App\Models\Item;
 use App\Models\Supplier;
+use App\Traits\WalletTrait;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 
 class BadOrderController extends Controller
 {
+    use WalletTrait;
+
     /**
      * Display a listing of the resource.
      *
@@ -188,5 +192,15 @@ class BadOrderController extends Controller
             'results' => ItemResource::collection($items),
             'hasMorePages' => $items->hasMorePages()
         ]);
+    }
+
+    public function submit(BadOrder $badOrder)
+    {
+        $this->transaction($badOrder, $badOrder->customer, WalletTransactionType::FUND(), $badOrder->total_amount);
+
+        $badOrder->is_submitted = true;
+        $badOrder->save();
+
+        return redirect()->route('badOrders.show', $badOrder->id)->withStatus('Bad Order was submitted!');
     }
 }
