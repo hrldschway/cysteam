@@ -71,24 +71,43 @@
                                         </td>
 
                                         <td class="text-right">
-                                            <div class="d-inline-flex">
-                                                <a href="{{ route('badOrders.show', $badOrder->id) }}"
-                                                    class="btn btn-sm btn-clean btn-icon" data-toggle="tooltip" title='Bad Order Details'>
-                                                    <i class="la la-eye"></i>
+                                            <div class="dropdown dropdown-inline">
+                                                <a href="#" class="btn btn-clean btn-hover-light-primary btn-sm btn-icon" data-toggle="dropdown" aria-haspopup="true" aria-expanded="true">
+                                                    <i class="ki ki-bold-more-ver"></i>
                                                 </a>
-                                                <a href="{{ route('badOrders.edit', $badOrder->id) }}"
-                                                    class="btn btn-sm btn-clean btn-icon" data-toggle="tooltip" title="Edit Bad Order">
-                                                    <i class="la la-edit"></i>
-                                                </a>
+                                                <div class="dropdown-menu dropdown-menu-sm dropdown-menu-right" style="">
+                                                    <ul class="navi navi-hover">
+                                                        <li class="navi-item">
+                                                            <a href="{{ route('badOrders.show', $badOrder->id) }}" class="navi-link">
+                                                                <span class="navi-icon"><i class="la la-eye"></i></span>
+                                                                <span class="navi-text">View Bad Order Details</span>
+                                                            </a>
+                                                        </li>
 
-                                                <form class="d-inline" action="{{ route('badOrders.destroy', $badOrder->id)}}"
-                                                    method="post">
-                                                    @csrf
-                                                    @method('DELETE')
-                                                    <button class="btn btn-sm btn-clean btn-icon" type="submit" data-toggle="tooltip" title='Delete Bad Order'>
-                                                        <i class="la la-trash"></i>
-                                                    </button>
-                                                </form>
+                                                        @if (!$badOrder->is_submitted)
+                                                          <li class="navi-item">
+                                                              <a href="{{ route('badOrders.edit', $badOrder->id) }}" class="navi-link">
+                                                                  <span class="navi-icon"><i class="la la-pencil"></i></span>
+                                                                  <span class="navi-text">Edit Bad Order</span>
+                                                              </a>
+                                                          </li>
+
+                                                            @if ($badOrder->badOrderItems->isEmpty())
+                                                              <li class="navi-item">
+                                                                  <form class="navi-link" action="{{ route('badOrders.destroy', $badOrder->id) }}"
+                                                                    method="post">
+                                                                      @csrf
+                                                                      @method('DELETE')
+                                                                      <button class="btn-delete-bad-order">
+                                                                        <span class="navi-icon"><i class="la la-trash"></i></span>
+                                                                        <span class="navi-text">Delete Bad Order</span>
+                                                                      </button>
+                                                                  </form>
+                                                              </li>
+                                                            @endif
+                                                        @endif
+                                                    </ul>
+                                                </div>
                                             </div>
                                         </td>
                                     </tr>
@@ -105,3 +124,27 @@
       </div>
   </div>
 </div>
+
+@push('scripts')
+    <script>
+        $(document).ready(function(e) {
+            $('.btn-delete-bad-order').on('click', function(e) {
+                var form =  $(this).closest("form");
+                e.preventDefault();
+                Swal.fire({
+                    title: "Are you sure?",
+                    text: "Delete Bad Order.",
+                    icon: "warning",
+                    showCancelButton: true,
+                    confirmButtonText: "Yes",
+                    cancelButtonText: "Cancel",
+                    reverseButtons: true
+                }).then(function(result) {
+                    if (result.value) {
+                        form.submit();
+                    }
+                });
+            });
+        });
+    </script>
+@endpush
