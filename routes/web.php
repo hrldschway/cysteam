@@ -1361,6 +1361,7 @@ Route::group(['middleware' => ['auth']], function () {
         Route::get('bad-orders/{badOrder}/categories', [BadOrderController::class, 'categories'])->name('categories');
         Route::get('bad-orders/{badOrder}/items', [BadOrderController::class, 'items'])->name('items');
         Route::get('bad-orders/{badOrder}/suppliers', [BadOrderController::class, 'suppliers'])->name('suppliers');
+        Route::get('bad-orders/{badOrder}/submit', [BadOrderController::class, 'submit'])->name('submit');
 
         Route::post('bad-orders', [BadOrderController::class, 'store'])->name('store');
 
@@ -1377,7 +1378,7 @@ Route::group(['middleware' => ['auth']], function () {
     Route::name('badOrderItems.')->group(function () {
         Route::get('bad-orders/{badOrder}/bad-order-items/create', [BadOrderItemController::class, 'create'])->name('create');
         Route::get('bad-orders/{badOrder}/bad-order-items/edit/{badOrderItem}', [BadOrderItemController::class, 'edit'])->name('edit');
-        
+
         Route::delete('bad-orders/{badOrder}/bad-order-items/{badOrderItem}', [BadOrderItemController::class, 'destroy'])->name('destroy');
     });
 
