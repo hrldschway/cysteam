@@ -31,6 +31,13 @@ class Index extends Component
 
     public $truckingId;
 
+    public function updatedSortBy($value)
+    {
+        $this->sortBy = $value;
+
+        return redirect('truckings/' . $this->truckingId . '/trucking-items/ending-inventory?sortBy=' . $this->sortBy);
+    }
+
     public function endTrucking($truckingItemId, $page)
     {
         $truckingItem = TruckingItem::find($truckingItemId);
@@ -87,6 +94,8 @@ class Index extends Component
                 $query->join('items', 'items.id', '=', 'trucking_items.item_id')
                     ->orderBy('items.name', $this->sort);
             })->paginate();
+
+        $truckingItems->appends(['sortBy' => $this->sortBy, 'search' => $this->search]);
 
         $endedTruckingItemsCount = $trucking->truckingItems()->where('is_ended', true)->count();
 
