@@ -576,7 +576,7 @@
 
                 {{-- Accounting --}}
                 @if(env("ACCOUNTING"))
-                    <li class="menu-item menu-item-submenu @route('chartOfAccounts.*', 'claimTypes.*', 'claims.*') menu-item-active menu-item-open @endroute"
+                    <li class="menu-item menu-item-submenu @route(['chartOfAccounts.*', 'claimTypes.*', 'claims.*']) menu-item-active menu-item-open @endroute"
                         aria-haspopup="true" data-menu-toggle="hover">
                         <a href="javascript:;" class="menu-link menu-toggle">
                             <span class="menu-text">Accounting</span>
