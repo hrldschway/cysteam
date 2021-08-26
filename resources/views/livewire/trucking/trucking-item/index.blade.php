@@ -61,21 +61,25 @@
             </div>
         </div>
     </div>
-    
+
     <div class="card card-custom gutter-b">
         <diV class="d-flex card-header pt-5 pl-5">
             <div class="">
                 <h3 class="card-title align-items-start flex-column mb-2"> Trucking Ending Inventory</h3>
             </div>
             <div class="col-5">
-                <div class="form-group">
-                    <div class="input-group">
-                        <input wire:model="search" type="text" class="form-control" style="width: 50% !important;" placeholder="Search for..." />
-                        <div class="input-group-append">
-                            <button class="btn btn-secondary" type="submit">Search</button>
+                <form action="" method="GET">
+                    <div class="form-group">
+                        <div class="input-group">
+                            <input type="text" class="form-control" name="search"
+                                value="{{ request()->get('search') }}" placeholder="Search for..." />
+
+                            <div class="input-group-append">
+                                <button class="btn btn-secondary" type="submit">Search</button>
+                            </div>
                         </div>
                     </div>
-                </div>
+                </form>
             </div>
             <div wire:ignore>
                 <div class="input-group">
@@ -140,7 +144,9 @@
                                                 'columnName' => 'ending_inventory',
                                                 'value' => !is_null($truckingItem->ending_inventory) ? $truckingItem->ending_inventory : 0,
                                                 'truckingId' => $trucking->id,
-                                                'page' => request()->page],
+                                                'sortBy' => $sortBy,
+                                                'page' => request()->page,
+                                              ],
                                                 key('truckingItem-' . $truckingItem->id . '-ending_inventory'))
                                         @else
                                             <div class="text-center">
