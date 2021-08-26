@@ -56,8 +56,10 @@ class FirebaseItemJob extends Command
 		$items = Item::all()->take(150);
 		foreach ($items as $item) {
 			$category_id = null;
+			$category_name = '';
 			if ($item->category) {
 				$category_id = $item->category->id;
+				$category_name = $item->category->name;
 			}
 
 			$myItem = [
@@ -67,7 +69,8 @@ class FirebaseItemJob extends Command
 				"price" => $item->price_with_tax,
 				"quantity" => 1,
 				"updated_at" => date($item->updated_at),
-				"category_id"=> $category_id
+				"category_id"=> $category_id,
+				"category_name"=> $category_name
 			];
 			$firestoreDatabase->collection('sprintydigital/bestlife/items')->document($item->id)->set($myItem);
 		}

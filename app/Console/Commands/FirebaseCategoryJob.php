@@ -44,22 +44,18 @@ class FirebaseCategoryJob extends Command
      */
     public function handle()
     {
-        $categories = Category::all();
-        $refinedCategories = [];
-        foreach ($categories as $category) {
-            array_push(
-                $refinedCategories,
-                [
-					"id" => $category->id,
-					"name" => $category->name,
-					"created_at" => $category->created_at,
-					"updated_at" => $category->updated_at,
-				]
-            );
-        }
-        
-        $this->database->getReference('categories')->set($refinedCategories);
-		
+		$firestoreDatabase = $this->firestore->database();
+
+		$categories = Category::all()->take(150);
+		foreach ($categories as $category) {
+			$myCategory = [
+				"id" => $category->id,
+				"name" => $category->name
+			];
+
+			$firestoreDatabase->collection('sprintydigital/bestlife/categories')->document($category->id)->set($myCategory);
+		}
+
         return  "Categories sync to firebase";
     }
 }
