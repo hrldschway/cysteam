@@ -4,12 +4,12 @@ namespace App\Console\Commands;
 
 use Illuminate\Console\Command;
 use App\Models\Category;
+use Kreait\Firebase\Firestore;
 
 class FirebaseCategoryJob extends Command
 {
     // Reference: https://firebase-php.readthedocs.io/en/latest/realtime-database.html
-    
-    protected $database;
+	protected $firestore;
 
     /**
      * The name and signature of the console command.
@@ -30,12 +30,11 @@ class FirebaseCategoryJob extends Command
      *
      * @return void
      */
-    public function __construct()
-    {
-        parent::__construct();
-
-        $this->database = app('firebase.database');
-    }
+    public function __construct(Firestore $firestore)
+	{
+		parent::__construct();
+		$this->firestore = $firestore;
+	}
 
     /**
      * Execute the console command.
