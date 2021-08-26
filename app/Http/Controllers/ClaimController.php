@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\ClaimRequest;
+use App\Http\Resources\CustomerResource;
 use App\Models\Claim;
 use App\Models\ClaimType;
 use App\Models\Customer;
@@ -29,7 +30,7 @@ class ClaimController extends Controller
     public function create(Request $request)
     {
         $claimTypes = ClaimType::all('id', 'title');
-    
+
         return view('claim.create', compact('claimTypes'));
     }
 
@@ -39,8 +40,10 @@ class ClaimController extends Controller
      * @param  \Illuminate\Http\Request  $request
      * @return \Illuminate\Http\Response
      */
-    public function store(ClaimRequest $request, Customer $customer, Supplier $supplier)
+    public function store(ClaimRequest $request)
     {
+        dd($request->all());
+
         $claim = new Claim($request->validated());
 
         $claim->save();
@@ -67,11 +70,11 @@ class ClaimController extends Controller
      * @param  \App\Models\Claim  $claim
      * @return \Illuminate\Http\Response
      */
-    public function edit(Claim $claim, Customer $customer, Supplier $supplier)
+    public function edit(Claim $claim)
     {
         $claimTypes = ClaimType::all('id', 'title');
 
-        return view('claim.create', compact('claim', 'customer', 'supplier', 'claimTypes'));
+        return view('claim.create', compact('claim', 'claimTypes'));
     }
 
     /**
@@ -141,7 +144,7 @@ class ClaimController extends Controller
                 'partner_id' => $customer->id,
                 'partner_type' => get_class($customer),
                 'text' => $customer->company . ' (' . class_basename($customer) . ')',
-                'extension_name' => $customer->extension_name, 
+                'extension_name' => $customer->extension_name,
             ]);
         }
 
@@ -152,5 +155,4 @@ class ClaimController extends Controller
             'hasMorePages' => $partners->hasMorePages(),
         ]);
     }
-
 }
