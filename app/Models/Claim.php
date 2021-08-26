@@ -26,7 +26,7 @@ class Claim extends Model
                 $query->where('personnel_name', 'LIKE', '%' . $search . '%')
                     ->orWhere('extension_name', 'LIKE', '%' . $search . '%')
                     ->orWhere('company', 'LIKE', '%' . $search . '%');
-            });     
+            });
         });
     }
 
@@ -35,4 +35,8 @@ class Claim extends Model
         return $this->morphTo();
     }
 
+    public function claimType()
+    {
+        return $this->belongsTo(ClaimType::class);
+    }
 }
