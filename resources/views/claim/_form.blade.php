@@ -2,14 +2,10 @@
 <div class="form-group row">
     <label for="" class="col-md-4 col-form-label text-md-right">Partner:</label>
     <div class="col-md-6">
-        <select id="partner" name="partner_id" class="form-control 
-            @error('partner_id') is-invalid @enderror" data-placeholder="Select Partner">
-            {{-- @if($partner) --}}
-                <option value="" >
-                    {{-- {{ $partner->text }} --}}
-                </option>
-            {{-- @endif --}}
-        </select>
+        <div wire:ignore>
+            <select wire:model="partner_id" id="partner" name="partner_id"
+                value="{{ old('partner_id', $claim->partner_id ?? null) }}"></select>
+        </div>
         @error('partner_id')
             <span class="invalid-feedback" role="alert">
                 <strong>{{ $message }}</strong>
@@ -23,10 +19,10 @@
     <label for="claim_type_id" class="col-md-4 col-form-label text-md-right">Claim Type:</label>
 
     <div class="col-md-6 d-inline">
-        <select name="claim_type_id" class="form-control searchable-select @error('claim_type_id') is-invalid @enderror" id="claim_type_id" data-placeholder="Select Claim Type">
+        <select name="claim_type_id" class="form-control searchable-select @error('claim_type_id') is-invalid @enderror" id="claim_type_id" data-placeholder="Select Claim Type" required autofocus>
             <option val=""></option>
             @foreach ($claimTypes as $claimType)
-                <option value="{{ $claimType->id }}" 
+                <option value="{{ $claimType->id }}"
                     @if((isset($claim) && $claim->claim_type_id == $claimType->id)
                     || (request()->claimTypeId && request()->claimTypeId == $claimType->id))
                     selected="selected"
@@ -43,7 +39,7 @@
         @enderror
     </div>
 
-    <a href="{{ route('claimTypes.create', [request()->from, 
+    <a href="{{ route('claimTypes.create', [request()->from,
     'claimTypeId' => isset($claim) && $claim->claim_type_id ? $claim->claim_type_id : request()->claimTypeId]) }}" class="btn-sm btn-light">
         <i class="icon-xl la la-plus"></i>
     </a>
@@ -62,3 +58,47 @@
          @enderror
     </div>
 </div>
+
+@push('scripts')
+    <script>
+        $(document).ready(function() {
+            renderPartnersSelect();
+        });
+
+        function renderPartnersSelect()
+        {
+            $('#partner').select2({
+                placeholder: 'Select partner.',
+                width: "100%",
+                allowClear: true,
+                minimumInputLength: 3,
+                ajax: {
+                    url: "{{ route('claims.getPartners') }}",
+                    data: function (params) {
+                        var query = {
+                            search: params.term,
+                            page: params.page || 1
+                        }
+
+                        return query;
+                    },
+                    processResults: function (data) {
+                        return {
+                            results: data.results,
+                            pagination: {
+                                more: data.hasMorePages,
+                            },
+                        };
+                    }
+                },
+            });
+
+            // if("{{ $selectedPartner = App\Models\Customer::find(isset($claim) && $claim->partner_id ? $claim->partner_id : request()->partnerId) }}") {
+            //     let $selected = $("<option selected='selected'></option>")
+            //     .val("{{ object_get($selectedPartner, 'id', null) }}")
+            //     .text("{{ object_get($selectedPartner, 'name', null) }}");
+            //     $("#partner").append($selected).trigger('change');
+            // }
+        }
+    </script>
+@endpush
