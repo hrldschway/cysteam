@@ -8,6 +8,7 @@ use App\Http\Resources\CategoryResource;
 use App\Http\Resources\ItemResource;
 use App\Http\Resources\SupplierResource;
 use App\Models\BadOrder;
+use App\Models\BadOrderItem;
 use App\Models\Category;
 use App\Models\Customer;
 use App\Models\Item;
@@ -202,5 +203,10 @@ class BadOrderController extends Controller
         $badOrder->save();
 
         return redirect()->route('badOrders.show', $badOrder->id)->withStatus('Bad Order was submitted!');
+    }
+
+    public function badOrderPrint(BadOrder $badOrder, BadOrderItem $badOrderItem)
+    {
+        return view('bad_order.print', compact('badOrder', 'badOrderItem'));
     }
 }
