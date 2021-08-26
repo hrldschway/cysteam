@@ -15,11 +15,7 @@ class ClaimTypeController extends Controller
      */
     public function index(Request $request)
     {
-        $claimTypes = ClaimType::searchClaimTypes($request->get('search'))->paginate();
-
-        $claimTypes->appends(['search' => $request->get('search')]);
-
-        return view('claim_type.index', compact('claimTypes')); 
+        return view('claim_type.index');
     }
 
     /**
