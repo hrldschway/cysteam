@@ -222,7 +222,7 @@
                       <tr>
                         <td class="text-left text-nowrap text-md">Less Discount</td>
                         <td class="text-right text-nowrap text-md">
-                            @money($receipt->total_item_discount ?? 0, 'PHP')
+                            @money($receipt->total_discount ?? 0, 'PHP')
                         </td>
                       </tr>
 
