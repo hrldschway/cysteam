@@ -21,4 +21,9 @@ class ClaimType extends Model
                           ->orWhere('description', 'LIKE', '%' . $search . '%');
                 });
     }
+
+    public function claims()
+    {
+      return $this->hasMany(Claim::class);
+    }
 }
