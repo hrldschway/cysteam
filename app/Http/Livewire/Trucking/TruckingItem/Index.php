@@ -8,21 +8,15 @@ use App\Models\TruckingItem;
 use Livewire\Component;
 use App\Traits\GeneralInventorable;
 use App\Traits\TruckingItemEndingInventoryTrait;
-use Livewire\WithPagination;
 
 class Index extends Component
 {
     use GeneralInventorable, TruckingItemEndingInventoryTrait;
 
-    use WithPagination;
-
-    protected $paginationTheme = 'bootstrap';
-
     protected $queryString = [
         'search' => ['except' => ''],
         'filterBy',
         'sortBy',
-        'page' => ['except' => ''],
     ];
 
     public $search;
@@ -34,11 +28,6 @@ class Index extends Component
     public $order;
 
     public $filterBy;
-
-    public function updateSearch()
-    {
-        $this->resetPage();
-    }
 
     public $truckingId;
 
@@ -64,9 +53,17 @@ class Index extends Component
         $this->dispatchBrowserEvent('swal:confirm', ['truckingItemId' => $truckingItemId, 'page' => $page]);
     }
 
-    public function mount($truckingId)
+    public function mount($truckingId, $sortBy = null , $search = null)
     {
         $this->truckingId = $truckingId;
+
+        if ($sortBy != null) {
+          $this->sortBy = $sortBy;
+        }
+
+        if ($search != null) {
+          $this->search = $search;
+        }
     }
 
     public function render(TruckingItem $truckingItem)
@@ -81,8 +78,10 @@ class Index extends Component
 
         $trucking = Trucking::find($this->truckingId);
 
-        $truckingItems = $trucking->truckingItems()->searchTruckingItems($this->search)
-            ->when($this->order == 'quantity', function ($query) {
+        $truckingItems = $trucking->truckingItems()
+            ->when($this->search, function ($query) {
+                $query->searchTruckingItems($this->search);
+            })->when($this->order == 'quantity', function ($query) {
                 $query->orderBy('quantity', $this->sort);
             })->when($this->order == 'item', function ($query) {
                 $query->join('items', 'items.id', '=', 'trucking_items.item_id')
