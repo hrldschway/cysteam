@@ -20,6 +20,7 @@ class AddCustomerIdToBadOrdersTable extends Migration
 
             $table->unsignedBigInteger('customer_id')->after('id')->nullable();
             $table->date('date')->after('is_returned')->nullable();
+            $table->boolean('is_submitted')->after('date')->default(0);
 
             $table->foreign('customer_id')->references('id')->on('customers')->onDelete('cascade');
         });
@@ -33,13 +34,10 @@ class AddCustomerIdToBadOrdersTable extends Migration
     public function down()
     {
         Schema::table('bad_orders', function (Blueprint $table) {
-            $table->unsignedBigInteger('cart_item_id')->nullable(false)->change();
-            $table->unsignedInteger('quantity')->nullable(false)->change();
-            $table->decimal('amount')->nullable(false)->change();
-
             $table->dropForeign(['customer_id']);
             $table->dropColumn('customer_id');
             $table->dropColumn('date');
+            $table->dropColumn('is_submitted');
         });
     }
 }
