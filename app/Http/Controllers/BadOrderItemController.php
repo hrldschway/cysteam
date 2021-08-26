@@ -37,7 +37,11 @@ class BadOrderItemController extends Controller
      */
     public function destroy(BadOrder $badOrder, BadOrderItem $badOrderItem)
     {
+        $badOrderItem->sizes()->detach();
         $badOrderItem->delete();
+
+        $badOrder->amount = $badOrder->badOrderItems->sum('amount');
+        $badOrder->save();
 
         return redirect()->route('badOrders.show', $badOrder->id)->withStatus('Bad Order Item was deleted!');
     }
