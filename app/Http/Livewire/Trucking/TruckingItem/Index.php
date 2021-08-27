@@ -93,6 +93,9 @@ class Index extends Component
             })->when($this->order == 'item', function ($query) {
                 $query->join('items', 'items.id', '=', 'trucking_items.item_id')
                     ->orderBy('items.name', $this->sort);
+            })->when($this->order == 'finished', function ($query) {
+                $query->orderBy('is_ended', $this->sort)
+                    ->orderBy('quantity', 'desc');
             })->paginate();
 
         $truckingItems->appends(['sortBy' => $this->sortBy, 'search' => $this->search]);
