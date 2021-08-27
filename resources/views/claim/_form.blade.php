@@ -39,8 +39,7 @@
         @enderror
     </div>
 
-    <a href="{{ route('claimTypes.create', [request()->from,
-    'claimTypeId' => isset($claim) && $claim->claim_type_id ? $claim->claim_type_id : request()->claimTypeId]) }}" class="btn-sm btn-light">
+    <a href="{{ route('claimTypes.create', ['from' => isset($claim) && $claim ? route('claims.edit', $claim->id) : route('claims.create')]) }}" class="btn-sm btn-light">
         <i class="icon-xl la la-plus"></i>
     </a>
 </div>
@@ -93,12 +92,12 @@
                 },
             });
 
-            // if("{{ $selectedPartner = App\Models\Customer::find(isset($claim) && $claim->partner_id ? $claim->partner_id : request()->partnerId) }}") {
-            //     let $selected = $("<option selected='selected'></option>")
-            //     .val("{{ object_get($selectedPartner, 'id', null) }}")
-            //     .text("{{ object_get($selectedPartner, 'name', null) }}");
-            //     $("#partner").append($selected).trigger('change');
-            // }
+            if ("{{ isset($claim) && $claim->partner_type == App\Models\Supplier::class ? $selectedPartner = App\Models\Supplier::find(isset($claim) && $claim->partner_id ? $claim->partner_id : request()->partnerId) : $selectedPartner = App\Models\Customer::find(isset($claim) && $claim->partner_id ? $claim->partner_id : request()->partnerId) }}") {
+                  let $selected = $("<option selected='selected'></option>")
+                  .val("{{ object_get($selectedPartner, 'id', null) }}")
+                  .text("{{ object_get($selectedPartner, 'name', null) }}");
+                  $("#partner").append($selected).trigger('change');
+            }
         }
     </script>
 @endpush
