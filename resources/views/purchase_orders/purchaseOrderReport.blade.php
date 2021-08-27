@@ -187,8 +187,12 @@
     </div>
 
       <div class="d-flex justify-content-end align-items-center mt-5 mr-10">
+          <div class="d-flex p-2 border-right border-info ">
+            <h4 class="text-xl font-weight-bold text-muted">Total Ordered Amount:</h4>
+            <h4 class="text-xl ml-5">@money($purchaseOrder->total_ordered_amount ?? 0, 'PHP')</h4>
+          </div>
           <div class="d-flex p-2">
-              <h4 class="text-xl font-weight-bold">Total:</h4>
+              <h4 class="text-xl font-weight-bold text-muted">Total Received Amount:</h4>
               <h4 class="text-xl ml-5">@money($purchaseOrder->total_amount ?? 0, 'PHP')</h4>
           </div>
       </div>
