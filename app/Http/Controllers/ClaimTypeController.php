@@ -40,6 +40,10 @@ class ClaimTypeController extends Controller
 
         $claimType->save();
 
+        if ($request->from) {
+            return redirect($request->from . '?claimTypeId=' . $claimType->id)->with(['status' => 'Claim Type was added!']);
+        }
+
         return redirect()->route('claimTypes.index')->withStatus('Claim Type was added!');
     }
 
