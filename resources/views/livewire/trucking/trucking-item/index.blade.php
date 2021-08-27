@@ -88,6 +88,8 @@
                         <option value="quantity-asc">Lowest to Highest Qty</option>
                         <option value="item-asc">Alphabetical (A-Z)</option>
                         <option value="item-desc">Alphabetical (Z-A)</option>
+                        <option value="finished-desc">Finished</option>
+                        <option value="finished-asc">Unfinished</option>
                     </select>
                     <div class="input-group-append">
                         <span class="input-group-text" type="submit">Sort by<i class="la la-filter"></i></span>
