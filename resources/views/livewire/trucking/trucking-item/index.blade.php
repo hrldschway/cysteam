@@ -145,9 +145,9 @@
                                                 'value' => !is_null($truckingItem->ending_inventory) ? $truckingItem->ending_inventory : 0,
                                                 'truckingId' => $trucking->id,
                                                 'sortBy' => $sortBy,
-                                                'page' => request()->page,
-                                              ],
-                                                key('truckingItem-' . $truckingItem->id . '-ending_inventory'))
+                                                'search' => $search,
+                                                'page' => request()->page],
+                                              key('truckingItem-' . $truckingItem->id . '-ending_inventory'))
                                         @else
                                             <div class="text-center">
                                                 <span>{{ $truckingItem->ending_inventory }}</span>
