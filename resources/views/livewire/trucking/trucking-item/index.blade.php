@@ -63,9 +63,40 @@
     </div>
 
     <div class="card card-custom gutter-b">
-        <div class="card-header pt-5 pl-5">
-            <h3 class="card-title align-items-start flex-column mb-2"> Trucking Ending Inventory</h3>
-        </div>
+        <diV class="d-flex card-header pt-5 pl-5">
+            <div class="">
+                <h3 class="card-title align-items-start flex-column mb-2"> Trucking Ending Inventory</h3>
+            </div>
+            <div class="col-5">
+                <form action="" method="GET">
+                    <div class="form-group">
+                        <div class="input-group">
+                            <input type="text" class="form-control" name="search"
+                                value="{{ request()->get('search') }}" placeholder="Search for..." />
+
+                            <div class="input-group-append">
+                                <button class="btn btn-secondary" type="submit">Search</button>
+                            </div>
+                        </div>
+                    </div>
+                </form>
+            </div>
+            <div wire:ignore>
+                <div class="input-group">
+                    <select wire:model="sortBy" name="sort" id="sort" class="form-control searchable-select">
+                        <option value="quantity-desc">Highest to Lowest Qty</option>
+                        <option value="quantity-asc">Lowest to Highest Qty</option>
+                        <option value="item-asc">Alphabetical (A-Z)</option>
+                        <option value="item-desc">Alphabetical (Z-A)</option>
+                        <option value="finished-desc">Finished</option>
+                        <option value="finished-asc">Unfinished</option>
+                    </select>
+                    <div class="input-group-append">
+                        <span class="input-group-text" type="submit">Sort by<i class="la la-filter"></i></span>
+                    </div>
+                </div>
+            </div>
+        </diV>
         <div class="card-body p-0">
             @if ($trucking->truckingItems->isNotEmpty())
                 <div class="table-responsive">
@@ -115,8 +146,10 @@
                                                 'columnName' => 'ending_inventory',
                                                 'value' => !is_null($truckingItem->ending_inventory) ? $truckingItem->ending_inventory : 0,
                                                 'truckingId' => $trucking->id,
+                                                'sortBy' => $sortBy,
+                                                'search' => $search,
                                                 'page' => request()->page],
-                                                key('truckingItem-' . $truckingItem->id . '-ending_inventory'))
+                                              key('truckingItem-' . $truckingItem->id . '-ending_inventory'))
                                         @else
                                             <div class="text-center">
                                                 <span>{{ $truckingItem->ending_inventory }}</span>
@@ -192,5 +225,9 @@
             if(localStorage.getItem('scrollPosition') !== null)
             window.scrollTo(0, localStorage.getItem('scrollPosition'));
         },false);
+
+        $('#sort').on('change', function (e) {
+            @this.set('sortBy', e.target.value);
+        });
     </script>
 @endpush
