@@ -1376,6 +1376,7 @@ Route::group(['middleware' => ['auth']], function () {
         Route::get('claims/partners', [ClaimController::class, 'getPartners'])->name('getPartners');
         Route::get('claims/edit/{claim}', [ClaimController::class, 'edit'])->name('edit');
         Route::get('claims/{claim}', [ClaimController::class, 'show'])->name('show');
+        Route::get('claims/{claim}/submit', [ClaimController::class, 'submit'])->name('submit');
 
         Route::post('claims', [ClaimController::class, 'store'])->name('store');
 
