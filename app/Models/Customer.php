@@ -338,6 +338,11 @@ class Customer extends Model
         return $this->morphOne(Payable::class, 'partner');
     }
 
+    public function claim()
+    {
+        return $this->morphOne(Claim::class, 'partner');
+    }
+
     public function badOrder()
     {
         return $this->hasMany(BadOrder::class);

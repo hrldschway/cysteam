@@ -73,6 +73,8 @@ use App\Http\Controllers\ToolController;
 use App\Http\Controllers\AdjustmentController;
 use App\Http\Controllers\AdjustmentRequestController;
 use App\Http\Controllers\AdjustmentRequestItemController;
+use App\Http\Controllers\ClaimController;
+use App\Http\Controllers\ClaimTypeController;
 use App\Http\Controllers\BadOrderController;
 use App\Http\Controllers\BadOrderItemController;
 use App\Http\Controllers\SummaryReportController;
@@ -1345,6 +1347,44 @@ Route::group(['middleware' => ['auth']], function () {
         Route::put('employees/{employee}/employee-job/{employeeJob}', [EmployeeJobController::class, 'update'])->name('update');
 
         Route::delete('employees/{employee}/employee-job/{employeeJob}', [EmployeeJobController::class, 'destroy'])->name('destroy');
+    });
+
+     /**
+     * Routes for claim type
+     *
+     * @return route
+     */
+    Route::name('claimTypes.')->group(function () {
+        Route::get('claim-types', [ClaimTypeController::class, 'index'])->name('index');
+        Route::get('claim-types/create', [ClaimTypeController::class, 'create'])->name('create');
+        Route::get('claim-types/edit/{claimType}', [ClaimTypeController::class, 'edit'])->name('edit');
+        Route::get('claim-types/{claimType}', [ClaimTypeController::class, 'show'])->name('show');
+
+        Route::post('claim-types', [ClaimTypeController::class, 'store'])->name('store');
+
+        Route::put('claim-types/{claimType}', [ClaimTypeController::class, 'update'])->name('update');
+
+        Route::delete('claim-types/{claimType}', [ClaimTypeController::class, 'destroy'])->name('destroy');
+    });
+
+     /**
+     * Routes for claim type
+     *
+     * @return route
+     */
+    Route::name('claims.')->group(function () {
+        Route::get('claims', [ClaimController::class, 'index'])->name('index');
+        Route::get('claims/create', [ClaimController::class, 'create'])->name('create');
+        Route::get('claims/partners', [ClaimController::class, 'getPartners'])->name('getPartners');
+        Route::get('claims/edit/{claim}', [ClaimController::class, 'edit'])->name('edit');
+        Route::get('claims/{claim}', [ClaimController::class, 'show'])->name('show');
+        Route::get('claims/{claim}/submit', [ClaimController::class, 'submit'])->name('submit');
+
+        Route::post('claims', [ClaimController::class, 'store'])->name('store');
+
+        Route::put('claims/{claim}', [ClaimController::class, 'update'])->name('update');
+
+        Route::delete('claims/{claim}', [ClaimController::class, 'destroy'])->name('destroy');
     });
 
     /**
