@@ -20,6 +20,8 @@ class TruckingItemData extends Component
 
     public $sortBy;
 
+    public $search;
+
     protected function rules()
     {
         return [
@@ -33,6 +35,12 @@ class TruckingItemData extends Component
 
         $truckingItem = TruckingItem::find($this->truckingItemId);
 
+        $trucking = Trucking::find($this->truckingId);
+
+        if ($this->sortBy == 'item-asc' || $this->sortBy == 'item-desc') {
+            $truckingItem = $trucking->truckingItems()->where('item_id', $this->truckingItemId)->first();
+        }
+
         $truckingItem->{$this->columnName} = $value;
 
         if($this->columnName == 'ending_inventory') {
@@ -43,10 +51,10 @@ class TruckingItemData extends Component
 
         $trucking = Trucking::find($this->truckingId);
 
-        return redirect()->route('truckings.endingInventory', ['trucking' => $trucking->id, 'sortBy' => $this->sortBy, 'page' => $this->page]);
+        return redirect()->route('truckings.endingInventory', ['trucking' => $trucking->id, 'sortBy' => $this->sortBy, 'search' => $this->search, 'page' => $this->page]);
     }
 
-    public function mount($truckingItemId, $columnName, $value, $truckingId, $sortBy, $page)
+    public function mount($truckingItemId, $columnName, $value, $truckingId, $sortBy, $search = '', $page)
     {
         $this->truckingItemId = $truckingItemId;
         $this->columnName = $columnName;
@@ -54,6 +62,7 @@ class TruckingItemData extends Component
         $this->truckingId = $truckingId;
         $this->sortBy = $sortBy;
         $this->page = $page;
+        $this->search = $search;
     }
 
     public function render()
