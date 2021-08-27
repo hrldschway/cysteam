@@ -12,7 +12,7 @@ class TruckingItemData extends Component
 
     public $value;
 
-    public TruckingItem $truckingItem;
+    public $truckingItemId;
 
     public $truckingId;
 
@@ -29,22 +29,24 @@ class TruckingItemData extends Component
     {
         $this->validate();
 
-        $this->truckingItem->{$this->columnName} = $value;
+        $truckingItem = TruckingItem::find($this->truckingItemId);
+
+        $truckingItem->{$this->columnName} = $value;
 
         if($this->columnName == 'ending_inventory') {
-            $this->truckingItem->actual_quantity = ($this->truckingItem->quantity - $value);
+            $truckingItem->actual_quantity = ($truckingItem->quantity - $value);
         }
 
-        $this->truckingItem->save();
+        $truckingItem->save();
 
         $trucking = Trucking::find($this->truckingId);
-        
+
         return redirect()->route('truckings.endingInventory', ['trucking' => $trucking->id, 'page' => $this->page]);
     }
 
     public function mount($truckingItemId, $columnName, $value, $truckingId, $page)
     {
-        $this->truckingItem = TruckingItem::find($truckingItemId);
+        $this->truckingItemId = $truckingItemId;
         $this->columnName = $columnName;
         $this->value = $value ?? 0;
         $this->truckingId = $truckingId;
