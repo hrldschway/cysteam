@@ -2,16 +2,19 @@
 
 namespace App\Http\Controllers;
 
+use App\Enums\WalletTransactionType;
 use App\Http\Requests\ClaimRequest;
-use App\Http\Resources\CustomerResource;
 use App\Models\Claim;
 use App\Models\ClaimType;
 use App\Models\Customer;
 use App\Models\Supplier;
+use App\Traits\WalletTrait;
 use Illuminate\Http\Request;
 
 class ClaimController extends Controller
 {
+    use WalletTrait;
+
     /**
      * Display a listing of the resource.
      *
@@ -42,10 +45,13 @@ class ClaimController extends Controller
      */
     public function store(ClaimRequest $request)
     {
-        dd($request->all());
+        $partner = explode('-', $request->partner_id);
+        $partnerId = $partner[0];
+        $partnerType = $partner[1];
 
         $claim = new Claim($request->validated());
-
+        $claim->partner_id = $partnerId;
+        $claim->partner_type = $partnerType;
         $claim->save();
 
         return redirect()->route('claims.show', $claim->id)->withStatus('Claim was added!');
@@ -59,9 +65,7 @@ class ClaimController extends Controller
      */
     public function show(Claim $claim)
     {
-        $claimTypes = ClaimType::all('id', 'title');
-
-        return view('barangay.show', compact('claim', 'claimTypes'));
+        return view('claim.show', compact('claim'));
     }
 
     /**
@@ -74,7 +78,7 @@ class ClaimController extends Controller
     {
         $claimTypes = ClaimType::all('id', 'title');
 
-        return view('claim.create', compact('claim', 'claimTypes'));
+        return view('claim.edit', compact('claim', 'claimTypes'));
     }
 
     /**
@@ -86,15 +90,18 @@ class ClaimController extends Controller
      */
     public function update(ClaimRequest $request, Claim $claim)
     {
+        $partner = explode('-', $request->partner_id);
+        $partnerId = $partner[0];
+
         $claim->fill($request->validated());
+        $claim->partner_id = $partnerId;
 
-        $claim->partner_id = $request->partner_id;
+        if (array_key_exists(1, $partner)) {
+          $partnerType = $partner[1];
 
-        if ($request->partner_type == 'Customer') {
-            $claim->partner_type = Customer::class;
-        } elseif ($request->partner_type == 'Supplier') {
-            $claim->partner_type = Supplier::class;
+          $claim->partner_type = $partnerType;
         }
+
         $claim->save();
 
         return redirect()->route('claims.show', $claim->id)->withStatus('Claim was updated!');
@@ -110,7 +117,7 @@ class ClaimController extends Controller
     {
         $claim->delete();
 
-        return redirect()->route('claims.index')->withStatus('Claims was deleted!');
+        return redirect()->route('claims.index')->withStatus('Claim was deleted!');
     }
 
     public function getPartners(Request $request)
@@ -124,12 +131,12 @@ class ClaimController extends Controller
         foreach($suppliers as $supplier) {
             $partners->push([
                 'id' => $supplier->id . '-' . get_class($supplier),
-				'partner_id' => $supplier->id,
-				'partner_type' => get_class($supplier),
+				        'partner_id' => $supplier->id,
+                'partner_type' => get_class($supplier),
                 'text' => $supplier->name . ' (' . class_basename($supplier) . ')',
-				'tin' => $supplier->tin,
-				'withholding_tax' => $supplier->withholding_tax,
-				'vat_type' => $supplier->vat_type,
+                'tin' => $supplier->tin,
+                'withholding_tax' => $supplier->withholding_tax,
+                'vat_type' => $supplier->vat_type,
             ]);
         }
 
@@ -139,11 +146,13 @@ class ClaimController extends Controller
             ->orderBy('company')->get();
 
         foreach($customers as $customer) {
+            $extension = $customer->extension_name ?  ' - ' . $customer->extension_name : '';
+
             $partners->push([
                 'id' => $customer->id . '-' . get_class($customer),
                 'partner_id' => $customer->id,
                 'partner_type' => get_class($customer),
-                'text' => $customer->company . ' (' . class_basename($customer) . ')',
+                'text' => $customer->company . $extension . ' (' . class_basename($customer) . ')',
                 'extension_name' => $customer->extension_name,
             ]);
         }
@@ -154,5 +163,15 @@ class ClaimController extends Controller
             'results' => $partners->items(),
             'hasMorePages' => $partners->hasMorePages(),
         ]);
+    }
+
+    public function submit(Claim $claim)
+    {
+        $this->transaction($claim, $claim->partner, WalletTransactionType::FUND(), $claim->amount);
+
+        $claim->is_submitted = true;
+        $claim->save();
+
+        return redirect()->route('claims.show', $claim->id)->withStatus('Claim was submitted!');
     }
 }
