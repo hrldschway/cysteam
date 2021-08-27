@@ -411,20 +411,26 @@ class ReportController extends Controller
     {
         $filter = $request->filter;
 
-        $badOrders = BadOrder::where(function ($query) use ($request) {
-            $query->whereHas('cartItem', function ($query) use ($request) {
-                $query->where('quantity', $request->searchQuery)
-                                ->orWhereHas('cart', function ($query) use ($request) {
-                                    $query->where('reference_number', $request->searchQuery)
-                                        ->orWhereHas('customer', function ($query) use ($request) {
-                                            $query->where('personnel_name', 'LIKE', '%' . $request->searchQuery . '%')
-                                                ->orWhere('company', 'LIKE', '%' . $request->searchQuery . '%');
-                                        });
-                                })->orWhereHas('item', function ($query) use ($request) {
-                                    $query->where('name', 'LIKE', '%' . $request->searchQuery . '%');
-                                });
+        $badOrders = BadOrder::when($request->searchQuery, function ($query) use ($request) {
+            $query->where(function ($query) use ($request) {
+                $query->whereHas('cartItem', function ($query) use ($request) {
+                    $query->where('quantity', $request->searchQuery)
+                                    ->orWhereHas('cart', function ($query) use ($request) {
+                                        $query->where('reference_number', $request->searchQuery)
+                                            ->orWhereHas('customer', function ($query) use ($request) {
+                                                $query->where('personnel_name', 'LIKE', '%' . $request->searchQuery . '%')
+                                                    ->orWhere('company', 'LIKE', '%' . $request->searchQuery . '%');
+                                            });
+                                    })->orWhereHas('item', function ($query) use ($request) {
+                                        $query->where('name', 'LIKE', '%' . $request->searchQuery . '%');
+                                    });
+                });
+            })->orWhereHas('customer', function ($query) use ($request) {
+                $query->searchCustomers($request->searchQuery);
             });
-        })->when($request->id, function ($query) {
+        })->
+        
+        when($request->id, function ($query) {
             $query->where('id', request()->id);
         })->filterByDate($filter)->orderByDesc('created_at')->paginate(15);
 
