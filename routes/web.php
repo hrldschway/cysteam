@@ -1398,6 +1398,8 @@ Route::group(['middleware' => ['auth']], function () {
         Route::get('bad-orders/edit/{badOrder}', [BadOrderController::class, 'edit'])->name('edit');
         Route::get('bad-orders/{badOrder}', [BadOrderController::class, 'show'])->name('show');
         Route::get('bad-orders/{badOrder}/print', [BadOrderController::class, 'badOrderPrint'])->name('badOrderPrint');
+        
+        Route::get('bad-orders/{badOrder}/cart-item', [BadOrderController::class, 'showCartItem'])->name('showCartItem');
 
         Route::get('bad-orders/{badOrder}/categories', [BadOrderController::class, 'categories'])->name('categories');
         Route::get('bad-orders/{badOrder}/items', [BadOrderController::class, 'items'])->name('items');
