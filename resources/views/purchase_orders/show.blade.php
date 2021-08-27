@@ -125,10 +125,23 @@
 
                                         <tr>
                                             <td style="width: 25%;">
-                                                <span class="text-muted"> Gross Amount</span>
+                                                <span class="text-muted"> Total Ordered Amount</span>
                                             </td>
                                             <td>
-                                                @money($purchaseOrder->total_amount ?? 0, 'PHP')
+                                                @money($purchaseOrder->total_ordered_amount ?? 0, 'PHP')
+                                            </td>
+                                        </tr>
+
+                                        <tr>
+                                            <td style="width: 25%;">
+                                                <span class="text-muted"> Total Received Amount</span>
+                                            </td>
+                                            <td>
+                                                @if ($purchaseOrder->is_finalized)
+                                                    @money($purchaseOrder->total_amount ?? 0, 'PHP')
+                                                @else
+                                                    @money( 0 ?? 0, 'PHP')
+                                                @endif
                                             </td>
                                         </tr>
 
