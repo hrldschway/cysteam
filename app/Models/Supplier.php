@@ -148,4 +148,9 @@ class Supplier extends Model
     {
         return $this->morphOne(Claim::class, 'partner');
     }
+
+    public function wallet()
+    {
+        return $this->morphOne(Wallet::class, 'partner');
+    }
 }
