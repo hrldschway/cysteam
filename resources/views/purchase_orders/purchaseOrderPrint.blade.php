@@ -210,7 +210,7 @@
       <div class="d-flex justify-content-end align-items-center mt-5 mr-10">
           <div class="d-flex p-2 border-top border-dark">
               <h4 class="text-xl font-weight-bold">Total:</h4>
-              <h4 class="text-xl ml-5">@money($purchaseOrder->total_amount ?? 0, 'PHP')</h4>
+              <h4 class="text-xl ml-5">@money($purchaseOrder->total_ordered_amount ?? 0, 'PHP')</h4>
           </div>
       </div>
       <!-- end: Invoice-->
