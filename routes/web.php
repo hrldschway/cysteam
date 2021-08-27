@@ -75,6 +75,8 @@ use App\Http\Controllers\AdjustmentRequestController;
 use App\Http\Controllers\AdjustmentRequestItemController;
 use App\Http\Controllers\ClaimController;
 use App\Http\Controllers\ClaimTypeController;
+use App\Http\Controllers\BadOrderController;
+use App\Http\Controllers\BadOrderItemController;
 use App\Http\Controllers\SummaryReportController;
 use App\Http\Controllers\DeductionController;
 use App\Http\Controllers\CollectionTransactionController;
@@ -1383,6 +1385,42 @@ Route::group(['middleware' => ['auth']], function () {
         Route::put('claims/{claim}', [ClaimController::class, 'update'])->name('update');
 
         Route::delete('claims/{claim}', [ClaimController::class, 'destroy'])->name('destroy');
+    });
+
+    /**
+     * Routes for manual bad order
+     *
+     * @return route
+     */
+    Route::name('badOrders.')->group(function () {
+        Route::get('bad-orders', [BadOrderController::class, 'index'])->name('index');
+        Route::get('bad-orders/create', [BadOrderController::class, 'create'])->name('create');
+        Route::get('bad-orders/edit/{badOrder}', [BadOrderController::class, 'edit'])->name('edit');
+        Route::get('bad-orders/{badOrder}', [BadOrderController::class, 'show'])->name('show');
+        Route::get('bad-orders/{badOrder}/print', [BadOrderController::class, 'badOrderPrint'])->name('badOrderPrint');
+
+        Route::get('bad-orders/{badOrder}/categories', [BadOrderController::class, 'categories'])->name('categories');
+        Route::get('bad-orders/{badOrder}/items', [BadOrderController::class, 'items'])->name('items');
+        Route::get('bad-orders/{badOrder}/suppliers', [BadOrderController::class, 'suppliers'])->name('suppliers');
+        Route::get('bad-orders/{badOrder}/submit', [BadOrderController::class, 'submit'])->name('submit');
+
+        Route::post('bad-orders', [BadOrderController::class, 'store'])->name('store');
+
+        Route::put('bad-orders/{badOrder}', [BadOrderController::class, 'update'])->name('update');
+
+        Route::delete('bad-orders/{badOrder}', [BadOrderController::class, 'destroy'])->name('destroy');
+    });
+
+    /**
+     * Routes for bad order items
+     *
+     * @return route
+     */
+    Route::name('badOrderItems.')->group(function () {
+        Route::get('bad-orders/{badOrder}/bad-order-items/create', [BadOrderItemController::class, 'create'])->name('create');
+        Route::get('bad-orders/{badOrder}/bad-order-items/edit/{badOrderItem}', [BadOrderItemController::class, 'edit'])->name('edit');
+
+        Route::delete('bad-orders/{badOrder}/bad-order-items/{badOrderItem}', [BadOrderItemController::class, 'destroy'])->name('destroy');
     });
 
     /**

@@ -4,12 +4,12 @@ namespace App\Console\Commands;
 
 use Illuminate\Console\Command;
 use App\Models\Category;
+use Kreait\Firebase\Firestore;
 
 class FirebaseCategoryJob extends Command
 {
     // Reference: https://firebase-php.readthedocs.io/en/latest/realtime-database.html
-    
-    protected $database;
+	protected $firestore;
 
     /**
      * The name and signature of the console command.
@@ -30,12 +30,11 @@ class FirebaseCategoryJob extends Command
      *
      * @return void
      */
-    public function __construct()
-    {
-        parent::__construct();
-
-        $this->database = app('firebase.database');
-    }
+    public function __construct(Firestore $firestore)
+	{
+		parent::__construct();
+		$this->firestore = $firestore;
+	}
 
     /**
      * Execute the console command.
@@ -44,22 +43,18 @@ class FirebaseCategoryJob extends Command
      */
     public function handle()
     {
-        $categories = Category::all();
-        $refinedCategories = [];
-        foreach ($categories as $category) {
-            array_push(
-                $refinedCategories,
-                [
-					"id" => $category->id,
-					"name" => $category->name,
-					"created_at" => $category->created_at,
-					"updated_at" => $category->updated_at,
-				]
-            );
-        }
-        
-        $this->database->getReference('categories')->set($refinedCategories);
-		
+		$firestoreDatabase = $this->firestore->database();
+
+		$categories = Category::all()->take(150);
+		foreach ($categories as $category) {
+			$myCategory = [
+				"id" => $category->id,
+				"name" => $category->name
+			];
+
+			$firestoreDatabase->collection('sprintydigital/bestlife/categories')->document($category->id)->set($myCategory);
+		}
+
         return  "Categories sync to firebase";
     }
 }
