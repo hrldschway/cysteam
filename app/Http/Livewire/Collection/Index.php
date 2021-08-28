@@ -33,7 +33,8 @@ class Index extends Component
     {
         $collections = Collection::whereHas('customer', function ($query) {
             $query->searchCustomers($this->search);
-        })->when($this->selectedFilter == 'unpaid', function($query){
+        })->whereHas('collectionTransactions')
+        ->when($this->selectedFilter == 'unpaid', function($query){
             $query->where('balance', '>', 0);
         })->when($this->selectedFilter == 'paid', function($query){
             $query->where('balance', '=', 0);
