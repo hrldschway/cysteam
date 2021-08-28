@@ -2,6 +2,7 @@
 
 namespace App\Traits;
 
+use App\Helpers\AttributeAccessorHelper;
 use App\Models\PurchaseDiscountSummary;
 use App\Models\PurchaseOrder;
 use App\Models\SupplierItemDiscount;
@@ -10,7 +11,7 @@ trait DiscountTrait
 {
     public function calculatePurchaseDiscounts(PurchaseOrder $purchaseOrder, $from = null) {
         $purchaseOrderItems = $purchaseOrder->purchaseOrderItems;
-        
+
         $totalItemQuantity = $purchaseOrderItems->sum('quantity');
         $totalItemDiscounted = 0;
         $totalItemAmount = 0;
@@ -54,7 +55,7 @@ trait DiscountTrait
         }
 
         $totalAmount = $totalItemAmount;
-        
+
         if (isset($purchaseOrder->supplier->supplierDiscounts)) {
             foreach ($purchaseOrder->supplier->supplierDiscounts as $supplierDiscount) {
                 if ($supplierDiscount->is_percentage) {
@@ -73,8 +74,8 @@ trait DiscountTrait
             }
 
             $totalAmountDiscount = $totalItemAmount - $totalAmount;
-            $lessAamountDistributeToItem = $totalAmountDiscount / $totalItemQuantity;
-            
+            $lessAamountDistributeToItem = AttributeAccessorHelper::divnum($totalAmountDiscount, $totalItemQuantity);
+
             foreach ($purchaseOrderItems as $purchaseOrderItem) {
                 $purchaseOrderItem->discounted_price = $purchaseOrderItem->discounted_price - $lessAamountDistributeToItem;
                 $purchaseOrderItem->discount = $purchaseOrderItem->price - $purchaseOrderItem->discounted_price;
