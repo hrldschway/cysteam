@@ -6,6 +6,26 @@
                 Collections
             </h3>
         </div>
+        <div class="card-toolbar d-flex justify-content-end align-items-center col-md-6">
+            <div class="col-md-8">
+                <div wire:ignore>
+                    <div class="input-group">
+                        <select
+                        wire:model="selectedFilter" name="filter" id="filter"
+                            class="form-control searchable-select" style="width: 70%">
+                            <option value="All">All</option>
+                            <option value="unpaid">Unpaid</option>
+                            <option value="paid">Paid</option>
+                        </select>
+                        <div class="input-group-append">
+                            <span class="input-group-text" type="submit">Filter
+                                <i class="la la-filter"></i>
+                            </span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
     </div>
 
     <div class="card-body">
@@ -73,3 +93,12 @@
         </div>
     </div>
 </div>
+
+@push('scripts')
+    <script>
+        $('#filter').on('change', function (e) {
+            @this.set('selectedFilter', e.target.value);
+        });
+    </script>
+
+@endpush
