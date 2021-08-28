@@ -3,7 +3,7 @@
         <div class="card-header flex-wrap">
             <div class="card-title">
                 <h3 class="card-label">
-                    Floating Inventories
+                    Floating Inventory
                 </h3>
             </div>
         </div>

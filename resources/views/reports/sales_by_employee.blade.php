@@ -1,7 +1,11 @@
 @extends('layouts.admin')
 
 @section('title', 'Employee Sales')
-
+@section('breadcrumb-items')
+<li class="breadcrumb-item">
+    <a class="text-muted">Overview</a>
+</li>
+@endsection
 @section('content')
 
 <div class="subheader py-2 py-lg-6  subheader-solid " id="kt_subheader">

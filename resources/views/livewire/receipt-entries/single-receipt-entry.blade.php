@@ -225,18 +225,34 @@
                         </a>
                     @endif
                 @else
-                  <a href="{{ route('supplierItems.edit', ['from' => url()->current(), 'purchaseOrderId' => $purchaseOrder->id, $purchaseOrderItem->supplierItem->supplier->id, $purchaseOrderItem->supplierItem->id]) }}"
-                    class="btn btn-sm btn-clean btn-icon" title="Edit Item Price">
-                      <i class="la la-edit"></i>
-                  </a>
-
                   <button wire:click="saveReceiptEntry" type="submit" value="Save" class="flex-fill mt-1 mr-3">
                       @if ($receiptEntry->is_saved == 1)
-                        <i class="far fa-check-square text-success"></i>
+                         <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-muted" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9" d="M5 13l4 4L19 7" />
+                          </svg>
                       @else
-                        <i class="far fa-square"></i>
+                          <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-success" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9" d="M5 13l4 4L19 7" />
+                          </svg>
                       @endif
                   </button>
+
+
+                  <div class="dropdown dropdown-inline">
+                      <a href="#" class="btn btn-clean btn-hover-light-primary btn-sm btn-icon" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                          <i class="ki ki-bold-more-ver"></i>
+                      </a>
+                      <div class="dropdown-menu dropdown-menu-sm dropdown-menu-right" style="">
+                          <ul class="navi navi-hover">
+                              <li class="navi-item">
+                                  <a href="{{ route('supplierItems.edit', ['from' => url()->current(), 'purchaseOrderId' => $purchaseOrder->id, $purchaseOrderItem->supplierItem->supplier->id, $purchaseOrderItem->supplierItem->id]) }}" class="navi-link">
+                                      <span class="navi-icon"><i class="la la-edit"></i></span>
+                                      <span class="navi-text">Edit Item Price</span>
+                                  </a>
+                              </li>
+                          </ul>
+                      </div>
+                  </div>
                 @endif
             @endif
         </div>

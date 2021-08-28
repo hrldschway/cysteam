@@ -13,6 +13,7 @@ use App\Exports\SalesByCustomerCategoryExport;
 use App\Exports\SalesByItemExport;
 use App\Exports\SalesByPrincipalExport;
 use App\Exports\SalesBySalespersonExport;
+use App\Exports\SalesPerItemExport;
 use App\Exports\TaxesExport;
 use App\Helpers\AttributeAccessorHelper as AttributeAccessor;
 use App\Models\BadOrder;
@@ -178,7 +179,7 @@ class ReportController extends Controller
             'end' => $request->end, 'searchQuery' => $request->searchQuery
         ]);
 
-        return view('reports.details.sales_by_item_details', compact('totalCartItems', 'cartItems'));
+        return view('reports.details.sales_by_item_details', compact('totalCartItems', 'cartItems', 'item'));
     }
 
     /**
@@ -410,20 +411,26 @@ class ReportController extends Controller
     {
         $filter = $request->filter;
 
-        $badOrders = BadOrder::where(function ($query) use ($request) {
-            $query->whereHas('cartItem', function ($query) use ($request) {
-                $query->where('quantity', $request->searchQuery)
-                                ->orWhereHas('cart', function ($query) use ($request) {
-                                    $query->where('reference_number', $request->searchQuery)
-                                        ->orWhereHas('customer', function ($query) use ($request) {
-                                            $query->where('personnel_name', 'LIKE', '%' . $request->searchQuery . '%')
-                                                ->orWhere('company', 'LIKE', '%' . $request->searchQuery . '%');
-                                        });
-                                })->orWhereHas('item', function ($query) use ($request) {
-                                    $query->where('name', 'LIKE', '%' . $request->searchQuery . '%');
-                                });
+        $badOrders = BadOrder::when($request->searchQuery, function ($query) use ($request) {
+            $query->where(function ($query) use ($request) {
+                $query->whereHas('cartItem', function ($query) use ($request) {
+                    $query->where('quantity', $request->searchQuery)
+                                    ->orWhereHas('cart', function ($query) use ($request) {
+                                        $query->where('reference_number', $request->searchQuery)
+                                            ->orWhereHas('customer', function ($query) use ($request) {
+                                                $query->where('personnel_name', 'LIKE', '%' . $request->searchQuery . '%')
+                                                    ->orWhere('company', 'LIKE', '%' . $request->searchQuery . '%');
+                                            });
+                                    })->orWhereHas('item', function ($query) use ($request) {
+                                        $query->where('name', 'LIKE', '%' . $request->searchQuery . '%');
+                                    });
+                });
+            })->orWhereHas('customer', function ($query) use ($request) {
+                $query->searchCustomers($request->searchQuery);
             });
-        })->when($request->id, function ($query) {
+        })->
+        
+        when($request->id, function ($query) {
             $query->where('id', request()->id);
         })->filterByDate($filter)->orderByDesc('created_at')->paginate(15);
 
@@ -685,5 +692,10 @@ class ReportController extends Controller
     public function exportCustomersReport(Request $request)
     {
         return new CustomersReportExport($request);
+    }
+
+    public function exportSalesPerItem(Request $request)
+    {
+        return new SalesPerItemExport($request);
     }
 }

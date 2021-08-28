@@ -25,6 +25,13 @@ class TruckingItem extends Model
         'oversold',
     ];
 
+    public function scopeSearchTruckingItems($query, $search = '')
+    {
+        return $query->whereHas('item', function($query) use($search) {
+            $query->where('name', 'LIKE', '%' . $search . '%');
+        });
+    }
+
     public function getPriceWithTaxAttribute()
     {
         return round(applyTax($this->price), 2);

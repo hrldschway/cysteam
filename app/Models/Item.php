@@ -561,4 +561,9 @@ class Item extends Model
         return $query->whereHas($relation, $constraint)
                     ->with([$relation => $constraint]);
     }
+
+    public function badOrderItems()
+    {
+        return $this->hasMany(BadOrderItem::class);
+    }
 }

@@ -157,8 +157,9 @@ class ReceiptEntryController extends Controller
       if($isCompleted) {
           $purchaseOrder->state = PurchaseOrderState::COMPLETED;
           $purchaseOrder->save();
-          if($purchaseOrder->supplier->payable) {
-            $this->createPayableTransaction($purchaseOrder, $purchaseOrder->supplier->payable->id, $purchaseOrder->receiptEntries()->sum('total_cost'), 'add', $purchaseOrder->due_date_at);
+
+          if($purchaseOrder->supplier->payable && $purchaseOrder->total_amount > 0) {
+            $this->createPayableTransaction($purchaseOrder, $purchaseOrder->supplier->payable->id, $purchaseOrder->total_amount, 'add', $purchaseOrder->due_date_at);
           }
           return redirect()->route('receiptEntries.receiptEntry', $purchaseOrder->id)->withStatus('The purchase order was completed.');
       }

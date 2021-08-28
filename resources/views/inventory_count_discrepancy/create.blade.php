@@ -4,7 +4,7 @@
 
 @section('breadcrumb-items')
     <li class="breadcrumb-item">
-        <a class="text-muted">Create Inventory Count Discrepancies</a>
+        <a class="text-muted">Overview</a>
     </li>
 @endsection
 

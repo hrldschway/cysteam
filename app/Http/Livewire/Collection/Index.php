@@ -14,9 +14,12 @@ class Index extends Component
 
     protected $paginationTheme  = 'bootstrap';
 
+    public $selectedFilter = 'All';
+
     protected $queryString = [
         'page' => ['except' => 1],
         'search' => ['except' => ''],
+        'selectedFilter' => ['except' => '']
     ];
 
     public $search;
@@ -30,7 +33,12 @@ class Index extends Component
     {
         $collections = Collection::whereHas('customer', function ($query) {
             $query->searchCustomers($this->search);
-        })->where('balance', '>', 0)->paginate();
+        })->whereHas('collectionTransactions')
+        ->when($this->selectedFilter == 'unpaid', function($query){
+            $query->where('balance', '>', 0);
+        })->when($this->selectedFilter == 'paid', function($query){
+            $query->where('balance', '=', 0);
+        })->paginate();
 
         return view('livewire.collection.index', compact('collections'));
     }
