@@ -3,7 +3,6 @@
 namespace App\Traits;
 
 use App\Enums\PaymentTerms;
-use App\Models\Expense;
 use App\Models\PayableTransaction;
 use App\Models\Payable;
 use App\Models\Supplier;
