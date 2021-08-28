@@ -84,7 +84,7 @@
                                         </div>
                                     </td>
 
-                                    <td class="text-right">
+                                    {{-- <td class="text-right">
                                         <div class="d-inline-flex">
                                             <a href="{{ route('employeeJobs.show', [$employee->id, $employeeJob->id]) }}"
                                                 class="btn btn-sm btn-clean btn-icon" data-toggle="tooltip" title='Employee Job Details'>
@@ -104,6 +104,43 @@
                                                 </button>
                                             </form>
                                         </div>
+                                    </td> --}}
+
+                                    <td class="text-right">
+                                        <div class="dropdown dropdown-inline">
+                                            <a href="#" class="btn btn-clean btn-hover-light-primary btn-sm btn-icon" data-toggle="dropdown" aria-haspopup="true" aria-expanded="true">
+                                                <i class="ki ki-bold-more-ver"></i>
+                                            </a>
+
+                                            <div class="dropdown-menu dropdown-menu-sm dropdown-menu-right" style="">
+                                                <ul class="navi navi-hover">
+                                                    <li class="navi-item">
+                                                        <a href="{{ route('employeeJobs.show', [$employee->id, $employeeJob->id]) }}" class="navi-link">
+                                                            <span class="navi-icon"><i class="la la-eye"></i></span>
+                                                            <span class="navi-text">View Employee Job</span>
+                                                        </a>
+                                                    </li>
+                                                    <li class="navi-item">
+                                                        <a href="{{ route('employeeJobs.edit', [$employee->id, $employeeJob->id]) }}" class="navi-link">
+                                                            <span class="navi-icon"><i class="la la-pencil"></i></span>
+                                                            <span class="navi-text">Edit Employee Job </span>
+                                                        </a>
+                                                    </li>
+
+                                                    <li class="navi-item">
+                                                        <form class="navi-link" action="{{ route('employeeJobs.destroy', [$employee->id, $employeeJob->id])}}"
+                                                         method="post">
+                                                            @csrf
+                                                            @method('DELETE')
+                                                            <button class="btn-delete-employee-job">
+                                                                <span class="navi-icon"><i class="la la-trash"></i></span>
+                                                                <span class="navi-text">Delete Employee Job</span>
+                                                              </button>
+                                                        </form>
+                                                    </li>
+                                                </ul>
+                                            </div>
+                                        </div>
                                     </td>
                                 </tr>
                             </tbody>
@@ -116,3 +153,26 @@
     </div>
 </div>
 
+@push('scripts')
+    <script>
+        $(document).ready(function(e) {
+            $('.btn-delete-employee-job').on('click', function(e) {
+                var form =  $(this).closest("form");
+                e.preventDefault();
+                Swal.fire({
+                    title: "Are you sure?",
+                    text: "Delete Employee Job!",
+                    icon: "warning",
+                    showCancelButton: true,
+                    confirmButtonText: "Yes",
+                    cancelButtonText: "Cancel",
+                    reverseButtons: true
+                }).then(function(result) {
+                    if (result.value) {
+                        form.submit();
+                    }
+                });
+            });
+        });
+    </script>
+@endpush
