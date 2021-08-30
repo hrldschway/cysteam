@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Exports\StatementOfAccountExport;
 use App\Models\Collection;
 use App\Models\CollectionTransaction;
 use App\Models\Customer;
@@ -38,5 +39,10 @@ class CollectionController extends Controller
     public function statementOfAccounts()
     {
         return view('collection.statement_of_accounts');
+    }
+
+    public function exportStatementOfAccount($salesPerson = 'All')
+    {
+        return new StatementOfAccountExport($salesPerson);
     }
 }
