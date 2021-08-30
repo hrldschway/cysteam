@@ -110,14 +110,14 @@
                                                     </li>
 
                                                     <li class="navi-item">
-                                                        <form class="navi-link" action="{{ route('employeeRates.destroy', $employeeRate->id) }}"
-                                                         method="post">
+                                                        <form action="{{ route('employeeRates.destroy', $employeeRate->id) }}"
+                                                          method="post">
                                                             @csrf
                                                             @method('DELETE')
-                                                            <button class="btn-delete-employee-rate">
+                                                            <a class="btn-delete-employee-rate navi-link" style="cursor: pointer">
                                                                 <span class="navi-icon"><i class="la la-trash"></i></span>
                                                                 <span class="navi-text">Delete Employee Rate</span>
-                                                              </button>
+                                                            </a>
                                                         </form>
                                                     </li>
                                                 </ul>

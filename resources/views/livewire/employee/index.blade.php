@@ -86,7 +86,7 @@
                                             </span>
                                         </div>
                                     </td>
-                                    
+
                                     <td class="text-right">
                                         <div class="dropdown dropdown-inline">
                                             <a href="#" class="btn btn-clean btn-hover-light-primary btn-sm btn-icon" data-toggle="dropdown" aria-haspopup="true" aria-expanded="true">
@@ -110,14 +110,14 @@
                                                     </li>
 
                                                     <li class="navi-item">
-                                                        <form class="navi-link" action="{{ route('employees.destroy', $employee->id) }}"
-                                                         method="post">
+                                                        <form action="{{ route('employees.destroy', $employee->id) }}"
+                                                          method="post">
                                                             @csrf
                                                             @method('DELETE')
-                                                            <button class="btn-delete-employee">
+                                                            <a class="btn-delete-employee navi-link" style="cursor: pointer">
                                                                 <span class="navi-icon"><i class="la la-trash"></i></span>
                                                                 <span class="navi-text">Delete Employee</span>
-                                                              </button>
+                                                            </a>
                                                         </form>
                                                     </li>
                                                 </ul>

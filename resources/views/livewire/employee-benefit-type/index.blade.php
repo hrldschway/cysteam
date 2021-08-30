@@ -92,14 +92,14 @@
                                                     </li>
 
                                                     <li class="navi-item">
-                                                        <form class="navi-link" action="{{ route('employeeBenefitTypes.destroy', $employeeBenefitType->id) }}"
-                                                         method="post">
+                                                        <form action="{{ route('employeeBenefitTypes.destroy', $employeeBenefitType->id) }}"
+                                                          method="post">
                                                             @csrf
                                                             @method('DELETE')
-                                                            <button class="btn-delete-employee-benefit-type">
+                                                            <a class="btn-delete-employee-benefit-type navi-link" style="cursor: pointer">
                                                                 <span class="navi-icon"><i class="la la-trash"></i></span>
                                                                 <span class="navi-text">Delete Employee Benefit Type</span>
-                                                              </button>
+                                                            </a>
                                                         </form>
                                                     </li>
                                                 </ul>

@@ -84,28 +84,6 @@
                                         </div>
                                     </td>
 
-                                    {{-- <td class="text-right">
-                                        <div class="d-inline-flex">
-                                            <a href="{{ route('employeeJobs.show', [$employee->id, $employeeJob->id]) }}"
-                                                class="btn btn-sm btn-clean btn-icon" data-toggle="tooltip" title='Employee Job Details'>
-                                                <i class="la la-eye"></i>
-                                            </a>
-                                            <a href="{{ route('employeeJobs.edit', [$employee->id, $employeeJob->id]) }}"
-                                                class="btn btn-sm btn-clean btn-icon" data-toggle="tooltip" title="Edit Job Employee">
-                                                <i class="la la-edit"></i>
-                                            </a>
-
-                                            <form class="d-inline" action="{{ route('employeeJobs.destroy', [$employee->id, $employeeJob->id])}}"
-                                                method="post">
-                                                @csrf
-                                                @method('DELETE')
-                                                <button class="btn btn-sm btn-clean btn-icon" type="submit" data-toggle="tooltip" title='Delete Employee Job'>
-                                                    <i class="la la-trash"></i>
-                                                </button>
-                                            </form>
-                                        </div>
-                                    </td> --}}
-
                                     <td class="text-right">
                                         <div class="dropdown dropdown-inline">
                                             <a href="#" class="btn btn-clean btn-hover-light-primary btn-sm btn-icon" data-toggle="dropdown" aria-haspopup="true" aria-expanded="true">
@@ -128,14 +106,14 @@
                                                     </li>
 
                                                     <li class="navi-item">
-                                                        <form class="navi-link" action="{{ route('employeeJobs.destroy', [$employee->id, $employeeJob->id])}}"
-                                                         method="post">
+                                                        <form action="{{ route('employeeJobs.destroy', [$employee->id, $employeeJob->id]) }}"
+                                                          method="post">
                                                             @csrf
                                                             @method('DELETE')
-                                                            <button class="btn-delete-employee-job">
+                                                            <a class="btn-delete-employee-job navi-link" style="cursor: pointer">
                                                                 <span class="navi-icon"><i class="la la-trash"></i></span>
                                                                 <span class="navi-text">Delete Employee Job</span>
-                                                              </button>
+                                                            </a>
                                                         </form>
                                                     </li>
                                                 </ul>
