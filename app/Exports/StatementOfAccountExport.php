@@ -3,7 +3,6 @@
 namespace App\Exports;
 
 use App\Models\Cart;
-use App\Models\Collection;
 use App\Models\CollectionTransaction;
 use App\Models\Debt;
 use Illuminate\Support\Str;
@@ -22,7 +21,7 @@ class StatementOfAccountExport implements FromQuery, Responsable, WithHeadings, 
 
     public function __construct($salesPerson = 'All')
     {
-        $this->salesPerson = Str::lower($salesPerson);
+        $this->salesPerson = $salesPerson;
     }
 
     private $fileName = 'statement_of_account_with_salesperson.xlsx';
@@ -66,7 +65,6 @@ class StatementOfAccountExport implements FromQuery, Responsable, WithHeadings, 
         switch ($collectionTransaction->source_type) {
             case Cart::class:
                 $transaction = 'Cart (' . $collectionTransaction->collection->id . ')';
-                $amount = $collectionTransaction->collection->amount;
                 if ($collectionTransaction->source->si_number) {
                     $referenceNumber = 'SI No. :  ' . $collectionTransaction->source->si_number;
                 } elseif ($collectionTransaction->source->dr_number) {
@@ -74,6 +72,10 @@ class StatementOfAccountExport implements FromQuery, Responsable, WithHeadings, 
                 } else {
                     $referenceNumber = 'Ref No. :  ' . $collectionTransaction->source->reference_number;
                 }
+                break;
+            case Debt::class:
+                $transaction = 'Debt(' . $collectionTransaction->id . ')';
+                $referenceNumber = '';
                 break;
         }
 
