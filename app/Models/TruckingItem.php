@@ -56,7 +56,7 @@ class TruckingItem extends Model
     {
         $soldQuantity = 0;
 
-        if ($this->bookingItems->count() > 0) {
+        if ($this->trucking->carts->count() > 0) {
             $carts = $this->trucking->carts;
 
             foreach ($carts as $cart) {
