@@ -36,6 +36,8 @@ class CartController extends Controller
 
     public function index(Request $request)
     {
+        return redirect()->route('bookings.index');
+
         $customers = Customer::all();
 
         $cart = $this->basket($request);
