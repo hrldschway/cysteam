@@ -695,7 +695,7 @@
                 {{-- User --}}
 
                 {{-- Company Details --}}
-                @if(auth()->user()->isSuperAdmin())
+                @if(auth()->user()->isSuperAdmin() || auth()->user()->isManager())
                     <li class="menu-item menu-item-submenu @route('companyDetails.*') menu-item-active @endroute"
                         aria-haspopup="true" data-menu-toggle="hover">
                         <a href="{{ route('companyDetails.index') }}" class="menu-link menu-toggle">
