@@ -3,8 +3,68 @@
 @section('title', "Receipt's Details")
 
 @section('content')
-    <div class="card-toolbar text-right m-2 offset-md-4 d-flex justify-content-end">
+    <div class="card-toolbar text-right m-2 offset-md-4 d-flex flex-col justify-content-start">
         <div class="card-toolbar">
+            <div class="dropdown dropdown-inline">
+                <a href="#" class="btn btn-white font-weight-bolder no-printme m-1 dropdown-toggle" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">Select Font Family</a>
+                <div class="dropdown-menu dropdown-menu-sm dropdown-menu-right" style="width: 200px">
+                    <!--begin::Navigation-->
+                    <ul class="navi navi-hover">
+                        <li class="navi-header pb-1">
+                            <span class="text-primary text-uppercase font-weight-bold font-size-sm">Select Font:</span>
+                        </li>
+                        <li class="navi-item">
+                            <button onclick="defaultFont();" class="navi-link d-flex justify-content-start w-100">
+                                <span class="navi-icon">
+                                    <i class="fas fa-pen-alt"></i>
+                                </span>
+                                <span class="navi-text">Default Font</span>
+                            </button>
+                        </li>
+                        <li class="navi-item">
+                            <button onclick="fontSans();" class="navi-link d-flex justify-content-start w-100">
+                                <span class="navi-icon">
+                                    <i class="fas fa-pen-alt"></i>
+                                </span>
+                                <span class="navi-text">Sans-serif</span>
+                            </button>
+                        </li>
+                        <li class="navi-item">
+                            <button onclick="fontCenturyGothic();" class="navi-link d-flex justify-content-start w-100">
+                                <span class="navi-icon">
+                                    <i class="fas fa-pen-alt"></i>
+                                </span>
+                                <span class="navi-text">Century Gothic</span>
+                            </button>
+                        </li>
+                        <li class="navi-item">
+                            <button onclick="fontTimes();" class="navi-link d-flex justify-content-start w-100">
+                                <span class="navi-icon">
+                                    <i class="fas fa-pen-alt"></i>
+                                </span>
+                                <span class="navi-text">Time New Roman</span>
+                            </button>
+                        </li>
+                        <li class="navi-item">
+                            <button onclick="fontCalibri();" class="navi-link d-flex justify-content-start w-100">
+                                <span class="navi-icon">
+                                    <i class="fas fa-pen-alt"></i>
+                                </span>
+                                <span class="navi-text">Calibri</span>
+                            </button>
+                        </li>
+                        <li class="navi-item">
+                            <button onclick="fontCourier();" class="navi-link d-flex justify-content-start w-100">
+                                <span class="navi-icon">
+                                    <i class="fas fa-pen-alt"></i>
+                                </span>
+                                <span class="navi-text">Courier</span>
+                            </button>
+                        </li>
+                    </ul>
+                    <!--end::Navigation-->
+                </div>
+            </div>
             <div class="dropdown dropdown-inline">
                 <a href="#" class="btn btn-white font-weight-bolder no-printme m-1 dropdown-toggle" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">Quick Actions</a>
                 <div class="dropdown-menu dropdown-menu-sm dropdown-menu-right" style="width: 350px">
@@ -128,9 +188,42 @@
                 </div>
             </div>
         </div>
-
+        <div class="DefaultClass" id="font"> 
+            @include('reports.details.distributor')
+        </div>
     </div>
-
-    @include('reports.details.distributor')
-
 @endsection
+
+@push('scripts')
+    <script>
+        function defaultFont() 
+        {
+            document.getElementById('font').className = "DefaultClass";
+        }
+
+        function fontSans() 
+        {
+            document.getElementById('font').className = "fontSans";
+        }
+
+        function fontCenturyGothic() 
+        {
+            document.getElementById('font').className = "fontCenturyGothic";
+        }
+
+        function fontTimes() 
+        {
+            document.getElementById('font').className = "fontTimes";
+        }
+
+        function fontCalibri() 
+        {
+            document.getElementById('font').className = "fontCalibri";
+        }
+
+        function fontCourier() 
+        {
+            document.getElementById('font').className = "fontCourier";
+        }
+    </script>
+@endpush
