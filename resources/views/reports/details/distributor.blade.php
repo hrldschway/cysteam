@@ -180,15 +180,11 @@
                 <span class="text-center w-100 text-lg font-weight-bold">TERMS & CONDITIONS</span>
                 <div class="border-bottom border-dark w-100 mt-2"></div>
                 <p class="mt-2 text-justify" style="font-size: 12px; text-align: left">
-                    It is undestood that seller (trustor) retains full legal ownership of the above goods until buyer 
-                    (trustee) agrees to effect full payment at the seller's business address and to pay penalty of 5% 
-                    per month on all overdue accounts in accordance with the terms of payment stated herein plus all the 
-                    incidental cost of collection (10%) and attorney's fees and other damages (25%) venue of any legal 
-                    action is vested in the proper courts of Puerto Princesa City.
+                    {{ companyDetails('TERMS_AND_CONDITIONS') }}
                 </p>
             </div>
             <div class="d-flex flex-col mr-4">
-                <div class="border border-dark d-flex flex-col justify-content-between rounded-md text-center mt-4 p-3 d-flex flex-col" style="width: 19rem; height: 23.5rem">
+                <div class="border border-dark d-flex flex-col justify-content-between rounded-md text-center mt-4 p-3" style="width: 19rem; height: 23.5rem">
                     <span class="text-center w-100 text-md font-weight-bold">
                         RECEIVED THE ABOVE MERCHANDISE IN GOOD ORDER & CONDITION
                     </span>
