@@ -78,10 +78,11 @@ trait CollectionTrait
                     $reference = CollectionTransaction::where('source_id', $model->adjustment->transaction->id)
                                       ->where('source_type', Cart::class)->first();
 
-                    $collectionTransaction->reference_id = $reference;
+                    $collectionTransaction->reference_id = $reference->id;
 
-                    // $updateCollectionTransaction = CollectionTransaction::find($model->adjustment->transaction->collection);
-                    $reference->balance = $reference->balance - $amount;
+                    $reference->balance = $collectionTransaction->type == CollectionTransactionType::CREDIT_ADJUSTMENT
+                                            ? $reference->balance - $amount
+                                            : $reference->balance + $amount;
                     $reference->save();
                     break;
             }
@@ -92,8 +93,17 @@ trait CollectionTrait
             $add = CollectionTransaction::where('collection_id', $collection->id)->where('type', CollectionTransactionType::ADD)->get();
             $payment = CollectionTransaction::where('collection_id', $collection->id)->where('type', CollectionTransactionType::PAYMENT)->get();
             $cancel = CollectionTransaction::where('collection_id', $collection->id)->where('type', CollectionTransactionType::CANCEL)->get();
-            $adjustment = CollectionTransaction::where('collection_id', $collection->id)->where('type', CollectionTransactionType::ADJUSTMENT)->get();
-            $collection->balance = $add->sum('amount') - ($payment->sum('amount') + $cancel->sum('amount') + $adjustment->sum('amount'));
+
+            $creditAdjustment = CollectionTransaction::where('collection_id', $collection->id)
+                                ->where('type', CollectionTransactionType::CREDIT_ADJUSTMENT)
+                                ->get();
+            
+            $debitAdjustment = CollectionTransaction::where('collection_id', $collection->id)
+                                ->where('type', CollectionTransactionType::DEBIT_ADJUSTMENT)
+                                ->get();
+
+            $collection->balance = ($add->sum('amount') + $debitAdjustment->sum('amount'))
+                                     - ($payment->sum('amount') + $cancel->sum('amount') + $creditAdjustment->sum('amount'));
 
             $collection->update();
 
