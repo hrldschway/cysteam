@@ -11,7 +11,7 @@ class ExpenseDistribution extends Model
 
     protected $fillable = [
         'expense_id',
-        'chart_of_account_id',
+        'account_title_id',
         'particulars',
         'amount'
     ];
@@ -21,7 +21,7 @@ class ExpenseDistribution extends Model
         return $query->where(function ($query) use ($search) {
             $query->where('particulars', 'LIKE' , '%' . $search . '%')
                 ->orWhere('amount', 'LIKE' , '%' . $search . '%')
-                ->orWhereHas('chartOfAccount', function ($query) use ($search) {
+                ->orWhereHas('accountTitle', function ($query) use ($search) {
                     $query->where('name', 'LIKE' , '%' . $search . '%');
             });
         });
@@ -35,6 +35,11 @@ class ExpenseDistribution extends Model
     public function chartOfAccount()
     {
         return $this->belongsTo(ChartOfAccount::class);
+    }
+
+    public function accountTitle()
+    {
+        return $this->belongsTo(AccountTitle::class);
     }
 
     public function payableTransaction()
