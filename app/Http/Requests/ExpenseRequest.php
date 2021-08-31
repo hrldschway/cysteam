@@ -33,6 +33,7 @@ class ExpenseRequest extends FormRequest
             'particulars' => ['required'],
             'trucking_id' => ['bail', 'nullable', 'exists:truckings,id'],
             'expense_at' => ['bail', 'date', 'required'],
+            'is_paid' => ['bail', 'nullable', 'boolean']
         ];
     }
 }

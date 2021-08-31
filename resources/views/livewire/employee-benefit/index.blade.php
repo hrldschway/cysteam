@@ -3,13 +3,13 @@
         <div class="card-header flex-wrap">
             <div class="card-title">
                 <h3 class="card-label">
-                    Employee Benefit 
+                    Employee Benefit
                 </h3>
             </div>
             <div class="card-toolbar">
                 <!--begin::Button-->
                 <a href="{{ route('employeeBenefits.create') }}" class="btn btn-primary">
-                    <i class="icon-xl la la-plus" text-success mr-5></i>Create Employee Benefit 
+                    <i class="icon-xl la la-plus" text-success mr-5></i>Create Employee Benefit
                 </a>
                 <!--end::Button-->
             </div>
@@ -73,30 +73,46 @@
                                     <td>
                                         <div class="ml-3">
                                             <span class="text-dark-75 line-height-sm d-block pb-2">
-                                                @money($employeeBenefit->amount ?? 0, 'PHP') 
+                                                @money($employeeBenefit->amount ?? 0, 'PHP')
                                             </span>
                                         </div>
                                     </td>
 
                                     <td class="text-right">
-                                        <div class="d-inline-flex">
-                                            <a href="{{ route('employeeBenefits.show', $employeeBenefit->id) }}"
-                                                class="btn btn-sm btn-clean btn-icon" data-toggle="tooltip" title='Employee Benefit  Details'>
-                                                <i class="la la-eye"></i>
-                                            </a>
-                                            <a href="{{ route('employeeBenefits.edit', $employeeBenefit->id) }}"
-                                                class="btn btn-sm btn-clean btn-icon" data-toggle="tooltip" title="Edit Employee Benefit ">
-                                                <i class="la la-edit"></i>
+                                        <div class="dropdown dropdown-inline">
+                                            <a href="#" class="btn btn-clean btn-hover-light-primary btn-sm btn-icon" data-toggle="dropdown" aria-haspopup="true" aria-expanded="true">
+                                                <i class="ki ki-bold-more-ver"></i>
                                             </a>
 
-                                            <form class="d-inline" action="{{ route('employeeBenefits.destroy', $employeeBenefit->id)}}"
-                                                method="post">
-                                                @csrf
-                                                @method('DELETE')
-                                                <button class="btn btn-sm btn-clean btn-icon" type="submit" data-toggle="tooltip" title='Delete Employee Benefit'>
-                                                    <i class="la la-trash"></i>
-                                                </button>
-                                            </form>
+                                            <div class="dropdown-menu dropdown-menu-sm dropdown-menu-right" style="">
+                                                <ul class="navi navi-hover">
+                                                    <li class="navi-item">
+                                                        <a href="{{ route('employeeBenefits.show', $employeeBenefit->id) }}" class="navi-link">
+                                                            <span class="navi-icon"><i class="la la-eye"></i></span>
+                                                            <span class="navi-text">View Employee Benefit Details</span>
+                                                        </a>
+                                                    </li>
+
+                                                    <li class="navi-item">
+                                                        <a href="{{ route('employeeBenefits.edit', $employeeBenefit->id) }}" class="navi-link">
+                                                            <span class="navi-icon"><i class="la la-pencil"></i></span>
+                                                            <span class="navi-text">Edit Employee Benefit </span>
+                                                        </a>
+                                                    </li>
+
+                                                    <li class="navi-item">
+                                                        <form action="{{ route('employeeBenefits.destroy', $employeeBenefit->id) }}"
+                                                          method="post">
+                                                            @csrf
+                                                            @method('DELETE')
+                                                            <a class="btn-delete-employee-benefit navi-link" style="cursor: pointer">
+                                                                <span class="navi-icon"><i class="la la-trash"></i></span>
+                                                                <span class="navi-text">Delete Employee Benefit</span>
+                                                            </a>
+                                                        </form>
+                                                    </li>
+                                                </ul>
+                                            </div>
                                         </div>
                                     </td>
                                 </tr>
@@ -113,3 +129,27 @@
         </div>
     </div>
 </div>
+
+@push('scripts')
+    <script>
+        $(document).ready(function(e) {
+            $('.btn-delete-employee-benefit').on('click', function(e) {
+                var form =  $(this).closest("form");
+                e.preventDefault();
+                Swal.fire({
+                    title: "Are you sure?",
+                    text: "Delete Employee Benefit!",
+                    icon: "warning",
+                    showCancelButton: true,
+                    confirmButtonText: "Yes",
+                    cancelButtonText: "Cancel",
+                    reverseButtons: true
+                }).then(function(result) {
+                    if (result.value) {
+                        form.submit();
+                    }
+                });
+            });
+        });
+    </script>
+@endpush

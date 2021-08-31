@@ -14,7 +14,10 @@
 @endsection
 
 @section('content')
-<div>
+<div class="w-100 d-flex justify-content-end">
+  <x-font-family/>
+</div>
+<div class="DefaultClass" id="font">
   <div class="card card-custom">
     <div class="card-body">
       <!-- begin: Invoice-->

@@ -40,10 +40,10 @@
                                                 </span>
                                             </a>
                                             @break
-                                        @case("App\Models\ExpenseDistribution")
-                                            <a href="{{ route('expenses.show', $payableTransaction->source->expense->id) }}">
+                                        @case("App\Models\Expense")
+                                            <a href="{{ route('expenses.show', $payableTransaction->source->id) }}">
                                                 <span> Expense </span><br>
-                                                <span class="text-muted"> {{ $payableTransaction->source->particulars }} ({{ $payableTransaction->source->expense->particulars }}) </span>
+                                                <span class="text-muted"> {{ $payableTransaction->source->particulars }} ({{ $payableTransaction->source->particulars }}) </span>
                                             </a>
                                             @break
                                         @default

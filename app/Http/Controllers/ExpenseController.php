@@ -4,11 +4,12 @@ namespace App\Http\Controllers;
 
 use App\Enums\TypeOfExpense;
 use App\Http\Requests\ExpenseRequest;
+use App\Models\Disbursement;
 use App\Models\Employee;
 use App\Models\Expense;
 use App\Models\Supplier;
-use App\Models\User;
 use App\Models\Payable;
+use App\Models\PayableTransaction;
 use App\Traits\PayableTransactionTrait;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
@@ -25,7 +26,7 @@ class ExpenseController extends Controller
     {
         $expenses = Expense::all();
 
-        return $expenses->isEmpty() ? view('expense.empty') : view('expense.index'); 
+        return $expenses->isEmpty() ? view('expense.empty') : view('expense.index');
     }
 
     /**
@@ -80,7 +81,7 @@ class ExpenseController extends Controller
         $totalExpenses = Expense::where('expense_category', $expenseCategory)->filterByDate($date)->sum('amount');
 
         $expenses = Expense::where('expense_category', $expenseCategory)->filterByDate($date)->get();
-        
+
         return view('expense.expenseDetails', compact('expenses', 'totalExpenses'));
     }
 
@@ -113,7 +114,7 @@ class ExpenseController extends Controller
     public function update(ExpenseRequest $request, Expense $expense)
     {
         $expense->fill($request->validated());
-        
+
         $expense->expense_at = Carbon::createFromFormat('m/d/Y', $request->expense_at);
 
         $expense->save();
@@ -131,9 +132,41 @@ class ExpenseController extends Controller
 
         $this->createPayableTransaction($expense, $expense->supplier->payable->id, $expense->amount, 'add');
 
+        if ($expense->is_paid) {
+            $payable = Payable::find($expense->supplier->payable->id);
+            $payableTransaction = PayableTransaction::where('payable_id', $payable->id)
+                                    ->where('source_type', get_class($expense))
+                                    ->where('source_id', $expense->id)
+                                    ->first();
+
+            if ($payableTransaction) {
+                $disbursement = new Disbursement();
+                $disbursement->partner_type = $payable->partner_type;
+                $disbursement->partner_id = $payable->partner_id;
+                $disbursement->user_id = auth()->user()->id;
+                $disbursement->payable_transaction_id = $payableTransaction->id;
+                $disbursement->amount = $expense->amount;
+                $disbursement->save();
+
+                $this->createPayableTransaction($disbursement, $payable->id, $disbursement->amount, 'payment', null, null, $payableTransaction->id);
+            }
+        }
+
         $expense->is_submitted = 1;
         $expense->save();
 
         return redirect()->route('expenses.show', $expense->id)->withStatus('Success!');
+    }
+
+    public function markAsPaid(Expense $expense)
+    {
+        if ($expense->is_paid) {
+            return redirect()->route('expenses.show', $expense->id)->withStatus('This is already marked as paid.');
+        }
+
+        $expense->is_paid = true;
+        $expense->save();
+        
+        return redirect()->route('expenses.show', $expense->id)->withStatus('Marked as paid!');
     }
 }

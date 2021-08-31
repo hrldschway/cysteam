@@ -29,4 +29,9 @@ class AdjustmentRequest extends Model
     {
         return $this->morphOne(Receipt::class, 'receipt');
     }
+
+    public function collectionTransaction()
+    {
+        return $this->morphOne(CollectionTransaction::class, 'source');
+    }
 }

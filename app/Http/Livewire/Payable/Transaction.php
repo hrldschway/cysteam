@@ -46,7 +46,7 @@ class Transaction extends Component
             ->when($this->selectedPayableTransaction == 'isDisbursement', function($query){
                 $query->where('source_type', '=', 'App\Models\Disbursement');
             })
-            ->orderByDesc('created_at')->paginate();
+            ->orderByDesc('id')->paginate();
 
         return view('livewire.payable.transaction', compact('payable', 'payableTransactions'));
     }

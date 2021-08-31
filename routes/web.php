@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\AccountTitleController;
 use App\Models\Brand;
 use App\Models\Cart;
 use App\Models\Category;
@@ -338,6 +339,7 @@ Route::group(['middleware' => ['auth']], function () {
         Route::get('collections/{collection}/collection-transactions/{collectionTransaction}/histories', [CollectionController::class, 'histories'])->middleware('can:viewAny,' . Customer::class)->name('histories');
         Route::get('collections/{collection}/collection-transactions/{collectionTransaction}/payments', [CollectionTransactionController::class, 'payments'])->name('payments');
         Route::get('collections/{collection}/type/{type}/export', [CollectionTransactionController::class, 'export'])->name('export');
+        Route::get('collections/sales-person/{salesPerson}/export-statement-of-account', [CollectionController::class, 'exportStatementOfAccount'])->name('exportStatementOfAccount');
         Route::get('collections/customers/{customer}/transactions/cancel/{collectionTransaction}', [CollectionTransactionController::class, 'cancel'])->name('cancel');
     });
 
@@ -765,6 +767,7 @@ Route::group(['middleware' => ['auth']], function () {
         Route::get('expenses/create/{payable?}', [ExpenseController::class, 'create'])->middleware('can:create,' . Expense::class)->name('create');
         Route::get('expenses/edit/{expense}', [ExpenseController::class, 'edit'])->middleware('can:update,expense')->name('edit');
         Route::get('expenses/{expense}', [ExpenseController::class, 'show'])->middleware('can:view,expense')->name('show');
+        Route::get('expenses/{expense}/mark-as-paid', [ExpenseController::class, 'markAsPaid'])->middleware('can:view,expense')->name('markAsPaid');
 
         Route::get('expenses/details/{expenseCategory}/{date?}', [ExpenseController::class, 'details'])->middleware('can:viewAny,' . Expense::class)->name('details');
 
@@ -1423,6 +1426,24 @@ Route::group(['middleware' => ['auth']], function () {
         Route::get('bad-orders/{badOrder}/bad-order-items/edit/{badOrderItem}', [BadOrderItemController::class, 'edit'])->name('edit');
 
         Route::delete('bad-orders/{badOrder}/bad-order-items/{badOrderItem}', [BadOrderItemController::class, 'destroy'])->name('destroy');
+    });
+
+    /**
+     * Routes for account title
+     *
+     * @return route
+     */
+    Route::name('accountTitles.')->group(function () {
+        Route::get('account-titles', [AccountTitleController::class, 'index'])->name('index');
+        Route::get('account-titles/create', [AccountTitleController::class, 'create'])->name('create');
+        Route::get('account-titles/edit/{accountTitle}', [AccountTitleController::class, 'edit'])->name('edit');
+        Route::get('account-titles/{accountTitle}', [AccountTitleController::class, 'show'])->name('show');
+
+        Route::post('account-titles', [AccountTitleController::class, 'store'])->name('store');
+
+        Route::put('account-titles/{accountTitle}', [AccountTitleController::class, 'update'])->name('update');
+
+        Route::delete('account-titles/{accountTitle}', [AccountTitleController::class, 'destroy'])->name('destroy');
     });
 
     /**

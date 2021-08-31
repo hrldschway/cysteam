@@ -117,9 +117,15 @@
                         <tbody>
                             @foreach ($histories as $history)
                                 <tr>
-                                    <td>-@money($history->amount ?? 0, 'PHP')</td>
+                                    <td>
+                                        @if ($history->type == 'debit_adjustment')
+                                            @money($history->amount ?? 0, 'PHP')
+                                        @else
+                                            -@money($history->amount ?? 0, 'PHP')
+                                        @endif
+                                    </td>
                                     <td>{{ $history->created_at }}</td>
-									                  <td>{{ $history->source->user->name }}</td>
+                                    <td>{{ $history->source->user->name ?? '' }}</td>
                                 </tr>
                             @endforeach
                         </tbody>

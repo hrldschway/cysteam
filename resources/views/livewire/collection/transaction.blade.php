@@ -164,6 +164,20 @@
                                                         @endif
                                                     </span>
                                                     @break
+                                                @case("App\Models\AdjustmentRequest")
+                                                    <span>
+                                                        @if ($collectionTransaction->type == 'debit_adjustment')
+                                                            Debit Memo
+                                                        @else
+                                                            Credit Memo
+                                                        @endif
+                                                    </span><br>
+                                                    <span class="text-muted"> Adjusted:
+                                                        @if ($collectionTransaction->reference)
+                                                            <a href="{{ route('collections.histories', [$collection->id, $collectionTransaction->reference->id]) }}">{{ $collectionTransaction->reference->id }}</a>
+                                                        @endif
+                                                    </span>
+                                                    @break
                                                 @default
                                             @endswitch
                                         </td>
@@ -180,6 +194,13 @@
                                                     @break
                                                 @case("App\Models\CancelTransaction")
                                                     -@money($collectionTransaction->amount ?? 0, 'PHP')
+                                                    @break
+                                                @case("App\Models\AdjustmentRequest")
+                                                    @if ($collectionTransaction->type == 'debit_adjustment')
+                                                        @money($collectionTransaction->amount ?? 0, 'PHP')
+                                                    @else
+                                                        -@money($collectionTransaction->amount ?? 0, 'PHP')
+                                                    @endif
                                                     @break
                                                 @default
                                             @endswitch
