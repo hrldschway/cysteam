@@ -135,4 +135,16 @@ class ExpenseController extends Controller
 
         return redirect()->route('expenses.show', $expense->id)->withStatus('Success!');
     }
+
+    public function markAsPaid(Expense $expense)
+    {
+        if ($expense->is_paid) {
+            return redirect()->route('expenses.show', $expense->id)->withStatus('This is already marked as paid.');
+        }
+
+        $expense->is_paid = true;
+        $expense->save();
+        
+        return redirect()->route('expenses.show', $expense->id)->withStatus('Marked as paid!');
+    }
 }
