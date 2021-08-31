@@ -165,7 +165,13 @@
                                                     </span>
                                                     @break
                                                 @case("App\Models\AdjustmentRequest")
-                                                    <span>Adjustment</span><br>
+                                                    <span>
+                                                        @if ($collectionTransaction->type == 'debit_adjustment')
+                                                            Debit Memo
+                                                        @else
+                                                            Credit Memo
+                                                        @endif
+                                                    </span><br>
                                                     <span class="text-muted"> Adjusted:
                                                         @if ($collectionTransaction->reference)
                                                             <a href="{{ route('collections.histories', [$collection->id, $collectionTransaction->reference->id]) }}">{{ $collectionTransaction->reference->id }}</a>
