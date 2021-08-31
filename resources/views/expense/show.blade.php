@@ -127,15 +127,25 @@
                                 </tr>
                             @endif
 
-                            @if ($expense->is_paid)
+                            @if ($expense->expenseDistributions->isNotEmpty())
                                 <tr>
                                     <td style="width: 25%;">
                                         <span class="text-muted">Marked as Paid</span>
                                     </td>
                                     <td>
-                                        <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-success" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
-                                        </svg>
+                                        @if($expense->is_paid)
+                                            <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-success" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
+                                            </svg>
+                                        @else
+                                            <div class="row justify-content-end mr-3">
+                                                <a href="{{ route('expenses.markAsPaid', $expense->id) }}"
+                                                    class="btn btn-sm btn-primary btn-mark-as-paid" data-toggle="tooltip"
+                                                    data-title="Mark Expense as Paid">
+                                                    Mark as Paid
+                                                </a>
+                                            </div>
+                                        @endif
                                     </td>
                                 </tr>
                             @endif
@@ -179,6 +189,27 @@
                 }).then(function(result) {
                     if (result.value) {
                         location.href = $('.btn-submit-expense').attr('href');
+                    }
+                });
+            });
+        });
+    </script>
+
+    <script>
+        $(document).ready(function(e) {
+            $('.btn-mark-as-paid').on('click', function(e) {
+                e.preventDefault();
+                Swal.fire({
+                    title: "Are you sure?",
+                    text: "Mark as Paid!",
+                    icon: "warning",
+                    showCancelButton: true,
+                    confirmButtonText: "Yes",
+                    cancelButtonText: "Cancel",
+                    reverseButtons: true
+                }).then(function(result) {
+                    if (result.value) {
+                        location.href = $('.btn-mark-as-paid').attr('href');
                     }
                 });
             });
