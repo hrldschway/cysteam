@@ -128,21 +128,3 @@
     </div>
 </div>
 
-<div class="form-group row">
-    <label for="is_paid" class="col-md-4 text-md-right">Mark as Paid:</label>
-
-    <div class="col-md-6">
-        <label class="checkbox">
-            <input type="hidden" name="is_paid" value="0">
-            <input type="checkbox" id="is_paid" name="is_paid" value="1"
-            @if(old('is_paid', $expense->is_paid ?? 0)) checked @endif >
-            <span></span>
-        </label>
-
-        @error('is_paid')
-            <span class="invalid-feedback ml-4" role="alert">
-                <strong>{{ $message }}</strong>
-            </span>
-        @enderror
-    </div>
-</div>
