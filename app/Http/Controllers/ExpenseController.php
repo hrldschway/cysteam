@@ -7,7 +7,6 @@ use App\Http\Requests\ExpenseRequest;
 use App\Models\Employee;
 use App\Models\Expense;
 use App\Models\Supplier;
-use App\Models\User;
 use App\Models\Payable;
 use App\Traits\PayableTransactionTrait;
 use Carbon\Carbon;
@@ -25,7 +24,7 @@ class ExpenseController extends Controller
     {
         $expenses = Expense::all();
 
-        return $expenses->isEmpty() ? view('expense.empty') : view('expense.index'); 
+        return $expenses->isEmpty() ? view('expense.empty') : view('expense.index');
     }
 
     /**
@@ -80,7 +79,7 @@ class ExpenseController extends Controller
         $totalExpenses = Expense::where('expense_category', $expenseCategory)->filterByDate($date)->sum('amount');
 
         $expenses = Expense::where('expense_category', $expenseCategory)->filterByDate($date)->get();
-        
+
         return view('expense.expenseDetails', compact('expenses', 'totalExpenses'));
     }
 
@@ -113,7 +112,7 @@ class ExpenseController extends Controller
     public function update(ExpenseRequest $request, Expense $expense)
     {
         $expense->fill($request->validated());
-        
+
         $expense->expense_at = Carbon::createFromFormat('m/d/Y', $request->expense_at);
 
         $expense->save();
@@ -135,5 +134,17 @@ class ExpenseController extends Controller
         $expense->save();
 
         return redirect()->route('expenses.show', $expense->id)->withStatus('Success!');
+    }
+
+    public function markAsPaid(Expense $expense)
+    {
+        if ($expense->is_paid) {
+            return redirect()->route('expenses.show', $expense->id)->withStatus('This is already marked as paid.');
+        }
+
+        $expense->is_paid = true;
+        $expense->save();
+        
+        return redirect()->route('expenses.show', $expense->id)->withStatus('Marked as paid!');
     }
 }

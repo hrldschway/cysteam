@@ -34,7 +34,7 @@
          @enderror
     </div>
 
-    <a href="{{ route('employees.create', ['from' => url()->current(), 
+    <a href="{{ route('employees.create', ['from' => url()->current(),
         'supplierId' => isset($expense) && $expense->supplier_id ? $expense->supplier_id : request()->supplierId]) }}" class="btn-sm btn-light font-weight-bolder">
         <i class="icon-xl la la-plus"></i>
     </a>
@@ -50,7 +50,7 @@
         <select name="supplier_id" class="form-control searchable-select @error('supplier_id') is-invalid @enderror" data-placeholder="Select supplier.">
             <option value=""></option>
             @foreach ($suppliers as $supplier)
-                <option value="{{ $supplier->id }}" 
+                <option value="{{ $supplier->id }}"
                     @if((isset($expense) && $expense->supplier_id == $supplier->id)
                     || (object_get($payable, 'partner_id', null) == $supplier->id))
                     selected="selected"
@@ -67,7 +67,7 @@
         @enderror
     </div>
 
-    <a href="{{ route('suppliers.create', ['from' => url()->current(), 
+    <a href="{{ route('suppliers.create', ['from' => url()->current(),
         'employeeId' => isset($expense) && $expense->employee_id ? $expense->employee_id : request()->employeeId]) }}" class="btn-sm btn-light">
         <i class="icon-xl la la-plus"></i>
     </a>
@@ -106,6 +106,7 @@
     </div>
 </div>
 {{-- Particulars --}}
+
 <div class="form-group row">
     <label class="col-md-4 col-form-label text-md-right">Expense Date:</label>
 
@@ -117,7 +118,7 @@
                     <i class="la la-calendar-check-o"></i>
                 </span>
             </div>
-            
+
             @error('expense_at')
                 <span class="invalid-feedback" role="alert">
                     <strong>{{ $message }}</strong>
@@ -126,3 +127,4 @@
         </div>
     </div>
 </div>
+
