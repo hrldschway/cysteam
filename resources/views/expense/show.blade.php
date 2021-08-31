@@ -127,7 +127,7 @@
                                 </tr>
                             @endif
 
-                            @if ($expense->expenseDistributions->isNotEmpty())
+                            @if ($expense->expenseDistributions->isNotEmpty() || $expense->is_paid)
                                 <tr>
                                     <td style="width: 25%;">
                                         <span class="text-muted">Marked as Paid</span>

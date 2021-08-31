@@ -4,10 +4,12 @@ namespace App\Http\Controllers;
 
 use App\Enums\TypeOfExpense;
 use App\Http\Requests\ExpenseRequest;
+use App\Models\Disbursement;
 use App\Models\Employee;
 use App\Models\Expense;
 use App\Models\Supplier;
 use App\Models\Payable;
+use App\Models\PayableTransaction;
 use App\Traits\PayableTransactionTrait;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
@@ -129,6 +131,26 @@ class ExpenseController extends Controller
         }
 
         $this->createPayableTransaction($expense, $expense->supplier->payable->id, $expense->amount, 'add');
+
+        if ($expense->is_paid) {
+            $payable = Payable::find($expense->supplier->payable->id);
+            $payableTransaction = PayableTransaction::where('payable_id', $payable->id)
+                                    ->where('source_type', get_class($expense))
+                                    ->where('source_id', $expense->id)
+                                    ->first();
+
+            if ($payableTransaction) {
+                $disbursement = new Disbursement();
+                $disbursement->partner_type = $payable->partner_type;
+                $disbursement->partner_id = $payable->partner_id;
+                $disbursement->user_id = auth()->user()->id;
+                $disbursement->payable_transaction_id = $payableTransaction->id;
+                $disbursement->amount = $expense->amount;
+                $disbursement->save();
+
+                $this->createPayableTransaction($disbursement, $payable->id, $disbursement->amount, 'payment', null, null, $payableTransaction->id);
+            }
+        }
 
         $expense->is_submitted = 1;
         $expense->save();
