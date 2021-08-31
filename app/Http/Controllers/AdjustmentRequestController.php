@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Enums\CollectionTransactionType;
 use App\Enums\DocumentType;
 use App\Http\Requests\AdjustmentRequestRequest;
 use App\Http\Resources\ItemResource;
@@ -10,13 +11,14 @@ use App\Models\Adjustment;
 use App\Models\AdjustmentRequest;
 use App\Traits\AdjustmentRequestable;
 use App\Traits\AdjustmentRequestItemable;
+use App\Traits\CollectionTrait;
 use App\Traits\GeneralInventorable;
 use App\Traits\WalletTrait;
 use Illuminate\Http\Request;
 
 class AdjustmentRequestController extends Controller
 {
-    use GeneralInventorable, WalletTrait, AdjustmentRequestable, AdjustmentRequestItemable;
+    use GeneralInventorable, WalletTrait, AdjustmentRequestable, AdjustmentRequestItemable, CollectionTrait;
 
     /**
      * Show the form for creating a new resource.
@@ -59,7 +61,7 @@ class AdjustmentRequestController extends Controller
 
         return view('adjustment_request.show', compact('adjustment', 'adjustmentRequest', 'adjustmentRequestItems'));
     }
-    
+
     /**
      * Remove the specified resource from storage.
      *
@@ -76,6 +78,14 @@ class AdjustmentRequestController extends Controller
     public function completeAdjustmentRequest(Adjustment $adjustment, AdjustmentRequest $adjustmentRequest)
     {
         $this->generateTransactionItemAdjustmentRequest($adjustmentRequest);
+
+        if ($adjustmentRequest->document_type == DocumentType::CREDIT) {
+            $transactionType = CollectionTransactionType::CREDIT_ADJUSTMENT();
+        } elseif ($adjustmentRequest->document_type == DocumentType::DEBIT) {
+            $transactionType = CollectionTransactionType::DEBIT_ADJUSTMENT();
+        }
+
+        $this->collectionTransaction($adjustmentRequest, $adjustment->partner, $transactionType, $adjustmentRequest->amount);
 
         return redirect()->route('adjustments.show', $adjustment->id)->withStatus('Adjustment request completed.');
     }
@@ -102,8 +112,8 @@ class AdjustmentRequestController extends Controller
 
         $items = Item::select('items.id as id')
             ->selectRaw("CONCAT(
-                IFNULL(items.name, ''), 
-                IF(brands.name IS NULL, '', 
+                IFNULL(items.name, ''),
+                IF(brands.name IS NULL, '',
                 CONCAT(' (', brands.name , ')')))
                 as text")
             ->leftJoin('brands', 'brands.id', '=', 'items.brand_id')
@@ -115,7 +125,7 @@ class AdjustmentRequestController extends Controller
             ->simplePaginate(5);
 
         return response()->json([
-            'results' => ItemResource::collection($items), 
+            'results' => ItemResource::collection($items),
             'hasMorePages' => $items->hasMorePages()
         ]);
     }
