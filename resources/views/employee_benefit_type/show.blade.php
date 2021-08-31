@@ -31,7 +31,7 @@
                     <form class="d-inline" action="{{ route('employeeBenefitTypes.destroy', $employeeBenefitType->id)}}" method="post">
                         @csrf
                         @method('DELETE')
-                        <button class="btn btn-danger font-weight-bolder m-2"
+                        <button class="btn btn-danger font-weight-bolder m-2 btn-delete-employee-benefit-type"
                             type="submit">
                             <i class="icon-xl la la-trash"></i>
                         </button>
@@ -78,3 +78,27 @@
 </div>
 <!--end::Card-->
 @endsection
+
+@push('scripts')
+    <script>
+        $(document).ready(function(e) {
+            $('.btn-delete-employee-benefit-type').on('click', function(e) {
+                var form =  $(this).closest("form");
+                e.preventDefault();
+                Swal.fire({
+                    title: "Are you sure?",
+                    text: "Delete Employee Benefit Type!",
+                    icon: "warning",
+                    showCancelButton: true,
+                    confirmButtonText: "Yes",
+                    cancelButtonText: "Cancel",
+                    reverseButtons: true
+                }).then(function(result) {
+                    if (result.value) {
+                        form.submit();
+                    }
+                });
+            });
+        });
+    </script>
+@endpush

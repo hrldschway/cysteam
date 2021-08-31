@@ -70,24 +70,41 @@
                                     </td>
 
                                     <td class="text-right">
-                                        <div class="d-inline-flex">
-                                            <a href="{{ route('departments.show', $department->id) }}"
-                                                class="btn btn-sm btn-clean btn-icon" data-toggle="tooltip" title='Department Details'>
-                                                <i class="la la-eye"></i>
-                                            </a>
-                                            <a href="{{ route('departments.edit', $department->id) }}"
-                                                class="btn btn-sm btn-clean btn-icon" data-toggle="tooltip" title="Edit Department">
-                                                <i class="la la-edit"></i>
+                                        <div class="dropdown dropdown-inline">
+                                            <a href="#" class="btn btn-clean btn-hover-light-primary btn-sm btn-icon" data-toggle="dropdown" aria-haspopup="true" aria-expanded="true">
+                                                <i class="ki ki-bold-more-ver"></i>
                                             </a>
 
-                                            <form class="d-inline" action="{{ route('departments.destroy', $department->id)}}"
-                                                method="post">
-                                                @csrf
-                                                @method('DELETE')
-                                                <button class="btn btn-sm btn-clean btn-icon" type="submit" data-toggle="tooltip" title='Delete Department'>
-                                                    <i class="la la-trash"></i>
-                                                </button>
-                                            </form>
+                                            <div class="dropdown-menu dropdown-menu-sm dropdown-menu-right" style="">
+                                                <ul class="navi navi-hover">
+                                                    <li class="navi-item">
+                                                        <a href="{{ route('departments.show', $department->id) }}" class="navi-link">
+                                                            <span class="navi-icon"><i class="la la-eye"></i></span>
+                                                            <span class="navi-text">View Department</span>
+                                                        </a>
+                                                    </li>
+                                                    @if (!$department->employee_count)
+                                                    <li class="navi-item">
+                                                        <a href="{{ route('departments.edit', $department->id) }}" class="navi-link">
+                                                            <span class="navi-icon"><i class="la la-pencil"></i></span>
+                                                            <span class="navi-text">Edit Department </span>
+                                                        </a>
+                                                    </li>
+
+                                                    <li class="navi-item">
+                                                        <form action="{{ route('departments.destroy', $department->id) }}"
+                                                         method="post">
+                                                            @csrf
+                                                            @method('DELETE')
+                                                            <a class="btn-delete-department navi-link" style="cursor: pointer">
+                                                                <span class="navi-icon"><i class="la la-trash"></i></span>
+                                                                <span class="navi-text">Delete Department</span>
+                                                            </a>
+                                                        </form>
+                                                    </li>
+                                                    @endif
+                                                </ul>
+                                            </div>
                                         </div>
                                     </td>
                                 </tr>
@@ -104,3 +121,27 @@
         </div>
     </div>
 </div>
+
+@push('scripts')
+    <script>
+        $(document).ready(function(e) {
+            $('.btn-delete-department').on('click', function(e) {
+                var form =  $(this).closest("form");
+                e.preventDefault();
+                Swal.fire({
+                    title: "Are you sure?",
+                    text: "Delete Department!",
+                    icon: "warning",
+                    showCancelButton: true,
+                    confirmButtonText: "Yes",
+                    cancelButtonText: "Cancel",
+                    reverseButtons: true
+                }).then(function(result) {
+                    if (result.value) {
+                        form.submit();
+                    }
+                });
+            });
+        });
+    </script>
+@endpush
