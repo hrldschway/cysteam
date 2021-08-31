@@ -19,4 +19,9 @@ class AccountTitle extends Model
                     $query->where('name', 'LIKE', '%' . $search . '%');
                 });
     }
+
+    public function expenseDistribution()
+    {
+        return $this->hasMany(ExpenseDistribution::class);
+    }
 }
