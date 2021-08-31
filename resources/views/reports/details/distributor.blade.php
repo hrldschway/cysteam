@@ -27,7 +27,7 @@
         </div>
 
         <div class="d-flex justify-content-around mt-5">
-            <div class="border border-dark rounded-md p-5 mr-2" style="height: 8rem; width: 50rem;">
+            <div class="border border-dark rounded-md p-5 mr-2 d-flex flex-col align-items-start" style="height: 8rem; width: 50rem;">
                 <span class="font-weight-bold text-xl">OFFICE ADDRESS:</span>
                 <p class="text-lg">{{ companyDetails('ADDRESS') }}</p>
             </div>
@@ -281,7 +281,7 @@
 <!-- begin: Invoice action-->
 <div class="row justify-content-center py-8 px-8 py-md-10 px-md-0 no-printme">
     <div class="col-md-10">
-        <div class="">
+        <div class="DefaultClass">
             <button type="button" class="btn btn-primary font-weight-bold float-right" onclick="window.print();"><i class="icon-xl la la-receipt"></i> Print</button>
         </div>
     </div>
