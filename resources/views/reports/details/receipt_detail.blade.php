@@ -3,9 +3,10 @@
 @section('title', "Receipt's Details")
 
 @section('content')
-    <div class="card-toolbar text-right m-2 offset-md-4 d-flex justify-content-end">
+    <div class="card-toolbar text-right m-2 offset-md-4 d-flex flex-col justify-content-start">
         <div class="card-toolbar">
-            <div class="dropdown dropdown-inline">
+            <x-font-family/>
+            <div class="dropdown dropdown-inline mb-2">
                 <a href="#" class="btn btn-white font-weight-bolder no-printme m-1 dropdown-toggle" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">Quick Actions</a>
                 <div class="dropdown-menu dropdown-menu-sm dropdown-menu-right" style="width: 350px">
                     <!--begin::Navigation-->
@@ -128,9 +129,8 @@
                 </div>
             </div>
         </div>
-
+        <div class="DefaultClass" id="font"> 
+            @include('reports.details.distributor')
+        </div>
     </div>
-
-    @include('reports.details.distributor')
-
 @endsection

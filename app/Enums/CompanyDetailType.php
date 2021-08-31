@@ -17,6 +17,7 @@ use BenSampo\Enum\Enum;
  * @method static static REQUESTED_BY()
  * @method static static APPROVED_BY()
  * @method static static FOOT_NOTE()
+ * @method static static TERMS_AND_CONDITIONS()
  */
 final class CompanyDetailType extends Enum
 {
@@ -32,4 +33,5 @@ final class CompanyDetailType extends Enum
     const REQUESTED_BY = 'Requested By';
     const APPROVED_BY = 'Approved By';
     const FOOT_NOTE = 'Foot Note';
+    const TERMS_AND_CONDITIONS = 'Terms and Conditions';
 }
