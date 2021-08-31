@@ -79,7 +79,13 @@ class AdjustmentRequestController extends Controller
     {
         $this->generateTransactionItemAdjustmentRequest($adjustmentRequest);
 
-        $this->collectionTransaction($adjustmentRequest, $adjustment->partner->id, CollectionTransactionType::ADJUSTMENT(), $adjustmentRequest->amount);
+        if ($adjustmentRequest->document_type == DocumentType::CREDIT) {
+            $transactionType = CollectionTransactionType::CREDIT_ADJUSTMENT();
+        } elseif ($adjustmentRequest->document_type == DocumentType::DEBIT) {
+            $transactionType = CollectionTransactionType::DEBIT_ADJUSTMENT();
+        }
+
+        $this->collectionTransaction($adjustmentRequest, $adjustment->partner, $transactionType, $adjustmentRequest->amount);
 
         return redirect()->route('adjustments.show', $adjustment->id)->withStatus('Adjustment request completed.');
     }
