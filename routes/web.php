@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\AccountTitleController;
 use App\Models\Brand;
 use App\Models\Cart;
 use App\Models\Category;
@@ -1424,6 +1425,24 @@ Route::group(['middleware' => ['auth']], function () {
         Route::get('bad-orders/{badOrder}/bad-order-items/edit/{badOrderItem}', [BadOrderItemController::class, 'edit'])->name('edit');
 
         Route::delete('bad-orders/{badOrder}/bad-order-items/{badOrderItem}', [BadOrderItemController::class, 'destroy'])->name('destroy');
+    });
+
+    /**
+     * Routes for account title
+     *
+     * @return route
+     */
+    Route::name('accountTitles.')->group(function () {
+        Route::get('account-titles', [AccountTitleController::class, 'index'])->name('index');
+        Route::get('account-titles/create', [AccountTitleController::class, 'create'])->name('create');
+        Route::get('account-titles/edit/{accountTitle}', [AccountTitleController::class, 'edit'])->name('edit');
+        Route::get('account-titles/{accountTitle}', [AccountTitleController::class, 'show'])->name('show');
+
+        Route::post('account-titles', [AccountTitleController::class, 'store'])->name('store');
+
+        Route::put('account-titles/{accountTitle}', [AccountTitleController::class, 'update'])->name('update');
+
+        Route::delete('account-titles/{accountTitle}', [AccountTitleController::class, 'destroy'])->name('destroy');
     });
 
     /**
