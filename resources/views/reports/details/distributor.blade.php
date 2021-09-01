@@ -270,7 +270,14 @@
         </div>
         <div class="text-center my-20">
             <span class="text-lg text-dark">
-                "THIS SALES INVOICE SHALL BE VALID FOR FIVE (5) YEARS FROM THE DATE OF ATP"
+                @if (companyDetails('SALES_INVOICE_VALIDITY_IN_NUMBER') && companyDetails('SALES_INVOICE_VALIDITY_IN_WORDS'))
+                    "THIS SALES INVOICE SHALL BE VALID FOR 
+                    {{ strtoupper(companyDetails('SALES_INVOICE_VALIDITY_IN_WORDS')) }} 
+                    ({{ companyDetails('SALES_INVOICE_VALIDITY_IN_NUMBER') }}) 
+                    YEARS FROM THE DATE OF ATP"
+                @else
+                    "THIS SALES INVOICE SHALL BE VALID FOR FIVE (5) YEARS FROM THE DATE OF ATP"
+                @endif
             </span>
         </div>
 
