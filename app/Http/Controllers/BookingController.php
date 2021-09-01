@@ -269,14 +269,16 @@ class BookingController extends Controller
         $notPromoItems = Item::where('is_promo', false)->withCount('inventories')
             ->having('inventories_count', '>', 0)->pluck('id')->toArray();
 
-        $items = Item::select('id', 'name as text')
-            ->whereIn('id', array_merge($availablePromoItems, $notPromoItems))
-            ->where('name', 'LIKE', '%' . $request->search . '%');
+        $items = Item::select('items.id', DB::raw("CONCAT(items.name, ' (', brands.name, ')') as text"))
+						->leftJoin('brands', 'brands.id', 'items.brand_id')
+            ->whereIn('items.id', array_merge($availablePromoItems, $notPromoItems))
+            ->where('items.name', 'LIKE', '%' . $request->search . '%')
+						->orWhere('brands.name', 'LIKE', '%' . $request->search . '%');
 
         if($booking->trucking) {
             $itemIds = $booking->trucking->truckingItems
                 ->pluck('item_id')->diff($bookingItems);
-            $items->whereIn('id', $itemIds)
+            $items->whereIn('items.id', $itemIds)
                 ->when($supplier && !$category, function($query) use($supplier) { 
                     $query->whereHas('supplierItems', function($query) use($supplier) {
                         $query->where('supplier_id', $supplier->id);
@@ -288,7 +290,7 @@ class BookingController extends Controller
                     $query->whereIn('id', $supplierItemIds)->where('category_id', $category->id);
                 });
         } else {
-            $items->whereNotIn('id', $bookingItems)
+            $items->whereNotIn('items.id', $bookingItems)
                 ->when($supplier && !$category, function($query) use($supplier, $bookingItems) {
                     $supplierItems = $supplier->supplierItems()
                         ->pluck('item_id')->diff($bookingItems);
@@ -301,7 +303,7 @@ class BookingController extends Controller
                 });
         }
         
-        $items = $items->orderBy('name')->simplePaginate(5);
+        $items = $items->orderBy('items.name')->simplePaginate(5);
         return response()->json([
             'results' => ItemResource::collection($items), 
             'hasMorePages' => $items->hasMorePages()
