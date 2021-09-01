@@ -117,7 +117,12 @@
                                     {{ object_get($receiptItem->item, 'item_code', null) }}
                                 </td>
                                 <td class="text-left d-flex flex-col text-xl py-0">
-                                    <span>{{ object_get($receiptItem->item, 'name', null) }}</span>
+                                    <span>{{ $receiptItem->item_with_brand }}</span>
+                                    @foreach ($receiptItem->bookingItem->cartItem->inventories as $inventory)
+                                        @foreach ($inventory->lots as $lot)
+                                            <span class="text-muted text-md">{{ $lot->lot_number }}</span>
+                                        @endforeach
+                                    @endforeach
                                 </td>
                                 <td class="text-left text-xl py-0">
                                     {{ $receiptItem->unit_of_measurement }}
