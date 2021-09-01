@@ -6,10 +6,11 @@ use App\Models\Supplier;
 use Illuminate\Contracts\Support\Responsable;
 use Maatwebsite\Excel\Concerns\Exportable;
 use Maatwebsite\Excel\Concerns\FromQuery;
+use Maatwebsite\Excel\Concerns\ShouldAutoSize;
 use Maatwebsite\Excel\Concerns\WithHeadings;
 use Maatwebsite\Excel\Concerns\WithMapping;
 
-class SuppliersExport implements FromQuery, Responsable, WithHeadings, WithMapping
+class SuppliersExport implements FromQuery, Responsable, WithHeadings, WithMapping, ShouldAutoSize
 {
     use Exportable;
 

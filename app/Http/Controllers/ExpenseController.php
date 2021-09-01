@@ -2,28 +2,31 @@
 
 namespace App\Http\Controllers;
 
-use App\Enums\ExpenseCategory;
+use App\Enums\TypeOfExpense;
 use App\Http\Requests\ExpenseRequest;
+use App\Models\Disbursement;
+use App\Models\Employee;
 use App\Models\Expense;
-use App\Models\User;
+use App\Models\Supplier;
+use App\Models\Payable;
+use App\Models\PayableTransaction;
+use App\Traits\PayableTransactionTrait;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 
 class ExpenseController extends Controller
 {
+    use PayableTransactionTrait;
     /**
      * Display a listing of the resource.
      *
-     * @param  \Illuminate\Http\Request  $request
      * @return \Illuminate\Http\Response
      */
-    public function index(Request $request)
+    public function index()
     {
-        $expenses = Expense::searchExpenses($request->get('searchExpense'))->orderBy('date_expense', 'desc')->paginate(15);
+        $expenses = Expense::all();
 
-        $expenses->appends(['searchExpense' => $request->get('searchExpense')]);
-
-        return view('expense.index', compact('expenses'));
+        return $expenses->isEmpty() ? view('expense.empty') : view('expense.index');
     }
 
     /**
@@ -31,13 +34,17 @@ class ExpenseController extends Controller
      *
      * @return \Illuminate\Http\Response
      */
-    public function create()
+    public function create($payable = null)
     {
-        $users = User::select('id', 'name')->orderBy('name')->get();
+        $payable = Payable::find($payable);
 
-        $expenseCategories = ExpenseCategory::getValues();
+        $employees = Employee::all();
 
-        return view('expense.create', compact('users', 'expenseCategories'));
+        $expenseTypes = TypeOfExpense::getValues();
+
+        $suppliers = Supplier::all();
+
+        return view('expense.create', compact('payable', 'employees', 'expenseTypes', 'suppliers'));
     }
 
     /**
@@ -49,12 +56,13 @@ class ExpenseController extends Controller
     public function store(ExpenseRequest $request)
     {
         $expense = new Expense($request->validated());
+        $expense->user_id = auth()->user()->id;
 
-        $expense->date_expense = Carbon::createFromFormat('m/d/Y', $request->date_expense);
+        $expense->expense_at = Carbon::createFromFormat('m/d/Y', $request->expense_at);
 
         $expense->save();
 
-        return redirect()->route('expenses.index')->withStatus('Expense was added!');
+        return redirect()->route('expenses.show', $expense->id)->withStatus('Expense was added!');
     }
 
     /**
@@ -73,7 +81,7 @@ class ExpenseController extends Controller
         $totalExpenses = Expense::where('expense_category', $expenseCategory)->filterByDate($date)->sum('amount');
 
         $expenses = Expense::where('expense_category', $expenseCategory)->filterByDate($date)->get();
-        
+
         return view('expense.expenseDetails', compact('expenses', 'totalExpenses'));
     }
 
@@ -83,13 +91,17 @@ class ExpenseController extends Controller
      * @param  \App\Models\Expense  $expense
      * @return \Illuminate\Http\Response
      */
-    public function edit(Expense $expense)
+    public function edit(Expense $expense, $payable = null)
     {
-        $users = User::select('id', 'name')->orderBy('name')->get();
+        $payable = Payable::find($payable);
 
-        $expenseCategories = ExpenseCategory::getValues();
+        $employees = Employee::all();
 
-        return view('expense.edit', compact('expense', 'users', 'expenseCategories'));
+        $expenseTypes = TypeOfExpense::getValues();
+
+        $suppliers = Supplier::all();
+
+        return view('expense.edit', compact('expense', 'payable', 'expenseTypes', 'employees', 'suppliers'));
     }
 
     /**
@@ -103,23 +115,58 @@ class ExpenseController extends Controller
     {
         $expense->fill($request->validated());
 
-        $expense->date_expense = Carbon::createFromFormat('m/d/Y', $request->date_expense);
-        
+        $expense->expense_at = Carbon::createFromFormat('m/d/Y', $request->expense_at);
+
         $expense->save();
 
-        return redirect()->route('expenses.index')->withStatus('Expense was updated!');
+        return request()->truckingId
+            ? redirect()->route('truckings.show', request()->truckingId)->withStatus('Expense was updated!')
+            : redirect()->route('expenses.index')->withStatus('Expense was updated!');
     }
 
-    /**
-     * Remove the specified resource from storage.
-     *
-     * @param  \App\Models\Expense  $expense
-     * @return \Illuminate\Http\Response
-     */
-    public function destroy(Expense $expense)
+    public function submit(Expense $expense)
     {
-        $expense->delete();
+        if ($expense->is_submitted) {
+            return redirect()->route('expenses.show', $expense->id)->withStatus('This is already submitted.');
+        }
 
-        return redirect()->route('expenses.index')->withStatus('Expense was deleted!');
+        $this->createPayableTransaction($expense, $expense->supplier->payable->id, $expense->amount, 'add');
+
+        if ($expense->is_paid) {
+            $payable = Payable::find($expense->supplier->payable->id);
+            $payableTransaction = PayableTransaction::where('payable_id', $payable->id)
+                                    ->where('source_type', get_class($expense))
+                                    ->where('source_id', $expense->id)
+                                    ->first();
+
+            if ($payableTransaction) {
+                $disbursement = new Disbursement();
+                $disbursement->partner_type = $payable->partner_type;
+                $disbursement->partner_id = $payable->partner_id;
+                $disbursement->user_id = auth()->user()->id;
+                $disbursement->payable_transaction_id = $payableTransaction->id;
+                $disbursement->amount = $expense->amount;
+                $disbursement->save();
+
+                $this->createPayableTransaction($disbursement, $payable->id, $disbursement->amount, 'payment', null, null, $payableTransaction->id);
+            }
+        }
+
+        $expense->is_submitted = 1;
+        $expense->save();
+
+        return redirect()->route('expenses.show', $expense->id)->withStatus('Success!');
+    }
+
+    public function markAsPaid(Expense $expense)
+    {
+        if ($expense->is_paid) {
+            return redirect()->route('expenses.show', $expense->id)->withStatus('This is already marked as paid.');
+        }
+
+        $expense->is_paid = true;
+        $expense->save();
+        
+        return redirect()->route('expenses.show', $expense->id)->withStatus('Marked as paid!');
     }
 }

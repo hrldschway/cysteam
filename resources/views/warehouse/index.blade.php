@@ -2,10 +2,16 @@
 
 @section('title', 'Create Warehouse')
 
+@section('breadcrumb-items')
+    <li class="breadcrumb-item">
+        <a class="text-muted">Overview</a>
+    </li>
+@endsection
+
 @section('content')
-{{-- Items Table --}}
-<x-items-table :items="$warehouses" :modelName="'Warehouse'" :columns="['name']"/>
-{{-- Items Table --}}
+
+@livewire('warehouse.index')
+
 @endsection
 
 

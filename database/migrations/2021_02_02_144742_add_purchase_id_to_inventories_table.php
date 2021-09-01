@@ -28,7 +28,7 @@ class AddPurchaseIdToInventoriesTable extends Migration
     public function down()
     {
         Schema::table('inventories', function (Blueprint $table) {
-            $table->dropForeign('invetories_purchase_order_item_id_foreign');
+            $table->dropForeign('inventories_purchase_order_item_id_foreign');
             $table->dropColumn('purchase_order_item_id');
         });
     }

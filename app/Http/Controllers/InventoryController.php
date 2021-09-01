@@ -2,40 +2,40 @@
 
 namespace App\Http\Controllers;
 
+use App\Enums\InventoryState;
+use App\Enums\TradeType;
 use App\Exports\InventoriesExport;
+use App\Http\Requests\InventoryRequest;
 use App\Imports\InventoriesImport;
 use App\Models\Inventory;
 use App\Models\Lot;
 use App\Models\Item;
 use App\Models\Shelve;
 use App\Models\Waybill;
-use App\Enums\InventoryState;
-use App\Enums\TradeType;
-use App\Http\Requests\InventoryRequest;
+use App\Models\History;
 use App\Models\Warehouse;
 use App\Traits\AttachTrait;
+use App\Traits\GeneralInventorable;
+use App\Traits\HistoryTrait;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
+use Illuminate\Support\Str;
 
 class InventoryController extends Controller
 {
-    use AttachTrait;
+    use AttachTrait, GeneralInventorable, HistoryTrait;
 
     /**
      * Display the list of inventories.
      *
-     * @param  \Illuminate\Http\Request $request
      * @return \Illuminate\Http\Response
      */
-    public function index(Request $request)
+    public function index()
     {
-        $sort = $request->input('sort', 'desc');
+        $inventories = Inventory::all();
 
-        $inventories = Inventory::orderBy('quantity', $sort)->inventoriesGroupByItem($request->get('searchInventory'))->paginate(15);
-
-        $inventories->appends(['searchInventory' => $request->get('searchInventory'), 'sort' => $sort]);
-
-        return view('inventory.index', compact('inventories'));
+        return $inventories->isEmpty() ? view('inventory.empty') : view('inventory.index');    
     }
 
     public function item(Request $request, Item $item)
@@ -79,6 +79,8 @@ class InventoryController extends Controller
         $inventory = new Inventory($request->validated());
 
         $inventory->user()->associate($request->user())->save();
+        
+        $this->generateGeneralInventory($inventory);
 
         if ($request->lot_number && $request->lot_expiration_date) {
 
@@ -100,6 +102,47 @@ class InventoryController extends Controller
             : redirect()->route('inventories.show', $inventory->id)->withStatus('Inventory was created!');
     }
 
+    public function edit(Inventory $inventory)
+    {
+        return view('inventory.edit', compact('inventory'));
+    }
+
+    public function update(Request $request, Inventory $inventory)
+    {
+        Validator::make($request->all(), [
+            'purchase_price' => ['required', 'min:0', 'numeric', function($attribute, $value, $onFailure) use($inventory) {
+                $inventory->purchase_price == $value 
+                    ? $onFailure('The purchase price was not changed.') 
+                    : null; 
+
+                Str::contains($value, '-') 
+                    ? $onFailure('Enter a valid ' . str_replace('_', ' ', $attribute) . '.') 
+                    : null;
+            }],
+        ])->validate();
+        try {
+            DB::beginTransaction();
+            $previousPrice = $inventory->purchase_price;
+            $inventory->purchase_price = $request->purchase_price;
+            $inventory->save();
+    
+            $history = new History();
+            $history->user_id = auth()->user()->id;
+            $history->source_type = Inventory::class;
+            $history->source_id = $inventory->id;
+            $history->description = object_get($inventory->item, 'name_with_brand', null) 
+                . ' with Inventory #' . $inventory->id . ' purchase price was updated to '
+                . money($inventory->purchase_price ?? 0, 'PHP') . ' from ' . money($previousPrice ?? 0, 'PHP') . '.';
+            $history->save();
+            DB::commit();
+            return redirect()->route('inventories.show', $inventory->id)
+                ->withStatus('The inventory purchase price was updated.');
+        } catch(\Throwable $th) {
+            DB::rollBack();
+            throw $th;
+        }
+    }
+
     /**
      * Display the specified inventory.
      *
@@ -117,66 +160,9 @@ class InventoryController extends Controller
         
         $lots = $inventory->lots;
 
-        return view('inventory.show', compact('inventory', 'waybills', 'shelves', 'lots'));
-    }
+        $histories = $inventory->histories()->orderByDesc('id')->paginate(15, ['*'], 'history_page');
 
-    /**
-     * Show the form for editing the specified inventory.
-     *
-     * @param  \App\Models\Inventory $inventory
-     * @return \Illuminate\Http\Response
-     */
-    public function edit(Inventory $inventory)
-    {
-        $items = Item::whereHas('brand')->get();
-
-        $inventoryStates = InventoryState::getValues();
-
-        $tradeTypes = TradeType::getValues();
-
-        $warehouses = Warehouse::select('id', 'name')->orderBy('name')->get();
-
-        $waybills = Waybill::all('id', 'transaction_number', 'consignee');
-
-        $lot = $inventory->lots->first();
-
-        return view('inventory.edit', compact('inventory', 'items', 'inventoryStates', 'tradeTypes', 'warehouses', 'waybills', 'lot'));
-    }
-
-    /**
-     * Update the specified resource in storage.
-     *
-     * @param  \App\Http\Requests\InventoryRequest $request
-     * @param  \App\Models\Inventory $inventory
-     * @return \Illuminate\Http\Response
-     */
-    public function update(InventoryRequest $request, Inventory $inventory)
-    {
-        $inventory->fill($request->validated());
-
-        $inventory->user()->associate($request->user())->save();
-
-        if ($request->lot_number && $request->lot_expiration_date) {
-            $lot = $inventory->lots->first();
-            $lot->lot_number = $request->lot_number;
-            $lot->expiration_date = $request->lot_expiration_date;
-            $lot->save();
-        }
-
-        return redirect()->route('inventories.show', compact('inventory'))->withStatus('Inventory was updated!');
-    }
-
-    /**
-     * Remove the specified resource from storage.
-     *
-     * @param  \App\Models\Inventory  $inventory
-     * @return \Illuminate\Http\Response
-     */
-    public function destroy(Inventory $inventory)
-    {
-        $inventory->delete();
-
-        return redirect()->route('inventories.index')->withStatus('Inventory was deleted!');
+        return view('inventory.show', compact('inventory', 'waybills', 'shelves', 'lots', 'histories'));
     }
 
     /**
@@ -330,23 +316,25 @@ class InventoryController extends Controller
         $total_retail_value = 0;
         $potential_profit = 0;
         $margin = 0;
-
-        foreach ($allItems as $item) {
-            $cost = 0;
-            $value = $item->inventories->sum('quantity') * $item->price;
-
-            foreach ($item->inventories as $inventory) {
-                $cost += $inventory->quantity * $inventory->purchase_price;
+        
+        if ($allItems->isNotEmpty()) {
+            foreach ($allItems as $item) {
+                $cost = 0;
+                $value = $item->inventories->sum('quantity') * ($item->price);
+    
+                foreach ($item->inventories as $inventory) {
+                    $cost += $inventory->quantity * ($inventory->purchase_price / getBaseValueWithTax());
+                }
+    
+                $total_inventory_value += $cost;
+                $total_retail_value += $value;
+                $potential_profit += $value - $cost;
             }
-
-            $total_inventory_value += $cost;
-            $total_retail_value += $value;
-            $potential_profit += $value - $cost;
+    
+            $margin = (($total_retail_value - $total_inventory_value) / $total_retail_value) * 100;
         }
 
-        $margin = (($total_retail_value - $total_inventory_value) / $total_retail_value) * 100;
-
-        return view('inventory.valuation', compact('items', 'inventories', 'total_inventory_value', 'total_retail_value', 'potential_profit', 'margin'));
+        return $inventories->isEmpty() ? view('inventory.empty_valuation') : view('inventory.valuation', compact('items', 'inventories', 'total_inventory_value', 'total_retail_value', 'potential_profit', 'margin')); 
     }
 
     /**
@@ -360,6 +348,29 @@ class InventoryController extends Controller
         $item->inventories;
 
         return view('inventory.valuation_details', compact('item'));
+    }
+
+    public function attachWarehouseForm(Inventory $inventory)
+    {
+        $warehouses = Warehouse::select('id', 'name')->orderBy('name')->get();
+
+        return view('inventory.attach.warehouse', compact('inventory', 'warehouses'));
+    }
+
+    public function attachWarehouseStore(Request $request, Inventory $inventory)
+    {
+        $inventory->warehouse_id = $request->warehouse_id;
+        $inventory->save();
+
+        return redirect()->route('inventories.show', $inventory->id)->withStatus('Warehouse was attached!');
+    }
+
+    public function detachWarehouse(Inventory $inventory)
+    {
+        $inventory->warehouse_id = null;
+        $inventory->save();
+        
+        return redirect()->route('inventories.show', $inventory->id)->withStatus('Warehouse was detached!');
     }
 
     public function export() {

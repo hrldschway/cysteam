@@ -16,11 +16,6 @@ class Cart extends Model
 {
     use HasFactory, CastsEnums, HasMedia;
 
-    /**
-     * Set the fillable columns.
-     *
-     * @var array
-     */
     protected $fillable = [
         'user_id',
         'state',
@@ -29,95 +24,90 @@ class Cart extends Model
         'discount',
         'si_number',
         'driver_id',
-        'due_date_at'
+        'due_date_at',
+        'dr_number',
+        'salesman_id',
+        'receipt_date',
+        'po_number',
+        'description',
+        'sales_discount',
+        'is_sales_discount_percentage',
     ];
 
-    /**
-     * Attributes to be appended.
-     *
-     * @var array
-     */
     protected $appends = [
-        'quantity'
+        'quantity',
+        'cart_item_discount',
+        'total_discount',
+        'gross_amount_with_item_discount',
     ];
 
-    /**
-     * Accessor for vatable sales attribute.
-     *
-     * @param [type] $value
-     * @return void
-     */
+    public function scopeSearchCarts($query, $search = '')
+    {
+        return $query->where('reference_number', 'LIKE', '%' . $search . '%')
+                ->orWhere('si_number', 'LIKE', '%' . $search . '%')
+                ->orWhere('dr_number', 'LIKE', '%' . $search . '%');
+    }
+
+    public function getCartItemDiscountAttribute()
+    {
+        return $this->cartItems->sum('discount');
+    }
+
+    public function getTotalDiscountAttribute()
+    {
+        return $this->discount + $this->cart_item_discount;
+    }
+
     public function getVatableSalesAttribute($value)
     {
-        if (strpos(request()->route()->getName(), 'index') !== false) {
+        if (!app()->runningInConsole() && strpos(request()->route()->getName(), 'index') !== false
+            ) {
             return Money::PHP($value ?? 0)->format();
         }
 
         return $value;
     }
 
-    /**
-     * Accessor for vat amount attribute.
-     *
-     * @param [type] $value
-     * @return void
-     */
     public function getVatAmountAttribute($value)
     {
-        if (strpos(request()->route()->getName(), 'index') !== false) {
+        if (!app()->runningInConsole() && strpos(request()->route()->getName(), 'index') !== false) {
             return Money::PHP($value ?? 0)->format();
         }
 
         return $value;
     }
 
-    /**
-     * Accessor for quantity attribute.
-     *
-     * @return void
-     */
+    public function getGrossAmountWithItemDiscountAttribute()
+    {
+        $totalCartGrossAmount = 0;
+        foreach($this->cartItems as $cartItem) {
+            $totalCartGrossAmount += $cartItem->unit_price_with_discount * $cartItem->quantity;
+        }
+        return (float) $totalCartGrossAmount;
+    }
+
     public function getQuantityAttribute()
     {
         return $this->cartItems->sum('quantity');
     }
 
-    /**
-     * Attributes to be set by default when creating an instance of the model.
-     *
-     * @var array $attributes
-     */
     protected $attributes = [
         'payment_type' => CartPaymentType::CASH,
         'state' => CartState::DRAFT,
         'trucking_state' => TruckingState::IN_PROGRESS,
     ];
 
-    /**
-     * Cast the specified attributes to their other data types.
-     *
-     * @var array $enumCasts
-     */
     protected $enumCasts = [
         'payment_type' => CartPaymentType::class,
         'state' => CartState::class,
         'trucking_state' => TruckingState::class,
     ];
 
-    /**
-     * Get the customer that owns the cart.
-     *
-     * @return void
-     */
     public function customer()
     {
         return $this->belongsTo(Customer::class);
     }
 
-    /**
-     * Get the user that owns the user.
-     *
-     * @return void
-     */
     public function user()
     {
         return $this->belongsTo(User::class);
@@ -128,11 +118,15 @@ class Cart extends Model
         return $this->belongsTo(User::class);
     }
 
-    /**
-     * Get the cart items of the cart.
-     *
-     * @return void
-     */
+    public function salesman()
+    {
+        return $this->belongsTo(User::class);
+    }
+
+    public function trucking() {
+        return $this->belongsTo(Trucking::class);
+    }
+
     public function cartItems($searchQuery = '')
     {
         return $this->hasMany(CartItem::class)
@@ -144,13 +138,6 @@ class Cart extends Model
                     });
     }
 
-    /**
-     * Local scope for filtering carts by payment type.
-     *
-     * @param $query
-     * @param string $paymentType
-     * @return void
-     */
     public function scopeFilterByPaymentType($query, $paymentType = 'All')
     {
         return $query->when(in_array($paymentType, [CartPaymentType::NA(), CartPaymentType::CREDIT()]), function($query) use($paymentType) {
@@ -158,39 +145,18 @@ class Cart extends Model
         })->where('payment_type', '!=', CartPaymentType::CASH())->where('total_sales', '!=', null);
     }
 
-    /**
-     * Local scope for filtering carts by date.
-     *
-     * @param  object $query
-     * @param  string $filter
-     * @return void
-     */
     public function scopeFilterByDate($query, $filter = null)
     {
         switch($filter) {
             case "today":
-                $query->whereDate('updated_at', Carbon::now());
-                break;
-            case "yesterday":
-                $query->whereDate('updated_at', Carbon::yesterday());
-                break;
-            case "last7days":
-                $query->whereDate('updated_at', '>=', Carbon::now()->subDays(7));
-                break;
-            case "thismonth":
-                $query->whereMonth('updated_at', Carbon::now()->month)
-                      ->whereYear('updated_at', Carbon::now()->year);
-                break;
-            case "lastmonth":
-                $query->whereMonth('updated_at', Carbon::now()->subMonth(1)->month)
-                      ->whereYear('updated_at', Carbon::now()->subMonth(1)->year);
+                $query->whereDate('created_at', Carbon::now());
                 break;
             case "range":
-                $query->whereDate('updated_at', '>=' , request()->start)
-                      ->whereDate('updated_at', '<=' , request()->end);
+                $query->whereDate('created_at', '>=' , request()->start)
+                      ->whereDate('created_at', '<=' , request()->end);
                 break;
             default:
-                $query->whereDate('updated_at', Carbon::now());
+                $query->whereDate('created_at', Carbon::now());
                 break;
         }
     }
@@ -223,5 +189,38 @@ class Cart extends Model
     public function thumbnails()
     {
         return $this->getMedia('thumbnails');
+    }
+
+    /**
+     * Get all of the deliveries for the cart.
+     */
+    public function deliveries()
+    {
+        return $this->morphToMany(Delivery::class, 'deliverable');
+    }
+
+    public function booking()
+    {
+        return $this->belongsTo(Booking::class);
+    }
+
+    public function collection()
+    {
+        return $this->morphOne(Collection::class, 'collect');
+    }
+
+    public function adjustment()
+    {
+        return $this->morphOne(Adjustment::class, 'transaction');
+    }
+
+    public function receipts()
+    {
+        return $this->hasMany(Receipt::class);
+    }
+
+    public function floatingInventories()
+    {
+        return $this->hasMany(FloatingInventory::class);
     }
 }

@@ -6,10 +6,11 @@ use App\Models\Item;
 use Illuminate\Contracts\Support\Responsable;
 use Maatwebsite\Excel\Concerns\Exportable;
 use Maatwebsite\Excel\Concerns\FromQuery;
+use Maatwebsite\Excel\Concerns\ShouldAutoSize;
 use Maatwebsite\Excel\Concerns\WithHeadings;
 use Maatwebsite\Excel\Concerns\WithMapping;
 
-class ItemsExport implements FromQuery, Responsable, WithHeadings, WithMapping
+class ItemsExport implements FromQuery, Responsable, WithHeadings, WithMapping, ShouldAutoSize
 {
     use Exportable;
 
@@ -27,7 +28,7 @@ class ItemsExport implements FromQuery, Responsable, WithHeadings, WithMapping
      */
     public function query()
     {
-        return Item::query();
+        return Item::orderBy('name');
     }
 
     /**
@@ -39,12 +40,17 @@ class ItemsExport implements FromQuery, Responsable, WithHeadings, WithMapping
     {
         return [
             'ID',
-            'Item Name',
-            'Item Price',
-            'Item Costing Method (FIFO/LIFO)',
-            'Item Re-Order Point',
-            'Category Name',
-            'Section Name',
+            'Item',
+            'Brand',
+            'Category',
+            'Section',
+            'Item Code',
+            'Box Code',
+            'Package Code',
+            'Unit Of Measurement',
+            'Price',
+            'Costing Method',
+            'Reorder Point',
         ];
     }
 
@@ -58,11 +64,16 @@ class ItemsExport implements FromQuery, Responsable, WithHeadings, WithMapping
         return [
             $item->id,
             $item->name,
-            $item->price,
+            $item->brand ? $item->brand->name : null,
+            $item->category ? $item->category->name : null,
+            $item->section ? $item->section->name : null,
+            $item->item_code,
+            $item->box_code,
+            $item->package_code,
+            $item->unit_of_measurement,
+            $item->price_with_tax ? $item->price_with_tax : '0',
             $item->costing_method,
             $item->reorder_point ? $item->reorder_point : '0',
-            $item->category ? $item->category->name : '',
-            $item->section ? $item->section->name : '',
         ];
     }
 }

@@ -73,68 +73,6 @@ class PurchaseOrderItemController extends Controller
     }
 
     /**
-     * Show the form for editing the specified resource.
-     *
-     * @param  \App\Models\PurchaseOrder      $purchaseOrder
-     * @param  \App\Models\PurchaseOrderItem  $purchaseOrderItem
-     * @return \Illuminate\Http\Response
-     */
-    public function edit(PurchaseOrder $purchaseOrder, PurchaseOrderItem $purchaseOrderItem)
-    {
-        $items = Item::all('id', 'name');
-
-        if(!$items->count()) {
-            return redirect()->route('items.index')->withStatus('Create a item first!');
-        }
-
-        // Get the value of PurchaseOrderItemState enum class.
-        $purchaseOrderItemStates = array_values(PurchaseOrderItemState::asArray());
-
-        return view('purchaseOrderItem.edit', compact('purchaseOrder', 'purchaseOrderItem', 'items', 'purchaseOrderItemStates'));
-    }
-
-    /**
-     * Update the specified resource in storage.
-     *
-     * @param  \Illuminate\Http\Request       $request
-     * @param  \App\Models\PurchaseOrder      $purchaseOrder
-     * @param  \App\Models\PurchaseOrderItem  $purchaseOrderItem
-     * @return \Illuminate\Http\Response
-     */
-    public function update(PurchaseOrderItemRequest $request, PurchaseOrder $purchaseOrder, PurchaseOrderItem $purchaseOrderItem)
-    {
-        $purchaseOrderItem = $purchaseOrderItem->fill($request->validated());
-
-        $purchaseOrderItem->purchaseOrder()->associate($purchaseOrder)->save();
-
-        if(in_array($purchaseOrder->state, array_values(PurchaseRequestState::asArray())) && $purchaseOrder->state != 'Approved') {
-            return redirect()->route('purchaseRequests.show', compact('purchaseOrder'))->withStatus('Purchase request item was updated!');
-
-        }
-
-        return redirect()->route('purchaseOrders.show', compact('purchaseOrder'))->withStatus('Purchase order item was updated!');
-    }
-
-    /**
-     * Remove the specified resource from storage.
-     *
-     * @param  \App\Models\PurchaseOrder      $purchaseOrder
-     * @param  \App\Models\PurchaseOrderItem  $purchaseOrderItem
-     * @return \Illuminate\Http\Response
-     */
-    public function destroy(PurchaseOrder $purchaseOrder, PurchaseOrderItem $purchaseOrderItem)
-    {
-        $purchaseOrderItem->delete();
-
-        if(in_array($purchaseOrder->state, array_values(PurchaseRequestState::asArray())) && $purchaseOrder->state != 'Approved') {
-            return redirect()->route('purchaseRequests.show', compact('purchaseOrder'))->withStatus('Purchase request item was removed!');
-
-        }
-
-        return redirect()->route('purchaseOrders.show', compact('purchaseOrder'))->withStatus('Purchase order item was removed!');
-    }
-
-    /**
      * Show the comment form before changing the state of purchase order item to 'Pending'.
      *
      * @param  \App\Models\PurchaseOrder      $purchaseOrder

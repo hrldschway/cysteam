@@ -2,8 +2,18 @@
 
 @section('title', "Receipt's Details")
 
-@section('content')
+@section('breadcrumb-items')
+<div class="flex no-printme">
+    <li class="breadcrumb-item">
+        <a href="{{ route('collections.transactions', $payment->customer->id) }}" class="text-primary">Statement of Accounts</a>
+    </li>
+    <li class="breadcrumb-item">
+        <a class="text-muted">Payment Receipt</a>
+    </li>
+</div>
+@endsection
 
+@section('content')
 <!--begin::Card-->
 <div class="card card-custom gutter-b">
     <div class="card-body p-0">
@@ -19,8 +29,8 @@
                                 <span>
                                     <img src="{{ env('COMPANY_LOGO') }}" style="height: 50px"alt="">
                                 </span>
-                                <span>{{ env('COMPANY') }}</span>
-                                <span>{{ env('COMPANY_ADDRESS') }}</span>
+                                <span>{{ companyDetails('NAME') }}</span>
+                                <span>{{ companyDetails('ADDRESS') }}</span>
                             </span>
                         </div>
                     </div>
@@ -43,6 +53,14 @@
                         @endif
                         payment of <span class="font-weight-bolder"><u>{{ $payment->payment_for }}</u></span>.
                     </div>
+
+                    @if ($payment->payment_type == 'Check')
+                        <div class="d-flex flex-column font-size-h6 font-weight-normal text-dark-50 ml-10">
+                            <span class="font-weight-bolder">Bank Details</span>
+                            <span>Bank Name:  <span class="font-weight-bolder">{{ $payment->bank }}</span></span>
+                            <span>Check Number:  <span class="font-weight-bolder">{{ $payment->check_number }}</span></span>
+                        </div>
+                    @endif
                 </div>
             </div>
             <!-- end: Invoice body-->
@@ -61,6 +79,4 @@
     </div>
 </div>
 <!--end::Card-->
-
-
 @endsection

@@ -5,10 +5,12 @@ namespace App\Models;
 use App\Enums\PurchaseOrderState;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\SoftDeletes;
+use Optix\Media\HasMedia;
 
 class PurchaseOrder extends Model
 {
-    use HasFactory;
+    use HasFactory,HasMedia, SoftDeletes;
 
     /**
      * Set the fillable columns.
@@ -36,17 +38,29 @@ class PurchaseOrder extends Model
     ];
 
     protected $appends = [
-        'total_amount',
+        'total_ordered_amount',
     ];
 
-    public function getTotalAmountAttribute()
+    public function getTotalOrderedAmountAttribute()
     {
-        return $this->purchaseOrderItems->sum('price');
+        $totalOrderedAmount = 0;
+
+        foreach($this->purchaseOrderItems as $purchaseOrderItem) {
+            foreach($purchaseOrderItem->sizes as $size) {
+                $totalOrderedAmount += ($purchaseOrderItem->discounted_unit_price * $size->total_quantity);
+            }
+
+            if($purchaseOrderItem->piece_quantity) {
+                $totalOrderedAmount += $purchaseOrderItem->discounted_unit_price * $purchaseOrderItem->piece_quantity;
+            }
+        }
+        
+        return $totalOrderedAmount;
     }
 
     /**
      * Get all purchase orders.
-     * 
+     *
      * @return void
      */
     public function scopePurchaseOrders($query, $state = 'All', $searchQuery = '')
@@ -55,7 +69,16 @@ class PurchaseOrder extends Model
             $query->whereState($state);
         })->where(function ($query) use ($searchQuery) {
             $query->where('name', 'LIKE', '%' . $searchQuery . '%')
-                ->orWhere('description', 'LIKE', '%' . $searchQuery . '%');
+                    ->orWhere('purchase_order_no', 'LIKE', '%' . $searchQuery . '%')
+                    ->orWhere('description', 'LIKE', '%' . $searchQuery . '%');
+        });
+    }
+
+    public function scopeSearchPurchaseOrders($query, $searchQuery = '')
+    {
+        return  $query->where(function ($query) use ($searchQuery) {
+            $query->where('name', 'LIKE', '%' . $searchQuery . '%')
+                    ->orWhere('purchase_order_no', 'LIKE', '%' . $searchQuery . '%');
         });
     }
 
@@ -79,7 +102,7 @@ class PurchaseOrder extends Model
 
     /**
      * Get the purchase request that owns the purchase order.
-     * 
+     *
      * @return void
      */
     public function purchaseRequest()
@@ -89,7 +112,7 @@ class PurchaseOrder extends Model
 
     /**
      * Get the supplier that owns the purchase order.
-     * 
+     *
      * @return void
      */
     public function supplier()
@@ -100,5 +123,59 @@ class PurchaseOrder extends Model
     public function payable()
     {
         return $this->morphOne(Payable::class, 'payable');
+    }
+
+    /**
+     * Register thumbnails media group.
+     *
+     * @return void
+     */
+    public function registerMediaGroups()
+    {
+        $this->addMediaGroup('thumbnails')->performConversions('thumbnail');
+    }
+    /**
+     * Get the images of item.
+     *
+     * @return void
+     */
+    public function images()
+    {
+        return $this->getMedia('images');
+    }
+
+    /**
+     * Get the thumbnails of item.
+     *
+     * @return void
+     */
+    public function thumbnails()
+    {
+        return $this->getMedia('thumbnails');
+    }
+
+    public function purchaseDiscountSummaries()
+    {
+        return $this->hasMany(PurchaseDiscountSummary::class);
+    }
+
+    public function adjustment()
+    {
+        return $this->morphOne(Adjustment::class, 'transaction');
+    }
+
+    public function payableTransaction()
+    {
+        return $this->morphOne(PayableTransaction::class, 'source');
+    }
+
+    public function chartOfAccount()
+    {
+        return $this->belongsTo(ChartOfAccount::class);
+    }
+
+    public function receiptEntries()
+    {
+        return $this->hasManyThrough(ReceiptEntry::class, PurchaseOrderItem::class);
     }
 }

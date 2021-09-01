@@ -21,8 +21,8 @@ class LotController extends Controller
         $lots = Lot::searchLots($request->get('searchLot'))->orderBy('expiration_date')->paginate(15);
 
         $lots->appends(['searchLot' => $request->get('searchLot')]);
-
-        return view('lot.index', compact('lots'));
+        
+        return $lots->isEmpty() ? view('lot.empty') : view('lot.index', compact('lots')); 
     }
 
     /**

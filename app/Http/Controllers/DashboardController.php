@@ -12,17 +12,21 @@ use App\Models\CartItem;
 use App\Models\Collection;
 use App\Models\Customer;
 use App\Models\Expense;
+use App\Models\ExpiredInventory;
 use App\Models\Inventory;
 use App\Models\Lot;
 use App\Models\Payable;
 use App\Models\PurchaseOrder;
 use App\Models\PurchaseRequest;
 use App\Models\Refund;
+use App\Models\User;
+use App\Models\Receipt;
+use App\Models\ReceiptItem;
 use Illuminate\Support\Carbon;
 
 class DashboardController extends Controller
 {
-    public function index(Request $request)
+    private function redirectToLandingPage()
     {
         if(auth()->user()->isAdmin() && auth()->user()->isPurchaser()) {
             return view('landingPage.adminPurchaser');
@@ -36,128 +40,96 @@ class DashboardController extends Controller
             return view('landingPage.admin');
         } elseif(auth()->user()->isCashier()) {
             return view('landingPage.cashier');
+        } elseif(auth()->user()->isAccountant()) {
+            return view('landingPage.accountant');
+        }
+    }
+
+    public function index(Request $request)
+    {
+        $this->redirectToLandingPage();
+
+        $receipts = Receipt::where('is_first_receipt', true);
+        $items = Item::withCount('cartItems');
+        $users = User::withCount('sales');
+        $expenses = Expense::query();
+        $refunds = Refund::query();
+
+        if(isValidDate($request->start) && isValidDate($request->end)) {
+            $receipts->whereDate('created_at', '>=', $request->start)
+                ->whereDate('created_at', '<=', $request->end);
+            $items->whereHas('cartItems', function($query) use($request) {
+                    $query->whereDate('created_at', '>=', $request->start)
+                        ->whereDate('created_at', '<=', $request->end);
+                });
+            $users->whereHas('sales', function($query) use ($request) {
+                    $query->whereDate('created_at', '>=', $request->start)
+                        ->whereDate('created_at', '<=', $request->end);
+                })->withSum(['sales:gross_profit' => function($query) use($request) {
+                    $query->whereDate('created_at', '>=', $request->start)
+                        ->whereDate('created_at', '<=', $request->end);
+                }]);
+            $expenses->whereDate('expense_at', '>=', $request->start)
+                ->whereDate('created_at', '<=', $request->end);
+            $refunds->whereDate('created_at', '>=' , request()->start)
+                ->whereDate('created_at', '<=' , request()->end);
+        } else {
+            $receipts->whereDate('created_at', Carbon::now());
+            $items->whereHas('cartItems', function($query) {
+                $query->whereDate('created_at', Carbon::now());
+            });
+            $users->whereHas('sales', function($query) {
+                $query->whereDate('created_at', Carbon::now());
+            });
+            $expenses->whereDate('expense_at', Carbon::now());
+            $refunds->whereDate('created_at', Carbon::now());
         }
 
-        $filter = $request->filter;
-
-        switch($filter) {
-            case "yesterday":
-                $cart = Cart::where('state', CartState::COMPLETED)->whereDate('updated_at', Carbon::yesterday())->get();
-
-                $items = Item::withCount('cartItems')->whereHas('cartItems', function($query) {
-                    $query->whereDate('created_at', Carbon::yesterday());
-                })->orderByDesc('cart_items_count')->take(5)->get();
-
-                $expenses = Expense::whereDate('date_expense', Carbon::yesterday())->sum('amount');
-
-                $refunds = Refund::whereDate('created_at', Carbon::yesterday())->sum('amount');
-                break;
-            case "last7days":
-                $cart = Cart::where('state', CartState::COMPLETED)->whereDate('updated_at', '>=', Carbon::now()->subDays(7))->get();
-
-                $items = Item::withCount('cartItems')->whereHas('cartItems', function($query) {
-                            $query->whereDate('created_at', '>=', Carbon::now()->subDays(7));
-                })->orderByDesc('cart_items_count')->take(5)->get();
-
-                $expenses = Expense::whereDate('date_expense', '>=', Carbon::now()->subDays(7))->sum('amount');
-
-                $refunds = Refund::whereDate('created_at', '>=', Carbon::now()->subDays(7))->sum('amount');
-                break;
-            case "thismonth":
-                $cart = Cart::where('state', CartState::COMPLETED)
-                    ->whereMonth('updated_at', Carbon::now()->month)
-                    ->whereYear('updated_at', Carbon::now()->year)
-                    ->get();
-
-                $items = Item::withCount('cartItems')->whereHas('cartItems', function($query) {
-                    $query->whereMonth('created_at', Carbon::now()->month)
-                            ->whereYear('created_at', Carbon::now()->year);
-                })->orderByDesc('cart_items_count')->take(5)->get();
-
-                $expenses = Expense::whereMonth('date_expense', Carbon::now()->month)
-                ->whereYear('date_expense', Carbon::now()->year)->sum('amount');
-
-                $refunds = Refund::whereMonth('created_at', Carbon::now()->month)
-                ->whereYear('created_at', Carbon::now()->year)->sum('amount');
-                break;
-            case "lastmonth":
-                $cart = Cart::where('state', CartState::COMPLETED)
-                    ->whereMonth('updated_at', Carbon::now()->subMonth(1)->month)
-                    ->whereYear('updated_at', Carbon::now()->subMonth(1)->year)
-                    ->get();
-
-                $items = Item::withCount('cartItems')->whereHas('cartItems', function($query) {
-                    $query->whereMonth('created_at', Carbon::now()->subMonth(1)->month)
-                        ->whereYear('created_at', Carbon::now()->subMonth(1)->year);
-                })->orderByDesc('cart_items_count')->take(5)->get();
-
-                $expenses = Expense::whereMonth('date_expense', Carbon::now()->subMonth(1)->month)
-                ->whereYear('date_expense', Carbon::now()->subMonth(1)->year)->sum('amount');
-
-                $refunds = Refund::whereMonth('created_at', Carbon::now()->subMonth(1)->month)
-                ->whereYear('created_at', Carbon::now()->subMonth(1)->year)->sum('amount');
-                break;
-            case "range":
-                $cart = Cart::where('state', CartState::COMPLETED)->whereDate('updated_at', '>=' , $request->start)->whereDate('updated_at', '<=' , $request->end)->get();
-
-                $items = Item::withCount('cartItems')->whereHas('cartItems', function($query) use($request) {
-                    $query->whereDate('created_at', '>=' , $request->start)
-                    ->whereDate('created_at', '<=' , $request->end);
-                })->orderByDesc('cart_items_count')->take(5)->get();
-
-                $expenses = Expense::whereDate('date_expense', '>=' , request()->start)
-                    ->whereDate('date_expense', '<=' , request()->end)->sum('amount');
-                    
-                $refunds = Refund::whereDate('created_at', '>=' , request()->start)
-                    ->whereDate('created_at', '<=' , request()->end)->sum('amount');
-                break;
-            default:
-                $cart = Cart::where('state', CartState::COMPLETED)->whereDate('updated_at', Carbon::now())->get();
-
-                $items = Item::withCount('cartItems')->whereHas('cartItems', function($query) {
-                    $query->whereDate('created_at', Carbon::now());
-                })->orderByDesc('cart_items_count')->take(5)->get();
-
-                $expenses = Expense::whereDate('date_expense', Carbon::now())->sum('amount');
-
-                $refunds = Refund::whereDate('created_at', Carbon::now())->sum('amount');
-                break;
-        }
-
+        $receipts = $receipts->where('is_first_receipt', true)->get();
+        $topSellingItems = $items->orderByDesc('cart_items_count')->take(5)->get();
+        $expenses = $expenses->sum('amount');
+        $refunds = $refunds->sum('amount');
         $lots = Lot::where('expiration_date', '>=', Carbon::now())
-                    ->whereHas('inventories')
-                    ->orderBy('expiration_date')
-                    ->take(5)->get();
+            ->whereHas('inventories')->orderBy('expiration_date')
+            ->take(5)->get();
 
-        $topSellingItems = $items;
-        $totalSales = $cart->sum('total_sales');
-        $costOfSales = $cart->sum('cost_of_sales');
-        $grossProfit = $cart->sum('gross_profit');
-        $vatableSales = $cart->sum('vatable_sales');
-        $discount = $cart->sum('discount');
+        $grossAmount = $receipts->sum('gross_amount');
+        $totalSales = $receipts->sum('total_sales');
+        $costOfSales = $receipts->sum('cost_of_sales');
+        $grossProfit = $totalSales - $costOfSales;
+        $vatableSales = $receipts->sum('vatable_sales');
+        $discount = $receipts->sum('discount') + $receipts->sum('total_item_discount');
         $netSales = $vatableSales - $discount ?? 0;
-        $vatAmount = $cart->sum('vat_amount');
-        $cash = $cart->where('payment_type', CartPaymentType::CASH);
-        $credit = $cart->where('payment_type', CartPaymentType::CREDIT);
-
-        
-        $customers = Customer::whereHas('collections')->get();
-        $receivables = $customers->sum('outstanding_balance');
+        $vatAmount = $receipts->sum('vat_amount');
+        $cash = $receipts->where('payment_type', CartPaymentType::CASH);
+        $credit = $receipts->where('payment_type', CartPaymentType::CREDIT);
+        $collections = Collection::all();
+        $payables = Payable::all();
+        $receivables = $collections->sum('balance');
+        $payables = $payables->sum('balance');
         $newCustomers = Customer::whereDate('created_at', Carbon::today())->count();
-        $availableProducts = Inventory::where('quantity', '>', 0)
-                                    ->whereHas('lots', function ($query) {
-                                        $query->whereDate('expiration_date', '>', Carbon::today());
-                                    })->count();
+        $availableProducts = Item::whereHas('inventories', function ($query) {
+                $query->where('quantity', '>', 0);
+            })->count();
         $productsReturned = Refund::whereDate('created_at', Carbon::today())->count();
-        $expiredProducts = Inventory::whereHas('lots', function ($query) {
-                                    $query->whereDate('expiration_date', Carbon::today());
-                                })->count();
+        $expiredProducts = ExpiredInventory::whereDate('expiration_date', Carbon::today())->count();
         $purchaseRequests = PurchaseRequest::where('state', PurchaseRequestState::REVIEW)->count();
         $purchaseOrders = PurchaseOrder::whereDate('created_at', Carbon::today())->count();
+        $cartItems = CartItem::whereHas('cart')->filterByDate($request->filter)->get();
 
+        $totalItemSold = ReceiptItem::select('receipt_items.*')
+            ->join('receipts', 'receipts.id', '=', 'receipt_items.receipt_id')
+            ->where('receipts.is_first_receipt', true)
+            ->whereDate('receipt_items.created_at', Carbon::today())
+            ->get()->sum('total_quantity');
 
-        $cartItems = CartItem::whereHas('cart')->filterByDate($filter)->get();
+        if(($request->start && $request->end) && (!isValidDate($request->start) || !isValidDate($request->end))) {
+            request()->session()->flash('error', 'Invalid filter date range supplied. Select a valid date.');
+        }
 
-        return view('dashboard.dashboard', compact('topSellingItems', 'totalSales', 'costOfSales', 'grossProfit', 'expenses', 'vatableSales', 'discount', 'netSales', 'vatAmount', 'filter', 'cash', 'credit', 'lots', 'cartItems', 'newCustomers', 'purchaseRequests', 'purchaseOrders', 'expiredProducts', 'availableProducts', 'receivables', 'productsReturned', 'refunds'));
+        return view('dashboard.dashboard', compact('topSellingItems', 'grossAmount', 'totalSales', 'costOfSales', 
+            'grossProfit', 'expenses', 'vatableSales', 'discount', 'netSales', 'vatAmount', 'cash', 'credit', 
+            'lots', 'cartItems', 'newCustomers', 'purchaseRequests', 'purchaseOrders', 'expiredProducts', 'availableProducts', 
+            'receivables', 'productsReturned', 'refunds', 'payables', 'totalItemSold'));
     }
 }

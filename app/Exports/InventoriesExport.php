@@ -4,34 +4,43 @@ namespace App\Exports;
 
 use App\Models\Inventory;
 use Illuminate\Contracts\Support\Responsable;
+use Illuminate\Support\Facades\DB;
 use Maatwebsite\Excel\Concerns\Exportable;
 use Maatwebsite\Excel\Concerns\FromQuery;
+use Maatwebsite\Excel\Concerns\ShouldAutoSize;
 use Maatwebsite\Excel\Concerns\WithHeadings;
 use Maatwebsite\Excel\Concerns\WithMapping;
 
-class InventoriesExport implements FromQuery, Responsable, WithHeadings, WithMapping
+class InventoriesExport implements FromQuery, Responsable, WithHeadings, WithMapping, ShouldAutoSize
 {
     use Exportable;
 
-    private $fileName = 'inventories.xlsx';
+    private $fileName;
+
+    public function __construct()
+    {
+        $this->fileName = $this->generateFileName();
+    }
+
+    private function generateFileName()
+    {
+        return '(' . date('F j, Y') . ') inventories.xlsx';
+    }
 
     public function query()
     {
-        return Inventory::query();
+        return Inventory::select(DB::raw('items.id, inventories.item_id, SUM(quantity) as quantity'))
+            ->join('items', 'items.id', '=', 'inventories.item_id')
+            ->groupBy('items.id', 'inventories.item_id')
+            ->orderBy('items.id');
     }
 
     public function headings(): array
     {
         return [
-            'id',
-            'Item Id',
-            'Brand Name',
-            'Cost',
+            'ID',
+            'Item',
             'Quantity',
-            'Warehouse Name',
-            'Purchase Date',
-            'Lot Number',
-            'Lot Expiration',
         ];
     }
 
@@ -39,14 +48,8 @@ class InventoriesExport implements FromQuery, Responsable, WithHeadings, WithMap
     {
         return [
             $inventory->id,
-            $inventory->item ? $inventory->item->name : '',
-            ($inventory->item && $inventory->item->brand) ? $inventory->item->brand->name : '',
-            $inventory->purchase_price,
-            $inventory->quantity,
-            $inventory->warehouse ? $inventory->warehouse->name : '',
-            $inventory->purchase_date ? date('m/d/Y', strtotime($inventory->purchase_date)) : null,
-            $inventory->lot ? $item->lot->lot_number : '',
-            $inventory->lot ? $item->lot->expiration_date : '',
+            $inventory->item ? $inventory->item->name_with_brand : null,
+            $inventory->quantity ? $inventory->quantity : '0',
         ];
     }
 }

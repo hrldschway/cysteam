@@ -55,6 +55,12 @@ class UserController extends Controller
 
         $user->save();
 
+        if ($request->employeeId) {
+            return redirect($request->from . '?userId='. $user->id)->with(['status' => 'User account was added!']);
+        } elseif ($request->from) {
+            return redirect(request()->from)->withStatus('Salesman was added.');
+        } 
+
         return redirect()->route('users.index')->withStatus('User was created!');
     }
 

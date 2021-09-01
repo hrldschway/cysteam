@@ -10,12 +10,38 @@ class Payable extends Model
     use HasFactory;
 
     protected $fillable = [
-        'due_date_at',
-        'account_type'
+        'partner_type',
+        'partner_id',
+        'balance',
+        'last_payment',
+        'last_payment_at',
     ];
 
-    public function payable()
+    public function scopeSearchPayables($query, $search = '')
+    {
+        return $query->whereHas('partner', function($query) use($search) {
+            $query->when(in_array('name', $query->getModel()->getFillable()), function($query) use($search) {
+                $query->where('name', 'LIKE', '%' . $search . '%');
+            })->when(in_array('company', $query->getModel()->getFillable()), function($query) use($search) {
+                $query->where('personnel_name', 'LIKE', '%' . $search . '%')
+                    ->orWhere('extension_name', 'LIKE', '%' . $search . '%')
+                    ->orWhere('company', 'LIKE', '%' . $search . '%');
+            });     
+        });
+    }
+
+    public function partner()
     {
         return $this->morphTo();
+    }
+
+    public function payableTransactions()
+    {
+        return $this->hasMany(PayableTransaction::class);
+    }
+
+    public function disbursements()
+    {
+        return $this->hasMany(Disbursement::class);
     }
 }

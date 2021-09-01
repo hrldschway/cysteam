@@ -2,6 +2,18 @@
 
 @section('title', 'Edit Category')
 
+@section('breadcrumb-items')
+    <li class="breadcrumb-item">
+        <a href="{{ route('categories.index') }}" class="text-primary">Overview</a>
+    </li>
+    <li class="breadcrumb-item">
+        <a href="{{ route('categories.show', $category->id) }}" class="text-primary">Category Details</a>
+    </li>
+    <li class="breadcrumb-item">
+        <a class="text-muted">Edit Category</a>
+    </li>
+@endsection
+
 @section('content')
 <div class="container">
     <div class="row">

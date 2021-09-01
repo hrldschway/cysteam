@@ -1,0 +1,103 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Enums\DeductionType;
+use App\Http\Requests\DeductionRequest;
+use App\Models\Customer;
+use App\Models\Deduction;
+use Illuminate\Http\Request;
+
+class DeductionController extends Controller
+{
+    /**
+     * Display a listing of the resource.
+     *
+     * @return \Illuminate\Http\Response
+     */
+    public function index()
+    {
+        return view('deduction.index');
+    }
+
+    /**
+     * Show the form for creating a new resource.
+     *
+     * @return \Illuminate\Http\Response
+     */
+    public function create()
+    {
+        $customers = Customer::all();
+        $deductionTypes = DeductionType::getValues();
+
+        return view('deduction.create', compact('customers', 'deductionTypes'));
+    }
+
+    /**
+     * Store a newly created resource in storage.
+     *
+     * @param  \Illuminate\Http\Request  $request
+     * @return \Illuminate\Http\Response
+     */
+    public function store(DeductionRequest $request)
+    {
+        $deduction = new Deduction($request->validated());
+        $deduction->save();
+
+        return redirect()->route('deductions.show', $deduction->customer->id)->withStatus('Deduction was added!');
+    }
+
+    /**
+     * Display the specified resource.
+     *
+     * @param  \App\Models\Deduction  $deduction
+     * @return \Illuminate\Http\Response
+     */
+    public function show(Customer $customer)
+    {
+        $deductions = $customer->deductions()->paginate();
+
+        return view('deduction.show', compact('customer', 'deductions'));
+    }
+
+    /**
+     * Show the form for editing the specified resource.
+     *
+     * @param  \App\Models\Deduction  $deduction
+     * @return \Illuminate\Http\Response
+     */
+    public function edit(Customer $customer, Deduction $deduction)
+    {
+        $customers = Customer::all();
+        $deductionTypes = DeductionType::getValues();
+
+        return view('deduction.edit', compact('customer', 'deduction', 'customers', 'deductionTypes'));
+    }
+
+    /**
+     * Update the specified resource in storage.
+     *
+     * @param  \Illuminate\Http\Request  $request
+     * @param  \App\Models\Deduction  $deduction
+     * @return \Illuminate\Http\Response
+     */
+    public function update(DeductionRequest $request, Deduction $deduction, Customer $customer)
+    {
+        $deduction->fill($request->validated())->save();
+
+        return redirect()->route('deductions.show', $customer->id)->withStatus('Deduction was deleted!');
+    }
+
+    /**
+     * Remove the specified resource from storage.
+     *
+     * @param  \App\Models\Deduction  $deduction
+     * @return \Illuminate\Http\Response
+     */
+    public function destroy(Deduction $deduction, Customer $customer)
+    {
+        $deduction->delete();
+
+        return redirect()->route('deductions.index')->withStatus('Deduction was deleted!');
+    }
+}

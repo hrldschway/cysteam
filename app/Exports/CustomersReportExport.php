@@ -1,0 +1,85 @@
+<?php
+
+namespace App\Exports;
+
+use Illuminate\Contracts\Support\Responsable;
+use Maatwebsite\Excel\Concerns\Exportable;
+use Maatwebsite\Excel\Concerns\FromQuery;
+use Maatwebsite\Excel\Concerns\WithHeadings;
+use Maatwebsite\Excel\Concerns\WithMapping;
+use Illuminate\Http\Request;
+use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\DB;
+use Maatwebsite\Excel\Concerns\ShouldAutoSize;
+
+class CustomersReportExport implements FromQuery, Responsable, WithHeadings, WithMapping, ShouldAutoSize
+{
+    use Exportable;
+
+    private Request $request;
+
+    public function __construct(Request $request)
+    {
+        $this->request = $request;
+    }
+
+    /**
+     * The name of file to be exported.
+     *
+     * @return string
+     */
+    private $fileName = 'Customers-Report.xlsx';
+
+    /**
+     * Prepare the customer model for querying.
+     *
+     * @return void
+     */
+    public function query()
+    {
+        return DB::table('customers')
+                    ->selectRaw('customers.id, customers.company, customers.personnel_name, customers.extension_name, sum(cart_items.price * cart_items.quantity) * 1.12 as total_gross_sales')
+                    ->join('carts', 'carts.customer_id', '=', 'customers.id')
+                    ->join('cart_items', 'cart_items.cart_id', '=', 'carts.id')
+                    ->join('supplier_items', 'supplier_items.item_id', '=', 'cart_items.item_id')
+                    ->when($this->request->filter == 'today', function ($query) {
+                        $query->whereDate('carts.created_at', Carbon::today());
+                    })->when($this->request->filter == 'range', function ($query) {
+                        $query->whereDate('carts.created_at', '>=' , $this->request->start)
+                            ->whereDate('carts.created_at', '<=' , $this->request->end);
+                    })->when($this->request->supplierId != 0, function ($query) {
+                        $query->where('supplier_items.supplier_id', $this->request->supplierId);
+                    })->groupBy('cart_items.cart_id', 'customers.id', 'customers.company', 'customers.personnel_name', 'customers.extension_name')
+                    ->orderBy('customers.company');
+    }
+
+    /**
+     * Set the headings of excel file.
+     *
+     * @return array
+     */
+    public function headings(): array
+    {
+        return [
+            'Company',
+            'Personnel Name',
+            'Extension Name',
+            'Total Gross Sales',
+        ];
+    }
+
+    /**
+     * @var \App\Models\Customer $customer
+     *
+     * @return array
+     */
+    public function map($customer): array
+    {
+        return [
+            $customer->company,
+            $customer->personnel_name,
+            $customer->extension_name,
+            $customer->total_gross_sales
+        ];
+    }
+}

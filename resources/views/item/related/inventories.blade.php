@@ -4,9 +4,11 @@
             <h3 class="card-label">Inventories</h3>
         </div>
         <div class="card-toolbar">
-            <a href="{{ route('inventories.create', ['from' => url()->current(), 'itemId' => $item->id]) }}" class="btn btn-primary font-weight-bolder">
-                <i class="icon-xl la la-plus" text-success mr-5></i> Add Inventory
-            </a>
+            @if(auth()->user()->isSuperAdmin())
+                <a href="{{ route('inventories.create', ['from' => url()->current(), 'itemId' => $item->id]) }}" class="btn btn-primary">
+                    <i class="icon-xl la la-plus" text-success mr-5></i> Add Inventory
+                </a>
+            @endif
         </div>
     </div>
 
@@ -29,20 +31,18 @@
 
         <div class="dataTables_wrapper dt-bootstrap4 no-footer">
             <div class="row">
-                <div class="col-md-12">
+                <div class="col-md-12 table-responsive">
                     @if($inventories->isNotEmpty())
                         <!--begin: Datatable-->
-                        <table class="table table-responsive-md table-separate table-head-custom table-checkable dataTable no-footer dtr-inline">
+                        <table class="table table-separate table-head-custom table-checkable dataTable no-footer dtr-inline">
                             <thead>
                                 <tr>
                                     <th>Item</th>
                                     <th>Purchase Price</th>
                                     <th>Quantity</th>
-                                    {{-- <th>Trade Type</th> --}}
                                     <th>Warehouse</th>
                                     <th>Purchase Date</th>
                                     <th>Purchase Order</th>
-                                    {{-- <th>State</th> --}}
                                     <th></th>
                                 </tr>
                             </thead>
@@ -145,22 +145,13 @@
                                             </div>
                                         </td> --}}
 
-                                        <td class="d-inline-flex">
-                                            <a href="{{ route('inventories.show', $inventory->id) }}"
-                                                class="btn btn-sm btn-clean btn-icon">
-                                                <i class="la la-eye"></i>
-                                            </a>
-                                            <a href="{{ route('inventories.edit', $inventory->id) }}"
-                                                class="btn btn-sm btn-clean btn-icon">
-                                                <i class="la la-edit"></i>
-                                            </a>
-                                            <form class="d-inline" action="{{ route('inventories.destroy', $inventory->id) }}" method="post">
-                                                @csrf
-                                                @method('DELETE')
-                                                <button class="btn btn-sm btn-clean btn-icon" type="submit">
-                                                    <i class="la la-trash"></i>
-                                                </button>
-                                            </form>
+                                        <td>
+                                            <div class="d-inline-flex">
+                                                <a href="{{ route('inventories.show', $inventory->id) }}"
+                                                    class="btn btn-sm btn-clean btn-icon">
+                                                    <i class="la la-eye"></i>
+                                                </a>
+                                            </div>
                                         </td>
                                     </tr>
                                 @endforeach

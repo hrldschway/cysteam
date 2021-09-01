@@ -3,16 +3,21 @@
 namespace App\Http\Controllers;
 
 use App\Enums\ModeOfPayment;
+use App\Models\Cart;
 use App\Models\Customer;
+use App\Models\Pricing;
 use App\Models\PurchaseOrder;
 use App\Exports\CustomersExport;
 use App\Imports\CustomersImport;
 use App\Http\Requests\CustomerRequest;
-use App\Models\SubInventory;
+use App\Models\Barangay;
 use App\Traits\AttachTrait;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
-use App\Models\Cart;
+use App\Models\CustomerCategory;
+use App\Models\Municipality;
+use App\Enums\PaymentTerms;
+use Illuminate\Support\Carbon;
 
 class CustomerController extends Controller
 {
@@ -26,11 +31,18 @@ class CustomerController extends Controller
      */
     public function index(Request $request)
     {
-        $customers = Customer::searchCustomers($request->get('searchCustomer'))->orderByDesc('created_at')->paginate(15);
+        $customers = Customer::all();
+        $totalCustomerCounts = Customer::all()->count();
 
-        $customers->appends(['searchCustomer' => $request->get('searchCustomer')]);
+        $totalCustomerIndebted = Customer::whereHas('collections', function ($query) {
+            $query->where('balance', '<>' ,0);
+        })->count();
 
-        return view('customer.index', compact('customers'));
+        $totalCustomerTransactions = Customer::wherehas('carts', function ($query){
+            $query->whereDate('created_at', '>=', Carbon::today()->subDays(30));
+        })->count();
+
+        return $customers->isEmpty() ? view('customer.empty') : view('customer.index', compact('customers', 'totalCustomerCounts', 'totalCustomerIndebted', 'totalCustomerTransactions'));
     }
 
     /**
@@ -44,9 +56,17 @@ class CustomerController extends Controller
 
         $modes = ModeOfPayment::getValues();
 
-        $subInventories = SubInventory::whereDoesntHave('customer')->get();
+        $paymentTerms = PaymentTerms::getValues();
 
-        return view('customer.create', compact('modes', 'subInventories'))->withFrom($request->session()->get('from'));
+        $customerCategories = CustomerCategory::all('id', 'category');
+
+        $municipalities = Municipality::all('id', 'name');
+
+        $barangays = Barangay::all('id', 'name');
+
+        $customer = null;
+
+        return view('customer.create', compact('modes', 'customerCategories', 'municipalities', 'barangays', 'paymentTerms', 'customer'))->withFrom($request->session()->get('from'));
     }
 
     /**
@@ -57,15 +77,18 @@ class CustomerController extends Controller
      */
     public function store(CustomerRequest $request)
     {
-        $from = $request->session()->get('from');
-
         $customer = new Customer($request->validated());
+
+        $customer->credit_limit 
+            ? $customer->credit_limit = $request->credit_limit 
+            : $customer->credit_limit = $request->credit_limit = 0;
 
         $customer->save();
 
-        return $from
-            ? redirect()->route($from)->with(['status' => 'Customer was created.', 'customerId' => $customer->id])
-            : redirect()->route('customers.index')->withStatus('Customer was added!');
+        if($request->from) {
+            return redirect($request->from . '?customerId=' . $customer->id)->with(['status' => 'Customer was created.']);
+        }
+        return redirect()->route('customers.index')->withStatus('Customer was added!');
     }
     
 
@@ -78,7 +101,7 @@ class CustomerController extends Controller
      */
     public function show(Request $request, Customer $customer)
     {
-        $carts = $customer->carts($request->get('searchCart'))->paginate(15);
+        $carts = Cart::where('customer_id', $customer->id)->searchCarts($request->get('searchCart'))->orderBy('created_at', 'desc')->paginate(15);
         
         $carts->appends(['searchCart' => $request->get('searchCart')]);
         
@@ -93,11 +116,17 @@ class CustomerController extends Controller
      */
     public function edit(Customer $customer)
     {
+        $customerCategories = CustomerCategory::all();
+
+        $municipalities = Municipality::all();
+
+        $barangays = Barangay::all();
+
         $modes = ModeOfPayment::getValues();
 
-        $subInventories = SubInventory::all();
+        $paymentTerms = PaymentTerms::getValues();
 
-        return view('customer.edit', compact('customer', 'modes', 'subInventories'));
+        return view('customer.edit', compact('customer', 'modes', 'paymentTerms', 'customerCategories', 'municipalities', 'barangays'));
     }
 
     /**
@@ -202,5 +231,46 @@ class CustomerController extends Controller
         (new CustomersImport)->import($request->file('file'));
 
         return redirect()->route('customers.index')->withStatus('Customers was imported!');
+    }
+
+    public function getAttributes(Request $request)
+    {
+        $customer = null;
+
+        if($request->customer && Customer::whereId($request->customer)->exists()) {
+            $customer = Customer::find($request->customer);
+        }
+
+        return $customer;
+    }
+
+    public function attachPricingForm(Customer $customer)
+    {
+        $pricings = Pricing::all('id', 'name');
+
+        return view('customer.attach.pricing', compact('customer', 'pricings'));
+    }
+
+    public function attachPricingStore(Request $request, Customer $customer)
+    {
+        Validator::make(
+            $request->all(),
+            [
+                'pricing_id' => ['nullable', 'exists:pricings,id']
+            ]
+        )->validate();
+
+        $customer->pricing_id = $request->pricing_id;
+        $customer->save();
+
+        return redirect()->route('customers.show', compact('customer'))->withStatus('The pricing was attached to the customer.');
+    }
+
+    public function detachPricing(Customer $customer, Pricing $pricing)
+    {
+        $customer->pricing_id = null;
+        $customer->save();
+
+        return redirect()->route('customers.show', $customer->id)->withStatus('The pricing was detached to customer.');
     }
 }

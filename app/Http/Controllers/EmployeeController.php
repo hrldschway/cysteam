@@ -1,0 +1,148 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Enums\Gender;
+use App\Http\Requests\EmployeeRequest;
+use App\Models\Employee;
+use App\Models\User;
+use Carbon\Carbon;
+use Illuminate\Http\Request;
+
+class EmployeeController extends Controller
+{
+    /**
+     * Display a listing of the resource.
+     *
+     * @return \Illuminate\Http\Response
+     */
+    public function index(Request $request)
+    {
+        $employees = Employee::searchEmployees($request->get('search'))->paginate();
+
+        $employees->appends(['search' => $request->get('search')]);
+
+        return $employees->isEmpty() ? view('employee.empty') : view('employee.index', compact('employees')); 
+    }
+
+    /**
+     * Show the form for creating a new resource.
+     *
+     * @return \Illuminate\Http\Response
+     */
+    public function create()
+    {
+        $genders = Gender::getValues();
+
+        return view('employee.create', compact('genders'));
+    }
+
+    /**
+     * Store a newly created resource in storage.
+     *
+     * @param  \Illuminate\Http\Request  $request
+     * @return \Illuminate\Http\Response
+     */
+    public function store(EmployeeRequest $request)
+    {
+        $employee = new Employee($request->validated());
+
+        if ($request->birthday) {
+            $employee->birthday = Carbon::createFromFormat('m/d/Y', $request->birthday);
+        }
+
+        $employee->save();
+
+        if($request->from) {
+            $appendedRequest = '';
+            if ($request->supplierId) {
+                $appendedRequest .=  '&supplierId=' . $request->supplierId;
+            }
+            return redirect($request->from . '?employeeId='. $employee->id . $appendedRequest)->with(['status' => 'Employee was created!']);
+        };
+
+        return redirect()->route('employees.index')->withStatus('Employee was created!');
+    }
+
+    /**
+     * Display the specified resource.
+     *
+     * @param  \App\Models\Employee  $employee
+     * @return \Illuminate\Http\Response
+     */
+    public function show(Employee $employee)
+    {
+        $employeeJob = $employee->employeeJob;
+        
+        return view('employee.show', compact('employee', 'employeeJob'));
+    }
+
+    /**
+     * Show the form for editing the specified resource.
+     *
+     * @param  \App\Models\Employee  $employee
+     * @return \Illuminate\Http\Response
+     */
+    public function edit(Employee $employee)
+    {
+        $genders = Gender::getValues();
+
+        return view('employee.edit', compact('employee', 'genders'));
+    }
+
+    /**
+     * Update the specified resource in storage.
+     *
+     * @param  \Illuminate\Http\Request  $request
+     * @param  \App\Models\Employee  $employee
+     * @return \Illuminate\Http\Response
+     */
+    public function update(EmployeeRequest $request, Employee $employee)
+    {
+        $employee->fill($request->validated());
+
+        if ($request->birthday) {
+            $employee->birthday = Carbon::createFromFormat('m/d/Y', $request->birthday);
+        }
+
+        $employee->save();
+
+        return redirect()->route('employees.index')->withStatus('Employee was updated!');
+    }
+
+    /**
+     * Remove the specified resource from storage.
+     *
+     * @param  \App\Models\Employee  $employee
+     * @return \Illuminate\Http\Response
+     */
+    public function destroy(Employee $employee)
+    {
+        $employee->delete();
+
+        return redirect()->route('employees.index')->withStatus('Employee was deleted!');
+    }
+
+    public function attachUserForm(Employee $employee)
+    {
+        $users = User::whereDoesntHave('employee')->orderBy('email')->get()->except(1);
+
+        return view('employee.attach.user', compact('employee', 'users'));
+    }
+
+    public function attachUserStore(Request $request, Employee $employee)
+    {
+        $employee->user_id = $request->user_id;
+        $employee->save();
+
+        return redirect()->route('employees.show', $employee->id)->withStatus('User was attached!');
+    }
+
+    public function detachUser(Employee $employee)
+    {
+        $employee->user_id = null;
+        $employee->save();
+        
+        return redirect()->route('employees.show', $employee->id)->withStatus('User was detached!');
+    }
+}

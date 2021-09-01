@@ -4,11 +4,12 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\SoftDeletes;
 use Optix\Media\HasMedia;
 
 class Supplier extends Model
 {
-    use HasFactory, HasMedia;
+    use HasFactory, HasMedia, SoftDeletes;
 
     /**
      * Set the fillable columns.
@@ -22,7 +23,15 @@ class Supplier extends Model
         'contacts',
         'tin',
         'mode_of_payment',
-        'terms'
+        'terms',
+        'is_principal',
+        'withholding_tax',
+        'vat_type',
+        'is_vatable'
+    ];
+
+    protected $attributes = [
+        'withholding_tax' => 0
     ];
 
     /**
@@ -32,7 +41,7 @@ class Supplier extends Model
      * @param  string $searchQuery
      * @return void
      */
-    public function scopeSuppliers($query, $searchQuery = '')
+    public function scopeSearchSuppliers($query, $searchQuery = '')
     {
         return  $query->where(function($query) use($searchQuery) {
                     $query->where('name', 'LIKE', '%' . $searchQuery . '%')
@@ -50,12 +59,8 @@ class Supplier extends Model
     public function supplierItems($searchQuery = '')
     {
         return $this->hasMany(SupplierItem::class)
-                    ->where(function($query) use ($searchQuery) {
-                        $query->where('price', 'LIKE', '%' . $searchQuery . '%')
-                            ->orWhere('remarks', 'LIKE', '%' . $searchQuery . '%')
-                            ->orWhereHas('item', function($query) use($searchQuery) {
-                                $query->where('name', 'LIKE', '%' . $searchQuery . '%');
-                            });
+                    ->WhereHas('item', function($query) use ($searchQuery){
+                        $query->where('name', 'LIKE', '%' . $searchQuery . '%');;
                     });
     }
 
@@ -109,8 +114,43 @@ class Supplier extends Model
         return $this->getMedia('thumbnails');
     }
 
-    public function purchaseOrderItems()
+    public function purchaseRequestItems()
     {
-        return $this->hasMany(PurchaseOrderItem::class);
+        return $this->hasMany(PurchaseRequestItem::class);
+    }
+
+    public function supplierDiscounts()
+    {
+        return $this->hasMany(SupplierDiscount::class);
+    }
+
+    public function supplierItemDiscounts()
+    {
+        return $this->hasMany(SupplierItemDiscount::class);
+    }
+
+    public function adjustment()
+    {
+        return $this->morphOne(Adjustment::class, 'partner');
+    }
+
+    public function payable()
+    {
+        return $this->morphOne(Payable::class, 'partner');
+    }
+
+    public function expenses()
+    {
+        return $this->hasMany(Expense::class);
+    }
+
+    public function claim()
+    {
+        return $this->morphOne(Claim::class, 'partner');
+    }
+
+    public function wallet()
+    {
+        return $this->morphOne(Wallet::class, 'partner');
     }
 }

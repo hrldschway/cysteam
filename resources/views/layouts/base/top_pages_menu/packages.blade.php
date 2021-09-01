@@ -3,35 +3,35 @@
     <ul class="menu-nav ">
         <li class="menu-item">
             <a href="{{ route('inventories.index') }}" class="menu-link">
-                <span class="menu-text">Inventory</span>
+                <span class="menu-text">Inventories</span>
                 <i class="menu-arrow"></i>
             </a>
         </li>
         <li class="menu-item">
             <a href="{{ route('waybills.index') }}" class="menu-link">
-                <span class="menu-text">Waybill</span>
+                <span class="menu-text">Waybills</span>
                 <i class="menu-arrow"></i>
             </a>
         </li>
-        <li class="menu-item  menu-item-submenu">
+        <li class="menu-item">
             <a href="{{ route('shelves.index') }}" class="menu-link">
-                <span class="menu-text">Shelve</span>
+                <span class="menu-text">Shelves</span>
                 <i class="menu-arrow"></i>
             </a>
         </li>
-        <li class="menu-item  menu-item-submenu">
+        <li class="menu-item">
             <a href="{{ route('lots.index') }}" class="menu-link">
                 <span class="menu-text">Lots</span>
                 <i class="menu-arrow"></i>
             </a>
         </li>
-        <li class="menu-item  menu-item-submenu">
+        <li class="menu-item">
             <a href="{{ route('warehouses.index') }}" class="menu-link">
                 <span class="menu-text">Warehouses</span>
                 <i class="menu-arrow"></i>
             </a>
         </li>
-        <li class="menu-item  menu-item-submenu">
+        <li class="menu-item menu-item-active">
             <a href="{{ route('packages.index') }}" class="menu-link">
                 <span class="menu-text">Packages</span>
                 <i class="menu-arrow"></i>

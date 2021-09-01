@@ -4,11 +4,14 @@ namespace App\Http\Controllers;
 
 use App\Enums\ModeOfPayment;
 use App\Enums\PaymentTerms;
+use App\Enums\VatType;
 use App\Exports\SuppliersExport;
+use App\Http\Requests\SupplierDiscountRequest;
 use App\Imports\SuppliersImport;
 use App\Http\Requests\SupplierRequest;
 use App\Models\Supplier;
 use App\Models\PurchaseOrder;
+use App\Models\SupplierDiscount;
 use App\Traits\AttachTrait;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
@@ -25,11 +28,11 @@ class SupplierController extends Controller
      */
     public function index(Request $request)
     {
-        $suppliers = Supplier::suppliers($request->get('searchSupplier'))->paginate(15);
+        $suppliers = Supplier::all();
 
-        $suppliers->appends(['searchSupplier' => $request->get('searchSupplier')]);
+        $totalSuppliers = $suppliers->count();
 
-        return view('supplier.index', compact('suppliers'));
+        return $suppliers->isEmpty() ? view('supplier.empty') : view('supplier.index', compact ('totalSuppliers')); 
     }
 
     /**
@@ -43,7 +46,9 @@ class SupplierController extends Controller
 
         $paymentTerms = PaymentTerms::getValues();
 
-        return view('supplier.create', compact('modes', 'paymentTerms'));
+        $vatTypes = VatType::getValues();
+
+        return view('supplier.create', compact('modes', 'paymentTerms', 'vatTypes'));
     }
 
     /**
@@ -58,7 +63,17 @@ class SupplierController extends Controller
 
         $supplier->save();
 
-        return redirect()->route('suppliers.index')->withStatus('Supplier was created!');
+        if($request->from) {
+            $appendedRequest = '';
+            if ($request->truckingId) {
+                $appendedRequest .=  '&truckingId=' . $request->truckingId;
+            } elseif ($request->employeeId) {
+                $appendedRequest .=  '&employeeId=' . $request->employeeId;
+            }
+            return redirect($request->from . '?supplierId='. $supplier->id . $appendedRequest)->with(['status' => 'Supplier was added!']);
+        };
+
+        return redirect()->route('suppliers.index')->withStatus('Supplier was added!');
     }
 
     /**
@@ -74,7 +89,9 @@ class SupplierController extends Controller
 
         $supplierItems->appends(['searchSupplierItem' => $request->get('searchSupplierItem')]);
 
-        return view('supplier.show', compact('supplier', 'supplierItems'));
+        $supplierDiscounts = $supplier->supplierDiscounts()->get()->paginate(15);
+
+        return view('supplier.show', compact('supplier', 'supplierItems', 'supplierDiscounts'));
     }
 
     /**
@@ -89,7 +106,9 @@ class SupplierController extends Controller
 
         $paymentTerms = PaymentTerms::getValues();
 
-        return view('supplier.edit', compact('supplier', 'modes', 'paymentTerms'));
+        $vatTypes = VatType::getValues();
+
+        return view('supplier.edit', compact('supplier', 'modes', 'paymentTerms', 'vatTypes'));
     }
 
     /**

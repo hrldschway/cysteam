@@ -4,39 +4,30 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Carbon;
 
 class Collection extends Model
 {
     use HasFactory;
 
-    /**
-     * Attributes to be set by default when creating an instance of the model.
-     *
-     * @var array $attributes
-     */
     protected $fillable = [
         'customer_id',
-        'collect_id',
-        'collect_type',
-        'is_paid'
+        'balance',
+        'last_payment',
+        'last_payment_at'
     ];
 
     protected $dates = [
-        'due_date_at',
+        'last_payment_at'
     ];
 
-    /**
-     * Get the customer that owns the collection.
-     *
-     * @return void
-     */
     public function customer()
     {
         return $this->belongsTo(Customer::class);
     }
 
-    public function collect()
+    public function collectionTransactions()
     {
-        return $this->morphTo('collect');
+        return $this->hasMany(CollectionTransaction::class);
     }
 }

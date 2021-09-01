@@ -36,7 +36,7 @@ class CartPolicy
 
     public function viewReceipts(User $user)
     {
-        return $user->isSuperAdmin() || $user->isManager() || $user->isAdmin() || $user->isCashier();
+        return $user->isSuperAdmin() || $user->isManager() || $user->isAdmin() || $user->isCashier() || $user->isAccountant();
     }
 
     public function viewReports(User $user)
@@ -47,6 +47,11 @@ class CartPolicy
     public function viewReport(User $user, Cart $cart)
     {
         return $user->isSuperAdmin() || $user->isManager() || $user->isCashier() || $user->id === $cart->user_id;
+    }
+
+    public function viewExpense(User $user)
+    {
+        return $user->isSuperAdmin() || $user->isManager() || $user->isAdmin() || $user->isCashier() || $user->isAccountant();
     }
 
     /**
@@ -133,5 +138,10 @@ class CartPolicy
             || $user->isManager() && $cart->payment_type == CartPaymentType::NA()
             || $user->isAdmin() && $cart->payment_type == CartPaymentType::NA()
             || $user->isCashier() && $cart->payment_type == CartPaymentType::NA();
+    }
+
+    public function export( User $user )
+    {
+        return $user->isSuperAdmin() || $user->isManager() || $user->isAccountant();
     }
 }

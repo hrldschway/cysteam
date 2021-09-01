@@ -2,6 +2,18 @@
 
 @section('title', 'Inventory Valuation Details')
 
+@section('breadcrumb-items')
+    <li class="breadcrumb-item">
+        <a href="{{ route('inventories.index') }}" class="text-primary">Overview</a>
+    </li>
+    <li class="breadcrumb-item">
+        <a href="{{ route('inventories.valuation') }}" class="text-primary">Valuation</a>
+    </li>
+    <li class="breadcrumb-item">
+        <a class="text-muted">Valuation Details</a>
+    </li>
+@endsection
+
 @section('content')
 <!--begin::Card-->
 <div class="card card-custom mb-10">
@@ -15,7 +27,7 @@
     <div class="card-body">
         <div class="dataTables_wrapper dt-bootstrap4 no-footer">
             <div class="row">
-                <div class="col-sm-12">
+                <div class="col-sm-12 table-responsive">
                     <!--begin: Datatable-->
                     <table class="table table-separate table-head-custom table-checkable dataTable no-footer dtr-inline">
                         <thead>

@@ -1,0 +1,204 @@
+<div class="row">
+    <div class="col-md-12">
+        <div class="card card-custom mb-10">
+            <div class="card-header flex-wrap">
+                <div class="card-title">
+                    <h3 class="card-label">
+                        Purchase Order Info
+                    </h3>
+                </div>
+
+                @if($isCompleted && $purchaseOrder->state == App\Enums\PurchaseOrderState::IN_PROGRESS)
+                    <div class="card-toolbar">
+                        <a href="{{ route('receiptEntries.completePurchaseOrder', $purchaseOrder->id) }}"
+                            class="btn btn-primary">
+                            <i class="icon-xl la la-send" text-success mr-5></i> Submit
+                        </a>
+                    </div>
+                @elseif ($purchaseOrder->state == App\Enums\PurchaseOrderState::COMPLETED)
+                    <div class="card-toolbar">
+                        <button class="btn btn-secondary" disabled style="cursor: not-allowed">
+                          <i class="icon-xl la la-send" text-secondary mr-5></i> Submit
+                        </button>
+                    </div>
+                @endif
+            </div>
+            <div class="card-body">
+                <div class="dataTables_wrapper dt-bootstrap4 no-footer">
+                    <div class="row">
+                        <div class="col-sm-12">
+                            <table
+                                class="table table-separate table-head-custom table-checkable dataTable no-footer dtr-inline text-left border-bottom">
+                                <tbody>
+                                    <tr>
+                                        <td style="width: 25%;">
+                                            <span class="text-muted"> Purchase Order No.</span>
+                                        </td>
+                                        <td>
+                                            <a href="{{ route('purchaseOrders.show', $purchaseOrder->id) }}">
+                                                {{ $purchaseOrder->purchase_order_no }}
+                                            </a>
+                                        </td>
+                                    </tr>
+
+                                    <tr>
+                                        <td style="width: 25%;">
+                                            <span class="text-muted"> Name</span>
+                                        </td>
+                                        <td>
+                                            {{ $purchaseOrder->name }}
+                                        </td>
+                                    </tr>
+
+                                    <tr>
+                                        <td style="width: 25%;">
+                                            <span class="text-muted"> State</span>
+                                        </td>
+                                        <td>
+                                            {{ $purchaseOrder->state }}
+                                        </td>
+                                    </tr>
+
+                                    <tr>
+                                      <td style="width: 25%;">
+                                          <span class="text-muted"> Supplier</span>
+                                      </td>
+                                      <td>
+                                        <a href="{{ route('suppliers.show', $purchaseOrder->supplier->id) }}">
+                                          {{ $purchaseOrder->supplier->name }}
+                                        </a>
+                                      </td>
+                                  </tr>
+
+                                    @if($purchaseOrder->purchaseOrderItems->first()->receiptEntry->is_saved)
+                                        <tr>
+                                            <td style="width: 25%;">
+                                                <span class="text-muted"> Invoice No</span>
+                                            </td>
+                                            <td>
+                                                <input wire:change="setInvoiceNumber($event.target.value)"
+                                                    name="invoiceNumber" value="{{ $purchaseOrder->invoice_number }}"
+                                                    type="text" class="form-control
+                                                    @if($invoiceNumberStatusMessage) border-success @endif">
+
+                                                @if($invoiceNumberStatusMessage)
+                                                    <span class="valid-feedback mr-2 d-block" role="alert">
+                                                        <strong>{{ $invoiceNumberStatusMessage }}</strong>
+                                                    </span>
+                                                @endif
+                                            </td>
+                                        </tr>
+                                    @endif
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        @if($messageStatus)
+            <div class="alert alert-success alert-styled-left alert-dismissible">
+                <button type="button" class="close" data-dismiss="alert">
+                    <span>&times;</span>
+                </button>
+                {{ $messageStatus }}
+            </div>
+        @endif
+
+        <div class="card card-custom gutter-b">
+            <div class="card-header flex-wrap">
+                <div class="card-title">
+                    <h3 class="card-label">
+                        Purchase Order Items
+                    </h3>
+                </div>
+                @if (!$purchaseOrder->is_finalized)
+                  <div class="card-toolbar">
+                      <a href="{{ route('receiptEntries.receiptEntryAddItem', $purchaseOrder->id) }}" class="btn btn-primary">
+                          <i class="icon-md la la-plus" text-success mr-5></i> Add Item
+                      </a>
+
+                      <a wire:click="confirm" class="btn btn-primary ml-2">
+                          Finalize Receipt Entries
+                      </a>
+                  </div>
+                @else
+                  <div class="card-toolbar">
+                    <button class="btn btn-secondary ml-2" disabled  style="cursor: not-allowed">
+                      Finalize Receipt Entries
+                    </button>
+                  </div>
+                @endif
+            </div>
+            <!--begin::Body-->
+            <div class="card-body p-0">
+                @if ($purchaseOrder->purchaseOrderItems->isNotEmpty())
+                    <!--begin::Shopping Cart-->
+                    <div class="table-responsive">
+                        <table class="table">
+                            <!--begin::Cart Header-->
+                            <thead>
+                                <tr>
+                                    <th class="text-center" style="width: 20%">Item</th>
+                                    <th class="text-center">Unit Of Measurement</th>
+                                    <th class="text-center">Ordered Quantity</th>
+                                    <th class="text-center">Received Quantity</th>
+                                    <th class="text-center" style="width: 16%;">Cost Per Unit</th>
+                                    <th class="text-center">Total Cost</th>
+                                    <th class="text-center"></th>
+                                </tr>
+                            </thead>
+                            <!--end::Cart Header-->
+                            <tbody>
+                                @foreach($receiptEntries as $receiptEntry)
+                                    @livewire('receipt-entries.single-receipt-entry',
+                                        ['receiptEntry' => $receiptEntry->id],
+                                        key(now() . '-receipt-entry-' . $receiptEntry->id))
+                                @endforeach
+                            </tbody>
+                        </table>
+                    </div>
+                    <!--end::Shopping Cart-->
+
+                    @if(method_exists($purchaseOrderItems, 'links'))
+                        <div class="d-flex justify-content-center">
+                            {{ $purchaseOrderItems->links() }}
+                        </div>
+                    @endif
+                @endif
+            </div>
+            <!--end::Body-->
+        </div>
+    </div>
+</div>
+
+@push('scripts')
+<script>
+    window.addEventListener('swal:confirm', event => {
+        console.log(event);
+        Swal.fire({
+            title: "Finalize Receipt Entries?",
+            text: "You won't be able to revert this!",
+            icon: "warning",
+            showCancelButton: true,
+            confirmButtonText: "Yes!",
+            cancelButtonText: "No!",
+            reverseButtons: true
+        }).then(function (result) {
+            if (result.value) {
+                @this.finalizeReceiptEntries();
+            }
+        });
+    });
+
+    window.addEventListener('scroll',function() {
+            localStorage.setItem('scrollPosition',window.scrollY);
+        },false);
+
+    window.addEventListener('load',function() {
+        if(localStorage.getItem('scrollPosition') !== null)
+        window.scrollTo(0, localStorage.getItem('scrollPosition'));
+    },false);
+</script>
+@endpush

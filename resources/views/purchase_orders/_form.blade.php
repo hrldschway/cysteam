@@ -89,24 +89,6 @@
 </div>
 
 <div class="form-group row">
-    <label for="account_type" class="col-md-4 col-form-label text-md-right">Account Type:</label>
-
-    <div class="col-md-6">
-        <select name="account_type" class="form-control searchable-select @error('account_type') is-invalid @enderror" id="account_type">
-            @foreach ($accountTypes as $accountType)
-                <option value="{{ $accountType }}" {{ (isset($purchaseOrder->payable) && $purchaseOrder->payable->account_type == $accountType ? 'selected' : null) }}>{{ $accountType }}</option>
-            @endforeach
-        </select>
-
-        @error('account_type')
-            <span class="invalid-feedback" role="alert">
-                <strong>{{ $message }}</strong>
-            </span>
-        @enderror
-    </div>
-</div>
-
-<div class="form-group row">
     <label class="col-md-4 col-form-label text-md-right">Expected Delivery Date:</label>
     <div class="col-md-6">
         <div class="input-group date">
@@ -126,7 +108,7 @@
     </div>
 </div>
 
-@if($purchaseOrder && $purchaseOrder->state == $purchaseOrderStates['COMPLETED'])
+@if($purchaseOrder && $purchaseOrder->state == App\Enums\PurchaseOrderState::COMPLETED())
     {{-- Is Paid --}}
     <div class="form-group row">
         <div class="col-md-6 offset-md-4">

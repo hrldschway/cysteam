@@ -1,0 +1,91 @@
+<?php
+
+namespace App\Exports;
+
+use App\Models\Cart;
+use Illuminate\Contracts\Support\Responsable;
+use Maatwebsite\Excel\Concerns\Exportable;
+use Maatwebsite\Excel\Concerns\FromQuery;
+use Maatwebsite\Excel\Concerns\WithHeadings;
+use Maatwebsite\Excel\Concerns\WithMapping;
+use Illuminate\Http\Request;
+use Illuminate\Support\Str;
+use Maatwebsite\Excel\Concerns\ShouldAutoSize;
+
+class ReceiptExport implements FromQuery, Responsable, WithHeadings, WithMapping, ShouldAutoSize
+{
+    use Exportable;
+
+    private Request $request;
+
+    public function __construct(Request $request)
+    {
+        $this->request = $request;
+    }
+
+    /**
+     * The name of file to be exported.
+     *
+     * @return string
+     */
+    private $fileName = 'receipts.xlsx';
+
+    /**
+     * Prepare the supplier model for querying.
+     *
+     * @return void
+     */
+    public function query()
+    {
+        return Cart::when($this->request->receipt_type == 'si', function($query) {
+                $query->whereNotNull('si_number');
+            })->when($this->request->receipt_type == 'dr', function($query) {
+                $query->whereNotNull('dr_number');
+            })->when($this->request->filter == 'range', function ($query) {
+                $query->whereDate('created_at', '>=' , $this->request->start)
+                ->whereDate('created_at', '<=' , $this->request->end);
+            })->when($this->request->filter == 'today', function ($query) {
+                $query->whereDate('created_at', now());
+            })->orderByDesc('created_at');
+    }
+
+    /**
+     * Set the headings of excel file.
+     *
+     * @return array
+     */
+    public function headings(): array
+    {
+        return [
+            'SI Number / DR Number',
+            'Customer',
+            'Extension Name',
+            'Total Discounts',
+            'Vatable Sales',
+            'Total Sales',
+            'Receipt Date',
+        ];
+    }
+
+    /**
+     * @var \App\Models\Cart $cart
+     *
+     * @return array
+     */
+    public function map($cart): array
+    {
+        $total_discount = 0;
+
+        $total_discount = $cart->total_item_discount + $cart->discount;
+
+        return [
+            $cart->si_number ? $cart->si_number : $cart->dr_number,
+            $cart->customer->company,
+            $cart->customer->extension_name ? $cart->customer->extension_name : ' ',
+            $total_discount,
+            $cart->vatable_sales,
+            $cart->total_sales,
+            $cart->receipt_date ? date('m/d/Y', strtotime($cart->receipt_date )) : date('m/d/Y', strtotime($cart->created_at )),
+        ];
+    }
+}

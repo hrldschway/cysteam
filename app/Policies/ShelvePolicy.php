@@ -65,7 +65,7 @@ class ShelvePolicy
      */
     public function delete(User $user, Shelve $shelve)
     {
-        return $user->isSuperAdmin() || $user->isManager() || $user->isAdmin();
+        return $user->isSuperAdmin();
     }
 
     /**
@@ -89,6 +89,6 @@ class ShelvePolicy
      */
     public function forceDelete(User $user, Shelve $shelve)
     {
-        return $user->isSuperAdmin() || $user->isManager() || $user->isAdmin();
+        return $user->isSuperAdmin();
     }
 }

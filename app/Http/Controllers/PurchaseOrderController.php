@@ -2,20 +2,23 @@
 
 namespace App\Http\Controllers;
 
-use App\Enums\AccountType;
+use App\Enums\CompanyDetailType;
 use App\Enums\PaymentTerms;
 use App\Enums\PurchaseOrderModeOfPayment;
 use App\Enums\PurchaseOrderState;
+use App\Models\CompanyDetail;
 use App\Models\PurchaseOrder;
 use App\Traits\AttachTrait;
 use App\Http\Requests\PurchaseOrderRequest;
+use App\Models\PurchaseOrderItem;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use PDF;
+use App\Traits\DiscountTrait;
 
 class PurchaseOrderController extends Controller
 {
-    use AttachTrait;
+    use AttachTrait, DiscountTrait;
 
     /**
      * Display a listing of the resource.
@@ -34,13 +37,9 @@ class PurchaseOrderController extends Controller
 
         $totalPendingPurchaseOrder = PurchaseOrder::where('state', PurchaseOrderState::IN_PROGRESS())->count();
 
-        $state = ucwords(str_replace('-', ' ', $state));
+        $purchaseOrders = PurchaseOrder::all();
 
-        $purchaseOrders = PurchaseOrder::purchaseOrders($state, $request->get('searchPurchaseOrder'))->orderByDesc('created_at')->orderBy('state')->paginate(15);
-
-        $purchaseOrders->appends(['searchPurchaseOrder' => $request->get('searchPurchaseOrder')]);
-
-        return view('purchase_orders.index', compact('purchaseOrders', 'state', 'totalDuePurchaseOrder', 'totalPaidPurchaseOrder', 'totalPendingPurchaseOrder', 'deliveryToday'));
+        return $purchaseOrders->isEmpty() ? view('purchase_orders.empty') : view('purchase_orders.index', compact('totalDuePurchaseOrder', 'totalPaidPurchaseOrder', 'totalPendingPurchaseOrder', 'deliveryToday'));
     }
 
     public function edit(PurchaseOrder $purchaseOrder)
@@ -49,9 +48,7 @@ class PurchaseOrderController extends Controller
 
         $paymentTerms = PaymentTerms::getValues();
 
-        $accountTypes = AccountType::getValues();
-
-        return view('purchase_orders.edit', compact('purchaseOrder', 'modeOfPayments', 'paymentTerms', 'accountTypes'));
+        return view('purchase_orders.edit', compact('purchaseOrder', 'modeOfPayments', 'paymentTerms'));
     }
 
     public function update(PurchaseOrderRequest $request, PurchaseOrder $purchaseOrder)
@@ -60,24 +57,12 @@ class PurchaseOrderController extends Controller
         $purchaseOrder->due_date_at = Carbon::createFromFormat('m/d/Y', $request->due_date_at);
         $purchaseOrder->expected_delivery_at = Carbon::createFromFormat('m/d/Y', $request->expected_delivery_at);
 
-        if($purchaseOrder->mode_of_payment == PurchaseOrderModeOfPayment::CASH()) {
+        if ($purchaseOrder->mode_of_payment == PurchaseOrderModeOfPayment::CASH()) {
             $purchaseOrder->bank = null;
             $purchaseOrder->check_number = null;
         }
 
         $purchaseOrder->save();
-
-        if(!$purchaseOrder->payable) {
-            $purchaseOrder->payable()->create([
-                'due_date_at' => Carbon::createFromFormat('m/d/Y', $request->due_date_at),
-                'account_type' => $request->account_type
-            ]);
-        }
-        
-        $purchaseOrder->payable()->update([
-            'due_date_at' => Carbon::createFromFormat('m/d/Y', $request->due_date_at),
-            'account_type' => $request->account_type
-        ]);
 
         return redirect()->route('purchaseOrders.show', compact('purchaseOrder'))->withStatus('Purchase order was updated.');
     }
@@ -111,13 +96,6 @@ class PurchaseOrderController extends Controller
         $purchaseOrder->save();
 
         return redirect()->route('purchaseOrders.show', compact('purchaseOrder'))->withStatus('Purchase order was set to In Progress.');
-    }
-
-    public function print(PurchaseOrder $purchaseOrder)
-    {
-        $pdf = PDF::loadView('pdf.purchase-order', compact('purchaseOrder'));
-
-        return $pdf->stream($purchaseOrder->purchase_order_no . '-purchase-order.pdf');
     }
 
     public function dues(Request $request)
@@ -163,4 +141,90 @@ class PurchaseOrderController extends Controller
         return view('purchase_orders.dashboard.delivery', compact('purchaseOrders'));
     }
 
+    public function applySalesDiscount(PurchaseOrder $purchaseOrder)
+    {
+        if ($purchaseOrder->is_discounts_applied) {
+            return [
+                "status" => "error"
+            ];
+        }
+
+        $totalSales = 0;
+        $totalDiscount = 0;
+        foreach ($purchaseOrder->purchaseOrderItems as $purchaseOrderItem) {
+            $totalSales += round($purchaseOrderItem->quantity * $purchaseOrderItem->discounted_price, 2);
+        }
+
+        foreach ($purchaseOrder->supplier->supplierDiscounts as $supplierDiscount) {
+            $newItemDiscount = 0;
+            if ($supplierDiscount->is_percentage) {
+                $newItemDiscount = round($totalSales * ($supplierDiscount->discount/100), 2);
+                $totalDiscount += $newItemDiscount;
+                $totalSales = round($totalSales - ($totalSales * ($supplierDiscount->discount/100)), 2);
+            } else {
+                $newItemDiscount = round($totalSales - $supplierDiscount->discount, 2);
+                $totalSales = $newItemDiscount;
+                $totalDiscount += $newItemDiscount;
+            }
+        }
+
+        $newDiscountPerTotalItem = $totalDiscount/$purchaseOrder->purchaseOrderItems->count();
+
+        foreach ($purchaseOrder->purchaseOrderItems as $purchaseOrderItem) {
+            $purchaseOrderItem->discounted_price = $purchaseOrderItem->discounted_price - round($newDiscountPerTotalItem / $purchaseOrderItem->quantity, 2);
+            $purchaseOrderItem->save();
+        }
+
+        $purchaseOrder->is_discounts_applied = 1;
+        $purchaseOrder->save();
+
+        return [
+            "totalSales" =>$totalSales,
+            "totalDiscount" => $totalDiscount,
+            "status" => "success"
+        ];
+    }
+
+    public function refreshDiscounts(PurchaseOrder $purchaseOrder)
+    {
+        $this->calculatePurchaseDiscounts($purchaseOrder);
+
+        return redirect()->route('purchaseOrders.show', $purchaseOrder->id)->withStatus('Refresh Discount successful!');
+    }
+
+    public function setDueDate(PurchaseOrder $purchaseOrder)
+    {
+        return view('purchase_orders.attach.due_date', compact('purchaseOrder'));
+    }
+
+    public function storeDueDate(Request $request, PurchaseOrder $purchaseOrder)
+    {
+        $purchaseOrder->due_date_at = Carbon::createFromFormat('m/d/Y', $request->due_date_at);
+        $purchaseOrder->save();
+
+        return redirect()->route('purchaseOrders.show', $purchaseOrder->id)->withStatus('Due date was attached.');
+    }
+
+    public function purchaseOrderReport(PurchaseOrder $purchaseOrder, PurchaseOrderItem $purchaseOrderItem)
+    {
+        return view('purchase_orders.purchaseOrderReport', compact('purchaseOrder', 'purchaseOrderItem'));
+    }
+
+    public function purchaseOrderPrint(PurchaseOrder $purchaseOrder, PurchaseOrderItem $purchaseOrderItem)
+    {
+        $companyLogo = CompanyDetail::where('type', CompanyDetailType::LOGO())->first();
+        $companyAddress = CompanyDetail::where('type', CompanyDetailType::ADDRESS())->first();
+        $companyTelNo = CompanyDetail::where('type', CompanyDetailType::TELEPHONE_NO())->first();
+        $companyMobileNo = CompanyDetail::where('type', CompanyDetailType::MOBILE_NO())->first();
+        $companyEmailAddress = CompanyDetail::where('type', CompanyDetailType::EMAIL())->first();
+        $preparedBy = CompanyDetail::where('type', CompanyDetailType::PREPARED_BY())->first();
+        $checkedBy = CompanyDetail::where('type', CompanyDetailType::CHECKED_BY())->first();
+        $requestedBy = CompanyDetail::where('type', CompanyDetailType::REQUESTED_BY())->first();
+        $approvedBy = CompanyDetail::where('type', CompanyDetailType::APPROVED_BY())->first();
+        $footNote = CompanyDetail::where('type', CompanyDetailType::FOOT_NOTE())->first();
+
+        return view('purchase_orders.purchaseOrderPrint', compact('purchaseOrder', 'purchaseOrderItem', 'companyLogo',
+                'companyAddress', 'companyTelNo', 'companyMobileNo', 'companyEmailAddress', 'preparedBy', 'checkedBy',
+                'requestedBy', 'approvedBy', 'footNote'));
+    }
 }

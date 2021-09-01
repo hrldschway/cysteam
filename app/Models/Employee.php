@@ -1,0 +1,80 @@
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\SoftDeletes;
+
+class Employee extends Model
+{
+    use HasFactory, SoftDeletes;
+
+    protected $fillable = [
+        'first_name',
+        'middle_name',
+        'last_name',
+        'gender',
+        'birthday',
+        'contact_number',
+        'address',
+    ];
+
+    protected $appends = [
+        'fullname',
+    ];
+    
+    public function getFullNameAttribute()
+    {
+        return $this->first_name . ' ' . $this->middle_name . ' ' . $this->last_name;
+    }
+
+    public function scopeSearchEmployees($query, $search = '')
+    {
+        $query->where(function ($query) use ($search) {
+            $query->where('first_name', 'LIKE', '%' . $search . '%')
+                    ->orWhere('middle_name', 'LIKE', '%' . $search . '%')
+                    ->orWhere('last_name', 'LIKE', '%' . $search . '%');
+        });
+    }
+
+    public function expenses()
+    {
+        return $this->hasMany(Expense::class);
+    }
+
+    public function user()
+    {
+        return $this->belongsTo(User::class);
+    }
+
+    public function truckings()
+    {
+        return $this->belongsToMany(Trucking::class)->withPivot('job_description')->withTimestamps();
+    }
+
+    public function inventoryWithdrawals()
+    {
+        return $this->hasMany(InventoryWithdrawal::class);
+    }
+
+    public function pettyCashes()
+    {
+        return $this->hasMany(PettyCash::class);
+    }
+
+    public function employeeBenefit()
+    {
+        return $this->hasMany(EmployeeBenefit::class);
+    }
+
+    public function employeeJob()
+    {
+        return $this->hasOne(EmployeeJob::class);
+    }
+
+    public function department()
+    {
+        return $this->belongsTo(Department::class);
+    }
+}

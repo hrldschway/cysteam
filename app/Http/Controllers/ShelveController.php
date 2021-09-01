@@ -24,7 +24,7 @@ class ShelveController extends Controller
 
         $shelves->appends(['searchShelve' => $request->get('searchShelve')]);
 
-        return view('shelve.index', compact('shelves'));
+        return $shelves->isEmpty() ? view('shelve.empty') : view('shelve.index', compact('shelves'));
     }
     /**
      * Show the form for creating a new resource.
@@ -48,7 +48,7 @@ class ShelveController extends Controller
 
         $shelve->save();
 
-        return redirect()->route('shelves.index')->withStatus('Supplier was added!');
+        return redirect()->route('shelves.index')->withStatus('Shelve was added!');
     }
 
     /**

@@ -10,24 +10,30 @@
     "require": {
         "php": "^7.3",
         "akaunting/money": "^1.2",
+        "alexmg86/laravel-sub-query": "^1.9",
         "barryvdh/laravel-dompdf": "^0.9.0",
         "bensampo/laravel-enum": "^3.0",
         "consoletvs/charts": "7.*",
         "doctrine/dbal": "^3.0",
         "fideloper/proxy": "^4.2",
         "fruitcake/laravel-cors": "^2.0",
+        "google/cloud-firestore": "^1.19",
+        "google/protobuf": "^3.17",
+        "grpc/grpc": "^1.38",
         "guzzlehttp/guzzle": "^7.2",
         "inertiajs/inertia-laravel": "^0.2.11",
+        "kreait/laravel-firebase": "^3.1",
         "kwn/number-to-words": "^1.12",
         "laravel/framework": "^8.0",
         "laravel/jetstream": "^1.1",
         "laravel/passport": "^10.0",
         "laravel/sanctum": "^2.6",
         "laravel/tinker": "^2.0",
-        "livewire/livewire": "^2.3",
+        "livewire/livewire": "^2.4.4",
         "maatwebsite/excel": "^3.1",
         "optix/media": "^0.5.0",
-        "phpoffice/phpspreadsheet": "^1.15"
+        "phpoffice/phpspreadsheet": "^1.15",
+        "sentry/sentry-laravel": "^2.7"
     },
     "require-dev": {
         "facade/ignition": "^2.3.6",
@@ -51,7 +57,10 @@
             "App\\": "app/",
             "Database\\Factories\\": "database/factories/",
             "Database\\Seeders\\": "database/seeders/"
-        }
+        },
+        "files": [
+            "app/helpers.php"
+        ]
     },
     "autoload-dev": {
         "psr-4": {

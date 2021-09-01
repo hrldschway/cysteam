@@ -1,26 +1,10 @@
 @extends('layouts.admin')
 
-@section('header')
-<!--begin::Subheader-->
-<div class="subheader py-2 py-lg-4  subheader-solid " id="kt_subheader">
-    <div class=" container-fluid  d-flex align-items-center justify-content-between flex-wrap flex-sm-nowrap">
-        <!--begin::Info-->
-        <div class="d-flex align-items-center flex-wrap mr-2">
+@section('title', 'Dashboard')
 
-            <!--begin::Page Title-->
-            <h5 class="text-dark font-weight-bold mt-2 mb-2 mr-5">Sales Performance Dashboard</h5>
-            <!--end::Page Title-->
-        </div>
-        <!--end::Info-->
-
-        <x-date-filter :filter="$filter"/>
-    </div>
-</div>
-<!--end::Subheader-->
-@endsection
+@section('showDateFilter', true)
 
 @section('content')
-
 <div class="row">
     <div class="col-xl-12">
         @include('dashboard.todays_statistic')
@@ -55,25 +39,36 @@
     <div class="col-xl-6">
         @include('dashboard.top_selling')
     </div>
-    <div class="col-xl-6">
-        @include('dashboard.expiry_watcher')
-    </div>
 </div>
 @endsection
 
 @section('scripts')
-    <!-- Charting library -->
-    <script src="{{ asset('js/charts/echarts.min.js') }}"></script>
-    <!-- Chartisan -->
-    <script src="{{ asset('js/charts/chartisan_echarts.js') }}"></script>
-    <!-- Your application script -->
     <script>
     const chart = new Chartisan({
         el: '#sales_chart',
         url: "@chart('sales_chart')" + "?start={{ request()->input('start') }}&end={{ request()->input('end') }}",
         hooks: new ChartisanHooks()
-            .colors('#08c9c0')
-            .datasets(['bar', 'line'])
+            .colors('#34eb59')
+            .datasets([
+                {
+                type: 'line',
+                smooth: false,
+                lineStyle: { width: 2 },
+                symbolSize: 7,
+                animationEasing: 'cubicInOut',
+                areaStyle: {
+                        opacity: 0.8,
+                        color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [{
+                            offset: 0,
+                            color: 'rgba(52, 235, 89, .5)'
+                        }, {
+                            offset: 1,
+                            color: 'rgba(52, 235, 89, .5)'
+                        }])
+                    }
+                },
+                'bar',
+            ])
             .axis(true)
             .tooltip()
     });

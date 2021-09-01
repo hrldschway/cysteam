@@ -2,188 +2,260 @@
 
 @section('title', 'Show Item')
 
+@section('breadcrumb-items')
+    <li class="breadcrumb-item">
+        <a href="{{ route('items.index') }}" class="text-primary">Overview</a>
+    </li>
+    <li class="breadcrumb-item">
+        <a class="text-muted">Item Details</a>
+    </li>
+@endsection
+
 @section('content')
-<!--begin::Card-->
-<div class="card card-custom mb-10">
-    <div class="card-header flex-wrap">
-        <div class="card-title">
-            <h3 class="card-label">
-                Item Details
-            </h3>
-        </div>
-        <div class="card-toolbar">
-            <!--begin::Button-->
-            <a href="{{ route('items.edit', $item->id) }}" class="btn btn-primary font-weight-bolder m-2">
-                <i class="icon-xl la la-pencil" text-success mr-5></i>
-            </a>
+    <div class="row">
+        <div class="col-12">
+            <!--begin::Card-->
+            <div class="card card-custom mb-10">
+                <div class="card-header flex-wrap">
+                    <div class="card-title">
+                        <h3 class="card-label">
+                            Item Details
+                        </h3>
+                    </div>
+                    <div class="card-toolbar">
+                        <!--begin::Button-->
+                        <a href="{{ route('items.edit', $item->id) }}" class="btn btn-primary font-weight-bolder m-2">
+                            <i class="icon-xl la la-pencil" text-success mr-5></i>
+                        </a>
 
-            <form class="d-inline" action="{{ route('items.destroy', $item->id)}}" method="post">
-                @csrf
-                @method('DELETE')
-                <button class="btn btn-danger font-weight-bolder m-2" type="submit">
-                    <i class="icon-xl la la-trash"></i>
-                </button>
-            </form>
-            <!--end::Button-->
-        </div>
-    </div>
-    <div class="card-body">
-        <div class="dataTables_wrapper dt-bootstrap4 no-footer">
-            <div class="row">
-                <div class="col-sm-12">
-                    <!--begin: Datatable-->
-                    <table
-                        class="table table-separate table-head-custom table-checkable dataTable no-footer dtr-inline text-left border-bottom">
-                        <tbody>
-                            <tr>
-                                <td style="width: 25%;">
-                                    <span class="text-muted"> Name</span>
-                                </td>
-                                <td>
-                                    {{ $item->name }}
-                                </td>
-                            </tr>
+                        <form class="d-inline" action="{{ route('items.destroy', $item->id)}}" method="post">
+                            @csrf
+                            @method('DELETE')
+                            <button class="btn btn-danger font-weight-bolder m-2" type="submit">
+                                <i class="icon-xl la la-trash"></i>
+                            </button>
+                        </form>
+                        <!--end::Button-->
+                    </div>
+                </div>
+                <div class="card-body">
+                    <div class="dataTables_wrapper dt-bootstrap4 no-footer">
+                        <div class="row">
+                            <div class="col-sm-12">
+                                <!--begin: Datatable-->
+                                <table
+                                    class="table table-separate table-head-custom table-checkable dataTable no-footer dtr-inline text-left border-bottom">
+                                    <tbody>
+                                        <tr>
+                                            <td style="width: 25%;">
+                                                <span class="text-muted"> Name</span>
+                                            </td>
+                                            <td>
+                                                {{ $item->name }}
+                                            </td>
+                                        </tr>
 
-                            @if($item->generic_name)
-                                <tr>
-                                    <td style="width: 25%;">
-                                        <span class="text-muted"> Generic Name</span>
-                                    </td>
-                                    <td>
-                                        {{ $item->generic_name }}
-                                    </td>
-                                </tr>
-                            @endif
+                                        <tr>
+                                            <td style="width: 25%;">
+                                                <span class="text-muted"> Item Code</span>
+                                            </td>
+                                            <td>
+                                                {{ $item->item_code }}
+                                            </td>
+                                        </tr>
 
-                            @if($item->effects)
-                                <tr>
-                                    <td style="width: 25%;">
-                                        <span class="text-muted"> Effects</span>
-                                    </td>
-                                    <td>
-                                        {{ $item->effects }}
-                                    </td>
-                                </tr>
-                            @endif
+                                        <tr>
+                                            <td style="width: 25%;">
+                                                <span class="text-muted"> Box Code</span>
+                                            </td>
+                                            <td>
+                                                {{ $item->box_code }}
+                                            </td>
+                                        </tr>
 
-                            <tr>
-                                <td style="width: 25%;">
-                                    <span class="text-muted"> Price</span>
-                                </td>
-                                <td>
-                                    @money($item->price ?? 0, 'PHP')
-                                </td>
-                            </tr>
+                                        <tr>
+                                            <td style="width: 25%;">
+                                                <span class="text-muted"> Package Code</span>
+                                            </td>
+                                            <td>
+                                                {{ $item->package_code }}
+                                            </td>
+                                        </tr>
 
-                            <tr>
-                                <td style="width: 25%;">
-                                    <span class="text-muted"> Costing Method</span>
-                                </td>
-                                <td>
-                                    {{ $item->costing_method }}
-                                </td>
-                            </tr>
-
-                            <tr>
-                                <td style="width: 25%;">
-                                    <span class="text-muted"> Reorder Point</span>
-                                </td>
-                                <td>
-                                    {{ $item->reorder_point }}
-                                </td>
-                            </tr>
-
-                            <tr>
-                                <td style="width: 25%;">
-                                    <span class="text-muted"> Unit Of Measurement</span>
-                                </td>
-                                <td>
-                                    @if($item->unit_of_measurement)
-                                        {{ $item->unit_of_measurement }} - ({{ str_replace('_', ' ', App\Enums\UnitOfMeasurement::getKey($item->unit_of_measurement)) }})
-                                    @endif
-                                </td>
-                            </tr>
-
-                            @if($item->is_prescribed)
-                                <tr>
-                                    <td style="width: 25%;">
-                                        <span class="text-muted"> Prescribed</span>
-                                    </td>
-                                    <td>
-                                        @if($item->is_prescribed)
-                                            <i class="la la-check text-success"></i>
-                                        @else
-                                            <i class="la la-remove text-danger"></i>
+                                        @if($item->generic_name)
+                                            <tr>
+                                                <td style="width: 25%;">
+                                                    <span class="text-muted"> Generic Name</span>
+                                                </td>
+                                                <td>
+                                                    {{ $item->generic_name }}
+                                                </td>
+                                            </tr>
                                         @endif
-                                    </td>
-                                </tr>
-                            @endif
 
-                            <tr>
-                                <td>
-                                    <span class="text-muted"> Brand</span>
-                                </td>
-                                <td>
-                                    @if ($item->brand)
-                                        <a href="{{ route('brands.show', $item->brand->id) }}">{{ $item->brand->name }}</a>
-                                    @endif
-                                </td>
-                            </tr>
+                                        @if($item->effects)
+                                            <tr>
+                                                <td style="width: 25%;">
+                                                    <span class="text-muted"> Effects</span>
+                                                </td>
+                                                <td>
+                                                    {{ $item->effects }}
+                                                </td>
+                                            </tr>
+                                        @endif
 
-                            <tr>
-                                <td>
-                                    <span class="text-muted"> Category</span>
-                                </td>
-                                <td>
-                                    @if ($item->category && is_object($item->category))
-                                        <a href="{{ route('categories.show', $item->category->id) }}">{{ $item->category->name }}</a>
-                                    @else
-                                        <span>{{ $item->category }}</span>
-                                    @endif
-                                </td>
-                            </tr>
+                                        <tr>
+                                            <td style="width: 25%;">
+                                                <span class="text-muted"> Price</span>
+                                            </td>
+                                            <td>
+                                                @money($item->price ?? 0, 'PHP')
+                                            </td>
+                                        </tr>
 
-                            <tr>
-                                <td>
-                                    <span class="text-muted"> Section</span>
-                                </td>
-                                <td>
-                                    @if ($item->section)
-                                        <a href="{{ route('sections.show', $item->section->id) }}">{{ $item->section->name }}</a>
-                                    @endif
-                                </td>
-                            </tr>
+                                        <tr>
+                                            <td style="width: 25%;">
+                                                <span class="text-muted"> Price with TAX</span>
+                                            </td>
+                                            <td>
+                                                @money($item->vatable_price ?? 0, 'PHP')
+                                            </td>
+                                        </tr>
 
-                            <tr>
-                                <td style="width: 25%;">
-                                    <span class="text-muted"> Documents: </span>
-                                </td>
-                                <td>
-                                    <a href="{{ route('medias.show', ['items', $item->id]) }}" class="btn-link"> View Supporting Documents </a>
-                                </td>
-                            </tr>
-                        </tbody>
+                                        <tr>
+                                            <td style="width: 25%;">
+                                                <span class="text-muted"> Costing Method</span>
+                                            </td>
+                                            <td>
+                                                {{ $item->costing_method }}
+                                            </td>
+                                        </tr>
 
-                    </table>
-                    <!--end: Datatable-->
+                                        <tr>
+                                            <td style="width: 25%;">
+                                                <span class="text-muted"> Reorder Point</span>
+                                            </td>
+                                            <td>
+                                                {{ $item->reorder_point }}
+                                            </td>
+                                        </tr>
+
+                                        @if($item->is_prescribed)
+                                            <tr>
+                                                <td style="width: 25%;">
+                                                    <span class="text-muted"> Prescribed</span>
+                                                </td>
+                                                <td>
+                                                    @if($item->is_prescribed)
+                                                        <i class="la la-check text-success"></i>
+                                                    @else
+                                                        <i class="la la-remove text-danger"></i>
+                                                    @endif
+                                                </td>
+                                            </tr>
+                                        @endif
+
+                                        <tr>
+                                            <td>
+                                                <span class="text-muted"> Brand</span>
+                                            </td>
+                                            <td>
+                                                @if ($item->brand)
+                                                    <a href="{{ route('brands.show', $item->brand->id) }}">{{ $item->brand->name }}</a>
+                                                @endif
+                                            </td>
+                                        </tr>
+
+                                        <tr>
+                                            <td>
+                                                <span class="text-muted"> Category</span>
+                                            </td>
+                                            <td>
+                                                @if ($item->category && is_object($item->category))
+                                                    <a href="{{ route('categories.show', $item->category->id) }}">{{ $item->category->name }}</a>
+                                                @else
+                                                    <span>{{ $item->category }}</span>
+                                                @endif
+                                            </td>
+                                        </tr>
+
+                                        <tr>
+                                            <td>
+                                                <span class="text-muted"> Section</span>
+                                            </td>
+                                            <td>
+                                                @if ($item->section)
+                                                    <a href="{{ route('sections.show', $item->section->id) }}">{{ $item->section->name }}</a>
+                                                @endif
+                                            </td>
+                                        </tr>
+
+                                        <tr>
+                                            <td style="width: 25%;">
+                                                <span class="text-muted"> Item Type</span>
+                                            </td>
+                                            <td>
+                                                {{ $item->item_type }}
+                                            </td>
+                                        </tr>
+
+                                        <tr>
+                                            <td style="width: 25%;">
+                                                <span class="text-muted"> Month/s to notify before expiration</span>
+                                            </td>
+                                            <td>
+                                                {{ $item->duration_before_expiration }}
+                                            </td>
+                                        </tr>
+
+                                        <tr>
+                                            <td style="width: 25%;">
+                                                <span class="text-muted"> Documents: </span>
+                                            </td>
+                                            <td>
+                                                <a href="{{ route('medias.show', ['items', $item->id]) }}" class="btn-link"> View Supporting Documents </a>
+                                            </td>
+                                        </tr>
+                                    </tbody>
+
+                                </table>
+                                <!--end: Datatable-->
+                            </div>
+                        </div>
+                    </div>
                 </div>
             </div>
+            <!--end::Card-->
         </div>
-    </div>
-</div>
-<!--end::Card-->
+    
+        @if($item->is_promo)
+            <div class="col-12">
+                @include('item.related.promo-items')
+            </div>
+        @else
+            @if ($item->item_type == 'Services')
+                <div class="col-12">
+                    @livewire('item-ingredients.show', ['itemId' => $item->id])
+                </div>
+            @endif
 
-{{-- Items Table --}}
-@include('item.related.inventories')
-{{-- Items Table --}}
+            @if ($item->item_type != 'Services')
+                <div class="col-12">
+                    @include('item.related.inventories')
+                </div>
+            @endif
 
-<div class="row">
-    <div class="col-sm-6 table-responsive">
-        <x-items-table :items="$suppliers" :modelName="'Supplier'" :columns="['name']" :header="['routeText' => 'Attach Supplier', 'routeName' => 'items.attachSupplierForm', 'routeParameters' => $item->id]" :actionLinks="['show', 'destroy']" :detachParameters="[$item->id]"/>
-    </div>
-    <div class="col-sm-6 table-responsive">
-        <x-items-table :items="$manufacturers" :modelName="'Manufacturer'" :columns="['name']" :header="['routeText' => 'Attach Manufacturer', 'routeName' => 'items.attachManufacturerForm', 'routeParameters' => $item->id]" :actionLinks="['show', 'destroy']" :detachParameters="[$item->id]"/>
-    </div>
-</div>
+            <div class="col-12">
+                @livewire('items.sizes', ['itemId' => $item->id], key(now()))
+            </div>
 
+            <div class="col-sm-6 table-responsive">
+                @include('item.related.supplier')
+            </div>
+            
+            <div class="col-sm-6 table-responsive">
+                <x-items-table :items="$manufacturers" :modelName="'Manufacturer'" :columns="['name']" :header="['routeText' => 'Attach Manufacturer', 'routeName' => 'items.attachManufacturerForm', 'routeParameters' => $item->id]" :actionLinks="['show', 'destroy']" :detachParameters="[$item->id]"/>
+            </div>
+        @endif
+    </div>
 @endsection

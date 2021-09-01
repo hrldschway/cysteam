@@ -18,17 +18,16 @@ class DebtController extends Controller
      */
     public function index()
     {
-        $debts = Debt::whereHas('customer')->orderBy('created_at')->paginate(15);
-
         $customers = Customer::whereHas('debts')->get();
 
         $totalDebts = 0;
+
         foreach($customers as $customer) {
             $amount = $customer->debts->sum('amount_due');
             $totalDebts += $amount;
         }
 
-        return view('debt.index', compact('debts', 'totalDebts', 'customers'));
+        return view('debt.index', compact('totalDebts', 'customers'));
     }
 
     /**
@@ -56,7 +55,8 @@ class DebtController extends Controller
 
         // Todo: move to rule?
         $customer = Customer::find($debt->customer_id);
-        $outstandingBalance = $customer->outstanding_balance + floatval($request->amount_due);
+        $outstandingBalance = $customer->collection ? $customer->collection->balance + floatval($request->amount_due) + floatval($request->amount_due) : floatval($request->amount_due);
+
         if ( $outstandingBalance > floatval($customer->credit_limit)) {
             return redirect()->back()->withInput($request->input())->withError("Customer exceeds credit limit of " . number_format($customer->credit_limit));
         }
@@ -64,14 +64,6 @@ class DebtController extends Controller
         $debt->user_id = auth()->user()->id;
         $debt->save();
 
-        $collection = new Collection;
-        $collection->customer_id = $debt->customer_id;
-        $collection->collect_id = $debt->id;
-        $collection->collect_type = get_class($debt);
-        $collection->due_date_at = $debt->due_date_at;
-        $collection->save();
-        
-        // Todo: redirect to collection receipt
-        return redirect()->route('collections.transaction', $customer->id)->withStatus("Debt was added!");
+        return redirect()->route('collections.transactions', $customer->id)->withStatus("Debt was added!");
     }
 }

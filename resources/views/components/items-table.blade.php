@@ -8,7 +8,7 @@
         @if(!$hideCardToolbar)
             <div class="card-toolbar">
                 <!--begin::Button-->
-                <a href="{{ route($header()['routeName'], $header()['routeParameters']) }}" class="btn btn-primary font-weight-bolder">
+                <a href="{{ route($header()['routeName'], $header()['routeParameters']) }}" class="btn btn-primary">
                     <i class="icon-xl la la-plus" text-success mr-5></i> {{ $header()['routeText'] }}
                 </a>
                 <!--end::Button-->
@@ -41,10 +41,10 @@
 
         <div class="dataTables_wrapper dt-bootstrap4 no-footer">
             <div class="row">
-                <div class="col-md-12">
+                <div class="col-md-12 table-responsive">
                     @if($items->isNotEmpty())
                         <!--begin: Datatable-->
-                        <table class="table table-responsive-md table-separate table-head-custom table-checkable dataTable no-footer dtr-inline">
+                        <table class="table  table-separate table-head-custom table-checkable dataTable no-footer dtr-inline">
                             <thead>
                                 <tr>
                                     @foreach($columns as $column)
@@ -153,7 +153,7 @@
 
                                         @if(!in_array('none', $actionLinks))
                                         <td class="text-right">
-
+                                            <div class="d-inline-flex">
                                             @if(in_array('checkout', $actionLinks))
                                                 @if(array_key_exists('findColumns', $checkoutRouteParameters))
                                                     @foreach($checkoutParameters() as $parameter)
@@ -241,7 +241,7 @@
                                                     </form>
                                                 @endif
                                             @endif
-
+                                            </div>
                                         </td>
                                         @endif
                                     </tr>

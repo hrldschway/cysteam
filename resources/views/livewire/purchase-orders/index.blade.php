@@ -1,0 +1,290 @@
+<div class="card card-custom mb-10 mt-5">
+    <div class="card-header flex-wrap">
+        <div class="card-title">
+            <h3 class="card-label">
+                Purchase Order
+            </h3>
+        </div>
+        <div class="card-toolbar">
+          <div wire:ignore class="d-flex align-items-center">
+              <a class="btn btn-sm font-weight-bold" id="kt_dashboard_daterangepicker" data-toggle="tooltip"
+                  title="Select dashboard daterange" data-placement="left">
+                  <span class="text-muted font-size-base font-weight-bold"
+                      id="kt_dashboard_daterangepicker_title">Custom Date</span>
+                  <span class="text-primary font-size-base font-weight-bolder" id="kt_dashboard_daterangepicker_date">
+                      @if(request()->start)
+                        {{ date('M j', strtotime(request()->start)) . ' - ' }}
+                      @endif
+                      @if(request()->end)
+                        {{ date('M j', strtotime(request()->end)) }}
+                      @endif
+                  </span>
+              </a>
+
+              <button wire:click="close" id="closeDateFilter" class="mt-1" style="display:none;">
+                <span><i class="las la-times-circle"></i></span>
+            </button>
+          </div>
+      </div>
+    </div>
+
+    <div class="card-body">
+        <div class="row">
+            <div class="form-group w-100">
+              <div class="input-group">
+                  <input wire:model="searchQuery" type="text" class="form-control" placeholder="Search for..."/>
+                  <div class="input-group-append">
+                      <button class="btn btn-secondary" type="submit">Search</button>
+                  </div>
+              </div>
+            </div>
+            <div class="col-md-12 row d-flex justify-content-center">
+              <div class="col-md-6">
+                  <div wire:ignore>
+                      <div class="input-group">
+                          <select wire:model="selectedState" name="state" id="state" class="form-control searchable-select">
+                              <option value="all">All</option>
+                              @foreach($purchaseOrderStates as $purchaseOrderState)
+                                  <option value="{{ $purchaseOrderState }}">{{ $purchaseOrderState }}</option>
+                              @endforeach
+                          </select>
+                          <div class="input-group-append">
+                              <span class="input-group-text" type="submit"><i class="la la-filter"></i>State</span>
+                          </div>
+                      </div>
+                  </div>
+              </div>
+              <div class="col-md-6">
+                  <div wire:ignore>
+                      <div class="input-group">
+                          <select wire:model="selectedTerm" name="term" id="term" class="form-control searchable-select">
+                              <option value="All">All</option>
+                              @foreach($terms as $term)
+                                  <option value="{{ $term }}">{{ $term }}</option>
+                              @endforeach
+                          </select>
+                          <div class="input-group-append">
+                              <span class="input-group-text" type="submit"><i class="la la-filter"></i>Term</span>
+                          </div>
+                      </div>
+                  </div>
+              </div>
+            </div>
+        </div>
+
+        <div class="dataTables_wrapper dt-bootstrap4 no-footer">
+            <div class="row">
+                <div class="col-md-12">
+                    <!--begin: Datatable-->
+                    <table
+                        class="table table-responsive-md table-separate table-head-custom table-checkable dataTable no-footer dtr-inline">
+                        <thead>
+                            <tr>
+                                <th>Name</th>
+                                <th>Supplier</th>
+                                <th>Total Amount</th>
+                                <th>Terms</th>
+                                <th>Due Date</th>
+                                <th>State</th>
+                                <th style="width: 13%;"></th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            @foreach($purchaseOrders as $purchaseOrder)
+                            <tr class="po-row">
+                                <td>
+                                    <div class="d-flex align-items-center">
+                                        <div class="symbol symbol-50 symbol-light-success">
+                                            <div class="symbol-label font-size-h5">
+                                                {{ strToUpper(substr($purchaseOrder->name, 0, 3)) }}
+                                            </div>
+                                        </div>
+                                        <div class="ml-3">
+                                            <span class="text-dark-75 line-height-sm d-block pb-2">
+                                                {{ $purchaseOrder->name }}
+                                            </span>
+                                            <span class="text-muted font-weight-bold">
+                                                {{ $purchaseOrder->purchase_order_no }}
+                                            </span>
+                                        </div>
+                                    </div>
+                                </td>
+
+                                <td>
+                                    @if ($purchaseOrder->supplier)
+                                    <div class="ml-3">
+                                        <span class="text-dark-75 line-height-sm d-block pb-2">
+                                            <a href="{{ route('suppliers.show', $purchaseOrder->supplier->id) }}">
+                                                {{ $purchaseOrder->supplier->name }}
+                                            </a>
+                                        </span>
+                                    </div>
+                                    @endif
+                                </td>
+                                <td>
+                                    <div class="d-flex align-items-center">
+                                        <div class="ml-3">
+                                            <span class="text-dark-75 line-height-sm d-block pb-2 total-sales">
+                                                @money($purchaseOrder->total_amount ?? 0, 'PHP')
+                                            </span>
+                                        </div>
+                                    </div>
+                                </td>
+
+                                <td>
+                                    <div class="d-flex align-items-center">
+                                        <div class="ml-3">
+                                            <span class="text-dark-75 line-height-sm d-block pb-2">
+                                                {{ $purchaseOrder->terms }}
+                                            </span>
+                                        </div>
+                                    </div>
+                                </td>
+
+                                <td>
+                                    <div class="d-flex align-items-center">
+
+                                      <div class="ml-3">
+                                          <span class="text-dark-75 line-height-sm d-block pb-2">
+                                              @if ($purchaseOrder->due_date_at)
+                                                {{ date_format($purchaseOrder->due_date_at, 'F j, Y')  }}
+                                              @endif
+                                          </span>
+                                      </div>
+                                    </div>
+                                </td>
+
+                                <td>
+                                    <div class="d-flex align-items-center">
+
+                                        <div class="ml-3">
+                                            <span class="text-dark-75 line-height-sm d-block pb-2">
+                                                {{ $purchaseOrder->state }}
+                                            </span>
+                                        </div>
+                                    </div>
+                                </td>
+
+                                <td class="text-right">
+                                  <div class="dropdown dropdown-inline">
+                                      <a href="#" class="btn btn-clean btn-hover-light-primary btn-sm btn-icon" data-toggle="dropdown" aria-haspopup="true" aria-expanded="true">
+                                          <i class="ki ki-bold-more-ver"></i>
+                                      </a>
+                                      <div class="dropdown-menu dropdown-menu-sm dropdown-menu-right" style="">
+                                          <ul class="navi navi-hover">
+                                              <li class="navi-item">
+                                                <a href="{{ route('purchaseOrders.show', $purchaseOrder->id) }}" class="navi-link">
+                                                    <span class="navi-icon"><i class="las la-eye"></i></i></span>
+                                                    <span class="navi-text">View Purchase Order</span>
+                                                </a>
+                                              </li>
+
+                                              @if ($purchaseOrder->state == 'In Progress' && $purchaseOrder->purchaseOrderItems()->whereHas('inventories')->count() <= 0 && $purchaseOrder->terms == App\Enums\PaymentTerms::COD)
+                                                <li class="navi-item">
+                                                    <a href="{{ route('purchaseOrders.setDueDate', $purchaseOrder->id) }}" class="navi-link">
+                                                        <span class="navi-icon"><i class="la la-calendar"></i></span>
+                                                        <span class="navi-text">Set Due Date</span>
+                                                    </a>
+                                                </li>
+                                              @endif
+                                          </ul>
+                                      </div>
+                                  </div>
+                              </td>
+                            </tr>
+                            @endforeach
+                        </tbody>
+                    </table>
+                    <!--end: Datatable-->
+
+                    @if(method_exists($purchaseOrders, 'links'))
+                        <div class="d-flex justify-content-center">
+                            {{ $purchaseOrders->links() }}
+                        </div>
+                    @endif
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@push('scripts')
+    <script>
+        $('#state').on('change', function (e) {
+          @this.set('selectedState', e.target.value);
+        });
+        $('#term').on('change', function (e) {
+          @this.set('selectedTerm', e.target.value);
+        });
+    </script>
+    <script>
+      $(function () {
+          var start = moment("{{ request()->start ?? now() }}");
+          var end = moment("{{ request()->end ?? now() }}");
+          var startDate = "";
+          var endDate = "";
+
+          function cb(start, end, label) {
+              var title = '';
+              var range = '';
+
+              if ((end - start) < 100 || label == 'Today') {
+                  title = 'Today:';
+                  range = start.format('MMM D');
+              } else {
+                  range = start.format('MMM D') + ' - ' + end.format('MMM D');
+              }
+
+              $('#kt_dashboard_daterangepicker_date').html(range);
+              $('#kt_dashboard_daterangepicker_title').html(title);
+          }
+
+          $('#kt_dashboard_daterangepicker').daterangepicker({
+            startDate: start,
+            endDate: end,
+            opens: 'left',
+            buttonClasses: ['btn btn-default'],
+            applyClass: 'btn-small btn-primary',
+            cancelClass: 'btn-small',
+            format: 'YYYY-MM-DD',
+            separator: ' to ',
+            locale: {
+                applyLabel: 'Submit',
+                fromLabel: 'From',
+                toLabel: 'To',
+                customRangeLabel: 'Custom Range',
+                monthNames: ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August',
+                    'September', 'October', 'November', 'December'
+                ],
+                firstDay: 1
+            }
+          },
+          function (start, end, label) {
+              console.log("Callback has been called!");
+              startDate = start;
+              endDate = end;
+
+              cb(start, end, '');
+          });
+
+          $(document).on('click', '.daterangepicker .applyBtn', function (e) {
+            @this.set('startDateRange', startDate.format('YYYY-MM-DD'));
+            @this.set('endDateRange', endDate.format('YYYY-MM-DD'));
+
+            document.getElementById('closeDateFilter').style.display = "block";
+
+            if (!startDate) {
+                @this.set('endDateRange', start.format('YYYY-MM-DD'));
+            }
+          });
+
+          $(document).on('click', '#closeDateFilter', function (e) {
+            $('#kt_dashboard_daterangepicker_date').html('');
+            $('#kt_dashboard_daterangepicker_date').html('Custom Date');
+
+            document.getElementById('closeDateFilter').style.display = "none";
+          });
+        })
+    </script>
+@endpush

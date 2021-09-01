@@ -2,6 +2,18 @@
 
 @section('title', 'Edit Expense')
 
+@section('breadcrumb-items')
+    <li class="breadcrumb-item">
+        <a href="{{ route('expenses.index') }}" class="text-primary">Overview</a>
+    </li>
+    <li class="breadcrumb-item">
+        <a href="{{ route('expenses.show', $expense->id) }}" class="text-primary">Expense Details</a>
+    </li>
+    <li class="breadcrumb-item">
+        <a class="text-muted">Edit Expense</a>
+    </li>
+@endsection
+
 @section('content')
 <div class="container">
     <div class="row">
@@ -12,7 +24,7 @@
                 </div>
 
                 <div class="card-body">
-                    <form method="POST" action="{{ route('expenses.update', $expense->id) }}">
+                    <form method="POST" action="{{ route('expenses.update', [$expense->id, 'truckingId' => request()->truckingId]) }}">
                         @csrf
                         @method('PUT')
                         @include('expense._form')

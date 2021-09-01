@@ -2,27 +2,14 @@
 
 @section('title', 'Discounts')
 
+@section('breadcrumb-items')
+<li class="breadcrumb-item">
+    <a class="text-muted">Overview</a>
+</li>
+@endsection
+@section('showDateFilter', true)
+
 @section('content')
-
-<div class="subheader py-2 py-lg-6  subheader-solid " id="kt_subheader">
-    <div class=" container-fluid  d-flex align-items-center justify-content-between flex-wrap flex-sm-nowrap">
-        <!--begin::Info-->
-        <div class="d-flex align-items-center flex-wrap mr-2">
-
-            <!--begin::Page Title-->
-            <h5 class="text-dark font-weight-bold mt-2 mb-2 mr-5"></h5>
-            <!--end::Page Title-->
-
-            <!--begin::Action-->
-            <div class="subheader-separator subheader-separator-ver mt-2 mb-2 mr-4 bg-gray-200"></div>
-
-        </div>
-        <!--end::Info-->
-
-        <x-date-filter :filter="$filter"/>
-    </div>
-</div>
-
 <div class="row">
     {{-- Customer --}}
     <div class="col-xl-3">
@@ -50,6 +37,15 @@
     {{-- Discounts --}}
 </div>
 
+<div class="d-flex justify-content-end">
+    <a class="btn btn-primary m-2 float-right" href="
+    {{ route('reports.exportDiscounts', 
+        ['filter' => $filter, 'start' => request()->start, 'end' => request()->end]) }}
+        ">
+        <i class="icon-xl la la-download"></i> Export
+    </a>
+</div>
+
 <div class="card card-custom mb-10">
     <div class="card-header flex-wrap">
         <div class="card-title">
@@ -68,6 +64,8 @@
                             <input type="text" class="form-control" name="searchQuery" value="{{ request()->searchQuery }}" placeholder="Search for..."/>
 
                             <input type="hidden" name="filter" value="{{ $filter }}">
+                            <input type="hidden" name="start" value="{{ request()->start }}">
+                            <input type="hidden" name="end" value="{{ request()->end }}">
 
                             <div class="input-group-append">
                                 <button class="btn btn-secondary" type="submit">Search</button>
@@ -131,9 +129,7 @@
                                             <div class="d-flex align-items-center">
                                                 <div class="ml-3">
                                                     <span class="text-dark-75 line-height-sm d-block pb-2">
-                                                        @foreach ($cart->cartItems as $cartItem)
-                                                            @money($cartItem->discount ?? 0, 'PHP')
-                                                        @endforeach
+                                                            @money($cart->cartItems->sum('discount') ?? 0, 'PHP')
                                                     </span>
                                                 </div>
                                             </div>

@@ -65,7 +65,7 @@ class StockAdjustmentPolicy
      */
     public function delete(User $user, StockAdjustment $stockAdjustment)
     {
-        return $user->isSuperAdmin() || $user->isManager() || $user->isAdmin();
+        return $user->isSuperAdmin();
     }
 
     /**
@@ -89,6 +89,6 @@ class StockAdjustmentPolicy
      */
     public function forceDelete(User $user, StockAdjustment $stockAdjustment)
     {
-        return $user->isSuperAdmin() || $user->isManager() || $user->isAdmin();
+        return $user->isSuperAdmin();
     }
 }

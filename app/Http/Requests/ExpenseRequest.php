@@ -3,6 +3,7 @@
 namespace App\Http\Requests;
 
 use App\Enums\ExpenseCategory;
+use App\Enums\TypeOfExpense;
 use BenSampo\Enum\Rules\EnumValue;
 use Illuminate\Foundation\Http\FormRequest;
 
@@ -26,16 +27,13 @@ class ExpenseRequest extends FormRequest
     public function rules()
     {
         return [
-            'user_id' => ['required', 'exists:users,id'],
-            'particulars' => ['required'],
+            'employee_id' => ['nullable', 'exists:employees,id'],
+            'supplier_id' => ['bail', $this->isMethod('post') ? ['required', 'exists:suppliers,id'] : 'nullable'],
             'reference' => ['required'],
-            'payee' => ['required'],
-            'amount' => ['required', 'numeric'],
-            'date_expense' => ['required', 'date'],
-            'expense_category' => [
-                'required', 
-                new EnumValue(ExpenseCategory::class)
-            ]
+            'particulars' => ['required'],
+            'trucking_id' => ['bail', 'nullable', 'exists:truckings,id'],
+            'expense_at' => ['bail', 'date', 'required'],
+            'is_paid' => ['bail', 'nullable', 'boolean']
         ];
     }
 }

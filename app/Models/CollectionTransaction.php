@@ -1,0 +1,74 @@
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Support\Carbon;
+
+class CollectionTransaction extends Model
+{
+    use HasFactory, SoftDeletes;
+
+    /**
+     * Attributes to be set by default when creating an instance of the model.
+     *
+     * @var array $attributes
+     */
+    protected $fillable = [
+        'collection_id',
+        'source_id',
+        'source_type',
+        'amount',
+        'due_date_at',
+        'type',
+        'reference_id',
+        'balance'
+    ];
+
+    protected $dates = [
+        'due_date_at',
+    ];
+
+    public function collection()
+    {
+        return $this->belongsTo(Collection::class);
+    }
+
+    public function source()
+    {
+        return $this->morphTo('source');
+    }
+
+    public function payments()
+    {
+        return $this->hasMany(Payment::class);
+    }
+
+    public function reference()
+    {
+        return $this->belongsTo(CollectionTransaction::class, 'reference_id');
+    }
+
+    public function scopeSearchCollectionTransactions($query, $search = '')
+    {
+        return $query->whereHas('collection', function ($query) use ($search) {
+            $query->whereHas('customer', function ($query) use ($search) {
+                $query->where('personnel_name', 'LIKE', '%' . $search . '%')
+                    ->orWhere('company', 'LIKE', '%' . $search . '%')
+                    ->orWhere('extension_name', 'LIKE', '%' . $search . '%')
+                    ->orWhereHas('customerCarts', function ($query) use ($search) {
+                        $query->where('reference_number', 'LIKE', '%' . $search . '%')
+                        ->orWhere('si_number', 'LIKE', '%' . $search . '%')
+                        ->orWhere('dr_number', 'LIKE', '%' . $search . '%');
+                    });
+            });
+        });
+    }
+
+    public function cancelTransaction()
+    {
+        return $this->morphOne(CancelTransaction::class, 'source');
+    }
+}

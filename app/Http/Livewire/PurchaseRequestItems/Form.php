@@ -1,0 +1,294 @@
+<?php
+
+namespace App\Http\Livewire\PurchaseRequestItems;
+
+use App\Models\Item;
+use App\Models\PurchaseRequest;
+use App\Models\PurchaseRequestItem;
+use App\Models\Size;
+use App\Models\SupplierItem;
+use Livewire\Component;
+use AttributeAccessor;
+
+class Form extends Component
+{
+    public $purchaseRequestId;
+
+    public $purchaseRequestItemId;
+
+    public $selectedItem;
+
+    public $selectedSupplier;
+
+    public $discountRate = 0;
+
+    public $discount = 0;
+
+    public $discountedPrice = 0;
+
+    public $isDiscountRate = false;
+
+    public $quantityByPiece = 0;
+
+    public $totalQuantity = 0;
+
+    public $supplierItemPrice = 0;
+
+    public $supplierItems = [];
+
+    public $sizes = [];
+
+    public $selectedSizes = [];
+
+    public $selectedSupplierItemId;
+
+    public function rules()
+    {
+        return [
+            'discountRate' => ['required', 'numeric', 'between:0,100'],
+            'discount' => ['required', 'numeric'],
+            'discountedPrice' => ['required', 'numeric'],
+            'selectedSizes.*.total' => ['nullable', 'numeric', 'min:0'],
+            'quantityByPiece' => ['nullable', 'numeric', 'min:0'],
+        ];
+    }
+
+    protected function calculateDiscountedPrice()
+    {
+        if($this->isDiscountRate) {
+            $discount = (floatval($this->discountRate) / 100) * floatval($this->supplierItemPrice);
+            $this->discountedPrice = floatval($this->supplierItemPrice) - $discount;
+        } else {
+            $this->discountedPrice = $this->supplierItemPrice - $this->discount;
+        }
+    }
+
+    protected function getDiscountRate()
+    {
+        $purchaseRequestItem = PurchaseRequestItem::find($this->purchaseRequestItemId);
+        if($purchaseRequestItem && ($purchaseRequestItem->item_id == $this->selectedItem)
+            && ($purchaseRequestItem->supplier_id == $this->selectedSupplier)) {
+            $this->discountRate = $purchaseRequestItem->discount_rate;
+            $this->discount = $purchaseRequestItem->discount;
+        } else {
+            $supplierItem = SupplierItem::where('item_id', $this->selectedItem)
+                ->where('supplier_id', $this->selectedSupplier)->first();
+            $this->discountRate = $supplierItem->discount_rate;
+            $this->discount     = $supplierItem->discount;
+        }
+    }
+
+    protected function calculateTotalQuantity()
+    {
+        $totalQuantity = 0;
+        foreach($this->selectedSizes as $selectedSize) {
+            $size = Size::find($selectedSize['id']);
+            $totalQuantity += $size->quantity * $selectedSize['total'];
+        }
+        $totalQuantity += floatval($this->quantityByPiece);
+        $this->totalQuantity = $totalQuantity;
+    }
+
+    public function updated($propertyName)
+    {
+        $this->validateOnly($propertyName);
+    }
+
+    public function updatedSelectedItem($value)
+    {
+        $supplierItem = SupplierItem::whereItemId($value)->orderBy('price')->first();
+        $this->selectedSupplier = $supplierItem->supplier_id;
+        $this->supplierItemPrice = $supplierItem->price;
+        $this->isDiscountRate = $supplierItem->is_discount_rate;
+        $this->getDiscountRate();
+        $this->supplierItems = SupplierItem::whereItemId($value)->orderBy('price')->get();
+        $this->calculateDiscountedPrice();
+        $this->sizes = $supplierItem->item->sizes()->orderBy('name')->get();
+        $this->selectedSupplierItemId = $supplierItem->id;
+    }
+
+    public function updatedSelectedSupplier($value)
+    {
+        $supplierItem = SupplierItem::whereItemId($this->selectedItem)->whereSupplierId($this->selectedSupplier)->first();
+        $this->isDiscountRate = $supplierItem->is_discount_rate;
+        $this->supplierItemPrice = $supplierItem->price;
+        $this->getDiscountRate();
+        $this->calculateDiscountedPrice();
+        $this->sizes = $supplierItem->item->sizes()->orderBy('name')->get();
+        $this->selectedSupplierItemId = $supplierItem->id;
+    }
+
+    public function updatedQuantityByPiece()
+    {
+        $this->calculateTotalQuantity();
+    }
+
+    public function addSelectedSize($size)
+    {
+        $doesExists = array_key_exists($size, $this->selectedSizes);
+
+        if($doesExists) {
+            $this->selectedSizes[$size]['total'] += 1;
+        } else {
+            $this->selectedSizes[$size] = [
+                'id' => $size,
+                'total' => 1,
+            ];
+        }
+
+        $this->calculateTotalQuantity();
+    }
+
+    public function decreaseSelectedSize($size)
+    {
+        if($size == 'piece') {
+            if($this->quantityByPiece > 0) {
+                $this->quantityByPiece--;
+            }
+        } else {
+            if($this->selectedSizes[$size]['total'] > 1) {
+                $this->selectedSizes[$size]['total']--;
+            }
+        }
+
+        $this->calculateTotalQuantity();
+    }
+
+    public function increaseSelectedSize($size)
+    {
+        if($size == 'piece') {
+            $this->quantityByPiece++;
+        } else {
+            $this->selectedSizes[$size]['total'] += 1;
+        }
+
+        $this->calculateTotalQuantity();
+    }
+
+    public function manualSelectedSize($totalValue, $size)
+    {
+        if($size == 'piece') {
+            if($totalValue > 1) {
+                $this->quantityByPiece = $totalValue;
+            } else {
+                $this->quantityByPiece = 1;
+            }
+        } else {
+            $totalValue = floatval($totalValue);
+
+            $this->selectedSizes[$size]['total'] = $totalValue;
+
+            if($totalValue <= 0) {
+                $this->selectedSizes[$size]['total'] = 1;
+            }
+        }
+
+        $this->calculateTotalQuantity();
+    }
+
+    public function detachSize($size)
+    {
+        unset($this->selectedSizes[$size]);
+
+        $this->calculateTotalQuantity();
+    }
+
+    public function store()
+    {
+        $this->validate();
+
+        $purchaseRequestItem = PurchaseRequestItem::whereId($this->purchaseRequestItemId)->first();
+
+        if(!$purchaseRequestItem) {
+            $purchaseRequestItem = new PurchaseRequestItem();
+        }
+
+        $purchaseRequestItem->item_id             = $this->selectedItem;
+        $purchaseRequestItem->supplier_id         = $this->selectedSupplier;
+        $purchaseRequestItem->supplier_item_id    = $this->selectedSupplierItemId;
+        $purchaseRequestItem->purchase_request_id = $this->purchaseRequestId;
+        $purchaseRequestItem->price               = $this->supplierItemPrice;
+        $purchaseRequestItem->discount_rate       = $this->discountRate;
+        $purchaseRequestItem->discount            = $this->discount;
+        $purchaseRequestItem->discounted_price    = $this->discountedPrice;
+        $purchaseRequestItem->quantity            = $this->totalQuantity;
+        $purchaseRequestItem->save();
+
+        foreach($this->selectedSizes as $selectedSize) {
+            $currentSize = Size::find($selectedSize['id']);
+
+            $attachedSize = $purchaseRequestItem->sizes()->where('sizes.id', $currentSize->id)->first();
+
+            if($attachedSize) {
+                $attachedSize->pivot->total = $selectedSize['total'];
+                $attachedSize->pivot->save();
+            } else {
+                $purchaseRequestItem->sizes()->attach($currentSize, ['total' => $selectedSize['total']]);
+            }
+        }
+
+        $detachedSizes = $purchaseRequestItem->sizes()
+            ->whereNotIn('sizes.id', array_keys($this->selectedSizes))->get();
+
+        foreach($detachedSizes as $detachSize) {
+            $purchaseRequestItem->sizes()->detach($detachSize);
+        }
+
+        return redirect()->route('purchaseRequests.show', $this->purchaseRequestId);
+    }
+
+    public function mount($purchaseRequestId, $purchaseRequestItemId = null)
+    {
+        $this->purchaseRequestId = $purchaseRequestId;
+
+        $this->purchaseRequestItemId = $purchaseRequestItemId;
+
+        if($this->purchaseRequestItemId) {
+            $purchaseRequestItem = PurchaseRequestItem::findOrFail($this->purchaseRequestItemId);
+            $this->selectedItem = object_get($purchaseRequestItem, 'item_id', 0);
+            $this->selectedSupplier = object_get($purchaseRequestItem, 'supplier_id', 0);
+            $this->totalQuantity = $purchaseRequestItem->quantity;
+            $this->selectedSupplierItemId = $purchaseRequestItem->supplier_item_id;
+
+            $supplierItem = SupplierItem::where('supplier_id', $this->selectedSupplier)->where('item_id', $purchaseRequestItem->item_id)->first();
+
+            $this->supplierItemPrice = object_get($supplierItem, 'price', 0);
+            $this->sizes = $supplierItem->item->sizes()->orderBy('name')->get();
+            $this->isDiscountRate = $supplierItem->is_discount_rate;
+            $this->getDiscountRate();
+            $this->calculateDiscountedPrice();
+
+            foreach($purchaseRequestItem->sizes as $size) {
+                $this->selectedSizes[$size->id] = [
+                    'id'    => $size->id,
+                    'total' => $size->pivot->total,
+                ];
+            }
+
+            $this->quantityByPiece = $purchaseRequestItem->piece_quantity;
+        }
+    }
+
+    public function render()
+    {
+        $purchaseRequest = PurchaseRequest::find($this->purchaseRequestId);
+
+        $purchaseRequestItem = null;
+
+        $purchaseRequestItems = $purchaseRequest->purchaseRequestItems->pluck('item_id');
+
+        $items = Item::select('id', 'name')->whereNotIn('id', $purchaseRequestItems)
+            ->whereHas('supplierItems')->orderBy('name')->get();
+
+        if($this->purchaseRequestItemId) {
+            $purchaseRequestItem = PurchaseRequestItem::find($this->purchaseRequestItemId);
+
+            $this->supplierItems = SupplierItem::whereItemId(
+                object_get($purchaseRequestItem->item, 'id', null))
+                ->orderBy('price')->get();
+        }
+
+        return view('livewire.purchase-request-items.form',
+            compact('purchaseRequest', 'purchaseRequestItem', 'items'));
+    }
+}

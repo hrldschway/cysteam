@@ -20,4 +20,9 @@ class Debt extends Model
     {
         return $this->belongsTo(Customer::class);
     }
+    
+    public function collection()
+    {
+        return $this->morphOne(Collection::class, 'collect');
+    }
 }

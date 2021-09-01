@@ -2,11 +2,22 @@
 
 @section('title', 'Add Category')
 
+@section('breadcrumb-items')
+    <li class="breadcrumb-item">
+        <a href="{{ route('categories.index') }}" class="text-primary">Overview</a>
+    </li>
+    <li class="breadcrumb-item">
+        <a class="text-muted">Create Category</a>
+    </li>
+@endsection
+
 @section('content')
 <div class="row">
     <div class="col-md-8">
         <div class="card">
-            <div class="card-header">Add Category</div>
+            <div class="card-header">
+                <h3>Create Category</h3>
+            </div>
 
             <div class="card-body">
                 <form method="POST" action="{{ route('categories.store', ['from' => request()->from, 'sectionId' => request()->sectionId, 'brandId' => request()->brandId]) }}">

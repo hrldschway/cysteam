@@ -1,7 +1,11 @@
 @extends('layouts.admin')
 
 @section('title', 'Employee Sales')
-
+@section('breadcrumb-items')
+<li class="breadcrumb-item">
+    <a class="text-muted">Overview</a>
+</li>
+@endsection
 @section('content')
 
 <div class="subheader py-2 py-lg-6  subheader-solid " id="kt_subheader">
@@ -117,6 +121,8 @@
                             <input type="text" class="form-control" name="searchQuery" value="{{ request()->searchQuery }}" placeholder="Search for..."/>
 
                             <input type="hidden" name="filter" value="{{ $filter }}">
+                            <input type="hidden" name="start" value="{{ request()->start }}">
+                            <input type="hidden" name="end" value="{{ request()->end }}">
 
                             <div class="input-group-append">
                                 <button class="btn btn-secondary" type="submit">Search</button>

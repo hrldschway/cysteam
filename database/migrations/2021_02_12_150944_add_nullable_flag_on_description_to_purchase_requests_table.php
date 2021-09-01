@@ -26,7 +26,7 @@ class AddNullableFlagOnDescriptionToPurchaseRequestsTable extends Migration
     public function down()
     {
         Schema::table('purchase_requests', function (Blueprint $table) {
-            $table->text('description')->nullable(false)->change();
+            $table->text('description')->nullable()->change();
         });
     }
 }

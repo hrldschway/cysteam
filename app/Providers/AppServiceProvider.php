@@ -3,13 +3,27 @@
 namespace App\Providers;
 
 use App\Enums\CartPaymentType;
-use App\Enums\PurchaseRequestState;
-use App\Enums\PurchaseOrderState;
 use App\Enums\PurchaseOrderItemState;
 use App\Enums\StockAdjustmentTransaction;
 use App\Enums\UserRole;
 use App\Models\Cart;
 use App\Models\Label;
+use App\Models\Deduction;
+use App\Models\Customer;
+use App\Models\Payment;
+use App\Models\Debt;
+use App\Models\ExpenseDistribution;
+use App\Models\PurchaseRequestItem;
+use App\Models\Supplier;
+use App\Observers\CartObserver;
+use App\Observers\CustomerObserver;
+use App\Observers\DeductionObserver;
+use App\Observers\DebtObserver;
+use App\Observers\ExpenseDistributionObserver;
+use App\Observers\PaymentObserver;
+use App\Observers\PurchaseRequestItemObserver;
+use App\Observers\SupplierObserver;
+use ConsoleTVs\Charts\Registrar as Charts;
 use Illuminate\Support\Collection;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Pagination\Paginator;
@@ -20,7 +34,6 @@ use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Str;
 use Intervention\Image\Image;
 use Optix\Media\Facades\Conversion;
-use ConsoleTVs\Charts\Registrar as Charts;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -96,12 +109,21 @@ class AppServiceProvider extends ServiceProvider
         Paginator::useBootstrap();
 
         $charts->register([
-            \App\Charts\SalesChart::class
+            \App\Charts\SalesChart::class,
+            \App\Charts\ModeOfPaymentChart::class,
+            \App\Charts\TermsChart::class,
+            \App\Charts\CustomerCategoryChart::class,
+            \App\Charts\CustomerAddressChart::class,
+            \App\Charts\SalesByMunicipality::class,
+            \App\Charts\SalesBySalespersonChart::class,
+            \App\Charts\SalesByPrincipalChart::class,
+            \App\Charts\SalesByChannelChart::class,
+            \App\Charts\SalesByAreaChart::class,
+            \App\Charts\ExpensesReportChart::class,
+            \App\Charts\CategoryChart::class,
+            \App\Charts\SectionChart::class,
+            \App\Charts\BookingComparisonChart::class,
         ]);
-
-        view()->share('purchaseRequestStates', array_merge(['ALL' => 'All'], collect(PurchaseRequestState::getKeys())->combine(PurchaseRequestState::getValues())->toArray()));
-
-        view()->share('purchaseOrderStates', array_merge(['ALL' => 'All'], collect(PurchaseOrderState::getKeys())->combine(PurchaseOrderState::getValues())->toArray()));
 
         view()->share('stockAdjustmentTransactions', array_merge(['ALL' => 'All'], collect(StockAdjustmentTransaction::getKeys())->combine(StockAdjustmentTransaction::getValues())->toArray()));
 
@@ -114,5 +136,14 @@ class AppServiceProvider extends ServiceProvider
         view()->share('paginatedLabels', (Schema::hasTable('labels') ? collect(['ALL' => 'All'])->merge(Label::all('id', 'name')->sortBy('id')->pluck('name', 'id'))->paginate(10, null, null, 'labelsPage') : ['ALL' => 'All']));
 
         view()->share('cartPaymentTypes', array_combine(CartPaymentType::getKeys(), CartPaymentType::getValues()));
+
+        Deduction::observe(DeductionObserver::class);
+        Customer::observe(CustomerObserver::class);
+        Cart::observe(CartObserver::class);
+        Payment::observe(PaymentObserver::class);
+        Debt::observe(DebtObserver::class);
+        PurchaseRequestItem::observe(PurchaseRequestItemObserver::class);
+        Supplier::observe(SupplierObserver::class);
+        ExpenseDistribution::observe(ExpenseDistributionObserver::class);
     }
 }

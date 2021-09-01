@@ -4,10 +4,11 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\SoftDeletes;
 
 class Manufacturer extends Model
 {
-    use HasFactory;
+    use HasFactory, SoftDeletes;
 
     /**
      * Set the fillable columns.
@@ -37,7 +38,7 @@ class Manufacturer extends Model
 
     /**
      * Local scope for searching manufacturers.
-     * 
+     *
      * @param  $query
      * @param  string $searchQuery
      * @return void

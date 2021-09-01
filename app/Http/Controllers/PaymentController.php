@@ -3,10 +3,12 @@
 namespace App\Http\Controllers;
 
 use App\Enums\CartPaymentType;
+use App\Enums\PaymentType;
 use App\Http\Requests\CollectionRequest;
 use App\Http\Requests\PaymentRequest;
 use App\Models\Cart;
 use App\Models\Collection;
+use App\Models\CollectionTransaction;
 use App\Models\Customer;
 use App\Models\Payment;
 use Illuminate\Http\Request;
@@ -20,9 +22,11 @@ class PaymentController extends Controller
      *
      * @return \Illuminate\Http\Response
      */
-    public function create(Customer $customer)
+    public function create(Collection $collection, CollectionTransaction $collectionTransaction)
     {
-        return view('payment.create', compact('customer'));
+        $paymentTypes = PaymentType::getValues();
+
+        return view('payment.create', compact('collection', 'collectionTransaction', 'paymentTypes'));
     }
 
     /**
@@ -31,44 +35,30 @@ class PaymentController extends Controller
      * @param  \Illuminate\Http\Request  $request
      * @return \Illuminate\Http\Response
      */
-    public function store(PaymentRequest $request, Customer $customer)
+    public function store(PaymentRequest $request, Collection $collection, CollectionTransaction $collectionTransaction)
     {
-        // Todo: mark collection paid if amount is enough to mark as paid one or more collection (debts and cart credit)
+        $customer = $collection->customer;
+        
         $payment = new Payment($request->validated());
+
+        if ($request->amount > $collectionTransaction->balance) {
+            $payment->amount = $collectionTransaction->balance;
+        }
+
+        if ($request->amount >= $collectionTransaction->balance) {
+            $payment->is_full = 1;
+        }
+
         $payment->date = Carbon::createFromFormat('m/d/Y', $request->date);
         $payment->customer_id = $customer->id;
-
-        $collection = new Collection();
-        $collection->customer_id = $payment->customer_id;
-        $collection->collect_type = get_class($payment);
-        
-
-        if ($payment->amount > $customer->outstanding_balance) {
-            $change = $payment->amount -  $customer->outstanding_balance;
-            $payment->change = $change;
-            $payment->is_full = 1;
-            $collection->is_paid = 1;
-        }
-
-        if ($payment->amount == $customer->outstanding_balance) {
-            $payment->is_full = 1;
-            $collection->is_paid = 1;
-        }
-
         $payment->user_id = auth()->user()->id;
         $payment->save();
-        
-        $collection->collect_id = $payment->id;
-        $collection->save();
 
-        foreach ($customer->collections as $due) {
-            if ($payment->amount > $customer->outstanding_balance || $payment->amount == $customer->outstanding_balance) {
-                $due->is_paid = 1;
-                $due->save();
-            }
+        if (request()->redirectTo == 'soa') {
+            return redirect()->route('collections.transactions', $collection->customer->id)->withStatus("Payment was added!");
+        } else {
+            return redirect()->route('payments.receipt', [$customer->id, $payment->id])->withStatus("Payment was added!");
         }
-
-        return redirect()->route('collections.transaction', $customer->id)->withStatus("Payment was added!");
     }
 
     public function receipt(Customer $customer, Payment $payment)

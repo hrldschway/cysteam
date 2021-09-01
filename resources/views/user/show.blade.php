@@ -2,6 +2,15 @@
 
 @section('title', 'Show User')
 
+@section('breadcrumb-items')
+    <li class="breadcrumb-item">
+        <a href="{{ route('users.index') }}" class="text-primary">Overview</a>
+    </li>
+    <li class="breadcrumb-item">
+        <a class="text-muted">User Details</a>
+    </li>
+@endsection
+
 @section('content')
     <!--begin::Card-->
     <div class="card card-custom mb-10">
@@ -108,7 +117,7 @@
                         </div>
                         <div class="card-toolbar">
                                 <!--begin::Button-->
-                                <a href="{{ route('users.attachReceiveNotificationForm', $user->id) }}" class="btn btn-primary font-weight-bolder">
+                                <a href="{{ route('users.attachReceiveNotificationForm', $user->id) }}" class="btn btn-primary">
                                     <i class="icon-xl la la-cog" text-success="" mr-5=""></i> Manage
                                 </a>
                                 <!--end::Button-->

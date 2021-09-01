@@ -2,20 +2,15 @@
 
 @section('title', 'Receipts')
 
+@section('breadcrumb-items')
+<li class="breadcrumb-item">
+    <a class="text-muted">Overview</a>
+</li>
+@endsection
+
+@section('showDateFilter', true)
+
 @section('content')
-
-<div class="subheader py-2 py-lg-6  subheader-solid " id="kt_subheader">
-    <div class=" container-fluid  d-flex align-items-center justify-content-between flex-wrap flex-sm-nowrap">
-        <!--begin::Info-->
-        <div class="d-flex align-items-center flex-wrap mr-2">
-
-        </div>
-        <!--end::Info-->
-
-        <x-date-filter :filter="$filter"/>
-
-    </div>
-</div>
 
 <div class="row">
     {{-- Customer --}}
@@ -68,6 +63,15 @@
     {{-- Total VAT Amount --}}
 </div>
 
+<div class="d-flex justify-content-end">
+    <a class="btn btn-primary m-2 float-right" href="
+    {{ route('reports.exportTaxes', 
+        ['filter' => $filter, 'start' => request()->start, 'end' => request()->end]) }}
+        ">
+        <i class="icon-xl la la-download"></i> Export
+    </a>
+</div>
+
 <!--begin::Card-->
 <div class="card card-custom mb-10">
     <div class="card-header flex-wrap">
@@ -86,6 +90,8 @@
                             <input type="text" class="form-control" name="searchQuery" value="{{ request()->searchQuery }}" placeholder="Search for..."/>
 
                             <input type="hidden" name="filter" value="{{ $filter }}">
+                            <input type="hidden" name="start" value="{{ request()->start }}">
+                            <input type="hidden" name="end" value="{{ request()->end }}">
 
                             <div class="input-group-append">
                                 <button class="btn btn-secondary" type="submit">Search</button>
@@ -139,6 +145,12 @@
 
                     </table>
                     <!--end: Datatable-->
+
+                    @if(method_exists($carts, 'links'))
+                        <div class="d-flex justify-content-center">
+                            {{ $carts->links() }}
+                        </div>
+                    @endif
                 </div>
             </div>
         </div>

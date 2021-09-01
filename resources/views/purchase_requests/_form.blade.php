@@ -29,3 +29,29 @@
     </div>
 </div>
 {{-- Description --}}
+
+@if ($purchasePlannings->isNotEmpty())
+    <div class="form-group row">
+        <label for="purchase_planning" class="col-md-4 col-form-label text-md-right">Purchase Planning:</label>
+
+        <div class="col-md-6">
+            <select name="purchase_planning_id" class="form-control clearable-searchable-select @error('purchase_planning_id') is-invalid @enderror" id="purchase_planning_id" data-placeholder="Select purchase planning (OPTIONAL)">
+                <option value=""></option>
+                @foreach ($purchasePlannings as $purchasePlanning)
+                    <option value="{{ $purchasePlanning->id }}"
+                        @if (isset($purchaseRequest) && $purchaseRequest->purchasePlannings->isNotEmpty() && $purchaseRequest->purchasePlannings()->first()->id == $purchasePlanning->id)
+                            selected
+                        @endif>
+                        {{ $purchasePlanning->description }} ({{ Carbon\Carbon::parse($purchasePlanning->from_at)->format('F j, Y') . ' - ' . Carbon\Carbon::parse($purchasePlanning->to_at)->format('F j, Y') }})
+                    </option>
+                @endforeach
+            </select>
+
+            @error('module')
+                <span class="invalid-feedback" role="alert">
+                    <strong>{{ $message }}</strong>
+                </span>
+            @enderror
+        </div>
+    </div> 
+@endif

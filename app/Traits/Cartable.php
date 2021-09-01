@@ -1,0 +1,180 @@
+<?php
+
+namespace App\Traits;
+
+use App\Enums\CartPaymentType;
+use App\Enums\CartState;
+use App\Enums\WalletTransactionType;
+use App\Models\Booking;
+use App\Models\BookingItem;
+use App\Models\Cart;
+use App\Models\CartItem;
+use App\Models\PricingItem;
+use App\Traits\GeneralInventorable;
+use App\Traits\WalletTrait;
+use Illuminate\Support\Facades\DB;
+
+trait Cartable
+{
+    use CartItemInventorable;
+    use GeneralInventorable;
+    use WalletTrait;
+
+    protected function generateReferenceNumber(Booking $booking)
+    {
+        $cartId = object_get($booking->cart, 'id', false);
+        if(!$cartId) {
+            $cart = Cart::latest()->first();
+            $cartId = $cart ? ($cart->id + 1) : 1;
+        }
+        return date('Y-m-d') . '-' . $cartId;
+    }
+
+    public function convertBookingToCart(Booking $booking, $transactionType = CartPaymentType::CASH, $cash = 0, $bank = null, $cheque = null, $selectedWallet = false, $useWalletAmount = 0)
+    {
+        $cash = round($cash, 2);
+
+        $isInsufficient = (round($cash, 2) - round($booking->sales_discount_price, 2) < 0)
+            ? true : false;
+
+        if($transactionType == CartPaymentType::CASH && $isInsufficient) {
+            return 'Insufficient cash.';
+        }
+
+        $cart = $booking->cart;
+        !$cart && $cart = new Cart();
+        $cart->user_id = auth()->user()->id;
+        $cart->customer_id = $booking->customer_id;
+        $cart->trucking_id = $booking->trucking_id;
+        $cart->salesman_id = $booking->salesman_id;
+        $cart->booking_id = $booking->id;
+        $cart->payment_type = ($transactionType == CartPaymentType::CASH
+            || $transactionType == CartPaymentType::CHEQUE)
+            ? CartPaymentType::CASH : $transactionType;
+        $cart->cash = $cash;
+        $cart->change = ($transactionType == CartPaymentType::CASH
+            || $transactionType == CartPaymentType::CHEQUE)
+            ? $cash - $booking->sales_discount_price : null;
+        $cart->total_item_discount = $booking->item_discount_amount;
+        $cart->discount = $booking->sales_discount_amount;
+        $cart->gross_amount = $booking->gross_amount;
+        $cart->vatable_sales = $booking->vatable_sales;
+        $cart->vat_amount = $booking->vat_amount;
+        $cart->total_sales = round($booking->sales_discount_price, 2);
+        $cart->state = CartState::COMPLETED();
+        $cart->reference_number = $this->generateReferenceNumber($booking);
+        $cart->is_paid = ($transactionType == CartPaymentType::CASH) ? true : false;
+        $cart->bank = ($transactionType == CartPaymentType::CHEQUE) ? $bank : null;
+        $cart->cheque = ($transactionType == CartPaymentType::CHEQUE) ? $cheque : null;
+        $cart->sales_discount = object_get($booking->customer->pricing, 'sales_discount', 0);
+        $cart->is_sales_discount_percentage = object_get($booking->customer->pricing, 'is_percentage', 0);
+
+        if ($booking->description) {
+            $cart->description = $booking->description;
+        }
+
+        if ($booking->dr_number) {
+            $cart->dr_number = $booking->dr_number;
+        }
+
+        if ($booking->si_number) {
+            $cart->si_number = $booking->si_number;
+        }
+
+        if ($booking->due_date_at) {
+            $cart->due_date_at = $booking->due_date_at;
+        }
+
+        if ($booking->receipt_date) {
+            $cart->receipt_date = $booking->receipt_date;
+        }
+
+        $cart->save();
+
+        $this->convertBookingItemToCartItem($booking, $cart);
+        $booking->is_done = true;
+        $booking->save();
+
+        if ($selectedWallet) {
+            // There is no amount field but Wallet is expecting it in transaction so we will append amount field to pass
+            $this->transaction($cart, $cart->customer, WalletTransactionType::LESS(), $useWalletAmount);
+        }
+
+        return $cart;
+    }
+
+    private function getPricingItem(Booking $booking, BookingItem $bookingItem)
+    {
+        $pricing = $booking->customer->pricing;
+
+        if($booking->customer->pricing) {
+            $pricingItem = $pricing->pricingItems()
+                ->where('item_id', $bookingItem->item_id)->first();
+            if(!$pricingItem) {
+                $pricingItem = new PricingItem([
+                    'discount' => $pricing->discount_rate ?? 0,
+                    'is_percentage' => true,
+                ]);
+            }
+        } else {
+            $pricingItem = new PricingItem();
+        }
+
+        return $pricingItem;
+    }
+
+    private function convertBookingItemToCartItem(Booking $booking, Cart $cart)
+    {
+        foreach($booking->bookingItems as $bookingItem)
+        {
+            $pricingItem = $this->getPricingItem($booking, $bookingItem);
+
+            $cartItem = $bookingItem->cartItem;
+            !$cartItem && $cartItem = new CartItem();
+            $cartItem->cart_id = $cart->id;
+            $cartItem->item_id = $bookingItem->item_id;
+            $cartItem->booking_item_id = $bookingItem->id;
+            $cartItem->quantity = $bookingItem->served_quantity;
+            $cartItem->price = $bookingItem->price;
+            $cartItem->discount = $bookingItem->total_discount;
+            $cartItem->item_discount = object_get($pricingItem, 'discount', 0);
+            $cartItem->is_item_discount_percentage = object_get($pricingItem, 'is_percentage', 0);
+            $cartItem->save();
+
+            foreach($bookingItem->served_quantity_sizes as $size) {
+                $cartItem->sizes()->attach($size, ['total' => $size->pivot_total]);
+            }
+        }
+    }
+
+    public function assignCartItemsInventories($cart)
+    {
+        if(get_class($cart) === Cart::class) {
+            DB::transaction(function () use ($cart) {
+                $totalCartGrossProfit = 0;
+                $totalCartCostOfSales = 0;
+                foreach ($cart->cartItems as $cartItem) {
+                    $cartItemCostDetails = $this->assignCartItemInventories($cartItem);
+
+                    $totalCartItemCostOfSales = $cartItemCostDetails['cartItemCostOfSales'];
+                    $totalCartItemGrossProfit = $cartItem->bookingItem->served_quantity_total_price
+                        - $cartItemCostDetails['cartItemCostOfSales'];
+                    $totalCartItemCost = $cartItemCostDetails['cartItemCost'];
+
+                    $cartItem->gross_profit = $totalCartItemGrossProfit;
+                    $cartItem->cost_of_sales = $totalCartItemCostOfSales;
+                    $cartItem->cost = $totalCartItemCost;
+                    $cartItem->save();
+
+                    $totalCartCostOfSales += $totalCartItemCostOfSales;
+                    $totalCartGrossProfit += $totalCartItemGrossProfit;
+                }
+                $cart->gross_profit = $totalCartGrossProfit;
+                $cart->cost_of_sales = $totalCartCostOfSales;
+                $cart->save();
+            });
+        } else {
+            return 'Select a valid cart.';
+        }
+    }
+}

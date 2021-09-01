@@ -12,10 +12,11 @@ class CategoryController extends Controller
 
     public function index(Request $request)
     {
-        $categories = Category::paginate(15);
-        $categories->appends(['searchQuery' => $request->searchQuery]);
+        $categories = Category::searchCategories($request->get('searchCategory'))->paginate(15);
 
-        return view('category.index', compact('categories'));
+        $categories->appends(['searchCategory' => $request->get('searchCategory')]);
+
+        return $categories->isEmpty() ? view('category.empty') : view('category.index', compact('categories')); 
     }
 
     public function create()

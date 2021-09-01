@@ -2,34 +2,68 @@
 
 @section('title', 'Purchase Requests')
 
+@section('breadcrumb-items')
+    <li class="breadcrumb-item">
+        <a class="text-muted">Overview</a>
+    </li>
+@endsection
+
 @section('content')
-
-<div class="subheader py-2 py-lg-6  subheader-solid " id="kt_subheader">
-    <div class=" container-fluid  d-flex align-items-center justify-content-between flex-wrap flex-sm-nowrap">
-        <!--begin::Info-->
-        <div class="d-flex align-items-center flex-wrap mr-2">
-
-            <!--begin::Page Title-->
-            <h5 class="text-dark font-weight-bold mt-2 mb-2 mr-5">Filter</h5>
-            <!--end::Page Title-->
-
-            <!--begin::Action-->
-            <div class="subheader-separator subheader-separator-ver mt-2 mb-2 mr-4 bg-gray-200"></div>
-
-            @foreach($purchaseRequestStates as $purchaseRequestState)
-                <a href="{{ route('purchaseRequests.index', strtolower(str_replace(' ', '-', $purchaseRequestState))) }}" class="@if($state == $purchaseRequestState) btn btn-success @else text-muted @endif font-weight-bold mr-4">
-                    {{ $purchaseRequestState }}
-                </a>
-            @endforeach
-
+<div class="row">
+    <div class="col-xl-3">
+        <div class="card card-custom bgi-no-repeat gutter-b" style="background-position: right top; background-size: 30% auto; background-image: url({{ asset('metronic/media/svg/shapes/abstract-1.svg')  }})">
+            <div class="card-body">
+                <span class="card-title font-weight-bolder text-dark-75 font-size-h3 mb-0 mt-0 d-block">{{ $numberOfGenerating }}</span>
+                <span class="font-weight-bold text-muted  font-size-sm">
+                    Number of Generating
+                </span>
+            </div>
         </div>
-        <!--end::Info-->
+    </div>
 
+    <div class="col-xl-3">
+        <div class="card card-custom bgi-no-repeat gutter-b" style="background-position: right top; background-size: 30% auto; background-image: url({{ asset('metronic/media/svg/shapes/abstract-1.svg')  }})">
+            <div class="card-body">
+                <span class="card-title font-weight-bolder text-dark-75 font-size-h3 mb-0 mt-0 d-block">{{ $numberOfGenerated }}</span>
+                <span class="font-weight-bold text-muted  font-size-sm">
+                    Number of Generated PR
+                </span>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-xl-3">
+        <div class="card card-custom bgi-no-repeat gutter-b" style="background-position: right top; background-size: 30% auto; background-image: url({{ asset('metronic/media/svg/shapes/abstract-1.svg')  }})">
+            <div class="card-body">
+                <span class="card-title font-weight-bolder text-dark-75 font-size-h3 mb-0 mt-0 d-block">{{ $numberOfReview }}</span>
+                <span class="font-weight-bold text-muted  font-size-sm">
+                    Number of For Review
+                </span>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-xl-3">
+        <div class="card card-custom bgi-no-repeat gutter-b" style="background-position: right top; background-size: 30% auto; background-image: url({{ asset('metronic/media/svg/shapes/abstract-1.svg')  }})">
+            <div class="card-body">
+                <span class="card-title font-weight-bolder text-dark-75 font-size-h3 mb-0 mt-0 d-block">{{ $numberOfInProgress }}</span>
+                <span class="font-weight-bold text-muted  font-size-sm">
+                    Number of In Progress
+                </span>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-xl-3">
+        <div class="card card-custom bgi-no-repeat gutter-b" style="background-position: right top; background-size: 30% auto; background-image: url({{ asset('metronic/media/svg/shapes/abstract-1.svg')  }})">
+            <div class="card-body">
+                <span class="card-title font-weight-bolder text-dark-75 font-size-h3 mb-0 mt-0 d-block">{{ $numberOfRejected }}</span>
+                <span class="font-weight-bold text-muted  font-size-sm">
+                    Number of Rejected 
+                </span>
+            </div>
+        </div>
     </div>
 </div>
-
-<div id="purchase-requests">
-    @include('purchase_requests._list')
-</div>
-
+    @livewire('purchase-requests.index')
 @endsection

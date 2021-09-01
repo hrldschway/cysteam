@@ -1,0 +1,19 @@
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+
+class CartItemInventory extends Model
+{
+    use HasFactory;
+
+    protected $table = "cart_item_inventory";
+
+    protected $fillable = [
+        'cart_item_id',
+        'quantity',
+        'inventory_id'
+    ];
+}

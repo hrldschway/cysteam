@@ -1,0 +1,371 @@
+<?php
+
+namespace App\Http\Livewire\Bookings\BookingItems;
+
+use App\Models\Booking;
+use App\Models\BookingItem;
+use App\Models\Category;
+use App\Models\Item;
+use App\Models\Size;
+use App\Models\Supplier;
+use App\Models\Trucking;
+use App\Models\TruckingItem;
+use Livewire\Component;
+use AttributeAccessor;
+
+class Form extends Component
+{
+    public $bookingId;
+
+    public $truckingId;
+
+    public $bookingItemId;
+
+    public $selectedSupplier = null;
+
+    public $selectedCategory = null;
+
+    public $selectedItem = null;
+
+    public $price = 0;
+
+    public $priceWithTax = 0;
+
+    public $discount = 0;
+
+    public $isPercentage;
+
+    public $discountedPrice = 0;
+
+    public $quantityByPiece = 0;
+
+    public $totalQuantity = 0;
+
+    public $sizes = [];
+
+    public $selectedSizes = [];
+
+    public $truckingItemQuantity = 0;
+
+    public $allowedTotalQuantity = 0;
+
+    public $errorMessage = null;
+
+    protected function getTruckingItem()
+    {
+        $truckingItem = null;
+
+        if($this->truckingId) {
+            $truckingItem = TruckingItem::where('trucking_id', $this->truckingId)
+                ->where('item_id', $this->selectedItem)->first();
+        }
+
+        return $truckingItem;
+    }
+
+    protected function getAllowedTotalQuantity()
+    {
+        $item = Item::where('id', $this->selectedItem)->first();
+
+        return object_get($item, 'total_inventory', 0);
+    }
+
+    protected function rules()
+    {
+        return [
+            'price' => ['required'],
+        ];
+    }
+        
+    protected function calculateTotalQuantity()
+    {
+        $totalQuantity = 0;
+        foreach($this->selectedSizes as $selectedSize) {
+            $size = Size::find($selectedSize['id']);
+            $totalQuantity += $size->quantity * $selectedSize['total'];
+        }
+        $totalQuantity += floatval($this->quantityByPiece);
+        $this->totalQuantity = AttributeAccessor::format_quantity($totalQuantity);
+
+        $this->checkTotalQuantity();
+    }
+
+    protected function getDiscount($bookingItemId = null)
+    {
+        $booking = Booking::find($this->bookingId);
+
+        $bookingItem = BookingItem::find($bookingItemId);
+
+        $selectedItem = $bookingItem ? $bookingItem->item_id : $this->selectedItem;
+
+        if($booking->customer->pricing) {
+            $pricing = $booking->customer->pricing;
+            $pricingItem = $pricing->pricingItems()
+                ->where('item_id', $selectedItem)->first();
+
+            $this->discount = object_get($pricing, 'discount_rate', 0);
+
+            if($pricingItem) {
+                $this->isPercentage = false;
+                $pricingItem->is_percentage && $this->isPercentage = true;
+                $this->discount = object_get($pricingItem, 'discount', 0);
+            }
+
+            $this->calculateDiscountedPrice();
+        }
+    }
+
+    protected function calculateDiscountedPrice()
+    {
+        $price = $this->priceWithTax;
+        
+        $this->discountedPrice = $price - $this->discount;
+        
+        if($this->isPercentage) {
+            $this->discountedPrice = ($price
+            * (100 - $this->discount) / 100);
+        }
+    }
+
+    protected function checkTotalQuantity()
+    {
+        $this->reset('errorMessage');
+
+        if($this->totalQuantity > $this->allowedTotalQuantity) {
+            $this->errorMessage = 'The total quantity exceeds the allowed quantity.';
+        }
+    }
+
+    protected function checkIfHasEndingInventory()
+    {
+        $booking = Booking::find($this->bookingId);
+
+        $trucking = $booking->trucking;
+        
+        if($trucking) {
+            $truckingItem = $trucking->truckingItems()->where('item_id', $this->selectedItem)->first();
+    
+            $this->reset('errorMessage');
+    
+            if($truckingItem && !$truckingItem->is_ended) {
+                $this->errorMessage = 'The trucking item does not have an ending inventory yet.';
+            }
+        }
+    }
+
+    public function updated($value)
+    {
+        $this->validateOnly($value);
+        $this->checkIfHasEndingInventory();
+    }
+    
+    public function updatedSelectedItem($value)
+    {
+        $item = Item::find($value);
+        $booking = Booking::find($this->bookingId);
+        $trucking = $booking->trucking;
+
+        if($item) {
+            $this->price = $item->price;
+            $this->priceWithTax = $item->price_with_tax;
+            $this->getDiscount();
+            $this->reset('selectedSizes');
+
+            if($trucking) {
+                $truckingItem = $trucking->truckingItems()->where('item_id', $item->id)->first();
+                foreach($truckingItem->sizes as $size) {
+                    $this->selectedSizes[$size->id] = [
+                        'id' => $size->id,
+                        'total' => 0,
+                    ];
+                }
+                $this->truckingItemQuantity = $truckingItem->quantity;
+                $this->checkIfHasEndingInventory();
+            } else {
+                foreach($item->sizes as $size)
+                {
+                    $this->selectedSizes[$size->id] = [
+                        'id' => $size->id,
+                        'total' => 0,
+                    ];
+                }
+            }
+
+            $this->allowedTotalQuantity = $this->getAllowedTotalQuantity();
+        } else {
+            $this->reset(['price', 'priceWithTax', 'discountRate', 'discountedPrice', 
+                'sizes', 'totalQuantity', 'allowedTotalQuantity']);
+        }
+    }
+
+    public function updatedQuantityByPiece()
+    {
+        $this->calculateTotalQuantity();
+    }
+
+    public function decreaseSelectedSize($size)
+    {
+        if($size == 'piece') {
+            if($this->quantityByPiece > 0 && $this->totalQuantity > 0) {
+                $this->quantityByPiece--;
+            }
+        } else {
+            if($this->selectedSizes[$size]['total'] > 0) {
+                $this->selectedSizes[$size]['total']--;
+            }
+        }
+
+        $this->calculateTotalQuantity();
+        $this->checkIfHasEndingInventory();
+    }
+
+    public function increaseSelectedSize($size)
+    {
+        if($size == 'piece') {
+            $this->quantityByPiece++;
+        } else {
+            $this->selectedSizes[$size]['total'] += 1;
+        }
+
+        $this->calculateTotalQuantity();
+        $this->checkIfHasEndingInventory();
+    }
+
+    public function manualSelectedSize($totalValue, $size)
+    {
+        if($size == 'piece') {
+            if($totalValue > 1 && $this->totalQuantity > 1) {
+                $this->quantityByPiece = $totalValue;
+            } else {
+                $this->quantityByPiece = 1;
+            }
+        } else {
+            $totalValue = floatval($totalValue);
+
+            $this->selectedSizes[$size]['total'] = $totalValue;
+    
+            if($totalValue <= 0) {
+                $this->selectedSizes[$size]['total'] = 0;
+            }
+        }
+
+        $this->checkIfHasEndingInventory();
+        $this->calculateTotalQuantity();
+    }
+
+    public function detachSize($size)
+    {
+        unset($this->selectedSizes[$size]);
+
+        $this->calculateTotalQuantity();
+    }
+
+    public function save()
+    {
+        $this->validate();
+
+        if($this->errorMessage) {
+            return;
+        }
+
+        $bookingItem = BookingItem::find($this->bookingItemId);
+        !$bookingItem && $bookingItem = new BookingItem();
+        $bookingItem->booking_id = $this->bookingId;
+        $this->selectedItem && $bookingItem->item_id = $this->selectedItem;
+        $bookingItem->price = $this->price;
+        $bookingItem->quantity = $this->totalQuantity;
+        $bookingItem->served_quantity = $this->totalQuantity;
+        $bookingItem->save();
+
+        foreach($this->selectedSizes as $selectedSize) {
+            $currentSize = Size::find($selectedSize['id']);
+            $attachedSize = $bookingItem->sizes()->where('sizes.id', $currentSize->id)->first();
+            if($selectedSize['total'] > 0) {
+                if($attachedSize) {
+                    $attachedSize->pivot->total = $selectedSize['total'];
+                    $attachedSize->pivot->save();
+                } else {
+                    $bookingItem->sizes()->attach($currentSize, ['total' => $selectedSize['total']]);
+                }
+            } elseif($selectedSize['total'] === 0) {
+                $bookingItem->sizes()->detach($currentSize);
+            }
+        }
+
+        $currentAttachedTruckingItem = $bookingItem->truckingItems()
+            ->where('trucking_items.id', 1)->first();
+
+        if($currentAttachedTruckingItem) {
+            $currentAttachedTruckingItem->pivot->quantity = $bookingItem->quantity;
+            $currentAttachedTruckingItem->pivot->save();
+        } else {
+            $bookingItem->truckingItems()->attach($this->getTruckingItem(), 
+                ['quantity' => $bookingItem->quantity]);
+        }
+
+        request()->session()->flash('status','The booking item was created.');
+
+        if($this->bookingItemId) {
+            request()->session()->flash('status', 'The booking item was updated.');
+        }
+
+        return redirect()->route('bookings.show', $this->bookingId);
+    }
+
+    public function mount($bookingId, $bookingItemId = null)
+    {
+        $this->bookingId = $bookingId;
+        $this->bookingItemId = $bookingItemId;
+        $this->isPercentage = true;
+
+        $booking = Booking::find($this->bookingId);
+
+        $this->truckingId = $booking->trucking_id;
+
+        $trucking = $booking->trucking;
+
+        if($this->bookingItemId) {
+            $bookingItem = BookingItem::find($this->bookingItemId);
+            $this->selectedItem = $bookingItem->item_id;
+            $this->price = $bookingItem->price;
+            $this->priceWithTax = $bookingItem->price_with_tax;
+            $this->getDiscount($bookingItem->id);
+            $this->quantityByPiece = $bookingItem->quantity_by_piece;
+            $this->totalQuantity = $bookingItem->quantity;
+
+            if($trucking) {
+                $truckingItem = $trucking->truckingItems()->where('item_id', $bookingItem->item_id)->first();
+                foreach($truckingItem->sizes as $size) {
+                    $currentSize = $truckingItem->sizes()->where('sizes.id', $size->id)->first();
+                    $this->selectedSizes[$size->id] = [
+                        'id' => $size->id,
+                        'total' => $currentSize ? object_get($currentSize->pivot, 'total', 0) : 0,
+                    ];
+                }
+                $this->truckingItemQuantity = $truckingItem->quantity;
+                $this->checkIfHasEndingInventory();
+            } else {
+                foreach($bookingItem->item->sizes as $size) {
+                    $currentSize = $bookingItem->sizes()->where('sizes.id', $size->id)->first();
+                    $this->selectedSizes[$size->id] = [
+                        'id' => $size->id,
+                        'total' => $currentSize ? object_get($currentSize->pivot, 'total', 0) : 0,
+                    ];
+                }
+            }
+
+            $this->allowedTotalQuantity = $this->getAllowedTotalQuantity();
+        }
+    }
+
+    public function render()
+    {
+        $booking = Booking::find($this->bookingId);
+        
+        $bookingItem = BookingItem::find($this->bookingItemId);
+
+        !$bookingItem && $bookingItem = new BookingItem();
+        
+        return view('livewire.bookings.booking-items.form', compact('booking', 'bookingItem'));
+    }
+}

@@ -1,0 +1,54 @@
+<?php
+
+namespace App\Http\Livewire\Collection;
+
+use App\Models\Collection;
+use App\Models\CollectionTransaction;
+use Livewire\Component;
+use Livewire\WithPagination;
+
+class Transaction extends Component
+{
+    use WithPagination;
+
+    protected $paginationTheme  = 'bootstrap';
+
+    public $collectionId;
+
+    public $selectedFilter = 'All';
+
+    protected $queryString = [
+        'selectedFilter' => ['except' => ''],
+    ];
+
+    public function confirmCancel($customerId, $collectionTransactionId)
+    {
+      return redirect()->route('collections.cancel', [$customerId, $collectionTransactionId]);
+    }
+
+    public function confirm($customerId, $collectionTransactionId)
+    {
+        $this->dispatchBrowserEvent('swal:confirm', ['customerId' => $customerId, 'collectionTransactionId' => $collectionTransactionId]);
+    }
+
+    public function mount($collectionId)
+    {
+        $this->collectionId = $collectionId;
+    }
+
+    public function render()
+    {
+        $collection = Collection::find($this->collectionId);
+
+        $collectionTransactions = CollectionTransaction::where('collection_id', $collection->id)
+                                    ->when($this->selectedFilter == 'payment', function ($query) {
+                                        $query->where('source_type', '=', 'App\Models\Payment');
+                                    })
+                                    ->when($this->selectedFilter == 'unpaid', function ($query) {
+                                        $query->where('balance', '!=', 0)->where('source_type', '!=', 'App\Models\Payment');
+                                    })
+                                    ->orderByDesc('created_at')->get();
+
+        return view('livewire.collection.transaction', compact('collection', 'collectionTransactions'));
+    }
+}

@@ -2,70 +2,47 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\Cart;
+use App\Exports\StatementOfAccountExport;
 use App\Models\Collection;
+use App\Models\CollectionTransaction;
 use App\Models\Customer;
-use App\Http\Requests\CollectionRequest;
 use Illuminate\Http\Request;
-use Illuminate\Database\Eloquent\Builder;
-use App\Enums\CartPaymentType;
-use App\Models\Debt;
 use Illuminate\Support\Carbon;
-use Illuminate\Support\Facades\Auth;
 
 class CollectionController extends Controller
 {
-    /**
-     * Display a listing of the resource.
-     *
-     * @return \Illuminate\Http\Request  $request
-     * @return \Illuminate\Http\Response
-     */
     public function index(Request $request)
     {
-        $customers = Customer::whereHas('collections')->paginate(15);
+        $totalCustomers = Customer::whereHas('collections')->count();
 
-        $collections = Collection::where('collect_type', '!=', 'App\Models\Payment')
-                                ->paginate(15)->sortBy('due_date_at');
+        $totalReceivables = Collection::sum('balance');
 
-        $dueCount = $collections->where('is_paid', '!=', 1)->count();
-        
-        return view('collection.index', compact('customers', 'collections', 'dueCount'));
+        $collections = Collection::all();
+
+        return $collections->isEmpty() ? view('collection.empty') : view('collection.index', compact('totalCustomers', 'totalReceivables'));
     }
 
-    /**
-     * Get the transactions of customer.
-     *
-     * @param Customer $customer
-     * @return \Illuminate\Http\Response
-     */
-    public function transaction(Customer $customer)
+    public function transactions(Customer $customer, Request $request)
     {
-        return view('collection.transaction', compact('customer'));
+        $collection = $customer->collection;
+
+        return view('collection.transactions', compact('collection'));
     }
 
-    public function dues()
+    public function histories(Collection $collection, CollectionTransaction $collectionTransaction, Request $request)
     {
-        $collections = Collection::where('collect_type', '!=', 'App\Models\Payment')
-                                ->where('is_paid', '!=', 1)
-                                ->paginate(15)->sortBy('due_date_at');
-                                
-        $dueCount = $collections->where('due_date_at', '>=', Carbon::today()->toDateString())->count();
+        $histories = CollectionTransaction::where('reference_id', $collectionTransaction->id)->get();
 
-        $dueTodayCount = $collections->where('due_date_at', Carbon::today()->toDateString())->count();
-
-        $overdueCount = $collections->where('due_date_at', '<', Carbon::today()->toDateString())->count();
-
-        return view('collection.due', compact('collections', 'dueCount', 'overdueCount', 'dueTodayCount'));
+        return view('collection.histories', compact('collection', 'collectionTransaction', 'histories'));
     }
 
-    public function overdue()
+    public function statementOfAccounts()
     {
-        $collections = Collection::where('collect_type', '!=', 'App\Models\Payment')
-                                ->where('is_paid', '!=', 1)
-                                ->where('due_date_at', '<', Carbon::today()->toDateString())
-                                ->paginate(15)->sortBy('due_date_at');
+        return view('collection.statement_of_accounts');
+    }
 
-        return view('collection.overdue', compact('collections'));
+    public function exportStatementOfAccount($salesPerson = 'All')
+    {
+        return new StatementOfAccountExport($salesPerson);
     }
 }

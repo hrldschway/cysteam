@@ -2,6 +2,18 @@
 
 @section('title', 'Attach Notification')
 
+@section('breadcrumb-items')
+    <li class="breadcrumb-item">
+        <a href="{{ route('users.index') }}" class="text-primary">Overview</a>
+    </li>
+    <li class="breadcrumb-item">
+        <a href="{{ route('users.show', $user->id) }}" class="text-primary">{{ $user->name }}</a>
+    </li>
+    <li class="breadcrumb-item">
+        <a class="text-muted">Attach Notification</a>
+    </li>
+@endsection
+
 @section('content')
 <div class="row">
     <div class="col-md-8">

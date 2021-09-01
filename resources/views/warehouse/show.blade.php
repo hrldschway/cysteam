@@ -2,6 +2,15 @@
 
 @section('title', 'Show Warehouse')
 
+@section('breadcrumb-items')
+    <li class="breadcrumb-item">
+        <a href="{{ route('warehouses.index') }}" class="text-primary">Overview</a>
+    </li>
+    <li class="breadcrumb-item">
+        <a class="text-muted">Warehouse Details</a>
+    </li>
+@endsection
+
 @section('content')<!--begin::Card-->
 <div class="card card-custom mb-10">
     <div class="card-header flex-wrap">
@@ -28,7 +37,7 @@
         </div>
     </div>
     <div class="card-body">
-        <div class="dataTables_wrapper dt-bootstrap4 no-footer">
+        <div class="dataTables_wrapper dt-bootstrap4 no-footer d-flex flex-col">
             <div class="row">
                 <div class="col-sm-12">
                     <!--begin: Datatable-->
@@ -42,6 +51,14 @@
                                     {{ $warehouse->name }} 
                                 </td>
                             </tr>
+                            <tr>
+                                <td style="width: 25%;">
+                                    <span class="text-muted"> No. Of Items</span>
+                                </td>
+                                <td>
+                                    {{ $warehouse->inventories->count() }} 
+                                </td>
+                            </tr>
                         </tbody>
 
                     </table>
@@ -52,5 +69,8 @@
     </div>
 </div>
 <!--end::Card-->
+
+@livewire('warehouse.inventory', ['warehouseId' => $warehouse->id])
+@livewire('warehouse.badstocks', ['warehouseId' => $warehouse->id])
 @endsection
 

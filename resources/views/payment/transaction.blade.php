@@ -31,7 +31,7 @@
 
                             <tr>
                                 <td style="width: 25%;">
-                                    <span class="text-muted"> Outstanding Balance</span>
+                                    <span class="text-muted">Balance</span>
                                 </td>
                                 <td>
                                     @money($customer->balance, 'PHP')

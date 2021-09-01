@@ -2,29 +2,42 @@
 
 namespace App\Http\Controllers;
 
-use App\Enums\CartItemState;
 use App\Enums\CartPaymentType;
 use App\Enums\CartState;
 use App\Enums\CostingMethod;
+use App\Enums\GeneralInventoryType;
 use App\Models\Cart;
 use App\Models\CartItem;
+use App\Models\CollectionTransaction;
 use App\Models\Customer;
 use App\Models\Item;
 use App\Models\User;
+use App\Models\Size;
 use App\Http\Requests\CartRequest;
+use App\Http\Requests\ItemAdjustmentRequest;
+use App\Traits\CartItemInventorable;
 use App\Traits\ItemAdjustmentTrait;
 use App\Traits\ComputeSaleTrait;
+use App\Traits\GeneralInventorable;
+use App\Traits\Receiptable;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Validator;
+use AttributeAccessor;
 
 class CartController extends Controller
 {
-    use ItemAdjustmentTrait, ComputeSaleTrait;
+    use CartItemInventorable;
+    use ComputeSaleTrait;
+    use GeneralInventorable;
+    use ItemAdjustmentTrait;
+    use Receiptable;
 
     public function index(Request $request)
     {
+        return redirect()->route('bookings.index');
+
         $customers = Customer::all();
 
         $cart = $this->basket($request);
@@ -48,14 +61,23 @@ class CartController extends Controller
     {
         $vatable_sales = 0;
 
+        $pricing = $cart->customer->pricing;
+
+
+        $cartItemDiscount = 0;
+        $total_sales = 0;
+
         foreach ($cart->cartItems as $cartItem) {
-            $vatable_sales = $vatable_sales + (($cartItem->quantity * $cartItem->item->price - $cartItem->discount));
-        }
+            $pricing && $pricingItem = $pricing->pricingItems()->where('item_id', $cartItem->item_id)->first();
 
-        $total_sales = $vatable_sales;
-
-        if (env('VATABLE', 1) == 1) {
-            $total_sales = $vatable_sales + ($vatable_sales * 0.12);
+            if(isset($pricingItem) && $pricingItem) {
+                $cartItemDiscount = ((object_get($pricingItem, 'discount_rate', 0) / 100)
+                    * $cartItem->price_with_tax) * $cartItem->quantity;
+            } else {
+                $cartItemDiscount = ((object_get($pricing, 'discount_rate', 0) / 100)
+                    * ($cartItem->price_with_tax)) * $cartItem->quantity;
+            }
+            $total_sales += ($cartItem->price_with_tax * $cartItem->quantity) - $cartItemDiscount;
         }
 
         $payable = ($total_sales + $cart->delivery_charge) - $cart->discount;
@@ -72,7 +94,7 @@ class CartController extends Controller
         if (!$cart->customer) {
             return response()->json(['status' => 'error', 'message' => 'Please add customer to this cart.']);
         }
-        
+
         foreach ($cart->cartItems as $cartItem) {
             if ($cartItem->item->costing_method == CostingMethod::FIFO) {
                 $inventories = $cartItem->item->inventories->sortBy('purchase_date');
@@ -107,7 +129,7 @@ class CartController extends Controller
                     if ($pivotQty > 0) {
                         $cartItem->inventories()->attach($inventory, ["quantity" => $pivotQty]);
                     }
-                    
+
                     $inventory->quantity = $removeQuantity;
                     $inventory->save();
 
@@ -115,14 +137,19 @@ class CartController extends Controller
                         continue;
                     }
                 }
+
+                $this->generateGeneralInventory($cartItem, GeneralInventoryType::getValue('CREDIT'));
             });
+
         }
 
-    
         $this->computeSales($request, $cart);
-        
 
-        return response()->json(['status' => 'success', 'message' => 'success', 'cartId' => $cart->id]);
+        if ($cart->payment_type == CartPaymentType::CREDIT()) {
+            return response()->json(['status' => 'credited', 'message' => 'Credited', 'customerId' => $cart->customer_id]);
+        } else {
+            return response()->json(['status' => 'success', 'message' => 'success', 'cartId' => $cart->id]);
+        }
     }
 
     /**
@@ -136,6 +163,69 @@ class CartController extends Controller
     {
         $cartItem = CartItem::where('cart_id', $cart->id)->where('item_id', $item->id)->first();
 
+        if (!$cartItem) {
+            $cartItem = new CartItem;
+            $cartItem->cart()->associate($cart)->item()->associate($item);
+            $cartItem->price = $item->price;
+        }
+
+        $totalSizeQuantity = AttributeAccessor::getTotalSizeQuantity($cartItem->sizes);
+        $productAvailable = false;
+        $quantityMessage = false;
+
+        if ($request->state == 'increase') {
+            if ($item->inventories->sum('quantity') > $cartItem->quantity) {
+                $productAvailable = true;
+
+                if($cartItem->quantity < $totalSizeQuantity) {
+                    $cartItem->quantity = $totalSizeQuantity;
+                    $quantityMessage = 'The cart item quantity is less than the total quantity of sizes attached.';
+                } else {
+                    $cartItem->quantity += 1;
+                }
+                $cartItem->save();
+            }
+        }
+
+        if ($request->state == 'decrease') {
+            if($cartItem->quantity > 0) {
+                $productAvailable = true;
+
+                if($cartItem->quantity <= $totalSizeQuantity) {
+                    $cartItem->quantity = $totalSizeQuantity;
+                    $quantityMessage = 'Please remove one the sizes attached to the cart item to reduce the quantity.';
+                } else {
+                    $cartItem->quantity -= 1;
+                    $productAvailable = true;
+                }
+
+                $cartItem->save();
+            }
+        }
+
+        if ($request->state == 'manual') {
+            if ($item->inventories->sum('quantity') >= $request->qty) {
+                $productAvailable = true;
+                if($request->qty < $totalSizeQuantity) {
+                    $quantityMessage = 'Please remove one the sizes attached to the cart item to reduce the quantity.';
+                } else {
+                    $cartItem->quantity = $request->qty;
+                    $cartItem->save();
+                }
+            }
+        }
+
+        $request->cart_id = $cart->id;
+
+        $cart = $this->basket($request);
+
+        return view('cart.basket', compact('cart', 'item', 'productAvailable', 'quantityMessage'));
+    }
+
+    public function addToCartBySize(Request $request, Cart $cart, Item $item, Size $size)
+    {
+        $cartItem = CartItem::where('cart_id', $cart->id)->where('item_id', $item->id)->first();
+
         $productAvailable = false;
 
         if (!$cartItem) {
@@ -144,27 +234,21 @@ class CartController extends Controller
             $cartItem->price = $item->price;
         }
 
-        if ($request->state == 'increase') {
-            if ($item->inventories->sum('quantity') > $cartItem->quantity) {
-                $cartItem->quantity += 1;
-                $productAvailable = true;
-                $cartItem->save();
-            }
-        }
+        $totalSizeQuantity = AttributeAccessor::getTotalSizeQuantity($cartItem->sizes);
+        $totalSizeQuantity += $size->quantity;
 
-        if ($request->state == 'decrease') {
-            if ($cartItem->quantity > 0) {
-                $cartItem->quantity -= 1;
-                $productAvailable = true;
-                $cartItem->save();
-            }
-        }
+        if ($item->inventories->sum('quantity') >= $totalSizeQuantity) {
+            $cartItem->quantity += $size->quantity;
+            $productAvailable = true;
+            $cartItem->save();
 
-        if ($request->state == 'manual') {
-            if ($item->inventories->sum('quantity') >= $request->qty) {
-                $cartItem->quantity = $request->qty;
-                $productAvailable = true;
-                $cartItem->save();
+            $attachedSize = $cartItem->sizes()->where('sizes.id', $size->id)->first();
+
+            if($attachedSize) {
+                $attachedSize->pivot->total++;
+                $attachedSize->pivot->save();
+            } else {
+                $cartItem->sizes()->attach($size, ['total' => 1]);
             }
         }
 
@@ -173,6 +257,24 @@ class CartController extends Controller
         $cart = $this->basket($request);
 
         return view('cart.basket', compact('cart', 'item', 'productAvailable'));
+    }
+
+    public function detachSize(Cart $cart, CartItem $cartItem, Size $size)
+    {
+        $attachedSize = $cartItem->sizes()->where('sizes.id', $size->id)->first();
+
+        if($attachedSize->pivot->total > 1) {
+            $attachedSize->pivot->total--;
+            $attachedSize->pivot->save();
+        } else {
+            $cartItem->sizes()->detach($attachedSize);
+        }
+
+        $cartItem->quantity -= $attachedSize->quantity;
+
+        $cartItem->save();
+
+        return view('cart.basket', compact('cart'));
     }
 
     /**
@@ -225,6 +327,7 @@ class CartController extends Controller
         ]);
 
         $cart->discount = $request->discount;
+
         $cart->save();
 
         return $request->discount;
@@ -258,24 +361,13 @@ class CartController extends Controller
             $cart->customer()->associate($customer);
             $cart->save();
 
-            return 'Customer is attached to this basket.';
+            return ['action' => 'attach', 'message' => 'Customer is attached to this basket.'];
         }
 
         $cart->customer_id = null;
         $cart->save();
 
-        return 'Customer is detached to this basket.';
-    }
-
-    public function searchReference(Request $request)
-    {
-        $cart = Cart::where('reference_number', $request->reference_number)->first();
-
-        if (!$cart) {
-            return back()->with('error','Reference number "'.$request->reference_number.'" dos not exist.');
-        }
-
-        return redirect()->route('reports.receiptDetail', $cart->id);
+        return ['action' => 'detach', 'message' => 'Customer is detached to this basket.'];
     }
 
     public function details(Cart $cart)
@@ -285,15 +377,12 @@ class CartController extends Controller
 
     public function adjustment(Cart $cart, CartItem $cartItem)
     {
-        $cartItemStates = array_values(CartItemState::asArray());
-        return view('cart.adjustment', compact('cart', 'cartItem', 'cartItemStates'));
+        return view('cart.adjustment', compact('cart', 'cartItem'));
     }
 
-    public function adjustItem(Request $request, Cart $cart, CartItem $cartItem)
+    public function adjustmentCartItem(ItemAdjustmentRequest $request, Cart $cart, CartItem $cartItem)
     {
-        $this->adjust($request, $cartItem->inventories, $cartItem);
-
-        $this->computeSales($request, $cart);
+        $this->createCartItemAdjustment($request, $cart, $cartItem);
 
         return redirect()->route('cart.details', $cart->id)->withStatus('The items was adjusted successfully!');
     }
@@ -342,9 +431,7 @@ class CartController extends Controller
 
     public function storeSalesInvoice(CartRequest $request, Cart $cart)
     {
-        $cart->fill($request->validated());
-
-        $cart->user()->associate($request->user())->save();
+        $this->validateCart($request, $cart);
 
         return redirect()->route('reports.receiptDetail', $cart->id)->withStatus('Sales invoice number was added!');
     }
@@ -358,33 +445,116 @@ class CartController extends Controller
 
     public function storeDriver(CartRequest $request, Cart $cart)
     {
-        $cart->fill($request->validated());
+        $this->validateCart($request, $cart);
 
-        $cart->user()->associate($request->user())->save();
-
-        return redirect()->route('reports.receiptDetail', $cart->id)->withStatus('Sales invoice number was added!');
+        return redirect()->route('reports.receiptDetail', $cart->id)->withStatus('Driver was added!');
     }
 
-    public function setDueDate(Cart $cart)
+    public function setDueDate(Cart $cart, CollectionTransaction $collectionTransaction)
     {
-        return view('cart.add.due_date', compact('cart'));
+        return view('cart.add.due_date', compact('cart', 'collectionTransaction'));
     }
 
-    public function storeDueDate(CartRequest $request, Cart $cart)
+    public function storeDueDate(CartRequest $request, Cart $cart, CollectionTransaction $collectionTransaction)
     {
         $cart->fill($request->validated());
 
         $cart->due_date_at = Carbon::createFromFormat('m/d/Y', $request->due_date_at);
 
         $cart->user()->associate($request->user())->save();
-        
-        foreach($cart->customer->collections as $collection) {
-            if ($collection->collect_type == 'App\Models\Cart' && $collection->collect_id == $cart->id) {
-                $collection->due_date_at = $cart->due_date_at;
-                $collection->save();
-            }
-        }
 
-        return redirect()->route('collections.transaction', $cart->customer->id)->withStatus('Due date was set!');
+        $collectionTransaction->due_date_at = $cart->due_date_at;
+        $collectionTransaction->update();
+
+        return redirect()->route('collections.transactions', $cart->customer->id)->withStatus('Due date was set!');
+    }
+
+    public function addDeliveryReceiptNumber(Cart $cart)
+    {
+        return view('cart.add.delivery_receipt_number', compact('cart'));
+    }
+
+    public function storeDeliveryReceiptNumber(CartRequest $request, Cart $cart)
+    {
+        $this->validateCart($request, $cart);
+
+        return redirect()->route('reports.receiptDetail', $cart->id)->withStatus('Delivery receipt number was added!');
+    }
+
+    public function attachSalesman(Cart $cart)
+    {
+        $users = User::whereHas('roles', function ($query) {
+            $query->where('name', '!=', 'Super Admin');
+        })->orWhereDoesntHave('roles')->get();
+
+        return view('cart.add.salesman', compact('cart', 'users'));
+    }
+
+    public function storeSalesman(CartRequest $request, Cart $cart)
+    {
+        $this->validateCart($request, $cart);
+
+        return redirect()->route('reports.receiptDetail', $cart->id)->withStatus('Salesman was attached!');
+    }
+
+    public function setReceiptDate(Cart $cart)
+    {
+        return view('cart.add.receipt_date', compact('cart'));
+    }
+
+    public function storeReceiptDate(CartRequest $request, Cart $cart)
+    {
+        $cart->fill($request->validated());
+
+        $cart->receipt_date = Carbon::createFromFormat('m/d/Y', $request->receipt_date);
+
+        $cart->user()->associate($request->user())->save();
+
+        return redirect()->route('reports.receiptDetail', $cart->id)->withStatus('Receipt date was set!');
+    }
+
+    public function addPurchaseOrderNumber(Cart $cart)
+    {
+        return view('cart.add.purchase_order_number', compact('cart'));
+    }
+
+    public function storePurchaseOrderNumber(CartRequest $request, Cart $cart)
+    {
+        $this->validateCart($request, $cart);
+
+        return redirect()->route('reports.receiptDetail', $cart->id)->withStatus('Delivery receipt number was added!');
+    }
+
+    public function addRemarks(Cart $cart)
+    {
+        return view('cart.add.remarks', compact('cart'));
+    }
+
+    public function storeRemarks(CartRequest $request, Cart $cart)
+    {
+        $this->validateCart($request, $cart);
+
+        return redirect()->route('reports.receiptDetail', $cart->id)->withStatus('Remarks was added!');
+    }
+
+    public function validateCart(CartRequest $request, Cart $cart)
+    {
+        $cart->fill($request->validated());
+
+        $cart->user()->associate($request->user())->save();
+    }
+
+    public function generateCartReceipt(Cart $cart) {
+        $response = json_decode($this->generateReceipt($cart)->content(), true);
+
+        return redirect()->route('cart.details', $cart->id)->with([$response['type'], $response['message']]);
+    }
+
+    public function detachSalesman(Cart $cart)
+    {
+      $cart->salesman_id = null;
+      $cart->save();
+
+      return redirect()->route('reports.receiptDetail', $cart->id)->withStatus('Salesman was detached!');
     }
 }
