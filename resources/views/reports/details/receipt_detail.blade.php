@@ -129,7 +129,7 @@
                 </div>
             </div>
         </div>
-        <div class="DefaultClass" id="font"> 
+        <div class="DefaultClass" id="font">
             @include('reports.details.distributor')
         </div>
     </div>
