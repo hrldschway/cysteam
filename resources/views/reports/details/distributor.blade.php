@@ -118,11 +118,13 @@
                                 </td>
                                 <td class="text-left d-flex flex-col text-xl py-0">
                                     <span>{{ $receiptItem->item_with_brand }}</span>
-                                    @foreach ($receiptItem->bookingItem->cartItem->inventories as $inventory)
-                                        @foreach ($inventory->lots as $lot)
-                                            <span class="text-muted text-md">{{ $lot->lot_number }}</span>
+                                    @if ($receiptItem->bookingItem)
+                                        @foreach ($receiptItem->bookingItem->cartItem->inventories as $inventory)
+                                            @foreach ($inventory->lots as $lot)
+                                                <span class="text-muted text-md">{{ $lot->lot_number }} ({{ $lot->expiration_date }})</span>
+                                            @endforeach
                                         @endforeach
-                                    @endforeach
+                                    @endif
                                 </td>
                                 <td class="text-left text-xl py-0">
                                     {{ $receiptItem->unit_of_measurement }}
