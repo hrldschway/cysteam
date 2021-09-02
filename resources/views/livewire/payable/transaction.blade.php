@@ -247,22 +247,6 @@
                                                         @endif
                                                     @endif
 
-                                                    @if ($payableTransaction->source_type == 'App\Models\Disbursement' && $payableTransaction->source->pettyCashes->isEmpty())
-                                                        <li class="navi-item">
-                                                            <a href="{{ route('payableTransactions.attachPettyCash', [$payable->id, $payableTransaction->id]) }}" class="navi-link">
-                                                                <span class="navi-icon"><i class="las la-paperclip"></i></i></span>
-                                                                <span class="navi-text">Attach Petty Cash</span>
-                                                            </a>
-                                                        </li>
-                                                    @elseif ($payableTransaction->source_type == 'App\Models\Disbursement' && $payableTransaction->source->pettyCashes->isNotEmpty())
-                                                        <li class="navi-item">
-                                                            <a href="{{ route('pettyCashes.show', $payableTransaction->source->pettyCashes->first()->id) }}" class="navi-link">
-                                                                <span class="navi-icon"><i class="las la-eye"></i></i></span>
-                                                                <span class="navi-text">View Petty Cash</span>
-                                                            </a>
-                                                        </li>
-                                                    @endif
-
                                                     <li class="navi-item">
                                                         <a href="{{ route('payables.addRemarks', [$payable->id, $payableTransaction->id]) }}" class="navi-link">
                                                             <span class="navi-icon"><i class="la la-pen"></i></span>

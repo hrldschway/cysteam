@@ -28,12 +28,12 @@
 </div>
 
 <div class="form-group row">
-    <label for="budget_amount" class="col-md-4 col-form-label text-md-right">Budget Amount:</label>
+    <label for="amount" class="col-md-4 col-form-label text-md-right">Amount:</label>
 
     <div class="col-md-6">
-        <input id="budget_amount" type="text" class="form-control @error('budget_amount') is-invalid @enderror" name="budget_amount" value="{{ old('budget_amount', $pettyCash->budget_amount ?? null) }}" placeholder="Amount" required autofocus>
+        <input id="amount" type="text" class="form-control @error('amount') is-invalid @enderror" name="amount" value="{{ old('amount', $pettyCash->amount ?? null) }}" placeholder="Amount" required autofocus>
 
-        @error('budget_amount')
+        @error('amount')
             <span class="invalid-feedback" role="alert">
                 <strong>{{ $message }}</strong>
             </span>
@@ -42,82 +42,15 @@
 </div>
 
 <div class="form-group row">
-    <label for="description" class="col-md-4 col-form-label text-md-right">Description:</label>
+    <label for="purpose" class="col-md-4 col-form-label text-md-right">Purpose:</label>
 
     <div class="col-md-6">
-        <input id="description" type="text" class="form-control @error('description') is-invalid @enderror" name="description" value="{{ old('description', $pettyCash->description ?? null) }}" placeholder="Description" required autofocus>
-        <small class="form-text text-muted d-block font-italic">Input the petty cash description.</small>
-        @error('description')
+        <input id="purpose" type="text" class="form-control @error('purpose') is-invalid @enderror" name="purpose" value="{{ old('purpose', $pettyCash->purpose ?? null) }}" placeholder="Purpose" required autofocus>
+        <small class="form-text text-muted d-block font-italic">Input the purpose of petty cash.</small>
+        @error('purpose')
             <span class="invalid-feedback" role="alert">
                 <strong>{{ $message }}</strong>
             </span>
          @enderror
     </div>
 </div>
-
-<div class="form-group row">
-    <label for="mode_of_payment" class="col-md-4 col-form-label text-md-right">Mode of Payment:</label>
-
-    <div class="col-md-6">
-        <select name="mode_of_payment" id="mode_of_payment" class="form-control clearable-searchable-select" data-placeholder="Select mode of payment." required autofocus>
-            <option value=""></option>
-            @foreach ($modeOfPayments as $modeOfPayment)
-            <option value="{{ $modeOfPayment }}" {{ (isset($pettyCash) && $pettyCash->mode_of_payment == $modeOfPayment ? 'selected' : null) }}>
-                {{ ucwords($modeOfPayment) }}
-            </option>
-            @endforeach
-        </select>
-
-        @error('mode_of_payment')
-            <span class="invalid-feedback" role="alert">
-                <strong>{{ $message }}</strong>
-            </span>
-         @enderror
-    </div>
-</div>
-
-<div class="form-group row bank-wrapper" style="display: none">
-    <label for="bank_name" class="col-md-4 col-form-label text-md-right">Bank:</label>
-
-    <div class="col-md-6">
-        <input id="bank_name" type="text" class="form-control @error('bank_name') is-invalid @enderror" name="bank_name" value="{{ old('bank_name', $pettyCash->bank_name ?? null) }}" placeholder="Bank" autofocus>
-        @error('bank_name')
-            <span class="invalid-feedback" role="alert">
-                <strong>{{ $message }}</strong>
-            </span>
-         @enderror
-    </div>
-</div>
-
-<div class="form-group row bank-wrapper" style="display: none">
-    <label for="check_number" class="col-md-4 col-form-label text-md-right">Check Number:</label>
-
-    <div class="col-md-6">
-        <input id="check_number" type="text" class="form-control @error('check_number') is-invalid @enderror" name="check_number" value="{{ old('check_number', $pettyCash->check_number ?? null) }}" placeholder="Check Number" autofocus>
-        @error('check_number')
-            <span class="invalid-feedback" role="alert">
-                <strong>{{ $message }}</strong>
-            </span>
-         @enderror
-    </div>
-</div>
-
-@push('scripts')
-    <script>
-        $(document).ready(function() {
-            $("select").change(function () {
-                $("select option:selected").each(function () {
-                    if($(this).attr("value") == 'Check') {
-                        $('.bank-wrapper').show();
-                        $('#bank_name').val("{{ isset($pettyCash) ? $pettyCash->bank_name : null }}");
-                        $('#check_number').val("{{ isset($pettyCash) ? $pettyCash->check_number : null }}");
-                    } else {
-                        $('.bank-wrapper').hide();
-                        $('#bank_name').val(null);
-                        $('#check_number').val(null);
-                    }
-                });
-            }).change();
-        });
-    </script>
-@endpush
