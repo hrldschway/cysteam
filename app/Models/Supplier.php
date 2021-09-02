@@ -153,4 +153,9 @@ class Supplier extends Model
     {
         return $this->morphOne(Wallet::class, 'partner');
     }
+
+    public function pettyCashDisbursements()
+    {
+        return $this->hasMany(PettyCashDisbursement::class);
+    }
 }

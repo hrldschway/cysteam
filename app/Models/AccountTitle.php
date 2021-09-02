@@ -24,4 +24,9 @@ class AccountTitle extends Model
     {
         return $this->hasMany(ExpenseDistribution::class);
     }
+
+    public function pettyCashDisbursements()
+    {
+        return $this->hasMany(PettyCashDisbursement::class);
+    }
 }
