@@ -1108,10 +1108,7 @@ Route::group(['middleware' => ['auth']], function () {
      */
     Route::name('payableTransactions.')->group(function() {
         Route::get('payable-transactions', [PayableTransactionController::class, 'index'])->name('index');
-        Route::get('payables/{payable}/transactions/{payableTransaction}/attach/petty-cash', [PayableTransactionController::class, 'attachPettyCash'])->name('attachPettyCash');
         Route::get('payables/{payable}/transactions/cancel/{payableTransaction}', [PayableTransactionController::class, 'cancel'])->name('cancel');
-
-        Route::post('payables/{payable}/transactions/{payableTransaction}/attach', [PayableTransactionController::class, 'attachPettyCashStore'])->name('attachPettyCashStore');
     });
 
     /**
