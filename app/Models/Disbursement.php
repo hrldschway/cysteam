@@ -37,9 +37,4 @@ class Disbursement extends Model
     {
         return $this->belongsTo(User::class);
     }
-
-    public function pettyCashes()
-    {
-        return $this->belongsToMany(PettyCash::class)->withTimestamps();
-    }
 }

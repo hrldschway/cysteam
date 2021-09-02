@@ -44,15 +44,13 @@
         <div class="card-body">
             <div class="dataTables_wrapper dt-bootstrap4 no-footer">
                 <div class="row">
-                    <div class="col-md-12 table-responsive">
+                    <div class="col-md-12">
                         <table class="table table-separate table-head-custom table-checkable dataTable no-footer dtr-inline">
                             <thead>
                                 <tr>
                                     <th>Employee</th>
-                                    <th>Description</th>
-                                    <th>Budget Amount</th>
-                                    <th>Final Balance</th>
-                                    <th>Difference</th>
+                                    <th>Amount</th>
+                                    <th>Purpose</th>
                                     <th class="text-right"></th>
                                 </tr>
                             </thead>
@@ -84,7 +82,7 @@
                                         <td>
                                             <div class="d-flex align-items-center">
                                                 <span class="text-dark-75 line-height-sm d-block pb-2">
-                                                    {{ $pettyCash->description }}
+                                                    @money($pettyCash->amount ?? 0, 'PHP')
                                                 </span>
                                             </div>
                                         </td>
@@ -92,48 +90,41 @@
                                         <td>
                                             <div class="d-flex align-items-center">
                                                 <span class="text-dark-75 line-height-sm d-block pb-2">
-                                                    @money($pettyCash->budget_amount ?? 0, 'PHP')
-                                                </span>
-                                            </div>
-                                        </td>
-
-                                        <td>
-                                            <div class="d-flex align-items-center">
-                                                <span class="text-dark-75 line-height-sm d-block pb-2">
-                                                    @money($pettyCash->final_balance ?? 0, 'PHP')
-                                                </span>
-                                            </div>
-                                        </td>
-
-                                        <td>
-                                            <div class="d-flex align-items-center">
-                                                <span class="text-dark-75 line-height-sm d-block pb-2">
-                                                    @money($pettyCash->difference ?? 0, 'PHP')
+                                                    {{ $pettyCash->purpose }}
                                                 </span>
                                             </div>
                                         </td>
 
                                         <td class="text-right">
-                                            <div class="d-inline-flex">
-                                                <a href="{{ route('pettyCashes.show', $pettyCash->id) }}" class="btn btn-sm btn-clean btn-icon">
-                                                    <i class="la la-eye"></i>
+                                            <div class="dropdown dropdown-inline">
+                                                <a href="#" class="btn btn-clean btn-hover-light-primary btn-sm btn-icon" data-toggle="dropdown" aria-haspopup="true" aria-expanded="true">
+                                                    <i class="ki ki-bold-more-ver"></i>
                                                 </a>
-
-                                                @if ($pettyCash->disbursements->isEmpty())
-                                                    <a href="{{ route('pettyCashes.edit', $pettyCash->id) }}"
-                                                        class="btn btn-sm btn-clean btn-icon" title="Edit details">
-                                                        <i class="la la-edit"></i>
-                                                    </a>
-
-                                                    <form class="d-inline" action="{{ route('pettyCashes.destroy', $pettyCash->id)}}"
-                                                        method="post">
-                                                        @csrf
-                                                        @method('DELETE')
-                                                        <button class="btn btn-sm btn-clean btn-icon" type="submit">
-                                                            <i class="la la-trash"></i>
-                                                        </button>
-                                                    </form>
-                                                @endif
+    
+                                                <div class="dropdown-menu dropdown-menu-sm dropdown-menu-right">
+                                                    <ul class="navi navi-hover">
+                                                        <li class="navi-item">
+                                                            <a href="{{ route('pettyCashes.show', $pettyCash->id) }}" class="navi-link">
+                                                                <span class="navi-icon"><i class="la la-eye"></i></span>
+                                                                <span class="navi-text">View Petty Cash Details</span>
+                                                            </a>
+                                                        </li>
+    
+                                                        <li class="navi-item">
+                                                            <a href="{{ route('pettyCashes.edit', $pettyCash->id) }}" class="navi-link">
+                                                                <span class="navi-icon"><i class="la la-pencil"></i></span>
+                                                                <span class="navi-text">Edit Petty Cash</span>
+                                                            </a>
+                                                        </li>
+    
+                                                        <li wire:ignore class="navi-item">
+                                                            <a wire:click="confirm({{ $pettyCash->id }})" class="navi-link" type="submit" value="Save" style="cursor: pointer">
+                                                                <span class="navi-icon"><i class="la la-trash"></i></span>
+                                                                <span class="navi-text">Delete Petty Cash</span>
+                                                            </a>
+                                                        </li>
+                                                    </ul>
+                                                </div>
                                             </div>
                                         </td>
                                     </tr>
@@ -157,6 +148,24 @@
     <script>
         $('#sort').on('change', function (e) {
             @this.set('sortBy', e.target.value);
+        });
+    </script>
+
+    <script>
+        window.addEventListener('swal:confirm', event => {
+            Swal.fire({
+                title: "Are you sure?",
+                text: "Delete Petty Cash!",
+                icon: "warning",
+                showCancelButton: true,
+                confirmButtonText: "Yes",
+                cancelButtonText: "Cancel",
+                reverseButtons: true
+            }).then(function(result) {
+                if (result.value) {
+                    @this.confirmDeletePettyCash(event.detail.pettyCashId);
+                }
+            });
         });
     </script>
 @endpush
