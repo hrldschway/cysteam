@@ -98,6 +98,7 @@ use App\Http\Controllers\InventoryWithdrawalItemController;
 use App\Http\Controllers\PurchasePlanningController;
 use App\Http\Controllers\FloatingInventoryController;
 use App\Http\Controllers\PettyCashController;
+use App\Http\Controllers\PettyCashDisbursementController;
 use App\Models\BatchDelivery;
 use App\Models\Booking;
 use App\Models\ChartOfAccount;
@@ -1251,13 +1252,29 @@ Route::group(['middleware' => ['auth']], function () {
         Route::get('petty-cashes/create', [PettyCashController::class, 'create'])->name('create');
         Route::get('petty-cashes/edit/{pettyCash}', [PettyCashController::class, 'edit'])->name('edit');
         Route::get('petty-cashes/{pettyCash}', [PettyCashController::class, 'show'])->name('show');
-        Route::get('petty-cashes/{pettyCash}/disbursements/{disbursement}', [PettyCashController::class, 'detachDisbursement'])->name('detachDisbursement');
 
         Route::post('petty-cashes', [PettyCashController::class, 'store'])->name('store');
 
         Route::put('petty-cashes/{pettyCash}', [PettyCashController::class, 'update'])->name('update');
 
         Route::delete('petty-cashes/{pettyCash}', [PettyCashController::class, 'destroy'])->name('destroy');
+    });
+
+    /**
+     * Routes for petty cash disbursement
+     * 
+     * @return route
+     */
+    Route::name('pettyCashDisbursements.')->group(function () {
+        Route::get('petty-cashes/{pettyCash}/petty-cash-disbursement/create', [PettyCashDisbursementController::class, 'create'])->name('create');
+        Route::get('petty-cashes/{pettyCash}/petty-cash-disbursement/edit/{pettyCashDisbursement}', [PettyCashDisbursementController::class, 'edit'])->name('edit');
+        Route::get('petty-cashes/{pettyCash}/petty-cash-disbursement/{pettyCashDisbursement}', [PettyCashDisbursementController::class, 'show'])->name('show');
+
+        Route::post('petty-cashes/{pettyCash}/petty-cash-disbursement', [PettyCashDisbursementController::class, 'store'])->name('store');
+
+        Route::put('petty-cashes/{pettyCash}/petty-cash-disbursement/{pettyCashDisbursement}', [PettyCashDisbursementController::class, 'update'])->name('update');
+
+        Route::delete('petty-cashes/{pettyCash}/petty-cash-disbursement/{pettyCashDisbursement}', [PettyCashDisbursementController::class, 'destroy'])->name('destroy');
     });
 
     /**
