@@ -118,7 +118,6 @@
 					"remarks": $('#remarks').val(),
 					"partner_id": selectedPartner.partner_id,
 					"partner_type": selectedPartner.partner_type,
-                    "petty_cash": $('#petty_cash').val(),
 				}
 
 				createDisbursement($(this), data);
@@ -218,12 +217,5 @@
 				});
 			}, 200);
 		}
-
-        $('.petty_cash').select2({
-            placeholder: 'Select petty cash. (OPTIONAL)',
-            width: "100%",
-            dropdownAutoWidth: true,
-            allowClear: true,
-        });
     </script>
 @endpush
