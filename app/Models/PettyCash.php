@@ -16,20 +16,34 @@ class PettyCash extends Model
         'remarks',
     ];
 
-    // protected $appends = [
-    //     'final_balance',
-    //     'difference'
-    // ];
+    protected $appends = [
+        'disbursement_amount',
+        'total_disbursement_amount',
+        'remaining_amount'
+    ];
 
-    // public function getFinalBalanceAttribute()
-    // {
-    //     return $this->disbursements->sum('amount');
-    // }
+    public function getDisbursementAmountAttribute()
+    {
+        if ($this->pettyCashDisbursements->isNotEmpty()) {
+            return $this->pettyCashDisbursements()->where('is_liquidated', false)->sum('amount');
+        } else {
+            return 0;
+        }
+    }
 
-    // public function getDifferenceAttribute()
-    // {
-    //     return $this->budget_amount - $this->final_balance;
-    // }
+    public function getTotalDisbursementAmountAttribute()
+    {
+        if ($this->pettyCashDisbursements->isNotEmpty()) {
+            return $this->pettyCashDisbursements()->sum('amount');
+        } else {
+            return 0;
+        }
+    }
+
+    public function getRemainingAmountAttribute()
+    {
+        return $this->amount - $this->pettyCashDisbursements()->where('is_liquidated', false)->sum('amount');
+    }
 
     public function employee()
     {
@@ -45,5 +59,10 @@ class PettyCash extends Model
                         ->orWhere('last_name', 'LIKE', '%' . $searchQuery . '%');
                 });
         });
+    }
+
+    public function pettyCashDisbursements()
+    {
+        return $this->hasMany(PettyCashDisbursement::class);
     }
 }
