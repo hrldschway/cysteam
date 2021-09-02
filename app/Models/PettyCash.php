@@ -46,9 +46,4 @@ class PettyCash extends Model
                 });
         });
     }
-
-    public function disbursements()
-    {
-        return $this->belongsToMany(Disbursement::class)->withTimestamps();
-    }
 }
