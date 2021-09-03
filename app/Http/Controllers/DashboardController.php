@@ -56,8 +56,8 @@ class DashboardController extends Controller
         $refunds = Refund::query();
 
         if(isValidDate($request->start) && isValidDate($request->end)) {
-            $receipts->whereDate('receipt_date', '>=', $request->start)
-                ->whereDate('receipt_date', '<=', $request->end);
+            $receipts->whereDate('created_at', '>=', $request->start)
+                ->whereDate('created_at', '<=', $request->end);
             $items->whereHas('cartItems', function($query) use($request) {
                     $query->whereDate('created_at', '>=', $request->start)
                         ->whereDate('created_at', '<=', $request->end);
@@ -74,7 +74,7 @@ class DashboardController extends Controller
             $refunds->whereDate('created_at', '>=' , request()->start)
                 ->whereDate('created_at', '<=' , request()->end);
         } else {
-            $receipts->whereDate('receipt_date', Carbon::now());
+            $receipts->whereDate('created_at', Carbon::now());
             $items->whereHas('cartItems', function($query) {
                 $query->whereDate('created_at', Carbon::now());
             });
