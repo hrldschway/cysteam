@@ -14,7 +14,7 @@
 @section('content')
     <div class="card-toolbar d-flex justify-content-end w-100 mb-3">
         @if (!$pettyCash->is_submitted && $pettyCash->amount > 0)
-            <a href="" class="btn btn-primary btn-submit-petty-cash">
+            <a href="{{ route('pettyCashes.submit', $pettyCash->id) }}" class="btn btn-primary btn-submit-petty-cash">
                 <i class="icon-xl la la-send" text-success mr-5></i> Submit
             </a>
         @elseif ($pettyCash->is_submitted && $pettyCash->amount > 0)
