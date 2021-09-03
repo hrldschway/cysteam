@@ -83,6 +83,15 @@
                                                 @money($pettyCash->disbursement_amount ?? 0, 'PHP')
                                             </td>
                                         </tr>
+
+                                        <tr>
+                                            <td style="width: 25%;">
+                                                <span class="text-muted">Remaining Petty Cash Amount</span>
+                                            </td>
+                                            <td>
+                                                @money($pettyCash->remaining_amount ?? 0, 'PHP')
+                                            </td>
+                                        </tr>
         
                                         <tr>
                                             <td style="width: 25%;">
