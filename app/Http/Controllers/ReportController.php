@@ -466,7 +466,7 @@ class ReportController extends Controller
                 count(distinct(salesman_id)) as users
             ")->join('carts', 'users.id', '=', 'carts.salesman_id');
             
-        $totalUsers = filterByDate($totalUsers, 'carts.created_at')->first();
+        $totalUsers = filterByDate($totalUsers, 'carts.receipt_date')->first();
 
         $users = User::select('users.id', 'users.name')
             ->selectRaw("sum(carts.total_sales) as carts_total_sales,
@@ -477,7 +477,7 @@ class ReportController extends Controller
             ")->join('carts', 'users.id', '=', 'carts.salesman_id')
             ->where('users.name', 'LIKE', '%' . $request->searchQuery . '%')->groupBy('users.id', 'users.name');
 
-        $users = filterByDate($users, 'carts.created_at');
+        $users = filterByDate($users, 'carts.receipt_date');
 
         $topSalespersons = $users->groupBy('users.id')
             ->orderByDesc('carts_gross_profit')->take(5)->get();

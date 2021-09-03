@@ -46,7 +46,7 @@ class SalesChart extends BaseChart
             $receipts = filterByDate($receipts);
             $receipts = $receipts->get()
                 ->groupBy(function($date) {
-                    return Carbon::parse($date->created_at)->format('H');
+                    return Carbon::parse($date->receipt_date)->format('H');
                 });
 
             $labels = ['12:00 AM', '01:00 AM', '02:00 AM', '03:00 AM', '04:00 AM', '05:00 AM',
@@ -87,7 +87,7 @@ class SalesChart extends BaseChart
         }
 
         $receipts = filterByDate($receipts)->get()->groupBy(function($date) {
-            return Carbon::parse($date->created_at)->format('M d');
+            return Carbon::parse($date->receipt_date)->format('M d');
         });
 
         while ($startDate->lte($endDate)) {
