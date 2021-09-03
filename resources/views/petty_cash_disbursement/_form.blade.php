@@ -60,7 +60,11 @@
 
     <div class="col-md-6">
         <input id="amount" type="text" class="form-control @error('amount') is-invalid @enderror" name="amount" value="{{ old('amount', $pettyCashDisbursement->amount ?? null) }}" placeholder="Amount" required autofocus>
-        <small class="form-text text-muted d-block font-italic">Remaining Petty Cash Amount: @money($pettyCash->remaining_amount ?? 0, 'PHP')</small>
+        <small class="form-text text-muted d-block font-italic">
+            Remaining Petty Cash Amount: @money(isset($pettyCashDisbursement) 
+                            ? $pettyCash->remaining_amount + $pettyCashDisbursement->amount 
+                            : $pettyCash->remaining_amount ?? 0, 'PHP')
+        </small>
 
         @error('amount')
             <span class="invalid-feedback" role="alert">
