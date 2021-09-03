@@ -33,7 +33,7 @@ class PettyCashDisbursementController extends Controller
      */
     public function store(PettyCashDisbursementRequest $request, PettyCash $pettyCash)
     {
-        $this->validateDisbursement($pettyCash, $request);
+        $this->validateDisbursement($request, $pettyCash);
 
         $pettyCashDisbursement = new PettyCashDisbursement($request->validated());
         $pettyCashDisbursement->save();
@@ -75,8 +75,8 @@ class PettyCashDisbursementController extends Controller
      */
     public function update(PettyCashDisbursementRequest $request, PettyCash $pettyCash, PettyCashDisbursement $pettyCashDisbursement)
     {
-        $this->validateDisbursement($pettyCash, $request);
-        
+        $this->validateDisbursement($request, $pettyCash, $pettyCashDisbursement);
+
         $pettyCashDisbursement->fill($request->validated())->save();
         
         return redirect()->route('pettyCashes.show', $pettyCash->id)->withStatus('Petty cash disbursement was updated!');
@@ -95,10 +95,17 @@ class PettyCashDisbursementController extends Controller
         return redirect()->route('pettyCashes.show', $pettyCash->id)->withStatus('Petty cash disbursement was deleted!');
     }
 
-    public function validateDisbursement($pettyCash, $request)
+    public function validateDisbursement($request, $pettyCash, $pettyCashDisbursement = null)
     {
+        if($pettyCashDisbursement) {
+            $remainingAmount = $pettyCash->remaining_amount + $pettyCashDisbursement->amount;
+        }
+
         Validator::make($request->all(), [
-            'amount' => ['required', 'numeric', 'lte:' . $pettyCash->remaining_amount]
+            'amount' => ['required', 'numeric', 
+                        $request->_method == 'PUT' 
+                            ? 'lte:' . $remainingAmount
+                            : 'lte:' . $pettyCash->remaining_amount]
         ])->validate();
     }
 }
