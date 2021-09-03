@@ -86,7 +86,7 @@
             </div>
         </div>
 
-        <div class="form-group row">
+        {{-- <div class="form-group row">
             <label for="receipt_date" class="col-md-4 col-form-label text-md-right">Receipt Date:</label>
 
             <div class="col-md-7">
@@ -105,7 +105,38 @@
                     @enderror
                 </div>
             </div>
+        </div> --}}
+
+        <div class="form-group row">
+            <label for="receipt_date" class="col-md-4 col-form-label text-md-right">Receipt Date:</label>
+
+            <div class="col-md-7">
+                <div class="input-group date" id="kt_datetimepicker_1" data-target-input="nearest">
+                    <input name="receipt_date" type="text" class="form-control datetimepicker-input" placeholder="Select date &amp; time" 
+                    data-toggle="datetimepicker" data-target="#kt_datetimepicker_1"
+                    onchange='Livewire.emit("selectedReceiptDate", this.value)'
+                        {{-- @isset($cart)
+                            @if ($cart->receipt_date)
+                                value="{{ old('receipt_date', date('m/d/Y h:i A', strtotime($selectedReceiptDate))) }}"
+                            @endif
+                        @endisset --}}
+                    >
+                    <div class="input-group-append" data-target="#kt_datetimepicker_1" data-toggle="datetimepicker">
+                        <span class="input-group-text">
+                            <i class="ki ki-calendar"></i>
+                        </span>
+                    </div>
+
+                    @error('receipt_date')
+                        <span class="invalid-feedback" role="alert">
+                            <strong>{{ $message }}</strong>
+                        </span>
+                    @enderror
+                </div>
+            </div>
         </div>
+
+
 
         <div class="form-group row">
             <label for="description" class="col-md-4 col-form-label text-md-right">Description:</label>
@@ -150,9 +181,21 @@
         $('#due_date_at').on('change', function (e) {
             @this.set('selectedDueDate', e.target.value);
         });
-        $('#receipt_date').on('change', function (e) {
-            @this.set('selectedReceiptDate', e.target.value);
+
+        // $('#receipt_date').on('change', function (e) {
+        //     @this.set('selectedReceiptDate', e.target.value);
+        // });
+            
+        $(document).ready(function () {
+            $('#kt_datetimepicker_1').on('click.datetimepicker', function (e) {
+                livewire.emit('selectedReceiptDate', e.date);
+
+                // setInterval(() => {
+                //     livewire.emit('selectedReceiptDate', e.date);
+                // }, 2000);
+            });
         });
+
         $('#description').on('change', function (e) {
             @this.set('description', e.target.value);
         });
