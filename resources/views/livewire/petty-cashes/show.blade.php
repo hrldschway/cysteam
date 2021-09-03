@@ -90,7 +90,7 @@
                                                             <li class="navi-item">
                                                                 <a href="{{ route('pettyCashDisbursements.show', [$pettyCash->id, $pettyCashDisbursement->id]) }}" class="navi-link">
                                                                     <span class="navi-icon"><i class="la la-eye"></i></span>
-                                                                    <span class="navi-text">View Petty Cash Disbursement Details</span>
+                                                                    <span class="navi-text">View Details</span>
                                                                 </a>
                                                             </li>
         
@@ -98,14 +98,14 @@
                                                                 <li class="navi-item">
                                                                     <a href="{{ route('pettyCashDisbursements.edit', [$pettyCash->id, $pettyCashDisbursement->id]) }}" class="navi-link">
                                                                         <span class="navi-icon"><i class="la la-pencil"></i></span>
-                                                                        <span class="navi-text">Edit Petty Cash Disbursement</span>
+                                                                        <span class="navi-text">Edit</span>
                                                                     </a>
                                                                 </li>
         
                                                                 <li wire:ignore class="navi-item">
                                                                     <a wire:click="confirm({{ $pettyCashDisbursement->id }})" class="navi-link" type="submit" value="Save" style="cursor: pointer">
                                                                         <span class="navi-icon"><i class="la la-trash"></i></span>
-                                                                        <span class="navi-text">Delete Petty Cash Disbursement</span>
+                                                                        <span class="navi-text">Delete</span>
                                                                     </a>
                                                                 </li>
                                                             @endif

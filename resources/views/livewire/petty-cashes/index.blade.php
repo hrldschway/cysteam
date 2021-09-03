@@ -106,21 +106,21 @@
                                                         <li class="navi-item">
                                                             <a href="{{ route('pettyCashes.show', $pettyCash->id) }}" class="navi-link">
                                                                 <span class="navi-icon"><i class="la la-eye"></i></span>
-                                                                <span class="navi-text">View Petty Cash Details</span>
+                                                                <span class="navi-text">View Details</span>
                                                             </a>
                                                         </li>
     
                                                         <li class="navi-item">
                                                             <a href="{{ route('pettyCashes.edit', $pettyCash->id) }}" class="navi-link">
                                                                 <span class="navi-icon"><i class="la la-pencil"></i></span>
-                                                                <span class="navi-text">Edit Petty Cash</span>
+                                                                <span class="navi-text">Edit</span>
                                                             </a>
                                                         </li>
     
                                                         <li wire:ignore class="navi-item">
                                                             <a wire:click="confirm({{ $pettyCash->id }})" class="navi-link" type="submit" value="Save" style="cursor: pointer">
                                                                 <span class="navi-icon"><i class="la la-trash"></i></span>
-                                                                <span class="navi-text">Delete Petty Cash</span>
+                                                                <span class="navi-text">Delete</span>
                                                             </a>
                                                         </li>
                                                     </ul>
