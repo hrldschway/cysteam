@@ -1254,6 +1254,7 @@ Route::group(['middleware' => ['auth']], function () {
         Route::get('petty-cashes/{pettyCash}', [PettyCashController::class, 'show'])->name('show');
 
         Route::post('petty-cashes', [PettyCashController::class, 'store'])->name('store');
+        Route::get('petty-cashes/{pettyCash}/submit', [PettyCashController::class, 'submit'])->name('submit');
 
         Route::put('petty-cashes/{pettyCash}', [PettyCashController::class, 'update'])->name('update');
 
