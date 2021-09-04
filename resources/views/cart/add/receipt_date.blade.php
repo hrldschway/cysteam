@@ -19,14 +19,14 @@
                         <label for="receipt_date" class="col-md-4 col-form-label text-md-right">Receipt Date:</label>
             
                         <div class="col-md-6">
-                            <div class="input-group date" id="kt_datetimepicker_1" data-target-input="nearest">
-                                <input name="receipt_date" type="text" class="form-control datetimepicker-input" placeholder="Select date &amp; time" data-toggle="datetimepicker" data-target="#kt_datetimepicker_1" 
+                            <div class="input-group date" id="datetimepicker" data-target-input="nearest">
+                                <input name="receipt_date" type="text" class="form-control datetimepicker-input" placeholder="Select date &amp; time" data-toggle="datetimepicker" data-target="#datetimepicker" 
                                 @isset($cart)
                                     @if ($cart->receipt_date)
                                         value="{{ old('receipt_date', date('m/d/Y h:i A', strtotime($cart->receipt_date))) }}"
                                     @endif
                                 @endisset>
-                                <div class="input-group-append" data-target="#kt_datetimepicker_1" data-toggle="datetimepicker">
+                                <div class="input-group-append" data-target="#datetimepicker" data-toggle="datetimepicker">
                                     <span class="input-group-text">
                                         <i class="ki ki-calendar"></i>
                                     </span>
@@ -58,6 +58,6 @@
 
 @push('scripts')
     <script>
-        $('#kt_datetimepicker_1').datetimepicker();
+        $('#datetimepicker').datetimepicker();
     </script>
 @endpush
