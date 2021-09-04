@@ -16,6 +16,7 @@ use App\Models\Item;
 use App\Models\Supplier;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Throwable;
 
 class BookingController extends Controller
 {
@@ -110,11 +111,18 @@ class BookingController extends Controller
 
     public function destroy(Booking $booking)
     {
-        if($booking->cart) {
+        if($booking->cart && $booking->booking_module == BookingModule::BOOKING) {
             return redirect()->back()->withStatus('The booking has been finished. You can view the receipt instead.');
         }
-
-        $booking->delete();
+        try {
+            foreach($booking->bookingItems as $bookingItem) {
+                $bookingItem->sizes()->detach();
+                $bookingItem->delete();
+            }
+            $booking->delete();
+        } catch(Throwable $th) {
+            info($th);
+        }
 
         return redirect()->route('bookings.index')->withStatus('The booking was deleted.');
     }
