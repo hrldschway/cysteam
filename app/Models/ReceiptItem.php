@@ -26,6 +26,7 @@ class ReceiptItem extends Model
         "discount",
         "total_amount",
         "state",
+        "receipt_date",
         "created_at",
         "updated_at",
     ];
