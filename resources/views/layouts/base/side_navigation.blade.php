@@ -536,7 +536,7 @@
                 {{-- Report --}}
 
                 {{-- Partners --}}
-                <li class="menu-item menu-item-submenu @route(['suppliers.*', 'customers.*', 'adjustments.*', 'adjustmentRequests.*', 'adjustmentRequestItems.*', 'deductions.*', 'employees.*', 'employeeRates.*', 'employeeBenefitTypes.*', 'employeeBenefits.*', 'departments.*', 'employeeJobs.*']) menu-item-active menu-item-open @endroute"
+                <li class="menu-item menu-item-submenu @route(['suppliers.*', 'customers.*', 'adjustments.*', 'adjustmentRequests.*', 'adjustmentRequestItems.*', 'deductions.*', 'employees.*', 'employeeRates.*', 'employeeBenefitTypes.*', 'employeeBenefits.*', 'departments.*', 'employeeJobs.*', 'payrolls.*']) menu-item-active menu-item-open @endroute"
                     aria-haspopup="true" data-menu-toggle="hover">
                     <a href="javascript:;" class="menu-link menu-toggle">
                         <span class="menu-text">Partners</span>
