@@ -8,6 +8,7 @@ use App\Models\PettyCash;
 use App\Traits\PayableTransactionTrait;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 
 class PettyCashController extends Controller
 {
@@ -110,16 +111,20 @@ class PettyCashController extends Controller
             return redirect()->route('pettyCashes.show', $pettyCash->id)->withStatus('This is already submitted.');
         }
 
-        foreach ($pettyCash->pettyCashDisbursements as $pettyCashDisbursement) {
-            dump($pettyCashDisbursement);
-            // $this->createPayableTransaction($pettyCashDisbursement, $pettyCashDisbursement->supplier->payable->id, $pettyCashDisbursement->amount, 'add');
-            // $pettyCashDisbursement->series_id = $pettyCash->id . 
-            // dd(date(today()));
-            // dd(Carbon::today());
-            // dd(date('YmdHi'));
-            // dd(Carbon::now());
-        }
+        DB::transaction(function () use ($pettyCash) {
+            $seriesId = date($pettyCash->id . 'YmdHi');
 
-        dd('wtf');
+            foreach ($pettyCash->pettyCashDisbursements as $pettyCashDisbursement) {
+                $this->createPayableTransaction($pettyCashDisbursement, $pettyCashDisbursement->supplier->payable->id, $pettyCashDisbursement->amount, 'add');
+
+                $pettyCashDisbursement->series_id = $seriesId;
+                $pettyCashDisbursement->save();
+            }
+
+            $pettyCash->is_submitted = true;
+            $pettyCash->save();
+        });
+
+        return redirect()->route('pettyCashes.show', $pettyCash->id)->withStatus('Petty cash was submitted!');
     }
 }
