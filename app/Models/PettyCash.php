@@ -19,16 +19,37 @@ class PettyCash extends Model
     protected $appends = [
         'disbursement_amount',
         'total_disbursement_amount',
-        'remaining_amount'
+        'remaining_amount',
+        'payable_transaction_balance'
     ];
+
+    public function getPayableTransactionBalanceAttribute()
+    {
+        $balance = 0;
+
+        if ($this->pettyCashDisbursements->isNotEmpty()) {
+            foreach ($this->pettyCashDisbursements as $pettyCashDisbursement) {
+                $balance += $pettyCashDisbursement->payableTransaction->balance ?? 0;
+            }
+        }
+
+        return $balance;
+    }
 
     public function getDisbursementAmountAttribute()
     {
         if ($this->pettyCashDisbursements->isNotEmpty()) {
-            return $this->pettyCashDisbursements()->where('is_liquidated', false)->sum('amount');
+            return $this->pettyCashDisbursements()->where('is_liquidated', false)
+                    ->whereDoesntHave('payableTransaction')
+                    ->sum('amount') + $this->payable_transaction_balance;
         } else {
             return 0;
         }
+    }
+    
+    public function getRemainingAmountAttribute()
+    {
+        return $this->amount - $this->disbursement_amount;
     }
 
     public function getTotalDisbursementAmountAttribute()
@@ -38,11 +59,6 @@ class PettyCash extends Model
         } else {
             return 0;
         }
-    }
-
-    public function getRemainingAmountAttribute()
-    {
-        return $this->amount - $this->pettyCashDisbursements()->where('is_liquidated', false)->sum('amount');
     }
 
     public function employee()
