@@ -37,7 +37,7 @@ class SalesByPrincipalExport implements FromQuery, Responsable, WithHeadings, Wi
      */
     public function query()
     {
-        return Supplier::query();
+        return Supplier::query()->whereHas('supplierItems')->orWhere('is_principal', true);
     }
 
     /**
