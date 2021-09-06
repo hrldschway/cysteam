@@ -50,6 +50,7 @@
                                 <tr>
                                     <th>Employee</th>
                                     <th>Amount</th>
+                                    <th>Remaining Amount</th>
                                     <th>Purpose</th>
                                     <th class="text-right"></th>
                                 </tr>
@@ -83,6 +84,14 @@
                                             <div class="d-flex align-items-center">
                                                 <span class="text-dark-75 line-height-sm d-block pb-2">
                                                     @money($pettyCash->amount ?? 0, 'PHP')
+                                                </span>
+                                            </div>
+                                        </td>
+
+                                        <td>
+                                            <div class="d-flex align-items-center">
+                                                <span class="text-dark-75 line-height-sm d-block pb-2">
+                                                    @money($pettyCash->remaining_amount ?? $pettyCash->amount, 'PHP')
                                                 </span>
                                             </div>
                                         </td>
