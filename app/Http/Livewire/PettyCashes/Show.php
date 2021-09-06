@@ -22,18 +22,6 @@ class Show extends Component
         $this->resetPage();
     }
     
-    public function confirmDeletePettyCashDisbursement($pettyCashDisbursementId)
-    {
-        session()->flash('status', 'Petty Cash Disbursement was deleted!');
-
-        PettyCashDisbursement::find($pettyCashDisbursementId)->delete();
-    }
-
-    public function confirm($pettyCashDisbursementId)
-    {
-        $this->dispatchBrowserEvent('swal:confirm', ['pettyCashDisbursementId' => $pettyCashDisbursementId]);
-    }
-    
     public function mount($pettyCashId)
     {
         $this->pettyCashId = $pettyCashId;
