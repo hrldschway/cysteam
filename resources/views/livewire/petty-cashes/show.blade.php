@@ -43,6 +43,7 @@
                                         <th width="40%">Supplier</th>
                                         <th>Account Title</th>
                                         <th>Amount</th>
+                                        <th>Remaining Amount</th>
                                         <th>Particulars</th>
                                         <th>Series Id</th>
                                         <th></th>
@@ -71,6 +72,12 @@
                                             <td>
                                                 <div class="d-flex align-items-center">
                                                     @money($pettyCashDisbursement->amount ?? 0, 'PHP')
+                                                </div>
+                                            </td>
+
+                                            <td>
+                                                <div class="d-flex align-items-center">
+                                                    @money($pettyCashDisbursement->payableTransaction->balance ?? $pettyCashDisbursement->amount, 'PHP')
                                                 </div>
                                             </td>
         
