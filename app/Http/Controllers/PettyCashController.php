@@ -5,10 +5,15 @@ namespace App\Http\Controllers;
 use App\Http\Requests\PettyCashRequest;
 use App\Models\Employee;
 use App\Models\PettyCash;
+use App\Traits\PayableTransactionTrait;
+use Carbon\Carbon;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 
 class PettyCashController extends Controller
 {
+    use PayableTransactionTrait;
+
     /**
      * Display a listing of the resource.
      *
@@ -98,5 +103,28 @@ class PettyCashController extends Controller
         $pettyCash->delete();
 
         return redirect()->route('pettyCashes.index')->withStatus('Petty cash was deleted!');
+    }
+
+    public function submit(PettyCash $pettyCash)
+    {
+        if ($pettyCash->is_submitted) {
+            return redirect()->route('pettyCashes.show', $pettyCash->id)->withStatus('This is already submitted.');
+        }
+
+        DB::transaction(function () use ($pettyCash) {
+            $seriesId = date($pettyCash->id . 'YmdHi');
+
+            foreach ($pettyCash->pettyCashDisbursements as $pettyCashDisbursement) {
+                $this->createPayableTransaction($pettyCashDisbursement, $pettyCashDisbursement->supplier->payable->id, $pettyCashDisbursement->amount, 'add');
+
+                $pettyCashDisbursement->series_id = $seriesId;
+                $pettyCashDisbursement->save();
+            }
+
+            $pettyCash->is_submitted = true;
+            $pettyCash->save();
+        });
+
+        return redirect()->route('pettyCashes.show', $pettyCash->id)->withStatus('Petty cash was submitted!');
     }
 }

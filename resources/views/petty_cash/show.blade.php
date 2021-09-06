@@ -14,7 +14,7 @@
 @section('content')
     <div class="card-toolbar d-flex justify-content-end w-100 mb-3">
         @if (!$pettyCash->is_submitted && $pettyCash->amount > 0)
-            <a href="" class="btn btn-primary btn-submit-petty-cash">
+            <a href="{{ route('pettyCashes.submit', $pettyCash->id) }}" class="btn btn-primary btn-submit-petty-cash">
                 <i class="icon-xl la la-send" text-success mr-5></i> Submit
             </a>
         @elseif ($pettyCash->is_submitted && $pettyCash->amount > 0)
@@ -32,11 +32,13 @@
                         </h3>
                     </div>
                     <div class="card-toolbar">
-                        @if (!$pettyCash->is_submitted && $pettyCash->pettyCashDisbursements->isEmpty())
+                        @if (!$pettyCash->is_submitted)
                             <a href="{{ route('pettyCashes.edit', $pettyCash->id) }}" class="btn btn-primary font-weight-bolder m-2">
                                 <i class="icon-xl la la-pencil" text-success mr-5></i>
                             </a>
-        
+                        @endif
+
+                        @if (!$pettyCash->is_submitted && $pettyCash->pettyCashDisbursements->isEmpty())
                             <form class="d-inline" action="{{ route('pettyCashes.destroy', $pettyCash->id) }}" method="post">
                                 @csrf
                                 @method('DELETE')
