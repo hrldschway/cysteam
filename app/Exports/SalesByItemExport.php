@@ -39,10 +39,10 @@ class SalesByItemExport implements FromQuery, Responsable, WithHeadings, WithMap
         return CartItem::select('item_id')
                         ->selectRaw('sum(quantity) as quantity, sum(cost_of_sales) as cost_of_sales, sum(gross_profit) as gross_profit, sum(discount) as itemDiscount')
                         ->when($this->request->filter == 'range', function ($query) {
-                            $query->whereDate('created_at', '>=' , $this->request->start)
-                            ->whereDate('created_at', '<=' , $this->request->end);
+                            $query->whereDate('receipt_date', '>=' , $this->request->start)
+                            ->whereDate('receipt_date', '<=' , $this->request->end);
                         })->when($this->request->filter == 'today', function ($query) {
-                            $query->whereDate('created_at', now());
+                            $query->whereDate('receipt_date', now());
                         })->groupBy('item_id')
                         ->orderByDesc('quantity');
     }

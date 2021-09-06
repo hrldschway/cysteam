@@ -55,30 +55,30 @@ class SalesChart extends BaseChart
                     '06:00 PM', '07:00 PM', '08:00 PM', '09:00 PM', '10:00 PM', '11:00 PM'];
 
             $data = [
-                isset($receipts['00']) ? $receipts['00']->sum('total_sales') : 0,
-                isset($receipts['01']) ? $receipts['01']->sum('total_sales') : 0,
-                isset($receipts['02']) ? $receipts['02']->sum('total_sales') : 0,
-                isset($receipts['03']) ? $receipts['03']->sum('total_sales') : 0,
-                isset($receipts['04']) ? $receipts['04']->sum('total_sales') : 0,
-                isset($receipts['05']) ? $receipts['05']->sum('total_sales') : 0,
-                isset($receipts['06']) ? $receipts['06']->sum('total_sales') : 0,
-                isset($receipts['07']) ? $receipts['07']->sum('total_sales') : 0,
-                isset($receipts['08']) ? $receipts['08']->sum('total_sales') : 0,
-                isset($receipts['09']) ? $receipts['09']->sum('total_sales') : 0,
-                isset($receipts['10']) ? $receipts['10']->sum('total_sales') : 0,
-                isset($receipts['11']) ? $receipts['11']->sum('total_sales') : 0,
-                isset($receipts['12']) ? $receipts['12']->sum('total_sales') : 0,
-                isset($receipts['13']) ? $receipts['13']->sum('total_sales') : 0,
-                isset($receipts['14']) ? $receipts['14']->sum('total_sales') : 0,
-                isset($receipts['15']) ? $receipts['15']->sum('total_sales') : 0,
-                isset($receipts['16']) ? $receipts['16']->sum('total_sales') : 0,
-                isset($receipts['17']) ? $receipts['17']->sum('total_sales') : 0,
-                isset($receipts['18']) ? $receipts['18']->sum('total_sales') : 0,
-                isset($receipts['19']) ? $receipts['19']->sum('total_sales') : 0,
-                isset($receipts['20']) ? $receipts['20']->sum('total_sales') : 0,
-                isset($receipts['21']) ? $receipts['21']->sum('total_sales') : 0,
-                isset($receipts['22']) ? $receipts['22']->sum('total_sales') : 0,
-                isset($receipts['23']) ? $receipts['23']->sum('total_sales') : 0,
+                isset($receipts['00']) ? $receipts['00']->sum('gross_amount') : 0,
+                isset($receipts['01']) ? $receipts['01']->sum('gross_amount') : 0,
+                isset($receipts['02']) ? $receipts['02']->sum('gross_amount') : 0,
+                isset($receipts['03']) ? $receipts['03']->sum('gross_amount') : 0,
+                isset($receipts['04']) ? $receipts['04']->sum('gross_amount') : 0,
+                isset($receipts['05']) ? $receipts['05']->sum('gross_amount') : 0,
+                isset($receipts['06']) ? $receipts['06']->sum('gross_amount') : 0,
+                isset($receipts['07']) ? $receipts['07']->sum('gross_amount') : 0,
+                isset($receipts['08']) ? $receipts['08']->sum('gross_amount') : 0,
+                isset($receipts['09']) ? $receipts['09']->sum('gross_amount') : 0,
+                isset($receipts['10']) ? $receipts['10']->sum('gross_amount') : 0,
+                isset($receipts['11']) ? $receipts['11']->sum('gross_amount') : 0,
+                isset($receipts['12']) ? $receipts['12']->sum('gross_amount') : 0,
+                isset($receipts['13']) ? $receipts['13']->sum('gross_amount') : 0,
+                isset($receipts['14']) ? $receipts['14']->sum('gross_amount') : 0,
+                isset($receipts['15']) ? $receipts['15']->sum('gross_amount') : 0,
+                isset($receipts['16']) ? $receipts['16']->sum('gross_amount') : 0,
+                isset($receipts['17']) ? $receipts['17']->sum('gross_amount') : 0,
+                isset($receipts['18']) ? $receipts['18']->sum('gross_amount') : 0,
+                isset($receipts['19']) ? $receipts['19']->sum('gross_amount') : 0,
+                isset($receipts['20']) ? $receipts['20']->sum('gross_amount') : 0,
+                isset($receipts['21']) ? $receipts['21']->sum('gross_amount') : 0,
+                isset($receipts['22']) ? $receipts['22']->sum('gross_amount') : 0,
+                isset($receipts['23']) ? $receipts['23']->sum('gross_amount') : 0,
             ];
             
             return Chartisan::build()
@@ -97,7 +97,7 @@ class SalesChart extends BaseChart
 
         foreach ($labels as $label) {
             if (isset($receipts[$label]) && $receipts[$label]) {
-                $data[] = money($receipts[$label]->sum('total_sales') ?? 0, 'PHP');
+                $data[] = money($receipts[$label]->sum('gross_amount') ?? 0, 'PHP');
             } else {
                 $data[] = money(0, 'PHP');
             }

@@ -139,7 +139,7 @@ class ReportController extends Controller
                 $query->where('items.name', 'LIKE', '%' . $request->searchQuery . '%');
             });
 
-        $cartItems = filterByDate($cartItems, 'created_at')
+        $cartItems = filterByDate($cartItems, 'receipt_date')
             ->groupBy('item_id')->orderByDesc('quantity')->paginate();
 
         $cartItems->appends([
@@ -158,7 +158,7 @@ class ReportController extends Controller
                 sum(gross_profit) as gross_profit")
             ->where('item_id', $item->id);
 
-        $totalCartItems = filterByDate($totalCartItems, 'created_at')->first();
+        $totalCartItems = filterByDate($totalCartItems, 'receipt_date')->first();
 
         $cartItems = CartItem::with('item', 'cart', 'cart.customer')
             ->select('cart_items.*')
@@ -171,7 +171,7 @@ class ReportController extends Controller
                     ->orWhere('customers.company', 'LIKE', '%' . $request->searchQuery . '%');
             });
 
-        $cartItems = filterByDate($cartItems, 'cart_items.created_at')
+        $cartItems = filterByDate($cartItems, 'cart_items.receipt_date')
             ->orderByDesc('cart_items.quantity')->paginate();
 
         $cartItems->appends([
@@ -543,11 +543,11 @@ class ReportController extends Controller
             
             if ($filter == "range") {
                 $cartItems = CartItem::whereIn('item_id', $itemIds)
-                    ->whereDate('created_at', '>=', $request->start)
-                    ->whereDate('created_at', '<=', $request->end)->get();
+                    ->whereDate('receipt_date', '>=', $request->start)
+                    ->whereDate('receipt_date', '<=', $request->end)->get();
             } else {
                 $cartItems = CartItem::whereIn('item_id', $itemIds)
-                    ->whereDate('created_at', now())->get();
+                    ->whereDate('receipt_date', now())->get();
             }
 
             $totalSales = 0;

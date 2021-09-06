@@ -75,10 +75,10 @@ class ReceiptController extends Controller
 
         $totalCarts = Cart::where('state', CartState::COMPLETED)
                 ->when($filter == 'today', function ($query) {
-                    $query->whereDate('created_at', Carbon::now());
+                    $query->whereDate('receipt_date', Carbon::now());
                 })->when($filter == 'range', function ($query) {
-                    $query->whereDate('created_at', '>=' , request()->start)
-                        ->whereDate('created_at', '<=' , request()->end);
+                    $query->whereDate('receipt_date', '>=' , request()->start)
+                        ->whereDate('receipt_date', '<=' , request()->end);
                 })->get();
 
         $totalCartsCount = $totalCarts->count();

@@ -38,8 +38,8 @@ class SalesByChannelChart extends BaseChart
                         ->selectRaw('customer_categories.id, customer_categories.category, SUM(carts.gross_profit) as total_sales')
                         ->join('customers', 'customers.customer_category_id', '=', 'customer_categories.id')
                         ->join('carts', 'carts.customer_id', '=', 'customers.id')
-                        ->whereDate('carts.created_at', '>=', $startDate)
-                        ->whereDate('carts.created_at', '<=', $endDate)
+                        ->whereDate('carts.receipt_date', '>=', $startDate)
+                        ->whereDate('carts.receipt_date', '<=', $endDate)
                         ->where('carts.state', '!=', CartState::DRAFT)
                         ->groupBy('customer_categories.id', 'customer_categories.category')
                         ->get();
