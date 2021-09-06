@@ -19,7 +19,7 @@
         <div class="card-header flex-wrap">
             <div class="card-title">
                 <h3 class="card-label">
-                    Item
+                    Items
                 </h3>
             </div>
             <div class="card-toolbar">
@@ -62,7 +62,7 @@
                                     <th>Category</th>
                                     <th>Brand</th>
                                     <th>Section</th>
-                                    <th class="text-center">Price</th>
+                                    <th class="text-center">Price with tax</th>
                                     <th class="text-center">Costing Method</th>
                                     <th class="text-right"></th>
                                 </tr>
@@ -146,7 +146,7 @@
 
                                     <td class="text-center">
                                         <span class="text-dark-75 line-height-sm d-block pb-2">
-                                            @money($item->price ?? 0, 'PHP')
+                                            @money($item->price_with_tax ?? 0, 'PHP')
                                         </span>
                                     </td>
 
