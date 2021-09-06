@@ -62,7 +62,7 @@
                                     <th>Category</th>
                                     <th>Brand</th>
                                     <th>Section</th>
-                                    <th class="text-center">Price with tax</th>
+                                    <th class="text-center">Price</th>
                                     <th class="text-center">Costing Method</th>
                                     <th class="text-right"></th>
                                 </tr>
