@@ -44,6 +44,7 @@
                                         <th>Account Title</th>
                                         <th>Amount</th>
                                         <th>Particulars</th>
+                                        <th>Series Id</th>
                                         <th></th>
                                     </tr>
                                 </thead>
@@ -76,6 +77,12 @@
                                             <td>
                                                 <div class="d-flex align-items-center">
                                                     {{ $pettyCashDisbursement->particulars }}
+                                                </div>
+                                            </td>
+                                            
+                                            <td>
+                                                <div class="d-flex align-items-center">
+                                                    {{ $pettyCashDisbursement->series_id }}
                                                 </div>
                                             </td>
         
