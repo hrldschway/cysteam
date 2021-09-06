@@ -62,10 +62,11 @@ class BookingCart extends Component
 
     public function getSelectedReceiptDate($date)
     {
+        $date = Carbon::parse($date)->timezone(auth()->user()->timezone)->format('Y-m-d H:i:s');
         $this->selectedReceiptDate = $date;
 
         $booking = Booking::find($this->bookingId);
-        $booking->receipt_date = Carbon::createFromFormat('m/d/Y', $date);
+        $booking->receipt_date = $date;
         $booking->save();
 
         $this->emit('setReceiptDate', 'Receipt date was set for '
@@ -80,11 +81,6 @@ class BookingCart extends Component
 
         $this->emit('attachDescription', 'Description was attached to '
                 . strtolower(preg_replace('/(?<!\ )[A-Z]/', ' $0', class_basename($booking))) . '.');
-    }
-
-    public function saveBookingCart()
-    {
-        dump($this->selectedDueDate);
     }
 
     public function mount($bookingId)
@@ -102,7 +98,7 @@ class BookingCart extends Component
             }
 
             if ($booking->receipt_date) {
-                $this->selectedReceiptDate = Carbon::parse($booking->receipt_date)->format('m/d/Y');
+                $this->selectedReceiptDate = $booking->receipt_date;
             }
 
             $this->description = $booking->description;
@@ -117,7 +113,7 @@ class BookingCart extends Component
             }
 
             if ($booking->receipt_date) {
-                $this->selectedReceiptDate = Carbon::parse($booking->receipt_date)->format('m/d/Y');
+                $this->selectedReceiptDate = $booking->receipt_date;
             }
 
             $this->description = $booking->description;
@@ -148,7 +144,7 @@ class BookingCart extends Component
             }
 
             if (!is_null($this->selectedReceiptDate)) {
-                $booking->receipt_date = Carbon::createFromFormat('m/d/Y', $this->selectedReceiptDate);
+                $booking->receipt_date = $this->selectedReceiptDate;
             } else {
                 $booking->receipt_date = null;
             }
