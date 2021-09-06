@@ -12,6 +12,7 @@ use App\Models\CartItem;
 use App\Models\PricingItem;
 use App\Traits\GeneralInventorable;
 use App\Traits\WalletTrait;
+use Carbon\Carbon;
 use Illuminate\Support\Facades\DB;
 
 trait Cartable
@@ -68,6 +69,7 @@ trait Cartable
         $cart->cheque = ($transactionType == CartPaymentType::CHEQUE) ? $cheque : null;
         $cart->sales_discount = object_get($booking->customer->pricing, 'sales_discount', 0);
         $cart->is_sales_discount_percentage = object_get($booking->customer->pricing, 'is_percentage', 0);
+        $cart->receipt_date = Carbon::parse(now())->timezone(auth()->user()->timezone)->format('Y-m-d H:i:s');
 
         if ($booking->description) {
             $cart->description = $booking->description;
@@ -139,6 +141,7 @@ trait Cartable
             $cartItem->discount = $bookingItem->total_discount;
             $cartItem->item_discount = object_get($pricingItem, 'discount', 0);
             $cartItem->is_item_discount_percentage = object_get($pricingItem, 'is_percentage', 0);
+            $cartItem->receipt_date = $cart->receipt_date;
             $cartItem->save();
 
             foreach($bookingItem->served_quantity_sizes as $size) {

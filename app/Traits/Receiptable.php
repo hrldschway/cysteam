@@ -51,6 +51,7 @@ trait Receiptable
                     'cost_of_sales' => 0,
                     'quantity' => 0,
                     'total_amount' => 0,
+                    'receipt_date' => $cartItem->receipt_date
                 ]
             );
 
@@ -79,6 +80,7 @@ trait Receiptable
                         'quantity' => $cartItem->quantity_by_piece,
                         'total_amount' => $totalAmount,
                         'cost' => $cartItem->cost ?? 0,
+                        'receipt_date' => $cartItem->receipt_date
                     ]
                 );
                 
@@ -104,6 +106,7 @@ trait Receiptable
                     'quantity' => $size->pivot->total,
                     'cost_of_sales' => $costOfSales,
                     'total_amount' => $totalAmount,
+                    'receipt_date' => $cartItem->receipt_date
                 ]
             );
             

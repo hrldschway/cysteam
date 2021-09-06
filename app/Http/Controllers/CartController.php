@@ -505,8 +505,7 @@ class CartController extends Controller
     public function storeReceiptDate(CartRequest $request, Cart $cart)
     {
         $cart->fill($request->validated());
-
-        $cart->receipt_date = Carbon::createFromFormat('m/d/Y', $request->receipt_date);
+        $cart->receipt_date = Carbon::parse($request->receipt_date)->format('Y-m-d H:i:s');
 
         $cart->user()->associate($request->user())->save();
 
