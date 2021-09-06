@@ -109,20 +109,24 @@
                                                                 <span class="navi-text">View Details</span>
                                                             </a>
                                                         </li>
+
+                                                        @if (!$pettyCash->is_submitted)
+                                                            <li class="navi-item">
+                                                                <a href="{{ route('pettyCashes.edit', $pettyCash->id) }}" class="navi-link">
+                                                                    <span class="navi-icon"><i class="la la-pencil"></i></span>
+                                                                    <span class="navi-text">Edit</span>
+                                                                </a>
+                                                            </li>
+                                                        @endif
     
-                                                        <li class="navi-item">
-                                                            <a href="{{ route('pettyCashes.edit', $pettyCash->id) }}" class="navi-link">
-                                                                <span class="navi-icon"><i class="la la-pencil"></i></span>
-                                                                <span class="navi-text">Edit</span>
-                                                            </a>
-                                                        </li>
-    
-                                                        <li wire:ignore class="navi-item">
-                                                            <a wire:click="confirm({{ $pettyCash->id }})" class="navi-link" type="submit" value="Save" style="cursor: pointer">
-                                                                <span class="navi-icon"><i class="la la-trash"></i></span>
-                                                                <span class="navi-text">Delete</span>
-                                                            </a>
-                                                        </li>
+                                                        @if ($pettyCash->pettyCashDisbursements->isEmpty())
+                                                            <li wire:ignore class="navi-item">
+                                                                <a wire:click="confirm({{ $pettyCash->id }})" class="navi-link" type="submit" value="Save" style="cursor: pointer">
+                                                                    <span class="navi-icon"><i class="la la-trash"></i></span>
+                                                                    <span class="navi-text">Delete</span>
+                                                                </a>
+                                                            </li>
+                                                        @endif
                                                     </ul>
                                                 </div>
                                             </div>

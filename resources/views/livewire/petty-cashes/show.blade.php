@@ -44,6 +44,7 @@
                                         <th>Account Title</th>
                                         <th>Amount</th>
                                         <th>Particulars</th>
+                                        <th>Series Id</th>
                                         <th></th>
                                     </tr>
                                 </thead>
@@ -78,6 +79,12 @@
                                                     {{ $pettyCashDisbursement->particulars }}
                                                 </div>
                                             </td>
+                                            
+                                            <td>
+                                                <div class="d-flex align-items-center">
+                                                    {{ $pettyCashDisbursement->series_id }}
+                                                </div>
+                                            </td>
         
                                             <td class="text-right">
                                                 <div class="dropdown dropdown-inline">
@@ -103,10 +110,15 @@
                                                                 </li>
         
                                                                 <li wire:ignore class="navi-item">
-                                                                    <a wire:click="confirm({{ $pettyCashDisbursement->id }})" class="navi-link" type="submit" value="Save" style="cursor: pointer">
-                                                                        <span class="navi-icon"><i class="la la-trash"></i></span>
-                                                                        <span class="navi-text">Delete</span>
-                                                                    </a>
+                                                                    <form action="{{ route('pettyCashDisbursements.destroy', [$pettyCash->id, $pettyCashDisbursement->id]) }}"
+                                                                        method="post">
+                                                                        @csrf
+                                                                        @method('DELETE')
+                                                                        <a class="btn-delete-petty-cash navi-link" style="cursor: pointer">
+                                                                            <span class="navi-icon"><i class="la la-trash"></i></span>
+                                                                            <span class="navi-text">Delete</span>
+                                                                        </a>
+                                                                    </form>
                                                                 </li>
                                                             @endif
                                                         </ul>
@@ -131,19 +143,23 @@
 
 @push('scripts')
     <script>
-        window.addEventListener('swal:confirm', event => {
-            Swal.fire({
-                title: "Are you sure?",
-                text: "Delete Petty Cash Disbursement!",
-                icon: "warning",
-                showCancelButton: true,
-                confirmButtonText: "Yes",
-                cancelButtonText: "Cancel",
-                reverseButtons: true
-            }).then(function(result) {
-                if (result.value) {
-                    @this.confirmDeletePettyCashDisbursement(event.detail.pettyCashDisbursementId);
-                }
+        $(document).ready(function(e) {
+            $('.btn-delete-petty-cash').on('click', function(e) {
+                var form =  $(this).closest("form");
+                e.preventDefault();
+                Swal.fire({
+                    title: "Are you sure?",
+                    text: "Delete Petty Cash!",
+                    icon: "warning",
+                    showCancelButton: true,
+                    confirmButtonText: "Yes",
+                    cancelButtonText: "Cancel",
+                    reverseButtons: true
+                }).then(function(result) {
+                    if (result.value) {
+                        form.submit();
+                    }
+                });
             });
         });
     </script>

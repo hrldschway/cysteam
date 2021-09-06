@@ -169,6 +169,11 @@
                                                     </span>
                                                 </span>
                                                 @break
+                                            @case(App\Models\PettyCashDisbursement::class)
+                                                <a href="{{ route('pettyCashes.show', $payableTransaction->source->pettyCash->id) }}">
+                                                    <span> Petty Cash Disbursement </span>
+                                                </a>
+                                                @break
                                             @default
                                         @endswitch
                                     </td>
@@ -178,7 +183,7 @@
                                             @case(App\Models\BadOrder::class)
                                                 {{ $payableTransaction->source->remarks }}
                                                 @break
-											                      @case(App\Models\Refund::class)
+                                            @case(App\Models\Refund::class)
                                                 {{ $payableTransaction->source->remarks }}
                                                 @break
                                             @case(App\Models\Expense::class)
