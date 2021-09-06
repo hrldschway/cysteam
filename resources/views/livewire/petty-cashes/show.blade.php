@@ -108,7 +108,7 @@
                                                                 </a>
                                                             </li>
         
-                                                            @if (!$pettyCash->is_submitted)
+                                                            @if (!$pettyCash->is_submitted && !$pettyCashDisbursement->payableTransaction)
                                                                 <li class="navi-item">
                                                                     <a href="{{ route('pettyCashDisbursements.edit', [$pettyCash->id, $pettyCashDisbursement->id]) }}" class="navi-link">
                                                                         <span class="navi-icon"><i class="la la-pencil"></i></span>
