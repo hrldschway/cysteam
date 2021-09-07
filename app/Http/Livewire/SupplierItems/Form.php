@@ -23,14 +23,6 @@ class Form extends Component
 
     public $price = 0;
 
-    public $discountRate = 0;
-
-    public $discount = 0;
-
-    public $discountedPrice = 0;
-
-    public $isDiscountRate = true;
-
     public $remarks;
 
     public $from;
@@ -42,9 +34,6 @@ class Form extends Component
         return [
             'selectedItem' => ['required', 'exists:items,id'],
             'price' => ['required', 'numeric', 'min:0'],
-            'discountRate' => ['required', 'integer', 'min:0', 'max:100'],
-            'discount' => ['required', 'numeric', 'min:0'],
-            'isDiscountRate' => ['nullable'],
         ];
     }
 
@@ -58,22 +47,6 @@ class Form extends Component
         $this->price = floatval($value);
     }
 
-    public function updatedDiscountRate($value)
-    {
-        $this->discountRate = floatval($value);
-
-        if($this->discountRate < 0) {
-            $this->discountRate = 0;
-        } elseif($this->discountRate > 100) {
-            $this->discountRate = 100;
-        }
-    }
-
-    public function updatedDiscount($value)
-    {
-        $this->discount = floatval($value);
-    }
-
     public function submit()
     {
         $this->validate();
@@ -83,10 +56,8 @@ class Form extends Component
         $supplierItem->supplier_id      = $this->supplierId;
         $supplierItem->item_id          = $this->selectedItem;
         $supplierItem->price            = $this->price;
-        $supplierItem->discount_rate    = $this->discountRate;
-        $supplierItem->discount         = $this->discount;
+        $supplierItem->discount         = 0;
         $supplierItem->remarks          = $this->remarks;
-        $supplierItem->is_discount_rate = $this->isDiscountRate;
         $supplierItem->save();
 
         $this->generateSupplierItemHistory($supplierItem);
@@ -119,10 +90,7 @@ class Form extends Component
         if($supplierItem) {
             $this->selectedItem = $supplierItem->item_id;
             $this->price = AttributeAccessor::format_quantity($supplierItem->price);
-            $this->discountRate = $supplierItem->discount_rate;
-            $this->discount = AttributeAccessor::format_quantity($supplierItem->discount);
             $this->remarks = $supplierItem->remarks;
-            $this->isDiscountRate = $supplierItem->is_discount_rate;
         }
     }
 
