@@ -97,6 +97,7 @@ use App\Http\Controllers\InventoryWithdrawalController;
 use App\Http\Controllers\InventoryWithdrawalItemController;
 use App\Http\Controllers\PurchasePlanningController;
 use App\Http\Controllers\FloatingInventoryController;
+use App\Http\Controllers\PayrollController;
 use App\Http\Controllers\PettyCashController;
 use App\Http\Controllers\PettyCashDisbursementController;
 use App\Models\BatchDelivery;
@@ -1459,6 +1460,25 @@ Route::group(['middleware' => ['auth']], function () {
         Route::put('account-titles/{accountTitle}', [AccountTitleController::class, 'update'])->name('update');
 
         Route::delete('account-titles/{accountTitle}', [AccountTitleController::class, 'destroy'])->name('destroy');
+    });
+
+     /**
+     * Routes for claim type
+     *
+     * @return route
+     */
+    Route::name('payrolls.')->group(function () {
+        Route::get('payrolls', [PayrollController::class, 'index'])->name('index');
+        Route::get('payrolls/create', [PayrollController::class, 'create'])->name('create');
+        Route::get('payrolls/edit/{payroll}', [PayrollController::class, 'edit'])->name('edit');
+        Route::get('payrolls/{payroll}', [PayrollController::class, 'show'])->name('show');
+        Route::get('payrolls/{payroll}/submit', [PayrollController::class, 'submit'])->name('submit');
+
+        Route::post('payrolls', [PayrollController::class, 'store'])->name('store');
+
+        Route::put('payrolls/{payroll}', [PayrollController::class, 'update'])->name('update');
+
+        Route::delete('payrolls/{payroll}', [PayrollController::class, 'destroy'])->name('destroy');
     });
 
     /**

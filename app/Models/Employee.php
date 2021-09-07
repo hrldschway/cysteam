@@ -77,4 +77,9 @@ class Employee extends Model
     {
         return $this->belongsTo(Department::class);
     }
+
+    public function payroll()
+    {
+        return $this->hasMany(Payroll::class);
+    }
 }
