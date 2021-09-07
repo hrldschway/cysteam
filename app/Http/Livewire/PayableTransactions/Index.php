@@ -28,7 +28,7 @@ class Index extends Component
 
     public $dueDateType;
 
-    public $isPurchaseOrderCod = false;
+    public $isPurchaseOrderCod = true;
 
     public $queryString = [
         'search' => ['except' => ''],
@@ -81,7 +81,8 @@ class Index extends Component
                         $query->whereNull('due_date_at');
                         break;
                 }
-            })->when($sourceType != Disbursement::class, function($query) {
+            })
+            ->when($sourceType != Disbursement::class, function($query) {
                 $query->where('balance', '>', 0);
             })
             // ->when($this->isPurchaseOrderCod == true, function ($query) {
@@ -91,6 +92,19 @@ class Index extends Component
             //       ->join('purchase_orders', 'purchase_orders.supplier_id', '=', 'suppliers.id')
             //       ->where('purchase_orders.terms', PaymentTerms::COD)
             //       ->where('purchase_orders.state', PurchaseOrderState::IN_PROGRESS);
+            // })
+
+            // ->when($this->isPurchaseOrderCod == true, function ($query) {
+            //     $query->select('purchase_orders.supplier_id as partner_id,
+            //                 App\\Models\\Supplier as partner_type,
+            //                 purchase_orders.id as source_id,
+            //                 App\\Models\\PurchaseOrder as source_type,
+            //                 purchase_orders.total_amount as amount,
+                            
+            //                 purchase_orders.due_date_at')
+            //             ->join('payables', 'payables.partner_id', '=', 'purchase_orders.supplier_id')
+            //             ->where('purchase_orders.terms', PaymentTerms::COD)
+            //             ->where('payables.partner_type', 'App\Models\Supplier');
             // })
             ->orderBy('due_date_at')->paginate();
 
@@ -104,7 +118,19 @@ class Index extends Component
 
     public function include($value)
     {
-        dd($this->getPayableTransactions());
+        // dd($this->getPayableTransactions());
+        $sourceType = 'App\\Models\\' . trim($this->sourceType);
+
+        $pt = PayableTransaction::with('payable')
+                ->join('payables', 'payables.id', '=', 'payable_transactions.payable_id')
+                ->join('purchase_orders', 'purchase_orders.supplier_id', '=', 'payables.partner_id')
+                ->where('payables.partner_type', Supplier::class)
+                ->where('purchase_orders.terms', PaymentTerms::COD)
+                ->get();
+
+        dd($pt);
+            
+
         if ($value == false) {
             $this->isPurchaseOrderCod = true;
         } else {
