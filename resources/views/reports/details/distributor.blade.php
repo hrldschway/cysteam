@@ -4,18 +4,18 @@
         <!-- begin: Invoice-->
         <div class="d-flex align-items-center justify-content-between">
             <div>
-                <h1 class="text-center" style="font-weight: 600; letter-spacing: 2px">{{ companyDetails('NAME') }}</h1>
+                <h1 class="text-center {{ ENV('RECEIPT_FONT_WEIGHT_BOLDER') }}" style="letter-spacing: 2px">{{ companyDetails('NAME') }}</h1>
             </div>
 
             <div class="">
                 @if ($cart->si_number)
                     <span class="text-left font-weight-bold" style="font-size: 1.6rem">SI No.: <span class="text-danger">{{ $cart->si_number }}</span></span><br/>
-                    <span class="text-left" style="font-size: 1.6rem"> SI Date: 
+                    <span class="text-left {{ ENV('RECEIPT_FONT_WEIGHT_BOLDER') }}" style="font-size: 1.6rem"> SI Date: 
                 @elseif ($cart->dr_number)
                     <span class="text-left font-weight-bold" style="font-size: 1.6rem">DR No.: <span class="text-danger">{{ $cart->dr_number }}</span></span><br/>
-                    <span class="text-left" style="font-size: 1.6rem"> DR Date: 
+                    <span class="text-left  {{ ENV('RECEIPT_FONT_WEIGHT_BOLDER') }}" style="font-size: 1.6rem"> DR Date: 
                 @else
-                    <span class="text-left" style="font-size: 1.6rem"> Receipt Date: 
+                    <span class="text-left {{ ENV('RECEIPT_FONT_WEIGHT_BOLDER') }}" style="font-size: 1.6rem"> Receipt Date: 
                 @endif
 
                 @if ($cart->receipt_date)
@@ -27,21 +27,21 @@
         </div>
 
         <div class="d-flex justify-content-around mt-5">
-            <div class="border border-dark rounded-md p-5 mr-2" style="height: 8rem; width: 50rem;">
+            <div class="border border-dark rounded-md p-5 mr-2 d-flex flex-col align-items-start" style="height: 8rem; width: 50rem;">
                 <span class="font-weight-bold text-xl">OFFICE ADDRESS:</span>
-                <p class="text-lg">{{ companyDetails('ADDRESS') }}</p>
+                <p class="text-lg {{ ENV('RECEIPT_FONT_WEIGHT_BOLD') }}">{{ companyDetails('ADDRESS') }}</p>
             </div>
 
             <div class="d-flex justify-content-between flex-col border border-dark rounded-md p-5 ml-2" style="height: 8rem; width: 50rem;">
                 <div class="d-flex">
                     <span class="col-3 text-left text-dark text-lg">Ship to:</span>
-                    <span class="col-9 text-left ml-10 text-lg">
+                    <span class="col-9 text-left ml-10 text-lg {{ ENV('RECEIPT_FONT_WEIGHT_BOLD') }}">
                         {{ object_get($cart->customer, 'name', null) }}
                     </span>
                 </div>
                 <div class="d-flex">
                     <span class="col-3 text-left text-dark text-lg">Remarks:</span>
-                    <span class="col-9 text-left ml-10 text-lg">{{ $cart->description }}</span>
+                    <span class="col-9 text-left ml-10 text-lg  {{ ENV('RECEIPT_FONT_WEIGHT_BOLD') }}">{{ $cart->description }}</span>
                 </div>
             </div>
         </div>
@@ -50,19 +50,19 @@
             <div class="d-flex flex-col justify-content-between border border-dark rounded-md p-5 mr-2" style="height: 8rem; width: 50rem;">
                 <div class="d-flex">
                     <span class="col-3 text-dark text-lg">Sold to:</span>
-                    <span class="col-9 text-left ml-10 text-lg">
+                    <span class="col-9 text-left ml-10 text-lg {{ ENV('RECEIPT_FONT_WEIGHT_BOLD') }}">
                         {{ object_get($cart->customer, 'name', null) }}
                     </span>
                 </div>
                 <div class="d-flex">
                     <span class="col-3 text-dark text-lg">TIN:</span>
-                    <span class="col-9 text-left ml-10 text-lg">
+                    <span class="col-9 text-left ml-10 text-lg {{ ENV('RECEIPT_FONT_WEIGHT_BOLD') }}">
                         {{ object_get($cart->customer, 'tin', null) }}
                     </span>
                 </div>
                 <div class="d-flex">
                     <span class="col-3 text-dark text-nowrap text-lg">Billing Address:</span>
-                    <span class="col-9 text-left ml-10 text-lg">
+                    <span class="col-9 text-left ml-10 text-lg {{ ENV('RECEIPT_FONT_WEIGHT_BOLD') }}">
                         {{ object_get($cart->customer, 'street', null) }}
                         {{ object_get($cart->customer->barangay, 'name', null) }}
                         {{ object_get($cart->customer->municipality, 'name', null) }}
@@ -73,13 +73,13 @@
             <div class="d-flex justify-content-between flex-col border border-dark rounded-md p-5 ml-2" style="height: 8rem; width: 50rem">
                 <div class="d-flex">
                     <span class="col-3 text-nowrap text-lg">PO No.:</span>
-                    <span class="col-9 text-left ml-10">
+                    <span class="col-9 text-left ml-10 {{ ENV('RECEIPT_FONT_WEIGHT_BOLD') }}">
                         {{ $cart->po_number }}
                     </span>
                 </div>
                 <div class="d-flex">
                     <span class="col-3 text-nowrap text-lg">Bill Terms:</span>
-                    <span class="col-9 text-left ml-10">
+                    <span class="col-9 text-left ml-10 {{ ENV('RECEIPT_FONT_WEIGHT_BOLD') }}">
                         @if ($cart->customer->payment_terms)
                             {{ $cart->customer->payment_terms }}
                         @else
@@ -90,7 +90,7 @@
                 </div>
                 <div class="d-flex">
                     <span class="col-3 text-nowrap text-lg">Salesman:</span>
-                    <span class="col-9 text-left ml-10 text-lg">
+                    <span class="col-9 text-left ml-10 text-lg {{ ENV('RECEIPT_FONT_WEIGHT_BOLD') }}">
                         {{ object_get($cart->salesman, 'name', null) }}
                     </span>
                 </div>
@@ -113,22 +113,29 @@
                 <tbody>
                     @foreach($receipt->receiptItems as $receiptItem)
                             <tr>
-                                <td class="text-left text-xl py-0">
+                                <td class="text-left text-xl py-0 {{ ENV('RECEIPT_FONT_WEIGHT_BOLDER') }}">
                                     {{ object_get($receiptItem->item, 'item_code', null) }}
                                 </td>
-                                <td class="text-left d-flex flex-col text-xl py-0">
-                                    <span>{{ object_get($receiptItem->item, 'name', null) }}</span>
+                                <td class="text-left d-flex flex-col text-xl py-0 {{ ENV('RECEIPT_FONT_WEIGHT_BOLDER') }}">
+                                    <span>{{ $receiptItem->item_with_brand }}</span>
+                                    @if ($receiptItem->bookingItem)
+                                        @foreach ($receiptItem->bookingItem->cartItem->inventories as $inventory)
+                                            @foreach ($inventory->lots as $lot)
+                                                <span class="text-muted text-md">{{ $lot->lot_number }} ({{ $lot->expiration_date }})</span>
+                                            @endforeach
+                                        @endforeach
+                                    @endif
                                 </td>
-                                <td class="text-left text-xl py-0">
+                                <td class="text-left text-xl py-0 {{ ENV('RECEIPT_FONT_WEIGHT_BOLDER') }}">
                                     {{ $receiptItem->unit_of_measurement }}
                                 </td>
-                                <td class="text-center  text-xl py-0">
+                                <td class="text-center  text-xl py-0 {{ ENV('RECEIPT_FONT_WEIGHT_BOLDER') }}">
                                     {{ $receiptItem->quantity }}
                                 </td>
-                                <td class="text-left text-xl py-0">
+                                <td class="text-left text-xl py-0 {{ ENV('RECEIPT_FONT_WEIGHT_BOLDER') }}">
                                     @money($receiptItem->price_with_tax ?? 0 , 'PHP')
                                 </td>
-                                <td class="text-left text-xl py-0">
+                                <td class="text-left text-xl py-0 {{ ENV('RECEIPT_FONT_WEIGHT_BOLDER') }}">
                                     @if($receiptItem->is_item_discount_percentage)
                                         {{ $receiptItem->discount_display }} 
                                     @else
@@ -136,7 +143,7 @@
                                             * $receiptItem->total_quantity ?? 0, 'PHP')
                                     @endif
                                 </td>
-                                <td class="text-right text-xl py-0">
+                                <td class="text-right text-xl py-0 {{ ENV('RECEIPT_FONT_WEIGHT_BOLDER') }}">
                                     @money($receiptItem->total_quantity * $receiptItem->unit_price_with_discount ?? 0, 'PHP')
                                 </td>
                             </tr>
@@ -180,15 +187,11 @@
                 <span class="text-center w-100 text-lg font-weight-bold">TERMS & CONDITIONS</span>
                 <div class="border-bottom border-dark w-100 mt-2"></div>
                 <p class="mt-2 text-justify" style="font-size: 12px; text-align: left">
-                    It is undestood that seller (trustor) retains full legal ownership of the above goods until buyer 
-                    (trustee) agrees to effect full payment at the seller's business address and to pay penalty of 5% 
-                    per month on all overdue accounts in accordance with the terms of payment stated herein plus all the 
-                    incidental cost of collection (10%) and attorney's fees and other damages (25%) venue of any legal 
-                    action is vested in the proper courts of Puerto Princesa City.
+                    {{ companyDetails('TERMS_AND_CONDITIONS') }}
                 </p>
             </div>
             <div class="d-flex flex-col mr-4">
-                <div class="border border-dark d-flex flex-col justify-content-between rounded-md text-center mt-4 p-3 d-flex flex-col" style="width: 19rem; height: 23.5rem">
+                <div class="border border-dark d-flex flex-col justify-content-between rounded-md text-center mt-4 p-3" style="width: 19rem; height: 23.5rem">
                     <span class="text-center w-100 text-md font-weight-bold">
                         RECEIVED THE ABOVE MERCHANDISE IN GOOD ORDER & CONDITION
                     </span>
@@ -214,52 +217,52 @@
                     <tbody>
                       <tr>
                         <td class="text-left text-nowrap text-md">Gross Amount</td>
-                        <td class="text-right text-nowrap text-md">
+                        <td class="text-right text-nowrap text-md {{ ENV('RECEIPT_FONT_WEIGHT_BOLDER') }}">
                             @money($receipt->gross_amount ?? 0, 'PHP')
                         </td>
                       </tr>
                       
                       <tr>
                         <td class="text-left text-nowrap text-md">Less Discount</td>
-                        <td class="text-right text-nowrap text-md">
-                            @money($receipt->total_item_discount ?? 0, 'PHP')
+                        <td class="text-right text-nowrap text-md {{ ENV('RECEIPT_FONT_WEIGHT_BOLDER') }}">
+                            @money($receipt->total_discount ?? 0, 'PHP')
                         </td>
                       </tr>
 
                       <tr style="border-bottom: 2px solid #ccc">
                         <td class="text-left text-nowrap text-md">Net Sales</td>
-                        <td class="text-right text-nowrap text-md">
+                        <td class="text-right text-nowrap text-md {{ ENV('RECEIPT_FONT_WEIGHT_BOLDER') }}">
                             @money($receipt->gross_amount - ($receipt->total_discount) ?? 0, 'PHP')
                         </td>
                       </tr>
                       
                       <tr>
                         <td class="text-left text-nowrap text-md">VAT Sale</td>
-                        <td class="text-right text-nowrap text-md">
+                        <td class="text-right text-nowrap text-md {{ ENV('RECEIPT_FONT_WEIGHT_BOLDER') }}">
 							@money(object_get($receipt, 'vatable_sales', 0), 'PHP')
                         </td>
                       </tr>
 
                       <tr>
                         <td class="text-left text-nowrap text-md">VAT Exempt Sale</td>
-                        <td class="text-right text-nowrap text-md"></td>
+                        <td class="text-right text-nowrap text-md {{ ENV('RECEIPT_FONT_WEIGHT_BOLDER') }}"></td>
                       </tr>
                       
                       <tr>
                         <td class="text-left text-nowrap text-md">Zero-Rated Sale</td>
-                        <td class="text-right text-nowrap text-md"></td>
+                        <td class="text-right text-nowrap text-md {{ ENV('RECEIPT_FONT_WEIGHT_BOLDER') }}"></td>
                       </tr>
 
                       <tr>
                         <td class="text-left text-nowrap text-md">VAT Amount</td>
-                        <td class="text-right text-nowrap text-md">
+                        <td class="text-right text-nowrap text-md {{ ENV('RECEIPT_FONT_WEIGHT_BOLDER') }}">
                             @money($receipt->vat_amount ?? 0, 'PHP')
                         </td>
                       </tr>
                       
                       <div>
                         <td class="text-left text-nowrap font-weight-bold text-lg text-md">Total Amount</td>
-                        <td class="text-right text-nowrap text-md">
+                        <td class="text-right text-nowrap text-md {{ ENV('RECEIPT_FONT_WEIGHT_BOLDER') }}">
                             @money(object_get($receipt, 'total_sales', 0), 'PHP')
                         </td>
                       </div>
@@ -269,7 +272,14 @@
         </div>
         <div class="text-center my-20">
             <span class="text-lg text-dark">
-                "THIS SALES INVOICE SHALL BE VALID FOR FIVE (5) YEARS FROM THE DATE OF ATP"
+                @if (companyDetails('SALES_INVOICE_VALIDITY_IN_NUMBER') && companyDetails('SALES_INVOICE_VALIDITY_IN_WORDS'))
+                    "THIS SALES INVOICE SHALL BE VALID FOR 
+                    {{ strtoupper(companyDetails('SALES_INVOICE_VALIDITY_IN_WORDS')) }} 
+                    ({{ companyDetails('SALES_INVOICE_VALIDITY_IN_NUMBER') }}) 
+                    YEARS FROM THE DATE OF ATP"
+                @else
+                    "THIS SALES INVOICE SHALL BE VALID FOR FIVE (5) YEARS FROM THE DATE OF ATP"
+                @endif
             </span>
         </div>
 
@@ -281,7 +291,7 @@
 <!-- begin: Invoice action-->
 <div class="row justify-content-center py-8 px-8 py-md-10 px-md-0 no-printme">
     <div class="col-md-10">
-        <div class="">
+        <div class="DefaultClass">
             <button type="button" class="btn btn-primary font-weight-bold float-right" onclick="window.print();"><i class="icon-xl la la-receipt"></i> Print</button>
         </div>
     </div>

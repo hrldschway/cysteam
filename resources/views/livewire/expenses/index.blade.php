@@ -1,12 +1,14 @@
 <div>
-    <div class="d-flex justify-content-end">
-        <a class="btn btn-primary m-2 float-right" href="
-        {{ route('reports.exportExpenses', 
-            ['filter' => $filter, 'start' => $startDate, 'end' => $endDate, 'sortBy' => $sortBy]) }}
-            ">
-            <i class="icon-xl la la-download"></i> Export
-        </a>
-    </div>
+    @if ($startDateRange && $endDateRange)
+        <div class="d-flex justify-content-end">
+            <a class="btn btn-primary m-2 float-right" href="
+            {{ route('reports.exportExpenses', 
+                [ 'start' => $startDateRange, 'end' => $endDateRange, 'sortBy' => $sortBy]) }}
+                ">
+                <i class="icon-xl la la-download"></i> Export
+            </a>
+        </div>
+    @endif
     
     <div class="card card-custom mb-10 mt-5">
         <div class="card-header flex-wrap">
@@ -28,15 +30,16 @@
             @endif
         </div>
     
-        <div class="card-header flex-wrap">
+        <div class="card-header d-flex align-items-center">
             <div class="card-title">
                 <h3 class="card-label">
                     Expenses
                 </h3>
             </div>
+            
             <div class="card-toolbar">
                 <div wire:ignore>
-                    <div class="input-group">
+                    <div class="input-group w-100">
                         <select wire:model="sortBy" name="sort" id="sort" class="form-control searchable-select">
                             <option value="all">All</option>
                             <option value="desc">Newest</option>
@@ -46,6 +49,24 @@
                             <span class="input-group-text" type="submit"><i class="la la-filter"></i></span>
                         </div>
                     </div>
+                </div>
+            </div>
+
+            <div>
+                <div wire:ignore>
+                    <a class="btn btn-sm font-weight-bold mr-2" id="kt_dashboard_daterangepicker" data-toggle="tooltip"
+                        title="Select dashboard daterange" data-placement="left">
+                        <span class="text-muted font-size-base font-weight-bold mr-2"
+                            id="kt_dashboard_daterangepicker_title">Custom Date</span>
+                        <span class="text-primary font-size-base font-weight-bolder" id="kt_dashboard_daterangepicker_date">
+                            @if(request()->start)
+                            {{ date('M j', strtotime(request()->start)) . ' - ' }}
+                            @endif
+                            @if(request()->end)
+                            {{ date('M j', strtotime(request()->end)) }}
+                            @endif
+                        </span>
+                    </a>
                 </div>
             </div>
         </div>
@@ -133,7 +154,9 @@
 
                                         <td>
                                             <span class="text-dark-75 line-height-sm d-block pb-2">
-                                                {{ Carbon\Carbon::parse($expense->expense_at)->format('F j, Y') }}
+                                                @if ($expense->expense_at)
+                                                    {{ Carbon\Carbon::parse($expense->expense_at)->format('F j, Y') }}
+                                                @endif
                                             </span>
                                         </td>
     
@@ -179,6 +202,69 @@
 </div>
 
 @push('scripts')
+<script>
+    $(function () {
+        var start = moment("{{ request()->start ?? now() }}");
+        var end = moment("{{ request()->end ?? now() }}");
+        var startDate = "";
+        var endDate = "";
+
+        function cb(start, end, label) {
+            var title = '';
+            var range = '';
+
+            if ((end - start) < 100 || label == 'Today') {
+                title = 'Today:';
+                range = start.format('MMM D');
+            } else {
+                range = start.format('MMM D') + ' - ' + end.format('MMM D');
+            }
+
+            $('#kt_dashboard_daterangepicker_date').html(range);
+            $('#kt_dashboard_daterangepicker_title').html(title);
+        }
+
+        $('#kt_dashboard_daterangepicker').daterangepicker({
+                startDate: start,
+                endDate: end,
+                opens: 'left',
+                buttonClasses: ['btn btn-default'],
+                applyClass: 'btn-small btn-primary',
+                cancelClass: 'btn-small',
+                format: 'YYYY-MM-DD',
+                separator: ' to ',
+                locale: {
+                    applyLabel: 'Submit',
+                    fromLabel: 'From',
+                    toLabel: 'To',
+                    customRangeLabel: 'Custom Range',
+                    monthNames: ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August',
+                        'September', 'October', 'November', 'December'
+                    ],
+                    firstDay: 1
+                }
+            },
+            function (start, end, label) {
+                console.log("Callback has been called!");
+                startDate = start;
+                endDate = end;
+
+                cb(start, end, '');
+
+            });
+
+        $(document).on('click', '.daterangepicker .applyBtn', function (e) {
+            @this.set('startDateRange', startDate.format('YYYY-MM-DD'));
+            @this.set('endDateRange', endDate.format('YYYY-MM-DD'));
+
+            if (!startDate) {
+                @this.set('endDateRange', start.format('YYYY-MM-DD'));
+            }
+        });
+
+    })
+
+</script>
     <script>
         $('#sort').on('change', function (e) {
             @this.set('sortBy', e.target.value);

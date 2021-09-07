@@ -26,6 +26,7 @@ class ReceiptItem extends Model
         "discount",
         "total_amount",
         "state",
+        "receipt_date",
         "created_at",
         "updated_at",
     ];
@@ -34,7 +35,14 @@ class ReceiptItem extends Model
         'price_with_tax',
         'total_quantity',
         'unit_price_with_discount',
+        'item_with_brand',
+        'lot_number',
     ];
+
+    public function getItemWithBrandAttribute()
+    {
+        return $this->item->name_with_brand;
+    }
 
     public function getPriceWithTaxAttribute()
     {

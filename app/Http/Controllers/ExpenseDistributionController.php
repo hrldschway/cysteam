@@ -3,7 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\ExpenseDistributionRequest;
-use App\Models\ChartOfAccount;
+use App\Models\AccountTitle;
 use App\Models\Expense;
 use App\Models\ExpenseDistribution;
 use Illuminate\Http\Request;
@@ -17,7 +17,7 @@ class ExpenseDistributionController extends Controller
      */
     public function create(Expense $expense)
     {
-        $expenseCategories = ChartOfAccount::all();
+        $expenseCategories = AccountTitle::all();
 
         return view('expense_distribution.create', compact('expense', 'expenseCategories'));
     }

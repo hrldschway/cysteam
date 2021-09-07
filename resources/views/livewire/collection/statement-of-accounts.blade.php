@@ -1,6 +1,12 @@
 <div>
+    <div class="d-flex justify-content-end">
+        <a class="btn btn-primary m-2 float-right" href="
+         {{ route('collections.exportStatementOfAccount', ['salesPerson' => $selectedSalesperson]) }}">
+            <i class="icon-xl la la-download"></i> Export
+        </a>
+    </div>
+
     <div class="card card-custom mb-10">
-    
         <div class="card-header flex-wrap">
             <div class="card-title">
                 <h3 class="card-label">
@@ -43,6 +49,7 @@
                     <thead>
                         <tr>
                             <th>Customer</th>
+                            <th>SI/DR Number</th>
                             <th>Source Type</th>
                             <th>Balance</th>
                             <th>Due Date</th>
@@ -68,6 +75,22 @@
                                             <span class="text-muted">{{ $collectionTransaction->collection->customer->personnel_name}}</span>
                                         @endif
                                     </div>
+                                </td>
+                                <td>
+                                    @switch($collectionTransaction->source_type)
+                                        @case("App\Models\Cart")
+                                            @if ($collectionTransaction->source->si_number)
+                                                <span>{{ $collectionTransaction->source->si_number }} </span>
+                                            @elseif ($collectionTransaction->source->dr_number)
+                                                <span>{{ $collectionTransaction->source->dr_number }} </span>
+                                            @else
+                                                <span>{{ $collectionTransaction->source->reference_number }} </span>
+                                            @endif
+                                            @break
+                                        @case("App\Models\Debt")
+                                            <span>Debt</span>
+                                            @break
+                                    @endswitch
                                 </td>
                                 <td>
                                     @if ($collectionTransaction->source_type == 'App\Models\Cart')

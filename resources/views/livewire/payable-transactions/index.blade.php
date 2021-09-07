@@ -174,12 +174,24 @@
                                                         <span class="navi-text">Set Due Date</span>
                                                     </a>
                                                 </li>
+
                                                 <li class="navi-item">
                                                     <a href="{{ route('payables.addRemarks', [$payableTransaction->payable_id, $payableTransaction->id]) }}" class="navi-link">
                                                         <span class="navi-icon"><i class="la la-pen"></i></span>
                                                         <span class="navi-text">Remarks</span>
                                                     </a>
                                                 </li>
+
+                                                @if ($payableTransaction->balance > 0)
+                                                  <li class="navi-item">
+                                                      <a wire:click="confirm('{{ $payableTransaction->payable_id }}', '{{ $payableTransaction->id }}')" class="navi-link" type="submit">
+                                                        <span class="navi-icon">
+                                                          <i class="las la-window-close"></i>
+                                                        </span>
+                                                        <span class="navi-text">Cancel Transaction</span>
+                                                      </a>
+                                                  </li>
+                                                @endif
                                             </ul>
                                         </div>
                                     </div>
@@ -207,5 +219,23 @@
         $('#filterByDueDate').on('change', function (e) {
             @this.set('dueDateType', e.target.value);
         });
+    </script>
+
+    <script>
+      window.addEventListener('swal:confirm', event => {
+          Swal.fire({
+              title: "Are you sure?",
+              text: "Cancel Transaction!",
+              icon: "warning",
+              showCancelButton: true,
+              confirmButtonText: "Confirm!",
+              cancelButtonText: "Cancel!",
+              reverseButtons: true
+          }).then(function(result) {
+              if (result.value) {
+                  @this.confirmCancel(event.detail.payableId, event.detail.payableTransactionId);
+              }
+          });
+      });
     </script>
 @endpush

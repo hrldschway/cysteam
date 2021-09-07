@@ -4,7 +4,7 @@
 
 @section('breadcrumb-items')
     <li class="breadcrumb-item">
-        <a href="{{ route('payables.index') }}">Payables</a>
+        <a href="{{ route('payables.index') }}">Overview</a>
     </li>
     <li class="breadcrumb-item">
         <a class="text-muted">Payable Transactions</a>

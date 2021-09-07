@@ -76,7 +76,7 @@
 
     {{-- Received Quantity --}}
     <td class="align-middle">
-        @if ($receiptEntry->is_saved != 1)
+        @if (!$purchaseOrder->is_finalized)
             @foreach($purchaseOrderItem->sizes as $size)
                 <span class="text-dark-75 line-height-sm d-block pt-3 pb-3">
                     <input wire:model="sizes.{{ $size->id }}.total"
@@ -88,6 +88,7 @@
                         @if(array_key_exists($size->id, $sizeStatusMessage)
                             && $sizeStatusMessage[$size->id]) border-success
                         @endif"/>
+
 
                     @if(array_key_exists($size->id, $sizeErrorMessage))
                         <span class="invalid-feedback mr-2 d-block" role="alert">
@@ -152,42 +153,37 @@
 
     {{-- Cost Per Unit --}}
     <td class="align-middle" style="width: 16%;">
-        @foreach($receiptEntry->sizes as $size)
+        @php
+          $discountedPrice = $purchaseOrderItem->price;
+          if (isset($purchaseOrderItem->supplierItem->supplierItemDiscounts)) {
+              foreach ($purchaseOrderItem->supplierItem->supplierItemDiscounts as $supplierItemDiscount) {
+                  if ($supplierItemDiscount->is_percentage) {
+                      $discountedPrice = $discountedPrice - ($discountedPrice * ($supplierItemDiscount->discount / 100));
+                  }else{
+                      $discountedPrice = $discountedPrice - $supplierItemDiscount->discount;
+                  }
+              }
+          }
+        @endphp
+
+        @foreach($purchaseOrderItem->sizes as $size)
             <span class="text-dark-75 line-height-sm d-block pt-3 pb-3">
-                <span class="form-control border-0 text-right">
-                    <div class="d-inline-flex">
-                        @php
-                            $currentSize = $purchaseOrderItem->sizes()->where('sizes.id', $size->id)->first()
-                        @endphp
-
-                        ₱{{ number_format($receiptEntry->cost_per_unit * $size->quantity, 4) }}
-
-                        {{-- <a href="{{ route('supplierItemDiscounts.index', [
-                            $purchaseOrderItem->supplierItem->supplier->id,
-                            $purchaseOrderItem->supplierItem->id]) }}"
-                            class="ml-2" target="_blank">
-                            <i class="la la-edit"></i>
-                        </a> --}}
-                    </div>
-                </span>
-            </span>
+              <span class="form-control border-0 text-right">
+                  <div class="d-inline-flex">
+                      @money($discountedPrice * $size->quantity ?? 0, 'PHP')
+                  </div>
+              </span>
+          </span>
         @endforeach
 
         @if($purchaseOrderItem->piece_quantity)
             <span class="text-dark-75 line-height-sm d-block pt-3 pb-3">
-                <span class="form-control border-0 flex-fill text-right">
-                    <div class="d-inline-flex">
-                        ₱{{ number_format($receiptEntry->cost_per_unit, 4) }}
-
-                        {{-- <a href="{{ route('supplierItemDiscounts.index', [
-                            $purchaseOrderItem->supplierItem->supplier->id,
-                            $purchaseOrderItem->supplierItem->id]) }}"
-                            class="ml-2" target="_blank">
-                            <i class="la la-edit"></i>
-                        </a> --}}
-                    </div>
-                </span>
-            </span>
+              <span class="form-control border-0 flex-fill text-right">
+                  <div class="d-inline-flex">
+                    @money($discountedPrice * $purchaseOrderItem->piece_quantity , 'PHP')
+                  </div>
+              </span>
+          </span>
         @endif
     </td>
     {{-- Cost Per Unit --}}
@@ -218,19 +214,7 @@
     <td class="align-middle">
         <div class="d-inline-flex align-items-center">
             @if($receiptEntry->purchaseOrderItem->state != App\Enums\PurchaseOrderItemState::COMPLETED)
-                @if($receiptEntry->is_saved != 1)
-                    <a href="{{ route('supplierItems.edit', ['from' => url()->current(), 'purchaseOrderId' => $purchaseOrder->id, $purchaseOrderItem->supplierItem->supplier->id, $purchaseOrderItem->supplierItem->id]) }}"
-                        class="btn btn-sm btn-clean btn-icon" title="Edit Item Price">
-                        <i class="la la-edit"></i>
-                    </a>
-                    <button wire:click="confirm('{{ $receiptEntry->id }}')"
-                        type="submit" value="Save" class="flex-fill">
-                        <i class="fas fa-lock-open"></i>
-                    </button>
-                @endif
-
                 @if($purchaseOrder->is_finalized)
-                    <i class="fas fa-lock mr-3"></i>
                     @if($receiptEntry->received_quantity
                         > $purchaseOrderItem->inventories->sum('quantity'))
                         <a href="{{ route('receiptEntries.inventory',
@@ -239,6 +223,36 @@
                                 To Inventory
                             </button>
                         </a>
+                    @endif
+                @else
+                    <button wire:click="saveReceiptEntry" type="submit" value="Save" class="flex-fill mt-1 mr-3">
+                        @if ($receiptEntry->is_saved == 1)
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-muted" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9" d="M5 13l4 4L19 7" />
+                            </svg>
+                        @else
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-success" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9" d="M5 13l4 4L19 7" />
+                            </svg>
+                        @endif
+                    </button>
+
+                    @if ($purchaseOrderItem->supplierItem)
+                        <div class="dropdown dropdown-inline">
+                            <a href="#" class="btn btn-clean btn-hover-light-primary btn-sm btn-icon" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                                <i class="ki ki-bold-more-ver"></i>
+                            </a>
+                            <div class="dropdown-menu dropdown-menu-sm dropdown-menu-right" style="">
+                                <ul class="navi navi-hover">
+                                    <li class="navi-item">
+                                        <a href="{{ route('supplierItems.edit', ['from' => url()->current(), 'purchaseOrderId' => $purchaseOrder->id, $purchaseOrderItem->supplierItem->supplier->id, $purchaseOrderItem->supplierItem->id]) }}" class="navi-link">
+                                            <span class="navi-icon"><i class="la la-edit"></i></span>
+                                            <span class="navi-text">Edit Item Price</span>
+                                        </a>
+                                    </li>
+                                </ul>
+                            </div>
+                        </div>
                     @endif
                 @endif
             @endif

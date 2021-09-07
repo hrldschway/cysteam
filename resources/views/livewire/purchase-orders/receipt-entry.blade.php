@@ -15,6 +15,12 @@
                             <i class="icon-xl la la-send" text-success mr-5></i> Submit
                         </a>
                     </div>
+                @elseif ($purchaseOrder->state == App\Enums\PurchaseOrderState::COMPLETED)
+                    <div class="card-toolbar">
+                        <button class="btn btn-secondary" disabled style="cursor: not-allowed">
+                          <i class="icon-xl la la-send" text-secondary mr-5></i> Submit
+                        </button>
+                    </div>
                 @endif
             </div>
             <div class="card-body">
@@ -52,6 +58,17 @@
                                             {{ $purchaseOrder->state }}
                                         </td>
                                     </tr>
+
+                                    <tr>
+                                      <td style="width: 25%;">
+                                          <span class="text-muted"> Supplier</span>
+                                      </td>
+                                      <td>
+                                        <a href="{{ route('suppliers.show', $purchaseOrder->supplier->id) }}">
+                                          {{ $purchaseOrder->supplier->name }}
+                                        </a>
+                                      </td>
+                                  </tr>
 
                                     @if($purchaseOrder->purchaseOrderItems->first()->receiptEntry->is_saved)
                                         <tr>
@@ -96,12 +113,22 @@
                         Purchase Order Items
                     </h3>
                 </div>
-                @if($isFinalizable)
-                    <div class="card-toolbar">
-                        <a wire:click="finalizeReceiptEntries" class="btn btn-primary m-2">
-                            Finalize Receipt Entries
-                        </a>
-                    </div>
+                @if (!$purchaseOrder->is_finalized)
+                  <div class="card-toolbar">
+                      <a href="{{ route('receiptEntries.receiptEntryAddItem', $purchaseOrder->id) }}" class="btn btn-primary">
+                          <i class="icon-md la la-plus" text-success mr-5></i> Add Item
+                      </a>
+
+                      <a wire:click="confirm" class="btn btn-primary ml-2">
+                          Finalize Receipt Entries
+                      </a>
+                  </div>
+                @else
+                  <div class="card-toolbar">
+                    <button class="btn btn-secondary ml-2" disabled  style="cursor: not-allowed">
+                      Finalize Receipt Entries
+                    </button>
+                  </div>
                 @endif
             </div>
             <!--begin::Body-->
@@ -151,16 +178,16 @@
     window.addEventListener('swal:confirm', event => {
         console.log(event);
         Swal.fire({
-            title: "Are you sure?",
+            title: "Finalize Receipt Entries?",
             text: "You won't be able to revert this!",
             icon: "warning",
             showCancelButton: true,
-            confirmButtonText: "Yes, save receipt entry!",
-            cancelButtonText: "No, cancel!",
+            confirmButtonText: "Yes!",
+            cancelButtonText: "No!",
             reverseButtons: true
         }).then(function (result) {
             if (result.value) {
-                @this.saveReceiptEntry(event.detail.receiptEntryId);
+                @this.finalizeReceiptEntries();
             }
         });
     });

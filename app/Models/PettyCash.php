@@ -11,26 +11,54 @@ class PettyCash extends Model
 
     protected $fillable = [
         'employee_id',
-        'budget_amount',
-        'description',
-        'mode_of_payment',
-        'bank_name',
-        'check_number',
+        'amount',
+        'purpose',
+        'remarks',
     ];
 
     protected $appends = [
-        'final_balance',
-        'difference'
+        'disbursement_amount',
+        'total_disbursement_amount',
+        'remaining_amount',
+        'payable_transaction_balance'
     ];
 
-    public function getFinalBalanceAttribute()
+    public function getPayableTransactionBalanceAttribute()
     {
-        return $this->disbursements->sum('amount');
+        $balance = 0;
+
+        if ($this->pettyCashDisbursements->isNotEmpty()) {
+            foreach ($this->pettyCashDisbursements as $pettyCashDisbursement) {
+                $balance += $pettyCashDisbursement->payableTransaction->balance ?? 0;
+            }
+        }
+
+        return $balance;
     }
 
-    public function getDifferenceAttribute()
+    public function getDisbursementAmountAttribute()
     {
-        return $this->budget_amount - $this->final_balance;
+        if ($this->pettyCashDisbursements->isNotEmpty()) {
+            return $this->pettyCashDisbursements()->where('is_liquidated', false)
+                    ->whereDoesntHave('payableTransaction')
+                    ->sum('amount') + $this->payable_transaction_balance;
+        } else {
+            return 0;
+        }
+    }
+    
+    public function getRemainingAmountAttribute()
+    {
+        return $this->amount - $this->disbursement_amount;
+    }
+
+    public function getTotalDisbursementAmountAttribute()
+    {
+        if ($this->pettyCashDisbursements->isNotEmpty()) {
+            return $this->pettyCashDisbursements()->sum('amount');
+        } else {
+            return 0;
+        }
     }
 
     public function employee()
@@ -41,7 +69,7 @@ class PettyCash extends Model
     public function scopeSearchPettyCashes($query, $searchQuery)
     {
         return $query->where(function ($query) use ($searchQuery) {
-            $query->where('description', 'LIKE' , '%' . $searchQuery . '%')
+            $query->where('purpose', 'LIKE' , '%' . $searchQuery . '%')
                 ->orWhereHas('employee', function ($query) use ($searchQuery) {
                     $query->where('first_name', 'LIKE', '%' . $searchQuery . '%')
                         ->orWhere('last_name', 'LIKE', '%' . $searchQuery . '%');
@@ -49,8 +77,8 @@ class PettyCash extends Model
         });
     }
 
-    public function disbursements()
+    public function pettyCashDisbursements()
     {
-        return $this->belongsToMany(Disbursement::class)->withTimestamps();
+        return $this->hasMany(PettyCashDisbursement::class);
     }
 }

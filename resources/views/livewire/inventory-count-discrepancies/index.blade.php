@@ -41,7 +41,7 @@
             <div class="card-header pl-5">
                 <div class="card-title">
                     <h3 class="align-items-start flex-column mb-2">
-                        Inventory Count Discrepancies
+                        Inventory Count Discrepancy
                     </h3>
                 </div>
                 <div class="card-toolbar">

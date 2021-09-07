@@ -18,7 +18,7 @@ class ValidatePosCarts extends Command
      *
      * @var string
      */
-    protected $signature = 'validate:pos-carts';
+    protected $signature = 'pos-app:validate';
 
     /**
      * The console command description.

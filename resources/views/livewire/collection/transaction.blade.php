@@ -157,8 +157,22 @@
                                                     </span>
                                                     @break
                                                 @case("App\Models\CancelTransaction")
-                                                    <span>Cancel</span><br>
-                                                    <span class="text-muted"> Cancel:
+                                                    <span>Cancelled</span><br>
+                                                    <span class="text-muted"> Cancelled:
+                                                        @if ($collectionTransaction->reference)
+                                                            <a href="{{ route('collections.histories', [$collection->id, $collectionTransaction->reference->id]) }}">{{ $collectionTransaction->reference->id }}</a>
+                                                        @endif
+                                                    </span>
+                                                    @break
+                                                @case("App\Models\AdjustmentRequest")
+                                                    <span>
+                                                        @if ($collectionTransaction->type == 'debit_adjustment')
+                                                            Debit Memo
+                                                        @else
+                                                            Credit Memo
+                                                        @endif
+                                                    </span><br>
+                                                    <span class="text-muted"> Adjusted:
                                                         @if ($collectionTransaction->reference)
                                                             <a href="{{ route('collections.histories', [$collection->id, $collectionTransaction->reference->id]) }}">{{ $collectionTransaction->reference->id }}</a>
                                                         @endif
@@ -180,6 +194,13 @@
                                                     @break
                                                 @case("App\Models\CancelTransaction")
                                                     -@money($collectionTransaction->amount ?? 0, 'PHP')
+                                                    @break
+                                                @case("App\Models\AdjustmentRequest")
+                                                    @if ($collectionTransaction->type == 'debit_adjustment')
+                                                        @money($collectionTransaction->amount ?? 0, 'PHP')
+                                                    @else
+                                                        -@money($collectionTransaction->amount ?? 0, 'PHP')
+                                                    @endif
                                                     @break
                                                 @default
                                             @endswitch
@@ -230,17 +251,23 @@
                                                                         <span class="navi-text">History</span>
                                                                     </a>
                                                                 </li>
-                                                                <li class="navi-item">
-                                                                    <a href="{{ route('cart.setDueDate', [$collectionTransaction->source_id, $collectionTransaction->id]) }}" class="navi-link">
-                                                                        <span class="navi-icon"><i class="la la-calendar"></i></span>
-                                                                        <span class="navi-text">Set Due Date</span>
-                                                                    </a>
-                                                                </li>
+
                                                                 @if ($collectionTransaction->balance > 0)
                                                                   <li class="navi-item">
-                                                                      <a href="{{ route('collections.cancel', [$collection->customer->id, $collectionTransaction->id]) }}" class="navi-link">
-                                                                          <span class="navi-icon"><i class="las la-times-circle"></i></span>
-                                                                          <span class="navi-text">Cancel Transaction</span>
+                                                                      <a href="{{ route('cart.setDueDate', [$collectionTransaction->source_id, $collectionTransaction->id]) }}" class="navi-link">
+                                                                          <span class="navi-icon"><i class="la la-calendar"></i></span>
+                                                                          <span class="navi-text">Set Due Date</span>
+                                                                      </a>
+                                                                  </li>
+                                                                @endif
+
+                                                                @if ($collectionTransaction->balance > 0)
+                                                                  <li class="navi-item">
+                                                                      <a wire:click="confirm('{{ $collection->customer->id }}', '{{ $collectionTransaction->id }}')" class="navi-link" type="submit">
+                                                                        <span class="navi-icon">
+                                                                          <i class="las la-window-close"></i>
+                                                                        </span>
+                                                                        <span class="navi-text">Cancel Transaction</span>
                                                                       </a>
                                                                   </li>
                                                                 @endif
@@ -275,6 +302,16 @@
                                                                         <span class="navi-text">Set Due Date</span>
                                                                     </a>
                                                                 </li>
+                                                                @if ($collectionTransaction->balance > 0)
+                                                                  <li class="navi-item">
+                                                                      <a wire:click="confirm('{{ $collection->customer->id }}', '{{ $collectionTransaction->id }}')" class="navi-link" type="submit">
+                                                                        <span class="navi-icon">
+                                                                          <i class="las la-window-close"></i>
+                                                                        </span>
+                                                                        <span class="navi-text">Cancel Transaction</span>
+                                                                      </a>
+                                                                  </li>
+                                                                @endif
                                                             </ul>
                                                         </div>
                                                     </div>
@@ -323,4 +360,23 @@
             @this.set('selectedFilter', e.target.value);
         });
     </script>
+
+    <script>
+      window.addEventListener('swal:confirm', event => {
+          Swal.fire({
+              title: "Are you sure?",
+              text: "Cancel Transaction!",
+              icon: "warning",
+              showCancelButton: true,
+              confirmButtonText: "Confirm!",
+              cancelButtonText: "Cancel!",
+              reverseButtons: true
+          }).then(function(result) {
+              if (result.value) {
+                  @this.confirmCancel(event.detail.customerId, event.detail.collectionTransactionId);
+              }
+          });
+      });
+    </script>
+
 @endpush

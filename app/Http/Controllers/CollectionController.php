@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Exports\StatementOfAccountExport;
 use App\Models\Collection;
 use App\Models\CollectionTransaction;
 use App\Models\Customer;
@@ -24,18 +25,24 @@ class CollectionController extends Controller
     public function transactions(Customer $customer, Request $request)
     {
         $collection = $customer->collection;
-        
+
         return view('collection.transactions', compact('collection'));
     }
 
     public function histories(Collection $collection, CollectionTransaction $collectionTransaction, Request $request)
     {
-        $histories = CollectionTransaction::where('reference_id', $collectionTransaction->id)->where('source_type', 'App\Models\Payment')->get();
+        $histories = CollectionTransaction::where('reference_id', $collectionTransaction->id)->get();
+
         return view('collection.histories', compact('collection', 'collectionTransaction', 'histories'));
     }
 
     public function statementOfAccounts()
     {
         return view('collection.statement_of_accounts');
+    }
+
+    public function exportStatementOfAccount($salesPerson = 'All')
+    {
+        return new StatementOfAccountExport($salesPerson);
     }
 }

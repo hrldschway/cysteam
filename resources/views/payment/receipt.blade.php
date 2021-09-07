@@ -53,6 +53,14 @@
                         @endif
                         payment of <span class="font-weight-bolder"><u>{{ $payment->payment_for }}</u></span>.
                     </div>
+
+                    @if ($payment->payment_type == 'Check')
+                        <div class="d-flex flex-column font-size-h6 font-weight-normal text-dark-50 ml-10">
+                            <span class="font-weight-bolder">Bank Details</span>
+                            <span>Bank Name:  <span class="font-weight-bolder">{{ $payment->bank }}</span></span>
+                            <span>Check Number:  <span class="font-weight-bolder">{{ $payment->check_number }}</span></span>
+                        </div>
+                    @endif
                 </div>
             </div>
             <!-- end: Invoice body-->

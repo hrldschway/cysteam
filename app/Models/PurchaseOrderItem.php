@@ -54,19 +54,23 @@ class PurchaseOrderItem extends Model
     // To do: remove this. di na ata kelangan ito.
     public function getDiscountedUnitPriceAttribute()
     {
-        $supplierItemDiscounts = $this->supplierItem->supplierItemDiscounts;
+        if ($this->supplierItem) {
+            $supplierItemDiscounts = $this->supplierItem->supplierItemDiscounts;
 
-        $discountedPrice = $this->price;
+            $discountedPrice = $this->price;
 
-        foreach($supplierItemDiscounts as $supplierItemDiscount) {
-            if($supplierItemDiscount->is_percentage) {
-                $discountedPrice -= ($discountedPrice * ($supplierItemDiscount->discount / 100));
-            } else {
-                $discountedPrice -= $supplierItemDiscount->discount;
+            foreach($supplierItemDiscounts as $supplierItemDiscount) {
+                if($supplierItemDiscount->is_percentage) {
+                    $discountedPrice -= ($discountedPrice * ($supplierItemDiscount->discount / 100));
+                } else {
+                    $discountedPrice -= $supplierItemDiscount->discount;
+                }
             }
-        }
 
-        return $discountedPrice;
+            return $discountedPrice;
+        } else {
+            return 0;
+        }
     }
 
     /**

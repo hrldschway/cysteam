@@ -20,6 +20,15 @@ class Employee extends Model
         'address',
     ];
 
+    protected $appends = [
+        'fullname',
+    ];
+    
+    public function getFullNameAttribute()
+    {
+        return $this->first_name . ' ' . $this->middle_name . ' ' . $this->last_name;
+    }
+
     public function scopeSearchEmployees($query, $search = '')
     {
         $query->where(function ($query) use ($search) {
@@ -52,5 +61,25 @@ class Employee extends Model
     public function pettyCashes()
     {
         return $this->hasMany(PettyCash::class);
+    }
+
+    public function employeeBenefit()
+    {
+        return $this->hasMany(EmployeeBenefit::class);
+    }
+
+    public function employeeJob()
+    {
+        return $this->hasOne(EmployeeJob::class);
+    }
+
+    public function department()
+    {
+        return $this->belongsTo(Department::class);
+    }
+
+    public function payroll()
+    {
+        return $this->hasMany(Payroll::class);
     }
 }

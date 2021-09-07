@@ -29,31 +29,46 @@
     </div>
 
     <div class="card-body">
-        <div class="row justify-content-end">
-            <div class="col-md-6">
-                <div class="form-group">
-                    <div class="input-group">
-                        <input wire:model="searchQuery" type="text" class="form-control" placeholder="Search for..."/>
-                        <div class="input-group-append">
-                            <button class="btn btn-secondary" type="submit">Search</button>
-                        </div>
-                    </div>
-                </div>
+        <div class="row">
+            <div class="form-group w-100">
+              <div class="input-group">
+                  <input wire:model="searchQuery" type="text" class="form-control" placeholder="Search for..."/>
+                  <div class="input-group-append">
+                      <button class="btn btn-secondary" type="submit">Search</button>
+                  </div>
+              </div>
             </div>
-            <div class="col-md-6">
-                <div wire:ignore>
-                    <div class="input-group">
-                        <select wire:model="selectedState" name="state" id="state" class="form-control searchable-select">
-                            <option value="all">All</option>
-                            @foreach($purchaseOrderStates as $purchaseOrderState)
-                                <option value="{{ $purchaseOrderState }}">{{ $purchaseOrderState }}</option>
-                            @endforeach
-                        </select>
-                        <div class="input-group-append">
-                            <span class="input-group-text" type="submit"><i class="la la-filter"></i></span>
-                        </div>
-                    </div>
-                </div>
+            <div class="col-md-12 row d-flex justify-content-center">
+              <div class="col-md-6">
+                  <div wire:ignore>
+                      <div class="input-group">
+                          <select wire:model="selectedState" name="state" id="state" class="form-control searchable-select">
+                              <option value="all">All</option>
+                              @foreach($purchaseOrderStates as $purchaseOrderState)
+                                  <option value="{{ $purchaseOrderState }}">{{ $purchaseOrderState }}</option>
+                              @endforeach
+                          </select>
+                          <div class="input-group-append">
+                              <span class="input-group-text" type="submit"><i class="la la-filter"></i>State</span>
+                          </div>
+                      </div>
+                  </div>
+              </div>
+              <div class="col-md-6">
+                  <div wire:ignore>
+                      <div class="input-group">
+                          <select wire:model="selectedTerm" name="term" id="term" class="form-control searchable-select">
+                              <option value="All">All</option>
+                              @foreach($terms as $term)
+                                  <option value="{{ $term }}">{{ $term }}</option>
+                              @endforeach
+                          </select>
+                          <div class="input-group-append">
+                              <span class="input-group-text" type="submit"><i class="la la-filter"></i>Term</span>
+                          </div>
+                      </div>
+                  </div>
+              </div>
             </div>
         </div>
 
@@ -134,8 +149,6 @@
                                           <span class="text-dark-75 line-height-sm d-block pb-2">
                                               @if ($purchaseOrder->due_date_at)
                                                 {{ date_format($purchaseOrder->due_date_at, 'F j, Y')  }}
-                                              @else
-                                                  Due date not set!
                                               @endif
                                           </span>
                                       </div>
@@ -167,7 +180,7 @@
                                                 </a>
                                               </li>
 
-                                              @if ($purchaseOrder->state == 'In Progress' && $purchaseOrder->purchaseOrderItems()->whereHas('inventories')->count() <= 0)
+                                              @if ($purchaseOrder->state == 'In Progress' && $purchaseOrder->purchaseOrderItems()->whereHas('inventories')->count() <= 0 && $purchaseOrder->terms == App\Enums\PaymentTerms::COD)
                                                 <li class="navi-item">
                                                     <a href="{{ route('purchaseOrders.setDueDate', $purchaseOrder->id) }}" class="navi-link">
                                                         <span class="navi-icon"><i class="la la-calendar"></i></span>
@@ -200,6 +213,9 @@
     <script>
         $('#state').on('change', function (e) {
           @this.set('selectedState', e.target.value);
+        });
+        $('#term').on('change', function (e) {
+          @this.set('selectedTerm', e.target.value);
         });
     </script>
     <script>

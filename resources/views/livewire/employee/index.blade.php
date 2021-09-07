@@ -88,24 +88,40 @@
                                     </td>
 
                                     <td class="text-right">
-                                        <div class="d-inline-flex">
-                                            <a href="{{ route('employees.show', $employee->id) }}"
-                                                class="btn btn-sm btn-clean btn-icon" data-toggle="tooltip" title='Employee Details'>
-                                                <i class="la la-eye"></i>
-                                            </a>
-                                            <a href="{{ route('employees.edit', $employee->id) }}"
-                                                class="btn btn-sm btn-clean btn-icon" data-toggle="tooltip" title="Edit Employee">
-                                                <i class="la la-edit"></i>
+                                        <div class="dropdown dropdown-inline">
+                                            <a href="#" class="btn btn-clean btn-hover-light-primary btn-sm btn-icon" data-toggle="dropdown" aria-haspopup="true" aria-expanded="true">
+                                                <i class="ki ki-bold-more-ver"></i>
                                             </a>
 
-                                            <form class="d-inline" action="{{ route('employees.destroy', $employee->id)}}"
-                                                method="post">
-                                                @csrf
-                                                @method('DELETE')
-                                                <button class="btn btn-sm btn-clean btn-icon" type="submit" data-toggle="tooltip" title='Delete Employee'>
-                                                    <i class="la la-trash"></i>
-                                                </button>
-                                            </form>
+                                            <div class="dropdown-menu dropdown-menu-sm dropdown-menu-right" style="">
+                                                <ul class="navi navi-hover">
+                                                    <li class="navi-item">
+                                                        <a href="{{ route('employees.show', $employee->id) }}" class="navi-link">
+                                                            <span class="navi-icon"><i class="la la-eye"></i></span>
+                                                            <span class="navi-text">View Employee Details</span>
+                                                        </a>
+                                                    </li>
+
+                                                    <li class="navi-item">
+                                                        <a href="{{ route('employees.edit', $employee->id) }}" class="navi-link">
+                                                            <span class="navi-icon"><i class="la la-pencil"></i></span>
+                                                            <span class="navi-text">Edit Employee</span>
+                                                        </a>
+                                                    </li>
+
+                                                    <li class="navi-item">
+                                                        <form action="{{ route('employees.destroy', $employee->id) }}"
+                                                          method="post">
+                                                            @csrf
+                                                            @method('DELETE')
+                                                            <a class="btn-delete-employee navi-link" style="cursor: pointer">
+                                                                <span class="navi-icon"><i class="la la-trash"></i></span>
+                                                                <span class="navi-text">Delete Employee</span>
+                                                            </a>
+                                                        </form>
+                                                    </li>
+                                                </ul>
+                                            </div>
                                         </div>
                                     </td>
                                 </tr>
@@ -122,3 +138,27 @@
         </div>
     </div>
 </div>
+
+@push('scripts')
+    <script>
+        $(document).ready(function(e) {
+            $('.btn-delete-employee').on('click', function(e) {
+                var form =  $(this).closest("form");
+                e.preventDefault();
+                Swal.fire({
+                    title: "Are you sure?",
+                    text: "Delete employee!",
+                    icon: "warning",
+                    showCancelButton: true,
+                    confirmButtonText: "Yes",
+                    cancelButtonText: "Cancel",
+                    reverseButtons: true
+                }).then(function(result) {
+                    if (result.value) {
+                        form.submit();
+                    }
+                });
+            });
+        });
+    </script>
+@endpush

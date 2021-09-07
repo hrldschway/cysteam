@@ -104,26 +104,36 @@ class Index extends Component
 
     public function include($value)
     {
-      dd($this->getPayableTransactions());
-      if ($value == false) {
-        $this->isPurchaseOrderCod = true;
-      } else {
-        $this->isPurchaseOrderCod = false;
-      }
+        dd($this->getPayableTransactions());
+        if ($value == false) {
+            $this->isPurchaseOrderCod = true;
+        } else {
+            $this->isPurchaseOrderCod = false;
+        }
 
 
-      // $payable = Payable::where('partner_type', Supplier::class)->count();
-      //   dd($payable);
+        // $payable = Payable::where('partner_type', Supplier::class)->count();
+        //   dd($payable);
 
-      // $pt = Payable::where('partner_type', Supplier::class)
-      //         ->select('payables.partner_id', 'purchase_orders.id')
-      //         ->join('suppliers', 'suppliers.id', '=', 'payables.partner_id')
-      //         ->join('purchase_orders', 'purchase_orders.supplier_id', '=', 'suppliers.id')
-      //         ->where('purchase_orders.terms', PaymentTerms::COD)
-      //         ->where('purchase_orders.state', PurchaseOrderState::IN_PROGRESS)
-      // ->get();
+        // $pt = Payable::where('partner_type', Supplier::class)
+        //         ->select('payables.partner_id', 'purchase_orders.id')
+        //         ->join('suppliers', 'suppliers.id', '=', 'payables.partner_id')
+        //         ->join('purchase_orders', 'purchase_orders.supplier_id', '=', 'suppliers.id')
+        //         ->where('purchase_orders.terms', PaymentTerms::COD)
+        //         ->where('purchase_orders.state', PurchaseOrderState::IN_PROGRESS)
+        // ->get();
 
-      // dd($pt);
+        // dd($pt);
+    }
+
+    public function confirmCancel($payableId, $payableTransactionId)
+    {
+        return redirect()->route('payableTransactions.cancel', [$payableId, $payableTransactionId]);
+    }
+
+    public function confirm($payableId, $payableTransactionId)
+    {
+        $this->dispatchBrowserEvent('swal:confirm', ['payableId' => $payableId, 'payableTransactionId' => $payableTransactionId]);
     }
 
     public function render()

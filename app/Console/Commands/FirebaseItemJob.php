@@ -53,21 +53,25 @@ class FirebaseItemJob extends Command
 	{
 		$firestoreDatabase = $this->firestore->database();
 
-		$items = Item::all();
+		$items = Item::all()->take(150);
 		foreach ($items as $item) {
 			$category_id = null;
+			$category_name = '';
 			if ($item->category) {
 				$category_id = $item->category->id;
+				$category_name = $item->category->name;
 			}
 
 			$myItem = [
 				"id" => $item->id,
 				"name" => $item->name,
 				"item_code" => $item->item_code,
-				"price" => $item->price_with_tax,
-				"quantity" => 1,
+				"price" => $item->price,
+				"price_with_tax" => $item->price_with_tax,
+				"quantity" => 0,
 				"updated_at" => date($item->updated_at),
-				"category_id"=> $category_id
+				"category_id"=> $category_id,
+				"category_name"=> $category_name
 			];
 			$firestoreDatabase->collection('sprintydigital/bestlife/items')->document($item->id)->set($myItem);
 		}

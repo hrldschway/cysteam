@@ -16,6 +16,7 @@ use App\Models\Item;
 use App\Models\Supplier;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Throwable;
 
 class BookingController extends Controller
 {
@@ -32,7 +33,7 @@ class BookingController extends Controller
 
         $totalInprogress = Booking::where('is_done', false)->count();
 
-        return $bookings->isEmpty() ? view('booking.empty') : view('booking.index', compact('bookings', 'totalCompleted', 'totalInprogress')); 
+        return $bookings->isEmpty() ? view('booking.empty') : view('booking.index', compact('bookings', 'totalCompleted', 'totalInprogress'));
     }
 
     /**
@@ -73,7 +74,7 @@ class BookingController extends Controller
         $bookingItems = $booking->bookingItems()->paginate(15);
 
         $totalBookingItems = $booking->bookingItems()->count();
-        
+
         return view('booking.show', compact('booking', 'bookingItems', 'totalBookingItems'));
     }
 
@@ -110,22 +111,29 @@ class BookingController extends Controller
 
     public function destroy(Booking $booking)
     {
-        if($booking->cart) {
+        if($booking->cart && $booking->booking_module == BookingModule::BOOKING) {
             return redirect()->back()->withStatus('The booking has been finished. You can view the receipt instead.');
         }
-
-        $booking->delete();
+        try {
+            foreach($booking->bookingItems as $bookingItem) {
+                $bookingItem->sizes()->detach();
+                $bookingItem->delete();
+            }
+            $booking->delete();
+        } catch(Throwable $th) {
+            info($th);
+        }
 
         return redirect()->route('bookings.index')->withStatus('The booking was deleted.');
     }
 
-    public function booking(Booking $booking) 
+    public function booking(Booking $booking)
     {
         return view('booking.booking_comparison', compact('booking'));
     }
 
     public function bookingCartComparison(Booking $booking) {
-        return $booking->cart()->doesntExist() 
+        return $booking->cart()->doesntExist()
         ? redirect()->route('bookings.show', $booking->id)
             ->withStatus('Checkout the Booking first before viewing the Booking comparison')
         : view('booking.booking-cart-comparison', compact('booking'));
@@ -148,16 +156,16 @@ class BookingController extends Controller
         $customers = Customer::select('id')
             ->when(env('DISTRIBUTOR_POS'), function($query) use($request) {
                 $query->selectRaw("CONCAT(
-                        IFNULL(company, ''), 
-                        IF(extension_name IS NULL, '', 
+                        IFNULL(company, ''),
+                        IF(extension_name IS NULL, '',
                         CONCAT(' (', extension_name , ')')))
                         as text")
                     ->where('extension_name', 'LIKE', '%' . $request->search . '%');
             })
             ->when(!env('DISTRIBUTOR_POS'), function($query) use($request) {
                 $query->selectRaw("CONCAT(
-                        IFNULL(company, ''), 
-                        IF(personnel_name IS NULL, '', 
+                        IFNULL(company, ''),
+                        IF(personnel_name IS NULL, '',
                         CONCAT(' (', personnel_name , ')')))
                         as text")
                     ->where('personnel_name', 'LIKE', '%' . $request->search . '%');
@@ -166,18 +174,18 @@ class BookingController extends Controller
             ->orderBy('company')
             ->simplePaginate(5);
 
-        return response()->json(['results' => CustomerResource::collection($customers), 
+        return response()->json(['results' => CustomerResource::collection($customers),
             'hasMorePages' => $customers->hasMorePages()]);
     }
 
     public function suppliers(Request $request, Booking $booking)
     {
         $bookingItems = $booking->bookingItems->pluck('item_id');
-        
+
         $suppliers = Supplier::query();
 
         $suppliers->where('is_principal', true);
-        
+
         $suppliers->select('id', 'name as text')
             ->where('name', 'LIKE', '%' . $request->search . '%');
 
@@ -201,14 +209,14 @@ class BookingController extends Controller
 
         $suppliers = $suppliers->orderBy('name')->simplePaginate(5);
 
-        return response()->json(['results' => SupplierResource::collection($suppliers), 
+        return response()->json(['results' => SupplierResource::collection($suppliers),
             'hasMorePages' => $suppliers->hasMorePages()]);
     }
 
     public function categories(Request $request, Booking $booking)
     {
         $supplier = Supplier::find($request->selectedSupplier);
-        
+
         $categories = Category::query();
 
         $categories->select('id', 'name as text')
@@ -248,7 +256,7 @@ class BookingController extends Controller
 
         $categories = $categories->orderBy('name')->simplePaginate(5);
 
-        return response()->json(['results' => CategoryResource::collection($categories), 
+        return response()->json(['results' => CategoryResource::collection($categories),
             'hasMorePages' => $categories->hasMorePages()]);
     }
 
@@ -269,15 +277,22 @@ class BookingController extends Controller
         $notPromoItems = Item::where('is_promo', false)->withCount('inventories')
             ->having('inventories_count', '>', 0)->pluck('id')->toArray();
 
-        $items = Item::select('id', 'name as text')
-            ->whereIn('id', array_merge($availablePromoItems, $notPromoItems))
-            ->where('name', 'LIKE', '%' . $request->search . '%');
+        $items = Item::select('items.id as id')
+            ->selectRaw("CONCAT(
+                IFNULL(items.name, ''),
+                IF(brands.name IS NULL, '',
+                CONCAT(' (', brands.name , ')')))
+                as text")
+            ->leftJoin('brands', 'brands.id', '=', 'items.brand_id')
+            ->whereIn('items.id', array_merge($availablePromoItems, $notPromoItems))
+            ->where('items.name', 'LIKE', '%' . $request->search . '%')
+						->orWhere('brands.name', 'LIKE', '%' . $request->search . '%');
 
         if($booking->trucking) {
             $itemIds = $booking->trucking->truckingItems
                 ->pluck('item_id')->diff($bookingItems);
-            $items->whereIn('id', $itemIds)
-                ->when($supplier && !$category, function($query) use($supplier) { 
+            $items->whereIn('items.id', $itemIds)
+                ->when($supplier && !$category, function($query) use($supplier) {
                     $query->whereHas('supplierItems', function($query) use($supplier) {
                         $query->where('supplier_id', $supplier->id);
                     });
@@ -288,7 +303,7 @@ class BookingController extends Controller
                     $query->whereIn('id', $supplierItemIds)->where('category_id', $category->id);
                 });
         } else {
-            $items->whereNotIn('id', $bookingItems)
+            $items->whereNotIn('items.id', $bookingItems)
                 ->when($supplier && !$category, function($query) use($supplier, $bookingItems) {
                     $supplierItems = $supplier->supplierItems()
                         ->pluck('item_id')->diff($bookingItems);
@@ -300,17 +315,17 @@ class BookingController extends Controller
                     $query->whereIn('id', $supplierItemIds)->where('category_id', $category->id);
                 });
         }
-        
-        $items = $items->orderBy('name')->simplePaginate(5);
+
+        $items = $items->orderBy('items.name')->simplePaginate(5);
         return response()->json([
-            'results' => ItemResource::collection($items), 
+            'results' => ItemResource::collection($items),
             'hasMorePages' => $items->hasMorePages()
         ]);
     }
     public function quotationToBooking(Booking $booking)
     {
         $booking->booking_module = BookingModule::BOOKING;
-        
+
         $booking->save();
 
         return redirect()->route('bookings.show', $booking->id)->withStatus('Quotation is converted to booking');

@@ -1556,3 +1556,27 @@
   color: #ffffff !important;
 }
 
+.DefaultClass {
+  font-family: 'poppins';
+}
+
+.fontSans {
+  font-family: sans-serif;
+}
+
+.fontCenturyGothic {
+  font-family: 'Century Gothic';
+}
+
+.fontTimes {
+  font-family: 'Times New Roman', Times, serif;
+}
+
+.fontCalibri {
+  font-family: 'Calibri';
+}
+
+.fontCourier {
+  font-family: 'Courier New';
+}
+

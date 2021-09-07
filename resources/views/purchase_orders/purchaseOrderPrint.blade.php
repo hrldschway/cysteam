@@ -14,7 +14,10 @@
 @endsection
 
 @section('content')
-<div>
+<div class="w-100 d-flex justify-content-end">
+  <x-font-family/>
+</div>
+<div class="DefaultClass" id="font">
   <div class="card card-custom">
     <div class="card-body">
       <!-- begin: Invoice-->
@@ -112,31 +115,27 @@
               <td class="text-center">
                   @foreach($purchaseOrderItem->sizes as $size)
                       <span class="text-dark-75 line-height-sm d-block pt-3 pb-3">
-                          {{ $size->pivot->total }}
+                        {{ object_get($size->pivot, 'total', 0) }}
                       </span>
                   @endforeach
 
                   @if($purchaseOrderItem->piece_quantity)
                       <span class="text-dark-75 line-height-sm d-block pt-3 pb-3">
-                          {{ $purchaseOrderItem->piece_quantity }}
+                        {{ $purchaseOrderItem->piece_quantity }}
                       </span>
                   @endif
               </td>
-              
+
               <td>
                   @foreach($purchaseOrderItem->sizes as $size)
-                  <span class="text-dark-75 line-height-sm d-block">
-                    <span class="form-control border-0 flex-fill">
+                  <span class="text-dark-75 line-height-sm d-block pt-3 pb-3">
                       {{ $size->unit_of_measurement }}
-                    </span>
                   </span>
                   @endforeach
 
                   @if($purchaseOrderItem->piece_quantity)
-                  <span class="text-dark-75 line-height-sm d-block">
-                    <span class="form-control border-0 flex-fill">
+                  <span class="text-dark-75 line-height-sm d-block pt-3 pb-3">
                       PC
-                    </span>
                   </span>
                   @endif
               </td>
@@ -145,22 +144,24 @@
                   <div class="d-flex align-items-center">
                     <div class="ml-3">
                       <span class="text-dark-75 line-height-sm d-block pb-1">
-                        {{ $purchaseOrderItem->receiptEntry->item->name }}
+                        {{ $purchaseOrderItem->item->name }}
                         </a>
                       </span>
-                      @if($purchaseOrderItem->receiptEntry->item->brand)
+                      @if($purchaseOrderItem->item->brand)
                       <span class="label label-sm label-light-gray label-inline text-truncate">
-                        {{ object_get($purchaseOrderItem->receiptEntry->item->brand, 'name', null) }}
+                        {{ object_get($purchaseOrderItem->item->brand, 'name', null) }}
                       </span>
                       @endif
                     </div>
                   </div>
               </td>
+
               <td class="text-center">
                   <span class="text-dark-75 line-height-sm d-block pt-3 pb-3">
                       @money($purchaseOrderItem->price ?? 0, 'PHP')
                   </span>
               </td>
+
               <td class="text-center">
                   @php
                       $discountedPrice = $purchaseOrderItem->price;
@@ -178,46 +179,31 @@
                       }
                   @endphp
               </td>
+
               <td class="text-center">
                   <span class="text-dark-75 line-height-sm d-block pt-3 pb-3">
                       @money( $purchaseOrderItem->discount ?? 0, 'PHP')
                   </span>
               </td>
+
               <td class="text-center">
                   <span class="text-dark-75 line-height-sm d-block pt-3 pb-3">
                       @money($purchaseOrderItem->discounted_price ?? 0, 'PHP')
                   </span>
               </td>
+
               <td class="text-center">
-                  <span class="text-dark-75 line-height-sm d-block pt-3 pb-3">
-                      @if (isset($purchaseOrderItem->supplierItem->supplierItemDiscounts))
-                      @php
-                          $discountedPrice = $purchaseOrderItem->price;
-                          foreach ($purchaseOrderItem->supplierItem->supplierItemDiscounts as $supplierItemDiscount) {
-                              if ($supplierItemDiscount->is_percentage) {
-                                  $discountedPrice = $discountedPrice - ($discountedPrice * ($supplierItemDiscount->discount / 100));
-                              }else{
-                                  $discountedPrice = $discountedPrice - $supplierItemDiscount->discount;
-                              }
-                          }
-                          foreach ($purchaseOrderItem->sizes as $size) {
-                              echo "₱" . round($discountedPrice * $size->total_quantity, 2);
-                          }
+                  @foreach($purchaseOrderItem->sizes as $size)
+                      <span class="text-dark-75 line-height-sm d-block pt-3 pb-3">
+                        @money(($purchaseOrderItem->discounted_unit_price * $size->total_quantity) ?? 0, 'PHP')
+                      </span>
+                  @endforeach
 
-                          if ($purchaseOrderItem->piece_quantity) {
-                              echo "₱" . round($discountedPrice * $purchaseOrderItem->piece_quantity, 2);
-                          }
-                      @endphp
-                      @else
-                          @foreach($purchaseOrderItem->sizes as $size)
-                              @money($purchaseOrderItem->discounted_price * $size->total_quantity ?? 0, 'PHP')
-                          @endforeach
-
-                          @if($purchaseOrderItem->piece_quantity)
-                              @money($purchaseOrderItem->discounted_price * $purchaseOrderItem->piece_quantity , 'PHP')
-                          @endif
-                      @endif
-                  </span>
+                  @if($purchaseOrderItem->piece_quantity)
+                      <span class="text-dark-75 line-height-sm d-block pt-3 pb-3">
+                        @money($purchaseOrderItem->discounted_unit_price * $purchaseOrderItem->piece_quantity ?? 0, 'PHP')
+                      </span>
+                  @endif
               </td>
             </tr>
             @endforeach
@@ -227,7 +213,7 @@
       <div class="d-flex justify-content-end align-items-center mt-5 mr-10">
           <div class="d-flex p-2 border-top border-dark">
               <h4 class="text-xl font-weight-bold">Total:</h4>
-              <h4 class="text-xl ml-5">@money($purchaseOrder->total_amount ?? 0, 'PHP')</h4>
+              <h4 class="text-xl ml-5">@money($purchaseOrder->total_ordered_amount ?? 0, 'PHP')</h4>
           </div>
       </div>
       <!-- end: Invoice-->

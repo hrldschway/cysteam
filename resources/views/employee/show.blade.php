@@ -4,7 +4,7 @@
 
 @section('breadcrumb-items')
     <li class="breadcrumb-item">
-        <a href="{{ route('employees.index') }}" class="text-primary">Employees</a>
+        <a href="{{ route('employees.index') }}" class="text-primary">Overview</a>
     </li>
     <li class="breadcrumb-item">
         <a class="text-muted">Employee Details</a>
@@ -23,19 +23,20 @@
                     </h3>
                 </div>
                 <div class="card-toolbar">
-                    <!--begin::Button-->
-                    <a href="{{ route('employees.edit', $employee->id) }}" class="btn btn-primary font-weight-bolder btn-sm">
-                        <i class="icon-xl la la-pencil" text-success mr-5></i>
-                    </a>
-
-                    <form class="d-inline" action="{{ route('employees.destroy', $employee->id)}}" method="post">
-                        @csrf
-                        @method('DELETE')
-                        <button class="btn btn-danger font-weight-bolder m-2"
-                            type="submit">
-                            <i class="icon-xl la la-trash"></i>
-                        </button>
-                    </form>
+                    <div class="card-toolbar">
+                            <a href="{{ route('employees.edit', $employee->id) }}" class="btn btn-primary font-weight-bolder m-2">
+                                <i class="icon-xl la la-pencil" text-success mr-5></i>
+                            </a>
+          
+                            <form class="d-inline" action="{{ route('employees.destroy', $employee->id)}}" method="post">
+                                @csrf
+                                @method('DELETE')
+                                <button class="btn btn-danger font-weight-bolder m-2 btn-delete-employee"
+                                    type="submit">
+                                    <i class="icon-xl la la-trash"></i>
+                                </button>
+                            </form>
+                    </div>
                     <!--end::Button-->
                 </div>
             </div>
@@ -172,5 +173,30 @@
     </div>
 </div>
 <!--end::Card-->
+@include('employee.job')
+
 @endsection
 
+@push('scripts')
+    <script>
+        $(document).ready(function(e) {
+            $('.btn-delete-employee').on('click', function(e) {
+                var form =  $(this).closest("form");
+                e.preventDefault();
+                Swal.fire({
+                    title: "Are you sure?",
+                    text: "Delete employee!",
+                    icon: "warning",
+                    showCancelButton: true,
+                    confirmButtonText: "Yes",
+                    cancelButtonText: "Cancel",
+                    reverseButtons: true
+                }).then(function(result) {
+                    if (result.value) {
+                        form.submit();
+                    }
+                });
+            });
+        });
+    </script>
+@endpush

@@ -18,7 +18,7 @@ class CompanyDetailPolicy
      */
     public function viewAny(User $user)
     {
-        return $user->isSuperAdmin();
+        return $user->isSuperAdmin() || $user->isManager();
     }
 
     /**
@@ -30,7 +30,7 @@ class CompanyDetailPolicy
      */
     public function view(User $user, CompanyDetail $companyDetail)
     {
-        return $user->isSuperAdmin();
+        return $user->isSuperAdmin() || $user->isManager();
     }
 
     /**
@@ -41,7 +41,7 @@ class CompanyDetailPolicy
      */
     public function create(User $user)
     {
-        return $user->isSuperAdmin();
+        return $user->isSuperAdmin() || $user->isManager();
     }
 
     /**
@@ -53,7 +53,7 @@ class CompanyDetailPolicy
      */
     public function update(User $user, CompanyDetail $companyDetail)
     {
-        return $user->isSuperAdmin();
+        return $user->isSuperAdmin() || $user->isManager();
     }
 
     /**
@@ -65,7 +65,7 @@ class CompanyDetailPolicy
      */
     public function delete(User $user, CompanyDetail $companyDetail)
     {
-        return $user->isSuperAdmin();
+        return $user->isSuperAdmin() || $user->isManager();
     }
 
     /**
@@ -77,7 +77,7 @@ class CompanyDetailPolicy
      */
     public function restore(User $user, CompanyDetail $companyDetail)
     {
-        return $user->isSuperAdmin();
+        return $user->isSuperAdmin() || $user->isManager();
     }
 
     /**
@@ -89,6 +89,6 @@ class CompanyDetailPolicy
      */
     public function forceDelete(User $user, CompanyDetail $companyDetail)
     {
-        return $user->isSuperAdmin();
+        return $user->isSuperAdmin() || $user->isManager();
     }
 }

@@ -49,7 +49,7 @@ class ReceiptEntry extends Component
         $purchaseOrderItems = $purchaseOrder->purchaseOrderItems()
             ->whereNull('original_quantity')->get();
 
-        foreach($purchaseOrderItems as $purchaseOrderItem) {
+        foreach ($purchaseOrderItems as $purchaseOrderItem) {
             $purchaseOrderItem->original_quantity = $purchaseOrderItem->quantity;
             $purchaseOrderItem->save();
         }
@@ -59,7 +59,7 @@ class ReceiptEntry extends Component
     {
         $receiptEntries = [];
 
-        foreach($purchaseOrderItems as $purchaseOrderItem) {
+        foreach ($purchaseOrderItems as $purchaseOrderItem) {
             $receiptEntries[$purchaseOrderItem->id] = $purchaseOrderItem->receiptEntry;
         }
 
@@ -69,19 +69,20 @@ class ReceiptEntry extends Component
     protected function isReadyForInventory(PurchaseOrder $purchaseOrder)
     {
         return !$purchaseOrder->purchaseOrderItems()
-            ->whereHas('receiptEntry', function($query) {
-                $query->where('is_saved', false); })->exists();
+            ->whereHas('receiptEntry', function ($query) {
+                $query->where('is_saved', false);
+            })->exists();
     }
 
     protected function validateInvoiceNumber(PurchaseOrder $purchaseOrder, $value)
     {
         $this->invoiceNumberStatusMessage = 'The invoice number was added to purchase order.';
 
-        if($purchaseOrder->invoice_number && ($purchaseOrder->invoice_number != $value)) {
+        if ($purchaseOrder->invoice_number && ($purchaseOrder->invoice_number != $value)) {
             $this->invoiceNumberStatusMessage = 'The purchase order invoice number was updated.';
         }
 
-        if(empty($value)) {
+        if (empty($value)) {
             $this->invoiceNumberStatusMessage = 'The invoice number was removed to purchase order.';
         }
     }
@@ -101,19 +102,43 @@ class ReceiptEntry extends Component
         $purchaseOrder = $this->getPurchaseOrder();
 
         $this->isFinalizable = $purchaseOrder->purchaseOrderItems()
-            ->whereHas('receiptEntry', function($query) {
-                $query->where('is_saved', '!=', true); }
+            ->whereHas(
+                'receiptEntry',
+                function ($query) {
+                $query->where('is_saved', '!=', true);
+            }
             )->doesntExist() && !$purchaseOrder->is_finalized;
     }
 
     public function finalizeReceiptEntries()
     {
-        $purchaseOrder = $this->getPurchaseOrder();
+      $purchaseOrder = $this->getPurchaseOrder();
+
+      if ($this->isFinalizable) {
         $this->calculatePurchaseDiscounts($purchaseOrder);
         $purchaseOrder->is_finalized = true;
         $purchaseOrder->save();
 
-        $refresh;
+        foreach ($purchaseOrder->purchaseOrderItems as $purchaseOrderItem) {
+            if (intval($purchaseOrderItem->receiptEntry->received_quantity) === 0) {
+                $purchaseOrderItem->state = PurchaseOrderItemState::COMPLETED;
+                $purchaseOrderItem->save();
+            }
+        }
+
+        session()->flash('status', 'Receipt Entries were finalized!');
+
+        return redirect()->route('receiptEntries.receiptEntry', $purchaseOrder->id);
+      } else {
+        session()->flash('error', 'Unable to finalize receipt entries. Please check if the items are properly saved.');
+
+        return redirect()->route('receiptEntries.receiptEntry', $purchaseOrder->id);
+      }
+    }
+
+    public function confirm()
+    {
+        $this->dispatchBrowserEvent('swal:confirm');
     }
 
     public function saveReceiptEntry(ReceiptEntryModel $receiptEntry)
@@ -121,7 +146,7 @@ class ReceiptEntry extends Component
         $receiptEntry->is_saved = true;
         $receiptEntry->save();
 
-        if($receiptEntry->received_quantity == 0) {
+        if ($receiptEntry->received_quantity == 0) {
             $purchaseOrderItem = $receiptEntry->purchaseOrderItem;
             $purchaseOrderItem->state = PurchaseOrderItemState::COMPLETED;
             $purchaseOrderItem->save();
@@ -149,13 +174,18 @@ class ReceiptEntry extends Component
 
         $this->checkIsFinalizable();
 
-		    $isCompleted = $purchaseOrder->purchaseOrderItems()
-			     ->where('state', PurchaseOrderItemState::IN_PROGRESS)->doesntExist();
+        $isCompleted = $purchaseOrder->purchaseOrderItems()
+                 ->where('state', PurchaseOrderItemState::IN_PROGRESS)->doesntExist();
 
-        return view('livewire.purchase-orders.receipt-entry', compact(
-                'isCompleted', 'purchaseOrder', 'purchaseOrderItems',
-                'receiptEntries', 'isReadyForInventory',
-            )
+        return view(
+            'livewire.purchase-orders.receipt-entry',
+            compact(
+            'isCompleted',
+            'purchaseOrder',
+            'purchaseOrderItems',
+            'receiptEntries',
+            'isReadyForInventory',
+        )
         );
     }
 }

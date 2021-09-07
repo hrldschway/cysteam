@@ -4,12 +4,13 @@ namespace App\Console\Commands;
 
 use Illuminate\Console\Command;
 use App\Models\Customer;
+use Kreait\Firebase\Firestore;
 
 class FirebaseCustomerJob extends Command
 {
     // Reference: https://firebase-php.readthedocs.io/en/latest/realtime-database.html
     
-    protected $database;
+    protected $firestore;
 
     /**
      * The name and signature of the console command.
@@ -30,12 +31,11 @@ class FirebaseCustomerJob extends Command
      *
      * @return void
      */
-    public function __construct()
-    {
-        parent::__construct();
-
-        $this->database = app('firebase.database');
-    }
+     public function __construct(Firestore $firestore)
+	{
+		parent::__construct();
+		$this->firestore = $firestore;
+	}
 
     /**
      * Execute the console command.
@@ -44,25 +44,20 @@ class FirebaseCustomerJob extends Command
      */
     public function handle()
     {
-        $customers = Customer::all();
-        $refinedCustomers = [];
-        foreach ($customers as $customer) {
-            array_push(
-                $refinedCustomers,
-                [
-                    "id" => $customer->id,
-                    "name" => $customer->personnel_name,
-                    "street" => $customer->street,
-                    "contact_number" => $customer->contact_number,
-                    "email" => $customer->email,
-                    "credit_limit" => $customer->credit_limit,
-                    "created_at" => $customer->created_at,
-                    "updated_at" => $customer->updated_at,
-                ]
-            );
-        }
-        
-        $this->database->getReference('customers')->set($refinedCustomers);
+		$firestoreDatabase = $this->firestore->database();
+
+		$customers = Customer::all();
+		foreach ($customers as $customer) {
+			$myCustomer = [
+				"id" => $customer->id,
+				"name" => $customer->personnel_name,
+				"contact_number" => $customer->contact_number,
+				"email" => $customer->email,
+				"credit_limit" => $customer->credit_limit
+			];
+
+			$firestoreDatabase->collection('sprintydigital/bestlife/customers')->document($customer->id)->set($myCustomer);
+		}
 
         return  "Customers sync to firebase";
     }

@@ -7,16 +7,16 @@
 </div>
 
 <div class="form-group row">
-    <label for="chart_of_account_id" class="col-md-4 col-form-label text-md-right">Chart of account:</label>
+    <label for="account_title_id" class="col-md-4 col-form-label text-md-right">Account Title:</label>
 
     <div class="col-md-6">
-        <select name="chart_of_account_id" class="form-control searchable-select">
+        <select name="account_title_id" class="form-control searchable-select">
             @foreach ($expenseCategories as $expenseCategory)
-                <option value="{{ $expenseCategory->id }}" {{ (isset($expenseDistribution) && $expenseDistribution->chart_of_account_id == $expenseCategory->id ? 'selected' : null) }}>{{ ucwords($expenseCategory->name) }}</option>
+                <option value="{{ $expenseCategory->id }}" {{ (isset($expenseDistribution) && $expenseDistribution->account_title_id == $expenseCategory->id ? 'selected' : null) }}>{{ ucwords($expenseCategory->name) }}</option>
             @endforeach
         </select>
 
-        @error('chart_of_account_id')
+        @error('account_title_id')
             <span class="invalid-feedback" role="alert">
                 <strong>{{ $message }}</strong>
             </span>

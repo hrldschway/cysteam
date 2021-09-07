@@ -8,7 +8,7 @@ use App\Http\Requests\DisbursementRequest;
 use App\Models\Disbursement;
 use App\Models\Supplier;
 use App\Http\Resources\SupplierResource;
-use App\Models\PettyCash;
+use App\Models\PettyCashDisbursement;
 use App\Traits\PayableTransactionTrait;
 
 class DisbursementController extends Controller
@@ -17,9 +17,7 @@ class DisbursementController extends Controller
 
     public function create()
     {
-        $pettyCashes = PettyCash::where('is_finished', false)->get();
-
-        return view('disbursement.create', compact('pettyCashes'));
+        return view('disbursement.create');
     }
 
     public function store(DisbursementRequest $request)
@@ -54,18 +52,20 @@ class DisbursementController extends Controller
 				}
 			}
 
+			if ($payableTransaction->source_type == PettyCashDisbursement::class) {
+				$pettyCashDisbursement = $payableTransaction->source;
+				$pettyCash = $pettyCashDisbursement->pettyCash;
+				
+				$pettyCashDisbursement->is_liquidated = true;
+				$pettyCashDisbursement->save();
+				
+				$pettyCash->is_submitted = false;
+				$pettyCash->remarks = 'Replenished';
+				$pettyCash->save();
+			}
+
 			$disbursement->save();
 			$payableTransaction->save();
-
-            $pettyCash = PettyCash::find($request->petty_cash);
-
-            if ($pettyCash) {
-                $pettyCash->disbursements()->attach($disbursement);
-                if ($pettyCash->difference <= 0) {
-                    $pettyCash->is_finished = true;
-                    $pettyCash->save();
-                }
-            }
 
 			$this->createPayableTransaction($disbursement, $payable->id, $disbursement->amount, 'payment', null, $request->remarks, $payableTransaction->id);
 

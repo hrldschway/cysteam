@@ -573,4 +573,15 @@ class User extends Authenticatable
     {
         return $this->hasOne(Employee::class);
     }
+
+    public function cancelTransactions()
+    {
+      return $this->hasMany(CancelTransaction::class);
+    }
+
+
+    public function payments()
+    {
+      return $this->hasMany(Payment::class);
+    }
 }

@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\AccountTitleController;
 use App\Models\Brand;
 use App\Models\Cart;
 use App\Models\Category;
@@ -73,27 +74,39 @@ use App\Http\Controllers\ToolController;
 use App\Http\Controllers\AdjustmentController;
 use App\Http\Controllers\AdjustmentRequestController;
 use App\Http\Controllers\AdjustmentRequestItemController;
+use App\Http\Controllers\ClaimController;
+use App\Http\Controllers\ClaimTypeController;
+use App\Http\Controllers\BadOrderController;
+use App\Http\Controllers\BadOrderItemController;
 use App\Http\Controllers\SummaryReportController;
 use App\Http\Controllers\DeductionController;
 use App\Http\Controllers\CollectionTransactionController;
+use App\Http\Controllers\DepartmentController;
 use App\Http\Controllers\DisbursementController;
+use App\Http\Controllers\EmployeeBenefitController;
+use App\Http\Controllers\EmployeeBenefitTypeController;
 use App\Http\Controllers\PayableController;
 use App\Http\Controllers\ReceiptController;
 use App\Http\Controllers\ExpenseDistributionController;
 use App\Http\Controllers\EmployeeController;
+use App\Http\Controllers\EmployeeJobController;
+use App\Http\Controllers\EmployeeRateController;
 use App\Http\Controllers\ItemIngredientController;
 use App\Http\Controllers\PayableTransactionController;
 use App\Http\Controllers\InventoryWithdrawalController;
 use App\Http\Controllers\InventoryWithdrawalItemController;
 use App\Http\Controllers\PurchasePlanningController;
 use App\Http\Controllers\FloatingInventoryController;
+use App\Http\Controllers\PayrollController;
 use App\Http\Controllers\PettyCashController;
+use App\Http\Controllers\PettyCashDisbursementController;
 use App\Models\BatchDelivery;
 use App\Models\Booking;
 use App\Models\ChartOfAccount;
 use App\Models\CollectionTransaction;
 use App\Models\Debt;
 use App\Models\Delivery;
+use App\Models\EmployeeRate;
 use App\Models\ExpiredInventory;
 use App\Models\GeneralInventory;
 use App\Models\InventoryAdjustment;
@@ -328,6 +341,7 @@ Route::group(['middleware' => ['auth']], function () {
         Route::get('collections/{collection}/collection-transactions/{collectionTransaction}/histories', [CollectionController::class, 'histories'])->middleware('can:viewAny,' . Customer::class)->name('histories');
         Route::get('collections/{collection}/collection-transactions/{collectionTransaction}/payments', [CollectionTransactionController::class, 'payments'])->name('payments');
         Route::get('collections/{collection}/type/{type}/export', [CollectionTransactionController::class, 'export'])->name('export');
+        Route::get('collections/sales-person/{salesPerson}/export-statement-of-account', [CollectionController::class, 'exportStatementOfAccount'])->name('exportStatementOfAccount');
         Route::get('collections/customers/{customer}/transactions/cancel/{collectionTransaction}', [CollectionTransactionController::class, 'cancel'])->name('cancel');
     });
 
@@ -721,6 +735,8 @@ Route::group(['middleware' => ['auth']], function () {
         Route::get('cart/{cart}/generate-receipt', [CartController::class, 'generateCartReceipt'])
             ->name('generateReceipt');
 
+        Route::get('cart/{cart}/salesman/detach', [CartController::class, 'detachSalesman'])->name('detachSalesman');
+
         Route::put('cart/{cart}/salesInvoiceNumber', [CartController::class, 'storeSalesInvoice'])->name('storeSalesInvoice');
         Route::put('cart/{cart}/driver', [CartController::class, 'storeDriver'])->name('storeDriver');
         Route::put('cart/{cart}/deliveryReceiptNumber', [CartController::class, 'storeDeliveryReceiptNumber'])->name('storeDeliveryReceiptNumber');
@@ -753,6 +769,7 @@ Route::group(['middleware' => ['auth']], function () {
         Route::get('expenses/create/{payable?}', [ExpenseController::class, 'create'])->middleware('can:create,' . Expense::class)->name('create');
         Route::get('expenses/edit/{expense}', [ExpenseController::class, 'edit'])->middleware('can:update,expense')->name('edit');
         Route::get('expenses/{expense}', [ExpenseController::class, 'show'])->middleware('can:view,expense')->name('show');
+        Route::get('expenses/{expense}/mark-as-paid', [ExpenseController::class, 'markAsPaid'])->middleware('can:view,expense')->name('markAsPaid');
 
         Route::get('expenses/details/{expenseCategory}/{date?}', [ExpenseController::class, 'details'])->middleware('can:viewAny,' . Expense::class)->name('details');
 
@@ -842,6 +859,7 @@ Route::group(['middleware' => ['auth']], function () {
         Route::get('reports/invoice/{cart}/export', [ReportController::class, 'exportInvoice'])->middleware('can:export,' . Cart::class)->name('exportInvoice');
         Route::get('reports/customers-report', [ReportController::class, 'customersReport'])->name('customersReport');
         Route::get('reports/customers-report/export', [ReportController::class, 'exportCustomersReport'])->name('exportCustomersReport');
+        Route::get('reports/sales-per-item/export', [ReportController::class, 'exportSalesPerItem'])->middleware('can:export,' . Cart::class)->name('exportSalesPerItem');
     });
 
     /**
@@ -932,6 +950,7 @@ Route::group(['middleware' => ['auth']], function () {
         Route::get('receipt-entries/suppliers/{supplier}/purchase-orders', [ReceiptEntryController::class, 'supplierPurchaseOrder'])->name('supplierPurchaseOrder');
         Route::get('receipt-entries/purchase-orders/{purchaseOrder}/receipt-entry', [ReceiptEntryController::class, 'receiptEntry'])->name('receiptEntry');
         Route::get('receipt-entries/{receiptEntry}/inventory/create', [ReceiptEntryController::class, 'inventory'])->name('inventory');
+        Route::get('receipt-entries/purchase-orders/{purchaseOrder}/receipt-entry/add/item', [ReceiptEntryController::class, 'receiptEntryAddItem'])->name('receiptEntryAddItem');
 
         Route::get('receipt-entries/{receiptEntry}/save-to-inventory', [ReceiptEntryController::class, 'receiptEntryInventoryStore'])->name('receiptEntryInventoryStore');
         Route::post('receipt-entries/receipt-entry-inventory', [ReceiptEntryController::class, 'receiptEntryInventory'])->name('receiptEntryInventory');
@@ -1091,10 +1110,7 @@ Route::group(['middleware' => ['auth']], function () {
      */
     Route::name('payableTransactions.')->group(function() {
         Route::get('payable-transactions', [PayableTransactionController::class, 'index'])->name('index');
-        Route::get('payables/{payable}/transactions/{payableTransaction}/attach/petty-cash', [PayableTransactionController::class, 'attachPettyCash'])->name('attachPettyCash');
         Route::get('payables/{payable}/transactions/cancel/{payableTransaction}', [PayableTransactionController::class, 'cancel'])->name('cancel');
-
-        Route::post('payables/{payable}/transactions/{payableTransaction}/attach', [PayableTransactionController::class, 'attachPettyCashStore'])->name('attachPettyCashStore');
     });
 
     /**
@@ -1237,13 +1253,232 @@ Route::group(['middleware' => ['auth']], function () {
         Route::get('petty-cashes/create', [PettyCashController::class, 'create'])->name('create');
         Route::get('petty-cashes/edit/{pettyCash}', [PettyCashController::class, 'edit'])->name('edit');
         Route::get('petty-cashes/{pettyCash}', [PettyCashController::class, 'show'])->name('show');
-        Route::get('petty-cashes/{pettyCash}/disbursements/{disbursement}', [PettyCashController::class, 'detachDisbursement'])->name('detachDisbursement');
 
         Route::post('petty-cashes', [PettyCashController::class, 'store'])->name('store');
+        Route::get('petty-cashes/{pettyCash}/submit', [PettyCashController::class, 'submit'])->name('submit');
 
         Route::put('petty-cashes/{pettyCash}', [PettyCashController::class, 'update'])->name('update');
 
         Route::delete('petty-cashes/{pettyCash}', [PettyCashController::class, 'destroy'])->name('destroy');
+    });
+
+    /**
+     * Routes for petty cash disbursement
+     * 
+     * @return route
+     */
+    Route::name('pettyCashDisbursements.')->group(function () {
+        Route::get('petty-cashes/{pettyCash}/petty-cash-disbursement/create', [PettyCashDisbursementController::class, 'create'])->name('create');
+        Route::get('petty-cashes/{pettyCash}/petty-cash-disbursement/edit/{pettyCashDisbursement}', [PettyCashDisbursementController::class, 'edit'])->name('edit');
+        Route::get('petty-cashes/{pettyCash}/petty-cash-disbursement/{pettyCashDisbursement}', [PettyCashDisbursementController::class, 'show'])->name('show');
+
+        Route::post('petty-cashes/{pettyCash}/petty-cash-disbursement', [PettyCashDisbursementController::class, 'store'])->name('store');
+
+        Route::put('petty-cashes/{pettyCash}/petty-cash-disbursement/{pettyCashDisbursement}', [PettyCashDisbursementController::class, 'update'])->name('update');
+
+        Route::delete('petty-cashes/{pettyCash}/petty-cash-disbursement/{pettyCashDisbursement}', [PettyCashDisbursementController::class, 'destroy'])->name('destroy');
+    });
+
+    /**
+     * Routes for employee benefit type
+     *
+     * @return route
+     */
+    Route::name('employeeBenefitTypes.')->group(function () {
+        Route::get('employee-benefit-types', [EmployeeBenefitTypeController::class, 'index'])->name('index');
+        Route::get('employee-benefit-types/create', [EmployeeBenefitTypeController::class, 'create'])->name('create');
+        Route::get('employee-benefit-types/edit/{employeeBenefitType}', [EmployeeBenefiTypetController::class, 'edit'])->name('edit');
+        Route::get('employee-benefit-types/{employeeBenefitType}', [EmployeeBenefitTypeController::class, 'show'])->name('show');
+
+        Route::post('employee-benefit-types', [EmployeeBenefitTypeController::class, 'store'])->name('store');
+
+        Route::put('employee-benefit-types/{employeeBenefitType}', [EmployeeBenefitTypeController::class, 'update'])->name('update');
+
+        Route::delete('employee-benefit-types/{employeeBenefitType}', [EmployeeBenefitTypeController::class, 'destroy'])->name('destroy');
+    });
+
+    /** Routes for employee Rates
+     *
+     * @return route
+     */
+    Route::name('employeeRates.')->group(function () {
+        Route::get('employee-rates', [EmployeeRateController::class, 'index'])->name('index');
+        Route::get('employee-rates/create', [EmployeeRateController::class, 'create'])->name('create');
+        Route::get('employee-rates/edit/{employeeRate}', [EmployeeRateController::class, 'edit'])->name('edit');
+        Route::get('employee-rates/{employeeRate}', [EmployeeRateController::class, 'show'])->name('show');
+
+        Route::post('employee-rates', [EmployeeRateController::class, 'store'])->name('store');
+
+        Route::put('employee-rates/{employeeRate}', [EmployeeRateController::class, 'update'])->name('update');
+
+        Route::delete('employee-rates/{employeeRate}', [EmployeeRateController::class, 'destroy'])->name('destroy');
+    });
+
+     /**
+     * Routes for department
+     *
+     * @return route
+     */
+    Route::name('departments.')->group(function () {
+        Route::get('department', [DepartmentController::class, 'index'])->name('index');
+        Route::get('department/create', [DepartmentController::class, 'create'])->name('create');
+        Route::get('department/edit/{department}', [DepartmentController::class, 'edit'])->name('edit');
+        Route::get('department/{department}', [DepartmentController::class, 'show'])->name('show');
+
+        Route::post('department', [DepartmentController::class, 'store'])->name('store');
+
+        Route::put('department/{department}', [DepartmentController::class, 'update'])->name('update');
+
+        Route::delete('department/{department}', [DepartmentController::class, 'destroy'])->name('destroy');
+    });
+
+    /**
+     * Routes for employee benefit
+     *
+     * @return route
+     */
+    Route::name('employeeBenefits.')->group(function () {
+        Route::get('employee-benefit', [EmployeeBenefitController::class, 'index'])->name('index');
+        Route::get('employee-benefit/create', [EmployeeBenefitController::class, 'create'])->name('create');
+        Route::get('employee-benefit/edit/{employeeBenefit}', [EmployeeBenefitController::class, 'edit'])->name('edit');
+        Route::get('employee-benefit/{employeeBenefit}', [EmployeeBenefitController::class, 'show'])->name('show');
+
+        Route::post('employee-benefit', [EmployeeBenefitController::class, 'store'])->name('store');
+
+        Route::put('employee-benefit/{employeeBenefit}', [EmployeeBenefitController::class, 'update'])->name('update');
+
+        Route::delete('employee-benefit/{employeeBenefit}', [EmployeeBenefitController::class, 'destroy'])->name('destroy');
+    });
+
+    /**
+     * Routes for employee job
+     *
+     * @return route
+     */
+    Route::name('employeeJobs.')->group(function () {
+        Route::get('employee-job', [EmployeeJobController::class, 'index'])->name('index');
+        Route::get('employees/{employee}/employee-job/create', [EmployeeJobController::class, 'create'])->name('create');
+        Route::get('employees/{employee}/employee-job/edit/{employeeJob}', [EmployeeJobController::class, 'edit'])->name('edit');
+        Route::get('employees/{employee}/employee-job/{employeeJob}', [EmployeeJobController::class, 'show'])->name('show');
+
+        Route::post('employees/{employee}/employee-job', [EmployeeJobController::class, 'store'])->name('store');
+
+        Route::put('employees/{employee}/employee-job/{employeeJob}', [EmployeeJobController::class, 'update'])->name('update');
+
+        Route::delete('employees/{employee}/employee-job/{employeeJob}', [EmployeeJobController::class, 'destroy'])->name('destroy');
+    });
+
+     /**
+     * Routes for claim type
+     *
+     * @return route
+     */
+    Route::name('claimTypes.')->group(function () {
+        Route::get('claim-types', [ClaimTypeController::class, 'index'])->name('index');
+        Route::get('claim-types/create', [ClaimTypeController::class, 'create'])->name('create');
+        Route::get('claim-types/edit/{claimType}', [ClaimTypeController::class, 'edit'])->name('edit');
+        Route::get('claim-types/{claimType}', [ClaimTypeController::class, 'show'])->name('show');
+
+        Route::post('claim-types', [ClaimTypeController::class, 'store'])->name('store');
+
+        Route::put('claim-types/{claimType}', [ClaimTypeController::class, 'update'])->name('update');
+
+        Route::delete('claim-types/{claimType}', [ClaimTypeController::class, 'destroy'])->name('destroy');
+    });
+
+     /**
+     * Routes for claim type
+     *
+     * @return route
+     */
+    Route::name('claims.')->group(function () {
+        Route::get('claims', [ClaimController::class, 'index'])->name('index');
+        Route::get('claims/create', [ClaimController::class, 'create'])->name('create');
+        Route::get('claims/partners', [ClaimController::class, 'getPartners'])->name('getPartners');
+        Route::get('claims/edit/{claim}', [ClaimController::class, 'edit'])->name('edit');
+        Route::get('claims/{claim}', [ClaimController::class, 'show'])->name('show');
+        Route::get('claims/{claim}/submit', [ClaimController::class, 'submit'])->name('submit');
+
+        Route::post('claims', [ClaimController::class, 'store'])->name('store');
+
+        Route::put('claims/{claim}', [ClaimController::class, 'update'])->name('update');
+
+        Route::delete('claims/{claim}', [ClaimController::class, 'destroy'])->name('destroy');
+    });
+
+    /**
+     * Routes for manual bad order
+     *
+     * @return route
+     */
+    Route::name('badOrders.')->group(function () {
+        Route::get('bad-orders', [BadOrderController::class, 'index'])->name('index');
+        Route::get('bad-orders/create', [BadOrderController::class, 'create'])->name('create');
+        Route::get('bad-orders/edit/{badOrder}', [BadOrderController::class, 'edit'])->name('edit');
+        Route::get('bad-orders/{badOrder}', [BadOrderController::class, 'show'])->name('show');
+        Route::get('bad-orders/{badOrder}/print', [BadOrderController::class, 'badOrderPrint'])->name('badOrderPrint');
+        
+        Route::get('bad-orders/{badOrder}/cart-item', [BadOrderController::class, 'showCartItem'])->name('showCartItem');
+
+        Route::get('bad-orders/{badOrder}/categories', [BadOrderController::class, 'categories'])->name('categories');
+        Route::get('bad-orders/{badOrder}/items', [BadOrderController::class, 'items'])->name('items');
+        Route::get('bad-orders/{badOrder}/suppliers', [BadOrderController::class, 'suppliers'])->name('suppliers');
+        Route::get('bad-orders/{badOrder}/submit', [BadOrderController::class, 'submit'])->name('submit');
+
+        Route::post('bad-orders', [BadOrderController::class, 'store'])->name('store');
+
+        Route::put('bad-orders/{badOrder}', [BadOrderController::class, 'update'])->name('update');
+
+        Route::delete('bad-orders/{badOrder}', [BadOrderController::class, 'destroy'])->name('destroy');
+    });
+
+    /**
+     * Routes for bad order items
+     *
+     * @return route
+     */
+    Route::name('badOrderItems.')->group(function () {
+        Route::get('bad-orders/{badOrder}/bad-order-items/create', [BadOrderItemController::class, 'create'])->name('create');
+        Route::get('bad-orders/{badOrder}/bad-order-items/edit/{badOrderItem}', [BadOrderItemController::class, 'edit'])->name('edit');
+
+        Route::delete('bad-orders/{badOrder}/bad-order-items/{badOrderItem}', [BadOrderItemController::class, 'destroy'])->name('destroy');
+    });
+
+    /**
+     * Routes for account title
+     *
+     * @return route
+     */
+    Route::name('accountTitles.')->group(function () {
+        Route::get('account-titles', [AccountTitleController::class, 'index'])->name('index');
+        Route::get('account-titles/create', [AccountTitleController::class, 'create'])->name('create');
+        Route::get('account-titles/edit/{accountTitle}', [AccountTitleController::class, 'edit'])->name('edit');
+        Route::get('account-titles/{accountTitle}', [AccountTitleController::class, 'show'])->name('show');
+
+        Route::post('account-titles', [AccountTitleController::class, 'store'])->name('store');
+
+        Route::put('account-titles/{accountTitle}', [AccountTitleController::class, 'update'])->name('update');
+
+        Route::delete('account-titles/{accountTitle}', [AccountTitleController::class, 'destroy'])->name('destroy');
+    });
+
+     /**
+     * Routes for claim type
+     *
+     * @return route
+     */
+    Route::name('payrolls.')->group(function () {
+        Route::get('payrolls', [PayrollController::class, 'index'])->name('index');
+        Route::get('payrolls/create', [PayrollController::class, 'create'])->name('create');
+        Route::get('payrolls/edit/{payroll}', [PayrollController::class, 'edit'])->name('edit');
+        Route::get('payrolls/{payroll}', [PayrollController::class, 'show'])->name('show');
+        Route::get('payrolls/{payroll}/submit', [PayrollController::class, 'submit'])->name('submit');
+
+        Route::post('payrolls', [PayrollController::class, 'store'])->name('store');
+
+        Route::put('payrolls/{payroll}', [PayrollController::class, 'update'])->name('update');
+
+        Route::delete('payrolls/{payroll}', [PayrollController::class, 'destroy'])->name('destroy');
     });
 
     /**
