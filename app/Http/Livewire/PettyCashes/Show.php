@@ -33,6 +33,7 @@ class Show extends Component
 
         $pettyCashDisbursements = $pettyCash->pettyCashDisbursements()
                                     ->searchPettyCashDisbursements($this->search)
+                                    ->orderByDesc('created_at')
                                     ->paginate();
 
         return view('livewire.petty-cashes.show', compact('pettyCash', 'pettyCashDisbursements'));

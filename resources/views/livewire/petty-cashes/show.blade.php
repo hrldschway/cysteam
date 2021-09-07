@@ -43,6 +43,7 @@
                                         <th width="40%">Supplier</th>
                                         <th>Account Title</th>
                                         <th>Amount</th>
+                                        <th>Remaining Amount</th>
                                         <th>Particulars</th>
                                         <th>Series Id</th>
                                         <th></th>
@@ -73,6 +74,12 @@
                                                     @money($pettyCashDisbursement->amount ?? 0, 'PHP')
                                                 </div>
                                             </td>
+
+                                            <td>
+                                                <div class="d-flex align-items-center">
+                                                    @money($pettyCashDisbursement->payableTransaction->balance ?? $pettyCashDisbursement->amount, 'PHP')
+                                                </div>
+                                            </td>
         
                                             <td>
                                                 <div class="d-flex align-items-center">
@@ -101,7 +108,7 @@
                                                                 </a>
                                                             </li>
         
-                                                            @if (!$pettyCash->is_submitted)
+                                                            @if (!$pettyCash->is_submitted && !$pettyCashDisbursement->payableTransaction)
                                                                 <li class="navi-item">
                                                                     <a href="{{ route('pettyCashDisbursements.edit', [$pettyCash->id, $pettyCashDisbursement->id]) }}" class="navi-link">
                                                                         <span class="navi-icon"><i class="la la-pencil"></i></span>

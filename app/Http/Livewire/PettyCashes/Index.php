@@ -43,7 +43,8 @@ class Index extends Component
         $pettyCashes = PettyCash::searchPettyCashes($this->search)
                         ->when($this->sortBy == 'desc' || $this->sortBy == 'asc', function($query) {
                             $query->orderBy('created_at', $this->sortBy);
-                        })->paginate();
+                        })->orderByDesc('created_at')
+                        ->paginate();
 
         return view('livewire.petty-cashes.index', compact('pettyCashes'));
     }

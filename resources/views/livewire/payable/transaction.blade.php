@@ -171,7 +171,7 @@
                                                 @break
                                             @case(App\Models\PettyCashDisbursement::class)
                                                 <a href="{{ route('pettyCashes.show', $payableTransaction->source->pettyCash->id) }}">
-                                                    <span> Petty Cash Disbursement </span>
+                                                    <span> Petty Cash </span>
                                                 </a>
                                                 @break
                                             @default

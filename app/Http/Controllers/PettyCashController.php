@@ -47,9 +47,10 @@ class PettyCashController extends Controller
     public function store(PettyCashRequest $request)
     {
         $pettyCash = new PettyCash($request->validated());
+        $pettyCash->remarks = 'To Replenish';
         $pettyCash->save();
 
-        return redirect()->route('pettyCashes.index')->withStatus('Petty cash was created!');
+        return redirect()->route('pettyCashes.show', $pettyCash->id)->withStatus('Petty cash was created!');
     }
 
     /**
@@ -114,7 +115,9 @@ class PettyCashController extends Controller
         DB::transaction(function () use ($pettyCash) {
             $seriesId = date($pettyCash->id . 'YmdHi');
 
-            foreach ($pettyCash->pettyCashDisbursements as $pettyCashDisbursement) {
+            $pettyCashDisbursements = $pettyCash->pettyCashDisbursements()->whereDoesntHave('payableTransaction')->get();
+
+            foreach ($pettyCashDisbursements as $pettyCashDisbursement) {
                 $this->createPayableTransaction($pettyCashDisbursement, $pettyCashDisbursement->supplier->payable->id, $pettyCashDisbursement->amount, 'add');
 
                 $pettyCashDisbursement->series_id = $seriesId;

@@ -112,6 +112,15 @@
                                                 {{ $pettyCash->purpose }}
                                             </td>
                                         </tr>
+
+                                        <tr>
+                                            <td style="width: 25%;">
+                                                <span class="text-muted">Remarks</span>
+                                            </td>
+                                            <td>
+                                                {{ $pettyCash->remarks }}
+                                            </td>
+                                        </tr>
                                     </tbody>
                                 </table>
                             </div>
