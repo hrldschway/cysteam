@@ -14,19 +14,24 @@
                 <form method="POST" action="{{ route('cart.storeReceiptDate', $cart->id) }}">
                     @csrf
                     @method('PUT')
-                    
+
                     <div class="form-group row">
                         <label for="receipt_date" class="col-md-4 col-form-label text-md-right">Receipt Date:</label>
-                    
+            
                         <div class="col-md-6">
-                            <div class="input-group date">
-                                <input type="text" class="form-control datepicker" name="receipt_date" readonly placeholder="Select date"/>
-                                <div class="input-group-append">
+                            <div class="input-group date" id="datetimepicker" data-target-input="nearest">
+                                <input name="receipt_date" type="text" class="form-control datetimepicker-input" placeholder="Select date &amp; time" data-toggle="datetimepicker" data-target="#datetimepicker" 
+                                @isset($cart)
+                                    @if ($cart->receipt_date)
+                                        value="{{ old('receipt_date', date('m/d/Y h:i A', strtotime($cart->receipt_date))) }}"
+                                    @endif
+                                @endisset>
+                                <div class="input-group-append" data-target="#datetimepicker" data-toggle="datetimepicker">
                                     <span class="input-group-text">
-                                        <i class="la la-calendar-check-o"></i>
+                                        <i class="ki ki-calendar"></i>
                                     </span>
                                 </div>
-                                
+            
                                 @error('receipt_date')
                                     <span class="invalid-feedback" role="alert">
                                         <strong>{{ $message }}</strong>
@@ -50,3 +55,9 @@
     </div>
 </div>
 @endsection
+
+@push('scripts')
+    <script>
+        $('#datetimepicker').datetimepicker();
+    </script>
+@endpush

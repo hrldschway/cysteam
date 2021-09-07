@@ -96,7 +96,7 @@
                       {{-- Price --}}
 
                       {{-- Discount Rate --}}
-                      <div class="form-group row">
+                      {{-- <div class="form-group row">
                           <label for="discountRate" class="col-md-4 col-form-label text-md-right">Discount Rate:</label>
                           <div class="col-md-6">
                               <div class="input-group">
@@ -114,11 +114,11 @@
                                   </span>
                               @enderror
                           </div>
-                      </div>
+                      </div> --}}
                       {{-- Discount Rate --}}
 
                       {{-- Discount --}}
-                      <div class="form-group row">
+                      {{-- <div class="form-group row">
                           <label for="discount" class="col-md-4 col-form-label text-md-right">Discount:</label>
                           <div class="col-md-6">
                               <div class="input-group">
@@ -136,7 +136,7 @@
                                   </span>
                               @enderror
                           </div>
-                      </div>
+                      </div> --}}
                       {{-- Discount --}}
 
                       {{-- Remarks --}}
@@ -158,7 +158,7 @@
                       {{-- Remarks --}}
 
                       {{-- Use Discount Rate --}}
-                      <div class="form-group row">
+                      {{-- <div class="form-group row">
                           <label for="isDiscountRate" class="col-md-4 text-md-right">Use Discount Rate:</label>
 
                           <div class="col-md-6">
@@ -173,7 +173,7 @@
                                   </span>
                               @enderror
                           </div>
-                      </div>
+                      </div> --}}
                     {{-- Use Discount Rate --}}
                     @elseif ($from)
                       <div class="form-group row">
