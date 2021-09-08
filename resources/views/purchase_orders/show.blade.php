@@ -399,6 +399,7 @@
                                                 $discountedPrice = $purchaseOrderItem->price;
                                                 if (isset($purchaseOrderItem->supplierItem->supplierItemDiscounts)) {
                                                     foreach ($purchaseOrderItem->supplierItem->supplierItemDiscounts as $supplierItemDiscount) {
+																											if ($supplierItemDiscount->discount > 0) {
                                                         if ($supplierItemDiscount->is_percentage) {
                                                             $discountedPrice = $discountedPrice - ($discountedPrice * ($supplierItemDiscount->discount / 100));
                                                             echo "Less $supplierItemDiscount->discount%: &nbsp; &nbsp; &nbsp; ₱" . number_format($discountedPrice, 4) ." <br>";
@@ -407,6 +408,7 @@
                                                             echo "Less $supplierItemDiscount->discount: &nbsp; &nbsp; &nbsp; ₱"
                                                             . number_format($discountedPrice, 4);
                                                         }
+																											}
                                                     }
                                                 }
                                             @endphp
