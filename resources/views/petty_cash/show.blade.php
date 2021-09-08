@@ -63,7 +63,10 @@
                                             </td>
                                             <td>
                                                 @if ($pettyCash->employee)
-                                                    <a href="{{ route('employees.show', $pettyCash->employee->id) }}">{{ $pettyCash->employee->first_name . ' ' . $pettyCash->employee->last_name }}</a>
+                                                    <a href="{{ route('employees.show', $pettyCash->employee->id) }}">
+                                                        {{ $pettyCash->employee->full_name }}
+                                                        {{ $pettyCash->payable_transaction_balance }}
+                                                    </a>
                                                 @endif
                                             </td>
                                         </tr>
