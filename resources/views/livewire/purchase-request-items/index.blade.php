@@ -154,10 +154,12 @@
                                                     foreach ($purchaseRequestItem->supplierItem->supplierItemDiscounts as $supplierItemDiscount) {
                                                         if ($supplierItemDiscount->is_percentage) {
                                                             $discountedPrice = $discountedPrice - ($discountedPrice * ($supplierItemDiscount->discount / 100));
-                                                            echo "Less $supplierItemDiscount->discount%: $discountedPrice <br>";
+                                                            echo "Less $supplierItemDiscount->discount% ($discountedPrice) <br>";
                                                         }else{
                                                             $discountedPrice = $discountedPrice - $supplierItemDiscount->discount;
-                                                            echo "Less $supplierItemDiscount->discount: $discountedPrice <br>";
+																														if ($supplierItemDiscount->discount > 0) {
+																															echo "Less $supplierItemDiscount->discount ($discountedPrice) <br>";
+																														}
                                                         }
                                                     }
                                                 }
