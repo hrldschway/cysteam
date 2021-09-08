@@ -89,7 +89,9 @@
                                             
                                             <td>
                                                 <div class="d-flex align-items-center">
-                                                    {{ $pettyCashDisbursement->series_id }}
+                                                    @if ($pettyCashDisbursement->liquidation)
+                                                        {{ $pettyCashDisbursement->liquidation->series_id }}
+                                                    @endif
                                                 </div>
                                             </td>
         
