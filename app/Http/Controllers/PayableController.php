@@ -9,7 +9,9 @@ use App\Models\PayableTransaction;
 use Illuminate\Http\Request;
 use App\Http\Resources\PayableTransactionCollection;
 use App\Models\CancelTransaction;
+use App\Models\Customer;
 use App\Models\Disbursement;
+use App\Models\Employee;
 use App\Models\Supplier;
 use Carbon\Carbon;
 
@@ -85,6 +87,7 @@ class PayableController extends Controller
 
         foreach($suppliers as $supplier) { // Todo: make dynamic to include customer too
 			$payableTransactions = $supplier->payable->payableTransactions->where('balance', '>', 0)->where('type', 'add');
+            
             $partners->push([
                 'id' => $supplier->id . '-' . get_class($supplier),
 				'partner_id' => $supplier->id,
@@ -95,6 +98,50 @@ class PayableController extends Controller
 				'vat_type' => $supplier->vat_type,
 				'total_payable' => $supplier->payable->balance,
 				'payable_transactions' => new PayableTransactionCollection($payableTransactions)
+            ]);
+        }
+
+        $employees = Employee::select('id', 'first_name', 'middle_name', 'last_name')
+            ->where('first_name', 'LIKE', '%' . $request->search . '%')
+            ->orWhere('middle_name', 'LIKE', '%' . $request->search . '%')
+            ->orWhere('last_name', 'LIKE', '%' . $request->search . '%')
+            ->orderBy('first_name')->get();
+
+        foreach($employees as $employee) {
+            $payableTransactions = $employee->payable->payableTransactions->where('balance', '>', 0)->where('type', 'add');
+
+            $partners->push([
+                'id' => $employee->id . '-' . get_class($employee),
+                'partner_id' => $employee->id,
+                'partner_type' => get_class($employee),
+                'text' => $employee->full_name . ' (' . class_basename($employee) . ')',
+                'tin' => '',
+                'withholding_tax' => '',
+                'vat_type' => '',
+                'total_payable' => $employee->payable->balance,
+                'payable_transactions' => new PayableTransactionCollection($payableTransactions)
+            ]);
+        }
+
+        $customers = Customer::select('id', 'company', 'extension_name', 'personnel_name')
+            ->where('company', 'LIKE', '%' . $request->search . '%')
+            ->orWhere('extension_name', 'LIKE', '%' . $request->search . '%')
+            ->orWhere('personnel_name', 'LIKE', '%' . $request->search . '%')
+            ->orderBy('company')->get();
+
+        foreach($customers as $customer) {
+            $payableTransactions = $customer->payable->payableTransactions->where('balance', '>', 0)->where('type', 'add');
+
+            $partners->push([
+                'id' => $customer->id . '-' . get_class($customer),
+                'partner_id' => $customer->id,
+                'partner_type' => get_class($customer),
+                'text' => $customer->name . ' (' . class_basename($customer) . ')',
+                'tin' => '',
+                'withholding_tax' => '',
+                'vat_type' => '',
+                'total_payable' => $customer->payable->balance,
+                'payable_transactions' => new PayableTransactionCollection($payableTransactions)
             ]);
         }
 

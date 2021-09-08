@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\PettyCashRequest;
 use App\Models\Employee;
+use App\Models\Payable;
 use App\Models\PettyCash;
 use App\Traits\PayableTransactionTrait;
 use Carbon\Carbon;
@@ -113,16 +114,23 @@ class PettyCashController extends Controller
         }
 
         DB::transaction(function () use ($pettyCash) {
-            $seriesId = date($pettyCash->id . 'YmdHi');
+            $liquidation = $pettyCash->liquidations()->where('is_liquidated', false)->whereDoesntHave('payableTransaction')->first();
+            // dump($liquidation);
 
-            $pettyCashDisbursements = $pettyCash->pettyCashDisbursements()->whereDoesntHave('payableTransaction')->get();
+            $payable = Payable::where('partner_id', $pettyCash->employee->id)->where('partner_type', Employee::class)->first();
+            // dd($payable);
 
-            foreach ($pettyCashDisbursements as $pettyCashDisbursement) {
-                $this->createPayableTransaction($pettyCashDisbursement, $pettyCashDisbursement->supplier->payable->id, $pettyCashDisbursement->amount, 'add');
-
-                $pettyCashDisbursement->series_id = $seriesId;
-                $pettyCashDisbursement->save();
+            if (!$payable) {
+                $payable = new Payable();
+                $payable->partner_type = get_class($pettyCash->employee);
+                $payable->partner_id = $pettyCash->employee->id;
+                $payable->balance = 0;
+                $payable->last_payment = 0;
+                $payable->last_payment_at = null;
+                $payable->save();
             }
+
+            $this->createPayableTransaction($liquidation, $payable->id, $liquidation->amount, 'add');
 
             $pettyCash->is_submitted = true;
             $pettyCash->save();

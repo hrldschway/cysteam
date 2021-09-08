@@ -27,11 +27,17 @@ class PettyCash extends Model
     {
         $balance = 0;
 
-        if ($this->pettyCashDisbursements->isNotEmpty()) {
-            foreach ($this->pettyCashDisbursements as $pettyCashDisbursement) {
-                $balance += $pettyCashDisbursement->payableTransaction->balance ?? 0;
-            }
-        }
+        // if ($this->pettyCashDisbursements->isNotEmpty()) {
+        //     foreach ($this->pettyCashDisbursements as $pettyCashDisbursement) {
+        //         $balance += $pettyCashDisbursement->liquidation->payableTransaction->balance ?? 0;
+        //     }
+        // }
+
+        $liquidations = $this->liquidations()->whereHas('payableTransaction', function ($query) {
+            $query->where('balance', '>', 0);
+        })->get();
+        dd($liquidations);
+        // if ()
 
         return $balance;
     }
@@ -40,7 +46,6 @@ class PettyCash extends Model
     {
         if ($this->pettyCashDisbursements->isNotEmpty()) {
             return $this->pettyCashDisbursements()->where('is_liquidated', false)
-                    ->whereDoesntHave('payableTransaction')
                     ->sum('amount') + $this->payable_transaction_balance;
         } else {
             return 0;
@@ -80,5 +85,10 @@ class PettyCash extends Model
     public function pettyCashDisbursements()
     {
         return $this->hasMany(PettyCashDisbursement::class);
+    }
+
+    public function liquidations()
+    {
+        return $this->hasMany(Liquidation::class);
     }
 }
