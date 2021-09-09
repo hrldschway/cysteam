@@ -2,9 +2,13 @@
     <div class="card card-custom mb-10 row">
         <div class="card-header flex-wrap">
             <div class="card-title">
-                <h3 class="card-label">
-                    Petty Cash Disbursements
-                </h3>
+                <div class="input-group">
+                    <input wire:model="search" type="text" class="form-control" placeholder="Search for..."/>
+
+                    <div class="input-group-append">
+                        <span class="input-group-text" type="submit">Search</span>
+                    </div>
+                </div>
             </div>
             @if (!$pettyCash->is_submitted)
                 <div class="card-toolbar">
@@ -14,25 +18,30 @@
                 </div>
             @endif
         </div>
-    
-        <div class="card-body">
-            <div class="row justify-content-end">
-                <div class="w-100">
-                    <form action="" method="GET">
-                        <div class="form-group">
-                            <div class="input-group">
-                                <input wire:model="search" type="text" class="form-control" name="search"
-                                    value="{{ request()->get('search') }}" placeholder="Search for..."
-                                 />
-                                <div class="input-group-append">
-                                    <button class="btn btn-secondary" type="submit">Search</button>
-                                </div>
-                            </div>
+
+        <div class="card-header flex-wrap">
+            <div class="card-title">
+                <h3 class="card-label">
+                    Petty Cash Disbursements
+                </h3>
+            </div>
+            <div class="card-toolbar">
+                <div wire:ignore>
+                    <div class="input-group">
+                        <select wire:model="sortBy" name="sort" id="sort" class="form-control searchable-select">
+                            <option value="all">All</option>
+                            <option value="liquidated">Liquidated</option>
+                            <option value="unliquidated">Unliquidated</option>
+                        </select>
+                        <div class="input-group-append">
+                            <span class="input-group-text" type="submit"><i class="la la-filter"></i></span>
                         </div>
-                    </form>
+                    </div>
                 </div>
             </div>
-            
+        </div>
+    
+        <div class="card-body">
             <div class="dataTables_wrapper dt-bootstrap4 no-footer">
                 <div class="row">
                     <div class="col-md-12">
@@ -43,7 +52,6 @@
                                         <th width="40%">Supplier</th>
                                         <th>Account Title</th>
                                         <th>Amount</th>
-                                        <th>Remaining Amount</th>
                                         <th>Particulars</th>
                                         <th>Series Id</th>
                                         <th></th>
@@ -72,12 +80,6 @@
                                             <td>
                                                 <div class="d-flex align-items-center">
                                                     @money($pettyCashDisbursement->amount ?? 0, 'PHP')
-                                                </div>
-                                            </td>
-
-                                            <td>
-                                                <div class="d-flex align-items-center">
-                                                    @money($pettyCashDisbursement->payableTransaction->balance ?? $pettyCashDisbursement->amount, 'PHP')
                                                 </div>
                                             </td>
         
@@ -110,7 +112,7 @@
                                                                 </a>
                                                             </li>
         
-                                                            @if (!$pettyCash->is_submitted && !$pettyCashDisbursement->payableTransaction)
+                                                            @if (!$pettyCash->is_submitted && !$pettyCashDisbursement->liquidation->payableTransaction)
                                                                 <li class="navi-item">
                                                                     <a href="{{ route('pettyCashDisbursements.edit', [$pettyCash->id, $pettyCashDisbursement->id]) }}" class="navi-link">
                                                                         <span class="navi-icon"><i class="la la-pencil"></i></span>
@@ -151,6 +153,11 @@
 </div>
 
 @push('scripts')
+    <script>
+        $('#sort').on('change', function (e) {
+            @this.set('sortBy', e.target.value);
+        });
+    </script>
     <script>
         $(document).ready(function(e) {
             $('.btn-delete-petty-cash').on('click', function(e) {
