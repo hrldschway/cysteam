@@ -7,7 +7,6 @@ use App\Models\Employee;
 use App\Models\Payable;
 use App\Models\PettyCash;
 use App\Traits\PayableTransactionTrait;
-use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
@@ -109,16 +108,14 @@ class PettyCashController extends Controller
 
     public function submit(PettyCash $pettyCash)
     {
-        if ($pettyCash->is_submitted) {
+        $liquidation = $pettyCash->liquidations()->where('is_liquidated', false)->whereDoesntHave('payableTransaction')->first();
+
+        if ($pettyCash->is_submitted || !$liquidation) {
             return redirect()->route('pettyCashes.show', $pettyCash->id)->withStatus('This is already submitted.');
         }
 
-        DB::transaction(function () use ($pettyCash) {
-            $liquidation = $pettyCash->liquidations()->where('is_liquidated', false)->whereDoesntHave('payableTransaction')->first();
-            // dump($liquidation);
-
+        DB::transaction(function () use ($pettyCash, $liquidation) {
             $payable = Payable::where('partner_id', $pettyCash->employee->id)->where('partner_type', Employee::class)->first();
-            // dd($payable);
 
             if (!$payable) {
                 $payable = new Payable();
@@ -130,12 +127,19 @@ class PettyCashController extends Controller
                 $payable->save();
             }
 
-            $this->createPayableTransaction($liquidation, $payable->id, $liquidation->amount, 'add');
+            if ($liquidation) {
+                $this->createPayableTransaction($liquidation, $payable->id, $liquidation->amount, 'add');
 
-            $pettyCash->is_submitted = true;
-            $pettyCash->save();
+                $pettyCash->remarks = 'To Replenish';
+                $pettyCash->is_submitted = true;
+                $pettyCash->save();
+            }
         });
-
-        return redirect()->route('pettyCashes.show', $pettyCash->id)->withStatus('Petty cash was submitted!');
+        
+        if ($pettyCash->is_submitted) {
+            return redirect()->route('pettyCashes.show', $pettyCash->id)->withStatus('Petty cash was submitted!');
+        } else {
+            return redirect()->route('pettyCashes.show', $pettyCash->id)->withError('Petty cash was not submitted!');
+        }
     }
 }
