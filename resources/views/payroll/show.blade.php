@@ -49,19 +49,28 @@
                                 <tbody>
                                     <tr>
                                         <td style="width: 25%;">
-                                            <span class="text-muted"> Employee</span>
+                                            <span class="text-muted"> Name</span>
                                         </td>
                                         <td>
-                                            {{ $payroll->employee->full_name }}
+                                            {{ $payroll->name }}
                                         </td>
                                     </tr>
 
                                     <tr>
                                         <td style="width: 25%;">
-                                            <span class="text-muted"> Amount</span>
+                                            <span class="text-muted"> Description</span>
                                         </td>
                                         <td>
-                                            @money($payroll->amount ?? 0, 'PHP')  
+                                            {{ $payroll->description}}  
+                                        </td>
+                                    </tr>
+
+                                    <tr>
+                                        <td style="width: 25%;">
+                                            <span class="text-muted"> Description</span>
+                                        </td>
+                                        <td>
+                                            @money($payroll->amount ?? 0, 'PHP')
                                         </td>
                                     </tr>
                                 
@@ -77,6 +86,7 @@
     </div>
 </div>
 <!--end::Card-->
+@livewire('payroll.payslips', ['payrollId' => $payroll->id])
 @endsection
 
 @push('scripts')
