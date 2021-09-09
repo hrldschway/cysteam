@@ -91,6 +91,15 @@
                                             {{ $payslip->remarks }}
                                         </td>
                                     </tr>
+
+                                    <tr>
+                                        <td style="width: 25%;">
+                                            <span class="text-muted">Total Hours</span>
+                                        </td>
+                                        <td>
+                                            {{ $payslip->total_hours }} Hours
+                                        </td>
+                                    </tr>
                                 
                                 </tbody>
 
@@ -104,7 +113,7 @@
     </div>
 </div>
 <!--end::Card-->
-{{-- @livewire('employee-dtr.log', ['employeeDtrId' => $employeeDtr->id]) --}}
+@livewire('payroll.date-time-record', ['payrollId' => $payroll->id, 'payslipId' => $payslip->id])
 @endsection
 
 @push('scripts')
