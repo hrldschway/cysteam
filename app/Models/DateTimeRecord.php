@@ -27,14 +27,6 @@ class DateTimeRecord extends Model
         return $NumberOfHours;
     }
 
-    // public function scopeSearchEmployeeDtrLogs($query, $search = '')
-    // {
-    //     return $query->whereHas('employee', function($query) use($search) {
-    //         $query->where('first_name', 'LIKE', '%' . $search . '%')
-    //             ->orWhere('last_name', 'LIKE', '%' . $search . '%');
-    //     });
-    // }
-
     public function payslip()
     {
         return $this->belongsTo(Payslip::class);
