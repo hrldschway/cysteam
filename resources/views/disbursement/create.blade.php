@@ -71,6 +71,9 @@
 						case "App\\Models\\PurchaseOrder":
 							particular = value.source.name + "("+ value.source.purchase_order_no +")";
 						break;
+						case "App\\Models\\Liquidation":
+							particular = "Petty Cash ("+ value.source.series_id +")";
+						break;
 						default:
 							particular = value.source.particulars;
 						break;
