@@ -63,9 +63,11 @@ class DisbursementController extends Controller
 					'is_liquidated' => true, 
 				]);
 				
-				$pettyCash->is_submitted = false;
-				$pettyCash->remarks = 'Replenished';
-				$pettyCash->save();
+				if ($payableTransaction->disbursements->isEmpty()) {
+					$pettyCash->is_submitted = false;
+					$pettyCash->remarks = 'Replenished';
+					$pettyCash->save();
+				}
 			}
 
 			$disbursement->save();
