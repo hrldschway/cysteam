@@ -24,7 +24,8 @@ class PayrollRequest extends FormRequest
     public function rules()
     {
         return [
-            'employee_id' => ['bail', 'required']
+            'name' => ['bail', 'required'],
+            'description' => ['bail', 'nullable']
         ];
     }
 }
