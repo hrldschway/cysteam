@@ -8,9 +8,6 @@ use App\Models\Payable;
 use App\Models\PayableTransaction;
 use Illuminate\Http\Request;
 use App\Http\Resources\PayableTransactionCollection;
-use App\Models\CancelTransaction;
-use App\Models\Customer;
-use App\Models\Disbursement;
 use App\Models\Employee;
 use App\Models\Supplier;
 use Carbon\Carbon;
@@ -119,28 +116,6 @@ class PayableController extends Controller
                 'withholding_tax' => '',
                 'vat_type' => '',
                 'total_payable' => $employee->payable->balance,
-                'payable_transactions' => new PayableTransactionCollection($payableTransactions)
-            ]);
-        }
-
-        $customers = Customer::select('id', 'company', 'extension_name', 'personnel_name')
-            ->where('company', 'LIKE', '%' . $request->search . '%')
-            ->orWhere('extension_name', 'LIKE', '%' . $request->search . '%')
-            ->orWhere('personnel_name', 'LIKE', '%' . $request->search . '%')
-            ->orderBy('company')->get();
-
-        foreach($customers as $customer) {
-            $payableTransactions = $customer->payable->payableTransactions->where('balance', '>', 0)->where('type', 'add');
-
-            $partners->push([
-                'id' => $customer->id . '-' . get_class($customer),
-                'partner_id' => $customer->id,
-                'partner_type' => get_class($customer),
-                'text' => $customer->name . ' (' . class_basename($customer) . ')',
-                'tin' => '',
-                'withholding_tax' => '',
-                'vat_type' => '',
-                'total_payable' => $customer->payable->balance,
                 'payable_transactions' => new PayableTransactionCollection($payableTransactions)
             ]);
         }
