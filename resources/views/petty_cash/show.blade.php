@@ -12,16 +12,6 @@
 @endsection
 
 @section('content')
-    <div class="card-toolbar d-flex justify-content-end w-100 mb-3">
-        @if (!$pettyCash->is_submitted && $pettyCash->amount > 0)
-            <a href="{{ route('pettyCashes.submit', $pettyCash->id) }}" class="btn btn-primary btn-submit-petty-cash">
-                <i class="icon-xl la la-send" text-success mr-5></i> Submit
-            </a>
-        @elseif ($pettyCash->is_submitted && $pettyCash->amount > 0)
-            <button class="btn btn-light" disabled>Submitted</button>
-        @endif
-    </div>
-
     <div class="row">
         <div class="col-md-12">
             <div class="card card-custom mb-10">
@@ -48,6 +38,14 @@
                                 </button>
                             </form>
                         @endif
+
+                        @if (!$pettyCash->is_submitted && $pettyCash->pettyCashDisbursements()->where('is_liquidated', 0)->count())
+                            <a href="{{ route('pettyCashes.submit', $pettyCash->id) }}" class="btn btn-primary btn-submit-petty-cash">
+                                <i class="icon-xl la la-send" text-success mr-5></i> Submit
+                            </a>
+                        @elseif ($pettyCash->is_submitted)
+                            <button class="btn btn-light" disabled>Submitted</button>
+                        @endif
                     </div>
                 </div>
     
@@ -65,7 +63,6 @@
                                                 @if ($pettyCash->employee)
                                                     <a href="{{ route('employees.show', $pettyCash->employee->id) }}">
                                                         {{ $pettyCash->employee->full_name }}
-                                                        {{ $pettyCash->payable_transaction_balance }}
                                                     </a>
                                                 @endif
                                             </td>
@@ -82,10 +79,10 @@
         
                                         <tr>
                                             <td style="width: 25%;">
-                                                <span class="text-muted">Disbursement Amount</span>
+                                                <span class="text-muted">Payable Disbursement Amount</span>
                                             </td>
                                             <td>
-                                                @money($pettyCash->disbursement_amount ?? 0, 'PHP')
+                                                @money($pettyCash->payable_disbursement_amount ?? 0, 'PHP')
                                             </td>
                                         </tr>
 
