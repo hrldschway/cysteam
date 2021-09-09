@@ -23,7 +23,10 @@ class DateTimeRecordRequest extends FormRequest
      */
     public function rules()
     {
-        $validStartDate = object_get($this->payslip->dateTimeRecords()->latest()->first(), 'end_at', null);
+        $validStartDate = object_get($this->payslip->dateTimeRecords()
+            ->where('id', '!=', object_get($this->dateTimeRecord, 'id', null))
+            ->latest()->first(), 'end_at', null);
+
         return [
             'payslip_id' => ['bail', 'required'],
             'start_at' => ['required', 'date_format:Y-m-d H:i:s', $validStartDate ? 'after_or_equal:' . $validStartDate : null],
