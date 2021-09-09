@@ -144,7 +144,7 @@
                                                         @if ($payableTransaction->source->payableTransaction->source_type == 'App\Models\PurchaseOrder')
                                                             {{ $payableTransaction->source->payableTransaction->source->name }} ({{ $payableTransaction->source->payableTransaction->source->purchase_order_no }})
                                                         @elseif ($payableTransaction->source->payableTransaction->source_type == 'App\Models\Liquidation')
-                                                            {{ $payableTransaction->source->payableTransaction->source->pettyCash->purpose }}
+                                                            {{ $payableTransaction->source->payableTransaction->source->pettyCash->purpose }} ({{ $payableTransaction->source->payableTransaction->source->series_id }})
                                                         @else
                                                             {{ $payableTransaction->source->payableTransaction->source->particulars }}
                                                         @endif
@@ -200,7 +200,7 @@
                                                 {{ $payableTransaction->source->name }} ({{ $payableTransaction->source->purchase_order_no }})
                                                 @break
                                             @case(App\Models\Liquidation::class)
-                                                {{ $payableTransaction->source->pettyCash->purpose }}
+                                                {{ $payableTransaction->source->pettyCash->purpose }} ({{ $payableTransaction->source->series_id }})
                                                 @break
                                             @default
                                                 {{ $payableTransaction->source->particulars }}
