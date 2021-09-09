@@ -39,7 +39,8 @@
                             class="table table-responsive-md table-separate table-head-custom table-checkable dataTable no-footer dtr-inline">
                             <thead>
                                 <tr>
-                                    <th>Employee</th>
+                                    <th>Name</th>
+                                    <th>Description</th>
                                     <th>Amount</th>
                                     <th></th>
                                 </tr>
@@ -51,13 +52,21 @@
                                         <div class="d-flex align-items-center">
                                             <div class="symbol symbol-50 symbol-light-success">
                                                 <div class="symbol-label font-size-h5">
-                                                    {{ strToUpper(substr($payroll->employee->first_name, 0, 3)) }}</div>
+                                                    {{ strToUpper(substr($payroll->name, 0, 3)) }}</div>
                                             </div>
                                             <div class="ml-3">
                                                 <span class="text-dark-75 line-height-sm d-block pb-2">
-                                                    {{ $payroll->employee->full_name }}
+                                                    {{ $payroll->name }}
                                                 </span>
                                             </div>
+                                        </div>
+                                    </td>
+
+                                    <td>
+                                        <div class="ml-3">
+                                            <span class="text-dark-75 line-height-sm d-block pb-2">
+                                               {{ $payroll->description}}
+                                            </span>
                                         </div>
                                     </td>
 
