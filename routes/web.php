@@ -98,6 +98,7 @@ use App\Http\Controllers\InventoryWithdrawalItemController;
 use App\Http\Controllers\PurchasePlanningController;
 use App\Http\Controllers\FloatingInventoryController;
 use App\Http\Controllers\PayrollController;
+use App\Http\Controllers\PayslipController;
 use App\Http\Controllers\PettyCashController;
 use App\Http\Controllers\PettyCashDisbursementController;
 use App\Models\BatchDelivery;
@@ -1479,6 +1480,23 @@ Route::group(['middleware' => ['auth']], function () {
         Route::put('payrolls/{payroll}', [PayrollController::class, 'update'])->name('update');
 
         Route::delete('payrolls/{payroll}', [PayrollController::class, 'destroy'])->name('destroy');
+    });
+
+     /**
+     * Routes for payslip
+     *
+     * @return route
+     */
+    Route::name('payslips.')->group(function () {
+        Route::get('payroll/{payroll}/payslip/create', [PayslipController::class, 'create'])->name('create');
+        Route::get('payroll/{payroll}/payslip/edit/{payslip}', [PayslipController::class, 'edit'])->name('edit');
+        Route::get('payroll/{payroll}/payslip/{payslip}', [PayslipController::class, 'show'])->name('show');
+
+        Route::post('payroll/{payroll}/payslip', [PayslipController::class, 'store'])->name('store');
+
+        Route::put('payroll/{payroll}/payslip/{payslip}', [PayslipController::class, 'update'])->name('update');
+
+        Route::delete('payroll/{payroll}/payslip/{payslip}', [PayslipController::class, 'destroy'])->name('destroy');
     });
 
     /**
