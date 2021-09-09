@@ -81,6 +81,7 @@ use App\Http\Controllers\BadOrderItemController;
 use App\Http\Controllers\SummaryReportController;
 use App\Http\Controllers\DeductionController;
 use App\Http\Controllers\CollectionTransactionController;
+use App\Http\Controllers\DateTimeRecordController;
 use App\Http\Controllers\DepartmentController;
 use App\Http\Controllers\DisbursementController;
 use App\Http\Controllers\EmployeeBenefitController;
@@ -1488,15 +1489,32 @@ Route::group(['middleware' => ['auth']], function () {
      * @return route
      */
     Route::name('payslips.')->group(function () {
-        Route::get('payroll/{payroll}/payslip/create', [PayslipController::class, 'create'])->name('create');
-        Route::get('payroll/{payroll}/payslip/edit/{payslip}', [PayslipController::class, 'edit'])->name('edit');
-        Route::get('payroll/{payroll}/payslip/{payslip}', [PayslipController::class, 'show'])->name('show');
+        Route::get('payrolls/{payroll}/payslip/create', [PayslipController::class, 'create'])->name('create');
+        Route::get('payrolls/{payroll}/payslip/edit/{payslip}', [PayslipController::class, 'edit'])->name('edit');
+        Route::get('payrolls/{payroll}/payslip/{payslip}', [PayslipController::class, 'show'])->name('show');
 
-        Route::post('payroll/{payroll}/payslip', [PayslipController::class, 'store'])->name('store');
+        Route::post('payrolls/{payroll}/payslip', [PayslipController::class, 'store'])->name('store');
 
-        Route::put('payroll/{payroll}/payslip/{payslip}', [PayslipController::class, 'update'])->name('update');
+        Route::put('payrolls/{payroll}/payslip/{payslip}', [PayslipController::class, 'update'])->name('update');
 
-        Route::delete('payroll/{payroll}/payslip/{payslip}', [PayslipController::class, 'destroy'])->name('destroy');
+        Route::delete('payrolls/{payroll}/payslip/{payslip}', [PayslipController::class, 'destroy'])->name('destroy');
+    });
+
+    /**
+     * Routes for DTR
+     *
+     * @return route
+     */
+    Route::name('dateTimeRecords.')->group(function () {
+        Route::get('payrolls/{payroll}/payslip/{payslip}/date-time-record/create', [DateTimeRecordController::class, 'create'])->name('create');
+        Route::get('payrolls/{payroll}/payslip/{payslip}/date-time-record/edit/{dateTimeRecord}', [DateTimeRecordController::class, 'edit'])->name('edit');
+        Route::get('payrolls/{payroll}/payslip/{payslip}/date-time-record/{dateTimeRecord}', [DateTimeRecordController::class, 'show'])->name('show');
+
+        Route::post('payrolls/{payroll}/payslip/{payslip}/date-time-record', [DateTimeRecordController::class, 'store'])->name('store');
+
+        Route::put('payrolls/{payroll}/payslip/{payslip}/date-time-record/{dateTimeRecord}', [DateTimeRecordController::class, 'update'])->name('update');
+
+        Route::delete('payrolls/{payroll}/payslip/{payslip}/date-time-record/{dateTimeRecord}', [DateTimeRecordController::class, 'destroy'])->name('destroy');
     });
 
     /**
