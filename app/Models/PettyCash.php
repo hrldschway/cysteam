@@ -17,7 +17,7 @@ class PettyCash extends Model
     ];
 
     protected $appends = [
-        'disbursement_amount',
+        'payable_disbursement_amount',
         'total_disbursement_amount',
         'remaining_amount',
         'payable_transaction_balance'
@@ -26,27 +26,27 @@ class PettyCash extends Model
     public function getPayableTransactionBalanceAttribute()
     {
         $balance = 0;
+        
+        if ($this->liquidations) {
+            $liquidations = $this->liquidations()->whereHas('payableTransaction', function ($query) {
+                $query->where('balance', '>', 0);
+            })->get();
 
-        // if ($this->pettyCashDisbursements->isNotEmpty()) {
-        //     foreach ($this->pettyCashDisbursements as $pettyCashDisbursement) {
-        //         $balance += $pettyCashDisbursement->liquidation->payableTransaction->balance ?? 0;
-        //     }
-        // }
-
-        $liquidations = $this->liquidations()->whereHas('payableTransaction', function ($query) {
-            $query->where('balance', '>', 0);
-        })->get();
-        dd($liquidations);
-        // if ()
+            foreach ($liquidations as $liquidation) {
+                $balance += $liquidation->payableTransaction->balance;
+            }
+        }
 
         return $balance;
     }
 
-    public function getDisbursementAmountAttribute()
+    public function getPayableDisbursementAmountAttribute()
     {
         if ($this->pettyCashDisbursements->isNotEmpty()) {
             return $this->pettyCashDisbursements()->where('is_liquidated', false)
-                    ->sum('amount') + $this->payable_transaction_balance;
+                    ->whereHas('liquidation', function ($query) {
+                        $query->whereDoesntHave('payableTransaction');
+                    })->sum('amount') + $this->payable_transaction_balance;
         } else {
             return 0;
         }
@@ -54,13 +54,13 @@ class PettyCash extends Model
     
     public function getRemainingAmountAttribute()
     {
-        return $this->amount - $this->disbursement_amount;
+        return $this->amount - $this->payable_disbursement_amount;
     }
 
     public function getTotalDisbursementAmountAttribute()
     {
         if ($this->pettyCashDisbursements->isNotEmpty()) {
-            return $this->pettyCashDisbursements()->sum('amount');
+            return $this->pettyCashDisbursements()->where('is_liquidated', false)->sum('amount');
         } else {
             return 0;
         }
