@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests;
 
+use App\Rules\EmployeeUnique;
 use Illuminate\Foundation\Http\FormRequest;
 
 class PayslipRequest extends FormRequest
@@ -24,8 +25,8 @@ class PayslipRequest extends FormRequest
     public function rules()
     {
         return [
-            'payroll_id' => ['bail', 'required'],
-            'employee_id' => ['bail', 'required'],
+            'payroll_id' => ['bail', 'required', 'exists:payrolls,id'],
+            'employee_id' => ['bail', 'required', 'exists:employees,id', ($this->isMethod('post') ? new EmployeeUnique($this->route('payroll')) : null)],
             'start_at' => ['bail', 'required', 'date'],
             'end_at' => ['bail', 'required', 'date','after_or_equal:start_at']
         ];
