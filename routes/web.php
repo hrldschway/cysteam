@@ -1494,10 +1494,12 @@ Route::group(['middleware' => ['auth']], function () {
         Route::get('payrolls/{payroll}/payslip/{payslip}', [PayslipController::class, 'show'])->name('show');
 
         Route::post('payrolls/{payroll}/payslip', [PayslipController::class, 'store'])->name('store');
+        Route::post('payrolls/{payroll}/payslip/{payslip}/employee-benefit', [PayslipController::class, 'attachEmployeeBenefitStore'])->name('attachEmployeeBenefitStore');
 
         Route::put('payrolls/{payroll}/payslip/{payslip}', [PayslipController::class, 'update'])->name('update');
 
         Route::delete('payrolls/{payroll}/payslip/{payslip}', [PayslipController::class, 'destroy'])->name('destroy');
+        Route::delete('payrolls/{payroll}/payslip/{payslip}/employee-benefit/{employeeBenefit}', [PayslipController::class, 'detachEmployeeBenefit'])->name('detachEmployeeBenefit');
     });
 
     /**
