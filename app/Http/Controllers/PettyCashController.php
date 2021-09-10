@@ -31,7 +31,7 @@ class PettyCashController extends Controller
      */
     public function create()
     {
-        $employees = Employee::all();
+        $employees = Employee::whereDoesntHave('pettyCashes')->get();
 
         $modeOfPayments = collect(['Cash', 'Check', 'Online']);
 
@@ -71,7 +71,10 @@ class PettyCashController extends Controller
      */
     public function edit(PettyCash $pettyCash)
     {
-        $employees = Employee::all();
+        $employees = Employee::whereDoesntHave('pettyCashes')
+                        ->orWhereHas('pettyCashes', function ($query) use ($pettyCash) {
+                            $query->where('employee_id', $pettyCash->employee->id);
+                        })->get();
 
         $modeOfPayments = collect(['Cash', 'Check', 'Online']);
 
