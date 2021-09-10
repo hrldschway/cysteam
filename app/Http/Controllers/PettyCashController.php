@@ -47,7 +47,6 @@ class PettyCashController extends Controller
     public function store(PettyCashRequest $request)
     {
         $pettyCash = new PettyCash($request->validated());
-        $pettyCash->remarks = 'To Replenish';
         $pettyCash->save();
 
         return redirect()->route('pettyCashes.show', $pettyCash->id)->withStatus('Petty cash was created!');
