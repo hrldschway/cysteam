@@ -20,7 +20,8 @@ class Payslip extends Model
     ];
 
     protected $appends = [
-        'total_hours'
+        'total_hours',
+        'total_deduction'
     ];
 
     public function getTotalHoursAttribute()
@@ -35,6 +36,17 @@ class Payslip extends Model
         };
 
         return round($totalHours/60, 2);
+    }
+
+    public function getTotalDeductionAttribute()
+    {
+        $totalDeduction = 0;
+
+        foreach($this->employeeBenefits as $employeeBenefit) {
+            $totalDeduction += $employeeBenefit->amount;
+        }
+
+        return $totalDeduction;
     }
 
     public function scopeSearchPayslips($query, $search = '')
@@ -58,5 +70,10 @@ class Payslip extends Model
     public function dateTimeRecords()
     {
         return $this->hasMany(DateTimeRecord::class);
+    }
+
+    public function employeeBenefits()
+    {
+        return $this->belongsToMany(EmployeeBenefit::class)->withTimestamps();
     }
 }
