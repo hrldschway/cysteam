@@ -53,7 +53,7 @@
                                             <span class="text-muted">Start Date</span>
                                         </td>
                                         <td>
-                                            {{ Carbon\Carbon::parse($dateTimeRecord->start_at)->format('F j, Y') }}
+                                            {{ date('F j, Y H:i:s A', strtotime($dateTimeRecord->start_at)) }}
                                         </td>
                                     </tr>
     
@@ -62,7 +62,7 @@
                                             <span class="text-muted">End Date</span>
                                         </td>
                                         <td>
-                                            {{ Carbon\Carbon::parse($dateTimeRecord->end_at)->format('F j, Y') }}
+                                            {{ date('F j, Y H:i:s A', strtotime($dateTimeRecord->end_at)) }}
                                         </td>
                                     </tr>
                                 

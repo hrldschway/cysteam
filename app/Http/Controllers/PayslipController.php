@@ -4,13 +4,16 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\PayslipRequest;
 use App\Models\Employee;
+use App\Models\EmployeeBenefit;
 use App\Models\Payroll;
 use App\Models\Payslip;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
+use App\Traits\AttachTrait;
 
 class PayslipController extends Controller
 {
+    use AttachTrait;
     /**
      * Display a listing of the resource.
      *
@@ -57,7 +60,11 @@ class PayslipController extends Controller
      */
     public function show(Payroll $payroll, Payslip $payslip)
     {
-        return view('payslip.show', compact('payslip', 'payroll'));
+        $employeeBenefitOptions = EmployeeBenefit::where('employee_id', $payslip->employee->id)->get();
+
+        $employeeBenefits = $payslip->employeeBenefits()->paginate(15, ['*'], 'employee_benefits_page');
+
+        return view('payslip.show', compact('payslip', 'payroll', 'employeeBenefitOptions', 'employeeBenefits'));
     }
 
     /**
@@ -68,7 +75,7 @@ class PayslipController extends Controller
      */
     public function edit(Payroll $payroll, Payslip $payslip)
     {
-        $employees = Employee::all('id', 'first_name', 'last_name');
+        // $employees = Employee::all('id', 'first_name', 'last_name');
 
         return view('payslip.edit', compact('payslip','payroll', 'employees'));
     }
@@ -101,5 +108,26 @@ class PayslipController extends Controller
         $payslip->delete();
 
         return redirect()->route('payrolls.show', $payroll->id)->withStatus('Payslip was deleted!');
+    }
+
+    public function attachEmployeeBenefitStore(Request $request, Payroll $payroll, Payslip $payslip)
+    {
+        if($request->employee_benefit_id) {
+            $payslip->employeeBenefits()->attach($request->employee_benefit_id);
+            $this->attach($request, $payslip, 'employeeBenefit', 'multiple');
+
+            return redirect()->route(($request->submit === 'Add' ? 'payslips.show' : 'payslips.attachEmployeeBenefit'), 
+                [$payroll->id, $payslip->id], compact('payroll', 'payslip'))
+                ->withStatus('Employee benefit was attached to Payslip!');
+
+        }
+    }
+
+    public function detachEmployeeBenefit(Payroll $payroll, Payslip $payslip, EmployeeBenefit $employeeBenefit)
+    {
+        $payslip->employeeBenefits()->detach($employeeBenefit->id);
+
+        return redirect()->route('payslips.show', [$payroll->id, $payslip->id])
+            ->withStatus('Employee Benefit  was detached to the Payslip!');
     }
 }

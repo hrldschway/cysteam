@@ -52,7 +52,9 @@
                                             <span class="text-muted"> Employee</span>
                                         </td>
                                         <td>
-                                            {{ $payslip->employee->full_name }}
+                                            <a href="{{ route('employees.show', $payslip->employee->id) }}">
+                                                {{ $payslip->employee->full_name }}
+                                            </a>
                                         </td>
                                     </tr>
 
@@ -100,6 +102,15 @@
                                             {{ $payslip->total_hours }} Hours
                                         </td>
                                     </tr>
+
+                                    <tr>
+                                        <td style="width: 25%;">
+                                            <span class="text-muted">Total Deduction</span>
+                                        </td>
+                                        <td>
+                                            @money($payslip->total_deduction ?? 0, 'PHP')
+                                        </td>
+                                    </tr>
                                 
                                 </tbody>
 
@@ -114,6 +125,8 @@
 </div>
 <!--end::Card-->
 @livewire('payroll.date-time-record', ['payrollId' => $payroll->id, 'payslipId' => $payslip->id])
+
+@include('payslip.deduction')
 @endsection
 
 @push('scripts')
