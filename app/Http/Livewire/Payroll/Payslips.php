@@ -36,7 +36,7 @@ class Payslips extends Component
     {
         $payroll = Payroll::find($this->payrollId);
 
-        $payslips = Payslip::searchPayslips($this->search)->latest()->paginate();
+        $payslips = $payroll->payslips()->searchPayslips($this->search)->latest()->paginate();
 
         return view('livewire.payroll.payslips', compact('payroll', 'payslips'));
     }
