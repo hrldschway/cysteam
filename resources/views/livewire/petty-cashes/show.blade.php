@@ -54,6 +54,7 @@
                                         <th>Amount</th>
                                         <th>Particulars</th>
                                         <th>Series Id</th>
+                                        <th>Date Created</th>
                                         <th></th>
                                     </tr>
                                 </thead>
@@ -94,6 +95,12 @@
                                                     @if ($pettyCashDisbursement->liquidation)
                                                         {{ $pettyCashDisbursement->liquidation->series_id }}
                                                     @endif
+                                                </div>
+                                            </td>
+
+                                            <td>
+                                                <div class="d-flex align-items-center">
+                                                    {{ Carbon\Carbon::parse($pettyCashDisbursement->created_at)->format('F j, Y') }}
                                                 </div>
                                             </td>
         

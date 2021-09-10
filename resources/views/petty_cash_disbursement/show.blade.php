@@ -107,6 +107,15 @@
                                                 @endif
                                             </td>
                                         </tr>
+
+                                        <tr>
+                                            <td style="width: 25%;">
+                                                <span class="text-muted">Date Created</span>
+                                            </td>
+                                            <td>
+                                                {{ Carbon\Carbon::parse($pettyCashDisbursement->created_at)->format('F j, Y') }}
+                                            </td>
+                                        </tr>
                                         
                                         <tr>
                                             <td style="width: 25%;">
