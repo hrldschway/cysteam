@@ -42,7 +42,7 @@ class DateTimeRecord extends Component
 
         $payslip = Payslip::find($this->payslipId);
 
-        $dateTimeRecords = $payslip->dateTimeRecords()->orderByDesc('start_at')->paginate();
+        $dateTimeRecords = $payslip->dateTimeRecords()->paginate();
         
         return view('livewire.payroll.date-time-record', compact('payroll', 'payslip', 'dateTimeRecords'));
     }
