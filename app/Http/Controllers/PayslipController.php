@@ -46,7 +46,7 @@ class PayslipController extends Controller
         $payslip->end_at = Carbon::createFromFormat('m/d/Y', $request->end_at);
         $payslip->save();
 
-        return redirect()->route('payrolls.show', $payroll->id)->withStatus('Payslip was added!');
+        return redirect()->route('payslips.show', [$payroll->id, $payslip->id])->withStatus('Payslip was added!');
     }
 
     /**
