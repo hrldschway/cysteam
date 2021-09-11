@@ -1287,7 +1287,7 @@ Route::group(['middleware' => ['auth']], function () {
     Route::name('employeeBenefitTypes.')->group(function () {
         Route::get('employee-benefit-types', [EmployeeBenefitTypeController::class, 'index'])->name('index');
         Route::get('employee-benefit-types/create', [EmployeeBenefitTypeController::class, 'create'])->name('create');
-        Route::get('employee-benefit-types/edit/{employeeBenefitType}', [EmployeeBenefiTypetController::class, 'edit'])->name('edit');
+        Route::get('employee-benefit-types/edit/{employeeBenefitType}', [EmployeeBenefitTypeController::class, 'edit'])->name('edit');
         Route::get('employee-benefit-types/{employeeBenefitType}', [EmployeeBenefitTypeController::class, 'show'])->name('show');
 
         Route::post('employee-benefit-types', [EmployeeBenefitTypeController::class, 'store'])->name('store');
