@@ -35,7 +35,11 @@
             </div>
             <div class="card-toolbar">
                 <!--begin::Button-->
-                <a href="{{ route('bookings.create') }}" class="btn btn-primary">
+                <a href="{{ route('bookings.create', ['bookingModule' => 'quotation']) }}" class="btn btn-primary mr-5">
+                    <i class="icon-xl la la-plus" text-success mr-5></i>Create Quotation
+                </a>
+
+                <a href="{{ route('bookings.create', ['bookingModule' => 'booking']) }}" class="btn btn-primary">
                     <i class="icon-xl la la-plus" text-success mr-5></i>Create Booking
                 </a>
                 <!--end::Button-->
@@ -99,6 +103,9 @@
                                                     class="line-height-sm pb-2">
                                                     {{ object_get($booking->customer, 'name', null) }}
                                                     <span class="text-muted font-weight-bold"> #{{ $booking->id }} </span>
+                                                    @if ($booking->booking_module == 'Quotation')
+                                                        <label class="font-weight-bolder label label-sm label-light-success label-inline p-2 min-w-45px">Quotation</label>
+                                                    @endif
                                                 </a>
                                                 <span class="d-block text-muted">{{ Carbon\Carbon::parse($booking->created_at)->format('F j, Y h:i:s A')}}</span>
     
@@ -115,7 +122,7 @@
                                         @endif
                                     </td>
                                     <td class="text-right">
-                                        <div class="d-inline-flex">
+                                        {{-- <div class="d-inline-flex">
                                             <a href="{{ route('bookings.show', $booking->id) }}"
                                                 class="btn btn-sm btn-clean btn-icon">
                                                 <i class="la la-eye"></i>
@@ -126,7 +133,7 @@
                                                 class="btn btn-sm btn-clean btn-icon" title="Edit details">
                                                 <i class="la la-edit"></i>
                                             </a>
-                                            {{-- 
+                                            
                                                 <form class="d-inline" action="{{ route('bookings.destroy', $booking->id)}}"
                                             method="post">
                                             @csrf
@@ -134,8 +141,46 @@
                                             <button class="btn btn-sm btn-clean btn-icon" type="submit">
                                                 <i class="la la-trash"></i>
                                             </button>
-                                            </form> --}}
+                                            </form>
                                             @endif
+                                        </div> --}}
+
+                                        <div class="dropdown dropdown-inline">
+                                            <a href="#" class="btn btn-clean btn-hover-light-primary btn-sm btn-icon" data-toggle="dropdown" aria-haspopup="true" aria-expanded="true">
+                                                <i class="ki ki-bold-more-ver"></i>
+                                            </a>
+
+                                            <div class="dropdown-menu dropdown-menu-sm dropdown-menu-right" style="">
+                                                <ul class="navi navi-hover">
+                                                    <li class="navi-item">
+                                                        <a href="{{ route('bookings.show', $booking->id) }}" class="navi-link">
+                                                            <span class="navi-icon"><i class="la la-eye"></i></span>
+                                                            <span class="navi-text">View Details</span>
+                                                        </a>
+                                                    </li>
+
+                                                    @if(!$booking->cart)
+                                                    <li class="navi-item">
+                                                        <a href="{{ route('bookings.edit', $booking->id) }}" class="navi-link">
+                                                            <span class="navi-icon"><i class="la la-pencil"></i></span>
+                                                            <span class="navi-text">Edit</span>
+                                                        </a>
+                                                    </li>
+
+                                                    <li class="navi-item">
+                                                        <form action="{{ route('bookings.destroy', $booking->id)}}"
+                                                          method="post">
+                                                            @csrf
+                                                            @method('DELETE')
+                                                            <a class="btn-delete-booking navi-link" style="cursor: pointer">
+                                                                <span class="navi-icon"><i class="la la-trash"></i></span>
+                                                                <span class="navi-text">Delete</span>
+                                                            </a>
+                                                        </form>
+                                                    </li>
+                                                    @endif
+                                                </ul>
+                                            </div>
                                         </div>
                                     </td>
                                 </tr>
@@ -157,6 +202,27 @@
     <script>
         $('#status').on('change', function (e) {
             @this.set('selectedStatus', e.target.value);
+        });
+    </script>
+    <script>
+        $(document).ready(function(e) {
+            $('.btn-delete-booking').on('click', function(e) {
+                var form =  $(this).closest("form");
+                e.preventDefault();
+                Swal.fire({
+                    title: "Are you sure?",
+                    text: "Delete Booking!",
+                    icon: "warning",
+                    showCancelButton: true,
+                    confirmButtonText: "Yes",
+                    cancelButtonText: "Cancel",
+                    reverseButtons: true
+                }).then(function(result) {
+                    if (result.value) {
+                        form.submit();
+                    }
+                });
+            });
         });
     </script>
 @endpush

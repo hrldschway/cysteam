@@ -4,7 +4,7 @@
 
 @section('breadcrumb-items')
     <li class="breadcrumb-item">
-        <a href="{{ route('customerCategories.index') }}" class="text-primary">Categories</a>
+        <a href="{{ route('customerCategories.index') }}" class="text-primary">Overview</a>
     </li>
     <li class="breadcrumb-item">
         <a href="{{ route('customerCategories.show', $customerCategory->id) }}" class="text-primary">Customer Category Details</a>

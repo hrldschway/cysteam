@@ -40,7 +40,7 @@ class ReceiptEntryController extends Controller
 
         // return view('receipt_entry.index', compact('suppliers'));
 
-        return $suppliers->isEmpty() ? view('receipt_entry.empty') : view('receipt_entry.index', compact('suppliers')); 
+        return $suppliers->isEmpty() ? view('receipt_entry.empty') : view('receipt_entry.index', compact('suppliers'));
     }
 
     public function supplierPurchaseOrder(Request $request, Supplier $supplier)
@@ -93,7 +93,7 @@ class ReceiptEntryController extends Controller
     {
         $receiptEntryInventory = new ReceiptEntryInventory($request->validated());
         $receiptEntryInventory->purchase_date = Carbon::parse($request->purchase_date)->format('Y-m-d');
-        
+
         if ($receiptEntryInventory->lot_number) {
             $receiptEntryInventory->lot_expiration_date = Carbon::parse($request->lot_expiration_date)->format('Y-m-d');
         } else {
@@ -101,7 +101,7 @@ class ReceiptEntryController extends Controller
         }
 
         $purchaseOrderItem = PurchaseOrderItem::find($request->purchase_order_item_id);
-        
+
         Validator::make($request->all(), [
             'quantity' => ['bail', 'required', 'numeric', 'min:1', 'lte:' . abs($purchaseOrderItem->receiptEntry->received_quantity - $purchaseOrderItem->receiptEntryInventories->sum('quantity'))]
         ])->validate();
@@ -125,7 +125,7 @@ class ReceiptEntryController extends Controller
                 $lot->lot_number = $receiptEntryInventory->lot_number;
                 $lot->expiration_date = $receiptEntryInventory->lot_expiration_date;
                 $lot->save();
-                
+
                 $lot->inventories()->attach($inventory);
             }
 
@@ -133,30 +133,41 @@ class ReceiptEntryController extends Controller
         }
 
         if ($receiptEntry->received_quantity == $receiptEntry->receiptEntryInventories->sum('quantity')) {
-            $this->generateGeneralInventory($receiptEntry, GeneralInventoryType::getValue('DEBIT'), $receiptEntry->received_quantity);
+            if($receiptEntry->received_quantity > 0) {
+                $this->generateGeneralInventory($receiptEntry, GeneralInventoryType::DEBIT, $receiptEntry->received_quantity);
+            }
 
             $purchaseOrderItem = $receiptEntry->purchaseOrderItem;
             $purchaseOrderItem->state = PurchaseOrderItemState::COMPLETED;
             $purchaseOrderItem->save();
 
-            $purchaseOrder = $receiptEntry->purchaseOrderItem->purchaseOrder;
-            
-            $withGeneralInventoryCount = $purchaseOrder->purchaseOrderItems()
-                ->whereHas('receiptEntry', function ($query) {
-                    $query->whereHas('generalInventory');
-                })->count();
-
-            $purchaseOrderItemsCount = $purchaseOrder->purchaseOrderItems->count();
-    
-            if (($purchaseOrderItemsCount - $withGeneralInventoryCount) === 0) {
-                $purchaseOrder->state = PurchaseOrderState::COMPLETED;
-                $purchaseOrder->save();
-
-                $this->createPayableTransaction($purchaseOrder, $purchaseOrder->supplier->payable->id, $purchaseOrder->total_amount, 'add', $purchaseOrder->due_date_at);
-            }
+			return redirect()->route('receiptEntries.receiptEntry', $receiptEntry->purchaseOrderItem->purchaseOrder->id)
+                ->withStatus('Receipt entry was saved to inventory!');
         }
 
         return redirect()->route('receiptEntries.receiptEntry', $receiptEntry->purchaseOrderItem->purchaseOrder->id)
-            ->withStatus('Receipt entry was saved to inventory!');
+            ->withError('No receipt entry was inserted to inventory!');
     }
+
+	public function completePurchaseOrder(PurchaseOrder $purchaseOrder)
+	{
+		  $isCompleted = $purchaseOrder->purchaseOrderItems()
+			    ->where('state', PurchaseOrderItemState::IN_PROGRESS)->doesntExist();
+
+      if($isCompleted) {
+          $purchaseOrder->state = PurchaseOrderState::COMPLETED;
+          $purchaseOrder->save();
+
+          if($purchaseOrder->supplier->payable && $purchaseOrder->total_amount > 0) {
+            $this->createPayableTransaction($purchaseOrder, $purchaseOrder->supplier->payable->id, $purchaseOrder->total_amount, 'add', $purchaseOrder->due_date_at);
+          }
+          return redirect()->route('receiptEntries.receiptEntry', $purchaseOrder->id)->withStatus('The purchase order was completed.');
+      }
+		  return redirect()->route('receiptEntries.receiptEntry', $purchaseOrder->id)->withError('The purchase order was not completed.');
+	}
+
+  public function receiptEntryAddItem(PurchaseOrder $purchaseOrder)
+  {
+    return view('receipt_entry.add_item.create', compact('purchaseOrder'));
+  }
 }

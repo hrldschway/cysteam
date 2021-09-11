@@ -4,7 +4,7 @@
 
 @section('breadcrumb-items')
     <li class="breadcrumb-item">
-        <a href="{{ route('expenses.index') }}" class="text-primary">Expenses</a>
+        <a href="{{ route('expenses.index') }}" class="text-primary">Overview</a>
     </li>
     @if ($expense->trucking)
         <li class="breadcrumb-item">
@@ -46,7 +46,7 @@
                                     <span class="text-muted">User</span>
                                 </td>
                                 <td>
-                                    <a href="{{ route('users.show', $expense->user->id) }}">{{ $expense->user->name }}</a> 
+                                    <a href="{{ route('users.show', $expense->user->id) }}">{{ $expense->user->name }}</a>
                                 </td>
                             </tr>
 
@@ -56,7 +56,7 @@
                                 </td>
                                 <td>
                                     @if ($expense->employee)
-                                        <a href="{{ route('employees.show', $expense->employee->id) }}">{{ $expense->employee->first_name . ' ' . $expense->employee->last_name }}</a> 
+                                        <a href="{{ route('employees.show', $expense->employee->id) }}">{{ $expense->employee->first_name . ' ' . $expense->employee->last_name }}</a>
                                     @endif
                                 </td>
                             </tr>
@@ -83,7 +83,7 @@
                                     <span class="text-muted">Reference</span>
                                 </td>
                                 <td>
-                                    {{ $expense->reference }} 
+                                    {{ $expense->reference }}
                                 </td>
                             </tr>
 
@@ -92,7 +92,7 @@
                                     <span class="text-muted">Particulars</span>
                                 </td>
                                 <td>
-                                    {{ $expense->particulars }} 
+                                    {{ $expense->particulars }}
                                 </td>
                             </tr>
 
@@ -121,8 +121,31 @@
                                     </td>
                                     <td>
                                         <a href="{{ route('truckings.show', $expense->trucking->id) }}" class="btn-link">
-                                            {{ $expense->trucking->name }} 
+                                            {{ $expense->trucking->name }}
                                         </a>
+                                    </td>
+                                </tr>
+                            @endif
+
+                            @if ($expense->expenseDistributions->isNotEmpty() || $expense->is_paid)
+                                <tr>
+                                    <td style="width: 25%;">
+                                        <span class="text-muted">Marked as Paid</span>
+                                    </td>
+                                    <td>
+                                        @if($expense->is_paid)
+                                            <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-success" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
+                                            </svg>
+                                        @else
+                                            <div class="row justify-content-end mr-3">
+                                                <a href="{{ route('expenses.markAsPaid', $expense->id) }}"
+                                                    class="btn btn-sm btn-primary btn-mark-as-paid" data-toggle="tooltip"
+                                                    data-title="Mark Expense as Paid">
+                                                    Mark as Paid
+                                                </a>
+                                            </div>
+                                        @endif
                                     </td>
                                 </tr>
                             @endif
@@ -166,6 +189,27 @@
                 }).then(function(result) {
                     if (result.value) {
                         location.href = $('.btn-submit-expense').attr('href');
+                    }
+                });
+            });
+        });
+    </script>
+
+    <script>
+        $(document).ready(function(e) {
+            $('.btn-mark-as-paid').on('click', function(e) {
+                e.preventDefault();
+                Swal.fire({
+                    title: "Are you sure?",
+                    text: "Mark as Paid!",
+                    icon: "warning",
+                    showCancelButton: true,
+                    confirmButtonText: "Yes",
+                    cancelButtonText: "Cancel",
+                    reverseButtons: true
+                }).then(function(result) {
+                    if (result.value) {
+                        location.href = $('.btn-mark-as-paid').attr('href');
                     }
                 });
             });

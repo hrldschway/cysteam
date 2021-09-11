@@ -23,6 +23,8 @@ class CompanyDetailRequest extends FormRequest
             'checked-by' => $this->route('type') == 'checked-by' ? ['bail', 'required'] : [],
             'requested-by' => $this->route('type') == 'requested-by' ? ['bail', 'required'] : [],
             'approved-by' => $this->route('type') == 'approved-by' ? ['bail', 'required'] : [],
+            'sales-invoice-validity-in-number' => $this->route('type') == 'sales-invoice-validity-in-number' ? ['bail', 'required', 'numeric'] : [],
+            'sales-invoice-validity-in-words' => $this->route('type') == 'sales-invoice-validity-in-words' ? ['bail', 'required', 'string'] : [],
         ];
     }
 }

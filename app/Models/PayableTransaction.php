@@ -43,4 +43,14 @@ class PayableTransaction extends Model
     {
         return $this->hasMany(Disbursement::class);
     }
+
+    public function cancelTransaction()
+    {
+        return $this->morphOne(CancelTransaction::class, 'source');
+    }
+
+    public function reference()
+    {
+        return $this->belongsTo(PayableTransaction::class, 'reference_id');
+    }
 }

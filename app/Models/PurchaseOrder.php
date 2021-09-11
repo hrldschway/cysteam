@@ -37,21 +37,26 @@ class PurchaseOrder extends Model
         'expected_delivery_at',
     ];
 
-    // protected $appends = [
-    //     'total_amount',
-    // ];
+    protected $appends = [
+        'total_ordered_amount',
+    ];
 
-    // public function getTotalAmountAttribute()
-    // {
-    //     $totalAmount = 0;
+    public function getTotalOrderedAmountAttribute()
+    {
+        $totalOrderedAmount = 0;
 
-    //     foreach($this->purchaseOrderItems as $purchaseOrderItem) {
-    //         $totalAmount += object_get($purchaseOrderItem, 'quantity', 0)
-    //             * object_get($purchaseOrderItem, 'discounted_price', 0);
-    //     }
+        foreach($this->purchaseOrderItems as $purchaseOrderItem) {
+            foreach($purchaseOrderItem->sizes as $size) {
+                $totalOrderedAmount += ($purchaseOrderItem->discounted_unit_price * $size->total_quantity);
+            }
 
-    //     return $totalAmount;
-    // }
+            if($purchaseOrderItem->piece_quantity) {
+                $totalOrderedAmount += $purchaseOrderItem->discounted_unit_price * $purchaseOrderItem->piece_quantity;
+            }
+        }
+        
+        return $totalOrderedAmount;
+    }
 
     /**
      * Get all purchase orders.
@@ -167,5 +172,10 @@ class PurchaseOrder extends Model
     public function chartOfAccount()
     {
         return $this->belongsTo(ChartOfAccount::class);
+    }
+
+    public function receiptEntries()
+    {
+        return $this->hasManyThrough(ReceiptEntry::class, PurchaseOrderItem::class);
     }
 }

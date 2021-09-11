@@ -4,9 +4,10 @@
 
 @section('breadcrumb-items')
 <li class="breadcrumb-item">
-    <a class="">Taxes</a>
+    <a class="text-muted">Overview</a>
 </li>
 @endsection
+
 @section('showDateFilter', true)
 
 @section('content')

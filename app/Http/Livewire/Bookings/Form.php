@@ -2,6 +2,7 @@
 
 namespace App\Http\Livewire\Bookings;
 
+use App\Enums\BookingModule;
 use App\Models\Booking;
 use App\Models\Customer;
 use App\Models\Trucking;
@@ -14,6 +15,8 @@ class Form extends Component
     public $selectedCustomer;
 
     public $truckingId;
+
+    public $bookingModule;
 
     public $useTrucking = false;
 
@@ -37,6 +40,7 @@ class Form extends Component
                 'integer',
                 'exists:truckings,id',
             ],
+            'bookingModule' => ['required'],
         ];
     }
 
@@ -71,6 +75,8 @@ class Form extends Component
 
         $this->useTrucking && $booking->trucking_id = $this->truckingId ? $this->truckingId : null;
 
+        $booking->booking_module = $this->bookingModule;
+
         $booking->save();
 
         if($this->bookingId) {
@@ -89,6 +95,12 @@ class Form extends Component
         $booking = $this->getBooking();
 
         $this->selectedCustomer = object_get($booking, 'customer_id', request()->customerId);
+
+        if($booking) {
+            $this->bookingModule = $booking->booking_module;
+        } else {
+            $this->bookingModule = request()->bookingModule ? ucwords(request()->bookingModule) : 'Booking';
+        }
 
         $this->truckingId = object_get($booking, 'trucking_id', null);
     }

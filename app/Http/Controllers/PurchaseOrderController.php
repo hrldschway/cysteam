@@ -57,7 +57,7 @@ class PurchaseOrderController extends Controller
         $purchaseOrder->due_date_at = Carbon::createFromFormat('m/d/Y', $request->due_date_at);
         $purchaseOrder->expected_delivery_at = Carbon::createFromFormat('m/d/Y', $request->expected_delivery_at);
 
-        if($purchaseOrder->mode_of_payment == PurchaseOrderModeOfPayment::CASH()) {
+        if ($purchaseOrder->mode_of_payment == PurchaseOrderModeOfPayment::CASH()) {
             $purchaseOrder->bank = null;
             $purchaseOrder->check_number = null;
         }
@@ -96,28 +96,6 @@ class PurchaseOrderController extends Controller
         $purchaseOrder->save();
 
         return redirect()->route('purchaseOrders.show', compact('purchaseOrder'))->withStatus('Purchase order was set to In Progress.');
-    }
-
-    public function print(PurchaseOrder $purchaseOrder)
-    {
-        $companyLogo = CompanyDetail::where('type', CompanyDetailType::LOGO())->first();
-        $companyAddress = CompanyDetail::where('type', CompanyDetailType::ADDRESS())->first();
-        $companyTelNo = CompanyDetail::where('type', CompanyDetailType::TELEPHONE_NO())->first();
-        $companyMobileNo = CompanyDetail::where('type', CompanyDetailType::MOBILE_NO())->first();
-        $companyEmailAddress = CompanyDetail::where('type', CompanyDetailType::EMAIL())->first();
-        $preparedBy = CompanyDetail::where('type', CompanyDetailType::PREPARED_BY())->first();
-        $checkedBy = CompanyDetail::where('type', CompanyDetailType::CHECKED_BY())->first();
-        $requestedBy = CompanyDetail::where('type', CompanyDetailType::REQUESTED_BY())->first();
-        $approvedBy = CompanyDetail::where('type', CompanyDetailType::APPROVED_BY())->first();
-        $footNote = CompanyDetail::where('type', CompanyDetailType::FOOT_NOTE())->first();
-
-        $pdf = PDF::loadView('pdf.purchase-order',
-            compact('purchaseOrder', 'companyLogo', 'companyAddress',
-            'companyTelNo', 'companyMobileNo', 'companyEmailAddress',
-            'preparedBy', 'checkedBy', 'requestedBy', 'approvedBy', 'footNote'
-        ));
-
-        return $pdf->stream($purchaseOrder->purchase_order_no . '-purchase-order.pdf');
     }
 
     public function dues(Request $request)
@@ -165,8 +143,7 @@ class PurchaseOrderController extends Controller
 
     public function applySalesDiscount(PurchaseOrder $purchaseOrder)
     {
-        if ($purchaseOrder->is_discounts_applied)
-        {
+        if ($purchaseOrder->is_discounts_applied) {
             return [
                 "status" => "error"
             ];
@@ -174,20 +151,17 @@ class PurchaseOrderController extends Controller
 
         $totalSales = 0;
         $totalDiscount = 0;
-        foreach ($purchaseOrder->purchaseOrderItems as $purchaseOrderItem)
-        {
+        foreach ($purchaseOrder->purchaseOrderItems as $purchaseOrderItem) {
             $totalSales += round($purchaseOrderItem->quantity * $purchaseOrderItem->discounted_price, 2);
         }
 
-        foreach ($purchaseOrder->supplier->supplierDiscounts as $supplierDiscount)
-        {
+        foreach ($purchaseOrder->supplier->supplierDiscounts as $supplierDiscount) {
             $newItemDiscount = 0;
-            if ($supplierDiscount->is_percentage)
-            {
+            if ($supplierDiscount->is_percentage) {
                 $newItemDiscount = round($totalSales * ($supplierDiscount->discount/100), 2);
                 $totalDiscount += $newItemDiscount;
                 $totalSales = round($totalSales - ($totalSales * ($supplierDiscount->discount/100)), 2);
-            }else{
+            } else {
                 $newItemDiscount = round($totalSales - $supplierDiscount->discount, 2);
                 $totalSales = $newItemDiscount;
                 $totalDiscount += $newItemDiscount;
@@ -196,8 +170,7 @@ class PurchaseOrderController extends Controller
 
         $newDiscountPerTotalItem = $totalDiscount/$purchaseOrder->purchaseOrderItems->count();
 
-        foreach ($purchaseOrder->purchaseOrderItems as $purchaseOrderItem)
-        {
+        foreach ($purchaseOrder->purchaseOrderItems as $purchaseOrderItem) {
             $purchaseOrderItem->discounted_price = $purchaseOrderItem->discounted_price - round($newDiscountPerTotalItem / $purchaseOrderItem->quantity, 2);
             $purchaseOrderItem->save();
         }
@@ -212,7 +185,8 @@ class PurchaseOrderController extends Controller
         ];
     }
 
-    public function refreshDiscounts(PurchaseOrder $purchaseOrder) {
+    public function refreshDiscounts(PurchaseOrder $purchaseOrder)
+    {
         $this->calculatePurchaseDiscounts($purchaseOrder);
 
         return redirect()->route('purchaseOrders.show', $purchaseOrder->id)->withStatus('Refresh Discount successful!');
@@ -242,5 +216,23 @@ class PurchaseOrderController extends Controller
     public function purchaseOrderReport(PurchaseOrder $purchaseOrder, PurchaseOrderItem $purchaseOrderItem)
     {
         return view('purchase_orders.purchaseOrderReport', compact('purchaseOrder', 'purchaseOrderItem'));
+    }
+
+    public function purchaseOrderPrint(PurchaseOrder $purchaseOrder, PurchaseOrderItem $purchaseOrderItem)
+    {
+        $companyLogo = CompanyDetail::where('type', CompanyDetailType::LOGO())->first();
+        $companyAddress = CompanyDetail::where('type', CompanyDetailType::ADDRESS())->first();
+        $companyTelNo = CompanyDetail::where('type', CompanyDetailType::TELEPHONE_NO())->first();
+        $companyMobileNo = CompanyDetail::where('type', CompanyDetailType::MOBILE_NO())->first();
+        $companyEmailAddress = CompanyDetail::where('type', CompanyDetailType::EMAIL())->first();
+        $preparedBy = CompanyDetail::where('type', CompanyDetailType::PREPARED_BY())->first();
+        $checkedBy = CompanyDetail::where('type', CompanyDetailType::CHECKED_BY())->first();
+        $requestedBy = CompanyDetail::where('type', CompanyDetailType::REQUESTED_BY())->first();
+        $approvedBy = CompanyDetail::where('type', CompanyDetailType::APPROVED_BY())->first();
+        $footNote = CompanyDetail::where('type', CompanyDetailType::FOOT_NOTE())->first();
+
+        return view('purchase_orders.purchaseOrderPrint', compact('purchaseOrder', 'purchaseOrderItem', 'companyLogo',
+                'companyAddress', 'companyTelNo', 'companyMobileNo', 'companyEmailAddress', 'preparedBy', 'checkedBy',
+                'requestedBy', 'approvedBy', 'footNote'));
     }
 }

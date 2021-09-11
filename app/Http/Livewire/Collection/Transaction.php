@@ -21,13 +21,23 @@ class Transaction extends Component
         'selectedFilter' => ['except' => ''],
     ];
 
+    public function confirmCancel($customerId, $collectionTransactionId)
+    {
+      return redirect()->route('collections.cancel', [$customerId, $collectionTransactionId]);
+    }
+
+    public function confirm($customerId, $collectionTransactionId)
+    {
+        $this->dispatchBrowserEvent('swal:confirm', ['customerId' => $customerId, 'collectionTransactionId' => $collectionTransactionId]);
+    }
+
     public function mount($collectionId)
     {
         $this->collectionId = $collectionId;
     }
 
     public function render()
-    {   
+    {
         $collection = Collection::find($this->collectionId);
 
         $collectionTransactions = CollectionTransaction::where('collection_id', $collection->id)

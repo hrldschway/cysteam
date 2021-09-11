@@ -77,7 +77,7 @@ class Index extends Component
             })->when($sourceType != Disbursement::class, function($query) {
                 $query->where('balance', '>', 0);
             })->orderBy('due_date_at')->paginate();
-            
+
         return $payableTransactions;
     }
 
@@ -85,7 +85,17 @@ class Index extends Component
     {
         $this->reset('page');
     }
-    
+
+    public function confirmCancel($payableId, $payableTransactionId)
+    {
+      return redirect()->route('payableTransactions.cancel', [$payableId, $payableTransactionId]);
+    }
+
+    public function confirm($payableId, $payableTransactionId)
+    {
+        $this->dispatchBrowserEvent('swal:confirm', ['payableId' => $payableId, 'payableTransactionId' => $payableTransactionId]);
+    }
+
     public function render()
     {
         $payableTransactions = $this->getPayableTransactions();
@@ -94,7 +104,7 @@ class Index extends Component
 
         $dueDateTypes = $this->getDueDateTypes();
 
-        return view('livewire.payable-transactions.index', 
+        return view('livewire.payable-transactions.index',
             compact('payableTransactions', 'payableTransactionSourceTypes', 'dueDateTypes'));
     }
 }

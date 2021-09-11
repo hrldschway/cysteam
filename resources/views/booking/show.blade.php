@@ -4,7 +4,7 @@
 
 @section('breadcrumb-items')
     <li class="breadcrumb-item">
-        <a href="{{ route('bookings.index') }}" class="text-primary">Bookings</a>
+        <a href="{{ route('bookings.index') }}" class="text-primary">Overview</a>
     </li>
     <li class="breadcrumb-item">
         <a class="text-muted">Booking Details</a>
@@ -15,7 +15,14 @@
     <!--begin::Card-->
     <div class="d-flex justify-content-end">
         <a href="{{ route('bookings.bookingReport', $booking->id) }}" class="btn btn-primary m-2">
-            <i class="icon-xl la la-eye"></i> View Booking Report
+            <i class="icon-xl la la-eye"></i>
+            @if ($booking->booking_module == 'Booking')
+                View Booking Report
+            @elseif ($booking->booking_module == 'Quotation')
+                Print Quotation
+            @else
+                View Booking Report
+            @endif 
         </a>
         @if($booking->cart()->exists())
             <a href="{{ route('bookings.bookingCartComparison', $booking->id) }}" class="btn btn-primary m-2">
@@ -41,13 +48,13 @@
                         <i class="icon-xl la la-pencil" text-success mr-5></i>
                     </a>
 
-                    {{-- <form class="d-inline" action="{{ route('bookings.destroy', $booking->id)}}" method="post">
+                    <form class="d-inline" action="{{ route('bookings.destroy', $booking->id)}}" method="post">
                         @csrf
                         @method('DELETE')
-                        <button class="btn btn-danger font-weight-bolder m-2" type="submit">
+                        <button class="btn btn-danger btn-delete-booking font-weight-bolder m-2" type="submit">
                             <i class="icon-xl la la-trash"></i>
                         </button>
-                    </form> --}}
+                    </form>
                 @endif
             </div>
         </div>
@@ -147,12 +154,46 @@
         </div>
     </div>
     <!--end::Card-->
+    @if ($booking->booking_module == 'Booking') 
+        <div class="d-flex justify-content-end">
+            <a href="{{ route('bookings.booking', $booking->id) }}" class="btn btn-primary mx-2 mb-4">
+                Show Booking Comparison
+            </a>
+        </div>
+    @endif
+
+    @if ($booking->booking_module == 'Quotation')
     <div class="d-flex justify-content-end">
-        <a href="{{ route('bookings.booking', $booking->id) }}" class="btn btn-primary mx-2 mb-4">
-            Show Booking Comparison
+        <a href="{{ route('bookings.quotationToBooking', $booking->id) }}" class="btn btn-primary mx-2 mb-4">
+            Convert Quotation to Booking
         </a>
     </div>
+    @endif
 
     @include('booking.booking_item')
 
 @endsection
+
+@push('scripts')
+    <script>
+        $(document).ready(function(e) {
+            $('.btn-delete-booking').on('click', function(e) {
+                var form =  $(this).closest("form");
+                e.preventDefault();
+                Swal.fire({
+                    title: "Are you sure?",
+                    text: "Delete Booking!",
+                    icon: "warning",
+                    showCancelButton: true,
+                    confirmButtonText: "Yes",
+                    cancelButtonText: "Cancel",
+                    reverseButtons: true
+                }).then(function(result) {
+                    if (result.value) {
+                        form.submit();
+                    }
+                });
+            });
+        });
+    </script>
+@endpush

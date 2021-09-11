@@ -57,8 +57,18 @@ class CollectionTransaction extends Model
             $query->whereHas('customer', function ($query) use ($search) {
                 $query->where('personnel_name', 'LIKE', '%' . $search . '%')
                     ->orWhere('company', 'LIKE', '%' . $search . '%')
-                    ->orWhere('extension_name', 'LIKE', '%' . $search . '%');
+                    ->orWhere('extension_name', 'LIKE', '%' . $search . '%')
+                    ->orWhereHas('customerCarts', function ($query) use ($search) {
+                        $query->where('reference_number', 'LIKE', '%' . $search . '%')
+                        ->orWhere('si_number', 'LIKE', '%' . $search . '%')
+                        ->orWhere('dr_number', 'LIKE', '%' . $search . '%');
+                    });
             });
         });
+    }
+
+    public function cancelTransaction()
+    {
+        return $this->morphOne(CancelTransaction::class, 'source');
     }
 }

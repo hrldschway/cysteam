@@ -36,6 +36,8 @@ class CartController extends Controller
 
     public function index(Request $request)
     {
+        return redirect()->route('bookings.index');
+
         $customers = Customer::all();
 
         $cart = $this->basket($request);
@@ -60,7 +62,7 @@ class CartController extends Controller
         $vatable_sales = 0;
 
         $pricing = $cart->customer->pricing;
-        
+
 
         $cartItemDiscount = 0;
         $total_sales = 0;
@@ -69,10 +71,10 @@ class CartController extends Controller
             $pricing && $pricingItem = $pricing->pricingItems()->where('item_id', $cartItem->item_id)->first();
 
             if(isset($pricingItem) && $pricingItem) {
-                $cartItemDiscount = ((object_get($pricingItem, 'discount_rate', 0) / 100) 
+                $cartItemDiscount = ((object_get($pricingItem, 'discount_rate', 0) / 100)
                     * $cartItem->price_with_tax) * $cartItem->quantity;
             } else {
-                $cartItemDiscount = ((object_get($pricing, 'discount_rate', 0) / 100) 
+                $cartItemDiscount = ((object_get($pricing, 'discount_rate', 0) / 100)
                     * ($cartItem->price_with_tax)) * $cartItem->quantity;
             }
             $total_sales += ($cartItem->price_with_tax * $cartItem->quantity) - $cartItemDiscount;
@@ -127,7 +129,7 @@ class CartController extends Controller
                     if ($pivotQty > 0) {
                         $cartItem->inventories()->attach($inventory, ["quantity" => $pivotQty]);
                     }
-                    
+
                     $inventory->quantity = $removeQuantity;
                     $inventory->save();
 
@@ -135,14 +137,14 @@ class CartController extends Controller
                         continue;
                     }
                 }
-                
+
                 $this->generateGeneralInventory($cartItem, GeneralInventoryType::getValue('CREDIT'));
             });
-     
+
         }
-    
+
         $this->computeSales($request, $cart);
-        
+
         if ($cart->payment_type == CartPaymentType::CREDIT()) {
             return response()->json(['status' => 'credited', 'message' => 'Credited', 'customerId' => $cart->customer_id]);
         } else {
@@ -256,7 +258,7 @@ class CartController extends Controller
 
         return view('cart.basket', compact('cart', 'item', 'productAvailable'));
     }
-    
+
     public function detachSize(Cart $cart, CartItem $cartItem, Size $size)
     {
         $attachedSize = $cartItem->sizes()->where('sizes.id', $size->id)->first();
@@ -269,12 +271,12 @@ class CartController extends Controller
         }
 
         $cartItem->quantity -= $attachedSize->quantity;
-        
+
         $cartItem->save();
 
         return view('cart.basket', compact('cart'));
     }
-    
+
     /**
      * Update the cart items of cart.
      *
@@ -463,7 +465,7 @@ class CartController extends Controller
 
         $collectionTransaction->due_date_at = $cart->due_date_at;
         $collectionTransaction->update();
-        
+
         return redirect()->route('collections.transactions', $cart->customer->id)->withStatus('Due date was set!');
     }
 
@@ -503,11 +505,10 @@ class CartController extends Controller
     public function storeReceiptDate(CartRequest $request, Cart $cart)
     {
         $cart->fill($request->validated());
-
-        $cart->receipt_date = Carbon::createFromFormat('m/d/Y', $request->receipt_date);
+        $cart->receipt_date = Carbon::parse($request->receipt_date)->format('Y-m-d H:i:s');
 
         $cart->user()->associate($request->user())->save();
-        
+
         return redirect()->route('reports.receiptDetail', $cart->id)->withStatus('Receipt date was set!');
     }
 
@@ -546,5 +547,13 @@ class CartController extends Controller
         $response = json_decode($this->generateReceipt($cart)->content(), true);
 
         return redirect()->route('cart.details', $cart->id)->with([$response['type'], $response['message']]);
+    }
+
+    public function detachSalesman(Cart $cart)
+    {
+      $cart->salesman_id = null;
+      $cart->save();
+
+      return redirect()->route('reports.receiptDetail', $cart->id)->withStatus('Salesman was detached!');
     }
 }

@@ -8,6 +8,8 @@ use App\Models\Payable;
 use App\Models\PayableTransaction;
 use Illuminate\Http\Request;
 use App\Http\Resources\PayableTransactionCollection;
+use App\Models\CancelTransaction;
+use App\Models\Disbursement;
 use App\Models\Supplier;
 use Carbon\Carbon;
 
@@ -32,7 +34,7 @@ class PayableController extends Controller
 
     public function histories(Payable $payable, PayableTransaction $payableTransaction)
     {
-        $disbursements = PayableTransaction::where('reference_id', $payableTransaction->id)->where('source_type', 'App\Models\Disbursement')->get();
+        $disbursements = PayableTransaction::where('reference_id', $payableTransaction->id)->get();
 
         return view('payable.history', compact('payable', 'payableTransaction', 'disbursements'));
     }

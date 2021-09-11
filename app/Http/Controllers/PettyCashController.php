@@ -3,13 +3,17 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\PettyCashRequest;
-use App\Models\Disbursement;
 use App\Models\Employee;
 use App\Models\PettyCash;
+use App\Traits\PayableTransactionTrait;
+use Carbon\Carbon;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 
 class PettyCashController extends Controller
 {
+    use PayableTransactionTrait;
+
     /**
      * Display a listing of the resource.
      *
@@ -43,9 +47,10 @@ class PettyCashController extends Controller
     public function store(PettyCashRequest $request)
     {
         $pettyCash = new PettyCash($request->validated());
+        $pettyCash->remarks = 'To Replenish';
         $pettyCash->save();
 
-        return redirect()->route('pettyCashes.index')->withStatus('Petty cash was created!');
+        return redirect()->route('pettyCashes.show', $pettyCash->id)->withStatus('Petty cash was created!');
     }
 
     /**
@@ -101,15 +106,28 @@ class PettyCashController extends Controller
         return redirect()->route('pettyCashes.index')->withStatus('Petty cash was deleted!');
     }
 
-    public function detachDisbursement(PettyCash $pettyCash, Disbursement $disbursement)
+    public function submit(PettyCash $pettyCash)
     {
-        $pettyCash->disbursements()->detach($disbursement);
-
-        if ($pettyCash->difference <= 0 || $pettyCash->is_finished == true) {
-            $pettyCash->is_finished = false;
-            $pettyCash->save();
+        if ($pettyCash->is_submitted) {
+            return redirect()->route('pettyCashes.show', $pettyCash->id)->withStatus('This is already submitted.');
         }
 
-        return redirect()->route('pettyCashes.show', $pettyCash->id)->withStatus('Disbursement was detached!');
+        DB::transaction(function () use ($pettyCash) {
+            $seriesId = date($pettyCash->id . 'YmdHi');
+
+            $pettyCashDisbursements = $pettyCash->pettyCashDisbursements()->whereDoesntHave('payableTransaction')->get();
+
+            foreach ($pettyCashDisbursements as $pettyCashDisbursement) {
+                $this->createPayableTransaction($pettyCashDisbursement, $pettyCashDisbursement->supplier->payable->id, $pettyCashDisbursement->amount, 'add');
+
+                $pettyCashDisbursement->series_id = $seriesId;
+                $pettyCashDisbursement->save();
+            }
+
+            $pettyCash->is_submitted = true;
+            $pettyCash->save();
+        });
+
+        return redirect()->route('pettyCashes.show', $pettyCash->id)->withStatus('Petty cash was submitted!');
     }
 }

@@ -26,7 +26,7 @@ class FirebasePosAppTransactionJob extends Command
      *
      * @var string
      */
-    protected $signature = 'firebase:get-pos-app-transactions';
+    protected $signature = 'pos-app:get-transactions';
 
     /**
      * The console command description.
@@ -107,6 +107,9 @@ class FirebasePosAppTransactionJob extends Command
 								  $cartItem->item_id = $item['id'];
 								  $cartItem->quantity = $item['quantity'];
 								  $cartItem->price = $item['price'];
+								  $cartItem->item_discount = $item['item_discount']; // Todo: based on percentage or fixed
+								  $cartItem->is_item_discount_percentage = 0;
+								  $cartItem->discount = $item['item_discount']; // Todo: Computed discount
 								  $cartItem->save();
 								}
 

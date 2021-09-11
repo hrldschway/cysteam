@@ -4,7 +4,7 @@
 
 @section('breadcrumb-items')
 <li class="breadcrumb-item">
-    <a class="">Bad Orders</a>
+    <a class="text-muted">Overview</a>
 </li>
 @endsection
 @section('showDateFilter', true)
@@ -47,11 +47,9 @@
                     <table class="table table-separate table-head-custom table-checkable dataTable no-footer dtr-inline" id="kt_datatable">
                         <thead>
                             <tr>
-                                <th>RECEIPT NUMBER</th>
-                                <th>CUSTOMER</th>
-                                <th>ITEM</th>
-                                <th>QUANTITY</th>
-                                <th>AMOUNT</th>
+                                <th>Customer</th>
+                                <th>Total Amount</th>
+                                <th>Receipt Number</th>
                                 <th></th>
                             </tr>
                         </thead>
@@ -60,63 +58,90 @@
                             @foreach ($badOrders as $badOrder)
                                 <tr>
                                     <td>
+                                        @if ($badOrder->cartItem)
                                         <div class="d-flex align-items-center">
+                                            <div class="symbol symbol-50 symbol-light-success">
+                                                <div class="symbol-label font-size-h5">
+                                                    {{ strToUpper(substr($badOrder->cartItem->cart->customer->name, 0, 3)) }}</div>
+                                            </div>
                                             <div class="ml-3">
                                                 <span class="text-dark-75 line-height-sm d-block pb-2">
-                                                    <a href="{{ route('reports.receiptDetail', $badOrder->id) }}">{{ $badOrder->cartItem->cart->reference_number }}</a>
+                                                    {{ $badOrder->cartItem->cart->customer->name }}
                                                 </span>
                                             </div>
                                         </div>
+                                        @else
+                                        <div class="d-flex align-items-center">
+                                            <div class="symbol symbol-50 symbol-light-success">
+                                                <div class="symbol-label font-size-h5">
+                                                    {{ strToUpper(substr($badOrder->customer->name, 0, 3)) }}</div>
+                                            </div>
+                                            <div class="ml-3">
+                                                <span class="text-dark-75 line-height-sm d-block pb-2">
+                                                    {{ $badOrder->customer->name }}
+                                                </span>
+                                            </div>
+                                        </div>
+                                        @endif
                                     </td>
 
                                     <td>
-                                        <div class="d-flex align-items-center">
-                                            <div class="ml-3">
-                                                <span class="text-dark-75 line-height-sm d-block pb-2">
-                                                    <a href="{{ route('customers.show', $badOrder->cartItem->cart->customer->id) }}">{{$badOrder->cartItem->cart->customer->company}} ({{ $badOrder->cartItem->cart->customer->personnel_name }})</a>
-                                                </span>
-                                            </div>
-                                        </div>
-                                    </td>
-
-                                    <td>
-                                        <div class="d-flex align-items-center">
-                                            <div class="ml-3">
-                                                <span class="text-dark-75 line-height-sm d-block pb-2">
-                                                   {{ $badOrder->cartItem->item->name }}
-                                                </span>
-                                            </div>
-                                        </div>
-                                    </td>
-                    
-                                    <td>
-                                        <div class="d-flex align-items-center">
-                                            <div class="ml-3">
-                                                <span class="text-dark-75 line-height-sm d-block pb-2">
-                                                   {{ $badOrder->quantity }}
-                                                </span>
-                                            </div>
-                                        </div>
-                                    </td>
-                                    
-                                    <td>
-                                        <div class="d-flex align-items-center">
+                                        @if ($badOrder->cartItem)
                                             <div class="ml-3">
                                                 <span class="text-dark-75 line-height-sm d-block pb-2">
                                                     @money($badOrder->amount ?? 0, 'PHP')
                                                 </span>
                                             </div>
-                                        </div>
+                                        @else
+                                            <div class="ml-3">
+                                                <span class="text-dark-75 line-height-sm d-block pb-2">
+                                                    @money($badOrder->total_amount ?? 0, 'PHP')
+                                                </span>
+                                            </div>
+                                        @endif
+                                        
                                     </td>
 
                                     <td>
-                                        <div class="d-flex align-items-center">
-                                            <div class="ml-3">
-                                                <a href="{{ route('reports.badOrderShow', $badOrder->id) }}" class="btn btn-sm btn-clean btn-icon">
-                                                    <i class="la la-eye"></i>
-                                                </a>
+                                        @if ($badOrder->cartItem)
+                                            <div>
+                                                <span class="text-dark-75 line-height-sm d-block pb-2">
+                                                    <a href="{{ route('reports.receiptDetail', $badOrder->cartItem->cart->id) }}">
+                                                        {{ $badOrder->cartItem->cart->reference_number }}
+                                                    </a>
+                                                </span>
                                             </div>
-                                        </div>
+                                        @else
+                                            <div>
+                                                <span class="text-dark-75 line-height-sm d-block pb-2">
+                                                    Manual Bad Order
+                                                </span>
+                                            </div>
+                                        @endif
+                                        
+                                    </td>
+
+                                    <td class="text-right">
+                                        <div class="dropdown dropdown-inline">
+                                          <a href="#" class="btn btn-clean btn-hover-light-primary btn-sm btn-icon" data-toggle="dropdown" aria-haspopup="true" aria-expanded="true">
+                                              <i class="ki ki-bold-more-ver"></i>
+                                          </a>
+                                          <div class="dropdown-menu dropdown-menu-sm dropdown-menu-right" style="">
+                                              <ul class="navi navi-hover">
+                                                  <li class="navi-item">
+                                                      @if ($badOrder->cartItem)
+                                                          <a href="{{ route('badOrders.showCartItem', $badOrder->id) }}" class="navi-link">
+                                                      @else
+                                                          <a href="{{ route('badOrders.badOrderPrint', $badOrder->id) }}" class="navi-link">
+                                                      @endif
+                                                      
+                                                          <span class="navi-icon"><i class="la la-eye"></i></span>
+                                                          <span class="navi-text">View Bad Order Details</span>
+                                                      </a>
+                                                  </li>
+                                              </ul>
+                                          </div>
+                                       </div>
                                     </td>
                                 </tr>
                             @endforeach

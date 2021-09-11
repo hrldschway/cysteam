@@ -4,7 +4,7 @@
 
 @section('breadcrumb-items')
     <li class="breadcrumb-item">
-        <a href="{{ route('payables.index') }}" class="text-primary">Payables</a>
+        <a href="{{ route('payables.index') }}" class="text-primary">Overview</a>
     </li>
     <li class="breadcrumb-item">
         <a href="{{ route('payables.transactions', $payable->id) }}" class="text-primary">Transactions</a>
@@ -40,10 +40,10 @@
                                                 </span>
                                             </a>
                                             @break
-                                        @case("App\Models\ExpenseDistribution")
-                                            <a href="{{ route('expenses.show', $payableTransaction->source->expense->id) }}">
+                                        @case("App\Models\Expense")
+                                            <a href="{{ route('expenses.show', $payableTransaction->source->id) }}">
                                                 <span> Expense </span><br>
-                                                <span class="text-muted"> {{ $payableTransaction->source->particulars }} ({{ $payableTransaction->source->expense->particulars }}) </span>
+                                                <span class="text-muted"> {{ $payableTransaction->source->particulars }} ({{ $payableTransaction->source->particulars }}) </span>
                                             </a>
                                             @break
                                         @default
@@ -107,7 +107,7 @@
                                 <tr>
                                     <td>-@money($disbursement->amount ?? 0, 'PHP')</td>
                                     <td>{{ $disbursement->created_at }}</td>
-									<td>{{ $disbursement->source->user->name }}</td>
+									                  <td>{{ $disbursement->source->user->name }}</td>
                                 </tr>
                             @endforeach
                         </tbody>

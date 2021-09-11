@@ -12,11 +12,15 @@ class TruckingItemData extends Component
 
     public $value;
 
-    public TruckingItem $truckingItem;
+    public $truckingItemId;
 
     public $truckingId;
 
     public $page = 1;
+
+    public $sortBy;
+
+    public $search;
 
     protected function rules()
     {
@@ -29,26 +33,36 @@ class TruckingItemData extends Component
     {
         $this->validate();
 
-        $this->truckingItem->{$this->columnName} = $value;
-
-        if($this->columnName == 'ending_inventory') {
-            $this->truckingItem->actual_quantity = ($this->truckingItem->quantity - $value);
-        }
-
-        $this->truckingItem->save();
+        $truckingItem = TruckingItem::find($this->truckingItemId);
 
         $trucking = Trucking::find($this->truckingId);
-        
-        return redirect()->route('truckings.endingInventory', ['trucking' => $trucking->id, 'page' => $this->page]);
+
+        if ($this->sortBy == 'item-asc' || $this->sortBy == 'item-desc') {
+            $truckingItem = $trucking->truckingItems()->where('item_id', $this->truckingItemId)->first();
+        }
+
+        $truckingItem->{$this->columnName} = $value;
+
+        if($this->columnName == 'ending_inventory') {
+            $truckingItem->actual_quantity = ($truckingItem->quantity - $value);
+        }
+
+        $truckingItem->save();
+
+        $trucking = Trucking::find($this->truckingId);
+
+        return redirect()->route('truckings.endingInventory', ['trucking' => $trucking->id, 'sortBy' => $this->sortBy, 'search' => $this->search, 'page' => $this->page]);
     }
 
-    public function mount($truckingItemId, $columnName, $value, $truckingId, $page)
+    public function mount($truckingItemId, $columnName, $value, $truckingId, $sortBy, $search = '', $page)
     {
-        $this->truckingItem = TruckingItem::find($truckingItemId);
+        $this->truckingItemId = $truckingItemId;
         $this->columnName = $columnName;
         $this->value = $value ?? 0;
         $this->truckingId = $truckingId;
+        $this->sortBy = $sortBy;
         $this->page = $page;
+        $this->search = $search;
     }
 
     public function render()

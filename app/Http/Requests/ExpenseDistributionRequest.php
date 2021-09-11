@@ -25,7 +25,7 @@ class ExpenseDistributionRequest extends FormRequest
     {
         return [
             'expense_id' => ['bail', 'required', 'exists:expenses,id'],
-            'chart_of_account_id' => ['bail', 'required', 'exists:chart_of_accounts,id'],
+            'account_title_id' => ['bail', 'required', 'exists:account_titles,id'],
             'particulars' => ['bail', 'required'],
             'amount' => ['bail', 'required', 'numeric'],
         ];

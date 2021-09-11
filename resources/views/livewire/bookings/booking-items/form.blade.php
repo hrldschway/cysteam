@@ -4,10 +4,10 @@
             <div class="card-header">
                 <h3>
                     @if($bookingItemId)
-                        Edit 
+                        Edit
                     @else
                         Create
-                    @endif 
+                    @endif
                     Booking Item
                 </h3>
             </div>
@@ -91,6 +91,9 @@
                                 <div wire:ignore>
                                     <select wire:model="selectedItem" id="item"></select>
                                 </div>
+                                <small class="form-text text-muted d-block font-italic">
+                                    You can search for item name or brand name.
+                                </small>
 
                                 @error('selectedItem')
                                     <span class="invalid-feedback" role="alert">
@@ -120,7 +123,7 @@
                             </span>
                         </div>
                         {{-- Price with Tax --}}
-                        
+
                         {{-- Discount --}}
                         <label for="discount" class="col-md-4 col-form-label text-md-right">
                             Discount @if($isPercentage) Rate @endif:
@@ -179,11 +182,11 @@
                                                     <span class="mr-2 font-weight-bolder">
                                                         <input wire:change="manualSelectedSize($event.target.value, {{ $selectedSize['id'] }})"
                                                             wire:model="selectedSizes.{{ $selectedSize['id'] }}.total"
-                                                            type="text" style="width: 30px;" class="text-center" 
+                                                            type="text" style="width: 30px;" class="text-center"
                                                             data-element="input">
                                                     </span>
-                                                    <a wire:click="increaseSelectedSize({{ $selectedSize['id'] }})" 
-                                                        class="btn btn-xs btn-light-success btn-icon" 
+                                                    <a wire:click="increaseSelectedSize({{ $selectedSize['id'] }})"
+                                                        class="btn btn-xs btn-light-success btn-icon"
                                                         data-element="button" data-item="1">
                                                         <div wire:loading wire:target="increaseSelectedSize({{ $selectedSize['id'] }})">
                                                             <i class="spinner-border spinner-border-sm"></i>
@@ -195,7 +198,7 @@
                                                 </td>
                                             </tr>
                                         @endforeach
-                                        
+
                                         <tr class="item-wrapper" style="border-bottom: 0">
                                             <td class="align-middle">
                                                 <div class="d-inline-flex flex-column">
@@ -214,11 +217,11 @@
                                                 <span class="mr-2 font-weight-bolder">
                                                     <input wire:change="manualSelectedSize($event.target.value, 'piece')"
                                                         wire:model="quantityByPiece"
-                                                        type="text" style="width: 30px;" class="text-center" 
+                                                        type="text" style="width: 30px;" class="text-center"
                                                         data-element="input">
                                                 </span>
-                                                <a wire:click="increaseSelectedSize('piece')" 
-                                                    class="btn btn-xs btn-light-success btn-icon" 
+                                                <a wire:click="increaseSelectedSize('piece')"
+                                                    class="btn btn-xs btn-light-success btn-icon"
                                                     data-element="button" data-item="1">
                                                     <div wire:loading wire:target="increaseSelectedSize('piece')">
                                                         <i class="spinner-border spinner-border-sm"></i>
@@ -235,7 +238,7 @@
                         </div>
                     @endif
                     {{-- Selected Sizes --}}
-                    
+
                     <div class="form-group row">
                         {{-- Total Quantity --}}
                         <label for="quantity" class="col-md-4 col-form-label text-md-right">Total Quantity:</label>

@@ -3,9 +3,10 @@
 @section('title', "Receipt's Details")
 
 @section('content')
-    <div class="card-toolbar text-right m-2 offset-md-4 d-flex justify-content-end">
+    <div class="card-toolbar text-right m-2 offset-md-4 d-flex flex-col justify-content-start">
         <div class="card-toolbar">
-            <div class="dropdown dropdown-inline">
+            <x-font-family/>
+            <div class="dropdown dropdown-inline mb-2">
                 <a href="#" class="btn btn-white font-weight-bolder no-printme m-1 dropdown-toggle" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">Quick Actions</a>
                 <div class="dropdown-menu dropdown-menu-sm dropdown-menu-right" style="width: 350px">
                     <!--begin::Navigation-->
@@ -50,6 +51,15 @@
                                         <i class="fas fa-user"></i>
                                     </span>
                                     <span class="navi-text">Attach Salesman</span>
+                                </a>
+                            </li>
+                        @else
+                            <li class="navi-item">
+                                <a href="{{ route('cart.detachSalesman', $cart->id) }}" class="navi-link">
+                                    <span class="navi-icon">
+                                        <i class="fas fa-user-alt-slash"></i>
+                                    </span>
+                                    <span class="navi-text">Detach Salesman</span>
                                 </a>
                             </li>
                         @endif
@@ -119,9 +129,8 @@
                 </div>
             </div>
         </div>
-
+        <div class="DefaultClass" id="font">
+            @include('reports.details.distributor')
+        </div>
     </div>
-
-    @include('reports.details.distributor')
-    
 @endsection
