@@ -22,11 +22,9 @@
                         </h3>
                     </div>
                     <div class="card-toolbar">
-                        @if (!$pettyCash->is_submitted)
-                            <a href="{{ route('pettyCashes.edit', $pettyCash->id) }}" class="btn btn-primary font-weight-bolder m-2">
-                                <i class="icon-xl la la-pencil" text-success mr-5></i>
-                            </a>
-                        @endif
+                        <a href="{{ route('pettyCashes.edit', $pettyCash->id) }}" class="btn btn-primary font-weight-bolder m-2">
+                            <i class="icon-xl la la-pencil" text-success mr-5></i>
+                        </a>
 
                         @if (!$pettyCash->is_submitted && $pettyCash->pettyCashDisbursements->isEmpty())
                             <form class="d-inline" action="{{ route('pettyCashes.destroy', $pettyCash->id) }}" method="post">
@@ -39,13 +37,9 @@
                             </form>
                         @endif
 
-                        @if (!$pettyCash->is_submitted && $pettyCash->pettyCashDisbursements()->where('is_liquidated', 0)->count())
-                            <a href="{{ route('pettyCashes.submit', $pettyCash->id) }}" class="btn btn-primary btn-submit-petty-cash">
-                                <i class="icon-xl la la-send" text-success mr-5></i> Submit
-                            </a>
-                        @elseif ($pettyCash->is_submitted)
-                            <button class="btn btn-light" disabled>Submitted</button>
-                        @endif
+                        <a href="{{ route('pettyCashes.submit', $pettyCash->id) }}" class="btn btn-primary btn-submit-petty-cash">
+                            <i class="icon-xl la la-send" text-success mr-5></i> Submit
+                        </a>
                     </div>
                 </div>
     
@@ -79,7 +73,7 @@
         
                                         <tr>
                                             <td style="width: 25%;">
-                                                <span class="text-muted">Payable Disbursement Amount</span>
+                                                <span class="text-muted">Remaining Petty Cash Amount to Replenish</span>
                                             </td>
                                             <td>
                                                 @money($pettyCash->payable_disbursement_amount ?? 0, 'PHP')
@@ -110,15 +104,6 @@
                                             </td>
                                             <td>
                                                 {{ $pettyCash->purpose }}
-                                            </td>
-                                        </tr>
-
-                                        <tr>
-                                            <td style="width: 25%;">
-                                                <span class="text-muted">Remarks</span>
-                                            </td>
-                                            <td>
-                                                {{ $pettyCash->remarks }}
                                             </td>
                                         </tr>
                                     </tbody>
