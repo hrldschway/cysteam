@@ -205,6 +205,18 @@ class PurchaseOrderController extends Controller
         return redirect()->route('purchaseOrders.show', $purchaseOrder->id)->withStatus('Due date was attached.');
     }
 
+    public function cancel(PurchaseOrder $purchaseOrder)
+    {
+        if ($purchaseOrder->state != PurchaseOrderState::COMPLETED) {
+            $purchaseOrder->state = PurchaseOrderState::CANCELLED;
+            $purchaseOrder->save();
+    
+            return redirect()->route('purchaseOrders.show', $purchaseOrder->id)->withStatus('Purchase Order was canceled!');
+        }
+
+        return redirect()->route('purchaseOrders.show', $purchaseOrder->id)->withStatus('Unable to cancel Purchase Order!');
+    }
+
     public function purchaseOrderReport(PurchaseOrder $purchaseOrder, PurchaseOrderItem $purchaseOrderItem)
     {
         return view('purchase_orders.purchaseOrderReport', compact('purchaseOrder', 'purchaseOrderItem'));
