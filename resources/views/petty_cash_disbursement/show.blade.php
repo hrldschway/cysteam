@@ -25,7 +25,7 @@
                         </h3>
                     </div>
                     <div class="card-toolbar">
-                        @if (!$pettyCash->is_submitted)
+                        @if (!$pettyCash->is_submitted && !$pettyCashDisbursement->liquidation->payableTransaction)
                             <a href="{{ route('pettyCashDisbursements.edit', [$pettyCash->id, $pettyCashDisbursement->id]) }}" class="btn btn-primary font-weight-bolder m-2">
                                 <i class="icon-xl la la-pencil" text-success mr-5></i>
                             </a>
