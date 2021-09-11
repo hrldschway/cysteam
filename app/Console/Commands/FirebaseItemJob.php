@@ -73,7 +73,7 @@ class FirebaseItemJob extends Command
 				"category_id"=> $category_id,
 				"category_name"=> $category_name
 			];
-			$firestoreDatabase->collection('sprintydigital/bestlife/items')->document($item->id)->set($myItem);
+			$firestoreDatabase->collection('sprintydigital/' . env('BUSINESS_CODE') . '/items')->document($item->id)->set($myItem);
 		}
 
 		// Search collection by id

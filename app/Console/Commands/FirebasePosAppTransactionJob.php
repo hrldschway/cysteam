@@ -60,7 +60,7 @@ class FirebasePosAppTransactionJob extends Command
     {
         $firestoreDatabase = $this->firestore->database();
         $userId = 1; // Todo: get counter id
-        $transactions = $firestoreDatabase->collection("sprintydigital/bestlife/counters/$userId/transactions");
+        $transactions = $firestoreDatabase->collection('sprintydigital/' . env('BUSINESS_CODE') . '/counters/$userId/transactions');
         $query = $transactions->where('state', '=', 'pick up'); // get documents with pic up state only
         $snapshot = $query->documents();
 
@@ -120,7 +120,7 @@ class FirebasePosAppTransactionJob extends Command
 
                 // mark as completed so this document will not be pick up by this command
                 $cart['state'] = CartState::COMPLETED;
-                $itemRef = $firestoreDatabase->collection("sprintydigital/bestlife/counters/$userId/transactions");
+                $itemRef = $firestoreDatabase->collection('sprintydigital/' . env('BUSINESS_CODE') . '/counters/' . $userId . '/transactions');
                 $itemRef->document($document->id())->set($cart);
             }
         }

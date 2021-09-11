@@ -56,7 +56,7 @@ class FirebaseCustomerJob extends Command
 				"credit_limit" => $customer->credit_limit
 			];
 
-			$firestoreDatabase->collection('sprintydigital/bestlife/customers')->document($customer->id)->set($myCustomer);
+			$firestoreDatabase->collection('sprintydigital/' . env('BUSINESS_CODE') . '/customers')->document($customer->id)->set($myCustomer);
 		}
 
         return  "Customers sync to firebase";

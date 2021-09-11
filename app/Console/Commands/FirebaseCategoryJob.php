@@ -52,7 +52,7 @@ class FirebaseCategoryJob extends Command
 				"name" => $category->name
 			];
 
-			$firestoreDatabase->collection('sprintydigital/bestlife/categories')->document($category->id)->set($myCategory);
+			$firestoreDatabase->collection('sprintydigital/' . env('BUSINESS_CODE') . '/categories')->document($category->id)->set($myCategory);
 		}
 
         return  "Categories sync to firebase";
