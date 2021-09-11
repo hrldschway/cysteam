@@ -10,13 +10,13 @@
                     </div>
                 </div>
             </div>
-            @if (!$pettyCash->is_submitted)
-                <div class="card-toolbar">
+            <div class="card-toolbar">
+                @if ($pettyCash->remaining_amount > 0)
                     <a href="{{ route('pettyCashDisbursements.create', $pettyCash->id) }}" class="ml-3 btn btn-primary">
                         <i class="icon-xl la la-plus" text-success mr-5></i>Add Petty Cash Disbursement
                     </a>
-                </div>
-            @endif
+                @endif
+            </div>
         </div>
 
         <div class="card-header flex-wrap">
@@ -61,7 +61,9 @@
                                 
                                 <tbody>
                                     @foreach ($pettyCashDisbursements as $pettyCashDisbursement)
-                                        <tr>
+                                        <tr @if ($pettyCashDisbursement->is_liquidated == true)
+                                            class="table-secondary"
+                                        @endif>
                                             <td>
                                                 <div class="d-flex align-items-center">
                                                     <a href="{{ route('suppliers.show', $pettyCashDisbursement->supplier->id) }}">
