@@ -17,7 +17,7 @@ class CompleteReadyPosCarts extends Command
      *
      * @var string
      */
-    protected $signature = 'pos-app:complete-pickup';
+    protected $signature = 'pos-app:complete-pos-transactions';
 
     /**
      * The console command description.
