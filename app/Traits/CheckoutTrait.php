@@ -45,7 +45,6 @@ trait CheckoutTrait
         $inventory->save();
 
         $this->generateGeneralInventory($inventory, GeneralInventoryType::DEBIT);
-        dump($inventory);
     }
 
     public function checkInventory(CartItem $cartItem) {
@@ -69,6 +68,5 @@ trait CheckoutTrait
                 }
             }
         });
-        dd('wtf');
     }
 }
