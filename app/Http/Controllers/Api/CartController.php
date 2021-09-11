@@ -12,10 +12,11 @@ use App\Enums\CartPaymentType;
 use App\Enums\PosState;
 use App\Enums\CartState;
 use App\Models\CartItem;
+use App\Traits\CompletePosCart;
 
 class CartController extends Controller
 {
-	use ValidatePosCart;
+	use ValidatePosCart, CompletePosCart;
 
     public function store(Request $request)
     {
