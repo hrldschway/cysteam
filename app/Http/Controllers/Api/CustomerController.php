@@ -7,6 +7,8 @@ use App\Http\Resources\CustomerResourceCollection;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use App\Enums\PaymentTerms;
+use App\Enums\ModeOfPayment;
+
 
 class CustomerController extends Controller
 {
@@ -28,6 +30,7 @@ class CustomerController extends Controller
 		$customer->personnel_name = $request->data['name'];
 		$customer->credit_limit = 0;
 		$customer->payment_terms = PaymentTerms::COD;
+		$customer->mode_of_payment = ModeOfPayment::CASH;
 		$customer->save();
 
 		if ($customer) {
