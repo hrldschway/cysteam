@@ -80,7 +80,7 @@ class CartController extends Controller
 		
 		return response()->json([
 			"status" =>"success"
-		]); //Cart::create($request->all());
+		]);
     }
 
 	public function test()

@@ -6,6 +6,7 @@ use App\Models\Customer;
 use App\Http\Resources\CustomerResourceCollection;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
+use App\Enums\PaymentTerms;
 
 class CustomerController extends Controller
 {
@@ -18,6 +19,26 @@ class CustomerController extends Controller
     public function index(Request $request)
     {
         return response()->json(new CustomerResourceCollection(Customer::searchCustomers($request->searchCustomer)->orderByDesc('created_at')->get()));
+    }
+
+	public function store(Request $request)
+    {
+        $customer = new Customer();
+		$customer->company = $request->data->name;
+		$customer->personnel_name = $request->data->name;
+		$customer->credit_limit = 0;
+		$customer->payment_terms = PaymentTerms::COD;
+		$customer->save();
+
+		if ($customer) {
+			return response()->json([
+				"status" =>"success"
+			]);
+		}
+
+		return response()->json([
+			"status" =>"error"
+		]);
     }
 
 }

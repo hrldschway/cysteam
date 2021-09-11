@@ -81,10 +81,12 @@ Route::name('api.')->middleware('auth:api')->group(function () {
     });
 });
 
-Route::get('carts/test', [CartController::class, 'test']);
-
 Route::name('api')->group(function () {
 	Route::name('carts.')->group(function () {
-        Route::post('carts', [CartController::class, 'store'])->name('store');
+        Route::post('carts', [CartController::class, 'store']);
+    });
+
+	Route::name('customers.')->group(function () {
+        Route::post('customers', [CustomerController::class, 'store']);
     });
 });
