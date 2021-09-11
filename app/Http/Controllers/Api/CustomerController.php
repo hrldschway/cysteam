@@ -24,8 +24,8 @@ class CustomerController extends Controller
 	public function store(Request $request)
     {
         $customer = new Customer();
-		$customer->company = $request->data->name;
-		$customer->personnel_name = $request->data->name;
+		$customer->company = $request->data['name'];
+		$customer->personnel_name = $request->data['name'];
 		$customer->credit_limit = 0;
 		$customer->payment_terms = PaymentTerms::COD;
 		$customer->save();
