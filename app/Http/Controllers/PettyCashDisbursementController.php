@@ -39,7 +39,7 @@ class PettyCashDisbursementController extends Controller
         $pettyCashDisbursement = new PettyCashDisbursement($request->validated());
         $pettyCashDisbursement->save();
 
-        $amount = $pettyCash->pettyCashDisbursements()->where('is_liquidated', false)->sum('amount');
+        $amount = $pettyCash->pettyCashDisbursements()->whereDoesntHave('liquidation')->sum('amount');
 
         $liquidation = Liquidation::where('petty_cash_id', $pettyCash->id)->where('is_liquidated', false)->first();
         
@@ -49,11 +49,14 @@ class PettyCashDisbursementController extends Controller
             $liquidation->series_id = date($pettyCash->id . 'YmdHi');
         }
 
-        $liquidation->amount = $amount;
+        $liquidation->amount = $liquidation->amount + $amount;
         $liquidation->save();
 
         $pettyCashDisbursement->liquidation_id = $liquidation->id;
         $pettyCashDisbursement->save();
+
+        $pettyCash->is_submitted = false;
+        $pettyCash->save();
 
         return redirect()->route('pettyCashes.show', $pettyCash->id)->withStatus('Petty cash disbursement was added!');
     }
