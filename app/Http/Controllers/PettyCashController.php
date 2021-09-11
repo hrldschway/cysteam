@@ -110,7 +110,7 @@ class PettyCashController extends Controller
 
     public function submit(PettyCash $pettyCash)
     {
-        $liquidation = $pettyCash->liquidations()->where('is_liquidated', false)->whereDoesntHave('payableTransaction')->first();
+        $liquidation = $pettyCash->liquidations()->where('is_liquidated', false)->first();
 
         if ($pettyCash->is_submitted || !$liquidation) {
             return redirect()->route('pettyCashes.show', $pettyCash->id)->withStatus('This is already submitted.');
@@ -132,7 +132,9 @@ class PettyCashController extends Controller
             if ($liquidation) {
                 $this->createPayableTransaction($liquidation, $payable->id, $liquidation->amount, 'add');
 
-                $pettyCash->remarks = 'To Replenish';
+                $liquidation->is_liquidated = true;
+				$liquidation->save();
+
                 $pettyCash->is_submitted = true;
                 $pettyCash->save();
             }
