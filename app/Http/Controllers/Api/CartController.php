@@ -72,9 +72,9 @@ class CartController extends Controller
 
 		// Check for floating inventory
 		$this->validateCart($newCart);
-		
+
 		// Complete cart transaction
-		$this->completeCart($cart);
+		$this->completeCart($newCart);
 
 		
 		return response()->json([
