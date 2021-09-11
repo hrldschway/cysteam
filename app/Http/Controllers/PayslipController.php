@@ -60,10 +60,7 @@ class PayslipController extends Controller
      */
     public function show(Payroll $payroll, Payslip $payslip)
     {
-        $attachedEmployeeBenefits = $payslip->employeeBenefits()->pluck('id');
-
-        $employeeBenefitOptions = EmployeeBenefit::where('employee_id', $payslip->employee->id)
-            ->whereNotIn('id', $attachedEmployeeBenefits)->get();
+        $employeeBenefitOptions = EmployeeBenefit::where('employee_id', $payslip->employee->id)->get();
         
         $employeeBenefits = $payslip->employeeBenefits()->paginate(15, ['*'], 'employee_benefits_page');
 
@@ -115,15 +112,14 @@ class PayslipController extends Controller
 
     public function attachEmployeeBenefitStore(Request $request, Payroll $payroll, Payslip $payslip)
     {
-        if($request->employee_benefit_id) {
+        if($request->employee_benefit_id && $payslip->employeeBenefits()->where('id', $request->employee_benefit_id)->doesntExist()) {
             $payslip->employeeBenefits()->attach($request->employee_benefit_id);
             $this->attach($request, $payslip, 'employeeBenefit', 'multiple');
 
-            return redirect()->route(($request->submit === 'Add' ? 'payslips.show' : 'payslips.attachEmployeeBenefit'), 
-                [$payroll->id, $payslip->id], compact('payroll', 'payslip'))
-                ->withStatus('Employee benefit was attached to Payslip!');
-
+            return redirect()->route('payslips.show', [$payroll->id, $payslip->id])->withStatus('Employee benefit was attached to Payslip!');
         }
+
+        return redirect()->route('payslips.show', [$payroll->id, $payslip->id])->withStatus('Employee benefit was already attached!');
     }
 
     public function detachEmployeeBenefit(Payroll $payroll, Payslip $payslip, EmployeeBenefit $employeeBenefit)
