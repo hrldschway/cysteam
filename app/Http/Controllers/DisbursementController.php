@@ -55,9 +55,6 @@ class DisbursementController extends Controller
 			if ($payableTransaction->source_type == Liquidation::class) {
 				$liquidation = $payableTransaction->source;
 				$pettyCash = $liquidation->pettyCash;
-				
-				$liquidation->is_liquidated = true;
-				$liquidation->save();
 
 				$liquidation->pettyCashDisbursements()->update([
 					'is_liquidated' => true, 
@@ -65,7 +62,6 @@ class DisbursementController extends Controller
 				
 				if ($payableTransaction->disbursements->isEmpty()) {
 					$pettyCash->is_submitted = false;
-					$pettyCash->remarks = 'Replenished';
 					$pettyCash->save();
 				}
 			}
