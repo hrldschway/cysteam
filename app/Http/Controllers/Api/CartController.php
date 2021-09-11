@@ -11,7 +11,7 @@ class CartController extends Controller
 {
     public function store(Request $request)
     {
-		Log::info($request->all());
+		Log::info($request->data);
 		return response()->json([
 			"status" =>"success"
 		]); //Cart::create($request->all());
