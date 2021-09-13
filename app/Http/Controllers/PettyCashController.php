@@ -4,9 +4,9 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\PettyCashRequest;
 use App\Models\Employee;
+use App\Models\Payable;
 use App\Models\PettyCash;
 use App\Traits\PayableTransactionTrait;
-use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
@@ -31,7 +31,7 @@ class PettyCashController extends Controller
      */
     public function create()
     {
-        $employees = Employee::all();
+        $employees = Employee::whereDoesntHave('pettyCashes')->get();
 
         $modeOfPayments = collect(['Cash', 'Check', 'Online']);
 
@@ -47,7 +47,6 @@ class PettyCashController extends Controller
     public function store(PettyCashRequest $request)
     {
         $pettyCash = new PettyCash($request->validated());
-        $pettyCash->remarks = 'To Replenish';
         $pettyCash->save();
 
         return redirect()->route('pettyCashes.show', $pettyCash->id)->withStatus('Petty cash was created!');
@@ -72,7 +71,10 @@ class PettyCashController extends Controller
      */
     public function edit(PettyCash $pettyCash)
     {
-        $employees = Employee::all();
+        $employees = Employee::whereDoesntHave('pettyCashes')
+                        ->orWhereHas('pettyCashes', function ($query) use ($pettyCash) {
+                            $query->where('employee_id', $pettyCash->employee->id);
+                        })->get();
 
         $modeOfPayments = collect(['Cash', 'Check', 'Online']);
 
@@ -108,26 +110,40 @@ class PettyCashController extends Controller
 
     public function submit(PettyCash $pettyCash)
     {
-        if ($pettyCash->is_submitted) {
+        $liquidation = $pettyCash->liquidations()->where('is_liquidated', false)->first();
+
+        if ($pettyCash->is_submitted || !$liquidation) {
             return redirect()->route('pettyCashes.show', $pettyCash->id)->withStatus('This is already submitted.');
         }
 
-        DB::transaction(function () use ($pettyCash) {
-            $seriesId = date($pettyCash->id . 'YmdHi');
+        DB::transaction(function () use ($pettyCash, $liquidation) {
+            $payable = Payable::where('partner_id', $pettyCash->employee->id)->where('partner_type', Employee::class)->first();
 
-            $pettyCashDisbursements = $pettyCash->pettyCashDisbursements()->whereDoesntHave('payableTransaction')->get();
-
-            foreach ($pettyCashDisbursements as $pettyCashDisbursement) {
-                $this->createPayableTransaction($pettyCashDisbursement, $pettyCashDisbursement->supplier->payable->id, $pettyCashDisbursement->amount, 'add');
-
-                $pettyCashDisbursement->series_id = $seriesId;
-                $pettyCashDisbursement->save();
+            if (!$payable) {
+                $payable = new Payable();
+                $payable->partner_type = get_class($pettyCash->employee);
+                $payable->partner_id = $pettyCash->employee->id;
+                $payable->balance = 0;
+                $payable->last_payment = 0;
+                $payable->last_payment_at = null;
+                $payable->save();
             }
 
-            $pettyCash->is_submitted = true;
-            $pettyCash->save();
-        });
+            if ($liquidation) {
+                $this->createPayableTransaction($liquidation, $payable->id, $liquidation->amount, 'add');
 
-        return redirect()->route('pettyCashes.show', $pettyCash->id)->withStatus('Petty cash was submitted!');
+                $liquidation->is_liquidated = true;
+				$liquidation->save();
+
+                $pettyCash->is_submitted = true;
+                $pettyCash->save();
+            }
+        });
+        
+        if ($pettyCash->is_submitted) {
+            return redirect()->route('pettyCashes.show', $pettyCash->id)->withStatus('Petty cash was submitted!');
+        } else {
+            return redirect()->route('pettyCashes.show', $pettyCash->id)->withError('Petty cash was not submitted!');
+        }
     }
 }
