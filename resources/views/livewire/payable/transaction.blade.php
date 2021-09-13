@@ -50,10 +50,12 @@
                                             <a target="_blank" href="{{ route('suppliers.show', $payable->partner->id) }}">
                                         @elseif($payable->partner_type == App\Models\Customer::class)
                                             <a target="_blank" href="{{ route('customers.show', $payable->partner->id) }}">
+                                        @elseif($payable->partner_type == App\Models\Employee::class)
+                                            <a target="_blank" href="{{ route('employees.show', $payable->partner->id) }}">
                                         @else
                                             <a>
                                         @endif
-                                            {{ $payable->partner->name }}
+                                            {{ $payable->partner->name ?? $payable->partner->full_name }}
                                         </a>
                                     </td>
                                 </tr>
@@ -141,6 +143,8 @@
                                                     <span class="text-info">
                                                         @if ($payableTransaction->source->payableTransaction->source_type == 'App\Models\PurchaseOrder')
                                                             {{ $payableTransaction->source->payableTransaction->source->name }} ({{ $payableTransaction->source->payableTransaction->source->purchase_order_no }})
+                                                        @elseif ($payableTransaction->source->payableTransaction->source_type == 'App\Models\Liquidation')
+                                                            {{ $payableTransaction->source->payableTransaction->source->pettyCash->purpose }} ({{ $payableTransaction->source->payableTransaction->source->series_id }})
                                                         @else
                                                             {{ $payableTransaction->source->payableTransaction->source->particulars }}
                                                         @endif
@@ -169,6 +173,11 @@
                                                     </span>
                                                 </span>
                                                 @break
+                                            @case(App\Models\Liquidation::class)
+                                                <a href="{{ route('pettyCashes.show', $payableTransaction->source->pettyCash->id) }}">
+                                                    <span> Petty Cash </span>
+                                                </a>
+                                                @break
                                             @default
                                         @endswitch
                                     </td>
@@ -178,7 +187,7 @@
                                             @case(App\Models\BadOrder::class)
                                                 {{ $payableTransaction->source->remarks }}
                                                 @break
-											                      @case(App\Models\Refund::class)
+                                            @case(App\Models\Refund::class)
                                                 {{ $payableTransaction->source->remarks }}
                                                 @break
                                             @case(App\Models\Expense::class)
@@ -189,6 +198,9 @@
                                                 @break
                                             @case(App\Models\PurchaseOrder::class)
                                                 {{ $payableTransaction->source->name }} ({{ $payableTransaction->source->purchase_order_no }})
+                                                @break
+                                            @case(App\Models\Liquidation::class)
+                                                {{ $payableTransaction->source->pettyCash->purpose }} ({{ $payableTransaction->source->series_id }})
                                                 @break
                                             @default
                                                 {{ $payableTransaction->source->particulars }}
@@ -245,22 +257,6 @@
                                                               </a>
                                                           </li>
                                                         @endif
-                                                    @endif
-
-                                                    @if ($payableTransaction->source_type == 'App\Models\Disbursement' && $payableTransaction->source->pettyCashes->isEmpty())
-                                                        <li class="navi-item">
-                                                            <a href="{{ route('payableTransactions.attachPettyCash', [$payable->id, $payableTransaction->id]) }}" class="navi-link">
-                                                                <span class="navi-icon"><i class="las la-paperclip"></i></i></span>
-                                                                <span class="navi-text">Attach Petty Cash</span>
-                                                            </a>
-                                                        </li>
-                                                    @elseif ($payableTransaction->source_type == 'App\Models\Disbursement' && $payableTransaction->source->pettyCashes->isNotEmpty())
-                                                        <li class="navi-item">
-                                                            <a href="{{ route('pettyCashes.show', $payableTransaction->source->pettyCashes->first()->id) }}" class="navi-link">
-                                                                <span class="navi-icon"><i class="las la-eye"></i></i></span>
-                                                                <span class="navi-text">View Petty Cash</span>
-                                                            </a>
-                                                        </li>
                                                     @endif
 
                                                     <li class="navi-item">

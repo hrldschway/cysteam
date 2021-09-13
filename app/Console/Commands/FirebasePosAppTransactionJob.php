@@ -10,9 +10,11 @@ use App\Models\Cart;
 use App\Models\CartItem;
 use Illuminate\Console\Command;
 use Kreait\Firebase\Firestore;
+use App\Traits\ValidatePosCart;
 
 class FirebasePosAppTransactionJob extends Command
 {
+    use ValidatePosCart;
     // Reference: https://firebase-php.readthedocs.io/en/latest/realtime-database.html
     // https://firebase-php.readthedocs.io/en/stable/cloud-firestore.html
     // https://cloud.google.com/php/grpc#macos
@@ -26,7 +28,7 @@ class FirebasePosAppTransactionJob extends Command
      *
      * @var string
      */
-    protected $signature = 'pos-app:get-transactions';
+    protected $signature = 'firebase:get-pos-transactions';
 
     /**
      * The console command description.
@@ -58,7 +60,7 @@ class FirebasePosAppTransactionJob extends Command
     {
         $firestoreDatabase = $this->firestore->database();
         $userId = 1; // Todo: get counter id
-        $transactions = $firestoreDatabase->collection("sprintydigital/bestlife/counters/$userId/transactions");
+        $transactions = $firestoreDatabase->collection('sprintydigital/' . env('BUSINESS_CODE') . '/counters/$userId/transactions');
         $query = $transactions->where('state', '=', 'pick up'); // get documents with pic up state only
         $snapshot = $query->documents();
 
@@ -73,17 +75,17 @@ class FirebasePosAppTransactionJob extends Command
                 $salesDiscount = 0;
                 foreach ($cart['sales']['discounts'] as $discount) {
                     $salesDiscount += $discount['discount'];
-
                     $newCart->discount = $salesDiscount;
                     $newCart->sales_discount = $discount['sales_discount'] ?? 0;
                     $newCart->is_sales_discount_percentage = $discount['is_percentage'] ?? 0;
                 }
 
                 $newCart->payment_type = ucfirst($cart['payment']['payment_type']);
+
                 if ($newCart->payment_type == CartPaymentType::CHEQUE) {
                     $newCart->bank = $cart['payment']['bank_name'];
                     $newCart->cheque = $cart['payment']['check_number'];
-										$newCart->cash = $cart['payment']['amount'];
+                    $newCart->cash = $cart['payment']['amount'];
                 }
 
                 if ($newCart->payment_type == CartPaymentType::CASH) {
@@ -99,24 +101,35 @@ class FirebasePosAppTransactionJob extends Command
                 $newCart->pos_state = PosState::VALIDATION;
                 $newCart->module = CartModule::POS_APP;
 
-								$newCart->save();
+                $newCart->save();
 
                 foreach ($cart['items'] as $item) {
-								  $cartItem = new CartItem();
-								  $cartItem->cart_id = $newCart->id;
-								  $cartItem->item_id = $item['id'];
-								  $cartItem->quantity = $item['quantity'];
-								  $cartItem->price = $item['price'];
-								  $cartItem->item_discount = $item['item_discount']; // Todo: based on percentage or fixed
-								  $cartItem->is_item_discount_percentage = 0;
-								  $cartItem->discount = $item['item_discount']; // Todo: Computed discount
-								  $cartItem->save();
-								}
+									$cartItem = new CartItem();
+									$cartItem->cart_id = $newCart->id;
+									$cartItem->item_id = $item['id'];
+									$cartItem->quantity = $item['quantity']; // 10 - 5
+									$cartItem->price = $item['price'];
+									$cartItem->item_discount = $item['item_discount']; // Todo: based on percentage or fixed
+									$cartItem->is_item_discount_percentage = 0;
+									$cartItem->discount = $item['item_discount']; // Todo: Computed discount
+									$cartItem->save();
+										
+									// Todo: Check for floating
+									// - Check cart item inventory quantity. Count yung item inventory ($item->inventories->count()), If not enough, get quantity difference and create inventory based on cart item quantity difference. Floating inventory created.
+									// Create cart item inventory
 
-								// mark as completed so this document will not be pick up by this command
-								$cart['state'] = CartState::COMPLETED;
-								$itemRef = $firestoreDatabase->collection("sprintydigital/bestlife/counters/$userId/transactions");
-								$itemRef->document($document->id())->set($cart);
+									// Kunin saang galing yung inventory na nag exist and then create cart item inventory
+
+									
+                }
+
+                // Check for floating inventory
+                // $this->validateCart($newCart);
+
+                // mark as completed so this document will not be pick up by this command
+                // $cart['state'] = CartState::COMPLETED;
+                // $itemRef = $firestoreDatabase->collection('sprintydigital/' . env('BUSINESS_CODE') . '/counters/' . $userId . '/transactions');
+                // $itemRef->document($document->id())->set($cart);
             }
         }
 

@@ -35,6 +35,14 @@
                 <i class="menu-arrow"></i>
             </a>
         </li>
+        @if(env("PAYROLL"))
+            <li class="menu-item">
+                <a href="{{ route('payrolls.index') }}" class="menu-link">
+                    <span class="menu-text">Payroll</span>
+                    <i class="menu-arrow"></i>
+                </a>
+            </li>
+        @endif
     </ul>
 </div>
 <!--end::Header Menu-->

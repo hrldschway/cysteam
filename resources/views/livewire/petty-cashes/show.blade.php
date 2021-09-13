@@ -1,125 +1,191 @@
-<div class="card card-custom mb-10 row">
-    <div class="card-header flex-wrap">
-        <div class="card-title">
-            <h3 class="card-label">
-                Disbursements
-            </h3>
-        </div>
-    </div>
-    <div class="card-body">
-        <div class="dataTables_wrapper dt-bootstrap4 no-footer">
-            <div class="row">
-                <div class="col-md-12">
-                    @if ($disbursements->isNotEmpty())
-                    <table
-                        class="table table-responsive-md table-separate table-head-custom table-checkable dataTable no-footer dtr-inline">
-                        <thead>
-                            <tr>
-                                <th width="40%">Supplier</th>
-                                <th>Transaction</th>
-                                <th>Description</th>
-                                <th>Amount</th>
-                                <th></th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            @foreach ($disbursements as $disbursement)
-                                <tr>
-                                    <td>
-                                        <div class="d-flex align-items-center">
-                                            <a href="{{ route('suppliers.show', $disbursement->partner->id) }}">
-                                                {{ $disbursement->partner->name }}
-                                            </a>
-                                        </div>
-                                    </td>
+<div class="col-md-12">
+    <div class="card card-custom mb-10 row">
+        <div class="card-header flex-wrap">
+            <div class="card-title">
+                <div class="input-group">
+                    <input wire:model="search" type="text" class="form-control" placeholder="Search for..."/>
 
-                                    <td>
-                                        <div class="d-flex align-items-center">
-                                            @switch($disbursement->payableTransaction->source_type)
-                                                @case(App\Models\PurchaseOrder::class)
-                                                    <a href="{{ route('purchaseOrders.show', $disbursement->payableTransaction->source->id) }}">
-                                                        <span> Purchase Order </span>
-                                                    </a>
-                                                    @break
-                                                @case(App\Models\Expense::class)
-                                                    <a href="{{ route('expenses.show', $disbursement->payableTransaction->source->id) }}">
-                                                        <span> Expenses </span>
-                                                    </a>
-                                                    @break
-                                                @case(App\Models\BadOrder::class)
-                                                    <a href="{{ route('cart.details', $disbursement->payableTransaction->source->cartItem->cart_id) }}">
-                                                        <span> Bad Order </span>
-                                                    </a>
-                                                    @break
-                                                @case(App\Models\Refund::class)
-                                                    <a href="{{ route('cart.details', $disbursement->payableTransaction->source->cartItem->cart_id) }}">
-                                                        <span> Refund </span>
-                                                    </a>
-                                                    @break
-                                                @default
-                                            @endswitch
-                                        </div>
-                                    </td>
-
-                                    <td>
-                                        <div class="d-flex align-items-center">
-                                            @if ($disbursement->particulars)
-                                                {{ $disbursement->particulars }}
-                                            @else
-                                                @switch($disbursement->payableTransaction->source_type)
-                                                    @case(App\Models\BadOrder::class)
-                                                        {{ $disbursement->payableTransaction->source->remarks }}
-                                                        @break
-                                                    @case(App\Models\Refund::class)
-                                                        {{ $disbursement->payableTransaction->source->remarks }}
-                                                        @break
-                                                    @case(App\Models\Expense::class)
-                                                        {{ $disbursement->payableTransaction->source->particulars }}
-                                                        @break
-                                                    @case(App\Models\PurchaseOrder::class)
-                                                        {{ $disbursement->payableTransaction->source->name }} ({{ $disbursement->payableTransaction->source->purchase_order_no }})
-                                                        @break
-                                                    @default
-                                                        {{ $disbursement->payableTransaction->source->particulars }}
-                                                @endswitch
-                                            @endif
-                                        </div>
-                                    </td>
-
-                                    <td>
-                                        <div class="d-flex align-items-center">
-                                            @money($disbursement->amount ?? 0, 'PHP')
-                                        </div>
-                                    </td>
-
-
-                                    <td class="text-right">
-                                        <div class="dropdown dropdown-inline">
-                                            <a href="#" class="btn btn-clean btn-hover-light-primary btn-sm btn-icon" data-toggle="dropdown" aria-haspopup="true" aria-expanded="true">
-                                                <i class="ki ki-bold-more-ver"></i>
-                                            </a>
-                                            <div class="dropdown-menu dropdown-menu-sm dropdown-menu-right" style="">
-                                                <ul class="navi navi-hover">
-                                                    <li class="navi-item">
-                                                        <a href="{{ route('pettyCashes.detachDisbursement', [$pettyCash->id, $disbursement->id]) }}" class="navi-link">
-                                                            <span class="navi-icon"><i class="la la-trash"></i></span>
-                                                            <span class="navi-text">Detach Disbursement</span>
-                                                        </a>
-                                                    </li>
-                                                </ul>
-                                            </div>
-                                        </div>
-                                    </td>
-                                </tr>
-                            @endforeach
-                        </tbody>
-                    </table>
-                    <div class="d-flex justify-content-center">
-                        {{ $disbursements->links() }}
+                    <div class="input-group-append">
+                        <span class="input-group-text" type="submit">Search</span>
                     </div>
-                    @endif
+                </div>
+            </div>
+            <div class="card-toolbar">
+                @if ($pettyCash->remaining_amount > 0)
+                    <a href="{{ route('pettyCashDisbursements.create', $pettyCash->id) }}" class="ml-3 btn btn-primary">
+                        <i class="icon-xl la la-plus" text-success mr-5></i>Add Petty Cash Disbursement
+                    </a>
+                @endif
+            </div>
+        </div>
+
+        <div class="card-header flex-wrap">
+            <div class="card-title">
+                <h3 class="card-label">
+                    Petty Cash Disbursements
+                </h3>
+            </div>
+            <div class="card-toolbar">
+                <div wire:ignore>
+                    <div class="input-group">
+                        <select wire:model="sortBy" name="sort" id="sort" class="form-control searchable-select">
+                            <option value="all">All</option>
+                            <option value="liquidated">Liquidated</option>
+                            <option value="unliquidated">Unliquidated</option>
+                        </select>
+                        <div class="input-group-append">
+                            <span class="input-group-text" type="submit"><i class="la la-filter"></i></span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    
+        <div class="card-body">
+            <div class="dataTables_wrapper dt-bootstrap4 no-footer">
+                <div class="row">
+                    <div class="col-md-12">
+                        @if ($pettyCashDisbursements->isNotEmpty())
+                            <table class="table table-responsive-md table-separate table-head-custom table-checkable dataTable no-footer dtr-inline">
+                                <thead>
+                                    <tr>
+                                        <th width="40%">Supplier</th>
+                                        <th>Account Title</th>
+                                        <th>Amount</th>
+                                        <th>Particulars</th>
+                                        <th>Series Id</th>
+                                        <th>Date Created</th>
+                                        <th></th>
+                                    </tr>
+                                </thead>
+                                
+                                <tbody>
+                                    @foreach ($pettyCashDisbursements as $pettyCashDisbursement)
+                                        <tr @if ($pettyCashDisbursement->is_liquidated == true)
+                                            class="table-secondary"
+                                        @endif>
+                                            <td>
+                                                <div class="d-flex align-items-center">
+                                                    <a href="{{ route('suppliers.show', $pettyCashDisbursement->supplier->id) }}">
+                                                        {{ $pettyCashDisbursement->supplier->name }}
+                                                    </a>
+                                                </div>
+                                            </td>
+        
+                                            <td>
+                                                <div class="d-flex align-items-center">
+                                                    <a href="{{ route('accountTitles.show', $pettyCashDisbursement->accountTitle->id) }}">
+                                                        {{ $pettyCashDisbursement->accountTitle->name }}
+                                                    </a>
+                                                </div>
+                                            </td>
+                                            
+                                            <td>
+                                                <div class="d-flex align-items-center">
+                                                    @money($pettyCashDisbursement->amount ?? 0, 'PHP')
+                                                </div>
+                                            </td>
+        
+                                            <td>
+                                                <div class="d-flex align-items-center">
+                                                    {{ $pettyCashDisbursement->particulars }}
+                                                </div>
+                                            </td>
+                                            
+                                            <td>
+                                                <div class="d-flex align-items-center">
+                                                    @if ($pettyCashDisbursement->liquidation)
+                                                        {{ $pettyCashDisbursement->liquidation->series_id }}
+                                                    @endif
+                                                </div>
+                                            </td>
+
+                                            <td>
+                                                <div class="d-flex align-items-center">
+                                                    {{ Carbon\Carbon::parse($pettyCashDisbursement->created_at)->format('F j, Y') }}
+                                                </div>
+                                            </td>
+        
+                                            <td class="text-right">
+                                                <div class="dropdown dropdown-inline">
+                                                    <a href="#" class="btn btn-clean btn-hover-light-primary btn-sm btn-icon" data-toggle="dropdown" aria-haspopup="true" aria-expanded="true">
+                                                        <i class="ki ki-bold-more-ver"></i>
+                                                    </a>
+        
+                                                    <div class="dropdown-menu dropdown-menu-sm dropdown-menu-right">
+                                                        <ul class="navi navi-hover">
+                                                            <li class="navi-item">
+                                                                <a href="{{ route('pettyCashDisbursements.show', [$pettyCash->id, $pettyCashDisbursement->id]) }}" class="navi-link">
+                                                                    <span class="navi-icon"><i class="la la-eye"></i></span>
+                                                                    <span class="navi-text">View Details</span>
+                                                                </a>
+                                                            </li>
+        
+                                                            @if (!$pettyCash->is_submitted && !$pettyCashDisbursement->liquidation->payableTransaction)
+                                                                <li class="navi-item">
+                                                                    <a href="{{ route('pettyCashDisbursements.edit', [$pettyCash->id, $pettyCashDisbursement->id]) }}" class="navi-link">
+                                                                        <span class="navi-icon"><i class="la la-pencil"></i></span>
+                                                                        <span class="navi-text">Edit</span>
+                                                                    </a>
+                                                                </li>
+        
+                                                                <li wire:ignore class="navi-item">
+                                                                    <form action="{{ route('pettyCashDisbursements.destroy', [$pettyCash->id, $pettyCashDisbursement->id]) }}"
+                                                                        method="post">
+                                                                        @csrf
+                                                                        @method('DELETE')
+                                                                        <a class="btn-delete-petty-cash navi-link" style="cursor: pointer">
+                                                                            <span class="navi-icon"><i class="la la-trash"></i></span>
+                                                                            <span class="navi-text">Delete</span>
+                                                                        </a>
+                                                                    </form>
+                                                                </li>
+                                                            @endif
+                                                        </ul>
+                                                    </div>
+                                                </div>
+                                            </td>
+                                        </tr>
+                                    @endforeach
+                                </tbody>
+                            </table>
+                            
+                            <div class="d-flex justify-content-center">
+                                {{ $pettyCashDisbursements->links() }}
+                            </div>
+                        @endif
+                    </div>
                 </div>
             </div>
         </div>
     </div>
 </div>
+
+@push('scripts')
+    <script>
+        $('#sort').on('change', function (e) {
+            @this.set('sortBy', e.target.value);
+        });
+    </script>
+    <script>
+        $(document).ready(function(e) {
+            $('.btn-delete-petty-cash').on('click', function(e) {
+                var form =  $(this).closest("form");
+                e.preventDefault();
+                Swal.fire({
+                    title: "Are you sure?",
+                    text: "Delete Petty Cash!",
+                    icon: "warning",
+                    showCancelButton: true,
+                    confirmButtonText: "Yes",
+                    cancelButtonText: "Cancel",
+                    reverseButtons: true
+                }).then(function(result) {
+                    if (result.value) {
+                        form.submit();
+                    }
+                });
+            });
+        });
+    </script>
+@endpush

@@ -1,0 +1,30 @@
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+
+class Payroll extends Model
+{
+    use HasFactory;
+
+    protected $fillable = [
+        'name',
+        'description',
+        'amount',
+        'is_submitted'
+    ];
+
+    public function scopeSearchPayrolls($query, $search = '')
+    {
+        return $query->where(function($query) use($search) {
+            $query->where('name', 'LIKE', '%' . $search . '%');
+        });
+    }
+
+    public function payslips()
+    {
+        return $this->hasMany(Payslip::class);
+    }
+}

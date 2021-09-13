@@ -81,6 +81,7 @@ use App\Http\Controllers\BadOrderItemController;
 use App\Http\Controllers\SummaryReportController;
 use App\Http\Controllers\DeductionController;
 use App\Http\Controllers\CollectionTransactionController;
+use App\Http\Controllers\DateTimeRecordController;
 use App\Http\Controllers\DepartmentController;
 use App\Http\Controllers\DisbursementController;
 use App\Http\Controllers\EmployeeBenefitController;
@@ -97,7 +98,10 @@ use App\Http\Controllers\InventoryWithdrawalController;
 use App\Http\Controllers\InventoryWithdrawalItemController;
 use App\Http\Controllers\PurchasePlanningController;
 use App\Http\Controllers\FloatingInventoryController;
+use App\Http\Controllers\PayrollController;
+use App\Http\Controllers\PayslipController;
 use App\Http\Controllers\PettyCashController;
+use App\Http\Controllers\PettyCashDisbursementController;
 use App\Models\BatchDelivery;
 use App\Models\Booking;
 use App\Models\ChartOfAccount;
@@ -620,6 +624,7 @@ Route::group(['middleware' => ['auth']], function () {
         Route::get('purchase-orders/{purchaseOrder}/purchase-order-print', [PurchaseOrderController::class, 'purchaseOrderPrint'])->name('purchaseOrderPrint');
 
         Route::get('purchase-orders/{purchaseOrder}/set/due-date', [PurchaseOrderController::class, 'setDueDate'])->name('setDueDate');
+        Route::get('purchase-orders/cancel/{purchaseOrder}', [PurchaseOrderController::class, 'cancel'])->name('cancel');
 
         Route::post('purchase-orders', [PurchaseOrderController::class, 'store'])->middleware('can:update,' . PurchaseOrder::class)->name('store');
         Route::post('purchase-orders/in-progress/{purchaseOrder}', [PurchaseOrderController::class, 'inProgress'])->middleware('can:setToInProgress,purchaseOrder')->name('inProgress');
@@ -1108,10 +1113,7 @@ Route::group(['middleware' => ['auth']], function () {
      */
     Route::name('payableTransactions.')->group(function() {
         Route::get('payable-transactions', [PayableTransactionController::class, 'index'])->name('index');
-        Route::get('payables/{payable}/transactions/{payableTransaction}/attach/petty-cash', [PayableTransactionController::class, 'attachPettyCash'])->name('attachPettyCash');
         Route::get('payables/{payable}/transactions/cancel/{payableTransaction}', [PayableTransactionController::class, 'cancel'])->name('cancel');
-
-        Route::post('payables/{payable}/transactions/{payableTransaction}/attach', [PayableTransactionController::class, 'attachPettyCashStore'])->name('attachPettyCashStore');
     });
 
     /**
@@ -1254,13 +1256,30 @@ Route::group(['middleware' => ['auth']], function () {
         Route::get('petty-cashes/create', [PettyCashController::class, 'create'])->name('create');
         Route::get('petty-cashes/edit/{pettyCash}', [PettyCashController::class, 'edit'])->name('edit');
         Route::get('petty-cashes/{pettyCash}', [PettyCashController::class, 'show'])->name('show');
-        Route::get('petty-cashes/{pettyCash}/disbursements/{disbursement}', [PettyCashController::class, 'detachDisbursement'])->name('detachDisbursement');
 
         Route::post('petty-cashes', [PettyCashController::class, 'store'])->name('store');
+        Route::get('petty-cashes/{pettyCash}/submit', [PettyCashController::class, 'submit'])->name('submit');
 
         Route::put('petty-cashes/{pettyCash}', [PettyCashController::class, 'update'])->name('update');
 
         Route::delete('petty-cashes/{pettyCash}', [PettyCashController::class, 'destroy'])->name('destroy');
+    });
+
+    /**
+     * Routes for petty cash disbursement
+     * 
+     * @return route
+     */
+    Route::name('pettyCashDisbursements.')->group(function () {
+        Route::get('petty-cashes/{pettyCash}/petty-cash-disbursement/create', [PettyCashDisbursementController::class, 'create'])->name('create');
+        Route::get('petty-cashes/{pettyCash}/petty-cash-disbursement/edit/{pettyCashDisbursement}', [PettyCashDisbursementController::class, 'edit'])->name('edit');
+        Route::get('petty-cashes/{pettyCash}/petty-cash-disbursement/{pettyCashDisbursement}', [PettyCashDisbursementController::class, 'show'])->name('show');
+
+        Route::post('petty-cashes/{pettyCash}/petty-cash-disbursement', [PettyCashDisbursementController::class, 'store'])->name('store');
+
+        Route::put('petty-cashes/{pettyCash}/petty-cash-disbursement/{pettyCashDisbursement}', [PettyCashDisbursementController::class, 'update'])->name('update');
+
+        Route::delete('petty-cashes/{pettyCash}/petty-cash-disbursement/{pettyCashDisbursement}', [PettyCashDisbursementController::class, 'destroy'])->name('destroy');
     });
 
     /**
@@ -1271,7 +1290,7 @@ Route::group(['middleware' => ['auth']], function () {
     Route::name('employeeBenefitTypes.')->group(function () {
         Route::get('employee-benefit-types', [EmployeeBenefitTypeController::class, 'index'])->name('index');
         Route::get('employee-benefit-types/create', [EmployeeBenefitTypeController::class, 'create'])->name('create');
-        Route::get('employee-benefit-types/edit/{employeeBenefitType}', [EmployeeBenefiTypetController::class, 'edit'])->name('edit');
+        Route::get('employee-benefit-types/edit/{employeeBenefitType}', [EmployeeBenefitTypeController::class, 'edit'])->name('edit');
         Route::get('employee-benefit-types/{employeeBenefitType}', [EmployeeBenefitTypeController::class, 'show'])->name('show');
 
         Route::post('employee-benefit-types', [EmployeeBenefitTypeController::class, 'store'])->name('store');
@@ -1444,6 +1463,61 @@ Route::group(['middleware' => ['auth']], function () {
         Route::put('account-titles/{accountTitle}', [AccountTitleController::class, 'update'])->name('update');
 
         Route::delete('account-titles/{accountTitle}', [AccountTitleController::class, 'destroy'])->name('destroy');
+    });
+
+     /**
+     * Routes for claim type
+     *
+     * @return route
+     */
+    Route::name('payrolls.')->group(function () {
+        Route::get('payrolls', [PayrollController::class, 'index'])->name('index');
+        Route::get('payrolls/create', [PayrollController::class, 'create'])->name('create');
+        Route::get('payrolls/edit/{payroll}', [PayrollController::class, 'edit'])->name('edit');
+        Route::get('payrolls/{payroll}', [PayrollController::class, 'show'])->name('show');
+        Route::get('payrolls/{payroll}/submit', [PayrollController::class, 'submit'])->name('submit');
+
+        Route::post('payrolls', [PayrollController::class, 'store'])->name('store');
+
+        Route::put('payrolls/{payroll}', [PayrollController::class, 'update'])->name('update');
+
+        Route::delete('payrolls/{payroll}', [PayrollController::class, 'destroy'])->name('destroy');
+    });
+
+     /**
+     * Routes for payslip
+     *
+     * @return route
+     */
+    Route::name('payslips.')->group(function () {
+        Route::get('payrolls/{payroll}/payslip/create', [PayslipController::class, 'create'])->name('create');
+        Route::get('payrolls/{payroll}/payslip/edit/{payslip}', [PayslipController::class, 'edit'])->name('edit');
+        Route::get('payrolls/{payroll}/payslip/{payslip}', [PayslipController::class, 'show'])->name('show');
+
+        Route::post('payrolls/{payroll}/payslip', [PayslipController::class, 'store'])->name('store');
+        Route::post('payrolls/{payroll}/payslip/{payslip}/employee-benefit', [PayslipController::class, 'attachEmployeeBenefitStore'])->name('attachEmployeeBenefitStore');
+
+        Route::put('payrolls/{payroll}/payslip/{payslip}', [PayslipController::class, 'update'])->name('update');
+
+        Route::delete('payrolls/{payroll}/payslip/{payslip}', [PayslipController::class, 'destroy'])->name('destroy');
+        Route::delete('payrolls/{payroll}/payslip/{payslip}/employee-benefit/{employeeBenefit}', [PayslipController::class, 'detachEmployeeBenefit'])->name('detachEmployeeBenefit');
+    });
+
+    /**
+     * Routes for DTR
+     *
+     * @return route
+     */
+    Route::name('dateTimeRecords.')->group(function () {
+        Route::get('payrolls/{payroll}/payslip/{payslip}/date-time-record/create', [DateTimeRecordController::class, 'create'])->name('create');
+        Route::get('payrolls/{payroll}/payslip/{payslip}/date-time-record/edit/{dateTimeRecord}', [DateTimeRecordController::class, 'edit'])->name('edit');
+        Route::get('payrolls/{payroll}/payslip/{payslip}/date-time-record/{dateTimeRecord}', [DateTimeRecordController::class, 'show'])->name('show');
+
+        Route::post('payrolls/{payroll}/payslip/{payslip}/date-time-record', [DateTimeRecordController::class, 'store'])->name('store');
+
+        Route::put('payrolls/{payroll}/payslip/{payslip}/date-time-record/{dateTimeRecord}', [DateTimeRecordController::class, 'update'])->name('update');
+
+        Route::delete('payrolls/{payroll}/payslip/{payslip}/date-time-record/{dateTimeRecord}', [DateTimeRecordController::class, 'destroy'])->name('destroy');
     });
 
     /**

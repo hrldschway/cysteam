@@ -2,7 +2,7 @@
     <div class="card-body">
         {{-- Supplier --}}
         <div class="form-group row">
-            <label for="" class="col-md-4 col-form-label font-weight-bolder text-md-right">Supplier:</label>
+            <label for="" class="col-md-4 col-form-label font-weight-bolder text-md-right">Partner:</label>
 
             <div class="col-md-8">
                 <select id="partner" name="partner_id" class="form-control"></select>
@@ -112,31 +112,6 @@
             </div>
         </div>
         {{-- Mode of Payment --}}
-
-        {{-- Petty Cash --}}
-        @if ($pettyCashes->isNotEmpty())
-            <div class="form-group row">
-                <label for="petty_cash" class="col-md-4 col-form-label text-md-right">Petty Cash:</label>
-
-                <div class="col-md-8 radio-inline">
-                    <select name="petty_cash" class="form-control petty_cash" id="petty_cash">
-                        <option value=""></option>
-                        @foreach ($pettyCashes as $pettyCash)
-                            <option value="{{ $pettyCash->id }}">
-                                {{ $pettyCash->description }} (Remaining Amount: @money($pettyCash->difference ?? 0, 'PHP'))
-                            </option>
-                        @endforeach
-                    </select>
-
-                    @error('petty_cash')
-                        <span class="invalid-feedback" role="alert">
-                            <strong>{{ $message }}</strong>
-                        </span>
-                    @enderror
-                </div>
-            </div>
-        @endif
-        {{-- Petty Cash --}}
 
         {{-- Bank --}}
         <div class="form-group row bank-wrapper" style="display: none">

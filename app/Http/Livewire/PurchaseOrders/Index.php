@@ -36,6 +36,16 @@ class Index extends Component
       $this->endDateRange = null;
     }
 
+    public function confirmCancel($purchaseOrderId)
+    {
+      return redirect()->route('purchaseOrders.cancel', $purchaseOrderId);
+    }
+
+    public function confirm($purchaseOrderId)
+    {
+        $this->dispatchBrowserEvent('swal:confirm', ['purchaseOrderId' => $purchaseOrderId]);
+    }
+    
     public function updatedSelectedTerm()
     {
       $this->resetPage();

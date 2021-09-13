@@ -38,7 +38,6 @@ trait CheckoutTrait
             'quantity' => $floatingInventory->quantity,
         ]);
         $inventory->item_id = $item->id;
-        $inventory->user_id = object_get(auth()->user(), 'id', 0);
         $inventory->floating_inventory_id = $floatingInventory->id;
         $inventory->purchase_price = 0;
         $inventory->quantity = $floatingInventory->quantity;

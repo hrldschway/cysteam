@@ -1,0 +1,79 @@
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+
+class Payslip extends Model
+{
+    use HasFactory;
+
+    protected $fillable = [
+        'payroll_id',
+        'employee_id',
+        'start_at',
+        'end_at',
+        'amount',
+        'remarks',
+        'is_done'
+    ];
+
+    protected $appends = [
+        'total_hours',
+        'total_deduction'
+    ];
+
+    public function getTotalHoursAttribute()
+    {
+        $totalHours = 0;
+
+        foreach ($this->dateTimeRecords as $dateTimeRecord){
+            $start = new \Carbon\Carbon($dateTimeRecord->start_at);
+            $end = new \Carbon\Carbon($dateTimeRecord->end_at);
+            $hoursToday = $end->diffInMinutes($start);
+            $totalHours += $hoursToday;
+        };
+
+        return round($totalHours/60, 2);
+    }
+
+    public function getTotalDeductionAttribute()
+    {
+        $totalDeduction = 0;
+
+        foreach($this->employeeBenefits as $employeeBenefit) {
+            $totalDeduction += $employeeBenefit->amount;
+        }
+
+        return $totalDeduction;
+    }
+
+    public function scopeSearchPayslips($query, $search = '')
+    {
+        return $query->whereHas('employee', function($query) use($search) {
+            $query->where('first_name', 'LIKE', '%' . $search . '%')
+                ->orWhere('last_name', 'LIKE', '%' . $search . '%');
+        });
+    }
+
+    public function employee()
+    {
+        return $this->belongsTo(Employee::class);
+    }
+
+    public function payroll()
+    {
+        return $this->belongsTo(Payroll::class);
+    }
+
+    public function dateTimeRecords()
+    {
+        return $this->hasMany(DateTimeRecord::class);
+    }
+
+    public function employeeBenefits()
+    {
+        return $this->belongsToMany(EmployeeBenefit::class)->withTimestamps();
+    }
+}

@@ -33,9 +33,10 @@ trait ValidatePosCart {
             foreach($cart->cartItems as $cartItem) {
                 $this->checkInventory($cartItem);
                 $this->recalculateSales($cart);
-                $cart->pos_state = PosState::READY;
-                $cart->save();
             }
+
+			$cart->pos_state = PosState::READY;
+            $cart->save();
         }
     }
 }

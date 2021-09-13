@@ -14,6 +14,15 @@ class Show extends Component
 
     public $pettyCashId;
 
+    public $search;
+    
+    public $sortBy = 'unliquidated';
+
+    public function updatingSearch()
+    {
+        $this->resetPage();
+    }
+    
     public function mount($pettyCashId)
     {
         $this->pettyCashId = $pettyCashId;
@@ -23,8 +32,15 @@ class Show extends Component
     {
         $pettyCash = PettyCash::find($this->pettyCashId);
 
-        $disbursements = $pettyCash->disbursements()->paginate();
+        $pettyCashDisbursements = $pettyCash->pettyCashDisbursements()
+                                    ->searchPettyCashDisbursements($this->search)
+                                    ->orderByDesc('created_at')
+                                    ->when($this->sortBy == 'unliquidated', function ($query) {
+                                        $query->where('is_liquidated', false);
+                                    })->when($this->sortBy == 'liquidated', function ($query) {
+                                        $query->where('is_liquidated', true);
+                                    })->paginate();
 
-        return view('livewire.petty-cashes.show', compact('pettyCash', 'disbursements'));
+        return view('livewire.petty-cashes.show', compact('pettyCash', 'pettyCashDisbursements'));
     }
 }

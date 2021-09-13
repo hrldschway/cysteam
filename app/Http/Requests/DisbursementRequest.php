@@ -23,7 +23,6 @@ class DisbursementRequest extends FormRequest
             'check_number' => ['bail', 'nullable'],
             'reference' => ['bail', 'nullable'],
 			'payableTransactions' => ['required'],
-            'petty_cash' => ['bail', 'nullable', 'exists:petty_cashes,id']
         ];
     }
 }

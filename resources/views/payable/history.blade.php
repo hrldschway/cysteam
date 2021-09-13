@@ -46,6 +46,14 @@
                                                 <span class="text-muted"> {{ $payableTransaction->source->particulars }} ({{ $payableTransaction->source->particulars }}) </span>
                                             </a>
                                             @break
+                                        @case("App\Models\Liquidation")
+                                            <a href="{{ route('pettyCashes.show', $payableTransaction->source->pettyCash->id) }}">
+                                                <span> Petty Cash </span><br>
+                                                <span class="text-muted">
+                                                    {{ $payableTransaction->source->pettyCash->purpose }}
+                                                </span>
+                                            </a>
+                                            @break
                                         @default
                                     @endswitch
                                 </td>
@@ -107,7 +115,7 @@
                                 <tr>
                                     <td>-@money($disbursement->amount ?? 0, 'PHP')</td>
                                     <td>{{ $disbursement->created_at }}</td>
-									                  <td>{{ $disbursement->source->user->name }}</td>
+                                    <td>{{ $disbursement->source->user->name }}</td>
                                 </tr>
                             @endforeach
                         </tbody>

@@ -34,7 +34,7 @@ class PurchaseRequest extends Model
 
         foreach($this->purchaseRequestItems as $purchaseRequestItem) {
             $totalAmount += object_get($purchaseRequestItem, 'quantity', 0)
-                * object_get($purchaseRequestItem, 'discounted_price', 0);
+                * object_get($purchaseRequestItem, 'discounted_unit_price', 0);
         }
 
         return $totalAmount;
