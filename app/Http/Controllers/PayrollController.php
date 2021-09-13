@@ -3,7 +3,6 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\PayrollRequest;
-use App\Models\Employee;
 use App\Models\Payroll;
 use Illuminate\Http\Request;
 
@@ -26,9 +25,7 @@ class PayrollController extends Controller
      */
     public function create()
     {
-        $employees = Employee::all('id', 'first_name', 'last_name');
-
-        return view('payroll.create', compact('employees'));
+        return view('payroll.create');
     }
 
     /**
@@ -65,9 +62,7 @@ class PayrollController extends Controller
      */
     public function edit(Payroll $payroll)
     {
-        $employees = Employee::all('id', 'first_name', 'last_name');
-
-        return view('payroll.edit', compact('payroll', 'employees'));
+        return view('payroll.edit', compact('payroll'));
     }
 
     /**
@@ -77,7 +72,7 @@ class PayrollController extends Controller
      * @param  \App\Models\Payroll  $payroll
      * @return \Illuminate\Http\Response
      */
-    public function update(PayrollRequest $request, Payroll $payroll, Employee $employee)
+    public function update(PayrollRequest $request, Payroll $payroll)
     {
         $payroll->fill($request->validated())->save();
 

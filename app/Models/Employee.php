@@ -78,9 +78,9 @@ class Employee extends Model
         return $this->belongsTo(Department::class);
     }
 
-    public function payroll()
+    public function payslip()
     {
-        return $this->hasMany(Payroll::class);
+        return $this->hasMany(Payslip::class);
     }
 
     public function payable()
