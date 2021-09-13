@@ -17,7 +17,7 @@ class AttributeAccessorHelper
             }
         }
         
-        return $value;
+        return round($value, 3);
     }
 
     public static function getTotalSizeQuantity($sizes)
@@ -35,7 +35,8 @@ class AttributeAccessorHelper
     {
         $totalSizeQuantity = AttributeAccessor::getTotalSizeQuantity($sizes);
         if($model->{$totalQuantityName} > $totalSizeQuantity) {
-            return $model->{$totalQuantityName} - $totalSizeQuantity;
+            $quantity = $model->{$totalQuantityName} - $totalSizeQuantity;
+            return AttributeAccessor::format_quantity($quantity);
         }
         return 0;
     }
