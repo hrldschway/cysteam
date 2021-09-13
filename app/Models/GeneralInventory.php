@@ -15,11 +15,13 @@ class GeneralInventory extends Model
             $whole = (int) $value;
             $fraction = $value - $whole;
             if($fraction == '.0') {
-                return $whole;
+                return round($whole, 3);
             }
         }
         
-        return $value;
+        if ($value) {
+            return round($value, 3);
+        }
     }
 
     public function getCreditAttribute($value)
@@ -28,11 +30,13 @@ class GeneralInventory extends Model
             $whole = (int) $value;
             $fraction = $value - $whole;
             if($fraction == '.0') {
-                return $whole;
+                return round($whole, 3);
             }
         }
         
-        return $value;
+        if ($value) {
+            return round($value, 3);
+        }
     }
 
     public function source()
