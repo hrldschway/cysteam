@@ -39,6 +39,11 @@ class ReceiptItem extends Model
         'lot_number',
     ];
 
+    public function getQuantityAttribute($value)
+    {
+        return AttributeAccessor::format_quantity($value);
+    }
+
     public function getItemWithBrandAttribute()
     {
         return $this->item->name_with_brand;
