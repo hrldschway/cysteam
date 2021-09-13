@@ -104,24 +104,32 @@ class FirebasePosAppTransactionJob extends Command
                 $newCart->save();
 
                 foreach ($cart['items'] as $item) {
-                    $cartItem = new CartItem();
-                    $cartItem->cart_id = $newCart->id;
-                    $cartItem->item_id = $item['id'];
-                    $cartItem->quantity = $item['quantity'];
-                    $cartItem->price = $item['price'];
-                    $cartItem->item_discount = $item['item_discount']; // Todo: based on percentage or fixed
-                    $cartItem->is_item_discount_percentage = 0;
-                    $cartItem->discount = $item['item_discount']; // Todo: Computed discount
-                    $cartItem->save();
+									$cartItem = new CartItem();
+									$cartItem->cart_id = $newCart->id;
+									$cartItem->item_id = $item['id'];
+									$cartItem->quantity = $item['quantity']; // 10 - 5
+									$cartItem->price = $item['price'];
+									$cartItem->item_discount = $item['item_discount']; // Todo: based on percentage or fixed
+									$cartItem->is_item_discount_percentage = 0;
+									$cartItem->discount = $item['item_discount']; // Todo: Computed discount
+									$cartItem->save();
+										
+									// Todo: Check for floating
+									// - Check cart item inventory quantity. Count yung item inventory ($item->inventories->count()), If not enough, get quantity difference and create inventory based on cart item quantity difference. Floating inventory created.
+									// Create cart item inventory
+
+									// Kunin saang galing yung inventory na nag exist and then create cart item inventory
+
+									
                 }
 
                 // Check for floating inventory
-                $this->validateCart($newCart);
+                // $this->validateCart($newCart);
 
                 // mark as completed so this document will not be pick up by this command
-                $cart['state'] = CartState::COMPLETED;
-                $itemRef = $firestoreDatabase->collection('sprintydigital/' . env('BUSINESS_CODE') . '/counters/' . $userId . '/transactions');
-                $itemRef->document($document->id())->set($cart);
+                // $cart['state'] = CartState::COMPLETED;
+                // $itemRef = $firestoreDatabase->collection('sprintydigital/' . env('BUSINESS_CODE') . '/counters/' . $userId . '/transactions');
+                // $itemRef->document($document->id())->set($cart);
             }
         }
 
