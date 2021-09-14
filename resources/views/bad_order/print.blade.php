@@ -70,7 +70,7 @@
                                             {{ $badOrderItem->item->name }}
                                         </td>
                                         <td class="text-center text-xl p-0">
-                                            {{ $size->pivot->total }}
+                                            {{ round($size->pivot->total, 3) }}
                                         </td>
                                         <td class="text-center text-xl p-0">
                                             {{ $size->unit_of_measurement }}
