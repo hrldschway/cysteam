@@ -84,7 +84,7 @@
                               <td class="text-center">
                                   @foreach($badOrderItem->sizes as $size)
                                     <span class="text-dark-75 line-height-sm d-block pt-3 pb-3">
-                                        {{ $size->pivot->total }}
+                                        {{ round($size->pivot->total, 3) }}
                                     </span>
                                   @endforeach
 
@@ -193,7 +193,7 @@
                                                 <li class="navi-item">
                                                     <a href="{{ route('badOrderItems.edit', [$badOrder->id, $badOrderItem->id]) }}" class="navi-link">
                                                         <span class="navi-icon"><i class="la la-pencil"></i></span>
-                                                        <span class="navi-text">Edit Bad Order Item</span>
+                                                        <span class="navi-text">Edit</span>
                                                     </a>
                                                 </li>
 
@@ -203,7 +203,7 @@
                                                         @method('DELETE')
                                                         <button class="btn-delete-bad-order-item">
                                                         <span class="navi-icon"><i class="la la-trash"></i></span>
-                                                        <span class="navi-text">Delete Bad Order Item</span>
+                                                        <span class="navi-text">Delete</span>
                                                         </button>
                                                     </form>
                                                 </li>
