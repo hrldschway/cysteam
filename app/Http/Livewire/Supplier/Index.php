@@ -10,7 +10,7 @@ class Index extends Component
 {
     use WithPagination;
 
-    public $selectedStatus;
+    public $selectedStatus = 'Principal';
     
     protected $paginationTheme = 'bootstrap';
 
