@@ -6,7 +6,7 @@
             </label>
             <div class="col-md-7">
                 <input type="hidden" class="availableQty" value="{{ $size->pivot->total * $size->quantity }}" />
-                <input type="hidden" name="sizes[{{ $size->id }}]" class="size_id" value="{{ $size->pivot->id}}" />
+                <input type="hidden" name="sizes[{{ $size->id }}]" class="size_id" value="{{ $size->pivot->id }}" />
                 <input name="adjust_size_quantity[{{ $size->id }}]" type="text" class="form-control 
                     decimal-input @error('adjust_size_quantity.' . $size->id) is-invalid @enderror"
                     value="{{ old('adjust_size_quantity.' . $size->id) }}" 
