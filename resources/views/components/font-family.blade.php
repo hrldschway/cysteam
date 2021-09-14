@@ -54,15 +54,6 @@
                     <span class="navi-text text-left ml-5">Courier</span>
                 </button>
             </li>
-
-            <li class="navi-item">
-                <button onclick="checkFontCookie()" class="navi-link d-flex justify-content-start w-100">
-                    <span class="navi-icon">
-                        <i class="fas fa-pen-alt"></i>
-                    </span>
-                    <span class="navi-text text-left ml-5">Test</span>
-                </button>
-            </li>
         </ul>
         <!--end::Navigation-->
     </div>
