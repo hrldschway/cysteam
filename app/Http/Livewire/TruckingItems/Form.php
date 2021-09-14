@@ -262,7 +262,7 @@ class Form extends Component
             foreach($truckingItem->sizes as $size) {
                 $this->selectedSizes[$size->id] = [
                     'id' => $size->id,
-                    'total' => $size->pivot->total,
+                    'total' => round($size->pivot->total, 3),
                 ];
             }
 
