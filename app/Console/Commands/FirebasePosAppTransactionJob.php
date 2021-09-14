@@ -8,13 +8,14 @@ use App\Enums\PosState;
 use App\Enums\CartState;
 use App\Models\Cart;
 use App\Models\CartItem;
+use App\Traits\CheckoutTrait;
 use Illuminate\Console\Command;
 use Kreait\Firebase\Firestore;
 use App\Traits\ValidatePosCart;
 
 class FirebasePosAppTransactionJob extends Command
 {
-    use ValidatePosCart;
+    use ValidatePosCart, CheckoutTrait;
     // Reference: https://firebase-php.readthedocs.io/en/latest/realtime-database.html
     // https://firebase-php.readthedocs.io/en/stable/cloud-firestore.html
     // https://cloud.google.com/php/grpc#macos
@@ -100,31 +101,29 @@ class FirebasePosAppTransactionJob extends Command
                 $newCart->state = CartState::DRAFT;
                 $newCart->pos_state = PosState::VALIDATION;
                 $newCart->module = CartModule::POS_APP;
-
                 $newCart->save();
 
                 foreach ($cart['items'] as $item) {
-									$cartItem = new CartItem();
-									$cartItem->cart_id = $newCart->id;
-									$cartItem->item_id = $item['id'];
-									$cartItem->quantity = $item['quantity']; // 10 - 5
-									$cartItem->price = $item['price'];
-									$cartItem->item_discount = $item['item_discount']; // Todo: based on percentage or fixed
-									$cartItem->is_item_discount_percentage = 0;
-									$cartItem->discount = $item['item_discount']; // Todo: Computed discount
-									$cartItem->save();
-										
-									// Todo: Check for floating
-									// - Check cart item inventory quantity. Count yung item inventory ($item->inventories->count()), If not enough, get quantity difference and create inventory based on cart item quantity difference. Floating inventory created.
-									// Create cart item inventory
+                    $cartItem = new CartItem();
+                    $cartItem->cart_id = $newCart->id;
+                    $cartItem->item_id = $item['id'];
+                    $cartItem->quantity = $item['quantity']; // 10 - 5
+                    $cartItem->price = $item['price'];
+                    $cartItem->item_discount = $item['item_discount']; // Todo: based on percentage or fixed
+                    $cartItem->is_item_discount_percentage = 0;
+                    $cartItem->discount = $item['item_discount']; // Todo: Computed discount
+                    $cartItem->save();
+                        
+                    // Todo: Check for floating
+                    // - Check cart item inventory quantity. Count yung item inventory ($item->inventories->count()), If not enough, get quantity difference and create inventory based on cart item quantity difference. Floating inventory created.
+                    // Create cart item inventory
 
-									// Kunin saang galing yung inventory na nag exist and then create cart item inventory
-
-									
+                    // Kunin saang galing yung inventory na nag exist and then create cart item inventory
+                    $this->checkInventory($cartItem);
                 }
 
                 // Check for floating inventory
-                // $this->validateCart($newCart);
+                $this->validateCart($newCart);
 
                 // mark as completed so this document will not be pick up by this command
                 // $cart['state'] = CartState::COMPLETED;
