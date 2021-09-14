@@ -13,7 +13,7 @@ class AttributeAccessorHelper
             $whole = (int) $value;
             $fraction = $value - $whole;
             if($fraction == '.0') {
-                return $whole;
+                return round($whole, 3);
             }
         }
         
