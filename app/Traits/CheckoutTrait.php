@@ -61,7 +61,8 @@ trait CheckoutTrait
         $this->generateGeneralInventory($inventory, GeneralInventoryType::DEBIT, $inventory->quantity, $item->id);
     }
 
-    public function checkInventory(CartItem $cartItem) {
+    public function checkInventory(CartItem $cartItem) 
+    {
         if($cartItem->item->item_type == ItemType::RENTAL
             || $cartItem->item->item_type == ItemType::SERVICES) {
             return;
@@ -71,7 +72,6 @@ trait CheckoutTrait
             $floatingQuantity = $cartItem->quantity - $cartItem->item->total_inventory;
 
             if($cartItem->quantity > $cartItem->item->total_inventory) {
-
                 if($cartItem->item->is_promo) {
                     foreach($cartItem->item->promoItems as $promoItem) {
                         $promoItemFloatingQuantity = $promoItem->pivot->quantity * $floatingQuantity;
@@ -90,7 +90,7 @@ trait CheckoutTrait
                 } else {
                     $inventories = $this->getItemInventories($cartItem->item);
                     $this->assignInventories($cartItem, $inventories, $cartItem->quantity, $cartItem->item->id);
-                }
+                }    
             }
         });
     }
