@@ -31,6 +31,7 @@ trait ValidatePosCart {
 
         if($isValidCart) {
             foreach($cart->cartItems as $cartItem) {
+                $this->checkInventory($cartItem);
                 $this->recalculateSales($cart);
             }
 
