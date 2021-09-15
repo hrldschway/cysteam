@@ -2,9 +2,16 @@
 
 namespace App\Http\Controllers;
 
+use App\Enums\InventoryState;
+use App\Http\Requests\InventoryRequest;
 use App\Http\Requests\InventoryWithdrawalRequest;
 use App\Models\Employee;
+use App\Models\Inventory;
 use App\Models\InventoryWithdrawal;
+use App\Models\Item;
+use App\Models\Lot;
+use App\Models\Warehouse;
+use App\Models\Waybill;
 use App\Traits\InventoryWithdrawalItemTrait;
 use Illuminate\Http\Request;
 
@@ -54,9 +61,11 @@ class InventoryWithdrawalController extends Controller
      * @param  \App\Models\InventoryWithdrawal  $inventoryWithdrawal
      * @return \Illuminate\Http\Response
      */
-    public function show(InventoryWithdrawal $inventoryWithdrawal)
+    public function show(Request $request, InventoryWithdrawal $inventoryWithdrawal)
     {
-        return view('inventory_withdrawal.show', compact('inventoryWithdrawal'));
+        $inventories = $inventoryWithdrawal->inventories($request->get('searchInventory'))->paginate(15, ['*'], 'inventories_page');
+
+        return view('inventory_withdrawal.show', compact('inventoryWithdrawal', 'inventories'));
     }
 
     /**
@@ -108,5 +117,50 @@ class InventoryWithdrawalController extends Controller
         $response = json_decode($this->withdrawItem($inventoryWithdrawal)->content(), true);
         
         return redirect()->route('inventoryWithdrawals.show', $inventoryWithdrawal->id)->with($response['type'], $response['message']);
+    }
+
+    public function createInventory(Request $request, InventoryWithdrawal $inventoryWithdrawal)
+    {
+        $items = Item::all();
+        
+        $inventoryStates = InventoryState::getValues();
+
+        $warehouses = Warehouse::select('id', 'name')->orderBy('name')->get();
+
+        $waybills = Waybill::all('id', 'transaction_number', 'consignee');
+
+        return view('inventory_withdrawal.add_inventory.inventory', compact('items', 'inventoryStates', 'warehouses', 'waybills', 'inventoryWithdrawal'));
+    }
+
+    public function storeInventory(InventoryRequest $request, InventoryWithdrawal $inventoryWithdrawal)
+    {
+        // dd($request->all());
+        $inventory = new Inventory($request->validated());
+
+        $inventory->source_type = get_class($inventoryWithdrawal);
+        $inventory->source_id = $inventoryWithdrawal->id;
+
+        $inventory->user()->associate($request->user())->save();
+        
+        $this->generateGeneralInventory($inventory);
+
+        if ($request->lot_number && $request->lot_expiration_date) {
+
+            $lot = Lot::where('lot_number', $request->lot_number)->first();
+
+            if (!$lot) {
+                $lot = new Lot();
+                $lot->lot_number = $request->lot_number;
+                $lot->expiration_date = $request->lot_expiration_date;
+
+                $lot->save();
+            }
+
+            $lot->inventories()->attach($inventory);
+        }
+
+        return request()->from
+            ? redirect()->route(request()->from)->withStatus('Inventory was attached!')
+            : redirect()->route('inventoryWithdrawals.show', $inventoryWithdrawal->id)->withStatus('Inventory was created!');
     }
 }

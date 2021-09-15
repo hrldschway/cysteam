@@ -24,4 +24,9 @@ class InventoryWithdrawal extends Model
     {
         return $this->hasMany(InventoryWithdrawalItem::class);
     }
+
+    public function inventories()
+    {
+        return $this->morphMany(Inventory::class, 'source');
+    }
 }

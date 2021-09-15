@@ -14,12 +14,16 @@
 @section('content')
     <div class="row">
         <div class="col-12 d-flex flex-row-reverse">
+            
             @if (!$inventoryWithdrawal->is_submitted && $inventoryWithdrawal->inventoryWithdrawalItems->isNotEmpty())
                 <a href="{{ route('inventoryWithdrawals.submit', $inventoryWithdrawal->id) }}" class="btn btn-primary btn-submit-expense">
                     <i class="icon-xl la la-send" text-success mr-5></i> Submit
                 </a>
             @elseif ($inventoryWithdrawal->is_submitted && $inventoryWithdrawal->inventoryWithdrawalItems->isNotEmpty())
-                <button class="btn btn-light" disabled>Submitted</button>
+                <button class="btn btn-secondary" disabled>Submitted</button>
+                <a class="btn btn-primary mr-5" href="{{ route('inventoryWithdrawals.createInventory', $inventoryWithdrawal->id) }}">
+                    <i class="icon-xl la la-plus"></i> Create Inventory
+                </a>
             @endif
         </div>
     </div>
@@ -84,4 +88,7 @@
 
     @livewire('inventory-withdrawals.inventory-withdrawal-item', ['inventoryWithdrawalId' => $inventoryWithdrawal->id])
 
+    @if ($inventoryWithdrawal->is_submitted && $inventoryWithdrawal->inventoryWithdrawalItems->isNotEmpty())
+        @include('inventory_withdrawal.inventories')
+    @endif
 @endsection

@@ -42,7 +42,7 @@
                                     <th>Quantity</th>
                                     <th>Warehouse</th>
                                     <th>Purchase Date</th>
-                                    <th>Purchase Order</th>
+                                    <th>Source</th>
                                     <th></th>
                                 </tr>
                             </thead>
@@ -129,6 +129,15 @@
                                                     <span class="text-dark-75 line-height-sm d-block pb-2">
                                                         @if ($inventory->purchaseOrderItem)
                                                             <a href="{{ route('purchaseOrders.show', $inventory->purchaseOrderItem->purchaseOrder->id) }}">{{ $inventory->purchaseOrderItem->purchaseOrder->name }}</a>
+                                                        @elseif ($inventory->source)
+                                                            @switch($inventory->source_type)
+                                                                @case(App\Models\InventoryWithdrawal::class)
+                                                                    <a href="{{ route('inventoryWithdrawals.show', $inventory->source->id) }}">
+                                                                        <span> Inventory Withdrawal </span>
+                                                                    </a>
+                                                                    @break
+                                                                @default
+                                                            @endswitch
                                                         @endif
                                                     </span>
                                                 </div>
