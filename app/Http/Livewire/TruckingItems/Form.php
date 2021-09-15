@@ -2,15 +2,13 @@
 
 namespace App\Http\Livewire\TruckingItems;
 
-use App\Enums\CostingMethod;
-use App\Enums\GeneralInventoryType;
 use App\Models\Item;
 use App\Models\Size;
 use App\Models\Trucking;
 use App\Models\TruckingItem;
-use App\Traits\GeneralInventorable;
 use Illuminate\Support\Facades\DB;
 use Livewire\Component;
+use AttributeAccessor;
 
 class Form extends Component
 {
@@ -39,7 +37,7 @@ class Form extends Component
         return [
             'selectedSizes.*.total' => ['nullable', 'numeric', 'min:0'],
             'quantityByPiece' => ['nullable', 'numeric', 'min:0'],
-            'totalQuantity' => ['nullable', 'numeric', 'min:1', 'max:' . $this->allowedTotalQuantity]
+            'totalQuantity' => ['nullable', 'numeric', 'min:0.1', 'max:' . $this->allowedTotalQuantity]
         ];
     }
 
@@ -69,10 +67,10 @@ class Form extends Component
                     $this->selectedSizeMessage = 'Cannot add a piece anymore.';
                 }
             }
-            $this->totalQuantity = $totalSizeQuantity + $this->quantityByPiece;
+            $this->totalQuantity = round($totalSizeQuantity + $this->quantityByPiece, 3);
         } else {
             $this->reset('selectedSizeMessage');
-            $this->totalQuantity = $totalQuantity;
+            $this->totalQuantity = AttributeAccessor::format_quantity($totalQuantity);
         }
     }
     
@@ -99,7 +97,7 @@ class Form extends Component
     {
         $item = Item::findOrFail($value);
 
-        $this->allowedTotalQuantity = $item->inventories->sum('quantity');
+        $this->allowedTotalQuantity = round($item->inventories->sum('quantity'), 3);
 
         $this->sizes = $item->sizes()->orderBy('name')->get();
     }
@@ -138,11 +136,11 @@ class Form extends Component
     public function decreaseSelectedSize($size)
     {
         if($size == 'piece') {
-            if($this->quantityByPiece > 0) {
+            if($this->quantityByPiece > 0 && $this->totalQuantity > 0) {
                 $this->quantityByPiece--;
             }
         } else {
-            if($this->selectedSizes[$size]['total'] > 1) {
+            if($this->selectedSizes[$size]['total'] > 0) {
                 $this->selectedSizes[$size]['total']--;
             }
         }
@@ -155,7 +153,7 @@ class Form extends Component
         if($size == 'piece') {
             $this->quantityByPiece++;
         } else {
-            $this->selectedSizes[$size]['total']++;
+            $this->selectedSizes[$size]['total'] += 1;
         }
 
         $this->calculateTotalQuantity($size);
@@ -164,18 +162,18 @@ class Form extends Component
     public function manualSelectedSize($totalValue, $size)
     {
         if($size == 'piece') {
-            if($totalValue > 0) {
+            if($totalValue >  0 && $this->totalQuantity > 0) {
                 $this->quantityByPiece = $totalValue;
             } else {
-                $this->quantityByPiece = 0;
+                $this->quantityByPiece = 1;
             }
         } else {
             $totalValue = floatval($totalValue);
 
             $this->selectedSizes[$size]['total'] = $totalValue;
-    
+
             if($totalValue <= 0) {
-                $this->selectedSizes[$size]['total'] = 1;
+                $this->selectedSizes[$size]['total'] = 0;
             }
         }
 

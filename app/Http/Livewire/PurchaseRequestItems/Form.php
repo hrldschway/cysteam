@@ -85,7 +85,7 @@ class Form extends Component
             $size = Size::find($selectedSize['id']);
             $totalQuantity += $size->quantity * $selectedSize['total'];
         }
-        $totalQuantity += floatval($this->quantityByPiece);;
+        $totalQuantity += floatval($this->quantityByPiece);
         $this->totalQuantity = AttributeAccessor::format_quantity($totalQuantity);
     }
 
