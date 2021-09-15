@@ -11,11 +11,10 @@ use App\Models\CartItem;
 use App\Traits\CheckoutTrait;
 use Illuminate\Console\Command;
 use Kreait\Firebase\Firestore;
-use App\Traits\ValidatePosCart;
 
 class FirebasePosAppTransactionJob extends Command
 {
-    use ValidatePosCart, CheckoutTrait;
+    use CheckoutTrait;
     // Reference: https://firebase-php.readthedocs.io/en/latest/realtime-database.html
     // https://firebase-php.readthedocs.io/en/stable/cloud-firestore.html
     // https://cloud.google.com/php/grpc#macos
@@ -114,16 +113,8 @@ class FirebasePosAppTransactionJob extends Command
                     $cartItem->discount = $item['item_discount']; // Todo: Computed discount
                     $cartItem->save();
                         
-                    // Todo: Check for floating
-                    // - Check cart item inventory quantity. Count yung item inventory ($item->inventories->count()), If not enough, get quantity difference and create inventory based on cart item quantity difference. Floating inventory created.
-                    // Create cart item inventory
-
-                    // Kunin saang galing yung inventory na nag exist and then create cart item inventory
                     $this->checkInventory($cartItem);
                 }
-
-                // Check for floating inventory
-                $this->validateCart($newCart);
 
                 // mark as completed so this document will not be pick up by this command
                 // $cart['state'] = CartState::COMPLETED;
