@@ -85,8 +85,8 @@ class Form extends Component
             $size = Size::find($selectedSize['id']);
             $totalQuantity += $size->quantity * $selectedSize['total'];
         }
-        $totalQuantity += floatval($this->quantityByPiece);
-        $this->totalQuantity = $totalQuantity;
+        $totalQuantity += floatval($this->quantityByPiece);;
+        $this->totalQuantity = AttributeAccessor::format_quantity($totalQuantity);
     }
 
     public function updated($propertyName)
@@ -142,11 +142,11 @@ class Form extends Component
     public function decreaseSelectedSize($size)
     {
         if($size == 'piece') {
-            if($this->quantityByPiece > 0) {
+            if($this->quantityByPiece > 0 && $this->totalQuantity > 0) {
                 $this->quantityByPiece--;
             }
         } else {
-            if($this->selectedSizes[$size]['total'] > 1) {
+            if($this->selectedSizes[$size]['total'] > 0) {
                 $this->selectedSizes[$size]['total']--;
             }
         }
@@ -168,7 +168,7 @@ class Form extends Component
     public function manualSelectedSize($totalValue, $size)
     {
         if($size == 'piece') {
-            if($totalValue > 1) {
+            if($totalValue >  0 && $this->totalQuantity > 0) {
                 $this->quantityByPiece = $totalValue;
             } else {
                 $this->quantityByPiece = 1;
@@ -179,7 +179,7 @@ class Form extends Component
             $this->selectedSizes[$size]['total'] = $totalValue;
 
             if($totalValue <= 0) {
-                $this->selectedSizes[$size]['total'] = 1;
+                $this->selectedSizes[$size]['total'] = 0;
             }
         }
 
@@ -261,7 +261,7 @@ class Form extends Component
             foreach($purchaseRequestItem->sizes as $size) {
                 $this->selectedSizes[$size->id] = [
                     'id'    => $size->id,
-                    'total' => $size->pivot->total,
+                    'total' => round($size->pivot->total, 3),
                 ];
             }
 
