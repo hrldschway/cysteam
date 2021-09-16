@@ -257,7 +257,7 @@ class Form extends Component
                 $currentSize = $badOrderItem->sizes()->where('sizes.id', $size->id)->first();
                 $this->selectedSizes[$size->id] = [
                     'id' => $size->id,
-                    'total' => $currentSize ? object_get($currentSize->pivot, 'total', 0) : 0,
+                    'total' => round($currentSize ? object_get($currentSize->pivot, 'total', 0) : 0, 3),
                 ];
             }
         }
