@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Enums\InventoryState;
+use App\Enums\ItemType;
 use App\Http\Requests\InventoryRequest;
 use App\Http\Requests\InventoryWithdrawalRequest;
 use App\Models\Employee;
@@ -121,7 +122,7 @@ class InventoryWithdrawalController extends Controller
 
     public function createInventory(Request $request, InventoryWithdrawal $inventoryWithdrawal)
     {
-        $items = Item::all();
+        $items = Item::where('item_type', ItemType::GOODS)->get();
         
         $inventoryStates = InventoryState::getValues();
 
