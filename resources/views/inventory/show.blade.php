@@ -145,34 +145,34 @@
                                 </td>
                             </tr> --}}
 
-                            @if($inventory->purchaseOrderItem)
-                                <tr>
-                                    <td style="width: 25%;">
-                                        <span class="text-muted"> From:</span>
-                                    </td>
-                                    <td>
-                                        <a href="{{ route('purchaseOrders.show', $inventory->purchaseOrderItem->purchaseOrder->id) }}">{{ $inventory->purchaseOrderItem->purchaseOrder->name }}</a>
-                                    </td>
-                                </tr>
-                            @endif
-
-                            @if($inventory->source)
-                                <tr>
-                                    <td style="width: 25%;">
-                                        <span class="text-muted"> Source:</span>
-                                    </td>
-                                    <td>
+                            <tr>
+                                <td style="width: 25%;">
+                                    <span class="text-muted"> Source:</span>
+                                </td>
+                                <td>
+                                    @if ($inventory->purchaseOrderItem)
+                                        <a href="{{ route('purchaseOrders.show', $inventory->purchaseOrderItem->purchaseOrder->id) }}">
+                                            {{ $inventory->purchaseOrderItem->purchaseOrder->name }}
+                                            ({{ $inventory->purchaseOrderItem->purchaseOrder->purchase_order_no }})
+                                        </a>
+                                    @elseif ($inventory->floatingInventory) 
+                                        <span>Floating Inventory</span>
+                                    @elseif ($inventory->source)
                                         @switch($inventory->source_type)
                                             @case(App\Models\InventoryWithdrawal::class)
                                                 <a href="{{ route('inventoryWithdrawals.show', $inventory->source->id) }}">
                                                     <span> Inventory Withdrawal </span>
                                                 </a>
                                                 @break
+
+                                            @case(App\Models\FloatingInventory::class)
+                                                <span> Floating Inventory </span>
+                                                @break
                                             @default
                                         @endswitch
-                                    </td>
-                                </tr>
-                            @endif
+                                    @endif
+                                </td>
+                            </tr>
                         </tbody>
 
                     </table>

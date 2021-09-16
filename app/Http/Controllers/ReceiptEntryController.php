@@ -118,6 +118,8 @@ class ReceiptEntryController extends Controller
         foreach ($receiptEntry->receiptEntryInventories as $receiptEntryInventory) {
             $inventory = new Inventory($receiptEntryInventory->getOriginal());
             $inventory->purchase_price = $receiptEntry->cost_per_unit;
+            $inventory->source_type = get_class($receiptEntryInventory->purchaseOrderItem);
+            $inventory->source_id = $receiptEntryInventory->purchaseOrderItem->id;
             $inventory->save();
 
             if ($receiptEntryInventory->lot_number && $receiptEntryInventory->lot_expiration_date) {

@@ -54,7 +54,7 @@ class Index extends Component
                 $query->where('source_type', $this->source);
             })->when($this->item != 'All', function($query) {
                 $query->where('item_id', $this->item);
-            })->latest()->paginate();
+            })->orderByDesc('id')->paginate();
 
         return view('livewire.general-inventories.index', compact('users', 'items', 'generalInventorySources', 'generalInventories'));
     }

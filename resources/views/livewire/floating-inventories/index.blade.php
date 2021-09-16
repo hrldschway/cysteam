@@ -34,6 +34,7 @@
                                         <th>Cart</th>
                                         <th>Cart Item</th>
                                         <th>Quantity</th>
+                                        <th>Date Created</th>
                                     </tr>
                                 </thead>
                                 <tbody>
@@ -66,6 +67,16 @@
                                                 <div class="ml-3">
                                                     <span class="text-dark-75 line-height-sm d-block pb-2">
                                                         {{ $floatingInventory->quantity }}
+                                                    </span>
+                                                </div>
+                                            </div>
+                                        </td>
+
+                                        <td>
+                                            <div class="d-flex align-items-center">
+                                                <div class="ml-3">
+                                                    <span class="text-dark-75 line-height-sm d-block pb-2">
+                                                        {{ Carbon\Carbon::parse($floatingInventory->created_at)->format('F j, Y') }}
                                                     </span>
                                                 </div>
                                             </div>
