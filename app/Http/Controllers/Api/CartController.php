@@ -6,7 +6,7 @@ use App\Models\Cart;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
-use App\Traits\ValidatePosCart;
+use App\Traits\CheckoutTrait;
 use App\Enums\CartModule;
 use App\Enums\CartPaymentType;
 use App\Enums\PosState;
@@ -16,12 +16,10 @@ use App\Traits\CompletePosCart;
 
 class CartController extends Controller
 {
-	use ValidatePosCart, CompletePosCart;
+	use CheckoutTrait, CompletePosCart;
 
     public function store(Request $request)
     {
-		Log::info($request->data);
-
 		$cart = $request->data;
 
 		$newCart = new Cart();
@@ -69,10 +67,9 @@ class CartController extends Controller
 			$cartItem->is_item_discount_percentage = 0;
 			$cartItem->discount = $item['item_discount']; // Todo: Computed discount
 			$cartItem->save();
-		}
 
-		// Check for floating inventory
-		$this->validateCart($newCart);
+			$this->checkInventory($cartItem);
+		}
 
 		// Complete cart transaction
 		$this->completeCart($newCart);
