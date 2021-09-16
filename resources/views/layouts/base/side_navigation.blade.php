@@ -598,21 +598,6 @@
                         <div class="menu-submenu ">
                             <ul class="menu-subnav">
                                 <i class="menu-arrow"></i>
-                                <li class="menu-item menu-item-submenu @route('chartOfAccounts.*') menu-item-active @endroute"
-                                    aria-haspopup="true" data-menu-toggle="hover">
-                                    <a href="{{ route('chartOfAccounts.index') }}" class="menu-link menu-toggle">
-                                        <i class="menu-bullet menu-bullet-line">
-                                            <span></span>
-                                        </i>
-                                        <span class="menu-text">Chart Of Accounts</span>
-                                    </a>
-                                </li>
-                            </ul>
-                        </div>
-
-                        <div class="menu-submenu ">
-                            <ul class="menu-subnav">
-                                <i class="menu-arrow"></i>
                                 <li class="menu-item menu-item-submenu @route('accountTitles.*') menu-item-active @endroute"
                                     aria-haspopup="true" data-menu-toggle="hover">
                                     <a href="{{ route('accountTitles.index') }}" class="menu-link menu-toggle">
@@ -620,6 +605,21 @@
                                             <span></span>
                                         </i>
                                         <span class="menu-text">Account Title</span>
+                                    </a>
+                                </li>
+                            </ul>
+                        </div>
+                        @if(env("ACCOUNTING_MENU"))
+                        <div class="menu-submenu ">
+                            <ul class="menu-subnav">
+                                <i class="menu-arrow"></i>
+                                <li class="menu-item menu-item-submenu @route('chartOfAccounts.*') menu-item-active @endroute"
+                                    aria-haspopup="true" data-menu-toggle="hover">
+                                    <a href="{{ route('chartOfAccounts.index') }}" class="menu-link menu-toggle">
+                                        <i class="menu-bullet menu-bullet-line">
+                                            <span></span>
+                                        </i>
+                                        <span class="menu-text">Chart Of Accounts</span>
                                     </a>
                                 </li>
                             </ul>
@@ -654,6 +654,7 @@
                                 </li>
                             </ul>
                         </div>
+                        @endif
                     </li>
                 @endif
                 {{-- Accounting --}}

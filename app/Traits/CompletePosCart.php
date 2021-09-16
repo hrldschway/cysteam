@@ -13,7 +13,7 @@ trait CompletePosCart {
     {
         $this->generateReceipt($cart, true);
         $cart->pos_state = PosState::COMPLETED;
-		$cart->state = CartState::COMPLETED;
+				$cart->state = CartState::COMPLETED;
         $cart->save();
     }
 }

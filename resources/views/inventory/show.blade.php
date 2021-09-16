@@ -155,6 +155,24 @@
                                     </td>
                                 </tr>
                             @endif
+
+                            @if($inventory->source)
+                                <tr>
+                                    <td style="width: 25%;">
+                                        <span class="text-muted"> Source:</span>
+                                    </td>
+                                    <td>
+                                        @switch($inventory->source_type)
+                                            @case(App\Models\InventoryWithdrawal::class)
+                                                <a href="{{ route('inventoryWithdrawals.show', $inventory->source->id) }}">
+                                                    <span> Inventory Withdrawal </span>
+                                                </a>
+                                                @break
+                                            @default
+                                        @endswitch
+                                    </td>
+                                </tr>
+                            @endif
                         </tbody>
 
                     </table>

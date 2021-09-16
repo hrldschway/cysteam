@@ -45,14 +45,18 @@ class FirebaseCategoryJob extends Command
     {
 		$firestoreDatabase = $this->firestore->database();
 
-		$categories = Category::all()->take(150);
+		$categories = Category::all();
 		foreach ($categories as $category) {
-			$myCategory = [
-				"id" => $category->id,
-				"name" => $category->name
-			];
+		$myCategory = [
+			"id" => $category->id,
+			"name" => $category->name
+		];
 
-			$firestoreDatabase->collection('sprintydigital/bestlife/categories')->document($category->id)->set($myCategory);
+		$docRef = $firestoreDatabase->collection('sprintydigital')->document(env('BUSINESS_CODE'))->collection('categories')->document($category->id);
+		$snapshot = $docRef->snapshot();
+		if (!$snapshot->exists()) {
+				$firestoreDatabase->collection('sprintydigital/' . env('BUSINESS_CODE') . '/categories')->document($category->id)->set($myCategory);
+			}
 		}
 
         return  "Categories sync to firebase";
