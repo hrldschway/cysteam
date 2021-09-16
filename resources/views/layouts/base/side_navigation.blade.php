@@ -418,7 +418,7 @@
                                     <span class="menu-text">Summary Report</span>
                                 </a>
                             </li>
-                            <li class="menu-item menu-item-submenu @route('reports.salesByItem') menu-item-active @endroute"
+                            <li class="menu-item menu-item-submenu @route(['reports.salesByItem', 'reports.salesByItemDetails']) menu-item-active @endroute"
                                 aria-haspopup="true" data-menu-toggle="hover">
                                 <a href="{{ route('reports.salesByItem') }}" class="menu-link menu-toggle">
                                     <i class="menu-bullet menu-bullet-line">
@@ -436,7 +436,7 @@
                                     <span class="menu-text">Sales By Employee</span>
                                 </a>
                             </li> --}}
-                            <li class="menu-item menu-item-submenu @route('reports.salesBySalesperson') menu-item-active @endroute"
+                            <li class="menu-item menu-item-submenu @route(['reports.salesBySalesperson', 'reports.salesBySalespersonDetails']) menu-item-active @endroute"
                                 aria-haspopup="true" data-menu-toggle="hover">
                                 <a href="{{ route('reports.salesBySalesperson') }}" class="menu-link menu-toggle">
                                     <i class="menu-bullet menu-bullet-line">
@@ -494,7 +494,7 @@
                                     <span class="menu-text">Expenses</span>
                                 </a>
                             </li>
-                            <li class="menu-item menu-item-submenu @route('reports.truckingSales') menu-item-active @endroute"
+                            <li class="menu-item menu-item-submenu @route(['reports.truckingSales', 'reports.truckingSalesDetails']) menu-item-active @endroute"
                                 aria-haspopup="true" data-menu-toggle="hover">
                                 <a href="{{ route('reports.truckingSales') }}" class="menu-link menu-toggle">
                                     <i class="menu-bullet menu-bullet-line">
@@ -503,7 +503,7 @@
                                     <span class="menu-text">Trucking Sales</span>
                                 </a>
                             </li>
-                            <li class="menu-item menu-item-submenu @route('reports.refunds') menu-item-active @endroute"
+                            <li class="menu-item menu-item-submenu @route(['reports.refunds', 'reports.refundShow']) menu-item-active @endroute"
                                 aria-haspopup="true" data-menu-toggle="hover">
                                 <a href="{{ route('reports.refunds') }}" class="menu-link menu-toggle">
                                     <i class="menu-bullet menu-bullet-line">

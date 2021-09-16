@@ -29,7 +29,7 @@ class ReceiptEntryInventoryRequest extends FormRequest
             'receipt_entry_id' => ['bail', 'required', 'exists:receipt_entries,id'],
             'purchase_order_item_id' => ['bail', 'nullable', 'exists:purchase_order_items,id'],
             'purchase_price' => ['bail', 'required', 'numeric'],
-            'quantity' => ['bail', 'required', 'numeric'],
+            'quantity' => ['bail', 'required', 'numeric', 'min:0.1'],
             'warehouse_id' => ['bail', 'nullable', 'exists:warehouses,id'],
             'purchase_date' => ['required', 'date'],
             'lot_number' => ['bail', 'nullable'],

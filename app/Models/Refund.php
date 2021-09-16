@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use AttributeAccessor;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Carbon;
@@ -15,6 +16,11 @@ class Refund extends Model
         'quantity',
         'amount'
     ];
+
+    public function getQuantityAttribute($value)
+    {
+        return AttributeAccessor::format_quantity($value);
+    }
 
     public function cartItem()
     {

@@ -103,7 +103,7 @@ class ReceiptEntryController extends Controller
         $purchaseOrderItem = PurchaseOrderItem::find($request->purchase_order_item_id);
 
         Validator::make($request->all(), [
-            'quantity' => ['bail', 'required', 'numeric', 'min:1', 'lte:' . abs($purchaseOrderItem->receiptEntry->received_quantity - $purchaseOrderItem->receiptEntryInventories->sum('quantity'))]
+            'quantity' => ['bail', 'required', 'numeric', 'min:0.1', 'lte:' . abs($purchaseOrderItem->receiptEntry->received_quantity - $purchaseOrderItem->receiptEntryInventories->sum('quantity'))]
         ])->validate();
 
         $receiptEntryInventory->user()->associate($request->user())->save();

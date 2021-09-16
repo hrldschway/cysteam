@@ -115,7 +115,7 @@
               <td class="text-center">
                   @foreach($purchaseOrderItem->sizes as $size)
                       <span class="text-dark-75 line-height-sm d-block pt-3 pb-3">
-                        {{ object_get($size->pivot, 'total', 0) }}
+                        {{ round(object_get($size->pivot, 'total', 0), 3) }}
                       </span>
                   @endforeach
 
