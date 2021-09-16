@@ -135,7 +135,6 @@ class InventoryWithdrawalController extends Controller
 
     public function storeInventory(InventoryRequest $request, InventoryWithdrawal $inventoryWithdrawal)
     {
-        // dd($request->all());
         $inventory = new Inventory($request->validated());
 
         $inventory->source_type = get_class($inventoryWithdrawal);
