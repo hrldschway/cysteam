@@ -79,6 +79,9 @@ trait CheckoutTrait
                     }
                 } else {
                     $this->createFloatingInventory($cartItem, $cartItem->item, $floatingQuantity);
+
+										$inventories = $this->getItemInventories($cartItem->item);
+                    $this->assignInventories($cartItem, $inventories, $cartItem->quantity, $cartItem->item->id);
                 }
             } else {
                 if($cartItem->item->is_promo) {
