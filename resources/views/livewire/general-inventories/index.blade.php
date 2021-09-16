@@ -14,7 +14,7 @@
                             <select wire:model="item" name="item" id="item" class="form-control searchable-select" style="width: 70%">
                                 <option value="All">All</option>
                                 @foreach($items as $item)
-                                <option value="{{ $item->id }}">{{ $item->name }}</option>
+                                    <option value="{{ $item->id }}">{{ $item->name }}</option>
                                 @endforeach
                             </select>
                             <div class="input-group-append">
@@ -30,7 +30,7 @@
                             <select wire:model="user" name="user" id="user" class="form-control searchable-select" style="width: 70%">
                                 <option value="All">All</option>
                                 @foreach($users as $user)
-                                <option value="{{ $user->id }}">{{ $user->name }}</option>
+                                    <option value="{{ $user->id }}">{{ $user->name }}</option>
                                 @endforeach
                             </select>
                             <div class="input-group-append">
@@ -48,8 +48,8 @@
                             <select wire:model="source" name="source" id="source" class="form-control searchable-select" style="width: 68%">
                                 <option value="All">All</option>
                                 @foreach($generalInventorySources as $source)
-                                <option value="{{ $source->source_type }}">
-                                    {{ preg_replace('/(?<!\ )[A-Z]/', ' $0', class_basename($source->source_type == App\Models\AdjustmentRequestItem::class ? 'Adjustment' : $source->source_type)) }}</option>
+                                    <option value="{{ $source->source_type }}">
+                                        {{ preg_replace('/(?<!\ )[A-Z]/', ' $0', class_basename($source->source_type == App\Models\AdjustmentRequestItem::class ? 'Adjustment' : $source->source_type)) }}</option>
                                 @endforeach
                             </select>
                             <div class="input-group-append">
@@ -67,10 +67,11 @@
                                 id="kt_dashboard_daterangepicker_title">Custom Date</span>
                             <span class="text-primary font-size-base font-weight-bolder" id="kt_dashboard_daterangepicker_date">
                                 @if(request()->start)
-                                {{ date('M j', strtotime(request()->start)) . ' - ' }}
+                                    {{ date('M j', strtotime(request()->start)) . ' - ' }}
                                 @endif
+                                
                                 @if(request()->end)
-                                {{ date('M j', strtotime(request()->end)) }}
+                                    {{ date('M j', strtotime(request()->end)) }}
                                 @endif
                             </span>
                         </a>
@@ -108,23 +109,24 @@
                                     <div class="d-flex align-items-center">
                                         @if((method_exists($generalInventory->item, 'thumbnails') &&
                                         $generalInventory->item->thumbnails()->isNotEmpty()))
-                                        <img src="{{ $generalInventory->item->thumbnails()->first()->thumbnail_url }}"
-                                            class="img-thumbnail text-center" style="height: 50px">
+                                            <img src="{{ $generalInventory->item->thumbnails()->first()->thumbnail_url }}"
+                                                class="img-thumbnail text-center" style="height: 50px">
                                         @else
-                                        <div class="symbol symbol-50 symbol-light-success">
-                                            <div class="symbol-label font-size-h5">
-                                                @if($generalInventory->item)
-                                                {{ strToUpper(substr($generalInventory->item->name, 0, 3)) }}
-                                                @endif
+                                            <div class="symbol symbol-50 symbol-light-success">
+                                                <div class="symbol-label font-size-h5">
+                                                    @if($generalInventory->item)
+                                                    {{ strToUpper(substr($generalInventory->item->name, 0, 3)) }}
+                                                    @endif
+                                                </div>
                                             </div>
-                                        </div>
                                         @endif
+
                                         <div class="ml-3">
                                             <span class="text-dark-75 line-height-sm d-block pb-2">
                                                 @if($generalInventory->item)
-                                                <a href="{{ route('items.show', $generalInventory->item->id) }}">
-                                                    {{ $generalInventory->item->name }}
-                                                </a>
+                                                    <a href="{{ route('items.show', $generalInventory->item->id) }}">
+                                                        {{ $generalInventory->item->name }}
+                                                    </a>
                                                 @endif
                                             </span>
                                         </div>
@@ -133,11 +135,11 @@
 
                                 <td>
                                     @if($generalInventory->user)
-                                    <div class="pb-2">
-                                        <a href="{{ route('users.show', $generalInventory->user->id) }}">
-                                            {{ $generalInventory->user->name }}
-                                        </a>
-                                    </div>
+                                        <div class="pb-2">
+                                            <a href="{{ route('users.show', $generalInventory->user->id) }}">
+                                                {{ $generalInventory->user->name }}
+                                            </a>
+                                        </div>
                                     @endif
                                 </td>
 
@@ -157,42 +159,40 @@
                                     @if($generalInventory->source)
                                         <div class="pb-2">
                                             @if($generalInventory->source_type == App\Models\CartItem::class)
-                                            <a href="{{ route('cart.details', $generalInventory->source->cart->id) }}">
-                                                POS
-                                            </a>
+                                                <a href="{{ route('cart.details', $generalInventory->source->cart->id) }}">
+                                                    POS
+                                                </a>
                                             @elseif($generalInventory->source_type == App\Models\ReceiptEntry::class)
-                                            <a
-                                                href="{{ route('purchaseOrders.show', $generalInventory->source->purchaseOrderItem->purchaseOrder->id) }}">
-                                                Receipt Entry
-                                            </a>
+                                                <a href="{{ route('purchaseOrders.show', $generalInventory->source->purchaseOrderItem->purchaseOrder->id) }}">
+                                                    Receipt Entry
+                                                </a>
                                             @elseif($generalInventory->source_type == App\Models\InventoryCountDiscrepancy::class)
-                                            <a
-                                                href="{{ route('inventoryCountDiscrepancies.index', ['id' => $generalInventory->source_id]) }}">
-                                                Inventory Count Discrepancy
-                                            </a>
+                                                <a href="{{ route('inventoryCountDiscrepancies.index', ['id' => $generalInventory->source_id]) }}">
+                                                    Inventory Count Discrepancy
+                                                </a>
                                             @elseif($generalInventory->source_type == App\Models\TruckingItem::class)
-                                            <a
-                                                href="{{ route('truckings.endingInventory', $generalInventory->source->trucking->id) }}">
-                                                Trucking
-                                            </a>
+                                                <a href="{{ route('truckings.endingInventory', $generalInventory->source->trucking->id) }}">
+                                                    Trucking
+                                                </a>
                                             @elseif($generalInventory->source_type == App\Models\Refund::class)
-                                            <a
-                                                href="{{ route('reports.refunds', ['id' => $generalInventory->source->id]) }}">
-                                                Refunds
-                                            </a>
+                                                <a href="{{ route('reports.refunds', ['id' => $generalInventory->source->id]) }}">
+                                                    Refunds
+                                                </a>
                                             @elseif($generalInventory->source_type == App\Models\AdjustmentRequestItem::class)
-                                            <a
-                                                href="{{ route('adjustments.show', $generalInventory->source->adjustmentRequest->adjustment->id) }}">
-                                                Adjustments
-                                            </a>
+                                                <a href="{{ route('adjustments.show', $generalInventory->source->adjustmentRequest->adjustment->id) }}">
+                                                    Adjustments
+                                                </a>
+                                            @elseif($generalInventory->source_type == App\Models\InventoryWithdrawalItem::class)
+                                                <a href="{{ route('inventoryWithdrawals.show', $generalInventory->source->inventoryWithdrawal->id) }}">
+                                                    Inventory Withdrawal Item
+                                                </a>
                                             @elseif(Route::has(lcfirst(Str::plural(class_basename($generalInventory->source)))
                                             . '.show'))
-                                            <a
-                                                href="{{ route(lcfirst(Str::plural(class_basename($generalInventory->source))) . '.show', $generalInventory->source->id) }}">
-                                                {{ preg_replace('/(?<!\ )[A-Z]/', ' $0', class_basename($generalInventory->source_type)) }}
-                                            </a>
+                                                <a href="{{ route(lcfirst(Str::plural(class_basename($generalInventory->source))) . '.show', $generalInventory->source->id) }}">
+                                                    {{ preg_replace('/(?<!\ )[A-Z]/', ' $0', class_basename($generalInventory->source_type)) }}
+                                                </a>
                                             @else
-                                            {{ preg_replace('/(?<!\ )[A-Z]/', ' $0', class_basename($generalInventory->source_type)) }}
+                                                {{ preg_replace('/(?<!\ )[A-Z]/', ' $0', class_basename($generalInventory->source_type)) }}
                                             @endif
                                         </div>
                                     @endif
@@ -221,9 +221,9 @@
                     </table>
 
                     @if(method_exists($generalInventories, 'links'))
-                    <div class="d-flex justify-content-center">
-                        {{ $generalInventories->links() }}
-                    </div>
+                        <div class="d-flex justify-content-center">
+                            {{ $generalInventories->links() }}
+                        </div>
                     @endif
                 </div>
             </div>
