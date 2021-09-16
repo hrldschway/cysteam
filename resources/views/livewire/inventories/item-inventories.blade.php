@@ -148,7 +148,10 @@
                                                 <div class="ml-3">
                                                     <span class="text-dark-75 line-height-sm d-block pb-2">
                                                         @if ($inventory->purchaseOrderItem)
-                                                            <a href="{{ route('purchaseOrders.show', $inventory->purchaseOrderItem->purchaseOrder->id) }}">{{ $inventory->purchaseOrderItem->purchaseOrder->name }}</a>
+                                                            <a href="{{ route('purchaseOrders.show', $inventory->purchaseOrderItem->purchaseOrder->id) }}">
+                                                                {{ $inventory->purchaseOrderItem->purchaseOrder->name }}
+                                                                ({{ $inventory->purchaseOrderItem->purchaseOrder->purchase_order_no }})
+                                                            </a>
                                                         @elseif ($inventory->floatingInventory) 
                                                             <span>Floating Inventory</span>
                                                         @elseif ($inventory->source)
