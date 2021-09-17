@@ -18,7 +18,9 @@ class ItemPolicy
      */
     public function viewAny(User $user)
     {
-        return $user->isSuperAdmin() || $user->isManager() || $user->isAdmin() || $user->isPurchaser();
+        if ($user->can('items_access')) {
+            return true;
+        }
     }
 
     /**
@@ -30,7 +32,9 @@ class ItemPolicy
      */
     public function view(User $user, Item $item)
     {
-        return $user->isSuperAdmin() || $user->isManager() || $user->isAdmin() || $user->isPurchaser();
+        if ($user->can('items_show')) {
+            return true;
+        }
     }
 
     /**
@@ -41,7 +45,9 @@ class ItemPolicy
      */
     public function create(User $user)
     {
-        return $user->isSuperAdmin() || $user->isManager() || $user->isAdmin() || $user->isPurchaser();
+        if ($user->can('items_create')) {
+            return true;
+        }
     }
 
     /**
@@ -53,7 +59,9 @@ class ItemPolicy
      */
     public function update(User $user, Item $item)
     {
-        return $user->isSuperAdmin() || $user->isManager() || $user->isAdmin() || $user->isPurchaser();
+        if ($user->can('items_edit')) {
+            return true;
+        }
     }
 
     /**
@@ -65,7 +73,7 @@ class ItemPolicy
      */
     public function delete(User $user, Item $item)
     {
-        return $user->isSuperAdmin();
+        return $user->hasRole('Super Admin');
     }
 
     /**
@@ -77,7 +85,7 @@ class ItemPolicy
      */
     public function restore(User $user, Item $item)
     {
-        return $user->isSuperAdmin() || $user->isManager() || $user->isAdmin() || $user->isPurchaser();
+        return $user->hasAnyRole(['Super Admin', 'Manager', 'Admin', 'Purchaser']);
     }
 
     /**
@@ -89,6 +97,6 @@ class ItemPolicy
      */
     public function forceDelete(User $user, Item $item)
     {
-        return $user->isSuperAdmin();
+        return $user->hasRole('Super Admin');
     }
 }
