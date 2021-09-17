@@ -28,19 +28,35 @@ class DashboardController extends Controller
 {
     private function redirectToLandingPage()
     {
-        if(auth()->user()->isAdmin() && auth()->user()->isPurchaser()) {
+        // if(auth()->user()->isAdmin() && auth()->user()->isPurchaser()) {
+        //     return view('landingPage.adminPurchaser');
+        // } elseif(auth()->user()->isCashier() && auth()->user()->isPurchaser()) {
+        //     return view('landingPage.cashierPurchaser');
+        // } elseif(auth()->user()->isAdmin() && auth()->user()->isCashier()) {
+        //     return view('landingPage.adminCashier');
+        // } elseif(auth()->user()->isPurchaser()) {
+        //     return view('landingPage.purchaser');
+        // } elseif(auth()->user()->isAdmin()) {
+        //     return view('landingPage.admin');
+        // } elseif(auth()->user()->isCashier()) {
+        //     return view('landingPage.cashier');
+        // } elseif(auth()->user()->isAccountant()) {
+        //     return view('landingPage.accountant');
+        // }
+
+        if(auth()->user()->hasAllRoles(['Admin', 'Purchaser'])) {
             return view('landingPage.adminPurchaser');
-        } elseif(auth()->user()->isCashier() && auth()->user()->isPurchaser()) {
+        } elseif(auth()->user()->hasAllRoles(['Cashier', 'Purchaser'])) {
             return view('landingPage.cashierPurchaser');
-        } elseif(auth()->user()->isAdmin() && auth()->user()->isCashier()) {
+        } elseif(auth()->user()->hasAllRoles(['Admin', 'Cashier'])) {
             return view('landingPage.adminCashier');
-        } elseif(auth()->user()->isPurchaser()) {
+        } elseif(auth()->user()->hasRole('Purchaser')) {
             return view('landingPage.purchaser');
-        } elseif(auth()->user()->isAdmin()) {
+        } elseif(auth()->user()->hasRole('Admin')) {
             return view('landingPage.admin');
-        } elseif(auth()->user()->isCashier()) {
+        } elseif(auth()->user()->hasRole('Cashier')) {
             return view('landingPage.cashier');
-        } elseif(auth()->user()->isAccountant()) {
+        } elseif(auth()->user()->hasRole('Accountant')) {
             return view('landingPage.accountant');
         }
     }
