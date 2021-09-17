@@ -29,6 +29,7 @@ use App\Policies\StockAdjustmentPolicy;
 use App\Policies\SupplierPolicy;
 use App\Policies\WaybillPolicy;
 use Illuminate\Foundation\Support\Providers\AuthServiceProvider as ServiceProvider;
+use Illuminate\Support\Facades\Gate;
 use Laravel\Passport\Passport;
 
 class AuthServiceProvider extends ServiceProvider
@@ -64,5 +65,11 @@ class AuthServiceProvider extends ServiceProvider
         $this->registerPolicies();
 
         Passport::routes();
+
+        Gate::before(function ($user, $ability) {
+            if ($user->hasRole('Super Admin')) {
+                return $user->hasRole('Super Admin') ? true : null;
+            }
+        });
     }
 }
