@@ -31,7 +31,7 @@ class CreateNewUser implements CreatesNewUsers
         ]);
 
         
-        $user->assignRole('Super Admin');
+        $user->assignRole('Accountant');
 
         return $user;
     }
