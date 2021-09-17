@@ -108,6 +108,8 @@ class Form extends Component
                 $inventory->user_id = auth()->user()->id;
                 $inventory->purchase_price = 0;
                 $inventory->quantity = $discrepancyQuantity;
+                $inventory->source_type = get_class($inventoryCountDiscrepancy);
+                $inventory->source_id = $inventoryCountDiscrepancy->id;
                 $inventory->save();
     
                 $this->generateGeneralInventory($inventoryCountDiscrepancy, 

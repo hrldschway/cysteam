@@ -168,6 +168,12 @@
                                             @case(App\Models\FloatingInventory::class)
                                                 <span> Floating Inventory </span>
                                                 @break
+
+                                            @case(App\Models\InventoryCountDiscrepancy::class)
+                                                <a href="{{ route('inventoryCountDiscrepancies.index', $inventory->source->id) }}">
+                                                    <span> Inventory Count Discrepancy </span>
+                                                </a>
+                                                @break
                                             @default
                                         @endswitch
                                     @endif
