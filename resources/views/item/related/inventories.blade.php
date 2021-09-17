@@ -4,7 +4,7 @@
             <h3 class="card-label">Inventories</h3>
         </div>
         <div class="card-toolbar">
-            @if(auth()->user()->isSuperAdmin())
+            @if(auth()->user()->hasRole('Super Admin'))
                 <a href="{{ route('inventories.create', ['from' => url()->current(), 'itemId' => $item->id]) }}" class="btn btn-primary">
                     <i class="icon-xl la la-plus" text-success mr-5></i> Add Inventory
                 </a>
