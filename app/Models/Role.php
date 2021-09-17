@@ -11,6 +11,7 @@ class Role extends Model
 {
     use CastsEnums, HasFactory;
 
+    protected $table = 'user_roles';
     /**
      * The attributes that are mass assignable.
      *
