@@ -18,7 +18,9 @@ class TruckingPolicy
      */
     public function viewAny(User $user)
     {
-        return $user->isSuperAdmin() || $user->isManager() || $user->isAdmin() || $user->isCashier();
+        if ($user->can('truckings_access')) {
+            return true;
+        }
     }
 
     /**
@@ -30,7 +32,9 @@ class TruckingPolicy
      */
     public function view(User $user, Trucking $trucking)
     {
-        return $user->isSuperAdmin() || $user->isManager() || $user->isAdmin() || $user->isCashier();
+        if ($user->can('truckings_show')) {
+            return true;
+        }
     }
 
     /**
@@ -41,7 +45,9 @@ class TruckingPolicy
      */
     public function create(User $user)
     {
-        return $user->isSuperAdmin() || $user->isManager() || $user->isAdmin() || $user->isCashier();
+        if ($user->can('truckings_create')) {
+            return true;
+        }
     }
 
     /**
@@ -53,7 +59,9 @@ class TruckingPolicy
      */
     public function update(User $user, Trucking $trucking)
     {
-        return $user->isSuperAdmin() || $user->isManager() || $user->isAdmin() || $user->isCashier();
+        if ($user->can('truckings_edit')) {
+            return true;
+        }
     }
 
     /**
@@ -65,7 +73,7 @@ class TruckingPolicy
      */
     public function delete(User $user, Trucking $trucking)
     {
-        return $user->isSuperAdmin();
+        return $user->hasRole('Super Admin');
     }
 
     /**
@@ -77,7 +85,7 @@ class TruckingPolicy
      */
     public function restore(User $user, Trucking $trucking)
     {
-        return $user->isSuperAdmin() || $user->isManager() || $user->isAdmin() || $user->isCashier();
+        return $user->hasAnyRole(['Super Admin', 'Manager', 'Admin', 'Cashier']);
     }
 
     /**
@@ -89,6 +97,6 @@ class TruckingPolicy
      */
     public function forceDelete(User $user, Trucking $trucking)
     {
-        return $user->isSuperAdmin();
+        return $user->hasRole('Super Admin');
     }
 }
