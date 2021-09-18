@@ -31,6 +31,7 @@ class ExpenseDistributionController extends Controller
     public function store(ExpenseDistributionRequest $request, Expense $expense)
     {
         $expenseDistribution = new ExpenseDistribution($request->validated());
+
         $expenseDistribution->save();
 
         return redirect()->route('expenses.show', $expense->id)->withStatus('Expense distribution was created!');
