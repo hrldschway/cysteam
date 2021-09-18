@@ -21,6 +21,7 @@ use App\Models\Cart;
 use App\Models\CartItem;
 use App\Models\Customer;
 use App\Models\Expense;
+use App\Models\ExpenseDistribution;
 use App\Models\Item;
 use App\Models\User;
 use App\Models\Label;
@@ -380,16 +381,23 @@ class ReportController extends Controller
 
         $totalExpenses = $expenses->sum('amount');
 
+        $expenseDistributions = ExpenseDistribution::select('account_title_id')
+            ->selectRaw('SUM(amount) as amount')
+            ->filterByDate($filter)
+            ->groupBy('account_title_id')->get();
+
+        // dd($expenseDistributions);
+
         $expenses->appends(['filter' => $request->filter, 'searchQuery' => $request->searchQuery]);
 
-        return $expenses->isEmpty() ? view('reports.empty_blades.empty_expenses', compact('expenses')) : view('reports.expenses', compact('totalExpenses', 'filter', 'expenses'));
+        return $expenses->isEmpty() ? view('reports.empty_blades.empty_expenses', compact('expenses')) : view('reports.expenses', compact('totalExpenses', 'filter', 'expenses', 'expenseDistributions'));
     }
 
     public function refunds(Request $request)
     {
         $filter = $request->filter;
 
-        $refunds = Refund::when($request->id, function ($query) {
+        $refunds = Refund::when($request->id, function ($query) { 
             $query->where('id', request()->id);
         })->filterByDate($filter)->orderByDesc('created_at')->paginate(15);
 
