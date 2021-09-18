@@ -34,11 +34,74 @@
                     <span class="text-muted mt-3 font-weight-bold font-size-sm"></span>
                 </h3>
             </div>
-            <div class="card-body pt-2">
-                <div id="expenses_report_chart" style="height: 280px;"></div>
+            <div>
+                <ul class="nav nav-tabs d-flex justify-content-end" id="myTab" role="tablist">
+                    <li class="nav-item">
+                        <a class="nav-link" id="list-4-tab" data-toggle="tab" href="#list-5" role="tab"
+                            aria-controls="list-4" aria-selected="false">List</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link active" id="chart-4-tab" data-toggle="tab" href="#chart-5" role="tab"
+                            aria-controls="chart-4" aria-selected="true">Graph</a>
+                    </li>
+                </ul>
+            </div>
+            <div class="tab-content" id="myTabContent">
+                <div class="tab-pane fade" role="tabpanel" aria-labelledby="home-tab" id="list-5">
+                    <div class="row px-10">
+                        <div class="col-md-12 table-responsive">
+                            @if($expenseDistributions->isNotEmpty())
+                                <!--begin: Datatable-->
+                                <table class="table table-separate table-head-custom table-checkable dataTable no-footer dtr-inline" id="kt_datatable">
+                                    <thead>
+                                        <tr class="d-flex border-bottom justify-content-between">
+                                            <th class="border-0">Employee</th>
+                                            <th class="border-0">Expenses</th> 
+                                        </tr>
+                                    </thead>
+        
+                                    <tbody>
+                                        @foreach($expenseDistributions as $expenseDistribution)
+                                        <tr class="d-flex align-items-center justify-content-between">
+                                            <td class="d-flex align-items-center p-1 border-bottom-0">
+                                                @if ($expenseDistribution->accountTitle)
+                                                <div class="symbol symbol-30 mr-3 symbol-light-success">
+                                                    <div class="symbol-label">
+                                                        {{ strToUpper(substr($expenseDistribution->accountTitle->name, 0, 3)) }}
+                                                    </div>
+                                                </div>
+                                                <div>
+                                                    <span
+                                                        class="font-size-lg text-dark-75 primary font-weight-bolder">{{ $expenseDistribution->accountTitle->name}}</span>
+                                                </div>
+                                                @endif
+                                            </td>
+                                            <td class="p-1 border-bottom-0">
+                                                <div class=" font-weight-bold text-dark-50 font-size-base">
+                                                    @money($expenseDistribution->amount ?? 0, 'PHP')
+                                                </div>
+                                            </td>
+                                        </tr>
+                                        @endforeach
+                                    </tbody>
+                                </table>
+                            @endif
+        
+                            @if(method_exists($expenseDistributions, 'links'))
+                                <div class="d-flex justify-content-center">
+                                    {{ $expenseDistributions->links() }}
+                                </div>
+                            @endif
+                        </div>
+                    </div>
+                </div>
+                <div class="tab-pane fade show active" role="tabpanel" aria-labelledby="profile-tab" id="chart-5">
+                    <div id="expenses_report_chart" style="height: 280px;"></div>
+                </div>
             </div>
         </div>
     </div>
+
     <div class="col-xl-6">
         <div class="card card-custom card-stretch gutter-b">
             <div class="card-header align-items-center border-0 mt-4">
