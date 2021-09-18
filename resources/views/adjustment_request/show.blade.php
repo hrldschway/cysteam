@@ -20,7 +20,7 @@
         <form action="{{ route('adjustmentRequests.completeAdjustmentRequest', [$adjustment->id, $adjustmentRequest->id]) }}" method="POST">
             @csrf
             @method('PUT')
-            <button class="btn btn-success m-2 mr-5 float-right" type="submit">
+            <button class="btn btn-success m-2 mr-5 float-right btn-submit" type="submit">
                 <i class="icon-md la la-check"></i>Mark as Completed
             </button>
         </form>
@@ -108,3 +108,26 @@
 </div>
 @endsection
 
+@push('scripts')
+    <script>
+        $(document).ready(function(e) {
+            $('.btn-submit').on('click', function(e) {
+                var form =  $(this).closest("form");
+                e.preventDefault();
+                Swal.fire({
+                    title: "Complete Adjustment!",
+                    text: "You won't be able to revert this!",
+                    icon: "warning",
+                    showCancelButton: true,
+                    confirmButtonText: "Yes",
+                    cancelButtonText: "Cancel",
+                    reverseButtons: true
+                }).then(function(result) {
+                    if (result.value) {
+                        form.submit();
+                    }
+                });
+            });
+        });
+    </script>
+@endpush
