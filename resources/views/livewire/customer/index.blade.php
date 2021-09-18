@@ -1,7 +1,7 @@
 <div>
     <div class="row">
         <div class="col-lg-12">
-            @if(auth()->user()->isSuperAdmin())
+            @if(auth()->user()->hasRole('Super Admin'))
                 <a class="btn btn-primary m-2 float-right" href="{{ route('customers.export') }}">
                     <i class="icon-xl la la-download"></i> Export
                 </a>

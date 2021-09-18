@@ -1,5 +1,5 @@
 <div>
-    @if(auth()->user()->hasRole('Super Admin'))
+    @if(auth()->user()->hasRole('Super Admin')) {{-- To update --}}
         <div class="row">
             <div class="col-12 d-flex flex-row-reverse">
                 <a class="btn btn-primary mx-2" href="{{ route('items.export') }}">
