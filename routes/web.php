@@ -118,6 +118,7 @@ use App\Models\InventoryAdjustment;
 use App\Models\InventoryCountDiscrepancy;
 use App\Models\Municipality;
 use App\Models\Package;
+use App\Models\Payment;
 use App\Models\Pricing;
 use App\Models\PricingItem;
 use App\Models\PurchaseOrderItem;
@@ -125,9 +126,12 @@ use App\Models\PurchaseRequestItem;
 use App\Models\ReceiptEntry;
 use App\Models\Section;
 use App\Models\Size;
+use App\Models\SupplierDiscount;
 use App\Models\SupplierItem;
 use App\Models\SupplierItemDiscount;
 use App\Models\Trucking;
+use App\Models\TruckingItem;
+use App\Models\Warehouse;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -880,12 +884,12 @@ Route::group(['middleware' => ['auth']], function () {
      * @return route
      */
     Route::name('warehouses.')->group(function () {
-        Route::get('warehouses', [WarehouseController::class, 'index'])->middleware('can:viewAny,' . Brand::class)->name('index');
-        Route::get('warehouses/create', [WarehouseController::class, 'create'])->middleware('can:create,' . Brand::class)->name('create');
+        Route::get('warehouses', [WarehouseController::class, 'index'])->middleware('can:viewAny,' . Warehouse::class)->name('index');
+        Route::get('warehouses/create', [WarehouseController::class, 'create'])->middleware('can:create,' . Warehouse::class)->name('create');
         Route::get('warehouses/edit/{warehouse}', [WarehouseController::class, 'edit'])->middleware('can:update,warehouse')->name('edit');
         Route::get('warehouses/{warehouse}', [WarehouseController::class, 'show'])->middleware('can:view,warehouse')->name('show');
 
-        Route::post('warehouses', [WarehouseController::class, 'store'])->middleware('can:create,' . Brand::class)->name('store');
+        Route::post('warehouses', [WarehouseController::class, 'store'])->middleware('can:create,' . Warehouse::class)->name('store');
 
         Route::put('warehouses/{warehouse}', [WarehouseController::class, 'update'])->middleware('can:update,warehouse')->name('update');
 
@@ -895,112 +899,112 @@ Route::group(['middleware' => ['auth']], function () {
     Route::name('debts.')->group(function () {
         Route::get('debts', [DebtController::class, 'index'])->middleware('can:viewAny,' . Debt::class)->name('index');
         Route::get('debts/create', [DebtController::class, 'create'])->middleware('can:create,' . Debt::class)->name('create');
-        Route::get('debts/edit/{debt}', [DebtController::class, 'edit'])->name('edit');
-        Route::get('debts/{debt}', [DebtController::class, 'show'])->name('show');
+        Route::get('debts/edit/{debt}', [DebtController::class, 'edit'])->middleware('can:update,debt')->name('edit');
+        Route::get('debts/{debt}', [DebtController::class, 'show'])->middleware('can:view,debt')->name('show');
 
-        Route::post('debts', [DebtController::class, 'store'])->name('store');
+        Route::post('debts', [DebtController::class, 'store'])->middleware('can:create,' . Debt::class)->name('store');
 
-        Route::put('debts/{debt}', [DebtController::class, 'update'])->name('update');
+        Route::put('debts/{debt}', [DebtController::class, 'update'])->middleware('can:update,debt')->name('update');
 
-        Route::delete('debts/{debt}', [DebtController::class, 'destroy'])->name('destroy');
+        Route::delete('debts/{debt}', [DebtController::class, 'destroy'])->middleware('can:delete,debt')->name('destroy');
     });
 
     Route::name('payments.')->group(function () {
-        Route::get('payments/collections/{collection}/collection-transactions/{collectionTransaction}/create', [PaymentController::class, 'create'])->name('create');
-        Route::get('collections/customers/{customer}/payments/{payment}/receipt', [PaymentController::class, 'receipt'])->name('receipt');
-        Route::get('payments/customers/{customer}/transaction', [PaymentController::class, 'transaction'])->name('transaction');
-        Route::post('collections/{collection}/collection-transactions/{collectionTransaction}/payment', [PaymentController::class, 'store'])->name('store');
+        Route::get('payments/collections/{collection}/collection-transactions/{collectionTransaction}/create', [PaymentController::class, 'create'])->middleware('can:create,' . Payment::class)->name('create');
+        Route::get('collections/customers/{customer}/payments/{payment}/receipt', [PaymentController::class, 'receipt'])->middleware('can:view,payment')->name('receipt');
+        Route::get('payments/customers/{customer}/transaction', [PaymentController::class, 'transaction'])->middleware('can:view,payment')->name('transaction');
+        Route::post('collections/{collection}/collection-transactions/{collectionTransaction}/payment', [PaymentController::class, 'store'])->middleware('can:create,' . Payment::class)->name('store');
     });
 
     Route::name('expiredInventories.')->group(function () {
         Route::get('expired-inventories', [ExpiredInventoryController::class, 'index'])->middleware('can:viewAny,' . ExpiredInventory::class)->name('index');
-        Route::get('expired-inventories/item/{item}', [ExpiredInventoryController::class, 'item'])->name('item');
-        Route::get('expired-inventories/{expiredInventory}', [ExpiredInventoryController::class, 'show'])->name('show');
+        Route::get('expired-inventories/item/{item}', [ExpiredInventoryController::class, 'item'])->middleware('can:viewAny,' . ExpiredInventory::class)->name('item');
+        Route::get('expired-inventories/{expiredInventory}', [ExpiredInventoryController::class, 'show'])->middleware('can:view,expiredInventory')->name('show');
     });
     Route::name('chartOfAccounts.')->group(function () {
         Route::get('chart-of-accounts', [ChartOfAccountController::class, 'index'])->middleware('can:viewAny,' . ChartOfAccount::class)->name('index');
-        Route::get('chart-of-accounts/tree-view', [ChartOfAccountController::class, 'treeView'])->name('treeView');
+        Route::get('chart-of-accounts/tree-view', [ChartOfAccountController::class, 'treeView'])->middleware('can:viewAny,' . ChartOfAccount::class)->name('treeView');
         Route::get('chart-of-accounts/create', [ChartOfAccountController::class, 'create'])->middleware('can:create,' . ChartOfAccount::class)->name('create');
-        Route::get('chart-of-accounts/edit/{chartOfAccount}', [ChartOfAccountController::class, 'edit'])->name('edit');
-        Route::get('chart-of-accounts/{chartOfAccount}', [ChartOfAccountController::class, 'show'])->name('show');
-        Route::get('chart-of-accounts/{chartOfAccount}/account-title/create', [ChartOfAccountController::class, 'accountTitleCreate'])->name('accountTitleCreate');
-        Route::get('chart-of-accounts/{chartOfAccount}/account-title/edit/{accountTitle}', [ChartOfAccountController::class, 'accountTitleEdit'])->name('accountTitleEdit');
+        Route::get('chart-of-accounts/edit/{chartOfAccount}', [ChartOfAccountController::class, 'edit'])->middleware('can:update,chartOfAccount')->name('edit');
+        Route::get('chart-of-accounts/{chartOfAccount}', [ChartOfAccountController::class, 'show'])->middleware('can:view,chartOfAccount')->name('show');
+        Route::get('chart-of-accounts/{chartOfAccount}/account-title/create', [ChartOfAccountController::class, 'accountTitleCreate'])->middleware('can:create,' . ChartOfAccount::class)->name('accountTitleCreate');
+        Route::get('chart-of-accounts/{chartOfAccount}/account-title/edit/{accountTitle}', [ChartOfAccountController::class, 'accountTitleEdit'])->middleware('can:update,chartOfAccount')->name('accountTitleEdit');
 
-        Route::post('chart-of-accounts', [ChartOfAccountController::class, 'store'])->name('store');
-        Route::post('chart-of-accounts/{chartOfAccount}/account-title', [ChartOfAccountController::class, 'accountTitleStore'])->name('accountTitleStore');
+        Route::post('chart-of-accounts', [ChartOfAccountController::class, 'store'])->middleware('can:create,' . ChartOfAccount::class)->name('store');
+        Route::post('chart-of-accounts/{chartOfAccount}/account-title', [ChartOfAccountController::class, 'accountTitleStore'])->middleware('can:create,' . ChartOfAccount::class)->name('accountTitleStore');
 
-        Route::put('chart-of-accounts/{chartOfAccount}', [ChartOfAccountController::class, 'update'])->name('update');
-        Route::put('chart-of-accounts/{chartOfAccount}/account-title/{accountTitle}', [ChartOfAccountController::class, 'accountTitleUpdate'])->name('accountTitleUpdate');
+        Route::put('chart-of-accounts/{chartOfAccount}', [ChartOfAccountController::class, 'update'])->middleware('can:update,chartOfAccount')->name('update');
+        Route::put('chart-of-accounts/{chartOfAccount}/account-title/{accountTitle}', [ChartOfAccountController::class, 'accountTitleUpdate'])->middleware('can:update,chartOfAccount')->name('accountTitleUpdate');
 
-        Route::delete('chart-of-accounts/{chartOfAccount}', [ChartOfAccountController::class, 'destroy'])->name('destroy');
-        Route::delete('chart-of-accounts/{chartOfAccount}/account-title/{accountTitle}', [ChartOfAccountController::class, 'deleteAccountTitle'])->name('deleteAccountTitle');
+        Route::delete('chart-of-accounts/{chartOfAccount}', [ChartOfAccountController::class, 'destroy'])->middleware('can:delete,chartOfAccount')->name('destroy');
+        Route::delete('chart-of-accounts/{chartOfAccount}/account-title/{accountTitle}', [ChartOfAccountController::class, 'deleteAccountTitle'])->middleware('can:delete,chartOfAccount')->name('deleteAccountTitle');
     });
 
     Route::name('truckingItems.')->group(function () {
-        Route::get('truckings/{trucking}/trucking-items/create', [TruckingItemController::class, 'create'])->name('create');
-        Route::get('truckings/{trucking}/trucking-items/edit/{truckingItem}', [TruckingItemController::class, 'edit'])->name('edit');
+        Route::get('truckings/{trucking}/trucking-items/create', [TruckingItemController::class, 'create'])->middleware('can:create,' . TruckingItem::class)->name('create');
+        Route::get('truckings/{trucking}/trucking-items/edit/{truckingItem}', [TruckingItemController::class, 'edit'])->middleware('can:update,truckingItem')->name('edit');
 
-        Route::post('truckings/{trucking}/trucking-items', [TruckingItemController::class, 'store'])->name('store');
+        Route::post('truckings/{trucking}/trucking-items', [TruckingItemController::class, 'store'])->middleware('can:create,' . TruckingItem::class)->name('store');
 
-        Route::put('truckings/{trucking}/trucking-items/{truckingItem}', [TruckingItemController::class, 'update'])->name('update');
+        Route::put('truckings/{trucking}/trucking-items/{truckingItem}', [TruckingItemController::class, 'update'])->middleware('can:update,truckingItem')->name('update');
 
-        Route::delete('truckings/{trucking}/trucking-items/{truckingItem}', [TruckingItemController::class, 'destroy'])->name('destroy');
+        Route::delete('truckings/{trucking}/trucking-items/{truckingItem}', [TruckingItemController::class, 'destroy'])->middleware('can:delete,truckingItem')->name('destroy');
     });
 
     Route::name('inventoryAdjustments.')->group(function () {
         Route::get('inventory-adjustments', [InventoryAdjustmentController::class, 'index'])->middleware('can:viewAny,' . InventoryAdjustment::class)->name('index');
-        Route::get('inventory-adjustments/create', [InventoryAdjustmentController::class, 'create'])->name('create');
-        Route::get('inventory-adjustments/{inventoryAdjustment}', [InventoryAdjustmentController::class, 'show'])->name('show');
+        Route::get('inventory-adjustments/create', [InventoryAdjustmentController::class, 'create'])->middleware('can:create,' . InventoryAdjustment::class)->name('create');
+        Route::get('inventory-adjustments/{inventoryAdjustment}', [InventoryAdjustmentController::class, 'show'])->middleware('can:view,inventoryAdjustment')->name('show');
 
-        Route::post('inventory-adjustments', [InventoryAdjustmentController::class, 'store'])->name('store');
+        Route::post('inventory-adjustments', [InventoryAdjustmentController::class, 'store'])->middleware('can:create,' . InventoryAdjustment::class)->name('store');
     });
 
     Route::name('receiptEntries.')->group(function () {
         Route::get('receipt-entries', [ReceiptEntryController::class, 'index'])->middleware('can:viewAny,' . ReceiptEntry::class)->name('index');
-        Route::get('receipt-entries/{purchaseOrder}/complete-purchase-order', [ReceiptEntryController::class, 'completePurchaseOrder'])->name('completePurchaseOrder');
+        Route::get('receipt-entries/{purchaseOrder}/complete-purchase-order', [ReceiptEntryController::class, 'completePurchaseOrder'])->middleware('can:update,purchaseOrder')->name('completePurchaseOrder');
 
-        Route::get('receipt-entries/suppliers/{supplier}/purchase-orders', [ReceiptEntryController::class, 'supplierPurchaseOrder'])->name('supplierPurchaseOrder');
-        Route::get('receipt-entries/purchase-orders/{purchaseOrder}/receipt-entry', [ReceiptEntryController::class, 'receiptEntry'])->name('receiptEntry');
-        Route::get('receipt-entries/{receiptEntry}/inventory/create', [ReceiptEntryController::class, 'inventory'])->name('inventory');
-        Route::get('receipt-entries/purchase-orders/{purchaseOrder}/receipt-entry/add/item', [ReceiptEntryController::class, 'receiptEntryAddItem'])->name('receiptEntryAddItem');
+        Route::get('receipt-entries/suppliers/{supplier}/purchase-orders', [ReceiptEntryController::class, 'supplierPurchaseOrder'])->middleware('can:viewAny,' . ReceiptEntry::class)->name('supplierPurchaseOrder');
+        Route::get('receipt-entries/purchase-orders/{purchaseOrder}/receipt-entry', [ReceiptEntryController::class, 'receiptEntry'])->middleware('can:create,' . ReceiptEntry::class)->name('receiptEntry');
+        Route::get('receipt-entries/{receiptEntry}/inventory/create', [ReceiptEntryController::class, 'inventory'])->middleware('can:create,' . ReceiptEntry::class)->name('inventory');
+        Route::get('receipt-entries/purchase-orders/{purchaseOrder}/receipt-entry/add/item', [ReceiptEntryController::class, 'receiptEntryAddItem'])->middleware('can:create,' . PurchaseOrder::class)->name('receiptEntryAddItem');
 
-        Route::get('receipt-entries/{receiptEntry}/save-to-inventory', [ReceiptEntryController::class, 'receiptEntryInventoryStore'])->name('receiptEntryInventoryStore');
-        Route::post('receipt-entries/receipt-entry-inventory', [ReceiptEntryController::class, 'receiptEntryInventory'])->name('receiptEntryInventory');
+        Route::get('receipt-entries/{receiptEntry}/save-to-inventory', [ReceiptEntryController::class, 'receiptEntryInventoryStore'])->middleware('can:create,' . ReceiptEntry::class)->name('receiptEntryInventoryStore');
+        Route::post('receipt-entries/receipt-entry-inventory', [ReceiptEntryController::class, 'receiptEntryInventory'])->middleware('can:create,' . ReceiptEntry::class)->name('receiptEntryInventory');
     });
 
     Route::name('supplierDiscounts.')->group(function () {
-        Route::get('suppliers/{supplier}/supplier-discounts', [SupplierDiscountController::class, 'index'])->name('index');
-        Route::get('suppliers/{supplier}/supplier-discounts/create', [SupplierDiscountController::class, 'create'])->name('create');
-        Route::get('suppliers/{supplier}/supplier-discounts/edit/{supplierDiscount}', [SupplierDiscountController::class, 'edit'])->name('edit');
-        Route::get('suppliers/{supplier}/supplier-discounts/{supplierDiscount}', [SupplierDiscountController::class, 'show'])->name('show');
+        Route::get('suppliers/{supplier}/supplier-discounts', [SupplierDiscountController::class, 'index'])->middleware('can:viewAny,' . SupplierDiscount::class)->name('index');
+        Route::get('suppliers/{supplier}/supplier-discounts/create', [SupplierDiscountController::class, 'create'])->middleware('can:create,' . SupplierDiscount::class)->name('create');
+        Route::get('suppliers/{supplier}/supplier-discounts/edit/{supplierDiscount}', [SupplierDiscountController::class, 'edit'])->middleware('can:update,supplierDiscount')->name('edit');
+        Route::get('suppliers/{supplier}/supplier-discounts/{supplierDiscount}', [SupplierDiscountController::class, 'show'])->middleware('can:view,supplierDiscount')->name('show');
 
-        Route::post('suppliers/{supplier}/supplier-discounts', [SupplierDiscountController::class, 'store'])->name('store');
+        Route::post('suppliers/{supplier}/supplier-discounts', [SupplierDiscountController::class, 'store'])->middleware('can:create,' . SupplierDiscount::class)->name('store');
 
-        Route::put('suppliers/{supplier}/supplier-discounts/{supplierDiscount}', [SupplierDiscountController::class, 'update'])->name('update');
+        Route::put('suppliers/{supplier}/supplier-discounts/{supplierDiscount}', [SupplierDiscountController::class, 'update'])->middleware('can:update,supplierDiscount')->name('update');
 
-        Route::delete('suppliers/{supplier}/supplier-discounts/{supplierDiscount}', [SupplierDiscountController::class, 'destroy'])->name('destroy');
+        Route::delete('suppliers/{supplier}/supplier-discounts/{supplierDiscount}', [SupplierDiscountController::class, 'destroy'])->middleware('can:delete,supplierDiscount')->name('destroy');
     });
 
     Route::name('bookings.')->group(function () {
         Route::get('bookings', [BookingController::class, 'index'])->middleware('can:viewAny,' . Booking::class)->name('index');
-        Route::get('bookings/create', [BookingController::class, 'create'])->name('create');
-        Route::get('bookings/customers', [BookingController::class, 'customers'])->name('customers');
-        Route::get('bookings/edit/{booking}', [BookingController::class, 'edit'])->name('edit');
-        Route::get('bookings/{booking}', [BookingController::class, 'show'])->name('show');
-        Route::get('bookings/{booking}/booking-comparison', [BookingController::class, 'booking'])->name('booking');
-        Route::get('bookings/{booking}/booking-cart-comparison', [BookingController::class, 'bookingCartComparison'])->name('bookingCartComparison');
-        Route::get('bookings/{booking}/booking-report', [BookingController::class, 'bookingReport'])->name('bookingReport');
+        Route::get('bookings/create', [BookingController::class, 'create'])->middleware('can:create,' . Booking::class)->name('create');
+        Route::get('bookings/customers', [BookingController::class, 'customers'])->middleware('can:create,' . Booking::class)->name('customers');
+        Route::get('bookings/edit/{booking}', [BookingController::class, 'edit'])->middleware('can:update,booking')->name('edit');
+        Route::get('bookings/{booking}', [BookingController::class, 'show'])->middleware('can:view,booking')->name('show');
+        Route::get('bookings/{booking}/booking-comparison', [BookingController::class, 'booking'])->middleware('can:view,booking')->name('booking');
+        Route::get('bookings/{booking}/booking-cart-comparison', [BookingController::class, 'bookingCartComparison'])->middleware('can:view,booking')->name('bookingCartComparison');
+        Route::get('bookings/{booking}/booking-report', [BookingController::class, 'bookingReport'])->middleware('can:view,booking')->name('bookingReport');
         Route::get('bookings/{booking}/checkout', [BookingController::class, 'checkout'])->middleware('can:checkout,booking')->name('checkout');
-        Route::get('bookings/{booking}/categories', [BookingController::class, 'categories'])->name('categories');
-        Route::get('bookings/{booking}/items', [BookingController::class, 'items'])->name('items');
-        Route::get('bookings/{booking}/suppliers', [BookingController::class, 'suppliers'])->name('suppliers');
-        Route::get('bookings/{booking}/convert/quotation-to-booking', [BookingController::class, 'quotationToBooking'])->name('quotationToBooking');
+        Route::get('bookings/{booking}/categories', [BookingController::class, 'categories'])->middleware('can:create,' . Booking::class)->name('categories');
+        Route::get('bookings/{booking}/items', [BookingController::class, 'items'])->middleware('can:create,' . Booking::class)->name('items');
+        Route::get('bookings/{booking}/suppliers', [BookingController::class, 'suppliers'])->middleware('can:create,' . Booking::class)->name('suppliers');
+        Route::get('bookings/{booking}/convert/quotation-to-booking', [BookingController::class, 'quotationToBooking'])->middleware('can:create,' . Booking::class)->name('quotationToBooking');
 
-        Route::post('bookings', [BookingController::class, 'store'])->name('store');
+        Route::post('bookings', [BookingController::class, 'store'])->middleware('can:create,' . Booking::class)->name('store');
 
-        Route::put('bookings/{booking}', [BookingController::class, 'update'])->name('update');
+        Route::put('bookings/{booking}', [BookingController::class, 'update'])->middleware('can:update,booking')->name('update');
 
-        Route::delete('bookings/{booking}', [BookingController::class, 'destroy'])->name('destroy');
+        Route::delete('bookings/{booking}', [BookingController::class, 'destroy'])->middleware('can:delete,booking')->name('destroy');
     });
 
     Route::name('bookingItems.')->group(function () {
