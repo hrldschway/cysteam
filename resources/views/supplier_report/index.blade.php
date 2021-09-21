@@ -13,7 +13,7 @@
                 <div class="card card-custom bgi-no-repeat gutter-b" style="background-position: right top; background-size: 30% auto; background-image: url({{ asset('metronic/media/svg/shapes/abstract-1.svg')  }})">
                     <div class="card-body">
                         <span class="card-title font-weight-bolder text-dark-75 font-size-h3 mb-0 mt-0 d-block">
-                            {{-- {{ round($totalCartItems->quantity, 3) }} --}} 600,00.00
+                            @money($totalCartItems->total_amount ?? 0, 'PHP')  
                         </span>
                         <span class="font-weight-bold text-muted  font-size-sm">
                             Total Sales
@@ -27,7 +27,7 @@
                 <div class="card card-custom bgi-no-repeat gutter-b" style="background-position: right top; background-size: 30% auto; background-image: url({{ asset('metronic/media/svg/shapes/abstract-1.svg')  }})">
                     <div class="card-body">
                         <span class="card-title font-weight-bolder text-dark-75 font-size-h3 mb-0 mt-0 d-block">
-                            {{-- {{ round($totalCartItems->quantity, 3) }} --}} 600,00.00
+                            @money($totalCartItems->cost_of_sales ?? 0, 'PHP')  
                         </span>
                         <span class="font-weight-bold text-muted  font-size-sm">
                             Cost of Sales
@@ -41,7 +41,7 @@
                 <div class="card card-custom bgi-no-repeat gutter-b" style="background-position: right top; background-size: 30% auto; background-image: url({{ asset('metronic/media/svg/shapes/abstract-1.svg')  }})">
                     <div class="card-body">
                         <span class="card-title font-weight-bolder text-dark-75 font-size-h3 mb-0 mt-0 d-block">
-                            {{-- @money($totalCartItems->cost_of_sales ?? 0, 'PHP') --}} 400,000.00
+                            @money($totalCartItems->item_discount ?? 0, 'PHP') 
                         </span>
                         <span class="font-weight-bold text-muted  font-size-sm">
                             Discount
@@ -55,7 +55,7 @@
                 <div class="card card-custom bgi-no-repeat gutter-b" style="background-position: right top; background-size: 30% auto; background-image: url({{ asset('metronic/media/svg/shapes/abstract-1.svg')  }})">
                     <div class="card-body">
                         <span class="card-title font-weight-bolder text-dark-75 font-size-h3 mb-0 mt-0 d-block">
-                            {{-- @money($totalCartItems->gross_profit ?? 0, 'PHP') --}} 100,000.00
+                            @money($totalCartItems->gross_profit ?? 0, 'PHP') 
                         </span>
                         <span class="font-weight-bold text-muted  font-size-sm">
                             Gross Profit
@@ -75,70 +75,8 @@
                         <span class="text-muted mt-3 font-weight-bold font-size-sm"></span>
                     </h3>
                 </div>
-                <div>
-                    <ul class="nav nav-tabs d-flex justify-content-end" id="myTab" role="tablist">
-                        <li class="nav-item">
-                            <a class="nav-link" id="list-4-tab" data-toggle="tab" href="#list-5" role="tab"
-                                aria-controls="list-4" aria-selected="false">List</a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link active" id="chart-4-tab" data-toggle="tab" href="#chart-5" role="tab"
-                                aria-controls="chart-4" aria-selected="true">Graph</a>
-                        </li>
-                    </ul>
-                </div>
-                <div class="tab-content" id="myTabContent">
-                    <div class="tab-pane fade" role="tabpanel" aria-labelledby="home-tab" id="list-5">
-                        <div class="row px-10">
-                            <div class="col-md-12 table-responsive">
-                                {{-- @if($expenseDistributions->isNotEmpty()) --}}
-                                    <!--begin: Datatable-->
-                                    <table class="table table-separate table-head-custom table-checkable dataTable no-footer dtr-inline" id="kt_datatable">
-                                        <thead>
-                                            <tr class="d-flex border-bottom justify-content-between">
-                                                <th class="border-0">Area</th>
-                                                <th class="border-0">Amount</th> 
-                                            </tr>
-                                        </thead>
-            
-                                        <tbody>
-                                            {{-- @foreach($expenseDistributions as $expenseDistribution) --}}
-                                            <tr class="d-flex align-items-center justify-content-between">
-                                                <td class="d-flex align-items-center p-1 border-bottom-0">
-                                                    {{-- @if ($expenseDistribution->accountTitle) --}}
-                                                    <div class="symbol symbol-30 mr-3 symbol-light-success">
-                                                        <div class="symbol-label">
-                                                            {{-- {{ strToUpper(substr($expenseDistribution->accountTitle->name, 0, 3)) }} --}}
-                                                        </div>
-                                                    </div>
-                                                    <div>
-                                                        {{-- <span
-                                                            class="font-size-lg text-dark-75 primary font-weight-bolder">{{ $expenseDistribution->accountTitle->name}}</span> --}}
-                                                    </div>
-                                                    {{-- @endif --}}
-                                                </td>
-                                                <td class="p-1 border-bottom-0">
-                                                    <div class=" font-weight-bold text-dark-50 font-size-base">
-                                                        {{-- @money($expenseDistribution->amount ?? 0, 'PHP') --}}
-                                                    </div>
-                                                </td>
-                                            </tr>
-                                            {{-- @endforeach --}}
-                                        </tbody>
-                                    </table>
-                                {{-- @endif --}}
-            
-                                {{-- @if(method_exists($expenseDistributions, 'links'))
-                                    <div class="d-flex justify-content-center">
-                                        {{ $expenseDistributions->links() }}
-                                    </div>
-                                @endif --}}
-                            </div>
-                        </div>
-                    </div>
-                    <div class="tab-pane fade show active" role="tabpanel" aria-labelledby="profile-tab" id="chart-5">
-                        <div id="expenses_report_chart" style="height: 280px;"></div>
-                    </div>
+                <div class="tab-pane fade show active" role="tabpanel" aria-labelledby="profile-tab" id="chart-5">
+                    <div id="sales_by_area_of_supplier" style="height: 280px;"></div>
                 </div>
             </div>
         </div>
@@ -150,76 +88,17 @@
                         <span class="text-muted mt-3 font-weight-bold font-size-sm"></span>
                     </h3>
                 </div>
-                <div>
-                    <ul class="nav nav-tabs d-flex justify-content-end" id="myTab" role="tablist">
-                        <li class="nav-item">
-                            <a class="nav-link" id="list-4-tab" data-toggle="tab" href="#list-6" role="tab"
-                                aria-controls="list-4" aria-selected="false">List</a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link active" id="chart-4-tab" data-toggle="tab" href="#chart-6" role="tab"
-                                aria-controls="chart-4" aria-selected="true">Graph</a>
-                        </li>
-                    </ul>
-                </div>
-                <div class="tab-content" id="myTabContent">
-                    <div class="tab-pane fade" role="tabpanel" aria-labelledby="home-tab" id="list-6">
-                        <div class="row px-10">
-                            <div class="col-md-12 table-responsive">
-                                {{-- @if($expenseDistributions->isNotEmpty()) --}}
-                                    <!--begin: Datatable-->
-                                    <table class="table table-separate table-head-custom table-checkable dataTable no-footer dtr-inline" id="kt_datatable">
-                                        <thead>
-                                            <tr class="d-flex border-bottom justify-content-between">
-                                                <th class="border-0">Channel</th>
-                                                <th class="border-0">Amount</th> 
-                                            </tr>
-                                        </thead>
-            
-                                        <tbody>
-                                            {{-- @foreach($expenseDistributions as $expenseDistribution) --}}
-                                            <tr class="d-flex align-items-center justify-content-between">
-                                                <td class="d-flex align-items-center p-1 border-bottom-0">
-                                                    {{-- @if ($expenseDistribution->accountTitle) --}}
-                                                    <div class="symbol symbol-30 mr-3 symbol-light-success">
-                                                        <div class="symbol-label">
-                                                            {{-- {{ strToUpper(substr($expenseDistribution->accountTitle->name, 0, 3)) }} --}}
-                                                        </div>
-                                                    </div>
-                                                    <div>
-                                                        {{-- <span --}}
-                                                            {{-- class="font-size-lg text-dark-75 primary font-weight-bolder">{{ $expenseDistribution->accountTitle->name}}</span> --}}
-                                                    </div>
-                                                    {{-- @endif --}}
-                                                </td>
-                                                <td class="p-1 border-bottom-0">
-                                                    <div class=" font-weight-bold text-dark-50 font-size-base">
-                                                        {{-- @money($expenseDistribution->amount ?? 0, 'PHP') --}}
-                                                    </div>
-                                                </td>
-                                            </tr>
-                                            {{-- @endforeach --}}
-                                        </tbody>
-                                    </table>
-                                {{-- @endif --}}
-            
-                                {{-- @if(method_exists($expenseDistributions, 'links'))
-                                    <div class="d-flex justify-content-center">
-                                        {{ $expenseDistributions->links() }}
-                                    </div>
-                                @endif --}}
-                            </div>
-                        </div>
-                    </div>
-                    <div class="tab-pane fade show active" role="tabpanel" aria-labelledby="profile-tab" id="chart-6">
-                        <div id="expenses_report_chart" style="height: 280px;"></div>
-                    </div>
+                <div class="tab-pane fade show active" role="tabpanel" aria-labelledby="profile-tab" id="chart-6">
+                    <div id="sales_by_channel_of_supplier" style="height: 280px;"></div>
                 </div>
             </div>
         </div>
     </div>
     <div class="d-flex justify-content-end">
-        <a class="btn btn-primary m-2 float-right" href="#">
+        <a class="btn btn-primary m-2 float-right" href="
+        {{ route('supplierReports.export', 
+            ['filter' => request()->filter, 'start' => request()->start, 'end' => request()->end]) }}
+            ">
             <i class="icon-xl la la-download"></i> Export
         </a>
     </div>
@@ -256,7 +135,7 @@
             <div class="dataTables_wrapper dt-bootstrap4 no-footer">
                 <div class="row">
                     <div class="col-md-12 table-responsive">
-                        {{-- @if($cartItems->isNotEmpty()) --}}
+                        @if($cartItems->isNotEmpty())
                             <!--begin: Datatable-->
                             <table class="table table-separate table-head-custom table-checkable dataTable no-footer dtr-inline" id="kt_datatable">
                                 <thead>
@@ -273,11 +152,11 @@
                                 </thead>
 
                                 <tbody>
-                                    {{-- @foreach($cartItems as $cartItem) --}}
+                                    @foreach($cartItems as $cartItem)
                                         <tr>
                                             <td>
                                                 <div class="d-flex align-items-center">
-                                                    {{-- @if ($cartItem->item->thumbnails()->isNotEmpty())
+                                                    @if ($cartItem->item->thumbnails()->isNotEmpty())
                                                         <img src="{{ $cartItem->item->thumbnails()->first()->thumbnail_url }}" class="img-thumbnail text-center" 
                                                             style="height: 60px" alt="{{ $cartItem->item->name }} image.">
                                                     @else
@@ -286,11 +165,11 @@
                                                                 {{ strToUpper(substr($cartItem->item->name, 0, 3)) }}
                                                             </div>
                                                         </div>
-                                                    @endif --}}
+                                                    @endif
 
                                                     <div class="ml-3">
                                                         <span class="text-dark-75 line-height-md d-block pb-2">
-                                                            {{-- <a href="{{ route('items.show', $cartItem->item->id) }}">{{ $cartItem->item->name }}</a> --}}
+                                                            {{ $cartItem->item->name }}
                                                         </span>
                                                     </div>
                                                 </div>
@@ -300,7 +179,7 @@
                                                 <div class="d-flex align-items-center">
                                                     <div class="ml-3">
                                                         <span class="text-dark-75 line-height-sm d-block pb-2">
-                                                            {{-- {{ $cartItem->quantity }} --}}
+                                                            {{ $cartItem->quantity }}
                                                         </span>
                                                     </div>
                                                 </div>
@@ -310,7 +189,7 @@
                                                 <div class="d-flex align-items-center">
                                                     <div class="ml-3">
                                                         <span class="text-dark-75 line-height-sm d-block pb-2">
-                                                            {{-- @money($cartItem->item->vatable_price ?? 0, 'PHP')  --}}
+                                                            @money($cartItem->item->vatable_price ?? 0, 'PHP') 
                                                         </span>
                                                     </div>
                                                 </div>
@@ -320,8 +199,8 @@
                                                 <div class="d-flex align-items-center">
                                                     <div class="ml-3">
                                                         <span class="text-dark-75 line-height-sm d-block pb-2">
-                                                            {{-- @money(applyTax($cartItem->price, true) 
-                                                                * $cartItem->quantity ?? 0, 'PHP')  --}}
+                                                            @money(applyTax($cartItem->price, true) 
+                                                                * $cartItem->quantity ?? 0, 'PHP') 
                                                         </span>
                                                     </div>
                                                 </div>
@@ -331,7 +210,7 @@
                                                 <div class="d-flex align-items-center">
                                                     <div class="ml-3">
                                                         <span class="text-dark-75 line-height-sm d-block pb-2">
-                                                            {{-- @money($cartItem->cost_of_sales ?? 0, 'PHP') --}}
+                                                            @money($cartItem->cost_of_sales ?? 0, 'PHP')
                                                         </span>
                                                     </div>
                                                 </div>
@@ -341,7 +220,7 @@
                                                 <div class="d-flex align-items-center">
                                                     <div class="ml-3">
                                                         <span class="text-dark-75 line-height-sm d-block pb-2">
-                                                            {{-- @money($cartItem->item_discount ?? 0, 'PHP') --}}
+                                                            @money($cartItem->item_discount ?? 0, 'PHP')
                                                         </span>
                                                     </div>
                                                 </div>
@@ -351,30 +230,22 @@
                                                 <div class="d-flex align-items-center">
                                                     <div class="ml-3">
                                                         <span class="text-dark-75 line-height-sm d-block pb-2">
-                                                            {{-- @money($cartItem->gross_profit ?? 0, 'PHP') --}}
+                                                            @money($cartItem->gross_profit ?? 0, 'PHP')
                                                         </span>
                                                     </div>
-                                                </div>
-                                            </td>
-
-                                            <td class="text-center">
-                                                <div class="d-inline-flex">
-                                                    <a href="#" class="btn btn-sm btn-clean btn-icon">
-                                                        <i class="la la-eye"></i>
-                                                    </a>
                                                 </div>
                                             </td>
                                         </tr>
-                                    {{-- @endforeach --}}
+                                    @endforeach
                                 </tbody>
                             </table>
-                        {{-- @endif --}}
+                        @endif
 
-                        {{-- @if(method_exists($cartItems, 'links'))
+                        @if(method_exists($cartItems, 'links'))
                             <div class="d-flex justify-content-center">
                                 {{ $cartItems->links() }}
                             </div>
-                        @endif --}}
+                        @endif
                     </div>
                 </div>
             </div>
@@ -383,13 +254,27 @@
 </div>
 @endsection
 
-@section('scripts')
+@push('scripts')
 <script>
-    const chart1 = new Chartisan({
-        el: '#sales_by_area_of_supplier',
-        url:  'https://chartisan.dev/chart/example.json',
+    const chart = new Chartisan({
+            el: '#sales_by_area_of_supplier',
+            url: "@chart('sales_by_area_of_supplier')" + "?start={{ request()->input('start') }}&end={{ request()->input('end') }}",
+            hooks: new ChartisanHooks()
+                .colors(['#ABDEE6', '#CBAACB', '#FFFFB5', '#FFCCB6', '#F3B0C3', '#C6DBDA', '#FED7C3', '#F6EAC2', '#ECD5E3', '#FF968A', '#FFAEA5', '#FFC5BF', '#FFD8BE', '#FFC8A2', '#D4F0F0', '#8FCACA', '#CCE2CB', '#B6CFB6', '#97C1A9',
+            '#FCB9AA', '#FFDBCC', '#ECEAE4', '#A2E1DB', '#55CBCD'])
+                .datasets([{
+                    type: 'pie',
+                    radius: ['40%', '80%']
+                }, ])
+                .axis(false)
+                .tooltip()
+    });
+
+    const chart6 = new Chartisan({
+        el: '#sales_by_channel_of_supplier',
+        url: "@chart('sales_by_channel_of_supplier')" + "?start={{ request()->input('start') }}&end={{ request()->input('end') }}",
         hooks: new ChartisanHooks()
-            .colors(['#957DAD', '#D291BC', '#BCE5E2', '#F7A8B2', '#90DAD9', '#A09CF3', '#ADEAC3', '#FF6961', '#836853', '#EED8A8', '#BDC6AF'])
+            .colors(['#55CBCD', '#A2E1DB', '#ECEAE4', '#FFDBCC', '#FCB9AA', '#D4F0F0', '#8FCACA', '#CCE2CB', '#B6CFB6', '#97C1A9', '#FFC8A2', '#ABDEE6', '#CBAACB', '#FFFFB5', '#FFCCB6', '#F3B0C3', '#C6DBDA', '#FED7C3', '#F6EAC2', '#ECD5E3', '#FF968A', '#FFAEA5', '#FFC5BF', '#FFD8BE'])
             .datasets([{
                 type: 'pie',
                 radius: ['40%', '80%']
@@ -398,4 +283,4 @@
             .tooltip()
     });
 </script>
-@endsection
+@endpush
