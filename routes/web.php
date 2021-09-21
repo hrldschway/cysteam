@@ -102,6 +102,7 @@ use App\Http\Controllers\PayrollController;
 use App\Http\Controllers\PayslipController;
 use App\Http\Controllers\PettyCashController;
 use App\Http\Controllers\PettyCashDisbursementController;
+use App\Http\Controllers\SupplierReportController;
 use App\Models\BatchDelivery;
 use App\Models\Booking;
 use App\Models\ChartOfAccount;
@@ -503,6 +504,10 @@ Route::group(['middleware' => ['auth']], function () {
         Route::post('suppliers', [SupplierController::class, 'store'])->middleware('can:create,' . Supplier::class)->name('store');
         Route::post('suppliers/import', [SupplierController::class, 'import'])->middleware('can:create,' . Supplier::class)->name('import');
         Route::post('suppliers/{supplier}/purchase-orders/attach', [SupplierController::class, 'attachPurchaseOrderStore'])->middleware('can:update,supplier')->name('attachPurchaseOrderStore');
+
+        Route::get('suppliers/{supplier}/users/attach', [SupplierController::class, 'attachUserForm'])->name('attachUserForm');
+        Route::get('suppliers/{supplier}/users/detach', [SupplierController::class, 'detachUser'])->name('detachUser');
+        Route::put('suppliers/{supplier}/users', [SupplierController::class, 'attachUserStore'])->name('attachUserStore');
 
         Route::put('suppliers/{supplier}', [SupplierController::class, 'update'])->middleware('can:update,supplier')->name('update');
 
@@ -1521,6 +1526,16 @@ Route::group(['middleware' => ['auth']], function () {
         Route::put('payrolls/{payroll}/payslip/{payslip}/date-time-record/{dateTimeRecord}', [DateTimeRecordController::class, 'update'])->name('update');
 
         Route::delete('payrolls/{payroll}/payslip/{payslip}/date-time-record/{dateTimeRecord}', [DateTimeRecordController::class, 'destroy'])->name('destroy');
+    });
+
+    /**
+     * Routes for claim type
+     *
+     * @return route
+     */
+    Route::name('supplierReports.')->group(function () {
+        Route::get('supplierReports', [SupplierReportController::class, 'index'])->name('index');
+        Route::get('supplierReports/export', [SupplierReportController::class, 'export'])->name('export');
     });
 
     /**

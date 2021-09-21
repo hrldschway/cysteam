@@ -158,4 +158,9 @@ class Supplier extends Model
     {
         return $this->hasMany(PettyCashDisbursement::class);
     }
+
+    public function user()
+    {
+        return $this->belongsTo(User::class);
+    }
 }

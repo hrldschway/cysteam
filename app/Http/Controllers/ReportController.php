@@ -386,8 +386,6 @@ class ReportController extends Controller
             ->filterByDate($filter)
             ->groupBy('account_title_id')->get();
 
-        // dd($expenseDistributions);
-
         $expenses->appends(['filter' => $request->filter, 'searchQuery' => $request->searchQuery]);
 
         return $expenses->isEmpty() ? view('reports.empty_blades.empty_expenses', compact('expenses')) : view('reports.expenses', compact('totalExpenses', 'filter', 'expenses', 'expenseDistributions'));
