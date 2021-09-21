@@ -4,12 +4,17 @@ declare(strict_types = 1);
 
 namespace App\Charts;
 
+use App\Enums\CartState;
+use Carbon\Carbon;
 use Chartisan\PHP\Chartisan;
 use ConsoleTVs\Charts\BaseChart;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 
 class SalesByAreaOfSupplier extends BaseChart
 {
+    public ?string $name = 'sales_by_area_of_supplier';
     /**
      * Handles the HTTP request for the given chart.
      * It must always return an instance of Chartisan
@@ -17,9 +22,44 @@ class SalesByAreaOfSupplier extends BaseChart
      */
     public function handler(Request $request): Chartisan
     {
+        $start = now();
+        $end = now();
+
+        if (!$request->start && !$request->end) {
+            $startDate = Carbon::parse($start)->format('Y-m-d');
+            $endDate = Carbon::parse($end)->format('Y-m-d');
+        }
+
+        if ($request->start && $request->end) {
+            $startDate = Carbon::createFromFormat('Y-m-d', $request->start);
+            $endDate = Carbon::createFromFormat('Y-m-d', $request->end);
+        }
+
+        $areas = DB::table('municipalities')
+                        ->selectRaw('municipalities.id, municipalities.name, SUM(receipt_items.gross_profit) as total_sales')
+                        ->join('customers', 'customers.municipality_id', '=', 'municipalities.id')
+                        ->join('receipts', 'receipts.customer_id', '=', 'customers.id')
+                        ->join('receipt_items', 'receipt_items.receipt_id', '=', 'receipts.id')
+                        ->join('supplier_items', 'supplier_items.item_id', '=', 'receipt_items.item_id')
+                        ->join('suppliers', 'suppliers.id', '=', 'supplier_items.supplier_id')
+                        ->join('users', 'users.id', '=', 'suppliers.user_id')
+                        ->where('receipts.is_first_receipt', true)
+                        ->where('users.id', Auth::user()->id)
+                        ->whereDate('receipts.created_at', '>=', $startDate)
+                        ->whereDate('receipts.created_at', '<=', $endDate)
+                        ->groupBy('municipalities.id', 'municipalities.name')
+                        ->get();
+
+        $labels = [];
+        $data = [];
+
+        foreach($areas as $area) {
+            $labels[] = $area->name;
+            $data[] = $area->total_sales;
+        }
+        
         return Chartisan::build()
-            ->labels(['First', 'Second', 'Third'])
-            ->dataset('Sample', [1, 2, 3])
-            ->dataset('Sample 2', [3, 2, 1]);
+            ->labels($labels)
+            ->dataset('Area Total Sales ', $data);
     }
 }
