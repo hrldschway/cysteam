@@ -19,7 +19,9 @@ class PurchaseRequestPolicy
      */
     public function viewAny(User $user)
     {
-        return $user->isSuperAdmin() || $user->isManager() || $user->isPurchaser(); 
+        if ($user->can('purchase_requests_access')) {
+            return true;
+        }
     }
 
     /**
@@ -31,7 +33,9 @@ class PurchaseRequestPolicy
      */
     public function view(User $user, PurchaseRequest $purchaseRequest)
     {
-        return $user->isSuperAdmin() || $user->isManager() || $user->isPurchaser();
+        if ($user->can('purchase_requests_show')) {
+            return true;
+        }
     }
 
     /**
@@ -42,7 +46,9 @@ class PurchaseRequestPolicy
      */
     public function create(User $user)
     {
-        return $user->isSuperAdmin() || $user->isManager() || $user->isPurchaser();
+        if ($user->can('purchase_requests_create')) {
+            return true;
+        };
     }
 
     /**
@@ -54,7 +60,9 @@ class PurchaseRequestPolicy
      */
     public function update(User $user, PurchaseRequest $purchaseRequest)
     {
-        return $user->isSuperAdmin() || $user->isManager() || $user->isPurchaser();
+        if ($user->can('purchase_requests_edit')) {
+            return true;
+        };
     }
 
     /**
@@ -66,7 +74,7 @@ class PurchaseRequestPolicy
      */
     public function delete(User $user, PurchaseRequest $purchaseRequest)
     {
-        return $user->isSuperAdmin();
+        return $user->hasRole('Super Admin');
     }
 
     /**
@@ -78,7 +86,7 @@ class PurchaseRequestPolicy
      */
     public function restore(User $user, PurchaseRequest $purchaseRequest)
     {
-        return $user->isSuperAdmin() || $user->isManager() || $user->isPurchaser();
+        return $user->hasAnyRole(['Super Admin', 'Manager', 'Purchaser']);
     }
 
     /**
@@ -90,7 +98,7 @@ class PurchaseRequestPolicy
      */
     public function forceDelete(User $user, PurchaseRequest $purchaseRequest)
     {
-        return $user->isSuperAdmin();
+        return $user->hasRole('Super Admin');
     }
 
     /**
@@ -102,7 +110,7 @@ class PurchaseRequestPolicy
      */
     public function review(User $user, PurchaseRequest $purchaseRequest)
     {
-        return $user->isSuperAdmin() || $user->isManager() || $user->isPurchaser();
+        return $user->hasAnyRole(['Super Admin', 'Manager', 'Purchaser']);
     }
 
     /**
@@ -114,7 +122,7 @@ class PurchaseRequestPolicy
      */
     public function approve(User $user, PurchaseRequest $purchaseRequest)
     {
-        return $user->isSuperAdmin() || $user->isManager();
+        return $user->hasAnyRole(['Super Admin', 'Manager']);
     }
 
     /**
@@ -126,6 +134,6 @@ class PurchaseRequestPolicy
      */
     public function reject(User $user, PurchaseRequest $purchaseRequest)
     {
-        return $user->isSuperAdmin() || $user->isManager();
+        return $user->hasAnyRole(['Super Admin', 'Manager']);
     }
 }
