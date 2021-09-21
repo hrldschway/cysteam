@@ -200,6 +200,12 @@
     {{-- <script src="{{ asset('metronic/js/pages/widgets.js') }}"></script> --}}
     <!--end::Page Scripts-->
 
+    <!-- Charting library -->
+    <script src="{{ asset('js/charts/echarts.min.js') }}"></script>
+    <!-- Chartisan -->
+    <script src="{{ asset('js/charts/chartisan_echarts.js') }}"></script>
+    <!-- Your application script -->
+    
     <script src="{{ asset('js/Chart.min.js') }}" defer></script>
     @yield('scripts')
     @yield('script1')
