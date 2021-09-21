@@ -21,12 +21,12 @@
                     </div>
                 </div>
             </div>
-            @if(auth()->user()->isSuperAdmin() || auth()->user()->isManager() || auth()->user()->isAdmin())
-            <div class="card-toolbar">
-                <a href="{{ route('expenses.create') }}" class="btn btn-primary">
-                    <i class="icon-xl la la-plus"></i>Create Expense
-                </a>
-            </div>
+            @if(auth()->user()->hasAnyRole(['Super Admin', 'Manager', 'Admin']))
+                <div class="card-toolbar">
+                    <a href="{{ route('expenses.create') }}" class="btn btn-primary">
+                        <i class="icon-xl la la-plus"></i>Create Expense
+                    </a>
+                </div>
             @endif
         </div>
     
@@ -171,12 +171,6 @@
                                                             <a href="{{ route('expenses.show', $expense->id) }}" class="navi-link">
                                                                 <span class="navi-icon"><i class="la la-eye"></i></span>
                                                                 <span class="navi-text">View Expense Details</span>
-                                                            </a>
-                                                        </li>
-                                                        <li class="navi-item">
-                                                            <a href="{{ route('expenses.edit', $expense->id) }}" class="navi-link">
-                                                                <span class="navi-icon"><i class="la la-pencil"></i></span>
-                                                                <span class="navi-text">Edit Expense</span>
                                                             </a>
                                                         </li>
                                                     </ul>

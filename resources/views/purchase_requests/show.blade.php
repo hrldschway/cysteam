@@ -15,7 +15,7 @@
 <div class="row">
     <div class="col-lg-12">
 
-        @if($purchaseRequest->state == App\Enums\PurchaseRequestState::REVIEW() && (auth()->user()->isSuperAdmin() || auth()->user()->isManager()))
+        @if($purchaseRequest->state == App\Enums\PurchaseRequestState::REVIEW() && (auth()->user()->hasAnyRole(['Super Admin', 'Manager'])))
             <a class="btn btn-danger m-2 float-right"
                 href="{{ route('purchaseRequests.comment', $purchaseRequest->id) }}">
                 <i class="icon-xl la la-remove"></i> Reject

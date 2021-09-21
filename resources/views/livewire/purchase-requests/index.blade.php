@@ -90,7 +90,7 @@
                                             <span class="text-muted font-weight-bold">
                                                 #{{ $purchaseRequest->id }}
                                             </span>
-                                            @if($purchaseRequest->user && $purchaseRequest->user->isPurchaser())
+                                            @if($purchaseRequest->user && $purchaseRequest->user->hasRole('Purchaser'))
                                             <span
                                                 class="label label-lg label-primary label-inline w-60 font-weight-bold py-3">
                                                 {{ $userRoles['PURCHASER'] }}

@@ -89,7 +89,7 @@
     </div>
     <!--end::Card-->
 
-    @if(auth()->user()->isSuperAdmin() || auth()->user()->isManager())
+    @if(auth()->user()->hasAnyRole(['Super Admin', 'Manager']))
         <div class="row">
             <div class="col-sm-12">
                 {{-- Items Table --}}
