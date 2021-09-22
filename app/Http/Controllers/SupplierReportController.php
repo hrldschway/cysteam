@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Exports\SupplierReportExport;
 use App\Models\CartItem;
+use App\Models\Item;
 use App\Models\ReceiptItem;
 use App\Models\Supplier;
 use Illuminate\Http\Request;
@@ -13,14 +14,15 @@ class SupplierReportController extends Controller
 {
     public function index(Request $request)
     {
-        $totalCartItems = ReceiptItem::selectRaw("
+        $totalCartItems = ReceiptItem::selectRaw(
+            "
                 sum(total_amount) + sum(discount) as total_amount, 
                 sum(cost_of_sales) as cost_of_sales, 
                 sum(discount) as item_discount,
                 sum(gross_profit) as gross_profit"
-                )
-                ->whereHas('item', function ($query) use($request) {
-                    $query->where('items.name', 'LIKE', '%' . $request->searchQuery . '%')
+        )
+            ->whereHas('item', function ($query) use ($request) {
+                $query->where('items.name', 'LIKE', '%' . $request->searchQuery . '%')
                     ->whereHas('supplierItems', function ($query) {
                         $query->whereHas('supplier', function ($query) {
                             $query->whereHas('user', function ($query) {
@@ -28,8 +30,8 @@ class SupplierReportController extends Controller
                             });
                         });
                     });
-                });
-        
+            });
+
         $totalCartItems = filterByDate($totalCartItems)->first();
 
         $cartItems = ReceiptItem::with('item')
@@ -39,19 +41,19 @@ class SupplierReportController extends Controller
                 sum(gross_profit) as gross_profit, 
                 sum(discount) as item_discount,
                 avg(price) as price")
-                ->whereHas('item', function ($query) use($request) {
+            ->whereHas('item', function ($query) use ($request) {
                 $query->where('items.name', 'LIKE', '%' . $request->searchQuery . '%')
-                ->whereHas('supplierItems', function ($query) {
-                    $query->whereHas('supplier', function ($query) {
-                        $query->whereHas('user', function ($query) {
-                            $query->where('id', Auth::user()->id);
+                    ->whereHas('supplierItems', function ($query) {
+                        $query->whereHas('supplier', function ($query) {
+                            $query->whereHas('user', function ($query) {
+                                $query->where('id', Auth::user()->id);
+                            });
                         });
                     });
-                });
             });
 
         $cartItems = filterByDate($cartItems, 'created_at')
-        ->groupBy('item_id')->orderByDesc('quantity')->paginate();
+            ->groupBy('item_id')->orderByDesc('quantity')->paginate();
 
         $cartItems->appends([
             'filter' => $request->filter, 'start' => $request->start,
@@ -59,6 +61,30 @@ class SupplierReportController extends Controller
         ]);
 
         return view('supplier_report.index', compact('totalCartItems', 'cartItems'));
+    }
+
+    public function salesByItemDetails(Request $request, Item $item)
+    {
+        $receiptItems = ReceiptItem::with('item', 'receipt', 'receipt.customer')
+            ->select('receipt_items.*')
+            ->join('receipts', 'receipts.id', '=', 'receipt_items.receipt_id')
+            ->join('customers', 'customers.id', '=', 'receipts.customer_id')
+            ->where('receipt_items.item_id', $item->id)
+            ->when($request->searchQuery, function ($query) use ($request) {
+                $query->where('quantity', $request->searchQuery)
+                    ->orWhere('receipts.reference_number', 'LIKE', '%' . $request->searchQuery . '%')
+                    ->orWhere('customers.company', 'LIKE', '%' . $request->searchQuery . '%');
+            });
+
+        $receiptItems = filterByDate($receiptItems, 'receipt_items.created_at')
+            ->orderByDesc('receipt_items.quantity')->paginate();
+
+        $receiptItems->appends([
+            'filter' => $request->filter, 'start' => $request->start,
+            'end' => $request->end, 'searchQuery' => $request->searchQuery
+        ]);
+
+        return view('supplier_report.sales_by_item_details', compact('receiptItems', 'item'));
     }
 
     public function export(Request $request)
