@@ -260,6 +260,8 @@
         </div>
     </div>
 </div>
+
+@include('supplier_report.customer')
 @endsection
 
 @push('scripts')
