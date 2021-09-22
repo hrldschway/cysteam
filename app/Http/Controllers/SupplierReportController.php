@@ -9,6 +9,7 @@ use App\Models\Item;
 use App\Models\ReceiptItem;
 use App\Models\Supplier;
 use Illuminate\Http\Request;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 
@@ -62,11 +63,31 @@ class SupplierReportController extends Controller
             'end' => $request->end, 'searchQuery' => $request->searchQuery
         ]);
 
+        $start = now();
+        $end = now();
+
+        if (!$request->start && !$request->end) {
+            $startDate = Carbon::parse($start)->format('Y-m-d');
+            $endDate = Carbon::parse($end)->format('Y-m-d');
+        }
+
+        if ($request->start && $request->end) {
+            $startDate = Carbon::createFromFormat('Y-m-d', $request->start);
+            $endDate = Carbon::createFromFormat('Y-m-d', $request->end);
+        }
+
         $customers = DB::table('customers')
-            ->selectRaw('customers.id, customers.company, customers.personnel_name, customers.extension_name, sum(receipt_items.price * receipt_items.quantity) * 1.12 as total_gross_sales')
+            ->selectRaw('customers.id, customers.company, 
+                customers.personnel_name, customers.extension_name, 
+                sum((receipt_items.price) * (receipt_items.quantity * receipt_items.size_quantity)) as total_gross_sales')
             ->join('receipts', 'receipts.customer_id', '=', 'customers.id')
             ->join('receipt_items', 'receipt_items.receipt_id', '=', 'receipts.id')
             ->join('supplier_items', 'supplier_items.item_id', '=', 'receipt_items.item_id')
+            ->join('suppliers', 'suppliers.id' , '=', 'supplier_items.supplier_id')
+			->join('users', 'users.id', '=', 'suppliers.user_id')
+            ->where('users.id', Auth::user()->id)
+            ->whereDate('receipts.created_at', '>=', $startDate)
+            ->whereDate('receipts.created_at', '<=', $endDate)
             ->where(function ($query) use ($request) {
                 $query->where('personnel_name', 'LIKE', '%' . $request->search . '%')
                 ->orWhere('company', 'LIKE', '%' . $request->search . '%')
@@ -74,7 +95,6 @@ class SupplierReportController extends Controller
             })->groupBy('receipt_items.receipt_id', 'customers.id', 'customers.company', 'customers.personnel_name', 'customers.extension_name')
             ->orderBy('customers.company')
             ->paginate();
-            // dd($customers);
         return view('supplier_report.index', compact('totalCartItems', 'cartItems', 'customers'));
     }
 
