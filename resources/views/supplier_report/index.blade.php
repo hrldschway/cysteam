@@ -235,6 +235,14 @@
                                                     </div>
                                                 </div>
                                             </td>
+
+                                            <td class="text-center">
+                                                <div class="d-inline-flex">
+                                                    <a href="{{ route('supplierReports.salesByItemDetails', ['item' => $cartItem->item->id, 'filter' => request()->filter, 'start' => request()->start, 'end' => request()->end]) }}" class="btn btn-sm btn-clean btn-icon">
+                                                        <i class="la la-eye"></i>
+                                                    </a>
+                                                </div>
+                                            </td>
                                         </tr>
                                     @endforeach
                                 </tbody>
