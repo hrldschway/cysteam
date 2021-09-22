@@ -7,39 +7,12 @@
         </a>
     </div> --}}
     <div class="card card-custom mb-10 mt-5">
-        {{-- <div class="card-header flex-wrap">
-            <div class="card-title">
-                <div class="input-group">
-                    <input wire:model="search" type="text" class="form-control" placeholder="Search for..."/>
-    
-                    <div class="input-group-append">
-                        <span class="input-group-text" type="submit">Search</span>
-                    </div>
-                </div>
-            </div>
-        </div> --}}
-    
         <div class="card-header flex-wrap">
             <div class="card-title">
                 <h3 class="card-label">
                     Customer Sales Report
                 </h3>
             </div>
-            {{-- <div class="card-toolbar">
-                <div wire:ignore>
-                    <div class="input-group">
-                        <select wire:model="selectedSupplier" name="supplier" id="supplier" class="form-control searchable-select">
-                            <option value="All">All</option>
-                            @foreach ($suppliers as $supplier)
-                                <option value="{{ $supplier->id }}">{{ $supplier->name }}</option>
-                            @endforeach
-                        </select>
-                        <div class="input-group-append">
-                            <span class="input-group-text" type="submit"><i class="la la-filter"></i></span>
-                        </div>
-                    </div>
-                </div>
-            </div> --}}
         </div>
     
         <div class="card-body">
@@ -68,9 +41,7 @@
                                                 </div>
                                                 <div class="ml-3">
                                                     <span class="text-dark-75 line-height-sm d-block pb-2">
-                                                        <a href="{{ route('customers.show', $customer->id) }}">
-                                                            {{ $customer->company }}
-                                                        </a>
+                                                        {{ $customer->company }}
                                                     </span>
                                                 </div>
                                             </div>
@@ -90,7 +61,7 @@
                                         
                                         <td>
                                             <span class="text-dark-75 line-height-sm d-block pb-2">
-                                                @money($customer->total_gross_sales ?? 0, 'PHP')
+                                                @money(applyTax($customer->total_gross_sales) ?? 0, 'PHP')
                                             </span>
                                         </td>
                                     </tr>
