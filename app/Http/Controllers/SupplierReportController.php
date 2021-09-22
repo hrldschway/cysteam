@@ -4,11 +4,13 @@ namespace App\Http\Controllers;
 
 use App\Exports\SupplierReportExport;
 use App\Models\CartItem;
+use App\Models\Customer;
 use App\Models\Item;
 use App\Models\ReceiptItem;
 use App\Models\Supplier;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 
 class SupplierReportController extends Controller
 {
@@ -60,7 +62,20 @@ class SupplierReportController extends Controller
             'end' => $request->end, 'searchQuery' => $request->searchQuery
         ]);
 
-        return view('supplier_report.index', compact('totalCartItems', 'cartItems'));
+        $customers = DB::table('customers')
+            ->selectRaw('customers.id, customers.company, customers.personnel_name, customers.extension_name, sum(receipt_items.price * receipt_items.quantity) * 1.12 as total_gross_sales')
+            ->join('receipts', 'receipts.customer_id', '=', 'customers.id')
+            ->join('receipt_items', 'receipt_items.receipt_id', '=', 'receipts.id')
+            ->join('supplier_items', 'supplier_items.item_id', '=', 'receipt_items.item_id')
+            ->where(function ($query) use ($request) {
+                $query->where('personnel_name', 'LIKE', '%' . $request->search . '%')
+                ->orWhere('company', 'LIKE', '%' . $request->search . '%')
+                ->orWhere('extension_name', 'LIKE', '%' . $request->search . '%');
+            })->groupBy('receipt_items.receipt_id', 'customers.id', 'customers.company', 'customers.personnel_name', 'customers.extension_name')
+            ->orderBy('customers.company')
+            ->paginate();
+            // dd($customers);
+        return view('supplier_report.index', compact('totalCartItems', 'cartItems', 'customers'));
     }
 
     public function salesByItemDetails(Request $request, Item $item)
