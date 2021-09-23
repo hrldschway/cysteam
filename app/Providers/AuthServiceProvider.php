@@ -2,30 +2,58 @@
 
 namespace App\Providers;
 
+use App\Models\Adjustment;
+use App\Models\AdjustmentRequest;
+use App\Models\AdjustmentRequestItem;
 use App\Models\Barangay;
+use App\Models\BatchDelivery;
 use App\Models\Booking;
+use App\Models\BookingItem;
 use App\Models\Cart;
 use App\Models\ChartOfAccount;
+use App\Models\Claim;
+use App\Models\ClaimType;
 use App\Models\Customer;
 use App\Models\CustomerCategory;
 use App\Models\Debt;
+use App\Models\Deduction;
+use App\Models\Delivery;
+use App\Models\Department;
+use App\Models\Disbursement;
+use App\Models\Employee;
+use App\Models\EmployeeBenefit;
+use App\Models\EmployeeBenefitType;
+use App\Models\EmployeeJob;
+use App\Models\EmployeeRate;
 use App\Models\EndingInventory;
 use App\Models\Expense;
+use App\Models\ExpenseDistribution;
 use App\Models\ExpiredInventory;
+use App\Models\FloatingInventory;
 use App\Models\GeneralInventory;
 use App\Models\Inventory;
 use App\Models\InventoryAdjustment;
+use App\Models\InventoryCountDiscrepancy;
+use App\Models\InventoryWithdrawal;
+use App\Models\InventoryWithdrawalItem;
 use App\Models\Lot;
 use App\Models\Manufacturer;
 use App\Models\Item;
+use App\Models\ItemIngredient;
 use App\Models\Label;
 use App\Models\Municipality;
 use App\Models\Package;
+use App\Models\Payable;
+use App\Models\PayableTransaction;
 use App\Models\Payment;
+use App\Models\PettyCash;
+use App\Models\PettyCashDisbursement;
 use App\Models\PurchaseOrder;
 use App\Models\PurchaseOrderItem;
+use App\Models\PurchasePlanning;
 use App\Models\PurchaseRequest;
 use App\Models\PurchaseRequestItem;
+use App\Models\Receipt;
 use App\Models\ReceiptEntry;
 use App\Models\Section;
 use App\Models\Shelve;
@@ -40,31 +68,59 @@ use App\Models\TruckingItem;
 use App\Models\User;
 use App\Models\Warehouse;
 use App\Models\Waybill;
+use App\Policies\AdjustmentPolicy;
+use App\Policies\AdjustmentRequestItemPolicy;
+use App\Policies\AdjustmentRequestPolicy;
 use App\Policies\BarangayPolicy;
+use App\Policies\BatchDeliveryPolicy;
+use App\Policies\BookingItemPolicy;
 use App\Policies\BookingPolicy;
 use App\Policies\CartPolicy;
 use App\Policies\ChartOfAccountPolicy;
+use App\Policies\ClaimPolicy;
+use App\Policies\ClaimTypePolicy;
 use App\Policies\CustomerCategoryPolicy;
 use App\Policies\CustomerPolicy;
 use App\Policies\DebtPolicy;
+use App\Policies\DeductionPolicy;
+use App\Policies\DeliveryPolicy;
+use App\Policies\DepartmentPolicy;
+use App\Policies\DisbursementPolicy;
+use App\Policies\EmployeeBenefitPolicy;
+use App\Policies\EmployeeBenefitTypePolicy;
+use App\Policies\EmployeeJobPolicy;
+use App\Policies\EmployeePolicy;
+use App\Policies\EmployeeRatePolicy;
 use App\Policies\EndingInventoryPolicy;
+use App\Policies\ExpenseDistributionPolicy;
 use App\Policies\ExpensePolicy;
 use App\Policies\ExpiredInventoryPolicy;
+use App\Policies\FloatingInventoryPolicy;
 use App\Policies\GeneralInventoryPolicy;
 use App\Policies\InventoryAdjustmentPolicy;
+use App\Policies\InventoryCountDiscrepancyPolicy;
 use App\Policies\InventoryPolicy;
+use App\Policies\InventoryWithdrawalItemPolicy;
+use App\Policies\InventoryWithdrawalPolicy;
+use App\Policies\ItemIngredientPolicy;
 use App\Policies\ItemPolicy;
 use App\Policies\LabelPolicy;
 use App\Policies\LotPolicy;
 use App\Policies\ManufacturerPolicy;
 use App\Policies\MunicipalityPolicy;
 use App\Policies\PackagePolicy;
+use App\Policies\PayablePolicy;
+use App\Policies\PayableTransactionPolicy;
 use App\Policies\PaymentPolicy;
+use App\Policies\PettyCashDisbursementPolicy;
+use App\Policies\PettyCashPolicy;
 use App\Policies\PurchaseOrderItemPolicy;
 use App\Policies\PurchaseOrderPolicy;
+use App\Policies\PurchasePlanningPolicy;
 use App\Policies\PurchaseRequestItemPolicy;
 use App\Policies\PurchaseRequestPolicy;
 use App\Policies\ReceiptEntryPolicy;
+use App\Policies\ReceiptPolicy;
 use App\Policies\SectionPolicy;
 use App\Policies\ShelvePolicy;
 use App\Policies\SizePolicy;
@@ -90,30 +146,58 @@ class AuthServiceProvider extends ServiceProvider
      * @var array
      */
     protected $policies = [
+        Adjustment::class => AdjustmentPolicy::class,
+        AdjustmentRequest::class => AdjustmentRequestPolicy::class,
+        AdjustmentRequestItem::class => AdjustmentRequestItemPolicy::class,
         Barangay::class => BarangayPolicy::class,
+        BatchDelivery::class => BatchDeliveryPolicy::class,
         Booking::class => BookingPolicy::class,
+        BookingItem::class => BookingItemPolicy::class,
         Cart::class => CartPolicy::class,
         ChartOfAccount::class => ChartOfAccountPolicy::class,
+        Claim::class => ClaimPolicy::class,
+        ClaimType::class => ClaimTypePolicy::class,
         Customer::class => CustomerPolicy::class,
         CustomerCategory::class => CustomerCategoryPolicy::class,
         Debt::class => DebtPolicy::class,
+        Deduction::class => DeductionPolicy::class,
+        Delivery::class => DeliveryPolicy::class,
+        Department::class => DepartmentPolicy::class,
+        Disbursement::class => DisbursementPolicy::class,
+        Employee::class => EmployeePolicy::class,
+        EmployeeBenefit::class => EmployeeBenefitPolicy::class,
+        EmployeeBenefitType::class => EmployeeBenefitTypePolicy::class,
+        EmployeeJob::class => EmployeeJobPolicy::class,
+        EmployeeRate::class => EmployeeRatePolicy::class,
         EndingInventory::class => EndingInventoryPolicy::class,
         Expense::class => ExpensePolicy::class,
+        ExpenseDistribution::class => ExpenseDistributionPolicy::class,
         ExpiredInventory::class => ExpiredInventoryPolicy::class,
+        FloatingInventory::class => FloatingInventoryPolicy::class,
         GeneralInventory::class => GeneralInventoryPolicy::class,
         Inventory::class => InventoryPolicy::class,
         InventoryAdjustment::class => InventoryAdjustmentPolicy::class,
+        InventoryCountDiscrepancy::class => InventoryCountDiscrepancyPolicy::class,
+        InventoryWithdrawal::class => InventoryWithdrawalPolicy::class,
+        InventoryWithdrawalItem::class => InventoryWithdrawalItemPolicy::class,
         Item::class => ItemPolicy::class,
+        ItemIngredient::class => ItemIngredientPolicy::class,
         Label::class => LabelPolicy::class,
         Lot::class => LotPolicy::class,
         Manufacturer::class => ManufacturerPolicy::class,
         Municipality::class => MunicipalityPolicy::class,
         Package::class => PackagePolicy::class,
+        Payable::class => PayablePolicy::class,
+        PayableTransaction::class => PayableTransactionPolicy::class,
         Payment::class => PaymentPolicy::class,
+        PettyCash::class => PettyCashPolicy::class,
+        PettyCashDisbursement::class => PettyCashDisbursementPolicy::class,
+        PurchasePlanning::class => PurchasePlanningPolicy::class,
         PurchaseOrder::class => PurchaseOrderPolicy::class,
         PurchaseOrderItem::class => PurchaseOrderItemPolicy::class,
         PurchaseRequest::class => PurchaseRequestPolicy::class,
         PurchaseRequestItem::class => PurchaseRequestItemPolicy::class,
+        Receipt::class => ReceiptPolicy::class,
         ReceiptEntry::class => ReceiptEntryPolicy::class,
         Section::class => SectionPolicy::class,
         Shelve::class => ShelvePolicy::class,
