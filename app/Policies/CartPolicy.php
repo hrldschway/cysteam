@@ -38,13 +38,6 @@ class CartPolicy
         };
     }
 
-    public function viewReceipts(User $user)
-    {
-        if ($user->can('receipts_access')) {
-            return true;
-        };
-    }
-
     public function viewReports(User $user)
     {
         if ($user->can('reports_access')) {
@@ -144,9 +137,7 @@ class CartPolicy
      */
     public function forceDelete(User $user, Cart $cart)
     {
-        if ($user->can('carts_delete')) {
-            return true;
-        };
+        return $user->hasRole('Super Admin');
     }
 
     public function export(User $user)
