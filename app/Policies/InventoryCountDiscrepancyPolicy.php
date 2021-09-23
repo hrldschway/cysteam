@@ -18,7 +18,9 @@ class InventoryCountDiscrepancyPolicy
      */
     public function viewAny(User $user)
     {
-        return $user->isSuperAdmin() || $user->isManager() || $user->isAdmin() || $user->isCashier() || $user->isPurchaser();
+        if ($user->can('inventory_count_discrepancy_access')) {
+            return true;
+        }
     }
 
     /**
@@ -30,7 +32,9 @@ class InventoryCountDiscrepancyPolicy
      */
     public function view(User $user, InventoryCountDiscrepancy $inventoryCountDiscrepancy)
     {
-        return $user->isSuperAdmin() || $user->isManager() || $user->isAdmin() || $user->isCashier() || $user->isPurchaser();
+        if ($user->can('inventory_count_discrepancy_show')) {
+            return true;
+        }
     }
 
     /**
@@ -41,7 +45,9 @@ class InventoryCountDiscrepancyPolicy
      */
     public function create(User $user)
     {
-        return $user->isSuperAdmin() || $user->isManager() || $user->isAdmin() || $user->isCashier() || $user->isPurchaser();
+        if ($user->can('inventory_count_discrepancy_create')) {
+            return true;
+        }
     }
 
     /**
@@ -53,7 +59,9 @@ class InventoryCountDiscrepancyPolicy
      */
     public function update(User $user, InventoryCountDiscrepancy $inventoryCountDiscrepancy)
     {
-        return $user->isSuperAdmin() || $user->isManager() || $user->isAdmin() || $user->isCashier() || $user->isPurchaser();
+        if ($user->can('inventory_count_discrepancy_edit')) {
+            return true;
+        }
     }
 
     /**
@@ -65,7 +73,9 @@ class InventoryCountDiscrepancyPolicy
      */
     public function delete(User $user, InventoryCountDiscrepancy $inventoryCountDiscrepancy)
     {
-        return $user->isSuperAdmin() || $user->isManager() || $user->isAdmin() || $user->isCashier() || $user->isPurchaser();
+        if ($user->can('inventory_count_discrepancy_delete')) {
+            return true;
+        }
     }
 
     /**
@@ -77,7 +87,7 @@ class InventoryCountDiscrepancyPolicy
      */
     public function restore(User $user, InventoryCountDiscrepancy $inventoryCountDiscrepancy)
     {
-        return $user->isSuperAdmin() || $user->isManager() || $user->isAdmin() || $user->isCashier() || $user->isPurchaser();
+        return $user->hasAnyRole(['Super Admin', 'Manager', 'Admin', 'Cashier', 'Purchaser']);
     }
 
     /**
@@ -89,6 +99,6 @@ class InventoryCountDiscrepancyPolicy
      */
     public function forceDelete(User $user, InventoryCountDiscrepancy $inventoryCountDiscrepancy)
     {
-        return $user->isSuperAdmin();
+        return $user->hasRole('Super Admin');
     }
 }
