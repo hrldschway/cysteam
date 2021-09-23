@@ -95,7 +95,12 @@ class SupplierReportController extends Controller
                 ->orWhere('extension_name', 'LIKE', '%' . $request->search . '%');
             })->groupBy('receipt_items.receipt_id', 'customers.id', 'customers.company', 'customers.personnel_name', 'customers.extension_name')
             ->orderBy('customers.company')
-            ->paginate();
+            ->paginate(15, ['*'], 'customer_page');
+
+        $customers->appends([
+            'startDate' => $request->start, 'endDate' => $request->end
+        ]);
+            
         return view('supplier_report.index', compact('totalCartItems', 'cartItems', 'customers'));
     }
 
