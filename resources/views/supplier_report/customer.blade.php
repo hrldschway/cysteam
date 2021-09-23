@@ -1,11 +1,11 @@
 <div>
-    {{-- <div class="d-flex justify-content-end mr-5">
+    <div class="d-flex justify-content-end mr-5">
         <a class="btn btn-primary m-2 float-right" href="
-        {{ route('reports.exportCustomersReport', 
-            ['filter' => $filter, 'start' => $startDate, 'end' => $endDate, 'supplierId' => $selectedSupplier]) }}">
+        {{ route('supplierReports.exportCustomerSalesReport', 
+            ['start'=> request()->input('start') , 'end'=> request()->input('end') ]) }}">
             <i class="icon-xl la la-download"></i> Export
         </a>
-    </div> --}}
+    </div>
     <div class="card card-custom mb-10 mt-5">
         <div class="card-header flex-wrap">
             <div class="card-title">
