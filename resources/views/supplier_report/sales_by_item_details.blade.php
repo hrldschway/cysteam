@@ -5,11 +5,6 @@
 @section('showDateFilter', false)
 
 @section('content')
-<div class="d-flex justify-content-end">
-    <a class="btn btn-primary my-2 float-right" href=" {{ route('reports.exportSalesPerItem', ['item' => $item->id, 'filter' => request()->filter, 'start' => request()->start, 'end' => request()->end]) }}">
-        <i class="icon-xl la la-download"></i> Export
-    </a>
-</div>
 <div class="row">
     <div class="card card-custom mb-10">
         <div class="card-header flex-wrap">
@@ -17,6 +12,11 @@
             <h3 class="card-label">
                 Sales By Item
             </h3>
+            </div>
+            <div class="d-flex justify-content-end">
+                <a class="btn btn-primary my-auto float-right" href=" {{ route('reports.exportSalesPerItem', ['item' => $item->id, 'filter' => request()->filter, 'start' => request()->start, 'end' => request()->end]) }}">
+                    <i class="icon-xl la la-download"></i> Export
+                </a>
             </div>
         </div>
 
