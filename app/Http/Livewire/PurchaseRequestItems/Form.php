@@ -101,7 +101,17 @@ class Form extends Component
         $this->supplierItemPrice = $supplierItem->price;
         $this->isDiscountRate = $supplierItem->is_discount_rate;
         $this->getDiscountRate();
-        $this->supplierItems = SupplierItem::whereItemId($value)->orderBy('price')->get();
+
+        $purchaseRequest = PurchaseRequest::find($this->purchaseRequestId);
+
+        if ($purchaseRequest->supplier) {
+            $this->supplierItems = SupplierItem::whereItemId($value)
+                    ->where('supplier_id', object_get($purchaseRequest, 'supplier_id', 0))                
+                    ->orderBy('price')->get();
+        } else {
+            $this->supplierItems = SupplierItem::whereItemId($value)->orderBy('price')->get();
+        }
+
         $this->calculateDiscountedPrice();
         $this->sizes = $supplierItem->item->sizes()->orderBy('name')->get();
         $this->selectedSupplierItemId = $supplierItem->id;
@@ -272,13 +282,10 @@ class Form extends Component
     public function render()
     {
         $purchaseRequest = PurchaseRequest::find($this->purchaseRequestId);
-
+        
         $purchaseRequestItem = null;
 
         $purchaseRequestItems = $purchaseRequest->purchaseRequestItems->pluck('item_id');
-
-        $items = Item::select('id', 'name')->whereNotIn('id', $purchaseRequestItems)
-            ->whereHas('supplierItems')->orderBy('name')->get();
 
         if($this->purchaseRequestItemId) {
             $purchaseRequestItem = PurchaseRequestItem::find($this->purchaseRequestItemId);
@@ -286,6 +293,16 @@ class Form extends Component
             $this->supplierItems = SupplierItem::whereItemId(
                 object_get($purchaseRequestItem->item, 'id', null))
                 ->orderBy('price')->get();
+        }
+
+        if ($purchaseRequest->supplier) {
+            $items = Item::select('id', 'name')->whereNotIn('id', $purchaseRequestItems)
+                ->whereHas('supplierItems', function ($query) use ($purchaseRequest) {
+                    $query->where('supplier_id', object_get($purchaseRequest, 'supplier_id', 0));
+                })->orderBy('name')->get();
+        } else {
+            $items = Item::select('id', 'name')->whereNotIn('id', $purchaseRequestItems)
+            ->whereHas('supplierItems')->orderBy('name')->get();
         }
 
         return view('livewire.purchase-request-items.form',
