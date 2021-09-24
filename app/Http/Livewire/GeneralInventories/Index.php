@@ -2,6 +2,7 @@
 
 namespace App\Http\Livewire\GeneralInventories;
 
+use App\Models\Brand;
 use App\Models\User;
 use App\Models\Item;
 use App\Models\GeneralInventory;
@@ -22,6 +23,10 @@ class Index extends Component
 
     public $item = 'All';
 
+    public $brands;
+
+    public $selectedBrand = 'All';
+
     public $startDateRange;
 
     public $endDateRange;
@@ -35,10 +40,14 @@ class Index extends Component
     {
         $this->startDateRange = date('Y-m-d');
         $this->endDateRange = date('Y-m-d');
+
+        $this->brands = Brand::whereHas('items')->get();
     }
     
     public function render()
     {
+        $selectedBrand = $this->selectedBrand;
+
         $users = User::whereHas('generalInventories')->get();
 
         $items = Item::whereHas('generalInventories')->get();
@@ -54,6 +63,12 @@ class Index extends Component
                 $query->where('source_type', $this->source);
             })->when($this->item != 'All', function($query) {
                 $query->where('item_id', $this->item);
+            })->when($this->selectedBrand != 'All', function($query) use($selectedBrand) {
+                $query->whereHas('item', function($query) use($selectedBrand) {
+                    $query->whereHas('brand', function($query) use($selectedBrand) {
+                            $query->whereId($selectedBrand);
+                    });
+                });
             })->orderByDesc('id')->paginate();
 
         return view('livewire.general-inventories.index', compact('users', 'items', 'generalInventorySources', 'generalInventories'));
