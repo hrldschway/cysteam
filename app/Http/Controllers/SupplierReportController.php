@@ -98,7 +98,8 @@ class SupplierReportController extends Controller
             ->paginate(15, ['*'], 'customer_page');
 
         $customers->appends([
-            'startDate' => $request->start, 'endDate' => $request->end
+            'filter' => $request->filter, 'start' => $request->start,
+            'end' => $request->end
         ]);
             
         return view('supplier_report.index', compact('totalCartItems', 'cartItems', 'customers'));
