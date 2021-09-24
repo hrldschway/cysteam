@@ -8,7 +8,7 @@
 <div>
     <div>
         <div class="row">
-            {{-- Items --}}
+            {{-- Total Sales --}}
             <div class="col-xl-3">
                 <div class="card card-custom bgi-no-repeat gutter-b" style="background-position: right top; background-size: 30% auto; background-image: url({{ asset('metronic/media/svg/shapes/abstract-1.svg')  }})">
                     <div class="card-body">
@@ -21,8 +21,9 @@
                     </div>
                 </div>
             </div>
-            {{-- Items --}}
-            {{-- Quantity --}}
+            {{-- Total Sales --}}
+
+            {{-- Cost of Sales --}}
             <div class="col-xl-3">
                 <div class="card card-custom bgi-no-repeat gutter-b" style="background-position: right top; background-size: 30% auto; background-image: url({{ asset('metronic/media/svg/shapes/abstract-1.svg')  }})">
                     <div class="card-body">
@@ -35,21 +36,8 @@
                     </div>
                 </div>
             </div>
-            {{-- Quantity --}}
             {{-- Cost of Sales --}}
-            <div class="col-xl-3">
-                <div class="card card-custom bgi-no-repeat gutter-b" style="background-position: right top; background-size: 30% auto; background-image: url({{ asset('metronic/media/svg/shapes/abstract-1.svg')  }})">
-                    <div class="card-body">
-                        <span class="card-title font-weight-bolder text-dark-75 font-size-h3 mb-0 mt-0 d-block">
-                            @money($totalCartItems->item_discount ?? 0, 'PHP') 
-                        </span>
-                        <span class="font-weight-bold text-muted  font-size-sm">
-                            Discount
-                        </span>
-                    </div>
-                </div>
-            </div>
-            {{-- Cost of Sales --}}
+
             {{-- Gross Profit --}}
             <div class="col-xl-3">
                 <div class="card card-custom bgi-no-repeat gutter-b" style="background-position: right top; background-size: 30% auto; background-image: url({{ asset('metronic/media/svg/shapes/abstract-1.svg')  }})">
@@ -64,6 +52,21 @@
                 </div>
             </div>
             {{-- Gross Profit --}}
+
+            {{-- Discount --}}
+            <div class="col-xl-3">
+                <div class="card card-custom bgi-no-repeat gutter-b" style="background-position: right top; background-size: 30% auto; background-image: url({{ asset('metronic/media/svg/shapes/abstract-1.svg')  }})">
+                    <div class="card-body">
+                        <span class="card-title font-weight-bolder text-dark-75 font-size-h3 mb-0 mt-0 d-block">
+                            @money($totalCartItems->item_discount ?? 0, 'PHP') 
+                        </span>
+                        <span class="font-weight-bold text-muted  font-size-sm">
+                            Discount
+                        </span>
+                    </div>
+                </div>
+            </div>
+            {{-- Discount --}}
         </div>
     </div>
     <div class="row">
@@ -145,10 +148,11 @@
                                         <th style="width: 25%;">Item</th>
                                         <th>Quantity</th>
                                         <th>Item Price</th>
-                                        <th>Total Sales</th>
+                                        <th>Gross Amount</th>
                                         <th>Cost of Sale</th>
-                                        <th>Discount</th>
                                         <th>Gross Profit</th>
+                                        <th>Discount</th>
+                                        <th>Total Sales</th>
                                         <th></th>
                                     </tr>
                                 </thead>
@@ -222,6 +226,16 @@
                                                 <div class="d-flex align-items-center">
                                                     <div class="ml-3">
                                                         <span class="text-dark-75 line-height-sm d-block pb-2">
+                                                            @money($cartItem->gross_profit ?? 0, 'PHP')
+                                                        </span>
+                                                    </div>
+                                                </div>
+                                            </td>
+                                            
+                                            <td>
+                                                <div class="d-flex align-items-center">
+                                                    <div class="ml-3">
+                                                        <span class="text-dark-75 line-height-sm d-block pb-2">
                                                             @money($cartItem->item_discount ?? 0, 'PHP')
                                                         </span>
                                                     </div>
@@ -232,7 +246,7 @@
                                                 <div class="d-flex align-items-center">
                                                     <div class="ml-3">
                                                         <span class="text-dark-75 line-height-sm d-block pb-2">
-                                                            @money($cartItem->gross_profit ?? 0, 'PHP')
+                                                            @money($cartItem->total_amount ?? 0, 'PHP')
                                                         </span>
                                                     </div>
                                                 </div>
