@@ -108,10 +108,10 @@
                                 <th class="text-center">Ending Inventory</th>
                                 <th class="text-center">Quantity Sold</th>
                                 <th class="text-center">Cart Qty Sold</th>
-                                <th class="text-center">Remaining</th>
                                 <th class="text-center">Oversold</th>
                                 <th class="text-center">AFE</th>
                                 <th class="text-center">ACE</th>
+                                <th class="text-center">DIFFERENCE</th>
                                 <th></th>
                             </tr>
                         </thead>
@@ -173,12 +173,6 @@
 
                                     <td class="align-middle font-weight-bolder d-flex-inline">
                                         <div class="text-center">
-                                            {{ $truckingItem->remaining }}
-                                        </div>
-                                    </td>
-
-                                    <td class="align-middle font-weight-bolder d-flex-inline">
-                                        <div class="text-center">
                                             {{ $truckingItem->oversold }}
                                         </div>
                                     </td>
@@ -192,6 +186,12 @@
                                     <td class="align-middle font-weight-bolder d-flex-inline">
                                         <div class="text-center">
                                             @money($truckingItem->cart_sold_quantity * $truckingItem->item->price_with_tax ?? 0, 'PHP')
+                                        </div>
+                                    </td>
+
+                                    <td class="align-middle font-weight-bolder d-flex-inline">
+                                        <div class="text-center">
+                                            @money(($truckingItem->cart_sold_quantity * $truckingItem->item->price_with_tax) - ($truckingItem->actual_quantity * $truckingItem->item->price_with_tax ) ?? 0, 'PHP')
                                         </div>
                                     </td>
 
