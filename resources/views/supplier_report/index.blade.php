@@ -161,7 +161,7 @@
                                         <th>Quantity</th>
                                         <th>Item Price</th>
                                         <th>Gross Amount</th>
-                                        <th>Cost of Sale</th>
+                                        <th>Cost of Sales</th>
                                         <th>Gross Profit</th>
                                         <th>Discount</th>
                                         <th>Total Sales</th>
