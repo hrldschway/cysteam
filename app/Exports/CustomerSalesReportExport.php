@@ -64,7 +64,7 @@ class CustomerSalesReportExport implements FromQuery, Responsable, WithHeadings,
             ->where('users.id', Auth::user()->id)
             ->whereDate('receipts.created_at', '>=', $startDate)
             ->whereDate('receipts.created_at', '<=', $endDate)
-            ->groupBy('receipt_items.receipt_id', 'customers.id', 'customers.company', 'customers.personnel_name', 'customers.extension_name')
+            ->groupBy('customers.id', 'customers.company', 'customers.personnel_name', 'customers.extension_name')
             ->orderBy('customers.company');
     }
 

@@ -96,7 +96,7 @@ class SupplierReportController extends Controller
                 $query->where('personnel_name', 'LIKE', '%' . $request->search . '%')
                 ->orWhere('company', 'LIKE', '%' . $request->search . '%')
                 ->orWhere('extension_name', 'LIKE', '%' . $request->search . '%');
-            })->groupBy('receipt_items.receipt_id', 'customers.id', 'customers.company', 'customers.personnel_name', 'customers.extension_name')
+            })->groupBy('customers.id', 'customers.company', 'customers.personnel_name', 'customers.extension_name')
             ->orderBy('customers.company')
             ->paginate(15, ['*'], 'customer_page');
 
