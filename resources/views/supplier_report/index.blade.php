@@ -74,9 +74,15 @@
                         <span class="font-weight-bolder text-dark">Sales by Area</span>
                         <span class="text-muted mt-3 font-weight-bold font-size-sm"></span>
                     </h3>
+                    <div class="d-flex justify-content-end">
+                        <a class="btn btn-primary m-auto float-right" href="{{ route('supplierReports.exportSupplierArea', 
+                        ['start'=> request()->input('start') , 'end'=> request()->input('end') ]) }}">
+                            <i class="icon-xl la la-download"></i> Export
+                        </a>
+                    </div>
                 </div>
                 <div class="tab-pane fade show active" role="tabpanel" aria-labelledby="profile-tab" id="chart-5">
-                    <div id="sales_by_area_of_supplier" style="height: 280px;"></div>
+                    <div id="sales_by_area_of_supplier" style="height: 300px;"></div>
                 </div>
             </div>
         </div>
@@ -87,9 +93,15 @@
                         <span class="font-weight-bolder text-dark">Sales by Channel</span>
                         <span class="text-muted mt-3 font-weight-bold font-size-sm"></span>
                     </h3>
+                    <div class="d-flex justify-content-end">
+                        <a class="btn btn-primary m-auto float-right" href="{{ route('supplierReports.exportSupplierChannel', 
+                        ['start'=> request()->input('start') , 'end'=> request()->input('end') ]) }}">
+                            <i class="icon-xl la la-download"></i> Export
+                        </a>
+                    </div>
                 </div>
                 <div class="tab-pane fade show active" role="tabpanel" aria-labelledby="profile-tab" id="chart-6">
-                    <div id="sales_by_channel_of_supplier" style="height: 280px;"></div>
+                    <div id="sales_by_channel_of_supplier" style="height: 300px;"></div>
                 </div>
             </div>
         </div>
