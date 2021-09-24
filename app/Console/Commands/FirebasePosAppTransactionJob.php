@@ -59,7 +59,6 @@ class FirebasePosAppTransactionJob extends Command
     public function handle()
     {
         $firestoreDatabase = $this->firestore->database();
-        $userId = 1; // Todo: get counter id
         $transactions = $firestoreDatabase->collection('sprintydigital/' . env('BUSINESS_CODE') . '/counters/$userId/transactions');
         $query = $transactions->where('state', '=', 'pick up'); // get documents with pic up state only
         $snapshot = $query->documents();
@@ -68,53 +67,55 @@ class FirebasePosAppTransactionJob extends Command
             if ($document->exists()) {
                 $cart = $document->data();
 
-                $newCart = new Cart();
-                $newCart->user_id = $userId;
-                $newCart->customer_id = 2; // Todo: replace with default customer id.
+				$this->processCart($cart);
 
-                $salesDiscount = 0;
-                foreach ($cart['sales']['discounts'] as $discount) {
-                    $salesDiscount += $discount['discount'];
-                    $newCart->discount = $salesDiscount;
-                    $newCart->sales_discount = $discount['sales_discount'] ?? 0;
-                    $newCart->is_sales_discount_percentage = $discount['is_percentage'] ?? 0;
-                }
+                // $newCart = new Cart();
+                // $newCart->user_id = $cart['user_id'];
+        		// $newCart->customer_id = $cart['customer_id'];
 
-                $newCart->payment_type = ucfirst($cart['payment']['payment_type']);
+                // $salesDiscount = 0;
+                // foreach ($cart['sales']['discounts'] as $discount) {
+                //     $salesDiscount += $discount['discount'];
+                //     $newCart->discount = $salesDiscount;
+                //     $newCart->sales_discount = $discount['sales_discount'] ?? 0;
+                //     $newCart->is_sales_discount_percentage = $discount['is_percentage'] ?? 0;
+                // }
 
-                if ($newCart->payment_type == CartPaymentType::CHEQUE) {
-                    $newCart->bank = $cart['payment']['bank_name'];
-                    $newCart->cheque = $cart['payment']['check_number'];
-                    $newCart->cash = $cart['payment']['amount'];
-                }
+                // $newCart->payment_type = ucfirst($cart['payment']['payment_type']);
 
-                if ($newCart->payment_type == CartPaymentType::CASH) {
-                    $newCart->cash = $cart['payment']['amount'];
-                    $newCart->change = $cart['payment']['change'];
-                }
+                // if ($newCart->payment_type == CartPaymentType::CHEQUE) {
+                //     $newCart->bank = $cart['payment']['bank_name'];
+                //     $newCart->cheque = $cart['payment']['check_number'];
+                //     $newCart->cash = $cart['payment']['amount'];
+                // }
 
-                $newCart->gross_amount = $cart['sales']['gross_amount']; // Non vatable
-                $newCart->vat_amount = $cart['sales']['vat_amount'];
-                $newCart->total_sales = $cart['sales']['total_sales'];
+                // if ($newCart->payment_type == CartPaymentType::CASH) {
+                //     $newCart->cash = $cart['payment']['amount'];
+                //     $newCart->change = $cart['payment']['change'];
+                // }
 
-                $newCart->state = CartState::DRAFT;
-                $newCart->pos_state = PosState::VALIDATION;
-                $newCart->module = CartModule::POS_APP;
-                $newCart->save();
+                // $newCart->gross_amount = $cart['sales']['gross_amount']; // Non vatable
+                // $newCart->vat_amount = $cart['sales']['vat_amount'];
+                // $newCart->total_sales = $cart['sales']['total_sales'];
 
-                foreach ($cart['items'] as $item) {
-                    $cartItem = new CartItem();
-                    $cartItem->cart_id = $newCart->id;
-                    $cartItem->item_id = $item['id'];
-                    $cartItem->quantity = $item['quantity']; // 10 - 5
-                    $cartItem->price = $item['price'];
-                    $cartItem->item_discount = $item['item_discount']; // Todo: based on percentage or fixed
-                    $cartItem->is_item_discount_percentage = 0;
-                    $cartItem->discount = $item['item_discount']; // Todo: Computed discount
-                    $cartItem->save();
+                // $newCart->state = CartState::DRAFT;
+                // $newCart->pos_state = PosState::VALIDATION;
+                // $newCart->module = CartModule::POS_APP;
+                // $newCart->save();
+
+                // foreach ($cart['items'] as $item) {
+                //     $cartItem = new CartItem();
+                //     $cartItem->cart_id = $newCart->id;
+                //     $cartItem->item_id = $item['id'];
+                //     $cartItem->quantity = $item['quantity']; // 10 - 5
+                //     $cartItem->price = $item['price'];
+                //     $cartItem->item_discount = $item['item_discount']; // Todo: based on percentage or fixed
+                //     $cartItem->is_item_discount_percentage = 0;
+                //     $cartItem->discount = $item['item_discount']; // Todo: Computed discount
+                //     $cartItem->save();
                         
-                    $this->checkInventory($cartItem);
-                }
+                //     $this->checkInventory($cartItem);
+                // }
 
                 // mark as completed so this document will not be pick up by this command
                 // $cart['state'] = CartState::COMPLETED;
