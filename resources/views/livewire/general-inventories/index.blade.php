@@ -1,9 +1,29 @@
 <div class="card card-custom mb-10 mt-5">
     <div class="card-header flex-wrap">
-        <div class="card-title my-10">
-            <h3 class="card-label">
-                General Inventory
-            </h3>
+        <div class="card-title my-10 col-md-12">
+            <div class="col-md-10">
+                <h3 class="card-label">
+                    General Inventory
+                </h3>
+            </div>
+            <div class="col-md-2">
+                <div wire:ignore>
+                    <a class="btn btn-sm font-weight-bold mr-2" id="kt_dashboard_daterangepicker" data-toggle="tooltip"
+                        title="Select dashboard daterange" data-placement="left">
+                        <span class="text-muted font-size-base font-weight-bold mr-2"
+                            id="kt_dashboard_daterangepicker_title">Custom Date</span>
+                        <span class="text-primary font-size-base font-weight-bolder" id="kt_dashboard_daterangepicker_date">
+                            @if(request()->start)
+                                {{ date('M j', strtotime(request()->start)) . ' - ' }}
+                            @endif
+                            
+                            @if(request()->end)
+                                {{ date('M j', strtotime(request()->end)) }}
+                            @endif
+                        </span>
+                    </a>
+                </div>
+            </div>
         </div>
       
         <div class="col-md-12 flex-col">
@@ -61,20 +81,17 @@
         
                 <div class="col-md-6">
                     <div wire:ignore>
-                        <a class="btn btn-sm font-weight-bold mr-2" id="kt_dashboard_daterangepicker" data-toggle="tooltip"
-                            title="Select dashboard daterange" data-placement="left">
-                            <span class="text-muted font-size-base font-weight-bold mr-2"
-                                id="kt_dashboard_daterangepicker_title">Custom Date</span>
-                            <span class="text-primary font-size-base font-weight-bolder" id="kt_dashboard_daterangepicker_date">
-                                @if(request()->start)
-                                    {{ date('M j', strtotime(request()->start)) . ' - ' }}
-                                @endif
-                                
-                                @if(request()->end)
-                                    {{ date('M j', strtotime(request()->end)) }}
-                                @endif
-                            </span>
-                        </a>
+                        <div class="input-group mr-2">
+                            <select wire:model="selectedBrand" name="brand" id="brand" class="form-control searchable-select" style="width: 68%">
+                                <option value="All">All</option>
+                                @foreach($brands as $brand)
+                                    <option value="{{ $brand->id }}">{{ $brand->name }}</option>
+                                @endforeach
+                            </select>
+                            <div class="input-group-append">
+                                <span class="input-group-text" type="submit">Brand<i class="la la-filter"></i></span>
+                            </div>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -306,6 +323,10 @@
 
     $('#item').on('change', function (e) {
         @this.set('item', e.target.value);
+    });
+
+    $('#brand').on('change', function (e) {
+            @this.set('selectedBrand', e.target.value);
     });
 
 </script>
