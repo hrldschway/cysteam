@@ -94,20 +94,22 @@
             </div>
         </div>
     </div>
-    <div class="d-flex justify-content-end">
-        <a class="btn btn-primary m-2 float-right" href="
-        {{ route('supplierReports.export', 
-            ['filter' => request()->filter, 'start' => request()->start, 'end' => request()->end]) }}
-            ">
-            <i class="icon-xl la la-download"></i> Export
-        </a>
-    </div>
+    
     <div class="card card-custom mb-10">
         <div class="card-header flex-wrap">
             <div class="card-title">
                 <h3 class="card-label">
                     Sales By Item
                 </h3>
+            </div>
+
+            <div class="d-flex justify-content-end">
+                <a class="btn btn-primary m-auto float-right" href="
+                {{ route('supplierReports.export', 
+                    ['filter' => request()->filter, 'start' => request()->start, 'end' => request()->end]) }}
+                    ">
+                    <i class="icon-xl la la-download"></i> Export
+                </a>
             </div>
         </div>
 
