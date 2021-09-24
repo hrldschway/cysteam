@@ -3,6 +3,7 @@
 namespace App\Exports;
 
 use App\Models\ReceiptItem;
+use Carbon\Carbon;
 use Illuminate\Contracts\Support\Responsable;
 use Maatwebsite\Excel\Concerns\Exportable;
 use Maatwebsite\Excel\Concerns\FromQuery;
@@ -32,8 +33,26 @@ class SupplierReportExport implements FromQuery, Responsable, WithHeadings, With
 
     public function query()
     {
+        $start = now();
+        $end = now();
+
+        if (!$this->request->start && !$this->request->end) {
+            $startDate = Carbon::parse($start)->format('Y-m-d');
+            $endDate = Carbon::parse($end)->format('Y-m-d');
+        }
+
+        if ($this->request->start && $this->request->end) {
+            $startDate = Carbon::createFromFormat('Y-m-d', $this->request->start);
+            $endDate = Carbon::createFromFormat('Y-m-d', $this->request->end);
+        }
+
         return ReceiptItem::select('item_id')
-                        ->selectRaw('sum(quantity * size_quantity) as quantity, sum(cost_of_sales) as cost_of_sales, sum(gross_profit) as gross_profit, sum(discount) as itemDiscount')
+                        ->selectRaw("sum(size_quantity * quantity) as quantity, 
+                            sum(cost_of_sales) as cost_of_sales, 
+                            sum(gross_profit) as gross_profit, 
+                            sum(discount) as item_discount,
+                            sum(total_amount) as total_amount,
+                            avg(price) as price")
                         ->whereHas('item', function ($query) {
                             $query->whereHas('supplierItems', function ($query) {
                                 $query->whereHas('supplier', function ($query) {
@@ -42,12 +61,12 @@ class SupplierReportExport implements FromQuery, Responsable, WithHeadings, With
                                     });
                                 });
                             });
-                        })->when($this->request->filter == 'range', function ($query) {
-                            $query->whereDate('created_at', '>=' , $this->request->start)
-                            ->whereDate('created_at', '<=' , $this->request->end);
-                        })->when($this->request->filter == 'today', function ($query) {
-                            $query->whereDate('created_at', now());
-                        })->groupBy('item_id')
+                        })->whereHas('receipt', function ($query) {
+                            $query->where('is_first_receipt', true);
+                        })
+                        ->whereDate('created_at', '>=', $startDate)
+                        ->whereDate('created_at', '<=', $endDate)
+                        ->groupBy('item_id')
                         ->orderByDesc('quantity');
     }
 
@@ -62,15 +81,16 @@ class SupplierReportExport implements FromQuery, Responsable, WithHeadings, With
             'Item',
             'Quantity',
             'Item Price',
-            'Total Sales',
+            'Gross Amount',
             'Cost of Sales',
-            'Discount',
             'Gross Profit',
+            'Discount',
+            'Total Sales'
         ];
     }
 
     /**
-     * @var \App\Models\CartItem $item
+     * @var \App\Models\ReceiptItem $item
      *
      * @return array
      */
@@ -82,8 +102,9 @@ class SupplierReportExport implements FromQuery, Responsable, WithHeadings, With
             $item->item->vatable_price,
             $item->item->vatable_price * $item->quantity,
             $item->cost_of_sales,
-            $item->itemDiscount,
-            $item->gross_profit
+            $item->gross_profit,
+            $item->item_discount,
+            $item->total_amount
         ];
     }
 }

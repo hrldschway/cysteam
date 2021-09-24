@@ -72,9 +72,12 @@
                 <!--begin::Content-->
                 <div class="content d-flex flex-column flex-column-fluid" id="kt_content">
                     @include('layouts.base.top_header')
-                    <div class="d-flex justify-content-end py-2 mr-10">
-                        <x-date-filter :filter="request()->filter"/>
-                    </div>
+
+                    @hasSection ('showDateFilter')
+                        <div class="d-flex justify-content-end my-2 mr-8">
+                            <x-date-filter :filter="request()->filter"/>
+                        </div>
+                    @endif
                    
                     <div class="d-flex flex-column-fluid">
                         <div class="container">

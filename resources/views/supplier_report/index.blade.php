@@ -8,7 +8,7 @@
 <div>
     <div>
         <div class="row">
-            {{-- Items --}}
+            {{-- Total Sales --}}
             <div class="col-xl-3">
                 <div class="card card-custom bgi-no-repeat gutter-b" style="background-position: right top; background-size: 30% auto; background-image: url({{ asset('metronic/media/svg/shapes/abstract-1.svg')  }})">
                     <div class="card-body">
@@ -21,8 +21,9 @@
                     </div>
                 </div>
             </div>
-            {{-- Items --}}
-            {{-- Quantity --}}
+            {{-- Total Sales --}}
+
+            {{-- Cost of Sales --}}
             <div class="col-xl-3">
                 <div class="card card-custom bgi-no-repeat gutter-b" style="background-position: right top; background-size: 30% auto; background-image: url({{ asset('metronic/media/svg/shapes/abstract-1.svg')  }})">
                     <div class="card-body">
@@ -35,21 +36,8 @@
                     </div>
                 </div>
             </div>
-            {{-- Quantity --}}
             {{-- Cost of Sales --}}
-            <div class="col-xl-3">
-                <div class="card card-custom bgi-no-repeat gutter-b" style="background-position: right top; background-size: 30% auto; background-image: url({{ asset('metronic/media/svg/shapes/abstract-1.svg')  }})">
-                    <div class="card-body">
-                        <span class="card-title font-weight-bolder text-dark-75 font-size-h3 mb-0 mt-0 d-block">
-                            @money($totalCartItems->item_discount ?? 0, 'PHP') 
-                        </span>
-                        <span class="font-weight-bold text-muted  font-size-sm">
-                            Discount
-                        </span>
-                    </div>
-                </div>
-            </div>
-            {{-- Cost of Sales --}}
+
             {{-- Gross Profit --}}
             <div class="col-xl-3">
                 <div class="card card-custom bgi-no-repeat gutter-b" style="background-position: right top; background-size: 30% auto; background-image: url({{ asset('metronic/media/svg/shapes/abstract-1.svg')  }})">
@@ -64,6 +52,21 @@
                 </div>
             </div>
             {{-- Gross Profit --}}
+
+            {{-- Discount --}}
+            <div class="col-xl-3">
+                <div class="card card-custom bgi-no-repeat gutter-b" style="background-position: right top; background-size: 30% auto; background-image: url({{ asset('metronic/media/svg/shapes/abstract-1.svg')  }})">
+                    <div class="card-body">
+                        <span class="card-title font-weight-bolder text-dark-75 font-size-h3 mb-0 mt-0 d-block">
+                            @money($totalCartItems->item_discount ?? 0, 'PHP') 
+                        </span>
+                        <span class="font-weight-bold text-muted  font-size-sm">
+                            Discount
+                        </span>
+                    </div>
+                </div>
+            </div>
+            {{-- Discount --}}
         </div>
     </div>
     <div class="row">
@@ -74,9 +77,15 @@
                         <span class="font-weight-bolder text-dark">Sales by Area</span>
                         <span class="text-muted mt-3 font-weight-bold font-size-sm"></span>
                     </h3>
+                    <div class="d-flex justify-content-end">
+                        <a class="btn btn-primary m-auto float-right" href="{{ route('supplierReports.exportSupplierArea', 
+                        ['start'=> request()->input('start') , 'end'=> request()->input('end') ]) }}">
+                            <i class="icon-xl la la-download"></i> Export
+                        </a>
+                    </div>
                 </div>
                 <div class="tab-pane fade show active" role="tabpanel" aria-labelledby="profile-tab" id="chart-5">
-                    <div id="sales_by_area_of_supplier" style="height: 280px;"></div>
+                    <div id="sales_by_area_of_supplier" style="height: 300px;"></div>
                 </div>
             </div>
         </div>
@@ -87,27 +96,35 @@
                         <span class="font-weight-bolder text-dark">Sales by Channel</span>
                         <span class="text-muted mt-3 font-weight-bold font-size-sm"></span>
                     </h3>
+                    <div class="d-flex justify-content-end">
+                        <a class="btn btn-primary m-auto float-right" href="{{ route('supplierReports.exportSupplierChannel', 
+                        ['start'=> request()->input('start') , 'end'=> request()->input('end') ]) }}">
+                            <i class="icon-xl la la-download"></i> Export
+                        </a>
+                    </div>
                 </div>
                 <div class="tab-pane fade show active" role="tabpanel" aria-labelledby="profile-tab" id="chart-6">
-                    <div id="sales_by_channel_of_supplier" style="height: 280px;"></div>
+                    <div id="sales_by_channel_of_supplier" style="height: 300px;"></div>
                 </div>
             </div>
         </div>
     </div>
-    <div class="d-flex justify-content-end">
-        <a class="btn btn-primary m-2 float-right" href="
-        {{ route('supplierReports.export', 
-            ['filter' => request()->filter, 'start' => request()->start, 'end' => request()->end]) }}
-            ">
-            <i class="icon-xl la la-download"></i> Export
-        </a>
-    </div>
+    
     <div class="card card-custom mb-10">
         <div class="card-header flex-wrap">
             <div class="card-title">
                 <h3 class="card-label">
                     Sales By Item
                 </h3>
+            </div>
+
+            <div class="d-flex justify-content-end">
+                <a class="btn btn-primary m-auto float-right" href="
+                {{ route('supplierReports.export', 
+                    ['filter' => request()->filter, 'start' => request()->start, 'end' => request()->end]) }}
+                    ">
+                    <i class="icon-xl la la-download"></i> Export
+                </a>
             </div>
         </div>
 
@@ -117,7 +134,7 @@
                     <form action="" method="GET">
                         <div class="form-group">
                             <div class="input-group">
-                                <input type="text" class="form-control" name="searchQuery" value="{{ request()->searchQuery }}" placeholder="Search for..."/>
+                                <input type="text" class="form-control" name="searchItem" value="{{ request()->searchItem }}" placeholder="Search for..."/>
 
                                 <input type="hidden" name="filter" value="{{ request()->filter }}">
                                 <input type="hidden" name="start" value="{{ request()->start }}">
@@ -143,10 +160,11 @@
                                         <th style="width: 25%;">Item</th>
                                         <th>Quantity</th>
                                         <th>Item Price</th>
-                                        <th>Total Sales</th>
-                                        <th>Cost of Sale</th>
-                                        <th>Discount</th>
+                                        <th>Gross Amount</th>
+                                        <th>Cost of Sales</th>
                                         <th>Gross Profit</th>
+                                        <th>Discount</th>
+                                        <th>Total Sales</th>
                                         <th></th>
                                     </tr>
                                 </thead>
@@ -220,6 +238,16 @@
                                                 <div class="d-flex align-items-center">
                                                     <div class="ml-3">
                                                         <span class="text-dark-75 line-height-sm d-block pb-2">
+                                                            @money($cartItem->gross_profit ?? 0, 'PHP')
+                                                        </span>
+                                                    </div>
+                                                </div>
+                                            </td>
+                                            
+                                            <td>
+                                                <div class="d-flex align-items-center">
+                                                    <div class="ml-3">
+                                                        <span class="text-dark-75 line-height-sm d-block pb-2">
                                                             @money($cartItem->item_discount ?? 0, 'PHP')
                                                         </span>
                                                     </div>
@@ -230,9 +258,17 @@
                                                 <div class="d-flex align-items-center">
                                                     <div class="ml-3">
                                                         <span class="text-dark-75 line-height-sm d-block pb-2">
-                                                            @money($cartItem->gross_profit ?? 0, 'PHP')
+                                                            @money($cartItem->total_amount ?? 0, 'PHP')
                                                         </span>
                                                     </div>
+                                                </div>
+                                            </td>
+
+                                            <td class="text-center">
+                                                <div class="d-inline-flex">
+                                                    <a href="{{ route('supplierReports.salesByItemDetails', ['item' => $cartItem->item->id, 'filter' => request()->filter, 'start' => request()->start, 'end' => request()->end]) }}" class="btn btn-sm btn-clean btn-icon">
+                                                        <i class="la la-eye"></i>
+                                                    </a>
                                                 </div>
                                             </td>
                                         </tr>
@@ -252,6 +288,8 @@
         </div>
     </div>
 </div>
+
+@include('supplier_report.customer')
 @endsection
 
 @push('scripts')
