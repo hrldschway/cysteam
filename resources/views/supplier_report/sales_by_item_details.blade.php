@@ -55,10 +55,11 @@
                                 <th>Customer</th>
                                 <th>Quantity</th>
                                 <th>Item Price</th>
-                                <th>Total Sales</th>
+                                <th>Gross Amount</th>
                                 <th>Cost of Sale</th>
-                                <th>Discount</th>
                                 <th>Gross Profit</th>
+                                <th>Discount</th>
+                                <th>Total Sales</th>
                             </tr>
                         </thead>
 
@@ -66,101 +67,111 @@
                         @foreach($receiptItems as $receiptItem)
                         <tr>
                             <td>
-                            <div class="d-flex align-items-center">
-                                @if ($receiptItem->item->thumbnails()->isNotEmpty())
-                                <img src="{{ $receiptItem->item->thumbnails()->first()->thumbnail_url }}"
-                                class="img-thumbnail text-center" style="height: 60px"
-                                alt="{{ $receiptItem->item->name }} image.">
-                                @else
-                                <div class="symbol symbol-60 symbol-light-success">
-                                <div class="symbol-label font-size-h5">
-                                    {{ strToUpper(substr($receiptItem->item->name, 0, 3)) }}
-                                </div>
-                                </div>
-                                @endif
+                                <div class="d-flex align-items-center">
+                                    @if ($receiptItem->item->thumbnails()->isNotEmpty())
+                                            <img src="{{ $receiptItem->item->thumbnails()->first()->thumbnail_url }}"
+                                        class="img-thumbnail text-center" style="height: 60px"
+                                        alt="{{ $receiptItem->item->name }} image.">
+                                        @else
+                                        <div class="symbol symbol-60 symbol-light-success">
+                                            <div class="symbol-label font-size-h5">
+                                                {{ strToUpper(substr($receiptItem->item->name, 0, 3)) }}
+                                            </div>
+                                        </div>
+                                    @endif
 
-                                <div class="ml-3">
-                                <span class="text-dark-75 line-height-md d-block pb-2">
-                                    {{ $receiptItem->item->name }}
-                                </span>
+                                    <div class="ml-3">
+                                        <span class="text-dark-75 line-height-md d-block pb-2">
+                                            {{ $receiptItem->item->name }}
+                                        </span>
+                                    </div>
                                 </div>
-                            </div>
                             </td>
 
                             <td>
-                            <div class="d-flex align-items-center">
-                                <div class="ml-3">
-                                <span class="text-dark-75 line-height-sm d-block pb-2">
-                                    {{ $receiptItem->receipt->reference_number }}
-                                </span>
+                                <div class="d-flex align-items-center">
+                                    <div class="ml-3">
+                                        <span class="text-dark-75 line-height-sm d-block pb-2">
+                                            {{ $receiptItem->receipt->reference_number }}
+                                        </span>
+                                    </div>
                                 </div>
-                            </div>
                             </td>
 
                             <td>
-                            <div class="d-flex align-items-center">
-                                {{ $receiptItem->receipt->customer->name }}
-                            </div>
+                                <div class="d-flex align-items-center">
+                                    {{ $receiptItem->receipt->customer->name }}
+                                </div>
                             </td>
 
                             <td>
-                            <div class="d-flex align-items-center">
-                                <div class="ml-3">
-                                <span class="text-dark-75 line-height-sm d-block pb-2">
-                                    {{ $receiptItem->quantity * $receiptItem->size_quantity }}
-                                </span>
+                                <div class="d-flex align-items-center">
+                                    <div class="ml-3">
+                                        <span class="text-dark-75 line-height-sm d-block pb-2">
+                                            {{ $receiptItem->quantity * $receiptItem->size_quantity }}
+                                        </span>
+                                    </div>
                                 </div>
-                            </div>
                             </td>
 
                             <td>
-                            <div class="d-flex align-items-center">
-                                <div class="ml-3">
-                                <span class="text-dark-75 line-height-sm d-block pb-2">
-                                    @money($receiptItem->price_with_tax ?? 0, 'PHP')
-                                </span>
+                                <div class="d-flex align-items-center">
+                                    <div class="ml-3">
+                                        <span class="text-dark-75 line-height-sm d-block pb-2">
+                                            @money($receiptItem->price_with_tax ?? 0, 'PHP')
+                                        </span>
+                                    </div>
                                 </div>
-                            </div>
                             </td>
 
                             <td>
-                            <div class="d-flex align-items-center">
-                                <div class="ml-3">
-                                <span class="text-dark-75 line-height-sm d-block pb-2">
-                                    @money(($receiptItem->price_with_tax * ($receiptItem->quantity * $receiptItem->size_quantity)) ?? 0, 'PHP')
-                                </span>
+                                <div class="d-flex align-items-center">
+                                    <div class="ml-3">
+                                        <span class="text-dark-75 line-height-sm d-block pb-2">
+                                            @money(($receiptItem->price_with_tax * ($receiptItem->quantity * $receiptItem->size_quantity)) ?? 0, 'PHP')
+                                        </span>
+                                    </div>
                                 </div>
-                            </div>
                             </td>
 
                             <td>
-                            <div class="d-flex align-items-center">
-                                <div class="ml-3">
-                                <span class="text-dark-75 line-height-sm d-block pb-2">
-                                    @money($receiptItem->cost_of_sales ?? 0, 'PHP')
-                                </span>
+                                <div class="d-flex align-items-center">
+                                    <div class="ml-3">
+                                        <span class="text-dark-75 line-height-sm d-block pb-2">
+                                            @money($receiptItem->cost_of_sales ?? 0, 'PHP')
+                                        </span>
+                                    </div>
                                 </div>
-                            </div>
                             </td>
 
                             <td>
-                            <div class="d-flex align-items-center">
-                                <div class="ml-3">
-                                <span class="text-dark-75 line-height-sm d-block pb-2">
-                                    @money($receiptItem->discount ?? 0, 'PHP')
-                                </span>
+                                <div class="d-flex align-items-center">
+                                    <div class="ml-3">
+                                        <span class="text-dark-75 line-height-sm d-block pb-2">
+                                            @money($receiptItem->discount ?? 0, 'PHP')
+                                        </span>
+                                    </div>
                                 </div>
-                            </div>
                             </td>
 
                             <td>
-                            <div class="d-flex align-items-center">
-                                <div class="ml-3">
-                                <span class="text-dark-75 line-height-sm d-block pb-2">
-                                    @money($receiptItem->gross_profit ?? 0, 'PHP')
-                                </span>
+                                <div class="d-flex align-items-center">
+                                    <div class="ml-3">
+                                        <span class="text-dark-75 line-height-sm d-block pb-2">
+                                            @money($receiptItem->gross_profit ?? 0, 'PHP')
+                                        </span>
+                                    </div>
                                 </div>
-                            </div>
+                            </td>
+
+                            <td>
+                                <div class="d-flex align-items-center">
+                                    <div class="ml-3">
+                                        <span class="text-dark-75 line-height-sm d-block pb-2">
+                                            @money($receiptItem->total_amount ?? 0, 'PHP')
+                                        </span>
+                                    </div>
+                                </div>
                             </td>
                         </tr>
                         @endforeach

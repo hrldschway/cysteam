@@ -6,28 +6,23 @@ use App\Exports\CustomerSalesReportExport;
 use App\Exports\SupplierAreaExport;
 use App\Exports\SupplierChannelExport;
 use App\Exports\SupplierReportExport;
-use App\Models\CartItem;
 use App\Models\Customer;
 use App\Models\Item;
 use App\Models\ReceiptItem;
-use App\Models\Supplier;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\DB;
 
 class SupplierReportController extends Controller
 {
     public function index(Request $request)
     {
         $totalCartItems = ReceiptItem::selectRaw(
-            "
-                sum(total_amount) + sum(discount) as total_amount, 
+            "sum(total_amount) as total_amount, 
                 sum(cost_of_sales) as cost_of_sales, 
                 sum(discount) as item_discount,
                 sum(gross_profit) as gross_profit"
-        )
-            ->whereHas('item', function ($query) use ($request) {
+            )->whereHas('item', function ($query) use ($request) {
                 $query->where('items.name', 'LIKE', '%' . $request->searchQuery . '%')
                     ->whereHas('supplierItems', function ($query) {
                         $query->whereHas('supplier', function ($query) {
@@ -36,12 +31,14 @@ class SupplierReportController extends Controller
                             });
                         });
                     });
+            })->whereHas('receipt', function ($query) {
+                $query->where('is_first_receipt', true);
             });
 
         $totalCartItems = filterByDate($totalCartItems)->first();
 
         $cartItems = ReceiptItem::with('item')
-            ->select('item_id as item_id')
+            ->select('item_id', 'total_amount')
             ->selectRaw("sum(size_quantity * quantity) as quantity, 
                 sum(cost_of_sales) as cost_of_sales, 
                 sum(gross_profit) as gross_profit, 
@@ -56,10 +53,12 @@ class SupplierReportController extends Controller
                             });
                         });
                     });
+            })->whereHas('receipt', function ($query) {
+                $query->where('is_first_receipt', true);
             });
 
         $cartItems = filterByDate($cartItems, 'created_at')
-            ->groupBy('item_id')->orderByDesc('quantity')->paginate();
+            ->groupBy('item_id', 'total_amount')->orderByDesc('quantity')->paginate();
 
         $cartItems->appends([
             'filter' => $request->filter, 'start' => $request->start,
@@ -79,15 +78,16 @@ class SupplierReportController extends Controller
             $endDate = Carbon::createFromFormat('Y-m-d', $request->end);
         }
 
-        $customers = DB::table('customers')
-            ->selectRaw('customers.id, customers.company, 
+        $customers = Customer::selectRaw('customers.id, customers.company, 
                 customers.personnel_name, customers.extension_name, 
-                sum((receipt_items.price) * (receipt_items.quantity * receipt_items.size_quantity)) as total_gross_sales')
-            ->join('receipts', 'receipts.customer_id', '=', 'customers.id')
-            ->join('receipt_items', 'receipt_items.receipt_id', '=', 'receipts.id')
+                sum(receipt_items.total_amount) as total_sales')
+            ->join('receipts', function ($query) {
+                $query->on('receipts.customer_id', '=', 'customers.id')
+                    ->where('is_first_receipt', true);
+            })->join('receipt_items', 'receipt_items.receipt_id', '=', 'receipts.id')
             ->join('supplier_items', 'supplier_items.item_id', '=', 'receipt_items.item_id')
             ->join('suppliers', 'suppliers.id' , '=', 'supplier_items.supplier_id')
-			->join('users', 'users.id', '=', 'suppliers.user_id')
+            ->join('users', 'users.id', '=', 'suppliers.user_id')
             ->where('users.id', Auth::user()->id)
             ->whereDate('receipts.created_at', '>=', $startDate)
             ->whereDate('receipts.created_at', '<=', $endDate)
@@ -118,6 +118,8 @@ class SupplierReportController extends Controller
                 $query->where('quantity', $request->searchQuery)
                     ->orWhere('receipts.reference_number', 'LIKE', '%' . $request->searchQuery . '%')
                     ->orWhere('customers.company', 'LIKE', '%' . $request->searchQuery . '%');
+            })->whereHas('receipt', function ($query) {
+                $query->where('is_first_receipt', true);
             });
 
         $receiptItems = filterByDate($receiptItems, 'receipt_items.created_at')
