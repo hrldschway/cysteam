@@ -55,7 +55,7 @@ class CustomerSalesReportExport implements FromQuery, Responsable, WithHeadings,
         return DB::table('customers')
             ->selectRaw('customers.id, customers.company, 
                 customers.personnel_name, customers.extension_name, 
-                sum((receipt_items.price * 1.12) * (receipt_items.quantity * receipt_items.size_quantity)) as total_gross_sales')
+                sum(receipt_items.total_amount) as total_gross_sales')
             ->join('receipts', 'receipts.customer_id', '=', 'customers.id')
             ->join('receipt_items', 'receipt_items.receipt_id', '=', 'receipts.id')
             ->join('supplier_items', 'supplier_items.item_id', '=', 'receipt_items.item_id')

@@ -53,7 +53,7 @@ class SupplierChannelExport implements FromQuery, Responsable, ShouldAutoSize, W
         }
 
         return DB::table('customer_categories')
-                        ->selectRaw('customer_categories.id, customer_categories.category, SUM((receipt_items.price * 1.12) * (receipt_items.quantity * receipt_items.size_quantity)) as total_sales')
+                        ->selectRaw('customer_categories.id, customer_categories.category, SUM(receipt_items.total_amount) as total_sales')
                         ->join('customers', 'customers.municipality_id', '=', 'customer_categories.id')
                         ->join('receipts', 'receipts.customer_id', '=', 'customers.id')
                         ->join('receipt_items', 'receipt_items.receipt_id', '=', 'receipts.id')

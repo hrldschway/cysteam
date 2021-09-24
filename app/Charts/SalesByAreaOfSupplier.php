@@ -35,7 +35,7 @@ class SalesByAreaOfSupplier extends BaseChart
         }
 
         $areas = DB::table('municipalities')
-                        ->selectRaw('municipalities.id, municipalities.name, SUM((receipt_items.price * 1.12) * (receipt_items.quantity * receipt_items.size_quantity)) as total_sales')
+                        ->selectRaw('municipalities.id, municipalities.name, SUM(receipt_items.total_amount) as total_sales')
                         ->join('customers', 'customers.municipality_id', '=', 'municipalities.id')
                         ->join('receipts', function ($query) {
                             $query->on('receipts.customer_id', '=', 'customers.id')

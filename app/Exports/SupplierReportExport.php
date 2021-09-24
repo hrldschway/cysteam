@@ -32,7 +32,7 @@ class SupplierReportExport implements FromQuery, Responsable, WithHeadings, With
 
     public function query()
     {
-        return ReceiptItem::select('item_id')
+        return ReceiptItem::select('item_id', 'total_amount')
                         ->selectRaw('sum(quantity * size_quantity) as quantity, sum(cost_of_sales) as cost_of_sales, sum(gross_profit) as gross_profit, sum(discount) as itemDiscount')
                         ->whereHas('item', function ($query) {
                             $query->whereHas('supplierItems', function ($query) {
@@ -42,12 +42,14 @@ class SupplierReportExport implements FromQuery, Responsable, WithHeadings, With
                                     });
                                 });
                             });
+                        })->whereHas('receipt', function ($query) {
+                            $query->where('is_first_receipt', true);
                         })->when($this->request->filter == 'range', function ($query) {
                             $query->whereDate('created_at', '>=' , $this->request->start)
                             ->whereDate('created_at', '<=' , $this->request->end);
                         })->when($this->request->filter == 'today', function ($query) {
                             $query->whereDate('created_at', now());
-                        })->groupBy('item_id')
+                        })->groupBy('item_id', 'total_amount')
                         ->orderByDesc('quantity');
     }
 
@@ -62,10 +64,11 @@ class SupplierReportExport implements FromQuery, Responsable, WithHeadings, With
             'Item',
             'Quantity',
             'Item Price',
-            'Total Sales',
+            'Gross Amount',
             'Cost of Sales',
             'Discount',
             'Gross Profit',
+            'Total Sales'
         ];
     }
 
@@ -83,7 +86,8 @@ class SupplierReportExport implements FromQuery, Responsable, WithHeadings, With
             $item->item->vatable_price * $item->quantity,
             $item->cost_of_sales,
             $item->itemDiscount,
-            $item->gross_profit
+            $item->gross_profit,
+            $item->total_amount
         ];
     }
 }
