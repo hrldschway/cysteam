@@ -69,38 +69,39 @@
                     </thead>
                     <tbody>
                         @foreach ($trucking->truckingItems as $truckingItem)
-                        <tr>
-                            <td class="text-left p-0">
-                                <span>{{ $truckingItem->item->name }}</span>
-                            </td>
-                            <td class="text-center p-0">
-                                @foreach($truckingItem->sizes as $size)
-                                    {{ round($size->pivot->total, 3) }}
-                                @endforeach
-                                @if($truckingItem->piece_quantity > 0)
-                                    {{ $truckingItem->piece_quantity }}
-                                @endif
-                            </td>
-                            <td class="text-center p-0">
-                                @foreach($truckingItem->sizes as $size)
-                                    @if($size->pivot->total > 1)
-                                        {{ Str::plural($size->unit_of_measurement) }}
-                                    @else
-                                        {{ $size->unit_of_measurement }}
-                                    @endif
-                                @endforeach
-                                @if($truckingItem->piece_quantity > 0)
-                                    @if($truckingItem->piece_quantity > 1)
-                                        {{ Str::plural('PCS') }}
-                                    @else
-                                        PC
-                                    @endif
-                                @endif    
-                            </td>
-                            <td class="text-right p-0">
-                                {{ $truckingItem->item->price }}
-                            </td>
-                          </tr>
+                          @foreach ($truckingItem->sizes as $size)
+                                    <tr>
+                                        <td class="text-left text-xl p-0">
+                                            {{ $truckingItem->item->name }}
+                                        </td>
+                                        <td class="text-center text-xl p-0">
+                                            {{ round($size->pivot->total, 3) }}
+                                        </td>
+                                        <td class="text-center text-xl p-0">
+                                            {{ $size->unit_of_measurement }}
+                                        </td>
+                                        <td class="text-right p-0">
+                                            @money($truckingItem->item->price_with_tax ?? 0, 'PHP')
+                                        </td>
+                                    </tr>
+                            @endforeach
+
+                            @if ($truckingItem->piece_quantity > 0)
+                                    <tr>
+                                        <td class="text-left text-xl p-0">
+                                            {{ $truckingItem->item->name }}
+                                        </td>
+                                        <td class="text-center text-xl p-0">
+                                            {{ $truckingItem->piece_quantity }}
+                                        </td>
+                                        <td class="text-center text-xl p-0">
+                                            {{ App\Enums\UnitOfMeasurement::PIECE() }}
+                                        </td>
+                                        <td class="text-right p-0">
+                                            @money($truckingItem->item->price_with_tax ?? 0, 'PHP')
+                                        </td>
+                                    </tr>
+                            @endIf
                         @endforeach
                     </tbody>
                 </table>
