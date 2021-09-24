@@ -117,7 +117,7 @@
                     <form action="" method="GET">
                         <div class="form-group">
                             <div class="input-group">
-                                <input type="text" class="form-control" name="searchQuery" value="{{ request()->searchQuery }}" placeholder="Search for..."/>
+                                <input type="text" class="form-control" name="searchItem" value="{{ request()->searchItem }}" placeholder="Search for..."/>
 
                                 <input type="hidden" name="filter" value="{{ request()->filter }}">
                                 <input type="hidden" name="start" value="{{ request()->start }}">

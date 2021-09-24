@@ -46,7 +46,7 @@ class SupplierReportController extends Controller
                 sum(discount) as item_discount,
                 avg(price) as price")
             ->whereHas('item', function ($query) use ($request) {
-                $query->where('items.name', 'LIKE', '%' . $request->searchQuery . '%')
+                $query->where('items.name', 'LIKE', '%' . $request->searchItem . '%')
                     ->whereHas('supplierItems', function ($query) {
                         $query->whereHas('supplier', function ($query) {
                             $query->whereHas('user', function ($query) {
@@ -61,7 +61,7 @@ class SupplierReportController extends Controller
 
         $cartItems->appends([
             'filter' => $request->filter, 'start' => $request->start,
-            'end' => $request->end, 'searchQuery' => $request->searchQuery
+            'end' => $request->end, 'searchItem' => $request->searchItem
         ]);
 
         $start = now();
