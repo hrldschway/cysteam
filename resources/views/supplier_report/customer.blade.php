@@ -26,7 +26,7 @@
                                     <th>Company</th>
                                     <th>Personnel Name</th>
                                     <th>Extension Name</th>
-                                    <th>Total Gross Sales</th>
+                                    <th>Total Sales</th>
                                 </tr>
                             </thead>
     
@@ -62,7 +62,7 @@
                                         
                                         <td>
                                             <span class="text-dark-75 line-height-sm d-block pb-2">
-                                                @money(applyTax($customer->total_gross_sales) ?? 0, 'PHP')
+                                                @money($customer->total_sales ?? 0, 'PHP')
                                             </span>
                                         </td>
                                     </tr>
