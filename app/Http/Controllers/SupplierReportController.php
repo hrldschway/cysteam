@@ -36,11 +36,12 @@ class SupplierReportController extends Controller
         $totalCartItems = filterByDate($totalCartItems)->first();
 
         $cartItems = ReceiptItem::with('item')
-            ->select('item_id', 'total_amount')
+            ->select('item_id')
             ->selectRaw("sum(size_quantity * quantity) as quantity, 
                 sum(cost_of_sales) as cost_of_sales, 
                 sum(gross_profit) as gross_profit, 
                 sum(discount) as item_discount,
+                sum(total_amount) as total_amount,
                 avg(price) as price")
             ->whereHas('item', function ($query) use ($request) {
                 $query->where('items.name', 'LIKE', '%' . $request->searchItem . '%')
@@ -56,7 +57,7 @@ class SupplierReportController extends Controller
             });
 
         $cartItems = filterByDate($cartItems, 'created_at')
-            ->groupBy('item_id', 'total_amount')->orderByDesc('quantity')->paginate();
+            ->groupBy('item_id')->orderByDesc('quantity')->paginate();
 
         $cartItems->appends([
             'filter' => $request->filter, 'start' => $request->start,
