@@ -2,6 +2,7 @@
 
 namespace App\Exports;
 
+use App\Models\Customer;
 use Illuminate\Contracts\Support\Responsable;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
@@ -52,12 +53,13 @@ class CustomerSalesReportExport implements FromQuery, Responsable, WithHeadings,
             $endDate = Carbon::createFromFormat('Y-m-d', $this->request->end);
         }
 
-        return DB::table('customers')
-            ->selectRaw('customers.id, customers.company, 
+        return Customer::selectRaw('customers.id, customers.company, 
                 customers.personnel_name, customers.extension_name, 
                 sum(receipt_items.total_amount) as total_gross_sales')
-            ->join('receipts', 'receipts.customer_id', '=', 'customers.id')
-            ->join('receipt_items', 'receipt_items.receipt_id', '=', 'receipts.id')
+            ->join('receipts', function ($query) {
+                $query->on('receipts.customer_id', '=', 'customers.id')
+                    ->where('is_first_receipt', true);
+            })->join('receipt_items', 'receipt_items.receipt_id', '=', 'receipts.id')
             ->join('supplier_items', 'supplier_items.item_id', '=', 'receipt_items.item_id')
             ->join('suppliers', 'suppliers.id' , '=', 'supplier_items.supplier_id')
 			->join('users', 'users.id', '=', 'suppliers.user_id')
@@ -79,7 +81,7 @@ class CustomerSalesReportExport implements FromQuery, Responsable, WithHeadings,
             'Company',
             'Personnel Name',
             'Extension Name',
-            'Total Gross Sales',
+            'Total Sales',
         ];
     }
 
