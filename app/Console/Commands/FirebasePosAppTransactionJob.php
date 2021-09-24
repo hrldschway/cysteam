@@ -35,7 +35,7 @@ class FirebasePosAppTransactionJob extends Command
      *
      * @var string
      */
-    protected $description = 'Get POS App transactions';
+    protected $description = 'Get failed POS app transaction';
 
     /**
      * Create a new command instance.
@@ -58,6 +58,7 @@ class FirebasePosAppTransactionJob extends Command
      */
     public function handle()
     {
+		// Todo: need to loop this based on user id
         $firestoreDatabase = $this->firestore->database();
         $transactions = $firestoreDatabase->collection('sprintydigital/' . env('BUSINESS_CODE') . '/counters/$userId/transactions');
         $query = $transactions->where('state', '=', 'pick up'); // get documents with pic up state only
@@ -66,61 +67,7 @@ class FirebasePosAppTransactionJob extends Command
         foreach ($snapshot as $document) {
             if ($document->exists()) {
                 $cart = $document->data();
-
 				$this->processCart($cart);
-
-                // $newCart = new Cart();
-                // $newCart->user_id = $cart['user_id'];
-        		// $newCart->customer_id = $cart['customer_id'];
-
-                // $salesDiscount = 0;
-                // foreach ($cart['sales']['discounts'] as $discount) {
-                //     $salesDiscount += $discount['discount'];
-                //     $newCart->discount = $salesDiscount;
-                //     $newCart->sales_discount = $discount['sales_discount'] ?? 0;
-                //     $newCart->is_sales_discount_percentage = $discount['is_percentage'] ?? 0;
-                // }
-
-                // $newCart->payment_type = ucfirst($cart['payment']['payment_type']);
-
-                // if ($newCart->payment_type == CartPaymentType::CHEQUE) {
-                //     $newCart->bank = $cart['payment']['bank_name'];
-                //     $newCart->cheque = $cart['payment']['check_number'];
-                //     $newCart->cash = $cart['payment']['amount'];
-                // }
-
-                // if ($newCart->payment_type == CartPaymentType::CASH) {
-                //     $newCart->cash = $cart['payment']['amount'];
-                //     $newCart->change = $cart['payment']['change'];
-                // }
-
-                // $newCart->gross_amount = $cart['sales']['gross_amount']; // Non vatable
-                // $newCart->vat_amount = $cart['sales']['vat_amount'];
-                // $newCart->total_sales = $cart['sales']['total_sales'];
-
-                // $newCart->state = CartState::DRAFT;
-                // $newCart->pos_state = PosState::VALIDATION;
-                // $newCart->module = CartModule::POS_APP;
-                // $newCart->save();
-
-                // foreach ($cart['items'] as $item) {
-                //     $cartItem = new CartItem();
-                //     $cartItem->cart_id = $newCart->id;
-                //     $cartItem->item_id = $item['id'];
-                //     $cartItem->quantity = $item['quantity']; // 10 - 5
-                //     $cartItem->price = $item['price'];
-                //     $cartItem->item_discount = $item['item_discount']; // Todo: based on percentage or fixed
-                //     $cartItem->is_item_discount_percentage = 0;
-                //     $cartItem->discount = $item['item_discount']; // Todo: Computed discount
-                //     $cartItem->save();
-                        
-                //     $this->checkInventory($cartItem);
-                // }
-
-                // mark as completed so this document will not be pick up by this command
-                // $cart['state'] = CartState::COMPLETED;
-                // $itemRef = $firestoreDatabase->collection('sprintydigital/' . env('BUSINESS_CODE') . '/counters/' . $userId . '/transactions');
-                // $itemRef->document($document->id())->set($cart);
             }
         }
 
